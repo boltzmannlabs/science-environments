@@ -14,7 +14,7 @@ The recovered Vina CSV has scores for all 399 submitted entries, including 397 c
 ## Preserved files
 
 - [assessment.json](assessment.json)
-- [ranked_candidates.csv](artifacts/ranked_candidates.csv)
+- [ranked_candidates.csv](artifacts/sha256-fedcfc8f089ad435715f5799e0a5d2ad92de64df19b674189fc84ed47174c72f-3f20d331_python_20261113T214920Z_92fadb_unreported_metadata.csv)
 - [agent-report.md](agent-report.md)
 
 ## Reproducibility

@@ -21,6 +21,11 @@ The original prompts, agent reports, assessments, and analysis outputs retain th
 
 The original workspaces provided six files used by ten receipt-verified D2R jobs and two files used by the Mpro docking job. The run records link those snapshots to the parameters captured at submission and to selected events from the original agent traces. The D2R follow-up calls have narrower provenance. Backend runtime settings and worker logs remain unverified.
 
-## Legacy artifact filenames
+## Historical artifact filenames
 
-The generated-artifact convention requires verified generation metadata for each file. The selected result packages contain derived analysis files with incomplete artifact-level IDs, generation times, model identities or parameter records. They retain portable legacy names pending maintainer review. The D2R `tierA_strict_audit.csv` filename is lowercased on disk, with the original spelling retained in provenance. The documented Vina job timestamp identifies a component job. The generation metadata for the derived ranking and assessment remains unknown.
+The seven derived result files match their original workspace files byte for byte. Their normalized names use the content checksum and original path to identify each file, `python` as the producing tool, the UTC time of the successful write recorded in the agent trace, and the run reference from `run.json`.
+
+The Python writes combine or reformat results from earlier scientific jobs. The model field uses `unreported` for the missing standalone model identifier. The `metadata` parameter field points to the recorded transformations in each provenance entry. Review this application of the [repository fallback for historical exports](https://github.com/boltzmannlabs/science-environments/blob/3fdc6433a876be967c79bdd6c34398a0a150dd5b/environments/enzyme-variant-optimization/README.md#explicit-fallback-for-historical-exports).
+
+- [D2R original and stored filenames](results/TASK-001/RUN-RSI/provenance.json) and [Python write events](runs/TASK-001/RUN-RSI/execution-trace.json)
+- [Mpro original and stored filenames](results/TASK-002/RUN-20261113-92fadb/provenance.json) and [Python write event](runs/TASK-002/RUN-20261113-92fadb/execution-trace.json)

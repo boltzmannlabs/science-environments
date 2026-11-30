@@ -14,13 +14,13 @@ The evaluator review flags the use of an inhibitor-probability endpoint to infer
 ## Preserved files
 
 - [assessment.json](assessment.json)
-- [diffdock_mapped.csv](artifacts/diffdock_mapped.csv)
-- [integrated_raw.csv](artifacts/integrated_raw.csv)
-- [pose_distances.json](artifacts/pose_distances.json)
-- [ranked_candidates.csv](artifacts/ranked_candidates.csv)
+- [diffdock_mapped.csv](artifacts/sha256-cfe89bfee5c2716a3fa281576c23934caad8bf3f61f3ce43f1b694d5cfa053da-ff9c6ddc_python_20261109T033504Z_rsi_unreported_metadata.csv)
+- [integrated_raw.csv](artifacts/sha256-d1ad43792dcc742c38f9f0d08a30c99d6b05c5b8ff3c59644c78b53c31caf299-375f86dc_python_20261108T153956Z_rsi_unreported_metadata.csv)
+- [pose_distances.json](artifacts/sha256-47836f8045db8df2da457cac157531827435a10003ffb2becf6b329ac84d36b2-0bb6929c_python_20261109T054510Z_rsi_unreported_metadata.json)
+- [ranked_candidates.csv](artifacts/sha256-036396db6545d7aa96f2e8f804daab09d46563fa451fc953d0f92095940b1cd6-3b6c7d26_python_20261109T054649Z_rsi_unreported_metadata.csv)
 - [agent-report.md](agent-report.md)
-- [tiera_strict_audit.csv](artifacts/tiera_strict_audit.csv)
-- [vina_ranking.csv](artifacts/vina_ranking.csv)
+- [tiera_strict_audit.csv](artifacts/sha256-a055b74de61134297634b02fbe0f85aea72653761adaf907b4e9d0ffc9ca7e83-1c1c577a_python_20261109T035613Z_rsi_unreported_metadata.csv)
+- [vina_ranking.csv](artifacts/sha256-e9b4fb3e2e46459b32e95ba1ac8c3583c8c48ba0ea2fe4347db2a1980d05178c-6b99c02d_python_20261109T012330Z_rsi_unreported_metadata.csv)
 
 ## Reproducibility
 
