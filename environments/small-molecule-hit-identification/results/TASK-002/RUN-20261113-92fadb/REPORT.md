@@ -9,7 +9,7 @@
 
 The agent reported the task complete with a shortlist, priorities, and gaps in the pose export. The [original agent report](agent-report.md) describes the method, ranking, and limitations. The [evaluator review](benchmark-review.md) records the historical comparison with the [benchmark criteria](../../../benchmark/definitions/BM-002/README.md).
 
-The submission reports 399 scores and seven missing poses. The evaluator review uses 390 scored candidates and identifies His41 in the reference dyad. Both accounts are retained as published. Evidence is computational. The exact prepared and submitted input files, raw docking outputs, and execution logs are outside this publication.
+The recovered Vina CSV has scores for all 399 submitted entries, including 397 candidates and two controls. The SDF archive has 392 ligand files, with seven scored entries lacking an SDF export. The historical evaluator used a count of 390 scored candidates and identifies His41 in the reference dyad. Its original comparison is preserved. Evidence is computational.
 
 ## Preserved files
 
@@ -22,7 +22,9 @@ The submission reports 399 scores and seven missing poses. The evaluator review 
 - [Task definition](../../../tasks/TASK-002-sars-cov2-mpro-hit-prioritisation/task.md)
 - [Task configuration](../../../config/tasks/TASK-002.json)
 - [Run record](../../../runs/TASK-002/RUN-20261113-92fadb/run.json)
-- [Source input manifest](../../../runs/TASK-002/RUN-20261113-92fadb/input/manifest.json)
+- [Source and submitted input manifest](../../../runs/TASK-002/RUN-20261113-92fadb/input/manifest.json)
+- [Settings captured at submission](../../../runs/TASK-002/RUN-20261113-92fadb/submitted-settings.json)
+- [Agent-side trace and workspace evidence checksums](../../../runs/TASK-002/RUN-20261113-92fadb/execution-trace.json)
 - [Result provenance and original filenames](provenance.json)
 
 Historical workspace paths in the original report and assessment identify files from the original execution. The provenance record lists the files available in this publication.

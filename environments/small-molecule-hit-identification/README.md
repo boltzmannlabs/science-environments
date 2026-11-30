@@ -11,7 +11,7 @@ This environment documents tasks that prioritise candidates from a fixed small-m
 
 Start with the task definition and its configuration profile. Open the pinned source bundle from the configuration and resolve its input paths from the original environment root. Supply the execution agent with the selected task and its declared inputs. The benchmark definitions and historical results are evaluator materials.
 
-This publication contains task materials and selected result records. The execution runtime, exact prepared input snapshots, and raw tool outputs remain outside this checkout. The run records and their input manifests document the available provenance.
+The run records link to receipt-verified input snapshots, settings captured at submission, and selected agent-side trace events. The traces identify the original workspace outputs by filename and checksum. Backend runtime settings and worker logs remain unverified.
 
 ## Environment documentation
 
