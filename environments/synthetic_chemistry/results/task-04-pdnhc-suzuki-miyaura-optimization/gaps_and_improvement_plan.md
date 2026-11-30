@@ -21,6 +21,10 @@
 - Training-data contamination of external models cannot be excluded despite no prohibited lookups.
 - One persistent campaign was created with six reserved experiments; no measurement, review, Bayesian fit or operating-window study was performed.
 
+## Inherited repository issues (not introduced by task 04)
+
+- The unchanged task-02 files link to `environments/impurity-retrosynthesis/config/targets.json` and `research/impurity-retrosynthesis/references.md`. Those paths exist on the `Rebolt` branch but not on `main`. They are documented here as inherited issues: the synthetic_chemistry-only PR deliberately excludes directories outside `environments/synthetic_chemistry/`, so these links remain unresolved on `main` by design and are not a defect of task 04.
+
 ## Recommended next steps
 
 1. **Measured HTE campaign:** execute the persisted six-experiment reservation (`SC01_campaign.sqlite`, campaign `a19bfc948594490f9e8f992db4f77af7`) under an approved protocol, then supply real assay yields with unique execution and analytical references through `campaign_cli measure` and `review`. BayBE can fit after at least four reviewed distinct candidates.
