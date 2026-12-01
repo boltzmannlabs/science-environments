@@ -756,6 +756,8 @@ All contributions must follow [`CONTRIBUTING.md`](CONTRIBUTING.md). Significant 
 
 For existing environments, preserve established identifiers during migration unless a mapping is recorded. Do not rename historical records without retaining their old path/ID in a migration map.
 
+Task directories follow the ID-plus-slug form in the table above (`TASK-001-retroaldolase-design/`). Task paths abbreviated to `tasks/TASK-001/` in the format examples and worked example are illustrative only; new task directories should include the slug.
+
 ### Mandatory artifact filename format
 
 All contributors and automated workflows must use the same component order for generated
@@ -839,7 +841,7 @@ the on-disk filename if it contains characters unsupported by a contributor's op
 results/
 └── TASK-014/
     └── RUN-20261116-001/
-        ├── run_metadata.json
+        ├── run.json
         ├── provenance.json
         └── artifacts/
             └── 6afb145e_antibmpnn_20261116T143406Z_2465ae_model020_n0.0_t0.1.fa

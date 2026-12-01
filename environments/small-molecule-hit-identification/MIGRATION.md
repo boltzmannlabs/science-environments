@@ -21,6 +21,8 @@ The original prompts, agent reports, assessments, and analysis outputs retain th
 
 The original workspaces provided six files used by ten receipt-verified D2R jobs and two files used by the Mpro docking job. The run records link those snapshots to the parameters captured at submission and to selected events from the original agent traces. The D2R follow-up calls have narrower provenance. Whole-workflow timestamps, execution code revisions, resolved backend settings, and worker logs remain unavailable. An original Mpro source checksum manifest is unavailable. The source input manifest documents the SHA-256 checksums reconstructed from the pinned Git blobs.
 
+Layout choices follow the root naming table: task directories use the ID-plus-slug form and run records are named `run.json`. No `src/` or `tests/` directory is included because the environment has no reusable package or test suite; `scripts/validate_run_records.py` is its technical check.
+
 ## Historical artifact filenames
 
 The seven derived result files match their original workspace files byte for byte. Their normalized names use the content checksum and original path to identify each file, `python` as the producing tool, the UTC time of the successful write recorded in the agent trace, and the run reference from `run.json`.

@@ -277,7 +277,7 @@ tasks/
 runs/
 └── TASK-014/
     └── RUN-20261116-001/
-        └── run_metadata.json
+        └── run.json
 
 results/
 └── TASK-014/
@@ -289,6 +289,8 @@ results/
 ```
 
 A task can have multiple runs. Every run must point to one stable task ID. Every result and artifact must point to the run that produced it. Do not infer this relationship from a descriptive folder name alone.
+
+Task directories use the ID plus a descriptive slug, as shown above; examples that abbreviate the path to `tasks/TASK-001/` are illustrative only. Run records are named `run.json`.
 
 ### 5. Preserve original tool names for provenance
 
