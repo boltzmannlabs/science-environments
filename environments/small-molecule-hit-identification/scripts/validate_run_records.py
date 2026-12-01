@@ -2,6 +2,7 @@
 """Validate the published hit-identification runs and their pinned evidence."""
 
 import argparse
+import ast
 from collections import Counter, defaultdict
 import csv
 from datetime import datetime
@@ -9,7 +10,6 @@ from functools import lru_cache
 import hashlib
 import io
 import json
-import math
 from pathlib import Path
 import re
 import subprocess
@@ -32,7 +32,9 @@ MISSING_FIELDS = (
     "started_at", "completed_at", "code_commit", "resolved_config_snapshot",
     "resolved_config_sha256", "backend_runtime_settings", "worker_logs",
 )
-COVERAGE_COLUMNS = ("entry_id", "role", "numeric_score_rows", "pose_exported")
+COVERAGE_COLUMNS = (
+    "entry_id", "role", "csv_rows", "successful_score_rows", "pose_exported", "status", "failure_reason"
+)
 MPRO_CONTROLS = {"remdesivir", "ritonavir"}
 
 
@@ -247,6 +249,18 @@ def validate_artifacts(result_dir, run, provenance, trace):
     return originals, review_path
 
 
+def mpro_failure_marker(row):
+    score = float(row["Score"])
+    pose_failed = row["Pose"] == "-1"
+    interactions = ast.literal_eval(row["Interactions"])
+    interaction_failed = bool(interactions) and interactions[0][0] == "Docking failed"
+    markers = (score == 100.0, pose_failed, interaction_failed)
+    require(len(set(markers)) == 1, f"Inconsistent Mpro failure markers for {row['NAMES']}: {markers}")
+    reason = interactions[0][1] if interaction_failed else ""
+    require(not interaction_failed or (isinstance(reason, str) and reason), "Missing Mpro failure reason")
+    return all(markers), reason
+
+
 def verify_mpro_exports(directory, trace, entry_ids):
     job_id = trace["output_checks"]["job_id"]
     files = {entry["original_filename"]: entry for entry in trace["workspace_evidence"]}
@@ -255,14 +269,20 @@ def verify_mpro_exports(directory, trace, entry_ids):
     for name in (score_name, pose_name):
         evidence = files[name]
         checked_file(directory / name, evidence["sha256"], evidence["bytes"])
-    scores, ligands = Counter(), {}
+    csv_counts, successful, failures, reasons, ligands = Counter(), Counter(), Counter(), {}, {}
     for row in csv_rows(directory / score_name):
         name = row["NAMES"]
         require(name in entry_ids, f"Unexpected score export entry {name}")
         ligand = int(row["Ligand_no"])
         require(ligands.setdefault(ligand, name) == name, f"Multiple entries for ligand number {ligand}")
-        if row["Score"].strip() and math.isfinite(float(row["Score"])):
-            scores[name] += 1
+        failed, reason = mpro_failure_marker(row)
+        csv_counts[name] += 1
+        if failed:
+            failures[name] += 1
+            reasons.setdefault(name, reason)
+            require(reasons[name] == reason, f"Multiple Mpro failure reasons for {name}")
+        else:
+            successful[name] += 1
     require(len(ligands) == len(set(ligands.values())), "Multiple ligand numbers for one entry")
     with ZipFile(directory / pose_name) as archive:
         require(archive.testzip() is None, "Mpro pose archive CRC check failed")
@@ -278,8 +298,11 @@ def verify_mpro_exports(directory, trace, entry_ids):
     return [{
         "entry_id": name,
         "role": "control" if name in MPRO_CONTROLS else "candidate",
-        "numeric_score_rows": str(scores[name]),
+        "csv_rows": str(csv_counts[name]),
+        "successful_score_rows": str(successful[name]),
         "pose_exported": "1" if name in with_poses else "0",
+        "status": "docking_failed" if failures[name] else "scored",
+        "failure_reason": reasons.get(name, ""),
     } for name in entry_ids]
 
 
@@ -295,41 +318,61 @@ def validate_mpro(run_dir, trace, assessment, profile, exports):
     require(entries and tuple(entries[0]) == COVERAGE_COLUMNS
             and [entry["entry_id"] for entry in entries] == entry_ids,
             "Mpro coverage table disagrees with submitted entries")
-    require(all(entry["role"] == ("control" if entry["entry_id"] in MPRO_CONTROLS else "candidate")
-                and entry["pose_exported"] in {"0", "1"}
-                and int(entry["numeric_score_rows"]) >= 0 for entry in entries),
-            "Invalid Mpro coverage row")
-    scored = [entry for entry in entries if int(entry["numeric_score_rows"])]
+    for entry in entries:
+        valid_status = entry["status"] in {"scored", "docking_failed"}
+        valid_counts = entry["csv_rows"].isdigit() and entry["successful_score_rows"].isdigit()
+        valid_role = entry["role"] == ("control" if entry["entry_id"] in MPRO_CONTROLS else "candidate")
+        require(valid_status and valid_counts and valid_role and entry["pose_exported"] in {"0", "1"},
+                "Invalid Mpro coverage row")
+        if entry["status"] == "docking_failed":
+            require(int(entry["successful_score_rows"]) == 0 and int(entry["pose_exported"]) == 0
+                    and entry["failure_reason"], f"Invalid failed Mpro coverage row: {entry['entry_id']}")
+        else:
+            require(int(entry["successful_score_rows"]) > 0
+                    and int(entry["csv_rows"]) == int(entry["successful_score_rows"])
+                    and int(entry["pose_exported"]) == 1 and not entry["failure_reason"],
+                    f"Invalid scored Mpro coverage row: {entry['entry_id']}")
+    scored = [entry for entry in entries if entry["status"] == "scored"]
+    failed = [entry for entry in entries if entry["status"] == "docking_failed"]
     candidates = [entry for entry in entries if entry["role"] == "candidate"]
     scored_candidates = [entry for entry in scored if entry["role"] == "candidate"]
-    missing = [entry["entry_id"] for entry in scored if entry["pose_exported"] == "0"]
+    without_sdf = [entry for entry in entries if entry["pose_exported"] == "0"]
+    failed_without_sdf = [entry for entry in failed if entry["pose_exported"] == "0"]
     original = assessment["coverage"]
     counts = {
         "submitted_entries": len(entries), "candidate_entries": len(candidates), "control_entries": len(MPRO_CONTROLS),
-        "numeric_score_rows": sum(int(entry["numeric_score_rows"]) for entry in entries),
+        "csv_rows": sum(int(entry["csv_rows"]) for entry in entries),
+        "successful_score_rows": sum(int(entry["successful_score_rows"]) for entry in entries),
+        "failure_rows": sum(1 for entry in failed for _ in range(int(entry["csv_rows"]))),
         "scored_entries": len(scored), "scored_candidate_entries": len(scored_candidates),
-        "scoring_failures": len(entries) - len(scored),
+        "scoring_failures": len(failed), "failed_entry_ids": [entry["entry_id"] for entry in failed],
         "entries_with_sdf": sum(int(entry["pose_exported"]) for entry in entries),
         "candidate_entries_with_sdf": sum(int(entry["pose_exported"]) for entry in candidates),
         "control_entries_with_sdf": sum(int(entry["pose_exported"]) for entry in entries if entry["role"] == "control"),
-        "scored_entries_without_sdf": len(missing), "scored_entry_ids_without_sdf": missing,
+        "entries_without_sdf": len(without_sdf), "failed_entries_without_sdf": len(failed_without_sdf),
         "candidates_excluded_before_submission": profile["inputs"]["source_record_count"] - len(candidates),
     }
     require(all(checks[key] == value for key, value in counts.items()), "Mpro trace does not match per-entry coverage")
     crosswalk = {
-        "submitted": "submitted_entries", "docked_with_score": "scored_entries", "candidates": "candidate_entries",
+        "submitted": "submitted_entries", "candidates": "candidate_entries",
         "controls": "control_entries", "excluded_from_docking": "candidates_excluded_before_submission",
-        "sdf_pose_gap": "scored_entries_without_sdf",
     }
-    require(all(original[key] == counts[field] for key, field in crosswalk.items())
-            and all(re.search(rf"\b{re.escape(name)}\b", original["sdf_gap_detail"]) for name in missing),
-            "Mpro assessment disagrees with reconciled counts or missing-pose IDs")
+    reported = checks["assessment_reported"]
+    require(all(original[key] == counts[field] for key, field in crosswalk.items()),
+            "Mpro assessment disagrees with submitted-entry counts")
+    require(original["docked_with_score"] == reported["docked_with_score"]
+            == counts["scored_entries"] + counts["scoring_failures"],
+            "Mpro agent-reported score total does not reconcile with platform failures")
+    require(original["sdf_pose_gap"] == reported["sdf_pose_gap"] == counts["entries_without_sdf"],
+            "Mpro agent-reported SDF gap does not reconcile with coverage")
+    require(all(re.search(rf"\b{re.escape(entry['entry_id'])}\b", original["sdf_gap_detail"])
+                for entry in failed), "Mpro assessment omits a failed-entry ID")
     require(checks["zip_integrity"] == "passed", "Mpro pose archive integrity was not verified")
     if exports:
         require(verify_mpro_exports(exports, trace, entry_ids) == entries, "Mpro raw exports disagree with coverage table")
     print(f"Mpro {'raw exports and coverage table' if exports else 'committed coverage table'}: "
           f"{counts['scored_entries']} scored, {counts['scoring_failures']} scoring failures, "
-          f"{counts['entries_with_sdf']} SDF exports, {len(missing)} scored entries without an SDF")
+          f"{counts['entries_with_sdf']} SDF exports, {len(failed_without_sdf)} failed entries without an SDF")
 
 
 def validate_run(run_path, profile, benchmarks, exports):

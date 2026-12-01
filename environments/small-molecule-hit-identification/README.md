@@ -22,7 +22,7 @@ python -m pip install PyYAML==6.0.3
 python environments/small-molecule-hit-identification/scripts/validate_run_records.py --fetch-pins
 ```
 
-The validator checks the task, profile, run, result, and benchmark references. It rehashes pinned source blobs, submitted files, and original result artifacts, checks JSON and YAML, and reconciles the Mpro coverage table with the trace and assessment. If you have the original Mpro score CSV and SDF ZIP, pass `--mpro-exports DIRECTORY` to verify their recorded checksums and derive coverage directly from both exports.
+The validator checks the task, profile, run, result, and benchmark references. It rehashes pinned source blobs, submitted files, and original result artifacts, checks JSON and YAML, and reconciles the Mpro coverage table with the trace while preserving the agent assessment as submitted. If you have the original Mpro score CSV and SDF ZIP, pass `--mpro-exports DIRECTORY` to verify their recorded checksums, recognise the platform failure markers, and derive coverage directly from both exports.
 
 ## Environment documentation
 

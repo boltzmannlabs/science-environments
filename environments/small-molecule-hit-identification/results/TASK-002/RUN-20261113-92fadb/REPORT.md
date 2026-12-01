@@ -9,7 +9,7 @@
 
 The agent reported the task complete with a shortlist, priorities, and gaps in the pose export. The [original agent report](agent-report.md) describes the method, ranking, and limitations. The [evaluator review](benchmark-review.md) records the historical comparison with the [benchmark criteria](../../../benchmark/definitions/BM-002/README.md).
 
-The Vina CSV contains 3,876 numeric pose-score rows for all 399 submitted entries, including all 397 candidates and both controls. There were zero scoring failures. The SDF archive contains 392 files, covering 390 candidates and both controls. The seven other candidates have scores and lack SDF exports. One library entry was excluded before submission. [Per-entry coverage](../../../runs/TASK-002/RUN-20261113-92fadb/output-coverage.csv)
+The Vina CSV contains 3,876 rows: 3,869 successful pose-score rows and seven platform-recorded failure rows. 390 of 397 candidates and both controls scored; seven candidates failed. The failure rows use the platform markers `Score=100.0`, `Pose=-1`, and `Docking failed`. The SDF archive contains 392 files, covering the 390 scored candidates and both controls. One library entry was excluded before submission. [Per-entry coverage](../../../runs/TASK-002/RUN-20261113-92fadb/output-coverage.csv)
 
 ## Preserved files
 
