@@ -10,7 +10,7 @@
 - [Original task definition](https://github.com/boltzmannlabs/science-environments/blob/2bf46f0ef9a11e3cd30b23cc8be2a5ac6b2555d9/environments/hit-identification/tasks/task_002_sars_cov2_mpro_hit_prioritisation.md) and [original execution prompt](execution-prompt.md)
 
 Resolve the input paths below from the original environment root. The files are in the [pinned source bundle](https://github.com/boltzmannlabs/science-environments/tree/2bf46f0ef9a11e3cd30b23cc8be2a5ac6b2555d9/environments/hit-identification/inputs).
-The historical source manifest predates these inputs. The migration records their checksums from the pinned Git files.
+An original Mpro source checksum manifest is unavailable. The legacy manifest in the pinned revision predates these inputs. The migration reconstructed the SHA-256 checksums directly from the file blobs at the pinned Git revision.
 
 ## Objective
 

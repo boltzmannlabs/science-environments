@@ -9,7 +9,7 @@
 
 The agent reported the task complete with a shortlist, priorities, and gaps in the pose export. The [original agent report](agent-report.md) describes the method, ranking, and limitations. The [evaluator review](benchmark-review.md) records the historical comparison with the [benchmark criteria](../../../benchmark/definitions/BM-002/README.md).
 
-The recovered Vina CSV has scores for all 399 submitted entries, including 397 candidates and two controls. The SDF archive has 392 ligand files, with seven scored entries lacking an SDF export. The historical evaluator used a count of 390 scored candidates and identifies His41 in the reference dyad. Its original comparison is preserved. Evidence is computational.
+The Vina CSV contains 3,876 numeric pose-score rows for all 399 submitted entries, including all 397 candidates and both controls. There were zero scoring failures. The SDF archive contains 392 files, covering 390 candidates and both controls. The seven other candidates have scores and lack SDF exports. One library entry was excluded before submission. [Per-entry coverage](../../../runs/TASK-002/RUN-20261113-92fadb/output-coverage.csv)
 
 ## Preserved files
 

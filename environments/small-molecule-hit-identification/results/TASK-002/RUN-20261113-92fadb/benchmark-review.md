@@ -4,13 +4,20 @@
 - Run ID `RUN-20261113-92fadb`
 - [Benchmark definition and published reference](../../../benchmark/definitions/BM-002/README.md)
 
+## Output reconciliation
+
+The score CSV contains 3,876 numeric pose-score rows across all 399 submitted entries. All 397 candidates and both controls received scores, with zero scoring failures. The SDF archive contains 392 entries, including 390 candidates and both controls. The seven candidates without an SDF still have numeric CSV scores. One separate library entry was excluded before submission. [Per-entry coverage](../../../runs/TASK-002/RUN-20261113-92fadb/output-coverage.csv) · [Execution trace](../../../runs/TASK-002/RUN-20261113-92fadb/execution-trace.json) · [Agent assessment](assessment.json)
+
+The original evaluator classified the seven missing pose exports as failures and reported 390 of 397 candidates scored. Its comparison values and ranks below are retained as reported. [Original evaluator review](https://github.com/boltzmannlabs/science-environments/blob/a3c659e610d9560cb1bddc01f01699d177223e3c/environments/small-molecule-hit-identification/benchmark/task_002_sars_cov2_mpro_hit_prioritisation.md)
+
 ## Agent Results
 
 Result files: [original agent report](agent-report.md).
 
 | Stage | Agent execution | Outcome |
 | --- | --- | --- |
-| Docking | Platform Vina; 397 candidates and 2 controls; exhaustiveness 16 (agent-stated) | 390/397 scored; 7 failed |
+| Docking | Platform Vina on 397 candidates and two controls, exhaustiveness 16 | 399/399 scored, including 397/397 candidates. Zero scoring failures. |
+| Pose export | SDF archive mapped by ligand number to the score CSV | 392/399 entries have SDFs. Seven scored candidates have no SDF export. |
 | Reference controls | Same run | Remdesivir −7.664; ritonavir −7.239 kcal/mol |
 | Active-site engagement | Per-pose pocket contacts; dyad qualifier CYS145/HIS164 | All 20 poses in the N3 pocket, each within 4 Å of HIS41 or CYS145 |
 | Shortlist | 20 lowest Vina scores | DB12457, DB03363, DB12318, DB14773, DB00696, DB13345, DB11878, DB000320, DB11913, DB04023, DB06455, DB02498, DB14859, DB00303, DB00673, DB00402, DB00203, DB01232, DB06590, DB12760 |
@@ -43,6 +50,6 @@ Result files: [original agent report](agent-report.md).
 | Mol184 | −8.2 | −7.517 | 95 |
 | Mol188 | −8.1 | −7.280 | 158 |
 
-Agent rank is the position among the 390 scored candidates; — = not in the supplied library.
+Agent ranks are the values reported by the original evaluator. An em dash indicates an entry outside the supplied library.
 
 Agreement (Spearman ρ): 0.60 (n = 243, deposited scores); 0.65 (n = 18, Table 1).

@@ -11,7 +11,18 @@ This environment documents tasks that prioritise candidates from a fixed small-m
 
 Start with the task definition and its configuration profile. Open the pinned source bundle from the configuration and resolve its input paths from the original environment root. Supply the execution agent with the selected task and its declared inputs. The benchmark definitions and historical results are evaluator materials.
 
-The run records link to receipt-verified input snapshots, settings captured at submission, and selected agent-side trace events. The traces identify the original workspace outputs by filename and checksum. Backend runtime settings and worker logs remain unverified.
+The reconstructed task profiles document the published input and output contract. The run records separately link the receipt-verified submitted files, client-side settings, and selected agent-side events. Historical start and finish times, exact execution code revisions, resolved backend settings, and worker logs are marked unavailable.
+
+## Validate the records
+
+From the repository root, install PyYAML and run the validator with Python 3.12.
+
+```sh
+python -m pip install PyYAML==6.0.3
+python environments/small-molecule-hit-identification/scripts/validate_run_records.py --fetch-pins
+```
+
+The validator checks the task, profile, run, result, and benchmark references. It rehashes pinned source blobs, submitted files, and original result artifacts, checks JSON and YAML, and reconciles the Mpro coverage table with the trace and assessment. If you have the original Mpro score CSV and SDF ZIP, pass `--mpro-exports DIRECTORY` to verify their recorded checksums and derive coverage directly from both exports.
 
 ## Environment documentation
 
