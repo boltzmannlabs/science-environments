@@ -22,6 +22,9 @@ results/task-03-indole-forward-prediction/
 tasks/task-04-pdnhc-suzuki-miyaura-optimization/
 benchmarks/task-04-pdnhc-suzuki-miyaura-optimization/
 results/task-04-pdnhc-suzuki-miyaura-optimization/
+tasks/task-05-microwave-catalytic-amidation/
+benchmarks/task-05-microwave-catalytic-amidation/
+results/task-05-microwave-catalytic-amidation/
 tasks/task-06-green-solvent-suzuki-optimization/
 benchmarks/task-06-green-solvent-suzuki-optimization/
 results/task-06-green-solvent-suzuki-optimization/
@@ -67,6 +70,10 @@ No live Boltzmann job is run by these scripts. See [specification](ENVIRONMENT_S
 ## Task 04 — Pd-NHC Suzuki–Miyaura blind optimization
 
 [Task](tasks/task-04-pdnhc-suzuki-miyaura-optimization/README.md) · [Benchmark](benchmarks/task-04-pdnhc-suzuki-miyaura-optimization/README.md) · [Results](results/task-04-pdnhc-suzuki-miyaura-optimization/README.md). Multi-tool blind product prediction, Pd-NHC-constrained design and loading-aware frozen-yield analysis; no experimental validation.
+
+## Task 05 — Microwave catalytic amidation blind study
+
+[Task](tasks/task-05-microwave-catalytic-amidation/README.md) · [Benchmark](benchmarks/task-05-microwave-catalytic-amidation/README.md) · [Results](results/task-05-microwave-catalytic-amidation/README.md). Blind microwave-assisted catalytic amidation condition audit; verified contextual amidation literature and a catalytic local design campaign with QC-flagged prior yields; no experimental validation.
 
 ## Task 06 — Green-solvent Suzuki–Miyaura optimization
 
