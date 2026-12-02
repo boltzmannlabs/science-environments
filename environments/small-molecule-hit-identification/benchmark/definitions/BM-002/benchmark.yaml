@@ -1,0 +1,26 @@
+benchmark_id: BM-002
+title: SARS-CoV-2 Mpro hit prioritisation
+version: 1
+task_ids:
+  - TASK-002
+task_definition: ../../../tasks/TASK-002-sars-cov2-mpro-hit-prioritisation/task.md
+objective: Compare the task shortlist and priorities with the published Mpro screening study.
+dataset:
+  name: Published Mpro screening study and deposited scores
+  source: https://doi.org/10.1155/2021/1901484
+  evidence_type: literature_reported
+  reference_tables:
+    - https://github.com/boltzmannlabs/science-environments/blob/2bf46f0ef9a11e3cd30b23cc8be2a5ac6b2555d9/environments/hit-identification/benchmark/task_002_deposited_docking_scores.csv
+    - https://github.com/boltzmannlabs/science-environments/blob/2bf46f0ef9a11e3cd30b23cc8be2a5ac6b2555d9/environments/hit-identification/benchmark/task_002_published_table1.csv
+protocol:
+  definition: README.md
+  split_strategy: Fixed supplied libraries
+  metrics:
+    - name: shortlist_overlap
+      definition: Count of shared compound IDs among the published shortlist entries present in the supplied libraries.
+    - name: priority_overlap
+      definition: Count of shared compound IDs between the agent and published priorities.
+    - name: docking_score_agreement
+      definition: Spearman correlation on common scored compound IDs for each reference table.
+acceptance:
+  criteria: README.md#evaluation-criteria
