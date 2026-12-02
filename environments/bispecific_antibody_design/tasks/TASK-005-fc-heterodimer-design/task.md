@@ -33,12 +33,12 @@ Engineer an Fc CH3 interface that favors the intended AB heterodimer over AA and
 | Assembly preference | AB versus relaxed AA/BB scores | Preserve state identities and the declared fitness/sign definition. |
 | Design integrity | Protected residues, chain asymmetry and structural context | Keep assembly predictions separate from binding and production yield. |
 
-Published values and detailed protocol: [task benchmark](../../benchmark/definitions/fc-heterodimer-design/reference.md). Source: [Leaver-Fay et al.](https://doi.org/10.1016/j.str.2016.02.013).
+Published values and detailed protocol: [task benchmark](../../benchmark/definitions/TASK-005-fc-heterodimer-design/reference.md). Source: [Leaver-Fay et al.](https://doi.org/10.1016/j.str.2016.02.013).
 
 ## Expected Output
 
 **Format:** `bispecific_fc_design_bundle`\
-**Directory:** `results/fc-heterodimer-design/<RUN-ID>/`
+**Directory:** `results/TASK-005-fc-heterodimer-design/<RUN-ID>/`
 
 - Chain-specific sequences/mutations, `assembly_states.csv`, negative-state records, `candidates.csv`, `metrics.csv` and all evaluated models/native scores.
 - Structural/atom maps, per-pair comparisons and sidechain-recovery records where references are available.

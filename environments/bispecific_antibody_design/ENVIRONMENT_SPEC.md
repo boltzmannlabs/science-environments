@@ -35,7 +35,7 @@ The [environment README](README.md) and folder guides provide navigation. Guide-
 
 ## Identity and configuration
 
-Task names are shared across task directories, configuration task folders, runs, results and benchmark folders. Metadata retains stable task IDs `TASK-001`–`TASK-005` and the corresponding run IDs. Benchmark references identify the associated task. The [task catalogue](tasks/README.md) records the initial-to-stable ID migration.
+The full task folder name combines its stable ID and descriptive slug, for example `TASK-001-tnf-il23-tandem-vhh-design`. This exact name replaces `<task-name>` across task directories, configuration task folders, runs, results and benchmark folders. Metadata retains stable task IDs `TASK-001`–`TASK-005` and the corresponding run IDs. Benchmark references identify the associated task. The [task catalogue](tasks/README.md) records the initial-to-stable ID migration.
 
 Profiles belong in `config/tasks/<task-name>/<RUN-ID>.json`, with `config_id`, `task_id`, `run_id` and configuration version. The filename and metadata identify the same run. Every execution belongs to one stable `task_id` and one task-scoped `run_id`. Configuration, run, result and evaluation records carry the same identities. Record the configuration version/hash, actual software revisions, model/checkpoint identities, seeds, finite budget and declared selection rule. Preserve exact effective settings in `runs/<task-name>/<RUN-ID>/resolved_config.json`.
 

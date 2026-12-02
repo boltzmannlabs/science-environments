@@ -4,13 +4,13 @@ Each `tasks/<task-name>/task.md` defines its target, inputs, design constraints,
 
 | Task | Scientific assignment | Benchmark |
 |---|---|---|
-| [TNF-α × IL-23](tnf-il23-tandem-vhh-design/task.md) | Tandem VHH domain order and linker design | [Reference](../benchmark/definitions/tnf-il23-tandem-vhh-design/reference.md) |
-| [TNF-α × IL-6R](tnf-il6r-tandem-scfv-optimization/task.md) | Tandem scFv architecture optimization | [Reference](../benchmark/definitions/tnf-il6r-tandem-scfv-optimization/reference.md) |
-| [EGFR × MET](egfr-met-arm-optimization/task.md) | EGFR-arm mutation-effect assessment | [Reference](../benchmark/definitions/egfr-met-arm-optimization/reference.md) |
-| [EGFR × IL-12/IL-23](egfr-il12-il23-chain-pairing/task.md) | CH1–Cκ heavy/light-chain pairing | [Reference](../benchmark/definitions/egfr-il12-il23-chain-pairing/reference.md) |
-| [Fc heterodimer](fc-heterodimer-design/task.md) | Intended versus competing Fc assembly | [Reference](../benchmark/definitions/fc-heterodimer-design/reference.md) |
+| [TASK-001 · TNF-α × IL-23](TASK-001-tnf-il23-tandem-vhh-design/task.md) | Tandem VHH domain order and linker design | [Reference](../benchmark/definitions/TASK-001-tnf-il23-tandem-vhh-design/reference.md) |
+| [TASK-002 · TNF-α × IL-6R](TASK-002-tnf-il6r-tandem-scfv-optimization/task.md) | Tandem scFv architecture optimization | [Reference](../benchmark/definitions/TASK-002-tnf-il6r-tandem-scfv-optimization/reference.md) |
+| [TASK-003 · EGFR × MET](TASK-003-egfr-met-arm-optimization/task.md) | EGFR-arm mutation-effect assessment | [Reference](../benchmark/definitions/TASK-003-egfr-met-arm-optimization/reference.md) |
+| [TASK-004 · EGFR × IL-12/IL-23](TASK-004-egfr-il12-il23-chain-pairing/task.md) | CH1–Cκ heavy/light-chain pairing | [Reference](../benchmark/definitions/TASK-004-egfr-il12-il23-chain-pairing/reference.md) |
+| [TASK-005 · Fc heterodimer](TASK-005-fc-heterodimer-design/task.md) | Intended versus competing Fc assembly | [Reference](../benchmark/definitions/TASK-005-fc-heterodimer-design/reference.md) |
 
-Use stable IDs `TASK-001`–`TASK-005` in configuration, run, result and benchmark metadata. Use the same task name in configuration task folders, run/result paths and benchmark folders. Reference assessment preserves source identities; new designs follow the task's permitted edits and use matched controls.
+Use stable IDs `TASK-001`–`TASK-005` in configuration, run, result and benchmark metadata. Use the complete task folder name, including its task number, in configuration task folders, run/result paths and benchmark folders. Reference assessment preserves source identities; new designs follow the task's permitted edits and use matched controls.
 
 [Configuration](../config/README.md) · [Runs](../runs/README.md) · [Results](../results/README.md) · [Benchmarks](../benchmark/README.md)
 

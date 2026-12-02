@@ -34,7 +34,7 @@ bispecific_antibody_design/
 | [benchmark](benchmark/README.md) | Published computational references, source data and comparisons |
 | [tests](tests/README.md) | Environment validation and scientific tests |
 
-Use the same task name across task directories, configuration task folders, runs, results and benchmark folders. Records retain the associated stable task ID (`TASK-001`–`TASK-005`) and run ID for traceability. The tree defines the layout; run-specific files are created during actual executions. [ENVIRONMENT_SPEC.md](ENVIRONMENT_SPEC.md) defines the scientific contract, [STATUS.md](STATUS.md) records current coverage, and [MODELS_AND_TOOLS.md](MODELS_AND_TOOLS.md) describes method selection.
+Use the same full task name, including its task number, across task directories, configuration task folders, runs, results and benchmark folders. For example, `<task-name>` is `TASK-001-tnf-il23-tandem-vhh-design` in every path above. Records retain the associated stable task ID (`TASK-001`–`TASK-005`) and run ID for traceability. The tree defines the layout; run-specific files are created during actual executions. [ENVIRONMENT_SPEC.md](ENVIRONMENT_SPEC.md) defines the scientific contract, [STATUS.md](STATUS.md) records current coverage, and [MODELS_AND_TOOLS.md](MODELS_AND_TOOLS.md) describes method selection.
 
 Follow the [contribution guide](../../CONTRIBUTING.md) for artifact naming and provenance.
 

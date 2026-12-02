@@ -60,25 +60,26 @@ def validate(root):
             require((path.parent / unquote(parsed.path)).resolve().exists(), f"Broken link: {path}: {target}")
             links += 1
 
-    expected_dirs = {slug for slug, _ in TASKS.values()}
+    expected_dirs = {f"{task_id}-{slug}" for task_id, (slug, _) in TASKS.items()}
     actual_dirs = {p.name for p in (root / "tasks").iterdir() if p.is_dir()}
-    require(actual_dirs == expected_dirs, "Task folders must use the descriptive task names")
-    expected_benchmarks = {slug for slug, _ in TASKS.values()}
+    require(actual_dirs == expected_dirs, "Task folders must use the full numbered task names")
+    expected_benchmarks = expected_dirs
     actual_benchmarks = {p.name for p in (root / "benchmark/definitions").iterdir() if p.is_dir()}
-    require(actual_benchmarks == expected_benchmarks, "Benchmark folders must use task names only")
+    require(actual_benchmarks == expected_benchmarks, "Benchmark folders must match the full task folder names")
     references = {}
     for task_id, (slug, _) in TASKS.items():
-        task = (root / "tasks" / slug / "task.md").read_text()
+        task_name = f"{task_id}-{slug}"
+        task = (root / "tasks" / task_name / "task.md").read_text()
         require(task.startswith(f"# {task_id} — "), f"Task title mismatch: {task_id}")
         require(re.findall(r"^## (.+)$", task, re.M) == list(TASK_SECTIONS), f"Task sections: {task_id}")
         for field in (f"- Task ID: {task_id}", "- Environment: bispecific_antibody_design", "- Status: planned"):
             require(field in task.split("## Description", 1)[0], f"Missing task metadata: {task_id}: {field}")
-        require(f"results/{slug}/<RUN-ID>/" in task, f"Result task name mismatch: {task_id}")
-        reference = (root / "benchmark/definitions" / slug / "reference.md").read_text()
+        require(f"results/{task_name}/<RUN-ID>/" in task, f"Result task name mismatch: {task_id}")
+        reference = (root / "benchmark/definitions" / task_name / "reference.md").read_text()
         require(f"**Task ID:** `{task_id}`" in reference, f"Benchmark task mismatch: {slug}")
         require(re.findall(r"^## (.+)$", reference, re.M) == ["Published Results", "Evaluation Criteria"], f"Benchmark sections: {slug}")
-        require(f"../../../tasks/{slug}/task.md" in reference, f"Benchmark task link mismatch: {slug}")
-        require(f"../../benchmark/definitions/{slug}/reference.md" in task, f"Task benchmark link mismatch: {task_id}")
+        require(f"../../../tasks/{task_name}/task.md" in reference, f"Benchmark task link mismatch: {task_name}")
+        require(f"../../benchmark/definitions/{task_name}/reference.md" in task, f"Task benchmark link mismatch: {task_id}")
         references[task_id] = reference
 
     migration = markdown[root / "tasks/README.md"]
@@ -101,7 +102,7 @@ def validate(root):
     require("config/tasks/<task-name>.json" not in "\n".join(markdown.values()), "Flat task configuration path remains")
     require("<TASK-ID>" not in "\n".join(markdown.values()), "ID-based path placeholder remains")
     config_dir = root / "config/tasks"
-    task_ids_by_name = {slug: task_id for task_id, (slug, _) in TASKS.items()}
+    task_ids_by_name = {f"{task_id}-{slug}": task_id for task_id, (slug, _) in TASKS.items()}
     if config_dir.exists():
         for task_dir in config_dir.iterdir():
             require(task_dir.is_dir() and task_dir.name in task_ids_by_name, f"Invalid configuration task folder: {task_dir}")

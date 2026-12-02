@@ -2,7 +2,7 @@
 
 **Task ID:** `TASK-005`
 
-**Task:** [IgG Fc heterodimer design](../../../tasks/fc-heterodimer-design/task.md)
+**Task:** [IgG Fc heterodimer design](../../../tasks/TASK-005-fc-heterodimer-design/task.md)
 
 ## Published Results
 

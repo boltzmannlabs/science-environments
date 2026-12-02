@@ -2,7 +2,7 @@
 
 **Task ID:** `TASK-002`
 
-**Task:** [TNF-α × IL-6R tandem scFv optimization](../../../tasks/tnf-il6r-tandem-scfv-optimization/task.md)
+**Task:** [TNF-α × IL-6R tandem scFv optimization](../../../tasks/TASK-002-tnf-il6r-tandem-scfv-optimization/task.md)
 
 ## Published Results
 

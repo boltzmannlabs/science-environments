@@ -2,7 +2,7 @@
 
 **Task ID:** `TASK-004`
 
-**Task:** [EGFR × IL-12/IL-23 heavy/light-chain pairing](../../../tasks/egfr-il12-il23-chain-pairing/task.md)
+**Task:** [EGFR × IL-12/IL-23 heavy/light-chain pairing](../../../tasks/TASK-004-egfr-il12-il23-chain-pairing/task.md)
 
 ## Published Results
 

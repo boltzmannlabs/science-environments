@@ -2,7 +2,7 @@
 
 **Task ID:** `TASK-003`
 
-**Task:** [EGFR × MET arm optimization](../../../tasks/egfr-met-arm-optimization/task.md)
+**Task:** [EGFR × MET arm optimization](../../../tasks/TASK-003-egfr-met-arm-optimization/task.md)
 
 ## Published Results
 
