@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "frozen_by": "MAIN (session 20261120_071502_1bdda0)",
+  "frozen_utc": "2026-11-20T09:05:00Z",
+  "task": "task_003_pd1_framework_guided_cdr_design (fresh campaign fresh_mab_campaign_20261120T071458Z)",
+  "basis": {
+    "research_phase_review": "research/phase_review.json sha256 1ddfd9f4a2d488c367ad3da8d03d83fa0e48c6d69e2e287ceeec8000f9c41eb4 (verdict: PASS, 20/21 claims confirmed)",
+    "main_correction_to_research": "Research-phase blocker 'CAT-M grants absent (W1/W4/Boltz2/B15 blocked)' was inferred from the pre-supplied stale sidecar (state=not_supplied). MAIN session 20261120_071502_1bdda0 DOES hold live Boltzmann plugin tools (tool_catalog.main_session.json, 25 entries; verified via tool_search: boltzmann_submit/status/upload/download/fetch_tool_log). W1 (epitope_abgen PDB route) is therefore executable; Boltz2 concordance additionally has a proven LOCAL implementation (struct-filter env + /home/boltzmann10/.boltz/boltz2_conf.ckpt) used by the prior campaign.",
+    "w4_hotspot_label_correction": "Reviewer flag resolved: hotspot list F63,V64,L65,N66,Y68,Q75,T76,D77,K78,L79,A80,A81,P83,E84,I126,I134 is a subset of the 18-residue >=4-of-5 mask intersection (F63,V64,L65,N66,Y68,Q75,T76,D77,K78,L79,A80,A81,P83,E84,G124,I126,K131,I134), NOT '8 residues >=3-of-5'. W4 not executed this campaign (superseded by unblocked W1 epitope-conditioned lane); label corrected here for the record."
+  },
+  "target_and_inputs": {
+    "antigen": "human PD-1 ECD Q15116 mature 25-150 (126 aa), wild-type S93 (4ZQK S93C construct artifact NOT transferred)",
+    "epitope_mask": "26 residues F63..I134 (4ZQK PD-1-vs-PD-L1 CA<10A, UniProt numbering; construct index i = UniProt-24)",
+    "framework": "stage0_VH/VL per PMC12815924 Table 1 (IGHV3-23*01 + IGHJ4*02 FR4; IGKV1-5*01 + IGKJ1*01 FR4), germline CDR1/2, gly/ser placeholder CDR3s; source fasta sha256 aa5b18a97e51dcce647ec291a12b882cb4d455cda0881864ab92bc53693ea621 (byte-identical rebuild asserted in P0)",
+    "comparators_never_candidates": ["H965 (published final design; KD 81.6 nM SPR, individual published evidence)", "D12 (8AS0 sequence comparator)"]
+  },
+  "editable_cdr_declaration": {
+    "primary_lane_scope_W2_W3": "CDR-H3 (1-based H 99-107 in stage0 construct; redesign window length 7-18) + CDR-L3 (1-based L 89-98; window 9-11); framework byte-protected; VH/VL pairing protected",
+    "remote_lane_scope_W1": "mask_cdrs enum offers hcdr3|heavy_cdrs|all_cdrs only. Frozen choice: all_cdrs = CDR-H3 (7-18) + CDR-L3 (9-11) + CDR-H1/H2/L1/L2 at germline length only (H1 7, H2 6, L1 11, L2 7); framework still byte-protected by construction. Recorded as the optional secondary editable scope from the research portfolio, enabled for the remote lane only.",
+    "hard_protections": "FR-H1..FR-H4 / FR-L1..FR-L4 byte-identical to stage0 in every accepted candidate; paired VH/VL required; single-chain designs rejected"
+  },
+  "workflows_selected_for_execution": [
+    {"id": "W1", "route": "remote epitope_abgen (Boltzmann platform, PDB branch: antigen_pdb_path + antibody_pdb_path + mask_cdrs=all_cdrs + heavy_chain_id=H + light_chain_id=L + antigen_chain_ids=[A] + epitope_residues=26 mask in pose numbering A:<n> + samples_per_task=16 + seed=2026 + max_tokens=384)", "hypothesis": "residue-level epitope conditioning drives CDRs onto the ligand-binding surface", "raw_samples": 16, "submission_budget": "1 submission (never resubmit an accepted/ambiguous job)"},
+    {"id": "W2", "route": "local IgDesign fp16 (env igdesign, ckpt igdesign_acvr2b_holdout.ckpt, prior-campaign driver recipe, sequential seed scopes)", "hypothesis": "fixed-pose antigen+light-chain-conditioned inverse folding", "raw_samples": 32},
+    {"id": "W3", "route": "local DiffAb codesign_multicdrs [H_CDR3,L_CDR3] (env diffab, ckpt codesign_multicdrs.pt, seed 20261120, batch 8)", "hypothesis": "CDR backbone+sequence co-design explores conformations fixed-pose inverse folding cannot reach", "raw_samples": 32},
+    {"id": "W4", "route": "NOT EXECUTED", "reason": "superseded by unblocked W1 (both are pose-diverse remote lanes); hotspot label corrected; budget concentrated on W1+W2+W3"}
+  ],
+  "evaluation_protocol_frozen": {
+    "structure_prediction": "local Protenix (env protenix_fresh, model protenix_base_default_v1.0.0), sequence-only rediffusion (design poses NEVER scored as evidence; W3 pose-leakage rule)",
+    "screening_tier": "ALL unique pool candidates + H965 + D12 controls: 1 seed (101) x 5 samples, identical chain order (VH,VL,PD-1), stage-0 MSA reuse with query-row replacement where the prior-campaign prep path applies",
+    "refinement_tier": "shortlist (max 10, cap 4/lane) + both comparators: seeds 101,102,103 x 5 samples = 15 poses/record",
+    "pool_cap": "48 unique candidates (16/lane) after within-lane exact-pair dedup + near-duplicate clustering (identical CDR-H3+L3 keys collapse; if still >cap, greedy max-diversity by CDR-H3 edit distance; sequence-similarity rule only, NO outcome/score usage)",
+    "per_candidate_metrics": ["best/mean ipTM, complex pLDDT, CDR-H3/L3-region pLDDT", "epitope-contact fraction (antigen residues CA<10A of antibody CA, intersect 26-res mask / 26)", "paratope size + H/L split", "framework-retention invariant (must be exact; violation = reject)", "CDR-H3 conformational spread within lane (W3 diversity readout)", "sequence liabilities: unpaired-Cys-in-CDR, N-glycosylation NX(S/T) motif in CDR, gly/ser fraction >0.7 in CDR-H3", "novelty: CDR-H3/L3 edit distance + full-chain identity vs H965 and D12"],
+    "concordance": "local Boltz2 (struct-filter env, boltz2_conf.ckpt, seed 37, 1 sample, matched argv for every record incl. comparators) on shortlist + comparators; report sign-agreement of pairwise orderings vs Protenix; never average scorers",
+    "selection_rule_pre_registered": "eligible = framework-exact + in-window CDR lengths + pairing intact. Rank eligible by: (1) best screening ipTM; (2) epitope-contact fraction; (3) mean CDR pLDDT; (4) fewer sequence liabilities; (5) larger min(H965,D12) CDR-H3 distance. Shortlist size 10 max, cap 4 per lane. Comparators scored in-pipeline, labelled, never shortlisted.",
+    "explicitly_not_measured": ["affinity/KD for any new candidate", "functional PD-1/PD-L1 blockade", "panel AUROC/EF (no labelled panel in hand; one candidate cannot yield an AUROC)", "immunogenicity/humanization beyond listed sequence liabilities"]
+  },
+  "benchmark_comparison_labels": {
+    "individual": "per-candidate computed metrics above",
+    "published_panel_framing_only": "AUC 0.76 + EF1% 7.41 (745-antibody / 27-positive retrospective panel, tFold-Ag)",
+    "published_campaign_framing_only": "AUC 0.95 (paper's 40-design PD-1 retrospective subset)",
+    "published_reconstruction_framing_only": "CDR-H3 AAR 0.317 (SAbDab-22-DesignAb aggregate, epitope-informed tFold-Ag-ppi)",
+    "comparator_individual_published": "H965 KD 81.6 nM SPR (source-reported; transfers to nothing)"
+  },
+  "compute_coordination": {
+    "gpu_lock": "every heavy local GPU stage runs under nonblocking flock -n -E 75 /home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/.shared_gpu.lock held for the full tracked foreground job; exit 75 = resource wait (no job started), retry after native tracking; never race/terminate sibling tasks",
+    "remote": "W1 epitope_abgen: submit once, poll same doc_id in foreground, retain job identity"
+  },
+  "stage_plan": [
+    "P0: rebuild stage0 inputs (byte-identical assert) -> Protenix 15-pose stage0 (flock) -> select_and_gate -> fresh stage0_complex.pdb",
+    "W1: submit epitope_abgen (PDB route) with pose split; poll; download",
+    "W2: IgDesign 32 samples (flock)",
+    "W3: DiffAb 32 samples (flock)",
+    "POOL: dedup/cluster -> pool cap -> eval pool manifest",
+    "E1 screening: Protenix seed-101 x5 all pool + comparators (flock, chunked foreground)",
+    "E2 select shortlist per frozen rule -> refinement 15-pose tier (flock)",
+    "E3 Boltz2 concordance local (flock)",
+    "BUNDLE: pd1_results/ five files",
+    "REVIEW: hierarchy review (intermediate) -> final report"
+  ]
+}

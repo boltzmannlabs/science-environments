@@ -1,0 +1,675 @@
+{
+  "workflows": [
+    {
+      "id": "G1",
+      "objective": "Matched two-arm comparison of DiffAb codesign vs IgDesign fp16 CDR redesign on the fixed humanized IGHV3-23/IGKV1-5 framework conditioned on the same PD-1 complex, evaluated under a frozen matched stack with H965/D12 comparators, producing pd1_results/ with a five-class benchmark_comparison.csv"
+    }
+  ],
+  "endpoints": [
+    {
+      "id": "E01_framework_integrity",
+      "definition": {
+        "metric": "8 FR segments byte-identical to stage0 Table 1 framework (VH 1-25/33-51/58-98/FR-H4; VL 1-23/35-49/57-88/FR-L4)",
+        "unit": "pass/fail gate",
+        "regions": "FR-H1..H4, FR-L1..L4"
+      },
+      "control_id": "stage0 framework (aa5b18a9)",
+      "required": true
+    },
+    {
+      "id": "E02_cdr_length_pairing",
+      "definition": {
+        "metric": "CDR-H3 length 7-18, CDR-L3 length 9-11, paired VH/VL present",
+        "unit": "pass/fail gate",
+        "regions": "CDR-H3 H99-107 window, CDR-L3 L89-98 window"
+      },
+      "control_id": "stage0 germline CDR lengths",
+      "required": true
+    },
+    {
+      "id": "E03_sequence_validity_gates",
+      "definition": {
+        "metric": "chain type H/K via ANARCI kabat+chothia; no framework edits",
+        "unit": "pass/fail gate",
+        "regions": "full VH/VL"
+      },
+      "control_id": "ANARCI on stage0/H965/D12",
+      "required": true
+    },
+    {
+      "id": "E04_liability_gates",
+      "definition": {
+        "metric": "new-Cys and N-glyc NX(S/T) hard fails; deamid/oxidation/runs flags",
+        "unit": "flags + pass/fail",
+        "regions": "CDRs only"
+      },
+      "control_id": "H965/D12 same scan",
+      "required": true
+    },
+    {
+      "id": "E05_screening_iptm",
+      "definition": {
+        "metric": "Protenix best/mean ipTM over 5 poses seed 101, complex pLDDT",
+        "unit": "dimensionless score",
+        "regions": "full complex VH,VL,PD-1"
+      },
+      "control_id": "H965+D12 same batch",
+      "required": true
+    },
+    {
+      "id": "E06_refinement_iptm",
+      "definition": {
+        "metric": "Protenix best ipTM over 15 poses seeds 101/102/103",
+        "unit": "dimensionless score",
+        "regions": "shortlist + comparators"
+      },
+      "control_id": "H965+D12 same argv",
+      "required": true
+    },
+    {
+      "id": "E07_epitope_overlap",
+      "definition": {
+        "metric": "epitope-contact fraction = antigen residues CA<10A of antibody CA, intersect 26-res 4ZQK PD-L1 mask / 26",
+        "unit": "fraction of 26",
+        "regions": "PD-1 residues F63..I134 construct i=UniProt-24"
+      },
+      "control_id": "H965+D12 same metric",
+      "required": true
+    },
+    {
+      "id": "E08_paratope_contacts",
+      "definition": {
+        "metric": "paratope size H/L split, contacts CA<6A, CDR-H3/L3-region pLDDT (Kabat 95-102/89-97)",
+        "unit": "counts and pLDDT",
+        "regions": "CDR residues"
+      },
+      "control_id": "H965+D12 same metric",
+      "required": true
+    },
+    {
+      "id": "E09_boltz2_concordance",
+      "definition": {
+        "metric": "Boltz2 confidence score seed 37 1-sample; pairwise sign-agreement vs Protenix, never averaged",
+        "unit": "score + agreement rate",
+        "regions": "shortlist + comparators"
+      },
+      "control_id": "H965+D12 identical argv",
+      "required": true
+    },
+    {
+      "id": "E10_comparator_distance",
+      "definition": {
+        "metric": "CDR-H3/L3 edit distance + full-chain identity vs H965 and D12",
+        "unit": "edit distance / identity",
+        "regions": "CDR3s + full chain"
+      },
+      "control_id": "H965/D12 sequences",
+      "required": true
+    },
+    {
+      "id": "E11_selection_shortlist",
+      "definition": {
+        "metric": "deterministic rank: (1) best screening ipTM (2) epitope overlap (3) liability count (4) min comparator CDR-H3 distance; shortlist 10, cap 4/lane, BOTH cap readings",
+        "unit": "rank list",
+        "regions": "eligible candidates"
+      },
+      "control_id": "comparators never shortlisted",
+      "required": true
+    },
+    {
+      "id": "E12_arm_level_summary",
+      "definition": {
+        "metric": "arm-level median/quartile ipTM + overlap, matched stack/counts across arms",
+        "unit": "summary statistics",
+        "regions": "DiffAb arm vs IgDesign arm"
+      },
+      "control_id": "matched arms same stack",
+      "required": true
+    },
+    {
+      "id": "E13_published_framing",
+      "definition": {
+        "metric": "published panel AUROC 0.76 / EF1% 7.41 / campaign AUROC 0.95 / AAR 0.317 / H965 KD 81.6 nM as source_reported framing rows only",
+        "unit": "various (source_reported)",
+        "regions": "publication scope"
+      },
+      "control_id": "published scopes, never candidate rows",
+      "required": true
+    },
+    {
+      "id": "E14_historical_context",
+      "definition": {
+        "metric": "historical_context rows with campaign id + path + sha256 + tier + seed, never pooled",
+        "unit": "context rows",
+        "regions": "prior campaigns"
+      },
+      "control_id": "prior artifacts re-hashed at read",
+      "required": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "G1.P0_input_freeze",
+      "workflow": "G1",
+      "operation": "input_freeze",
+      "tool": "sha256sum",
+      "version": "coreutils",
+      "kind": "manual",
+      "parameters": {},
+      "seed": null,
+      "inputs": [
+        {
+          "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task3_subagent/task_003_pd1_framework_guided_cdr_design/run_004_diffab_igdesign_comparison/inputs/stage0_sequences.fasta",
+          "sha256": "aa5b18a97e51dcce647ec291a12b882cb4d455cda0881864ab92bc53693ea621",
+          "role": "framework+target"
+        },
+        {
+          "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task3_subagent/task_003_pd1_framework_guided_cdr_design/run_004_diffab_igdesign_comparison/inputs/stage0_complex.pdb",
+          "sha256": "acf76ca94d8dee743692db475ed41293d993f3b4f53c60cdc04ab29d0adb2547",
+          "role": "conditioning complex"
+        }
+      ],
+      "depends_on": [],
+      "outputs": [
+        {
+          "path": "inputs/input_manifest.json"
+        }
+      ],
+      "required_endpoints": [],
+      "cwd": ".",
+      "command": null,
+      "resources": {
+        "cpu": 1,
+        "ram_mb": 256,
+        "gpu": false
+      }
+    },
+    {
+      "id": "G1.D1_diffab_arm",
+      "workflow": "G1",
+      "operation": "cdr_codesign_design",
+      "tool": "DiffAb design_pdb.py codesign_multicdrs [H_CDR3,L_CDR3]",
+      "version": "diffab env ckpt 692113b6",
+      "kind": "local",
+      "parameters": {
+        "cdrs": [
+          "H_CDR3",
+          "L_CDR3"
+        ],
+        "num_samples": 32,
+        "batch": 8,
+        "config": "w3_h3l3_codesign.yml a042aac8",
+        "argv_provenance": "w3_design.sh 8fcf3731 frozen"
+      },
+      "seed": 20261123,
+      "inputs": [
+        {
+          "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task3_subagent/task_003_pd1_framework_guided_cdr_design/run_004_diffab_igdesign_comparison/inputs/stage0_sequences.fasta",
+          "sha256": "aa5b18a97e51dcce647ec291a12b882cb4d455cda0881864ab92bc53693ea621",
+          "role": "framework+target"
+        },
+        {
+          "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task3_subagent/task_003_pd1_framework_guided_cdr_design/run_004_diffab_igdesign_comparison/inputs/stage0_complex.pdb",
+          "sha256": "acf76ca94d8dee743692db475ed41293d993f3b4f53c60cdc04ab29d0adb2547",
+          "role": "conditioning complex"
+        }
+      ],
+      "depends_on": [
+        "G1.P0_input_freeze"
+      ],
+      "outputs": [
+        {
+          "path": "runs/out_h3l3_n32"
+        }
+      ],
+      "required_endpoints": [],
+      "cwd": ".",
+      "command": [
+        "bash",
+        "runs/d1_run.sh"
+      ],
+      "resources": {
+        "cpu": 4,
+        "ram_mb": 16000,
+        "gpu": true
+      }
+    },
+    {
+      "id": "G1.D2_igdesign_arm",
+      "workflow": "G1",
+      "operation": "cdr_lmdesign_redesign",
+      "tool": "IgDesign ESM-2 3B LMDesign fp16 antigen-conditioned",
+      "version": "igdesign env ckpt 7aa89778",
+      "kind": "local",
+      "parameters": {
+        "regions": [
+          "hcdr3[98,107) T=0.5",
+          "lcdr3[88,98) T=0.5"
+        ],
+        "seeds": "2000..2031",
+        "fp16": true,
+        "driver": "w2_design_driver_run004.py (RUN constant only changed, COND-6)"
+      },
+      "seed": 2000,
+      "inputs": [
+        {
+          "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task3_subagent/task_003_pd1_framework_guided_cdr_design/run_004_diffab_igdesign_comparison/inputs/stage0_sequences.fasta",
+          "sha256": "aa5b18a97e51dcce647ec291a12b882cb4d455cda0881864ab92bc53693ea621",
+          "role": "framework+target"
+        },
+        {
+          "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task3_subagent/task_003_pd1_framework_guided_cdr_design/run_004_diffab_igdesign_comparison/inputs/stage0_complex.pdb",
+          "sha256": "acf76ca94d8dee743692db475ed41293d993f3b4f53c60cdc04ab29d0adb2547",
+          "role": "conditioning complex"
+        }
+      ],
+      "depends_on": [
+        "G1.P0_input_freeze"
+      ],
+      "outputs": [
+        {
+          "path": "runs/W2/outputs/w2_samples_raw.csv"
+        }
+      ],
+      "required_endpoints": [],
+      "cwd": ".",
+      "command": [
+        "bash",
+        "runs/d2_run.sh"
+      ],
+      "resources": {
+        "cpu": 4,
+        "ram_mb": 28000,
+        "gpu": true
+      }
+    },
+    {
+      "id": "G1.C1_collect_dedup_gates",
+      "workflow": "G1",
+      "operation": "collect_dedup_gates",
+      "tool": "ev_gateseq.py a1e3bef3 + anarci_calls.py 14d416c8",
+      "version": "frozen recipes",
+      "kind": "local",
+      "parameters": {
+        "comparators": [
+          "H965",
+          "D12"
+        ],
+        "dedup_key": "CDR-H3+L3",
+        "gates": "E01-E04"
+      },
+      "seed": null,
+      "inputs": [
+        {
+          "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task3_subagent/task_003_pd1_framework_guided_cdr_design/run_004_diffab_igdesign_comparison/inputs/stage0_sequences.fasta",
+          "sha256": "aa5b18a97e51dcce647ec291a12b882cb4d455cda0881864ab92bc53693ea621",
+          "role": "framework+target"
+        }
+      ],
+      "depends_on": [
+        "G1.D1_diffab_arm",
+        "G1.D2_igdesign_arm"
+      ],
+      "outputs": [
+        {
+          "path": "runs/EVAL/ev_gateseq.csv"
+        },
+        {
+          "path": "runs/EVAL/anarci/anarci_results.json"
+        }
+      ],
+      "required_endpoints": [
+        "E01_framework_integrity",
+        "E02_cdr_length_pairing",
+        "E03_sequence_validity_gates",
+        "E04_liability_gates"
+      ],
+      "cwd": ".",
+      "command": [
+        "bash",
+        "runs/c1_run.sh"
+      ],
+      "resources": {
+        "cpu": 2,
+        "ram_mb": 4000,
+        "gpu": false
+      }
+    },
+    {
+      "id": "G1.E1_protenix_screening",
+      "workflow": "G1",
+      "operation": "structure_prediction_screening",
+      "tool": "protenix pred",
+      "version": "protenix_base_default_v1.0.0 2b7d5a8b",
+      "kind": "local",
+      "parameters": {
+        "seed": 101,
+        "samples": 5,
+        "chain_order": [
+          "VH",
+          "VL",
+          "PD1"
+        ],
+        "fair_lock": true,
+        "comparators_same_batch": true,
+        "msa": "stage0 frozen MSA reuse w/ query-row replacement"
+      },
+      "seed": 101,
+      "inputs": [
+        {
+          "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task3_subagent/task_003_pd1_framework_guided_cdr_design/run_004_diffab_igdesign_comparison/inputs/stage0_sequences.fasta",
+          "sha256": "aa5b18a97e51dcce647ec291a12b882cb4d455cda0881864ab92bc53693ea621",
+          "role": "framework+target"
+        }
+      ],
+      "depends_on": [
+        "G1.C1_collect_dedup_gates"
+      ],
+      "outputs": [
+        {
+          "path": "runs/EVAL/ev_protenix_scores.csv"
+        },
+        {
+          "path": "runs/EVAL/ev_protenix_poses.json"
+        }
+      ],
+      "required_endpoints": [
+        "E05_screening_iptm"
+      ],
+      "cwd": ".",
+      "command": [
+        "bash",
+        "runs/e1_run.sh"
+      ],
+      "resources": {
+        "cpu": 8,
+        "ram_mb": 24000,
+        "gpu": true
+      }
+    },
+    {
+      "id": "G1.E2_iface_metrics",
+      "workflow": "G1",
+      "operation": "interface_metric_calc",
+      "tool": "ev_iface.py 43da55a9",
+      "version": "frozen recipe",
+      "kind": "local",
+      "parameters": {
+        "denominator": 26,
+        "ca_cutoff_a": 10.0
+      },
+      "seed": null,
+      "inputs": [
+        {
+          "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task3_subagent/task_003_pd1_framework_guided_cdr_design/run_004_diffab_igdesign_comparison/inputs/stage0_sequences.fasta",
+          "sha256": "aa5b18a97e51dcce647ec291a12b882cb4d455cda0881864ab92bc53693ea621",
+          "role": "framework+target"
+        }
+      ],
+      "depends_on": [
+        "G1.E1_protenix_screening"
+      ],
+      "outputs": [
+        {
+          "path": "runs/EVAL/ev_iface.csv"
+        }
+      ],
+      "required_endpoints": [
+        "E07_epitope_overlap",
+        "E08_paratope_contacts"
+      ],
+      "cwd": ".",
+      "command": [
+        "bash",
+        "runs/e2_run.sh"
+      ],
+      "resources": {
+        "cpu": 2,
+        "ram_mb": 4000,
+        "gpu": false
+      }
+    },
+    {
+      "id": "G1.E3_seqmetrics",
+      "workflow": "G1",
+      "operation": "sequence_metric_calc",
+      "tool": "ev_seqmetrics.py 73cc52a6",
+      "version": "frozen recipe",
+      "kind": "local",
+      "parameters": {
+        "comparators": [
+          "H965",
+          "D12"
+        ]
+      },
+      "seed": null,
+      "inputs": [
+        {
+          "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task3_subagent/task_003_pd1_framework_guided_cdr_design/run_004_diffab_igdesign_comparison/inputs/stage0_sequences.fasta",
+          "sha256": "aa5b18a97e51dcce647ec291a12b882cb4d455cda0881864ab92bc53693ea621",
+          "role": "framework+target"
+        }
+      ],
+      "depends_on": [
+        "G1.C1_collect_dedup_gates"
+      ],
+      "outputs": [
+        {
+          "path": "runs/EVAL/ev_seqmetrics.csv"
+        }
+      ],
+      "required_endpoints": [
+        "E10_comparator_distance"
+      ],
+      "cwd": ".",
+      "command": [
+        "bash",
+        "runs/e3_run.sh"
+      ],
+      "resources": {
+        "cpu": 2,
+        "ram_mb": 4000,
+        "gpu": false
+      }
+    },
+    {
+      "id": "G1.S1_selection_freeze",
+      "workflow": "G1",
+      "operation": "deterministic_selection",
+      "tool": "ev_select.py cd29f5cd + run004 dual-cap extension",
+      "version": "cd29f5cd + run004 diff",
+      "kind": "local",
+      "parameters": {
+        "rank": [
+          "best_ipTM",
+          "epitope_overlap",
+          "liabilities",
+          "min_comparator_dist"
+        ],
+        "shortlist": 10,
+        "cap_per_lane": 4,
+        "both_cap_readings": true,
+        "freeze_before_outcome_inspection": true
+      },
+      "seed": null,
+      "inputs": [
+        {
+          "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task3_subagent/task_003_pd1_framework_guided_cdr_design/run_004_diffab_igdesign_comparison/inputs/stage0_sequences.fasta",
+          "sha256": "aa5b18a97e51dcce647ec291a12b882cb4d455cda0881864ab92bc53693ea621",
+          "role": "framework+target"
+        }
+      ],
+      "depends_on": [
+        "G1.E1_protenix_screening",
+        "G1.E2_iface_metrics",
+        "G1.E3_seqmetrics"
+      ],
+      "outputs": [
+        {
+          "path": "runs/EVAL/ev_select_report_run004.json"
+        },
+        {
+          "path": "pd1_results/shortlist.csv"
+        }
+      ],
+      "required_endpoints": [
+        "E11_selection_shortlist"
+      ],
+      "cwd": ".",
+      "command": [
+        "bash",
+        "runs/s1_run.sh"
+      ],
+      "resources": {
+        "cpu": 1,
+        "ram_mb": 2048,
+        "gpu": false
+      }
+    },
+    {
+      "id": "G1.E4_protenix_refinement",
+      "workflow": "G1",
+      "operation": "structure_prediction_refinement",
+      "tool": "protenix pred",
+      "version": "protenix_base_default_v1.0.0 2b7d5a8b",
+      "kind": "local",
+      "parameters": {
+        "seeds": [
+          101,
+          102,
+          103
+        ],
+        "samples": 5,
+        "archive_screen5": true
+      },
+      "seed": 101,
+      "inputs": [
+        {
+          "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task3_subagent/task_003_pd1_framework_guided_cdr_design/run_004_diffab_igdesign_comparison/inputs/stage0_sequences.fasta",
+          "sha256": "aa5b18a97e51dcce647ec291a12b882cb4d455cda0881864ab92bc53693ea621",
+          "role": "framework+target"
+        }
+      ],
+      "depends_on": [
+        "G1.S1_selection_freeze"
+      ],
+      "outputs": [
+        {
+          "path": "runs/EVAL/ev_refine_scores.csv"
+        }
+      ],
+      "required_endpoints": [
+        "E06_refinement_iptm"
+      ],
+      "cwd": ".",
+      "command": [
+        "bash",
+        "runs/e4_run.sh"
+      ],
+      "resources": {
+        "cpu": 8,
+        "ram_mb": 24000,
+        "gpu": true
+      }
+    },
+    {
+      "id": "G1.E5_boltz2_concordance",
+      "workflow": "G1",
+      "operation": "independent_concordance",
+      "tool": "boltz2 struct-filter",
+      "version": "boltz2_conf.ckpt 090e82ac",
+      "kind": "local",
+      "parameters": {
+        "seed": 37,
+        "samples": 1,
+        "layout": "A=VH B=VL C=PD-1",
+        "flock_wrap": true,
+        "comparators_identical_argv": true
+      },
+      "seed": 37,
+      "inputs": [
+        {
+          "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task3_subagent/task_003_pd1_framework_guided_cdr_design/run_004_diffab_igdesign_comparison/inputs/stage0_sequences.fasta",
+          "sha256": "aa5b18a97e51dcce647ec291a12b882cb4d455cda0881864ab92bc53693ea621",
+          "role": "framework+target"
+        }
+      ],
+      "depends_on": [
+        "G1.S1_selection_freeze"
+      ],
+      "outputs": [
+        {
+          "path": "runs/EVAL/boltz2/bz_summary_run004.json"
+        }
+      ],
+      "required_endpoints": [
+        "E09_boltz2_concordance"
+      ],
+      "cwd": ".",
+      "command": [
+        "bash",
+        "runs/e5_run.sh"
+      ],
+      "resources": {
+        "cpu": 4,
+        "ram_mb": 20000,
+        "gpu": true
+      }
+    },
+    {
+      "id": "G1.R1_assemble_outputs",
+      "workflow": "G1",
+      "operation": "bundle_assembly",
+      "tool": "C9 label-guard assembler run004-v1",
+      "version": "run004-v1",
+      "kind": "local",
+      "parameters": {
+        "five_classes": true,
+        "lint_blocks_report": true,
+        "c93_wording": "UniProt-canonical C93; 4ZQK SER93 construct artifact",
+        "h965_locator": "Supplementary Table 7"
+      },
+      "seed": null,
+      "inputs": [
+        {
+          "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task3_subagent/task_003_pd1_framework_guided_cdr_design/run_004_diffab_igdesign_comparison/inputs/stage0_sequences.fasta",
+          "sha256": "aa5b18a97e51dcce647ec291a12b882cb4d455cda0881864ab92bc53693ea621",
+          "role": "framework+target"
+        }
+      ],
+      "depends_on": [
+        "G1.E4_protenix_refinement",
+        "G1.E5_boltz2_concordance"
+      ],
+      "outputs": [
+        {
+          "path": "pd1_results/designed_sequences.fasta"
+        },
+        {
+          "path": "pd1_results/metrics.json"
+        },
+        {
+          "path": "pd1_results/benchmark_comparison.csv"
+        },
+        {
+          "path": "pd1_results/report.md"
+        }
+      ],
+      "required_endpoints": [
+        "E12_arm_level_summary",
+        "E13_published_framing",
+        "E14_historical_context"
+      ],
+      "cwd": ".",
+      "command": [
+        "bash",
+        "runs/r1_run.sh"
+      ],
+      "resources": {
+        "cpu": 1,
+        "ram_mb": 2048,
+        "gpu": false
+      }
+    }
+  ]
+}

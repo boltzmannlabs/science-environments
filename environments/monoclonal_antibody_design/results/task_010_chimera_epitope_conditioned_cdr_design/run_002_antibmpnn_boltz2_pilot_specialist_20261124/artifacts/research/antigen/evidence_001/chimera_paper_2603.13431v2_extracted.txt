@@ -1,0 +1,1590 @@
+ 
+ Chimera-Bench: A Benchmark Dataset for Epitope-Specific Antibody Design 
+ Skip to main content 
+ Report GitHub Issue 
+ × 
+ Title: 
+ Content selection saved. Describe the issue below: 
+ Description: 
+ Submit without GitHub 
+ Submit in GitHub 
+ Why HTML? 
+ Report Issue 
+ Back to Abstract 
+ Download PDF 
+ Contents 
+ Reading mode 
+ Colour theme 
+ Abstract 
+ 1 Introduction 
+ 2 Related Work 
+ Antibody CDR design methods. 
+ Existing benchmarks and datasets. 
+ 3 The Chimera-Bench Benchmark 
+ 3.1 Task Definition 
+ 3.2 Dataset Construction 
+ 3.3 Data Splits 
+ 3.4 Evaluation Protocol 
+ 4 Experiments 
+ 4.1 CDR-H3 Design Results 
+ 4.2 Analysis 
+ Paradigm comparison. 
+ Epitope conditioning and generalization. 
+ 5 Conclusion 
+ References 
+ A Appendix 
+ A.1 Processing Details 
+ A.2 Metric Definitions 
+ Group 1: Sequence quality. 
+ Group 2: Structural quality. 
+ Group 3: Binding interface quality. 
+ Group 4: Epitope specificity. 
+ Group 5: Designability. 
+ A.3 Dataset Statistics and Analysis 
+ Structural properties. 
+ Interface properties. 
+ CDR statistics. 
+ Temporal and species distributions. 
+ Epitope diversity. 
+ A.4 Pipeline Configuration 
+ A.5 Cross-Method Metric Comparison 
+ A.6 Baseline Retraining on Chimera-Bench 
+ DiffAb. 
+ RAAD. 
+ MEAN. 
+ dyMEAN. 
+ RefineGNN. 
+ AbDockGen. 
+ AbODE. 
+ AbFlowNet. 
+ AbMEGD. 
+ RADAb. 
+ dyAb. 
+ A.7 Comparison with Prior Benchmarks 
+ A.8 Limitations. 
+ A.9 Residue Graph Construction 
+ Node features (105D). 
+ Intra-chain edges. 
+ Inter-chain edges. 
+ A.10 Qualitative CDR-H3 Structure Comparison 
+ A.11 Additional Results 
+ License: CC BY 4.0
+arXiv:2603.13431v2 [cs.LG] 01 Apr 2026 
+ Chimera-Bench : A Benchmark Dataset for Epitope-Specific Antibody Design 
+ Mansoor Ahmed
+ Affiliation:  Georgia State University, Atlanta, GA, USA 
+ Nadeem Taj
+ Affiliation:  University of Engineering and Technology, Lahore, Pakistan 
+ Imdad Ullah Khan
+ Affiliation:  Lahore University of Management Sciences, Pakistan 
+ Hemanth Venkateswara
+ Affiliation:  Georgia State University, Atlanta, GA, USA 
+ Murray Patterson 
+ Affiliation:  Georgia Institute of Technology, Atlanta, GA, USA 
+ Abstract 
+ Computational antibody design has seen rapid methodological progress, with dozens of deep generative methods proposed in the past three years, yet the field lacks a standardized benchmark for fair comparison and model development.
+These methods are evaluated on different SAbDab snapshots, non-overlapping test sets, and incompatible metrics, and the literature fragments the design problem into numerous sub-tasks with no common definition.
+We introduce Chimera-Bench ( C DR M odeling with E pitope-guided R edesign), a unified benchmark built around a single canonical task: epitope-conditioned CDR sequence–structure co-design .
+ Chimera-Bench provides (1) a curated, deduplicated dataset of 2,922 antibody–antigen complexes with epitope and paratope annotations; (2) three biologically motivated splits testing generalization to unseen epitopes, unseen antigen folds, and prospective temporal targets; and (3) a comprehensive evaluation protocol with five metric groups including novel epitope-specificity measures.
+We benchmark representative methods spanning different generative paradigms and report results across all splits.
+ Chimera-Bench is the largest dataset of its kind for the antibody design problem, allowing the community to develop and test novel methods and evaluate their generalizability. The source code and data are available at: https://github.com/mansoor181/chimera-bench.git 
+ 1 Introduction 
+ Antibodies are among the most important classes of biotherapeutics  ( Norman et al., 2020 ) . Their binding specificity is largely determined by six complementarity-determining regions (CDRs), particularly CDR-H3, which makes these loops the primary targets for computational design. Deep generative models have recently transformed this space, with diffusion models  ( Luo et al., 2022 ; Martinkus et al., 2023 ) , flow matching  ( Tan et al., 2025 ) , equivariant graph neural networks  ( Wu et al., 2025 ; Kong et al., 2022 ; Kong et al., 2023 ) , autoregressive models  ( Jin et al., 2021 ) , and foundation models  ( Wang et al., 2025 ) all proposed for CDR sequence–structure co-design. Yet despite this rapid progress, there is no standardized way to compare these methods. They are trained on different snapshots of the Structural Antibody Database (SAbDab)  ( Dunbar et al., 2014 ) with varying filtering criteria, evaluated on non-overlapping test sets from the RAbD dataset  ( Adolf-Bryfogle et al., 2018 ) to hold-outs, and scored with incompatible metrics computed under different definitions. For example, contact cutoffs vary from 4.5 to 6.6 Å across methods, and RMSD is computed with or without Kabsch alignment. The methods also require inputs in different and incompatible formats, making head-to-head comparison impractical without building separate data pipelines for each method. 
+ A more fundamental issue is the absence of a common task definition. The literature fragments antibody design into numerous sub-tasks, including inverse folding, structure prediction, co-design, docking, affinity optimization, de novo generation, and epitope-conditioned design, and individual methods address different subsets. This makes it unclear what is being compared, even when two papers report the same metric name. We argue that in many therapeutic settings, the target epitope is specified and propose epitope-conditioned CDR sequence–structure co-design as the canonical formulation. Given an antigen structure, an epitope specification, and an antibody framework, the task is to design CDR residues that are structurally valid, contact the target epitope, and avoid off-target binding. This formulation subsumes the sub-tasks above as special cases and accommodates all baseline methods. Methods that natively support epitope conditioning map directly to this definition, while the remaining methods can be evaluated as-is, with epitope-specificity metrics revealing whether their designs contact the intended site. 
+ We introduce Chimera-Bench ( C DR M odeling with E pitope-guided R edesign), a benchmark dataset for this task. Our contributions are: 
+ • 
+ A canonical problem definition that unifies seven sub-tasks from the literature into a single epitope-conditioned CDR co-design formulation. 
+ • 
+ A curated dataset of deduplicated, quality-filtered antibody–antigen complexes from SAbDab, CDR masks, epitope/paratope annotations, and contact maps. 
+ • 
+ Three evaluation splits (epitope-group, antigen-fold, and temporal), each with cluster-level leakage prevention, testing generalization along distinct biological axes. 
+ • 
+ A comprehensive evaluation protocol with five metric groups covering sequence quality, structural accuracy, binding interface quality, epitope specificity, and designability, including novel epitope-specificity metrics not reported by any existing method. 
+ 2 Related Work 
+ Antibody CDR design methods. 
+ Early learning-based approaches to CDR design were autoregressive. RefineGNN  ( Jin et al., 2021 ) generates CDR residues left-to-right while iteratively refining the predicted structure, and AbDockGen  ( Jin et al., 2022 ) combines hierarchical equivariant refinement with antibody–antigen docking. MEAN  ( Kong et al., 2022 ) recast the problem as E(3)-equivariant graph translation, and dyMEAN  ( Kong et al., 2023 ) extended this to end-to-end full-atom antibody design. RAAD  ( Wu et al., 2025 ) later introduced relation-aware equivariance for settings where the epitope is unknown. Diffusion models have since become the dominant paradigm, beginning with DiffAb  ( Luo et al., 2022 ) , which pioneered antigen-conditioned CDR diffusion over sequences, coordinates, and orientations simultaneously. AbX  ( Zhu et al., 2024 ) augmented this framework with evolutionary and physical constraints, and LEAD  ( Yao et al., 2025 ) introduced property-guided sampling through black-box optimization in a shared latent space. dyAb  ( Tan et al., 2025 ) applies flow matching to flexible antibody design using AlphaFold-predicted pre-binding antigen conformations, and AbODE  ( Verma et al., 2023 ) formulates CDR generation through conjoined ODEs.
+RFAntibody  ( Bennett et al., 2025 ) fine-tunes RFdiffusion on ∼ {\sim} 8,100 PDB antibody structures for de novo design of complete variable regions (VHHs and scFvs) conditioned on a target epitope. In the broader protein design space, BoltzGen  ( Stark et al., 2025 ) is an all-atom diffusion model that unifies binder design and structure prediction across modalities, including nanobodies, though it targets general binder design rather than CDR-level co-design. ProteinMPNN  ( Dauparas et al., 2022 ) , while also not antibody-specific, serves as a strong inverse folding baseline for CDR sequence design given a fixed backbone. 
+ Existing benchmarks and datasets. 
+ SAbDab  ( Dunbar et al., 2014 ) is the primary structural database for antibodies but provides no standardized splits, evaluation protocol, or task definition for generative design and contains redundant complexes that require preprocessing for training neural networks. The RAbD benchmark  ( Adolf-Bryfogle et al., 2018 ) defines 60 antibody–antigen complexes for CDR-H3 redesign but lacks epitope annotations and modern generative metrics such as DockQ or diversity. SKEMPI v2  ( Jankauskaitė et al., 2019 ) provides experimental binding affinity measurements for protein complexes including approximately 53 antibody entries, but targets mutation-level affinity prediction rather than generative design. AbBiBench  ( Zhao et al., 2025 ) benchmarks antibody binding affinity maturation with 184,500+ experimental measurements across 14 antibodies, but focuses on affinity prediction rather than generative CDR design. In the broader protein domain, ProteinGym  ( Notin et al., 2023 ) benchmarks fitness prediction across 250+ deep mutational scanning assays and ATOM3D  ( Townshend et al., 2020 ) defines molecular learning tasks on 3D structures, but neither addresses the antibody-specific challenges of CDR co-design, epitope conditioning, or binding interface evaluation. To our knowledge, Chimera-Bench is the first benchmark to combine standardized data curation, biologically motivated splits, epitope-specificity metrics, and cross-method format compatibility for computational antibody design. 
+ 3 The Chimera-Bench Benchmark 
+ 3.1 Task Definition 
+ As discussed above, the antibody design literature fragments the problem into numerous sub-tasks, and individual methods address different subsets. Chimera-Bench consolidates these into a single canonical task, epitope-conditioned CDR sequence–structure co-design , motivated by the observation that in many therapeutic settings the target epitope is specified. Given an antigen structure A = { ( s j , 𝐱 j ) ∣ j ∈ V A } A=\{(s_{j},\mathbf{x}_{j})\mid j\in V_{A}\} , an epitope E ⊆ V A E\subseteq V_{A} , and an antibody framework F = { ( s i , 𝐱 i ) ∣ i ∈ V FR } F=\{(s_{i},\mathbf{x}_{i})\mid i\in V_{\text{FR}}\} , the task is to design CDR residues that maximize the learned conditional distribution while satisfying epitope contact and precision constraints. Following  Luo et al. (2022) , each residue is represented as a tuple of amino acid type, C α \alpha coordinate, and local frame orientation. The remaining sub-tasks from the literature are subsumed as special cases: inverse folding fixes the backbone and designs sequence only (the ProteinMPNN setting), structure prediction fixes the sequence, unconditional co-design sets E = V A E=V_{A} (i.e., the entire antigen surface is treated as the target, imposing no epitope constraint), and docking quality is captured implicitly through DockQ and iRMSD. 
+ The task can be expressed concisely as: 
+ R ∗ = arg ​ max R ⁡ p θ ​ ( R ∣ A , E , F ) , s.t. ​ 𝒞 ​ ( R , A ) ∩ E ≠ ∅ , 𝒞 ⁡ ( R , A ) ⊆ E R^{*}=\argmax_{R}\;p_{\theta}\!\bigl(R\mid A,E,F\bigr),\quad\text{s.t.}\;\;\mathcal{C}(R,A)\cap E\neq\emptyset,\;\;\mathcal{C}(R,A)\subseteq E 
+ (1) 
+ where R = { ( s k , 𝐱 k , 𝐎 k ) } k ∈ V CDR R=\{(s_{k},\mathbf{x}_{k},\mathbf{O}_{k})\}_{k\in V_{\text{CDR}}} denotes the designed CDR residues with amino acid type s k s_{k} , C α \alpha coordinate 𝐱 k \mathbf{x}_{k} , and local frame orientation 𝐎 k \mathbf{O}_{k} , and 𝒞 ( R , A ) = { j ∈ V A ∣ ∃ k ∈ V CDR : ∥ 𝐱 k − 𝐱 j ∥ < d c } \mathcal{C}(R,A)=\{j\in V_{A}\mid\exists\,k\in V_{\text{CDR}}:\|\mathbf{x}_{k}-\mathbf{x}_{j}\|<d_{c}\} is the set of antigen residues contacted by the designed CDRs within a cutoff distance d c d_{c} . 
+ 3.2 Dataset Construction 
+ The Chimera-Bench dataset is constructed from SAbDab  ( Dunbar et al., 2014 ) through an eight-step pipeline (Figure  1 ). Starting from 20,509 SAbDab entries, we apply quality filters (protein/peptide antigens only, paired VH/VL chains, resolution ≤ \leq 4.0 Å), cluster at 95% sequence identity using MMseqs2  ( Steinegger and Söding, 2017 ) , and validate each complex for ANARCI  ( Dunbar and Deane, 2016 ) numberability, conserved residue presence, CDR completeness, and backbone integrity. Residues are numbered under both the IMGT  ( Lefranc et al., 2003 ) and Chothia  ( Chothia and Lesk, 1987 ) schemes, and epitope/paratope residues are identified at a 4.5 Å contact cutoff. The full processing details, validation criteria, and exclusion breakdown are provided in Appendix  A.1 . 
+ The final dataset contains 2,922 complexes from 2,721 unique PDBs (2,485 protein-antigen, 437 peptide-antigen, median resolution 2.72 Å), with on average 17.9 epitope and 20.5 paratope residues per complex. Dataset statistics are in Appendix  A.3 and graph construction details in Appendix  A.9 . 
+ Collect 20,509 SAbDab + PDB Filter 9,171 Res. ≤ \leq 4.0 Å paired VH/VL De-duplicate 2,981 MMseqs2 95% seq. id. Annotate IMGT + Chothia CDR masks Contacts Epitope/paratope 4.5 Å cutoff Validate 2,922 Numbering backbone QC Features Atom14 coords contact maps Graphs Heterogeneous residue graphs Splits Epitope-group Antigen-fold Temporal 
+ Figure 1: The Chimera-Bench data curation pipeline that collects antigen-antibody complexes from SAbDab and produces filtered and annotated complexes for the antibody design task. 
+ 3.3 Data Splits 
+ A central design choice in Chimera-Bench is the use of three biologically motivated splits, each testing a different generalization axis while enforcing cluster-level separation to prevent data leakage.
+The epitope-group split clusters complexes that share the same set of epitope residue positions on the antigen surface, so that the test set contains epitope patterns never seen during training. Two complexes belong to the same cluster if and only if their sorted epitope residue identifiers (chain, position) are identical, which naturally handles discontinuous epitopes. The antigen-fold split groups complexes by antigen identity, ensuring the test set contains entirely unseen antigen targets. The temporal split assigns complexes by PDB deposition date, simulating prospective deployment on structures deposited after the training period. Split sizes are in Table  4 (Appendix  A.3 ). 
+ 3.4 Evaluation Protocol 
+ We evaluate designs across five metric groups that collectively assess sequence quality, structural accuracy, binding interface quality, epitope specificity, and designability.
+ Sequence quality is measured by amino acid recovery (AAR) and contact AAR (CAAR), which restricts this calculation to paratope residues within 4.5 Å of the antigen, along with perplexity (PPL) for models that produce sequence likelihoods. Structural quality is assessed by C α \alpha RMSD after Kabsch alignment and TM-score  ( Zhang and Skolnick, 2004 ) . We standardize on Kabsch-aligned RMSD throughout, as existing methods use inconsistent implementations. The binding interface quality is captured by the fraction of native contacts recovered (Fnat), interface RMSD (iRMSD) restricted to contact residues, and the DockQ composite score  ( Basu and Wallner, 2016 ) , which combines Fnat, iRMSD, and ligand RMSD into a single metric.
+ Epitope specificity is a novel evaluation axis introduced by Chimera-Bench . We compute epitope precision, recall, and F1, measuring whether a design contacts the intended binding site. Designability counts known sequence liability motifs associated with manufacturing issues.
+The formal definitions are provided in Appendix  A.2 . 
+ 4 Experiments 
+ We benchmark eleven antibody design methods spanning six generative paradigms (Appendix  A.11 ): equivariant GNNs (RAAD, MEAN, dyMEAN), diffusion models and their extensions (DiffAb, AbMEGD, RADAb, AbFlowNet), flow matching (dyAb), autoregressive generation (RefineGNN), hierarchical equivariant networks (AbDockGen), and conjoined ODEs (AbODE). Each method is retrained on Chimera-Bench using the authors’ released code with default hyperparameters. The training details are in Appendix  A.6 . 
+ 4.1 CDR-H3 Design Results 
+ Table  1 reports CDR-H3 co-design results on the epitope-group test split, our primary evaluation setting. The results on the antigen-fold and temporal splits are provided in Tables  9 and  10 (Appendix  A.11 ). All values are computed using the standardized Chimera-Bench evaluation pipeline with Kabsch-aligned RMSD and an 8 Å C α \alpha –C α \alpha contact cutoff for interface and epitope metrics. Perplexity is reported as “–” for diffusion and flow-based models that do not produce sequence likelihoods. 
+ Table 1: CDR-H3 design results of the baseline methods on the epitope-group test split. Best values are in bold , second-best are underlined . “–” indicates the metric is not applicable. 
+ Method 
+ AAR ↑ \uparrow 
+ CAAR ↑ \uparrow 
+ PPL ↓ \downarrow 
+ RMSD ↓ \downarrow 
+ TM ↑ \uparrow 
+ Fnat ↑ \uparrow 
+ iRMSD ↓ \downarrow 
+ DockQ ↑ \uparrow 
+ EpiF1 ↑ \uparrow 
+ n_liab. ↓ \downarrow 
+ RAAD  ( Wu et al., 2025 ) 
+ 0.37 ± \pm 0.12 
+ 0.21 ± \pm 0.22 
+ 3.27 ± \pm 0.48 
+ 1.75 ± \pm 0.77 
+ 0.23 ± \pm 0.12 
+ 0.56 ± \pm 0.30 
+ 1.48 ± \pm 0.69 
+ 0.70 ± \pm 0.15 
+ 0.72 ± \pm 0.25 
+ 0.57 ± \pm 0.65 
+ MEAN  ( Kong et al., 2022 ) 
+ 0.37 ± \pm 0.13 
+ 0.24 ± \pm 0.23 
+ 3.10 ± \pm 0.47 
+ 1.84 ± \pm 0.75 
+ 0.21 ± \pm 0.10 
+ 0.57 ± \pm 0.31 
+ 1.53 ± \pm 0.72 
+ 0.69 ± \pm 0.15 
+ 0.72 ± \pm 0.25 
+ 0.58 ± \pm 0.49 
+ dyMEAN  ( Kong et al., 2023 ) 
+ 0.37 ± \pm 0.13 
+ 0.22 ± \pm 0.23 
+ 3.29 ± \pm 0.40 
+ 2.22 ± \pm 0.97 
+ 0.17 ± \pm 0.11 
+ 0.53 ± \pm 0.31 
+ 1.95 ± \pm 0.90 
+ 0.65 ± \pm 0.15 
+ 0.64 ± \pm 0.28 
+ 0.83 ± \pm 0.38 
+ DiffAb  ( Luo et al., 2022 ) 
+ 0.23 ± \pm 0.12 
+ 0.14 ± \pm 0.19 
+ – 
+ 2.49 ± \pm 1.28 
+ 0.13 ± \pm 0.10 
+ 0.59 ± \pm 0.31 
+ 2.15 ± \pm 0.96 
+ 0.65 ± \pm 0.16 
+ 0.64 ± \pm 0.25 
+ 0.52 ± \pm 0.71 
+ AbFlowNet  ( Abir et al., 2025 ) 
+ 0.23 ± \pm 0.11 
+ 0.14 ± \pm 0.18 
+ – 
+ 2.38 ± \pm 1.22 
+ 0.15 ± \pm 0.11 
+ 0.60 ± \pm 0.31 
+ 2.04 ± \pm 0.95 
+ 0.66 ± \pm 0.16 
+ 0.65 ± \pm 0.25 
+ 0.38 ± \pm 0.63 
+ AbMEGD  ( Chen et al., 2025 ) 
+ 0.21 ± \pm 0.12 
+ 0.12 ± \pm 0.16 
+ – 
+ 2.44 ± \pm 1.29 
+ 0.13 ± \pm 0.10 
+ 0.56 ± \pm 0.29 
+ 2.12 ± \pm 0.95 
+ 0.64 ± \pm 0.14 
+ 0.64 ± \pm 0.25 
+ 0.49 ± \pm 0.67 
+ RADAb  ( Wang et al., 2024 ) 
+ 0.20 ± \pm 0.12 
+ 0.11 ± \pm 0.17 
+ – 
+ 5.33 ± \pm 17.22 
+ 0.11 ± \pm 0.10 
+ 0.49 ± \pm 0.32 
+ 3.65 ± \pm 11.40 
+ 0.60 ± \pm 0.17 
+ 0.60 ± \pm 0.27 
+ 0.56 ± \pm 0.74 
+ dyAb  ( Tan et al., 2025 ) 
+ 0.19 ± \pm 0.08 
+ 0.09 ± \pm 0.14 
+ – 
+ 2.34 ± \pm 0.87 
+ 0.11 ± \pm 0.07 
+ 0.14 ± \pm 0.21 
+ 2.94 ± \pm 0.95 
+ 0.45 ± \pm 0.09 
+ 0.24 ± \pm 0.31 
+ 0.00 ± \pm 0.00 
+ RefineGNN  ( Jin et al., 2021 ) 
+ 0.21 ± \pm 0.11 
+ 0.10 ± \pm 0.14 
+ 8.46 ± \pm 3.28 
+ 2.86 ± \pm 0.87 
+ 0.09 ± \pm 0.06 
+ 0.65 ± \pm 0.28 
+ 1.42 ± \pm 0.71 
+ 0.73 ± \pm 0.14 
+ 0.76 ± \pm 0.22 
+ 0.71 ± \pm 0.80 
+ AbDockGen  ( Jin et al., 2022 ) 
+ 0.24 ± \pm 0.12 
+ 0.12 ± \pm 0.18 
+ 8.04 ± \pm 2.65 
+ 4.67 ± \pm 1.32 
+ 0.04 ± \pm 0.02 
+ 0.41 ± \pm 0.26 
+ 3.02 ± \pm 1.22 
+ 0.55 ± \pm 0.14 
+ 0.62 ± \pm 0.22 
+ 0.70 ± \pm 0.79 
+ AbODE  ( Verma et al., 2023 ) 
+ 0.26 ± \pm 0.12 
+ 0.20 ± \pm 0.22 
+ 11.70 ± \pm 4.34 
+ 1.07 ± \pm 0.38 
+ 0.33 ± \pm 0.13 
+ 0.03 ± \pm 0.13 
+ 14.72 ± \pm 6.34 
+ 0.22 ± \pm 0.10 
+ 0.06 ± \pm 0.21 
+ 1.50 ± \pm 1.90 
+ 4.2 Analysis 
+ Figure 2: Radar plots comparing methods across metrics for CDR-H1, H2, and H3 on the epitope-group split. Six metrics (AAR, CAAR, TM, Fnat, DockQ, EpiF1) are shown on their native [ 0 , 1 ] [0,1] scale; RMSD and iRMSD are transformed via 1 / ( 1 + x ) 1/(1{+}x) so that higher values indicate better performance on all axes. 
+ Paradigm comparison. 
+ Figure  2 provides a visual summary across all eight core metrics for CDR-H1, H2, and H3. Equivariant GNN methods (RAAD, MEAN, dyMEAN) dominate sequence recovery, with AAR ∼ {\sim} 0.37 on the epitope-group split, while the diffusion-based methods (DiffAb, AbMEGD, RADAb, AbFlowNet) and the flow matching method dyAb cluster together at AAR ∼ {\sim} 0.19–0.23. AbDockGen produces the worst structural quality (RMSD=4.67), while AbODE achieves paradoxically low CDR RMSD (1.07) but catastrophic interface placement (iRMSD=14.72, DockQ=0.22), indicating that its CDR loops are locally well-formed but positioned far from the binding interface. RefineGNN achieves the best binding interface metrics across all splits (Fnat=0.65, DockQ=0.73, EpiF1=0.76 on the epitope-group split), despite low sequence recovery (AAR=0.21). Most methods recover a substantial fraction of native contacts (Fnat ∼ {\sim} 0.49–0.65), with dyAb (Fnat=0.14) and AbODE (Fnat=0.03) as notable exceptions. 
+ Epitope conditioning and generalization. 
+ Epitope specificity (EpiF1) shows that RAAD and MEAN achieve the highest EpiF1 among GNN methods ( ∼ {\sim} 0.72), comparable to diffusion-based methods (DiffAb, AbFlowNet, AbMEGD at ∼ {\sim} 0.64–0.65), while RefineGNN leads overall (0.76). AbODE’s poor interface placement results in near-zero epitope recovery (EpiF1=0.06). Across splits, most methods are stable, though AbODE’s already poor interface metrics degrade further on temporal targets (DockQ from 0.22 to 0.20). These findings validate both the multi-split design and the epitope-specificity metrics introduced by Chimera-Bench . 
+ 5 Conclusion 
+ We have presented Chimera-Bench , a unified benchmark for epitope-specific antibody CDR design. Chimera-Bench provides a canonical task formulation, a curated dataset of 2,922 complexes with three biologically motivated splits, and a standardized evaluation protocol with five metric groups, including novel epitope-specificity measures. Our evaluation of eleven baseline methods spanning different generative paradigms establishes comparisons under consistent conditions and reveals failure modes invisible under a single random split, such as the disconnect between local CDR quality and interface placement. 
+ References 
+ Abir et al. (2025) 
+ A. R. Abir, H. S. Shahgir, M. R. Z. Ratul, M. T. Tahmid, G. V. Steeg, and Y. Dong 
+ AbFlowNet: optimizing antibody-antigen binding energy via diffusion-gflownet fusion .
+ arXiv preprint arXiv:2505.12358 .
+ Cited by: §A.2 ,
+ §A.6 ,
+ Table 10 ,
+ Table 7 ,
+ Table 9 ,
+ Table 1 .
+ Adolf-Bryfogle et al. (2018) 
+ J. Adolf-Bryfogle, O. Kalyuzhniy, M. Kubitz, B. D. Weitzner, X. Hu, Y. Adachi, W. R. Schief, and R. L. Dunbrack Jr 
+ RosettaAntibodyDesign (rabd): a general framework for computational antibody design .
+ PLoS computational biology 14 ( 4 ), pp. e1006112 .
+ Cited by: §A.7 ,
+ §1 ,
+ §2 .
+ Ahmed et al. (2025) 
+ M. Ahmed, S. Ali, A. Jan, I. U. Khan, and M. Patterson 
+ Improved graph-based antibody-aware epitope prediction with protein language model-based embeddings .
+ bioRxiv .
+ External Links: Document 
+ Cited by: §A.9 .
+ Basu and Wallner (2016) 
+ S. Basu and B. Wallner 
+ DockQ: a quality measure for protein-protein docking models .
+ PloS one 11 ( 8 ), pp. e0161879 .
+ Cited by: §A.2 ,
+ §3.4 .
+ Bennett et al. (2025) 
+ N. R. Bennett, J. L. Watson, R. J. Ragotte, A. J. Borst, D. L. See, C. Weidle, R. Biswas, Y. Yu, E. L. Shrock, R. Ault, et al. 
+ Atomically accurate de novo design of antibodies with rfdiffusion .
+ Nature , pp. 1–11 .
+ Cited by: §A.8 ,
+ §2 .
+ Chen et al. (2025) 
+ J. Chen, X. Cai, J. Wu, and W. Hu 
+ Antibody design and optimization with multi-scale equivariant graph diffusion models for accurate complex antigen binding .
+ arXiv preprint arXiv:2506.20957 .
+ Cited by: §A.6 ,
+ Table 10 ,
+ Table 7 ,
+ Table 9 ,
+ Table 1 .
+ Chothia and Lesk (1987) 
+ C. Chothia and A. M. Lesk 
+ Canonical structures for the hypervariable regions of immunoglobulins .
+ Journal of molecular biology 196 ( 4 ), pp. 901–917 .
+ Cited by: Table 6 ,
+ §3.2 .
+ Dauparas et al. (2022) 
+ J. Dauparas, I. Anishchenko, N. Bennett, H. Bai, R. J. Ragotte, L. F. Milles, B. I. Wicky, A. Courbet, R. J. de Haas, N. Bethel, et al. 
+ Robust deep learning–based protein sequence design using proteinmpnn .
+ Science 378 ( 6615 ), pp. 49–56 .
+ Cited by: §A.8 ,
+ Table 7 ,
+ §2 .
+ Dunbar and Deane (2016) 
+ J. Dunbar and C. M. Deane 
+ ANARCI: antigen receptor numbering and receptor classification .
+ Bioinformatics 32 ( 2 ), pp. 298–300 .
+ Cited by: §3.2 .
+ Dunbar et al. (2014) 
+ J. Dunbar, K. Krawczyk, J. Leem, T. Baker, A. Fuchs, G. Georges, J. Shi, and C. M. Deane 
+ SAbDab: the structural antibody database .
+ Nucleic acids research 42 ( D1 ), pp. D1140–D1146 .
+ Cited by: §A.7 ,
+ §1 ,
+ §2 ,
+ §3.2 .
+ Janin et al. (2003) 
+ J. Janin, K. Henrick, J. Moult, L. T. Eyck, M. J. Sternberg, S. Vajda, I. Vakser, and S. J. Wodak 
+ CAPRI: a critical assessment of predicted interactions .
+ Proteins: Structure, Function, and Bioinformatics 52 ( 1 ), pp. 2–9 .
+ Cited by: §A.2 .
+ Jankauskaitė et al. (2019) 
+ J. Jankauskaitė, B. Jiménez-García, J. Dapkūnas, J. Fernández-Recio, and I. H. Moal 
+ SKEMPI 2.0: an updated benchmark of changes in protein–protein binding energy, kinetics and thermodynamics upon mutation .
+ Bioinformatics 35 ( 3 ), pp. 462–469 .
+ Cited by: §A.7 ,
+ §2 .
+ Jin et al. (2022) 
+ W. Jin, R. Barzilay, and T. Jaakkola 
+ Antibody-antigen docking and design via hierarchical structure refinement .
+ In International Conference on Machine Learning ,
+ pp. 10217–10227 .
+ Cited by: §A.6 ,
+ Table 10 ,
+ Table 7 ,
+ Table 9 ,
+ §2 ,
+ Table 1 .
+ Jin et al. (2021) 
+ W. Jin, J. Wohlwend, R. Barzilay, and T. Jaakkola 
+ Iterative refinement graph neural network for antibody sequence-structure co-design .
+ arXiv preprint arXiv:2110.04624 .
+ Cited by: §A.2 ,
+ §A.6 ,
+ Table 10 ,
+ Table 7 ,
+ Table 9 ,
+ §1 ,
+ §2 ,
+ Table 1 .
+ Kong et al. (2022) 
+ X. Kong, W. Huang, and Y. Liu 
+ Conditional antibody design as 3d equivariant graph translation .
+ arXiv preprint arXiv:2208.06073 .
+ Cited by: §A.2 ,
+ §A.6 ,
+ Table 10 ,
+ Table 7 ,
+ Table 9 ,
+ §1 ,
+ §2 ,
+ Table 1 .
+ Kong et al. (2023) 
+ X. Kong, W. Huang, and Y. Liu 
+ End-to-end full-atom antibody design .
+ arXiv preprint arXiv:2302.00203 .
+ Cited by: §A.2 ,
+ §A.6 ,
+ Table 10 ,
+ Table 7 ,
+ Table 9 ,
+ §1 ,
+ §2 ,
+ Table 1 .
+ Lefranc et al. (2003) 
+ M. Lefranc, C. Pommié, M. Ruiz, V. Giudicelli, E. Foulquier, L. Truong, V. Thouvenin-Contet, and G. Lefranc 
+ IMGT unique numbering for immunoglobulin and t cell receptor variable domains and ig superfamily v-like domains .
+ Developmental & Comparative Immunology 27 ( 1 ), pp. 55–77 .
+ Cited by: Table 6 ,
+ §3.2 .
+ Lin et al. (2023) 
+ Z. Lin, H. Akin, R. Rao, B. Hie, Z. Zhu, W. Lu, N. Smetanin, R. Verkuil, O. Kabeli, Y. Shmueli, et al. 
+ Evolutionary-scale prediction of atomic-level protein structure with a language model .
+ Science 379 ( 6637 ), pp. 1123–1130 .
+ Cited by: §A.9 .
+ Liu et al. (2024) 
+ C. Liu, L. Denzler, Y. Chen, A. Martin, and B. Paige 
+ AsEP: benchmarking deep learning methods for antibody-specific epitope prediction .
+ arXiv preprint arXiv:2407.18184 .
+ Cited by: §A.7 .
+ Luo et al. (2022) 
+ S. Luo, Y. Su, X. Peng, S. Wang, J. Peng, and J. Ma 
+ Antigen-specific antibody design and optimization with diffusion-based generative models for protein structures .
+ Advances in Neural Information Processing Systems 35 , pp. 9754–9767 .
+ Cited by: §A.2 ,
+ §A.6 ,
+ Table 10 ,
+ Table 7 ,
+ Table 9 ,
+ §1 ,
+ §2 ,
+ §3.1 ,
+ Table 1 .
+ Martinkus et al. (2023) 
+ K. Martinkus, J. Ludwiczak, W. Liang, J. Lafrance-Vanasse, I. Hotzel, A. Rajpal, Y. Wu, K. Cho, R. Bonneau, V. Gligorijevic, et al. 
+ Abdiffuser: full-atom generation of in-vitro functioning antibodies .
+ Advances in Neural Information Processing Systems 36 , pp. 40729–40759 .
+ Cited by: §1 .
+ Norman et al. (2020) 
+ R. Norman, F. Ambrosetti, A. Bonvin, L. Colwell, S. Kelm, S. Kumar, and K. Krawczyk 
+ Computational approaches to therapeutic antibody design: established methods and emerging trends .
+ Briefings in bioinformatics 21 ( 5 ), pp. 1549–1567 .
+ Cited by: §1 .
+ Notin et al. (2023) 
+ P. Notin, A. Kollasch, D. Ritter, L. Van Niekerk, S. Paul, H. Spinner, N. Rollins, A. Shaw, R. Orenbuch, R. Weitzman, et al. 
+ Proteingym: large-scale benchmarks for protein fitness prediction and design .
+ Advances in Neural Information Processing Systems 36 , pp. 64331–64379 .
+ Cited by: §A.7 ,
+ §2 .
+ Ovchinnikov et al. (2014) 
+ S. Ovchinnikov, H. Kamisetty, and D. Baker 
+ Robust and accurate prediction of residue–residue interactions across protein interfaces using evolutionary information .
+ elife 3 , pp. e02030 .
+ Cited by: §A.2 .
+ Ramaraj et al. (2012) 
+ T. Ramaraj, T. Angel, E. A. Dratz, A. J. Jesaitis, and S. Bhattacharyya 
+ Antigen–antibody interface properties: composition, residue interactions, and features of the antigen .
+ Biochimica et Biophysica Acta (BBA) – Proteins and Proteomics 1824 ( 3 ), pp. 520–532 .
+ Cited by: §A.3 .
+ Ruffolo et al. (2023) 
+ J. A. Ruffolo, L. Chu, S. P. Mahajan, and J. J. Gray 
+ Fast, accurate antibody structure prediction from deep learning on massive set of natural antibodies .
+ Nature communications 14 ( 1 ), pp. 2389 .
+ Cited by: §A.9 .
+ Stark et al. (2025) 
+ H. Stark, F. Faltings, M. Choi, Y. Xie, E. Hur, T. O’Donnell, A. Bushuiev, T. Uçar, S. Passaro, W. Mao, et al. 
+ Boltzgen: toward universal binderthe rel design .
+ bioRxiv , pp. 2025–11 .
+ Cited by: §2 .
+ Steinegger and Söding (2017) 
+ M. Steinegger and J. Söding 
+ MMseqs2 enables sensitive protein sequence searching for the analysis of massive data sets .
+ Nature biotechnology 35 ( 11 ), pp. 1026–1028 .
+ Cited by: §A.1 ,
+ §3.2 .
+ Tan et al. (2025) 
+ C. Tan, Y. Zhang, Z. Gao, Y. Huang, H. Lin, L. Wu, F. Wu, M. Blanchette, and S. Z. Li 
+ DyAb: flow matching for flexible antibody design with alphafold-driven pre-binding antigen .
+ In Proceedings of the AAAI Conference on Artificial Intelligence ,
+ Vol. 39 , pp. 782–790 .
+ Cited by: §A.2 ,
+ §A.6 ,
+ Table 10 ,
+ Table 7 ,
+ Table 9 ,
+ §1 ,
+ §2 ,
+ Table 1 .
+ Townshend et al. (2020) 
+ R. J. Townshend, M. Vögele, P. Suriana, A. Derry, A. Powers, Y. Laloudakis, S. Balachandar, B. Jing, B. Anderson, S. Eismann, et al. 
+ Atom3d: tasks on molecules in three dimensions .
+ arXiv preprint arXiv:2012.04035 .
+ Cited by: §2 .
+ Uçar et al. (2024) 
+ T. Uçar, C. Malherbe, and F. Gonzalez 
+ Exploring log-likelihood scores for ranking antibody sequence designs .
+ In NeurIPS 2024 Workshop on AI for New Drug Modalities ,
+ Cited by: Table 7 .
+ Verma et al. (2023) 
+ Y. Verma, M. Heinonen, and V. Garg 
+ Abode: ab initio antibody design using conjoined odes .
+ In International Conference on Machine Learning ,
+ pp. 35037–35050 .
+ Cited by: §A.6 ,
+ Table 10 ,
+ Table 7 ,
+ Table 9 ,
+ §2 ,
+ Table 1 .
+ Wang et al. (2025) 
+ R. Wang, F. Wu, J. Shi, Y. Song, Y. Kong, J. Ma, B. He, Q. Yan, T. Ying, P. Zhao, et al. 
+ A generative foundation model for antibody design .
+ bioRxiv , pp. 2025–09 .
+ Cited by: Table 7 ,
+ §1 .
+ Wang et al. (2024) 
+ Z. Wang, Y. Ji, J. Tian, and S. Zheng 
+ Retrieval augmented diffusion model for structure-informed antibody design and optimization .
+ arXiv preprint arXiv:2410.15040 .
+ Cited by: §A.2 ,
+ §A.6 ,
+ Table 10 ,
+ Table 7 ,
+ Table 9 ,
+ Table 1 .
+ Wu et al. (2025) 
+ L. Wu, H. Lin, Y. Huang, Z. Gao, C. Tan, Y. Liu, T. Wu, and S. Z. Li 
+ Relation-aware equivariant graph networks for epitope-unknown antibody design and specificity optimization .
+ In Proceedings of the AAAI Conference on Artificial Intelligence ,
+ Vol. 39 , pp. 895–904 .
+ Cited by: §A.2 ,
+ §A.6 ,
+ §A.9 ,
+ Table 10 ,
+ Table 7 ,
+ Table 9 ,
+ §1 ,
+ §2 ,
+ Table 1 .
+ Xie et al. (2023) 
+ X. Xie, J. S. Lee, D. Kim, J. Jo, J. Kim, and P. M. Kim 
+ Antibody-sgm: antigen-specific joint design of antibody sequence and structure using diffusion models .
+ In 2023 ICML Workshop Comput Biol ,
+ Cited by: Table 7 .
+ Xue et al. (2015) 
+ L. C. Xue, D. Dobbs, A. M. Bonvin, and V. Honavar 
+ Computational prediction of protein interfaces: a review of data driven methods .
+ FEBS letters 589 ( 23 ), pp. 3516–3526 .
+ Cited by: §A.2 .
+ Yao et al. (2025) 
+ Y. Yao, Y. Pan, and X. Chen 
+ Generative co-design of antibody sequences and structures via black-box guidance in a shared latent space .
+ arXiv preprint arXiv:2508.11424 .
+ Cited by: Table 7 ,
+ §2 .
+ Zhang and Skolnick (2004) 
+ Y. Zhang and J. Skolnick 
+ Scoring function for automated assessment of protein structure template quality .
+ Proteins: Structure, Function, and Bioinformatics 57 ( 4 ), pp. 702–710 .
+ Cited by: §A.2 ,
+ §3.4 .
+ Zhao et al. (2025) 
+ X. Zhao, Y. Tang, A. Singh, V. J. Cantu, K. An, J. Lee, A. E. Stogsdill, I. M. Hamdi, A. K. Ramesh, Z. An, et al. 
+ AbBiBench: a benchmark for antibody binding affinity maturation and design .
+ arXiv preprint arXiv:2506.04235 .
+ Cited by: §A.7 ,
+ §2 .
+ Zhu et al. (2024) 
+ T. Zhu, M. Ren, and H. Zhang 
+ Antibody design using a score-based diffusion model guided by evolutionary, physical and geometric constraints .
+ In Forty-first International Conference on Machine Learning ,
+ Cited by: Table 7 ,
+ §2 .
+ Zhu et al. (2025) 
+ Y. Zhu, X. Shi, J. Zhang, W. Sun, and L. Wang 
+ AbEgDiffuser: antibody sequence-structure codesign with equivariant graph neural networks and diffusion models .
+ Journal of Chemical Theory and Computation 21 ( 21 ), pp. 11307–11317 .
+ Cited by: Table 7 .
+ Appendix A Appendix 
+ A.1 Processing Details 
+ The six sequential quality filters applied during dataset construction are: (1) restriction to protein and peptide antigens, excluding carbohydrates, nucleic acids, and haptens, (2) requirement for both heavy (VH) and light (VL) chains, (3) requirement for an annotated antigen chain, (4) a crystallographic resolution cutoff of 4.0 Å, (5) verification that the structure file was successfully downloaded, and (6) removal of duplicate rows sharing the same PDB, heavy chain, light chain, and antigen chain identifiers. Sequence deduplication concatenates VH and VL sequences for each complex and clusters at 95% identity with 80% coverage using MMseqs2  ( Steinegger and Söding, 2017 ) , retaining the highest-resolution representative per cluster, yielding 2,981 deduplicated complexes. 
+ The validation step verifies baseline compatibility by checking four criteria: successful ANARCI numbering for both VH and VL chains, presence of conserved residues at IMGT positions 23 (Cys), 41 (Trp), and 104 (Cys), identifiability of all six CDR regions under IMGT numbering, and no missing C α \alpha atoms in any chain. This excludes 59 complexes, of which 27 have missing backbone atoms (mostly peptide antigen termini), 12 contain atypical V-genes that ANARCI cannot number, 11 have engineered conserved-residue substitutions, and 9 have incomplete CDR or conserved-position annotations (including 3 lambda chains lacking CDR-L2 and 6 with missing IMGT anchor positions or CDR regions). The excluded complexes and their reasons are recorded for transparency. 
+ A.2 Metric Definitions 
+ We provide formal definitions for all metrics used in Chimera-Bench . Let s ^ = ( s ^ 1 , … , s ^ N ) \hat{s}=(\hat{s}_{1},\ldots,\hat{s}_{N}) and s = ( s 1 , … , s N ) s=(s_{1},\ldots,s_{N}) denote the predicted and native CDR sequences of length N N , 𝐗 ^ , 𝐗 ∈ ℝ N × 3 \hat{\mathbf{X}},\mathbf{X}\in\mathbb{R}^{N\times 3} the predicted and native C α \alpha coordinates, m ∈ { 0 , 1 } N m\in\{0,1\}^{N} the paratope contact mask, and 𝒞 , 𝒞 ^ \mathcal{C},\hat{\mathcal{C}} the native and predicted sets of antibody–antigen contact pairs. 
+ Group 1: Sequence quality. 
+ AAR 
+ = 1 N ∑ i = 1 N 𝟙 [ s ^ i = s i ] \displaystyle=\frac{1}{N}\sum_{i=1}^{N}\mathbb{1}[\hat{s}_{i}=s_{i}] 
+ (2) 
+ CAAR 
+ = ∑ i = 1 N m i ⋅ 𝟙 [ s ^ i = s i ] ∑ i = 1 N m i \displaystyle=\frac{\sum_{i=1}^{N}m_{i}\cdot\mathbb{1}[\hat{s}_{i}=s_{i}]}{\sum_{i=1}^{N}m_{i}} 
+ (3) 
+ PPL 
+ = exp ( − 1 N ∑ i = 1 N log p θ ( s i ∣ context ) ) \displaystyle=\exp\!\left(-\frac{1}{N}\sum_{i=1}^{N}\log p_{\theta}(s_{i}\mid\text{context})\right) 
+ (4) 
+ Group 2: Structural quality. 
+ C α \alpha RMSD is computed after optimal superposition via SVD-based Kabsch alignment. Let R ∗ R^{*} denote the optimal rotation obtained from the SVD of 𝐗 ^ c ⊤ ​ 𝐗 c \hat{\mathbf{X}}_{c}^{\top}\mathbf{X}_{c} (centered coordinates): 
+ RMSD 
+ = 1 N ​ ∑ i = 1 N ‖ R ∗ ​ 𝐱 ^ c , i − 𝐱 c , i ‖ 2 \displaystyle=\sqrt{\frac{1}{N}\sum_{i=1}^{N}\|R^{*}\hat{\mathbf{x}}_{c,i}-\mathbf{x}_{c,i}\|^{2}} 
+ (5) 
+ TM-score  ( Zhang and Skolnick, 2004 ) is computed on the Kabsch-aligned structures with length-dependent normalization: 
+ TM 
+ = 1 L ​ ∑ i = 1 L 1 1 + ( d i / d 0 ) 2 , d 0 = max ⁡ ( 1.24 ​ L − 15 3 − 1.8 ,  0.5 ) \displaystyle=\frac{1}{L}\sum_{i=1}^{L}\frac{1}{1+(d_{i}/d_{0})^{2}},\quad d_{0}=\max\!\bigl(1.24\sqrt[3]{L-15}-1.8,\;0.5\bigr) 
+ (6) 
+ where d i d_{i} is the distance between aligned C α \alpha atoms and L L is the target length. 
+ Group 3: Binding interface quality. 
+ Two residues in different chains interact if their C α atoms are within 8 Å  ( Xue et al., 2015 ; Ovchinnikov et al., 2014 ) . We follow this definition as a proxy for docking evaluation by CAPRI (Critical Assessment
+of Predicted Interactions)  Janin et al. (2003) since some baseline methods output side chains  ( Luo et al., 2022 ; Abir et al., 2025 ; Wu et al., 2025 ; Wang et al., 2024 ) while some other methods output only the backbone atoms  ( Kong et al., 2023 ; Tan et al., 2025 ; Jin et al., 2021 ; Kong et al., 2022 ) . 
+ Fnat 
+ = | 𝒞 ^ ∩ 𝒞 | | 𝒞 | \displaystyle=\frac{|\hat{\mathcal{C}}\cap\mathcal{C}|}{|\mathcal{C}|} 
+ (7) 
+ iRMSD 
+ = RMSD ​ ( 𝐗 ^ iface , 𝐗 iface ) \displaystyle=\text{RMSD}\bigl(\hat{\mathbf{X}}_{\text{iface}},\,\mathbf{X}_{\text{iface}}\bigr) 
+ (8) 
+ DockQ 
+ = 1 3 ​ ( Fnat + 1 1 + ( iRMSD / 1.5 ) 2 + 1 1 + ( LRMSD / 8.5 ) 2 ) \displaystyle=\frac{1}{3}\left(\text{Fnat}+\frac{1}{1+(\text{iRMSD}/1.5)^{2}}+\frac{1}{1+(\text{LRMSD}/8.5)^{2}}\right) 
+ (9) 
+ where 𝐗 iface \mathbf{X}_{\text{iface}} denotes the C α \alpha coordinates of interface residues (those participating in contacts) and LRMSD is the Kabsch-aligned C α \alpha RMSD of the full antibody  ( Basu and Wallner, 2016 ) . Both native and predicted contact sets are computed symmetrically from C α \alpha –C α \alpha distances at the 8 Å cutoff. 
+ Group 4: Epitope specificity. 
+ Let E ^ \hat{E} be the set of antigen residues contacted by the designed antibody (within 8 Å C α \alpha –C α \alpha distance) and E E the true epitope residues: 
+ EpiPrec 
+ = | E ^ ∩ E | | E ^ | , EpiRec = | E ^ ∩ E | | E | , EpiF1 = 2 ⋅ EpiPrec ⋅ EpiRec EpiPrec + EpiRec \displaystyle=\frac{|\hat{E}\cap E|}{|\hat{E}|},\quad\text{EpiRec}=\frac{|\hat{E}\cap E|}{|E|},\quad\text{EpiF1}=\frac{2\cdot\text{EpiPrec}\cdot\text{EpiRec}}{\text{EpiPrec}+\text{EpiRec}} 
+ (10) 
+ Group 5: Designability. 
+ The sequence liability count is defined as the number of occurrences of known developability liability motifs (NG, DG, DS, DD, NS, NT, M) in the designed CDR sequence. 
+ We further define two evaluation tracks. Track 1 (CDR-H3 co-design) is mandatory for all methods, since CDR-H3 is the most variable loop and the primary determinant of antigen specificity. Track 2 (all-CDR co-design) evaluates methods that support multi-loop generation, designing all six CDRs (H1–H3, L1–L3) simultaneously.
+Few baseline methods natively support epitope conditioning and map directly to the canonical definition.
+Our epitope-specificity metrics then reveal whether their designs contact the intended binding site. 
+ A.3 Dataset Statistics and Analysis 
+ This section presents the dataset tables, distributional statistics, and figures referenced in the main text. Table  2 summarizes the curation funnel, Table  3 reports structural and interface properties, and Table  4 provides the split sizes. 
+ Table 2: Dataset curation funnel from raw SAbDab to the final Chimera-Bench dataset. 
+ Stage 
+ Complexes 
+ SAbDab summary (all entries) 
+ 20,509 
+ After quality filters (resolution, paired chains, antigen type) 
+ 9,171 
+ After sequence deduplication (95% identity, 80% coverage) 
+ 2,981 
+ After validation (numbering, conserved residues, CDR completeness, backbone) 
+ 2,922 
+ Table 3: Structural and interface properties of the Chimera-Bench dataset. Values are reported as mean ± \pm std (median in parentheses where relevant). 
+ Property 
+ Value 
+ Total complexes 
+ 2,922 
+ Unique PDBs 
+ 2,721 
+ Protein antigens / peptide antigens 
+ 2,485 / 437 
+ Resolution (Å) 
+ median 2.72 
+ VH length (IMGT-numbered residues) 
+ 121 ± \pm 5 
+ VL length (IMGT-numbered residues) 
+ 108 ± \pm 3 
+ Full heavy chain length (PDB residues) 
+ 189 ± \pm 44 
+ Full light chain length (PDB residues) 
+ 181 ± \pm 48 
+ Antigen length (PDB residues) 
+ 288 ± \pm 278 (median 196) 
+ Epitope residues per complex 
+ 17.9 ± \pm 8.2 (median 18) 
+ Paratope residues per complex 
+ 20.5 ± \pm 7.1 (median 20) 
+ Contact pairs per complex 
+ 45.6 ± \pm 24.3 (median 44) 
+ Table 4: Summary of Chimera-Bench evaluation splits. All splits use cluster-level assignment to prevent data leakage. 
+ Split 
+ Train 
+ Val 
+ Test 
+ Generalization target 
+ Epitope-group 
+ 2,338 
+ 292 
+ 292 
+ Unseen epitope patterns 
+ Antigen-fold 
+ 2,338 
+ 292 
+ 292 
+ Unseen antigen topologies 
+ Temporal 
+ 2,337 
+ 292 
+ 293 
+ Prospective (post-2023) 
+ Structural properties. 
+ Of the 2,922 complexes, 2,485 (85%) target protein antigens and 437 (15%) target peptide antigens. Antigen lengths vary widely (median 196 residues), with longer antigens corresponding to viral surface proteins and shorter ones to peptide epitopes. The dataset is dominated by X-ray diffraction structures (1,929) and cryo-EM structures (989). 
+ Interface properties. 
+ Epitope sizes range from 1 to over 50 residues (mean 17.9, median 18), and paratope sizes are slightly larger (mean 20.5, median 20), consistent with the observation that paratope residues span multiple CDR loops while epitope residues cluster on a single antigen surface patch (Figure  3 ). The mean of 45.6 residue-level contact pairs per complex provides a rich signal for evaluating binding interface reconstruction. 
+ Figure 3: Dataset size distributions. (a) Chain lengths for heavy, light, and antigen chains. (b) Interface statistics: epitope size, paratope size, and number of contact pairs per complex. 
+ CDR statistics. 
+ Under IMGT numbering, CDR-H3 is the most variable loop in both length and sequence (mean 14.6 ± \pm 4.3 residues, range 3–63), with a heavy right tail reflecting the diversity of VDJ recombination. CDR-H1 (8.2 ± \pm 0.7) and CDR-H2 (7.9 ± \pm 0.7) show narrower distributions consistent with their more conserved canonical structures. Light chain CDRs are generally more uniform in length: L1 (7.4 ± \pm 2.1), L2 (3.0 ± \pm 0.4, nearly fixed-length under IMGT), and L3 (9.4 ± \pm 1.3).
+In our dataset, light-chain residues account for a mean of 35% of paratope contacts (IQR 25–46%), consistent with prior analyses  ( Ramaraj et al., 2012 ) , and are important for overall interface quality.
+Full CDR length distributions are shown in Figure  4 . 
+ Temporal and species distributions. 
+ PDB deposition dates range from the mid-1990s to mid-2024, with a strong concentration in 2019–2023 reflecting the surge in COVID-related antibody structures. The majority of antigens originate from viral proteins or human self-antigens (Figure  5 ). 
+ Figure 4: CDR length distributions under IMGT numbering. CDR-H3 shows the widest variability, consistent with its role as the primary determinant of antigen specificity. 
+ Figure 5: Antigen species and origin distributions. (a) Top 15 species by complex count. (b) Breakdown by biological origin category. 
+ Epitope diversity. 
+ A distinctive feature of Chimera-Bench is that many antigens are targeted by multiple antibodies binding to distinct epitope regions. Of the 2,470 unique antigen sequences in the dataset, 258 (10.4%) are bound at two or more distinct epitopes, collectively accounting for 710 of the 2,922 complexes (24.3%). The most promiscuous antigen is targeted at 30 distinct epitope sites (Figure  6 ). This epitope diversity is central to Chimera-Bench ’s evaluation, which asseses a successful model must not merely reconstruct a plausible binding interface but must do so for the correct epitope, making epitope-conditioned generation essential. The epitope-group split explicitly tests this capability by holding out entire epitope clusters at test time. 
+ Figure 6: Epitope diversity in Chimera-Bench . (a) Distribution of distinct epitopes per antigen sequence (log scale); most antigens have a single epitope, but a long tail extends to 30. (b) Top 15 multi-epitope antigens ranked by number of distinct epitope sites. 
+ A.4 Pipeline Configuration 
+ Table  5 lists the values of all thresholds and processing parameters used throughout this work. Table  6 provides the CDR boundary definitions under both numbering schemes. 
+ Table 5: Pipeline configuration parameters. 
+ Parameter 
+ Description 
+ Value 
+ Max resolution 
+ Structure quality threshold 
+ 4.0 Å 
+ Contact cutoff 
+ Epitope/paratope definition 
+ 4.5 Å 
+ Sequence identity 
+ MMseqs2 clustering threshold 
+ 95% 
+ Coverage 
+ MMseqs2 alignment coverage 
+ 80% 
+ Numbering schemes 
+ Residue numbering 
+ IMGT, Chothia 
+ Graph k k -NN 
+ Nearest neighbors for intra-chain edges 
+ 10 
+ Graph spatial cutoff 
+ Intra-chain spatial edge threshold 
+ 8.0 Å 
+ Inter-chain cutoff 
+ Inter-chain spatial edge threshold 
+ 12.0 Å 
+ Train/Val/Test ratio 
+ Split proportions 
+ 80/10/10 
+ Temporal split 
+ Date-based quantile cutoffs 
+ 80/10/10 
+ Table 6: CDR boundary definitions used in Chimera-Bench . 
+ Scheme 
+ H1 
+ H2 
+ H3 
+ L1 
+ L2 
+ L3 
+ IMGT  ( Lefranc et al., 2003 ) 
+ 27–38 
+ 56–65 
+ 105–117 
+ 27–38 
+ 56–65 
+ 105–117 
+ Chothia  ( Chothia and Lesk, 1987 ) 
+ 26–32 
+ 52–56 
+ 95–102 
+ 24–34 
+ 50–56 
+ 89–97 
+ A.5 Cross-Method Metric Comparison 
+ Table  7 summarizes which metrics each of the surveyed methods originally reports, illustrating the inconsistency that Chimera-Bench standardizes. Abbreviations: DP = dynamic-programming RMSD (no Kabsch), K = Kabsch-aligned RMSD, sc = self-consistency RMSD (re-fold then compare), SeqID = BLOSUM62 alignment identity, PLL = pseudo-log-likelihood, LL/NLL = model (negative) log-likelihood. 
+ Table 7: Metrics originally reported by each method (prior to Chimera-Bench standardization). 
+ Method 
+ AAR 
+ RMSD 
+ TM 
+ lDDT 
+ DockQ 
+ PPL 
+ dG/IMP 
+ CAAR 
+ MEAN  ( Kong et al., 2022 ) 
+ AAR 
+ K 
+ ✓ 
+ – 
+ – 
+ ✓ 
+ ddG 
+ – 
+ dyMEAN  ( Kong et al., 2023 ) 
+ AAR 
+ K 
+ ✓ 
+ ✓ 
+ ✓ 
+ – 
+ ddG 
+ ✓ 
+ RAAD  ( Wu et al., 2025 ) 
+ AAR 
+ K 
+ ✓ 
+ – 
+ – 
+ ✓ 
+ – 
+ – 
+ RefineGNN  ( Jin et al., 2021 ) 
+ AAR 
+ K 
+ – 
+ – 
+ – 
+ ✓ 
+ – 
+ – 
+ AbODE  ( Verma et al., 2023 ) 
+ AAR 
+ K 
+ – 
+ – 
+ – 
+ ✓ 
+ – 
+ – 
+ AbDockGen  ( Jin et al., 2022 ) 
+ AAR 
+ K 
+ – 
+ – 
+ ✓ 
+ ✓ 
+ – 
+ – 
+ DiffAb  ( Luo et al., 2022 ) 
+ SeqID 
+ DP 
+ – 
+ – 
+ – 
+ – 
+ IMP,dG 
+ – 
+ dyAb  ( Tan et al., 2025 ) 
+ AAR 
+ K 
+ ✓ 
+ ✓ 
+ ✓ 
+ – 
+ ddG 
+ ✓ 
+ RADAb  ( Wang et al., 2024 ) 
+ AAR 
+ sc 
+ – 
+ – 
+ – 
+ PLL 
+ ddG 
+ – 
+ AbFlowNet  ( Abir et al., 2025 ) 
+ SeqID 
+ DP 
+ – 
+ – 
+ – 
+ – 
+ IMP,dG 
+ – 
+ AbX  ( Zhu et al., 2024 ) 
+ AAR 
+ K 
+ – 
+ – 
+ – 
+ PLL 
+ IMP 
+ – 
+ AbEgDiffuser  ( Zhu et al., 2025 ) 
+ AAR 
+ DP 
+ – 
+ – 
+ – 
+ – 
+ IMP 
+ – 
+ AbMEGD  ( Chen et al., 2025 ) 
+ SeqID 
+ DP 
+ – 
+ – 
+ – 
+ – 
+ IMP 
+ – 
+ AbSGM  ( Xie et al., 2023 ) 
+ – 
+ K 
+ – 
+ – 
+ – 
+ – 
+ – 
+ – 
+ LEAD  ( Yao et al., 2025 ) 
+ AAR 
+ DP 
+ – 
+ – 
+ – 
+ – 
+ ddG 
+ – 
+ ProteinMPNN  ( Dauparas et al., 2022 ) 
+ AAR 
+ – 
+ – 
+ – 
+ – 
+ NLL 
+ – 
+ – 
+ IgGM  ( Wang et al., 2025 ) 
+ AAR 
+ K 
+ ✓ 
+ ✓ 
+ ✓ 
+ – 
+ – 
+ – 
+ DiffAbXL  ( Uçar et al., 2024 ) 
+ – 
+ – 
+ – 
+ – 
+ – 
+ LL 
+ – 
+ – 
+ A.6 Baseline Retraining on Chimera-Bench 
+ All baselines are retrained on Chimera-Bench using the authors’ released code with default hyperparameters. We provide a shared training and evaluation framework that handles data loading in each method’s native input format, split-aware partitioning, early stopping, model checkpointing, and performs full evaluation. Each complex is identified by a composite key consisting of the PDB code and its heavy, light, and antigen chain identifiers, which resolves the ambiguity that arises when multiple complexes share the same PDB file with different chain assignments. At test time, per-complex predictions are evaluated against native structures using all metrics defined in Section  3.4 . All training and inference is performed on an NVIDIA A100 GPU. Below we describe the method-specific adaptations required for each baseline. 
+ DiffAb. 
+ DiffAb  ( Luo et al., 2022 ) operates under the Chothia numbering scheme and generates all six CDRs simultaneously by randomly masking between one and six CDRs during training. At inference, all CDRs are masked and regenerated in a single forward pass, producing one set of predictions per complex from which per-CDR metrics are extracted. We train with Adam at a learning rate of 10 − 4 10^{-4} and a batch size of 16, using 100 diffusion steps with equal loss weights on rotation, position, and sequence terms. 
+ RAAD. 
+ RAAD  ( Wu et al., 2025 ) generates one CDR at a time, requiring three training runs per split. We use the Adam optimizer with a learning rate of 10 − 3 10^{-3} and a batch size of 8. The model employs four relation-aware equivariant message-passing layers and constructs multi-relational graphs with radial, k k -nearest neighbor, sequential, and global edge types. The structure loss weight is set to α = 0.8 \alpha{=}0.8 , placing greater emphasis on coordinate accuracy compared to MEAN. 
+ MEAN. 
+ Because MEAN  ( Kong et al., 2022 ) generates a single CDR loop per forward pass, we train three separate models per split to cover H1, H2, and H3. Each model is optimized with Adam at a learning rate of 10 − 3 10^{-3} and a batch size of 16. The structure loss is weighted by α = 0.05 \alpha{=}0.05 relative to the sequence loss, and the model performs five multi-channel equivariant attention iterations per forward pass to progressively refine the generated CDR. 
+ dyMEAN. 
+ dyMEAN  ( Kong et al., 2023 ) supports flexible CDR selection and performs three iterative refinement rounds per forward pass. The learning rate decays exponentially from 10 − 3 10^{-3} to 10 − 4 10^{-4} with a batch size of 4. A cosine annealing schedule linearly decreases the fraction of native template information provided to the model, gradually forcing reliance on its own predictions. The paratope is defined using a 6.6 Å contact threshold under IMGT numbering. 
+ RefineGNN. 
+ RefineGNN  ( Jin et al., 2021 ) generates CDR residues autoregressively from left to right while iteratively refining the predicted backbone structure after each residue is placed. Like MEAN and RAAD, it generates one CDR per forward pass, so we train three separate models per split for H1, H2, and H3. The model uses four message-passing layers with a hidden dimension of 256 and constructs k k -nearest-neighbor graphs with k = 9 k{=}9 . A bidirectional GRU encodes framework context, and the structural refinement step runs at every position (update frequency 1), predicting pairwise distances that are converted to coordinates via eigendecomposition. During training, teacher forcing provides the ground-truth sequence at each step, while at inference, the model samples from the predicted distribution autoregressively. 
+ AbDockGen. 
+ AbDockGen  ( Jin et al., 2022 ) is a hierarchical equivariant refinement network that generates CDR-H3 conditioned on the epitope surface, making it applicable only to Track 1 evaluation. The model encodes the top 20 nearest epitope residues using an E(3)-equivariant graph neural network and generates the CDR-H3 sequence and structure autoregressively with iterative coordinate refinement. The architecture consists of four hierarchical EGNN layers with a hidden dimension of 256 and k = 9 k{=}9 nearest neighbors, operating at both atom and residue levels. Explicit clash avoidance constraints enforce minimum distances of 3.8 Å between backbone atoms and 1.5 Å between side-chain atoms during coordinate updates. We train with Adam at a learning rate of 10 − 3 10^{-3} , dynamic batching at 100 tokens, and gradient clipping at norm 1.0, for at most 10 epochs with a learning rate anneal factor of 0.9. 
+ AbODE. 
+ AbODE  ( Verma et al., 2023 ) formulates CDR generation as a conjoined ordinary differential equation that jointly evolves sequence logits and backbone coordinates. Like MEAN and RAAD, it generates one CDR at a time and requires three training runs per split. The model consists of four TransformerConv layers and we train with Adam at a learning rate of 10 − 3 10^{-3} and a batch size of 1 due to variable-size fully-connected graphs. 
+ AbFlowNet. 
+ AbFlowNet  ( Abir et al., 2025 ) extends DiffAb’s diffusion architecture with a GFlowNet trajectory balance objective to optimize binding energy. It uses Chothia numbering and generates all six CDRs simultaneously. The training-time backward loss is disabled for CHIMERA integration. We train with Adam at a learning rate of 10 − 4 10^{-4} and a batch size of 16. 
+ AbMEGD. 
+ AbMEGD  ( Chen et al., 2025 ) is a multi-CDR diffusion model that shares DiffAb’s Chothia-based preprocessing pipeline and generates all six CDRs simultaneously. We train with the authors’ default hyperparameters using Adam optimization. 
+ RADAb. 
+ RADAb  ( Wang et al., 2024 ) is a retrieval-augmented diffusion model that combines DiffAb’s diffusion framework with sequence retrieval from a FASTA database. It uses ESM-2 (650M parameters) for sequence embeddings and an MSA transformer for retrieved sequence alignment. We train under Chothia numbering with Adam optimization. 
+ dyAb. 
+ dyAb  ( Tan et al., 2025 ) applies flow matching to flexible antibody design under IMGT numbering, generating all six CDRs simultaneously. The model includes OpenMM-based structure relaxation and a DDG prediction module. We train with the authors’ default configuration. 
+ A.7 Comparison with Prior Benchmarks 
+ Table  8 compares Chimera-Bench with prior benchmarks (RAbD  ( Adolf-Bryfogle et al., 2018 ) , SAbDab  ( Dunbar et al., 2014 ) , SKEMPI v2  ( Jankauskaitė et al., 2019 ) , AsEP  ( Liu et al., 2024 ) , AbBiBench  ( Zhao et al., 2025 ) , ProteinGym  ( Notin et al., 2023 ) ) used for developing and evaluating antibody and protein design methods. Chimera-Bench is the largest curated benchmark of its kind and the first to combine standardized epitope annotations, multiple evaluation splits, and cross-method format compatibility. 
+ Table 8: Comparison of Chimera-Bench with prior antibody design benchmarks and datasets. 
+ Chimera-Bench 
+ RAbD 
+ SAbDab 
+ SKEMPI v2 
+ AsEP 
+ AbBiBench 
+ ProteinGym 
+ Domain 
+ Ab design 
+ Ab design 
+ Ab structures 
+ Affinity 
+ Epitope pred. 
+ Affinity mat. 
+ Fitness 
+ Complexes 
+ 2,922 
+ 60 
+ 7,000+ 
+ 53 (Ab) 
+ 1,723 
+ 14 Ab / 9 Ag 
+ – 
+ Epitope labels 
+ ✓ 
+ – 
+ – 
+ – 
+ ✓ 
+ – 
+ – 
+ Paratope labels 
+ ✓ 
+ – 
+ – 
+ – 
+ ✓ 
+ – 
+ – 
+ CDR annotations 
+ ✓ 
+ – 
+ – 
+ – 
+ – 
+ – 
+ – 
+ Multiple splits 
+ 3 
+ 1 
+ – 
+ 1 
+ 2 
+ 3 
+ 3 
+ Leakage prevention 
+ ✓ 
+ – 
+ – 
+ – 
+ ✓ 
+ ✓ 
+ ✓ 
+ Baselines evaluated 
+ 11 
+ 1 
+ – 
+ – 
+ 5 
+ 15 
+ 70+ 
+ Affinity data 
+ – 
+ – 
+ Partial 
+ ✓ 
+ – 
+ ✓ 
+ ✓ 
+ A.8 Limitations. 
+ Chimera-Bench evaluates designs against static crystallographic structures and does not account for conformational flexibility or solvent effects.
+The dataset inherits the biases of SAbDab and the PDB more broadly: co-crystal structures are dominated by viral surface proteins (particularly from the COVID-era surge in SARS-CoV-2 antibody structures deposited 2020–2023), human-derived antibodies, and X-ray crystallography (66% of complexes). Antigens from bacterial, fungal, or parasitic pathogens are underrepresented, as are camelid and synthetic antibody formats. CDR-H3 lengths follow a heavy-tailed distribution (mean 14.6, 95th percentile 22 residues) with rare extreme outliers (only 0.03% exceed 35 residues), reflecting the natural diversity of VDJ recombination rather than data artifacts. RFAntibody  ( Bennett et al., 2025 ) can perform CDR redesign in principle, but its weights are trained on the full PDB without a disclosed split, and no retraining code is available, making leakage-controlled evaluation infeasible under Chimera-Bench ’s protocol. Inverse folding (fixed-backbone sequence design) is an important complementary task that Chimera-Bench can support through Track 1 evaluation; benchmarking methods such as ProteinMPNN  ( Dauparas et al., 2022 ) in this setting is planned as future work. 
+ A.9 Residue Graph Construction 
+ For each complex, we construct a heterogeneous multi-relational residue graph  ( Wu et al., 2025 ) stored as a PyG HeteroData object. The graph contains three node types corresponding to heavy chain, light chain, and antigen residues. 
+ Node features (105D). 
+ Each residue node carries a 105-dimensional feature vector consisting of a residue type one-hot encoding (20D), sinusoidal positional encoding along the chain (16D), backbone dihedral angle sin/cos encodings (12D for 6 angles), radial basis function (RBF) encodings of C α \alpha -to-backbone-atom distances (48D for 3 atoms with 16 RBF bins each), and a local coordinate frame derived from N, C α \alpha , C atoms via Gram–Schmidt orthogonalization (9D). Each node additionally stores the residue type index, backbone atom coordinates (N, C α \alpha , C, O), CDR region labels under IMGT numbering, a binary flag marking designable CDR positions, and binary epitope or paratope labels. Since pre-trained protein language model (PLM) embeddings are proven to capture meaningful evolutionary features of proteins  ( Ahmed et al., 2025 ) , we utilize ESM2  ( Lin et al., 2023 ) to compute embeddings for antigens and AntiBERTy  ( Ruffolo et al., 2023 ) for antibodies. 
+ Intra-chain edges. 
+ Within each chain, four relation types encode complementary structural relationships. Sequential ± \pm 1 edges connect adjacent residues along the backbone, sequential ± \pm 2 edges provide broader backbone context, k k -nearest neighbor edges ( k = 10 k{=}10 ) capture local 3D proximity regardless of sequence position, and spatial edges connect all residue pairs within 8.0 Å not already covered by the preceding types. Each intra-chain edge carries a 39-dimensional feature vector consisting of edge type one-hot (4D), relative positional encoding (16D), C α \alpha –C α \alpha distance RBF encoding (16D), and normalized direction vector (3D). 
+ Inter-chain edges. 
+ Two types of inter-chain edges connect antibody and antigen nodes. Contact edges are derived from the annotated contact pairs (4.5 Å heavy-atom cutoff) and directly encode the binding interface by linking heavy-to-antigen and light-to-antigen residue pairs. Spatial edges use a broader 12 Å C α \alpha –C α \alpha cutoff with 16-bin RBF distance features, providing the spatial context used by MEAN, dyMEAN, dyAb, and RAAD for message passing across chains. Heavy-to-light spatial edges are also included for intra-antibody context. 
+ The resulting graphs are saved as a single dictionary mapping complex identifiers to HeteroData objects. These precomputed graphs can be used directly by graph-based methods or converted to homogeneous representations as needed. 
+ A.10 Qualitative CDR-H3 Structure Comparison 
+ Figure  7 shows the predicted CDR-H3 backbone structures from seven methods overlaid on the native loop for three complexes selected to illustrate different design regimes. 
+ 7JKS (H3 length 14) is a typical case where equivariant GNN methods (RAAD, dyMEAN) recover the native sequence well (AAR ∼ {\sim} 0.36) with moderate RMSD ( ∼ {\sim} 1.6 Å), while diffusion-based methods achieve lower AAR ( ∼ {\sim} 0.17–0.33) with slightly higher RMSD ( ∼ {\sim} 2.1–2.7 Å). AbODE produces the lowest RMSD (0.61 Å) but with lower sequence recovery (AAR=0.29), consistent with the paradigm-level trends observed in the main results. 
+ 4J4P (H3 length 17) represents a case where equivariant GNNs and diffusion methods disagree. dyMEAN achieves the highest AAR (0.71) while diffusion methods recover substantially fewer residues (AAR ∼ {\sim} 0.13–0.27). RMSD values diverge widely, from 1.50 Å (AbODE) to 5.44 Å (dyAb), illustrating how longer loops amplify structural prediction errors. 
+ 4XMP (H3 length 25) is a challenging long-loop case where all methods struggle. AAR drops below 0.18 for every method, and RMSD ranges from 1.52 Å (AbODE) to 11.64 Å (DiffAb). The diffusion-based methods produce particularly large deviations on this long loop, while AbODE again achieves low CDR RMSD despite poor sequence recovery, reinforcing the disconnect between local loop quality and sequence accuracy. 
+ Figure 7: Native (a) and predicted CDR-H3 backbone structures for three complexes of increasing difficulty: 7JKS (H3 length 14), 4J4P (H3 length 17), and 4XMP (H3 length 25). Panels show predictions from (b) AbFlowNet, (c) AbODE, (d) DiffAb, (e) dyAb, (f) dyMEAN, (g) RAAD, (h) RefineGNN. The native CDR H3 regions are shown in cyan colors. 
+ A.11 Additional Results 
+ Tables  9 and  10 report CDR-H3 co-design results on the antigen-fold and temporal test splits, respectively. These complement the epitope-group results in Table  1 . Table  11 presents all-CDR results (Track 2) for the six multi-CDR baselines on the epitope-group split, revealing a clear CDR difficulty hierarchy: H3 is hardest (lowest AAR, highest RMSD), while L2 and H1 are easiest. 
+ Table 9: CDR-H3 design results on the antigen-fold test split. 
+ Method 
+ AAR ↑ \uparrow 
+ CAAR ↑ \uparrow 
+ PPL ↓ \downarrow 
+ RMSD ↓ \downarrow 
+ TM ↑ \uparrow 
+ Fnat ↑ \uparrow 
+ iRMSD ↓ \downarrow 
+ DockQ ↑ \uparrow 
+ EpiF1 ↑ \uparrow 
+ n_liab. ↓ \downarrow 
+ RAAD  ( Wu et al., 2025 ) 
+ 0.38 ± \pm 0.13 
+ 0.24 ± \pm 0.24 
+ 3.32 ± \pm 0.50 
+ 1.71 ± \pm 0.72 
+ 0.23 ± \pm 0.12 
+ 0.60 ± \pm 0.32 
+ 1.41 ± \pm 0.63 
+ 0.71 ± \pm 0.16 
+ 0.75 ± \pm 0.27 
+ 0.52 ± \pm 0.61 
+ MEAN  ( Kong et al., 2022 ) 
+ 0.37 ± \pm 0.13 
+ 0.24 ± \pm 0.23 
+ 3.28 ± \pm 0.60 
+ 1.79 ± \pm 0.75 
+ 0.20 ± \pm 0.10 
+ 0.60 ± \pm 0.31 
+ 1.50 ± \pm 0.69 
+ 0.70 ± \pm 0.15 
+ 0.75 ± \pm 0.26 
+ 0.78 ± \pm 0.42 
+ dyMEAN  ( Kong et al., 2023 ) 
+ 0.38 ± \pm 0.13 
+ 0.25 ± \pm 0.24 
+ 3.26 ± \pm 0.47 
+ 2.09 ± \pm 0.89 
+ 0.17 ± \pm 0.10 
+ 0.61 ± \pm 0.32 
+ 1.82 ± \pm 0.90 
+ 0.68 ± \pm 0.15 
+ 0.70 ± \pm 0.28 
+ 0.93 ± \pm 0.25 
+ DiffAb  ( Luo et al., 2022 ) 
+ 0.24 ± \pm 0.13 
+ 0.15 ± \pm 0.19 
+ – 
+ 3.60 ± \pm 22.88 
+ 0.16 ± \pm 0.15 
+ 0.57 ± \pm 0.31 
+ 2.21 ± \pm 2.91 
+ 0.65 ± \pm 0.16 
+ 0.70 ± \pm 0.25 
+ 0.46 ± \pm 0.71 
+ AbFlowNet  ( Abir et al., 2025 ) 
+ 0.24 ± \pm 0.12 
+ 0.16 ± \pm 0.19 
+ – 
+ 2.21 ± \pm 1.09 
+ 0.17 ± \pm 0.16 
+ 0.58 ± \pm 0.32 
+ 2.05 ± \pm 1.03 
+ 0.66 ± \pm 0.16 
+ 0.69 ± \pm 0.26 
+ 0.87 ± \pm 1.04 
+ AbMEGD  ( Chen et al., 2025 ) 
+ 0.22 ± \pm 0.13 
+ 0.14 ± \pm 0.18 
+ – 
+ 2.55 ± \pm 3.44 
+ 0.16 ± \pm 0.15 
+ 0.62 ± \pm 0.31 
+ 2.21 ± \pm 2.65 
+ 0.67 ± \pm 0.15 
+ 0.69 ± \pm 0.25 
+ 0.58 ± \pm 0.79 
+ RADAb  ( Wang et al., 2024 ) 
+ 0.17 ± \pm 0.12 
+ 0.10 ± \pm 0.17 
+ – 
+ 2.31 ± \pm 1.11 
+ 0.15 ± \pm 0.14 
+ 0.57 ± \pm 0.32 
+ 2.05 ± \pm 0.95 
+ 0.65 ± \pm 0.17 
+ 0.68 ± \pm 0.25 
+ 0.59 ± \pm 0.80 
+ dyAb  ( Tan et al., 2025 ) 
+ 0.25 ± \pm 0.10 
+ 0.15 ± \pm 0.19 
+ – 
+ 2.31 ± \pm 1.11 
+ 0.13 ± \pm 0.10 
+ 0.42 ± \pm 0.27 
+ 2.22 ± \pm 0.77 
+ 0.58 ± \pm 0.12 
+ 0.73 ± \pm 0.27 
+ 1.88 ± \pm 0.40 
+ RefineGNN  ( Jin et al., 2021 ) 
+ 0.21 ± \pm 0.13 
+ 0.10 ± \pm 0.15 
+ 9.24 ± \pm 4.26 
+ 2.58 ± \pm 0.62 
+ 0.11 ± \pm 0.08 
+ 0.64 ± \pm 0.29 
+ 1.32 ± \pm 0.54 
+ 0.73 ± \pm 0.14 
+ 0.80 ± \pm 0.22 
+ 0.53 ± \pm 0.72 
+ AbDockGen  ( Jin et al., 2022 ) 
+ 0.23 ± \pm 0.11 
+ 0.11 ± \pm 0.16 
+ 7.15 ± \pm 2.35 
+ 4.07 ± \pm 1.27 
+ 0.04 ± \pm 0.02 
+ 0.44 ± \pm 0.28 
+ 2.72 ± \pm 1.00 
+ 0.56 ± \pm 0.12 
+ 0.65 ± \pm 0.25 
+ 0.57 ± \pm 0.68 
+ AbODE  ( Verma et al., 2023 ) 
+ 0.36 ± \pm 0.13 
+ 0.22 ± \pm 0.22 
+ 9.49 ± \pm 5.48 
+ 1.06 ± \pm 0.40 
+ 0.32 ± \pm 0.14 
+ 0.03 ± \pm 0.12 
+ 13.61 ± \pm 6.25 
+ 0.24 ± \pm 0.09 
+ 0.08 ± \pm 0.23 
+ 0.47 ± \pm 0.58 
+ Table 10: CDR-H3 design results on the temporal test split. 
+ Method 
+ AAR ↑ \uparrow 
+ CAAR ↑ \uparrow 
+ PPL ↓ \downarrow 
+ RMSD ↓ \downarrow 
+ TM ↑ \uparrow 
+ Fnat ↑ \uparrow 
+ iRMSD ↓ \downarrow 
+ DockQ ↑ \uparrow 
+ EpiF1 ↑ \uparrow 
+ n_liab. ↓ \downarrow 
+ RAAD  ( Wu et al., 2025 ) 
+ 0.38 ± \pm 0.13 
+ 0.22 ± \pm 0.22 
+ 3.26 ± \pm 0.44 
+ 1.78 ± \pm 0.74 
+ 0.22 ± \pm 0.11 
+ 0.63 ± \pm 0.27 
+ 1.41 ± \pm 0.68 
+ 0.73 ± \pm 0.14 
+ 0.75 ± \pm 0.22 
+ 0.68 ± \pm 0.59 
+ MEAN  ( Kong et al., 2022 ) 
+ 0.38 ± \pm 0.13 
+ 0.23 ± \pm 0.22 
+ 3.23 ± \pm 0.43 
+ 1.87 ± \pm 0.66 
+ 0.17 ± \pm 0.07 
+ 0.58 ± \pm 0.28 
+ 1.46 ± \pm 0.64 
+ 0.70 ± \pm 0.14 
+ 0.72 ± \pm 0.23 
+ 0.56 ± \pm 0.67 
+ dyMEAN  ( Kong et al., 2023 ) 
+ 0.37 ± \pm 0.13 
+ 0.22 ± \pm 0.22 
+ 3.41 ± \pm 0.48 
+ 2.26 ± \pm 0.90 
+ 0.15 ± \pm 0.09 
+ 0.54 ± \pm 0.30 
+ 1.87 ± \pm 0.89 
+ 0.66 ± \pm 0.15 
+ 0.66 ± \pm 0.27 
+ 0.62 ± \pm 0.48 
+ DiffAb  ( Luo et al., 2022 ) 
+ 0.24 ± \pm 0.11 
+ 0.14 ± \pm 0.16 
+ – 
+ 2.45 ± \pm 1.04 
+ 0.13 ± \pm 0.11 
+ 0.56 ± \pm 0.30 
+ 2.16 ± \pm 0.94 
+ 0.64 ± \pm 0.14 
+ 0.63 ± \pm 0.24 
+ 0.25 ± \pm 0.50 
+ AbFlowNet  ( Abir et al., 2025 ) 
+ 0.22 ± \pm 0.10 
+ 0.13 ± \pm 0.16 
+ – 
+ 4.61 ± \pm 25.83 
+ 0.12 ± \pm 0.11 
+ 0.54 ± \pm 0.32 
+ 2.72 ± \pm 4.94 
+ 0.63 ± \pm 0.16 
+ 0.60 ± \pm 0.26 
+ 0.58 ± \pm 0.78 
+ AbMEGD  ( Chen et al., 2025 ) 
+ 0.23 ± \pm 0.11 
+ 0.14 ± \pm 0.18 
+ – 
+ 2.59 ± \pm 1.12 
+ 0.12 ± \pm 0.10 
+ 0.45 ± \pm 0.30 
+ 2.38 ± \pm 1.01 
+ 0.59 ± \pm 0.14 
+ 0.57 ± \pm 0.27 
+ 0.48 ± \pm 0.68 
+ RADAb  ( Wang et al., 2024 ) 
+ 0.20 ± \pm 0.11 
+ 0.10 ± \pm 0.15 
+ – 
+ 4.39 ± \pm 28.15 
+ 0.10 ± \pm 0.07 
+ 0.53 ± \pm 0.31 
+ 3.61 ± \pm 21.91 
+ 0.62 ± \pm 0.16 
+ 0.63 ± \pm 0.24 
+ 1.38 ± \pm 1.30 
+ dyAb  ( Tan et al., 2025 ) 
+ 0.23 ± \pm 0.09 
+ 0.12 ± \pm 0.18 
+ – 
+ 2.46 ± \pm 0.99 
+ 0.11 ± \pm 0.07 
+ 0.36 ± \pm 0.26 
+ 2.31 ± \pm 0.83 
+ 0.56 ± \pm 0.11 
+ 0.61 ± \pm 0.30 
+ 0.94 ± \pm 0.23 
+ RefineGNN  ( Jin et al., 2021 ) 
+ 0.21 ± \pm 0.12 
+ 0.10 ± \pm 0.16 
+ 9.23 ± \pm 3.67 
+ 2.72 ± \pm 0.61 
+ 0.09 ± \pm 0.05 
+ 0.66 ± \pm 0.27 
+ 1.31 ± \pm 0.57 
+ 0.74 ± \pm 0.13 
+ 0.79 ± \pm 0.18 
+ 0.64 ± \pm 0.73 
+ AbDockGen  ( Jin et al., 2022 ) 
+ 0.23 ± \pm 0.11 
+ 0.10 ± \pm 0.16 
+ 8.78 ± \pm 2.99 
+ 4.63 ± \pm 1.22 
+ 0.03 ± \pm 0.02 
+ 0.35 ± \pm 0.24 
+ 2.99 ± \pm 1.16 
+ 0.52 ± \pm 0.11 
+ 0.62 ± \pm 0.27 
+ 0.60 ± \pm 0.82 
+ AbODE  ( Verma et al., 2023 ) 
+ 0.35 ± \pm 0.13 
+ 0.20 ± \pm 0.21 
+ 9.82 ± \pm 4.12 
+ 1.09 ± \pm 0.38 
+ 0.31 ± \pm 0.12 
+ 0.02 ± \pm 0.10 
+ 14.97 ± \pm 6.23 
+ 0.20 ± \pm 0.09 
+ 0.03 ± \pm 0.13 
+ 0.24 ± \pm 0.46 
+ Table 11: Per-CDR results on the epitope-group test split. Mean AAR, RMSD, and EpiF1 are shown per CDR type. “–” indicates the method does not support the given CDR. Best values are in bold , second-best are underlined . 
+ AAR ↑ \uparrow 
+ RMSD ↓ \downarrow 
+ EpiF1 ↑ \uparrow 
+ Method 
+ H1 
+ H2 
+ H3 
+ L1 
+ L2 
+ L3 
+ H1 
+ H2 
+ H3 
+ L1 
+ L2 
+ L3 
+ H1 
+ H2 
+ H3 
+ L1 
+ L2 
+ L3 
+ RAAD 
+ 0.71 
+ 0.63 
+ 0.37 
+ – 
+ – 
+ – 
+ 0.54 
+ 0.50 
+ 1.75 
+ – 
+ – 
+ – 
+ 0.90 
+ 0.88 
+ 0.72 
+ – 
+ – 
+ – 
+ MEAN 
+ 0.67 
+ 0.57 
+ 0.37 
+ – 
+ – 
+ – 
+ 0.91 
+ 0.84 
+ 1.84 
+ – 
+ – 
+ – 
+ 0.83 
+ 0.81 
+ 0.72 
+ – 
+ – 
+ – 
+ dyMEAN 
+ 0.62 
+ 0.60 
+ 0.37 
+ – 
+ – 
+ – 
+ 1.20 
+ 0.89 
+ 2.22 
+ – 
+ – 
+ – 
+ 0.77 
+ 0.74 
+ 0.64 
+ – 
+ – 
+ – 
+ DiffAb 
+ 0.57 
+ 0.30 
+ 0.23 
+ 0.57 
+ 0.48 
+ 0.42 
+ 0.75 
+ 0.84 
+ 2.49 
+ 1.03 
+ 0.49 
+ 0.91 
+ 0.87 
+ 0.83 
+ 0.64 
+ 0.82 
+ 0.96 
+ 0.82 
+ AbFlowNet 
+ 0.59 
+ 0.31 
+ 0.23 
+ 0.56 
+ 0.49 
+ 0.40 
+ 0.77 
+ 0.66 
+ 2.38 
+ 1.05 
+ 0.50 
+ 0.95 
+ 0.86 
+ 0.83 
+ 0.65 
+ 0.80 
+ 0.96 
+ 0.80 
+ AbMEGD 
+ 0.54 
+ 0.32 
+ 0.21 
+ 0.45 
+ 0.43 
+ 0.35 
+ 0.82 
+ 0.73 
+ 2.44 
+ 1.29 
+ 0.64 
+ 1.00 
+ 0.85 
+ 0.81 
+ 0.64 
+ 0.77 
+ 0.96 
+ 0.79 
+ RADAb 
+ 0.54 
+ 0.28 
+ 0.20 
+ 0.45 
+ 0.43 
+ 0.36 
+ 0.94 
+ 0.86 
+ 5.33 
+ 1.42 
+ 4.20 
+ 1.16 
+ 0.84 
+ 0.80 
+ 0.60 
+ 0.73 
+ 0.95 
+ 0.72 
+ dyAb 
+ 0.34 
+ 0.23 
+ 0.19 
+ 0.34 
+ 0.31 
+ 0.33 
+ 1.04 
+ 1.17 
+ 2.34 
+ 1.51 
+ 0.52 
+ 1.09 
+ 0.61 
+ 0.53 
+ 0.24 
+ 0.74 
+ 0.86 
+ 0.78 
+ RefineGNN 
+ 0.54 
+ 0.44 
+ 0.21 
+ – 
+ – 
+ – 
+ 2.61 
+ 1.90 
+ 2.86 
+ – 
+ – 
+ – 
+ 0.80 
+ 0.84 
+ 0.76 
+ – 
+ – 
+ – 
+ AbDockGen 
+ – 
+ – 
+ 0.24 
+ – 
+ – 
+ – 
+ – 
+ – 
+ 4.67 
+ – 
+ – 
+ – 
+ – 
+ – 
+ 0.62 
+ – 
+ – 
+ – 
+ AbODE 
+ 0.54 
+ 0.47 
+ 0.26 
+ – 
+ – 
+ – 
+ 0.48 
+ 0.39 
+ 1.07 
+ – 
+ – 
+ – 
+ 0.29 
+ 0.28 
+ 0.06 
+ – 
+ – 
+ – 
+ Experimental support, please
+ view the build logs 
+ for errors. Generated by
+ L
+ A 
+ T
+ E 
+ xml 
+ .
+ Instructions for reporting errors 
+ We are continuing to improve HTML versions of papers, and your feedback helps enhance accessibility and mobile
+ support. To report errors in the HTML that will help us improve conversion and rendering, choose any of the
+ methods listed below: 
+ Click the "Report Issue" ( 
+ ) button, located in the page header. 
+ Tip: You can select the relevant text first, to include it in your report. 
+ Our team has already identified the following issues . We appreciate your time reviewing and reporting rendering errors we
+ may not have found yet. Your efforts will help us improve the HTML versions for all readers, because disability
+ should not be a barrier to accessing research. Thank you for your continued support in championing open access for
+ all. 
+ Have a free development cycle? Help support accessibility at arXiv! Our collaborators at LaTeXML maintain a list of packages that need conversion , and welcome developer contributions . 
+ We gratefully acknowledge support from our major funders ,
+ member institutions , ,
+ and all contributors.
+ About · 
+ Help · 
+ Contact · 
+ Subscribe · 
+ Copyright · 
+ Privacy · 
+ Accessibility · 
+ Operational Status (opens in new tab) 

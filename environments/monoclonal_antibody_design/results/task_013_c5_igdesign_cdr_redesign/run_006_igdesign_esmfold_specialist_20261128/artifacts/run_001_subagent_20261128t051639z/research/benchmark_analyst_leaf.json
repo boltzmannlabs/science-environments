@@ -1,0 +1,203 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_013_c5_igdesign_cdr_redesign",
+  "run_id": "run_001_subagent_20261128T051639Z",
+  "phase": "research",
+  "worker": "monoclonal-benchmark-analyst",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "native_run_id": "sa-2-65b97dd7",
+  "parent_native_run_id": "sa-0-9448daf7",
+  "findings": [
+    {
+      "finding_id": "bench.research.001",
+      "claim": "Endpoint E1 native recovery / AAR: fraction of position-aligned designed residues identical to the native Eculizumab CDR sequence, range 0-1, direction higher-is-better. Defined per CDR and length-weighted joint over one sequence. Native heavy-chain targets: HCDR1 GYIFSNYW (8 aa, VH 26-33 1-based full chain / 0-based 25-32), HCDR2 ILPGSGST (8 aa, VH 51-58 / 0-based 50-57), HCDR3 ARYFFGSSPNWYFDV (15 aa, VH 97-111 / 0-based 96-110). A length mismatch scores 0 for that CDR; the denominator is only designed (masked) positions, excluding all protected framework and all VL residues. In the HCDR3-only scope HCDR1/HCDR2 are protected and their AAR is not applicable, not 1.0.",
+      "basis": "source_reported",
+      "sources": [
+        "science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_013_c5_igdesign_cdr_redesign/reference.md#19-28 (sha256 6d41c14407231f0faece467387c4b214f8edbfd01088bd0bec79429506ec4e23)",
+        "configs/stage_manifest.json#19-28,54-55 (sha256 2d0251a1ee81e3abad35445a854324a630c6627aa97aeaa389b83f42c4ea4016)"
+      ],
+      "uncertainty": "Definitions are explicit in frozen sources; uncertainty is in evaluator implementation (position mapping must be checked against the supplied PDB numbering), not in the definition itself.",
+      "affected_stages": ["preflight_review", "tool_discovery", "scoring", "benchmarking"],
+      "owner": "monoclonal-benchmark-analyst",
+      "severity": "info",
+      "next_action": "Require the evaluator to emit native sequence, evaluated positions, per-CDR lengths, sample count and a scope label for every AAR row; no score without those fields."
+    },
+    {
+      "finding_id": "bench.research.002",
+      "claim": "Endpoint E2 structural consistency: predictor-specific C-alpha scRMSD in angstroms (lower-is-better) reported separately for HCDR1, HCDR2, HCDR3, HCDR123 and Fv. Single Kabsch fit on VH non-CDR residues plus all VL residues; fitted atoms are C-alpha; measured regions are the named CDRs and whole Fv. Native control comparator = prepared 5I5K crystal Fv; candidate comparator = same-predictor native model. ESMFold outputs VH-linker-VL and the 15-residue linker must be removed before Fv measurement. scRMSD is a structural-consistency metric, not binding affinity.",
+      "basis": "source_reported",
+      "sources": [
+        "science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_013_c5_igdesign_cdr_redesign/reference.md#7-16",
+        "science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_013_c5_igdesign_cdr_redesign/comparison.md#29-49 (not frozen; appendable)",
+        "configs/stage_manifest.json#54-59"
+      ],
+      "uncertainty": "The frozen sources specify comparator, fit atoms and regions but not predictor build revisions or the exact evaluator code; predictor identity/version and geometry preparation must be pinned before any cross-run comparison.",
+      "affected_stages": ["preflight_review", "tool_discovery", "scoring", "benchmarking"],
+      "owner": "monoclonal-benchmark-analyst",
+      "severity": "info",
+      "next_action": "Require each scRMSD table to state comparator model, fitted atoms, measured regions, predictor and version, and linker handling in its header metadata."
+    },
+    {
+      "finding_id": "bench.research.003",
+      "claim": "Sampling endpoints must be kept as four distinct scopes: IgDesign HCDR3 1-shot (seed 1), HCDR3 100-sample pool (seed 13), HCDR123 1-shot (seed 17), HCDR123 100-sample pool (seed 29); 202 samples total. 1-shot uses one generated sample; best-of-100 uses the maximum over a separately specified 100-sample pool. Per-CDR maxima may come from different sequences and must be labelled retrospective oracle, while joint recovery is length-weighted over a single sequence.",
+      "basis": "source_reported",
+      "sources": [
+        "configs/stage_manifest.json#27-48,81",
+        "science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_013_c5_igdesign_cdr_redesign/reference.md#28"
+      ],
+      "uncertainty": "None on counts/seeds; the only risk is silent pooling or mixing of oracle maxima with per-sequence values.",
+      "affected_stages": ["generation", "scoring", "benchmarking", "result_review"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "Emit one row per scope with sample count and seed recorded; never average a 1-shot into a 100-sample pool or present per-CDR maxima as one molecule."
+    },
+    {
+      "finding_id": "bench.research.004",
+      "claim": "Control set required: (a) unmodified Eculizumab reference under matched structural preparation, evaluated as native control against the prepared 5I5K crystal Fv; (b) released Eculizumab-C5.csv positive-control rows and inverse-folding sequence rows as explicitly labelled source-reported controls, not as fresh candidates; (c) the native editable CDR sequence retained inside the evaluator for masked reconstruction. Earlier completed runs run_001_antibmpnn_matched and run_002_igdesign_reconstruction are evidence references only.",
+      "basis": "source_reported",
+      "sources": [
+        "science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_013_c5_igdesign_cdr_redesign.md#20,52-54",
+        "configs/stage_manifest.json#11,46",
+        "science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_013_c5_igdesign_cdr_redesign/comparison.md#7-12"
+      ],
+      "uncertainty": "Control identity depends on the supplied 5i5k_HLB.pdb and Eculizumab-C5.csv, which I did not open or score; their hashes/pairing must be verified by MAIN at preflight.",
+      "affected_stages": ["preflight_review", "generation", "scoring", "benchmarking"],
+      "owner": "MAIN",
+      "severity": "info"
+    },
+    {
+      "finding_id": "bench.research.005",
+      "claim": "Conditions that must match before a fresh scRMSD value is called comparable to a released value: predictor identity AND version/revision; reference structure and preparation; atom selection (C-alpha); residue mapping/numbering; alignment (single Kabsch fit on VH non-CDR plus all VL); measured structural regions (HCDR1/2/3/123/Fv); ESMFold linker removal; and sample-budget context. Divergence in any listed condition downgrades the comparison to source-reported juxtaposition. No universal predicted KD or 0-100 composite is defined or required.",
+      "basis": "interpretation",
+      "sources": [
+        "science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_013_c5_igdesign_cdr_redesign/reference.md#16",
+        "configs/stage_manifest.json#54-59",
+        "skills/monoclonal-benchmark-analysis/references/comparison-guidance.md (matched/comparable classification; no forced composite)"
+      ],
+      "uncertainty": "Predictor version pins are not present in the supplied frozen text; tool discovery must return them before comparability can be asserted.",
+      "affected_stages": ["tool_discovery", "preflight_review", "benchmarking"],
+      "owner": "scout / tool-discovery",
+      "severity": "warning",
+      "next_action": "Require tool discovery to report predictor package versions/checkpoints and evaluator code revision; record them beside each scRMSD table."
+    },
+    {
+      "finding_id": "bench.research.006",
+      "claim": "Source-reported values must remain separate from computed values: the released Eculizumab-C5.csv positive-control scRMSD table (ABB2 1.1479/1.0812/2.2289/1.7452/1.2950; ABB3 1.3176/1.1441/2.3998/1.8901/1.3017; ABB3-LM 1.2023/1.1968/1.8354/1.5403/1.2441; ESMFold 0.8494/1.0668/1.6620/1.3477/1.2044 in HCDR1/HCDR2/HCDR3/HCDR123/Fv order) and the released inverse-folding AAR aggregates (0.4828/0.5333 over 62 HCDR3-only rows; 0.4776/0.5333 over 67 HCDR123 rows, mean/max HCDR3). These are predictor scores of the unmodified reference and a released sequence-set aggregate respectively; they are not candidates and not a published 1-shot or best-of-100 reconstruction panel.",
+      "basis": "source_reported",
+      "sources": [
+        "science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_013_c5_igdesign_cdr_redesign/reference.md#7-16",
+        "science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_013_c5_igdesign_cdr_redesign/comparison.md#27"
+      ],
+      "uncertainty": "The published row's evaluator internals are not supplied; values are trustworthy as source report but not as reproduction targets without matched settings.",
+      "affected_stages": ["benchmarking", "result_review"],
+      "owner": "monoclonal-benchmark-analyst",
+      "severity": "info"
+    },
+    {
+      "finding_id": "bench.research.007",
+      "claim": "Explicitly unavailable or not-applicable measurements, never entered as zero: experimental affinity/function/immunogenicity (no experimental endpoint measured; computational recovery and scRMSD do not establish them); docking-accuracy metrics such as DockQ (requires a model plus a true native complex with valid chain/residue maps; candidate comparator is a same-predictor native model, which is model agreement, not experimental docking accuracy); HCDR1/HCDR2 AAR in the HCDR3-only scope (protected, not applicable); AntiBMPNN generated rows for this fresh IgDesign run (juxtaposition only, not executed here); any failed positive control (blocks its comparison rather than yielding a favorable zero); per-CDR maxima in a single sequence (not applicable unless one molecule actually attains them).",
+      "basis": "interpretation",
+      "sources": [
+        "science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_013_c5_igdesign_cdr_redesign.md#53-54",
+        "configs/stage_manifest.json#75-81",
+        "skills/monoclonal-benchmark-analysis/references/comparison-guidance.md (DockQ, model agreement, missing data not zero, failed controls)"
+      ],
+      "uncertainty": "Classification is fixed by supplied sources; the only open question is whether MAIN obtains any genuine experimental record, which would be a new, separately labelled evidence class.",
+      "affected_stages": ["scoring", "benchmarking", "result_review"],
+      "owner": "monoclonal-benchmark-analyst",
+      "severity": "warning"
+    },
+    {
+      "finding_id": "bench.research.008",
+      "claim": "Comparability classification for benchmark_comparison.csv: (1) MATCHED within the fresh run for AAR across four scopes and for candidate-to-same-predictor-native scRMSD under identical settings; native control to prepared 5I5K crystal Fv is matched within its own table. (2) CONDITIONALLY COMPARABLE for fresh ESMFold scRMSD versus released ESMFold row only if predictor version, geometry, atoms, mapping and alignment all match; same conditional status for fresh AAR versus released inverse-folding aggregates only because the metric definition matches, while the panels do not. (3) NON-COMPARABLE for fresh boltz2 scRMSD versus released ABB2/ABB3/ABB3-LM rows (no released boltz2 counterpart), and for 1-shot versus best-of-100 values or different edit masks. (4) UNAVAILABLE for experimental affinity/function and for docking accuracy without a native complex comparator. (5) NOT APPLICABLE for HCDR1/HCDR2 AAR in HCDR3-only scope.",
+      "basis": "interpretation",
+      "sources": [
+        "science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_013_c5_igdesign_cdr_redesign/reference.md#16",
+        "science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_013_c5_igdesign_cdr_redesign/comparison.md#36,49",
+        "skills/monoclonal-benchmark-analysis/references/comparison-guidance.md"
+      ],
+      "uncertainty": "Conditional labels become matched only after MAIN supplies pinned predictor versions and prepares reference geometry identically; do not upgrade on the basis of similar magnitudes.",
+      "affected_stages": ["benchmarking", "result_review"],
+      "owner": "monoclonal-benchmark-analyst",
+      "severity": "info"
+    },
+    {
+      "finding_id": "bench.research.009",
+      "claim": "benchmark_comparison.csv must carry an explicit scope column for each row: value class (source_reported / computed / measured_experimental / unavailable / not_applicable), sample budget (1-shot / best-of-100 / released aggregate), edit scope (HCDR3-only / HCDR123 / native control), predictor and version, comparator and alignment, and sample count. Preserve discordant predictors (boltz2 versus esmfold, IgDesign versus AntiBMPNN) and partial outputs as separate rows; retain every generated row so a missing molecule is blank or NA, never 0, and never drop a failed control's row.",
+      "basis": "interpretation",
+      "sources": [
+        "science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_013_c5_igdesign_cdr_redesign.md#45",
+        "configs/stage_manifest.json#75-81",
+        "skills/monoclonal-benchmark-analysis/references/comparison-guidance.md (retain disagreement; dataset aggregates not candidate measurements)"
+      ],
+      "uncertainty": "No schema for the CSV is supplied beyond required columns in the task; column naming is a recommendation, not a frozen contract.",
+      "affected_stages": ["benchmarking", "result_review"],
+      "owner": "MAIN",
+      "severity": "info"
+    },
+    {
+      "finding_id": "bench.research.010",
+      "claim": "Selection-recording contract: candidate count 202 generated (1+100+1+100), seeds 1/13/17/29, shortlist size 4. Hard gates: entire VL byte-identical; all VH positions outside the declared mask byte-identical; allowed loop lengths retained; unique CDR sequences; native sequence present in evaluator. Prospective ranking order: native HCDR3 AAR descending, structural consistency to same-predictor native model, sequence diversity (distinct HCDR3). No composite score. Prospective model ranking and retrospective oracle recovery must be separated; frozen budget, seeds, evaluation and control settings must not be relaxed after generation.",
+      "basis": "source_reported",
+      "sources": [
+        "configs/stage_manifest.json#27-48,60-81",
+        "science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_013_c5_igdesign_cdr_redesign/reference.md#28"
+      ],
+      "uncertainty": "Ranking is a documented rule, not evidence of function; the shortlist is eligible by gates, not a binding-affinity claim.",
+      "affected_stages": ["generation", "scoring", "benchmarking", "result_review"],
+      "owner": "MAIN",
+      "severity": "info"
+    },
+    {
+      "finding_id": "bench.research.011",
+      "claim": "Evaluation requirements to feed tool discovery: (1) IgDesign local generator with fp16 memory-safe wrapper and pinned checkpoints igdesign_acvr2b_holdout.ckpt + igmpnn_acvr2b_holdout.ckpt, conditioned on light chain and antigen; (2) AAR calculator accepting native sequence, 0-based mask positions, length-mismatch=0 rule, per-CDR and length-weighted joint recovery, sample count and sampling rule; (3) predictor-based scRMSD calculator with explicit C-alpha atom selection, single Kabsch fit on VH non-CDR plus all VL, per-region HCDR1/2/3/123/Fv reporting, selectable comparator (crystal Fv or same-predictor native model) and ESMFold linker stripping; (4) predictors boltz2 and esmfold with pinned versions; (5) identity/pairing/numbering validator for 5I5K H=VH, L=VL, B=antigen C5 and VH122/VL107. Released ABB2/ABB3/ABB3-LM and inverse-folding rows are reference data, not tools to discover.",
+      "basis": "interpretation",
+      "sources": [
+        "configs/stage_manifest.json#7-11,27-48,54-59,60-65",
+        "science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_013_c5_igdesign_cdr_redesign/reference.md#7-16"
+      ],
+      "uncertainty": "Availability and version of any of these tools is unverified; discovery must return real installed versions, not assume them. No evaluator was run or installed by this worker.",
+      "affected_stages": ["tool_discovery", "preflight_review"],
+      "owner": "scout / tool-discovery",
+      "severity": "warning",
+      "next_action": "Run tool discovery against these five capability requirements and return exact paths/versions and any unmet requirement before MAIN schedules generation or scoring."
+    },
+    {
+      "finding_id": "bench.research.012",
+      "claim": "Integrity check performed: the four supplied frozen inputs match their assigned digests exactly - task file 7ef98b17c067fdad84beec276cb87bfca3eba80db111bba8ae8a89cc57df9a66; benchmark reference.md 6d41c14407231f0faece467387c4b214f8edbfd01088bd0bec79429506ec4e23; stage_manifest.json 2d0251a1ee81e3abad35445a854324a630c6627aa97aeaa389b83f42c4ea4016. comparison.md was readable and hashes to 84973d62dc794d2b93214d2b9b038bfb8318e8364567078c3e2b902944f94a8e at this reading but is explicitly not frozen and may be appended with figures for a completed run. No input pins, tool catalog or nearby directory was opened.",
+      "basis": "artifact_observed",
+      "sources": ["sha256sum over the four supplied paths, executed read-only"],
+      "uncertainty": "Hashes are point-in-time; comparison.md can legitimately change. This record does not verify input data files (PDB/CSV/masks/ag_crop) because they were not supplied to this worker.",
+      "affected_stages": ["preflight_review"],
+      "owner": "monoclonal-benchmark-analyst",
+      "severity": "info"
+    },
+    {
+      "finding_id": "bench.research.013",
+      "claim": "Transport completion and scientific completion are distinct: this research-only readiness package is complete as a protocol, but no candidate was generated, scored or ranked. All AAR and scRMSD numbers quoted here are source-reported values from frozen/reference documents, not measurements of a fresh run, and no conclusion about candidate improvement is supported until MAIN executes under the matched settings above.",
+      "basis": "interpretation",
+      "sources": ["assignment contract (research only; scientific_execution_performed=false)"],
+      "uncertainty": "Future execution may change comparison.md and produce genuine computed values; until then, no improvement claim is admissible.",
+      "affected_stages": ["scoring", "benchmarking", "result_review"],
+      "owner": "monoclonal-benchmark-analyst",
+      "severity": "info"
+    }
+  ],
+  "artifacts": [],
+  "blockers": [
+    {
+      "stage": "tool_discovery",
+      "reason": "Evaluator and predictor availability/versions were not supplied; this worker cannot install, probe or confirm scientific tools.",
+      "owner": "scout / tool-discovery",
+      "next_action": "Discover and report exact tool paths, versions and unmet requirements against bench.research.011."
+    },
+    {
+      "stage": "scoring",
+      "reason": "This is a research-only leaf: no generation, upload, prediction or scoring was performed, and no fresh AAR or scRMSD exists to interpret.",
+      "owner": "MAIN",
+      "next_action": "Execute generation and evaluation under the frozen manifest, then return exact native outputs for interpretation."
+    }
+  ],
+  "next_action": "Forward findings bench.research.001-013 as the completion contract: scout uses 005 and 011 for tool discovery; MAIN freezes controls/settings per 003-004 and 010, executes, then supplies exact outputs for matched interpretation per 006-009; keep unavailable/not-applicable endpoints from 007 unfilled."
+}

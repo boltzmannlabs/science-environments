@@ -1,0 +1,2 @@
+from sci_tools import terminal
+r=terminal("sed -n '1,40p' /home/boltzmann10/.sci/cache/scratch/tfold_task003/data/test_set/PD-1/labels.txt; echo '--- target a3m ---'; sed -n '1,20p' /home/boltzmann10/.sci/cache/scratch/tfold_task003/data/test_set/PD-1/target.a3m; echo '--- posi ---'; cat /home/boltzmann10/.sci/cache/scratch/tfold_task003/data/test_set/PD-1/posi.txt",timeout=120); print(r['output'])

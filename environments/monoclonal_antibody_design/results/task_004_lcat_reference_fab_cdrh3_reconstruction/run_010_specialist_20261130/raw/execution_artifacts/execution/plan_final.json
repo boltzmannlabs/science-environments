@@ -1,0 +1,375 @@
+{
+ "workflow_id": "WF4-A-recovery + WF4-B (reconciled v2)",
+ "endpoints": [
+  {
+   "id": "EP1_AAR",
+   "required": true,
+   "definition": {
+    "metric": "AAR over 19 masked H3 positions",
+    "region": "chain C IMGT 105-117 incl icodes",
+    "protocol": "position-wise, /19, no cyclic matching"
+   },
+   "control_id": "native_reference"
+  },
+  {
+   "id": "EP2_CAAR",
+   "required": true,
+   "definition": {
+    "metric": "CAAR over native H3 contacts",
+    "region": "min heavy-atom dist <6.6 A to antigen",
+    "protocol": "contact set from native computed once; 12 positions"
+   },
+   "control_id": "native_reference"
+  },
+  {
+   "id": "EP3a",
+   "required": true,
+   "definition": {
+    "metric": "whole-Fv in-place CA RMSD",
+    "region": "C+B CA, complex frame",
+    "protocol": "no superposition (released-evaluator variant)"
+   },
+   "control_id": "native_reference"
+  },
+  {
+   "id": "EP3b",
+   "required": true,
+   "definition": {
+    "metric": "RMSD complex @H3-align",
+    "region": "whole complex C+B+A CA",
+    "protocol": "Kabsch on H3 CA then complex RMSD (Sec5.2 variant, fresh impl)"
+   },
+   "control_id": "native_reference"
+  },
+  {
+   "id": "EP3c",
+   "required": true,
+   "definition": {
+    "metric": "H3 in-place CA RMSD",
+    "region": "19-res H3 CA",
+    "protocol": "no Kabsch (AppC variant)"
+   },
+   "control_id": "native_reference"
+  },
+  {
+   "id": "EP4_TM",
+   "required": true,
+   "definition": {
+    "metric": "TM-score Fv",
+    "region": "merged C+B CA",
+    "protocol": "optimal superposition 0-1 normalized"
+   },
+   "control_id": "native_reference"
+  },
+  {
+   "id": "EP5_allatom",
+   "required": true,
+   "definition": {
+    "metric": "lDDT all-atom",
+    "region": "Fv all atoms, superposition-free",
+    "protocol": "lddt -x binary (abflow_benchmark), radius pinned PRE-outcome at 15 A; distinct from prior bb 0.6668"
+   },
+   "control_id": "native_reference"
+  },
+  {
+   "id": "EP6_DockQ",
+   "required": true,
+   "definition": {
+    "metric": "DockQ v1 cdrh3-only",
+    "region": "antigen A vs H3 pseudo-chain",
+    "protocol": "bundled DockQ.py c89dd07e, bak_dockq.py form; failures record+exclude; v2 unavailable"
+   },
+   "control_id": "native_reference"
+  },
+  {
+   "id": "EP7_contacts_clashes",
+   "required": true,
+   "definition": {
+    "metric": "interface contacts + clashes",
+    "region": "H3 vs antigen A heavy atoms",
+    "protocol": "contacts <6.6 A; clashes <2.0 A with denominators; explicit declared script"
+   },
+   "control_id": "native_reference"
+  },
+  {
+   "id": "EP8_constraint",
+   "required": true,
+   "definition": {
+    "metric": "constraint compliance",
+    "region": "candidate vs masked input",
+    "protocol": "out-of-window edits=0; anchors intact; 126-res VH; L4F/N5D preserved"
+   },
+   "control_id": "masked_input"
+  },
+  {
+   "id": "EP9_integrity",
+   "required": true,
+   "definition": {
+    "metric": "evidence integrity",
+    "region": "freeze manifest + exposure",
+    "protocol": "32 frozen seqs, hashes, public-reference exposure, single-case framing"
+   },
+   "control_id": "freeze_manifest"
+  }
+ ],
+ "stages": [
+  {
+   "id": "r-s0-intake-v2",
+   "kind": "manual",
+   "operation": "intake+freeze verification (hashes, 32 ids/20 unique, WITHHELD reference)",
+   "tool": "MAIN_preprocess",
+   "version": "recovery-S0-v1 (reconciled v2; no science rerun)",
+   "workflow": "WF4-A-recovery",
+   "inputs": [
+    {
+     "path": "runs/s8_fullatom_candidates/intake_verification.json",
+     "sha256": "d2d530c7c8c8d74718942f411cb0f60d9b63f9a9bc500155f8577642f7d17f06"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "runs/s8_fullatom_candidates/intake_verification.json",
+     "sha256": "d2d530c7c8c8d74718942f411cb0f60d9b63f9a9bc500155f8577642f7d17f06"
+    }
+   ],
+   "parameters": {
+    "identity_gate": "32 candidate ids, 20 unique H3, all len 19, native_reference WITHHELD at freeze"
+   },
+   "depends_on": [],
+   "required_endpoints": []
+  },
+  {
+   "id": "r-s1-injection-v2",
+   "kind": "manual",
+   "operation": "author+unit-test H3 sequence injection adapter (32 per-candidate full-atom bridge complexes)",
+   "tool": "MAIN_preprocess",
+   "version": "recovery-S1-v1 (reconciled v2; no science rerun)",
+   "workflow": "WF4-A-recovery",
+   "inputs": [
+    {
+     "path": "src/injected/injection_gate.json",
+     "sha256": "d3bb474af7c63797bb34665e44e637a9a2ccba4a5c66085e4a0ddd49b79d3919"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "src/injected/injection_gate.json",
+     "sha256": "d3bb474af7c63797bb34665e44e637a9a2ccba4a5c66085e4a0ddd49b79d3919"
+    }
+   ],
+   "parameters": {
+    "bridge": "a4dad73b",
+    "window": "chain C IMGT 105-117 tokens, 19 residues",
+    "controls": "0 HETATM; anchors C104/C118 intact; out-of-window byte identity; per-candidate h3_sha256"
+   },
+   "depends_on": [
+    "r-s0-intake-v2"
+   ],
+   "required_endpoints": []
+  },
+  {
+   "id": "r-s2-fold-v2",
+   "kind": "manual",
+   "operation": "CSP fold of 32 injected complexes (ONE heavy GPU stage, both locks, 2GiB reserve)",
+   "tool": "AbFlow struct_generate.py",
+   "version": "repo df39b478; ckpt e079d3cf (reconciled v2; no science rerun)",
+   "workflow": "WF4-A-recovery",
+   "inputs": [
+    {
+     "path": "runs/s8_fullatom_candidates/fold.log",
+     "sha256": "c0cacf66c56226936b5aca6458bb90d53fc9fbc27309c8f8eeca896ad1dc19cd"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "runs/s8_fullatom_candidates/fold.log",
+     "sha256": "c0cacf66c56226936b5aca6458bb90d53fc9fbc27309c8f8eeca896ad1dc19cd"
+    }
+   ],
+   "parameters": {
+    "gpu": "RTX3090, abort if free<2GiB or util>=90%",
+    "locks": "shared_gpu_stage.lock + shared_ram_stage.lock",
+    "batch": 8,
+    "pep_file": "NONE (leak gate)",
+    "surf": "released test_surf.pkl (antigen surface, disclosed)"
+   },
+   "depends_on": [
+    "r-s0-intake-v2",
+    "r-s1-injection-v2"
+   ],
+   "required_endpoints": []
+  },
+  {
+   "id": "r-s2-codesign-v2",
+   "kind": "manual",
+   "operation": "CSP fold of 32 injected complexes (ONE heavy GPU stage, both locks, 2GiB reserve)",
+   "tool": "AbFlow generate.py co-design (paratope_centric_design.ckpt)",
+   "version": "repo df39b478; ckpt fcc614dc; struct_only=False cdr_type=[H3]; WF4-B (reconciled v2; no science rerun)",
+   "workflow": "WF4-A-recovery",
+   "inputs": [
+    {
+     "path": "runs/s10_codesign/out/summary.json",
+     "sha256": "8c275acef47a366b7ff1cce0c38fc8c852e4fe248a2c792cb3c77d387170bcff"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "runs/s10_codesign/out/summary.json",
+     "sha256": "8c275acef47a366b7ff1cce0c38fc8c852e4fe248a2c792cb3c77d387170bcff"
+    }
+   ],
+   "parameters": {
+    "gpu": "RTX3090 under both shared locks, >=2GiB reserve",
+    "no_pep_file": true,
+    "surf": "test_surf.pkl (antigen surface disclosed)",
+    "distinctness": "co-design on non-native GLY-bridge complex (different conditioning from run_001 native-derived input)",
+    "trigger": "r-s2-fold negative (all 32 H3 folds collapsed) recorded in runs/s8_fullatom_candidates/identity_gate.json"
+   },
+   "depends_on": [
+    "r-s0-intake-v2",
+    "r-s1-injection-v2",
+    "r-s2-fold-v2"
+   ],
+   "required_endpoints": []
+  },
+  {
+   "id": "r-s3-identity-v2",
+   "kind": "manual",
+   "operation": "atom/residue/chain identity + geometric distinctness gate (non-collapse)",
+   "tool": "MAIN_gate",
+   "version": "recovery-S3-v1 (reconciled v2; no science rerun)",
+   "workflow": "WF4-A-recovery",
+   "inputs": [
+    {
+     "path": "runs/s8_fullatom_candidates/identity_gate.json",
+     "sha256": "e00860f2f9c0b5456aaa537701330c2f9482005130ae0199594f060d5dd93996"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "runs/s8_fullatom_candidates/identity_gate.json",
+     "sha256": "e00860f2f9c0b5456aaa537701330c2f9482005130ae0199594f060d5dd93996"
+    }
+   ],
+   "parameters": {
+    "checks": "H=C L=B A=A; 126-res VH; H3 tokens present with sidechains; pairwise H3-CA RMSD+placeholder deviation; exclude collapsed candidates"
+   },
+   "depends_on": [
+    "r-s0-intake-v2",
+    "r-s1-injection-v2",
+    "r-s2-fold-v2",
+    "r-s2-codesign-v2"
+   ],
+   "required_endpoints": []
+  },
+  {
+   "id": "r-s4-endpoints-v2",
+   "kind": "manual",
+   "operation": "compute EP1-EP9 with definitions frozen PRE-outcome",
+   "tool": "AbFlow cal_metrics + declared scripts",
+   "version": "recovery-S4-v1 (reconciled v2; no science rerun)",
+   "workflow": "WF4-A-recovery",
+   "inputs": [
+    {
+     "path": "runs/s9_eval/metrics.json",
+     "sha256": "9d9b8a1e0ab34cc9a81059bb7d9bc68888bc647de3f98cc48aed1ba06ed7f9b8"
+    },
+    {
+     "path": "runs/s9_eval/endpoint_definitions.json",
+     "sha256": "a52f255f1089f9e40f05422c7ae07524802175ba874fcc62c35576679a93170c"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "runs/s9_eval/metrics.json",
+     "sha256": "9d9b8a1e0ab34cc9a81059bb7d9bc68888bc647de3f98cc48aed1ba06ed7f9b8"
+    },
+    {
+     "path": "runs/s9_eval/endpoint_definitions.json",
+     "sha256": "a52f255f1089f9e40f05422c7ae07524802175ba874fcc62c35576679a93170c"
+    }
+   ],
+   "parameters": {
+    "radius": "15 A (pinned before outcome)",
+    "DockQ": "v1 bundled only",
+    "clash_cutoff": "2.0 A",
+    "missing": "UNAVAILABLE never zero"
+   },
+   "depends_on": [
+    "r-s0-intake-v2",
+    "r-s1-injection-v2",
+    "r-s2-fold-v2",
+    "r-s2-codesign-v2",
+    "r-s3-identity-v2"
+   ],
+   "required_endpoints": [
+    "EP1_AAR",
+    "EP2_CAAR",
+    "EP3a",
+    "EP3b",
+    "EP3c",
+    "EP4_TM",
+    "EP5_allatom",
+    "EP6_DockQ",
+    "EP7_contacts_clashes",
+    "EP8_constraint",
+    "EP9_integrity"
+   ]
+  },
+  {
+   "id": "r-s5-package-v2",
+   "kind": "manual",
+   "operation": "recovery report + benchmark comparison + review manifest",
+   "tool": "MAIN_packaging",
+   "version": "recovery-S5-v1 (reconciled v2; no science rerun)",
+   "workflow": "WF4-A-recovery",
+   "inputs": [
+    {
+     "path": "lcat_results/report_recovery.md",
+     "sha256": "e7002abd084051237619afcecdc20a820e15ebbc74332b860e8032a1cf6cb086"
+    },
+    {
+     "path": "lcat_results/benchmark_comparison_recovery.csv",
+     "sha256": "23b354c3a0620d0582ee25afd63d1c142a5eb462e229abb532fb666b3e617873"
+    },
+    {
+     "path": "review_manifest_v2.sha256",
+     "sha256": "b3be3bcf5823c62402be08c206a967d5cd6b37421d3404e5d3c04c859b0a654d"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "lcat_results/report_recovery.md",
+     "sha256": "e7002abd084051237619afcecdc20a820e15ebbc74332b860e8032a1cf6cb086"
+    },
+    {
+     "path": "lcat_results/benchmark_comparison_recovery.csv",
+     "sha256": "23b354c3a0620d0582ee25afd63d1c142a5eb462e229abb532fb666b3e617873"
+    },
+    {
+     "path": "review_manifest_v2.sha256",
+     "sha256": "b3be3bcf5823c62402be08c206a967d5cd6b37421d3404e5d3c04c859b0a654d"
+    }
+   ],
+   "parameters": {
+    "deliverables": "report_recovery.md, benchmark_comparison_recovery.csv, review_manifest.sha256; environment run_008"
+   },
+   "depends_on": [
+    "r-s0-intake-v2",
+    "r-s1-injection-v2",
+    "r-s2-fold-v2",
+    "r-s2-codesign-v2",
+    "r-s3-identity-v2",
+    "r-s4-endpoints-v2"
+   ],
+   "required_endpoints": []
+  }
+ ],
+ "note": "Reconciled plan: all stages already executed; evidence files are the unchanged on-disk artifacts. No rerun.",
+ "workflows": [
+  {
+   "id": "WF4-A-recovery",
+   "objective": "Recover candidate-specific full-atom structures/interface evidence for the 32 FROZEN CSP H3 sequences by injecting each H3 into its own bridge complex, folding with CSP, verifying atom/residue/chain correspondence and geometric distinctness, then computing EP1-EP9 with definitions frozen before outcome inspection. Preserve all negatives, exposures and single-case framing."
+  }
+ ]
+}

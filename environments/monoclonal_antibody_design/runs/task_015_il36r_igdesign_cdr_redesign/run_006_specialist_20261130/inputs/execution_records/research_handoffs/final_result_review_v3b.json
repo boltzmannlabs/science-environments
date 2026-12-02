@@ -1,0 +1,153 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_015_il36r_igdesign_cdr_redesign",
+  "native_run_id": "sa-0-868b410b",
+  "run_id": "sa-0-868b410b",
+  "phase": "result_review",
+  "review_type": "post-validation final result review of scope-corrected v3b bundle",
+  "worker": "monoclonal-evidence-reviewer-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "scope_note": "Genuinely NEW independent review of v3b corrections from bytes. Prior review at research/final_review_record.json (sa-0-52153b04) was read as historical context only and its superseded numbers are not restated. Read-only integrity checks only; no design/prediction/property/benchmark models run, no jobs submitted/resubmitted, no ledger/DB/config edit, no grants/provider/permission changes.",
+  "findings": [
+    {
+      "finding_id": "FRV3B-01",
+      "affected_stages": ["V3_PACKAGE_SCOPED"],
+      "owner": "MAIN",
+      "severity": "info",
+      "basis": "artifact_observed",
+      "claim": "All five v3b deliverable sha256 values recomputed from bytes match research/result_manifest_v3b.json exactly: designed_sequences.fasta aa1d89c0...d390, shortlist.csv 954e9531...7e5, metrics.json f4c2fa29...461c, benchmark_comparison.csv 3b2a145f...5718, report.md 364dbc3c...efd9. The e2_scoped field matches results/il36r_results_v3b/raw/e2_aar_scoped_v2.json bytes (d2193ef21bc2ea7318159259dab6fa4ab7fe0d4bc78e897e87763f30a67641ee).",
+      "sources": ["research/result_manifest_v3b.json", "results/il36r_results_v3b/designed_sequences.fasta", "results/il36r_results_v3b/shortlist.csv", "results/il36r_results_v3b/metrics.json", "results/il36r_results_v3b/benchmark_comparison.csv", "results/il36r_results_v3b/report.md", "results/il36r_results_v3b/raw/e2_aar_scoped_v2.json"],
+      "uncertainty": "None for byte-level hash equality; sha256 recomputed directly from file bytes with hashlib.",
+      "next_action": "No action; manifest_v3b is a correct hash record for the v3b bundle."
+    },
+    {
+      "finding_id": "FRV3B-02",
+      "affected_stages": ["V3_E2_SCOPED", "V3_PACKAGE_SCOPED"],
+      "owner": "MAIN",
+      "severity": "info",
+      "basis": "artifact_observed",
+      "claim": "E2 scope correction fully verified in e2_aar_scoped_v2.json. Top-level denominators HCDR3=12 and HCDR123=28 with protected_excluded=true. All 41 scored members (16 DESIGN_A, 24 DESIGN_B, 1 DESIGN_C) use scope-only denominators matching declared_scope (12 for HCDR3-only, 28 for HCDR123) with zero exceptions, and every full_cdr_identity_DESCRIPTIVE_ONLY block (41/41) carries includes_protected_CDRs=true AND not_a_recovery_metric=true. No descriptive full-CDR value is used as recovery. Native control AAR=1.0 flagged not_a_designed_winner=true.",
+      "sources": ["results/il36r_results_v3b/raw/e2_aar_scoped_v2.json", "results/il36r_results_v3b/metrics.json"],
+      "uncertainty": "Scope-flag and denominator checks are structural checks on the file contents; the underlying AAR matches themselves were not recomputed from generator sequences (generator outputs preserved in frozen raw dirs).",
+      "next_action": "No action; scope fix is internally consistent and correctly flagged."
+    },
+    {
+      "finding_id": "FRV3B-03",
+      "affected_stages": ["V3_E2_SCOPED"],
+      "owner": "MAIN",
+      "severity": "info",
+      "basis": "artifact_observed",
+      "claim": "All DESIGN_A/B/C headline E2 values reproduce: A_igdesign_hcdr3_sel33 per_designed_cdr.hcdr3 = 8/12 = 0.6667 and its descriptive full-CDR value = 24/28 = 0.8571 flagged not_a_recovery_metric; DESIGN_A stratified HCDR3_best=0.75 (sel78, 9/12) vs HCDR123_best=0.7857 (sel66, 22/28), not pooled; DESIGN_B has exactly 24 members B_draw1..B_draw24 with first-of-24 B_draw1=5/12=0.4167 and best-of-24 B_draw11=9/12=0.75; DESIGN_C C_cons_hcdr3_TRVFYGEPYFDY_0 declared HCDR3 mask = 10/12 = 0.8333. metrics.json E2_numeric_AAR block agrees with all these values.",
+      "sources": ["results/il36r_results_v3b/raw/e2_aar_scoped_v2.json", "results/il36r_results_v3b/metrics.json", "results/il36r_results_v3b/report.md"],
+      "uncertainty": "AAR fractions verified by matches/denominator arithmetic as recorded; raw sequence-level match counting was not re-derived.",
+      "next_action": "No action."
+    },
+    {
+      "finding_id": "FRV3B-04",
+      "affected_stages": ["V3_DESIGNS", "V3_E2_SCOPED", "V3_PACKAGE_SCOPED"],
+      "owner": "MAIN",
+      "severity": "info",
+      "basis": "artifact_observed",
+      "claim": "MANUAL REUSE labelling is correct and no prior outputs are relabelled as new generation. DESIGN_B is a genuine NEW 24-draw HCDR3-only pool: results/il36r_results/raw/design_b_samples.csv has 24 rows and 24 distinct HCDR3 strings, identical in v3 raw; E2 DESIGN_B arm has 24 members matching those draws. DESIGN_A scope_label='reused-panel descriptive; stratified H3 vs H123, not pooled'; DESIGN_B scope_label='one NEW 24-draw HCDR3-only pool; first-of-24/best-of-24, NOT 1shot/best100'; DESIGN_C scope_label='known-parent minimal-substitution optimization; declared HCDR3 mask' and metrics.json DESIGN_C label='optimization_not_denovo'. FASTA has 46 records = 23 members x 2 chains. Panel of 23 = 22 candidates + 1 native control.",
+      "sources": ["results/il36r_results/raw/design_b_samples.csv", "results/il36r_results_v3/raw/design_b_samples.csv", "results/il36r_results_v3b/raw/e2_aar_scoped_v2.json", "results/il36r_results_v3b/metrics.json", "results/il36r_results_v3b/designed_sequences.fasta"],
+      "uncertainty": "Generation itself was not re-executed (read-only review); newness rests on preserved raw draws and declared scope labels.",
+      "next_action": "No action."
+    },
+    {
+      "finding_id": "FRV3B-05",
+      "affected_stages": ["V3_ABB3", "V3_PACKAGE_SCOPED"],
+      "owner": "MAIN",
+      "severity": "info",
+      "basis": "artifact_observed",
+      "claim": "ABB3 published_row label erratum is cosmetic-only. The frozen original raw results/il36r_results/raw/abb3_alt_scrmsd.json still holds the ABB2 row (0.6209/0.3009/0.6636/0.5699/0.3777) in its published_row field; the v3b copy results/il36r_results_v3b/raw/abb3_alt_scrmsd_v3.json corrects published_row to the true ABB3 row (0.6263/0.3967/1.1363/0.8428/0.5498). src/code/eval_abb3_scrmsd.py gate uses published_ABB3_row at line 140 (the mislabeled published_row is only assigned as an output metadata field at line 129). benchmark_comparison.csv lists the correct ABB3 published_native_row values. No measured candidate/control value or gate decision depends on the mislabeled field.",
+      "sources": ["results/il36r_results/raw/abb3_alt_scrmsd.json", "results/il36r_results_v3b/raw/abb3_alt_scrmsd_v3.json", "src/code/eval_abb3_scrmsd.py", "results/il36r_results_v3b/benchmark_comparison.csv", "research/amendment_E3_frozen.json"],
+      "uncertainty": "Code inspection only; native control scrmsd_A values and deviations are identical between original and corrected raw copies.",
+      "next_action": "No action; erratum correctly scoped to a versioned copy."
+    },
+    {
+      "finding_id": "FRV3B-06",
+      "affected_stages": ["V3_PREP", "V3_PACKAGE_SCOPED"],
+      "owner": "MAIN",
+      "severity": "info",
+      "basis": "artifact_observed",
+      "claim": "Calculator displacement corrected and arithmetically verified. research/calculator_checks.json records d_vector [1.5,-2.0,0.7], |d|=2.596150997149434 A, N=48, expected RMSD=0.37472211926528526 A, observed HCDR3=0.37472211926528437 A. Independent recomputation: sqrt(1.5^2+2.0^2+0.7^2)=2.596150997149 and |d|/sqrt(48)=0.374722119265, both matching. v3b report.md §v3 corrections line now states |d| = sqrt(1.5^2+2.0^2+0.7^2) = 2.59615 A (the prior 2.55 A prose error is gone). The rigid-transform test gives regional RMSD ~1e-14 A and perturbation tolerances are declared pre-frozen.",
+      "sources": ["research/calculator_checks.json", "results/il36r_results_v3b/report.md", "results/il36r_results_v3b/metrics.json"],
+      "uncertainty": "Arithmetic recomputed from the recorded vector and N; the pre-frozen timestamp is documentary (amendment_E3_frozen.json frozen_at 2026-11-28T13:55:00Z), not independently timestamp-verified.",
+      "next_action": "No action."
+    },
+    {
+      "finding_id": "FRV3B-07",
+      "affected_stages": ["V3_ABB2", "V3_ABB3", "V3_PACKAGE_SCOPED"],
+      "owner": "MAIN",
+      "severity": "info",
+      "basis": "artifact_observed",
+      "claim": "Honest negative preserved with no consensus/averaged score. benchmark_comparison.csv and metrics.json both carry ABB2 native Fv 0.4611 A vs best new candidate B_new_igdesign_1 0.4794 A, and ABB3 native Fv 0.6548 A vs best new candidate A_antibmpnn_hcdr3_sel4 0.6597 A; no design beats native whole-Fv under either predictor. metrics.json no_predictor_averaging=true and no averaged/combined/consensus key exists; source-reported ABB2/ABB3/ABB3-LM/ESMFold rows are marked separate scope, native members marked native_control and not a winner.",
+      "sources": ["results/il36r_results_v3b/metrics.json", "results/il36r_results_v3b/benchmark_comparison.csv", "results/il36r_results_v3b/shortlist.csv", "results/il36r_results_v3b/report.md"],
+      "uncertainty": "Predictor-specific structural consistency to an experimental Fv reference, not a binding/affinity result; no experimental affinity was claimed.",
+      "next_action": "No action; retain negative honestly."
+    },
+    {
+      "finding_id": "FRV3B-08",
+      "affected_stages": ["V3_PACKAGE_SCOPED"],
+      "owner": "MAIN",
+      "severity": "info",
+      "basis": "artifact_observed",
+      "claim": "13 original Boltz2 jobs preserved with no resubmission and recorded as UNAVAILABLE with EMPTY values, not zero. research/amendment_E3_frozen.json records '13 jobs accepted/unknown >7h service-pending; no resubmit/cancel'. benchmark_comparison.csv has 23 Boltz2 rows (one per panel member plus native reference), all status=external_queue_pending, all value_A empty strings, none equal to 0 or 0.0. metrics.json external_blocker and unavailable fields carry the same. The 13-job count (submitted jobs) and 23-row count (per-member unavailable entries) are consistent, not a contradiction.",
+      "sources": ["research/amendment_E3_frozen.json", "results/il36r_results_v3b/benchmark_comparison.csv", "results/il36r_results_v3b/metrics.json", "results/il36r_results_v3b/report.md"],
+      "uncertainty": "Remote job states not re-queried (read-only review); accepted/unknown is carried from frozen records. Missing values are empty, not zero.",
+      "next_action": "No resubmission; keep these endpoints partial/unavailable in any summary."
+    },
+    {
+      "finding_id": "FRV3B-09",
+      "affected_stages": ["V3_PREP", "V3_PACKAGE_SCOPED"],
+      "owner": "MAIN",
+      "severity": "info",
+      "basis": "artifact_observed",
+      "claim": "Frozen ORIGINAL bundle bytes are unchanged: all seven files in research/frozen_review_inputs.json (five deliverables plus raw/abb3_alt_scrmsd.json a95893ce... and raw/abb2_alt_scrmsd.json 6c8cb4e2...) recompute to the exact recorded sha256 (all match=True). Research contract text files also match their canonical hashes (intake 3ddcd600..., phase_packet f6fc87ad..., prior-bundle-manifest e4df0565...).",
+      "sources": ["research/frozen_review_inputs.json", "results/il36r_results/designed_sequences.fasta", "results/il36r_results/shortlist.csv", "results/il36r_results/metrics.json", "results/il36r_results/benchmark_comparison.csv", "results/il36r_results/report.md", "results/il36r_results/raw/abb3_alt_scrmsd.json", "results/il36r_results/raw/abb2_alt_scrmsd.json"],
+      "uncertainty": "None for hash equality; recomputed from bytes.",
+      "next_action": "No action."
+    },
+    {
+      "finding_id": "FRV3B-10",
+      "affected_stages": ["V3_PREP", "V3_PACKAGE_SCOPED"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "basis": "artifact_observed",
+      "claim": "FROZEN V3 BUNDLE INTEGRITY DEVIATION: the canonical v3 bundle no longer holds its frozen bytes. results/il36r_results_v3/{metrics.json,report.md} are now symlinks to results/il36r_results_v3b/{metrics.json,report.md}, so they hash to the v3b values (f4c2fa29...461c and 364dbc3c...efd9) and DO NOT match the values recorded in research/result_manifest_v3.json (4aa88dca...5186 and 8eee93c4...6527). The other three v3 files (designed_sequences.fasta, shortlist.csv, benchmark_comparison.csv) still match manifest_v3 because v3b left them byte-identical. The true v3 frozen bytes survive intact only in research/before_v3b_alias_20261128T180925Z/ (metrics.json 4aa88dca...5186 and report.md 8eee93c4...6527 both match result_manifest_v3.json exactly). The directory name 'before_v3b_alias' and the presence of metrics_scoped_v2.json / report_scoped_v2.md at the v3 path confirm the v3 path was re-aliased to v3b. This is a frozen-path hash-contract deviation, not a scientific change to measured values (v3b numerically supersedes v3 and is authoritative). It does NOT block the v3b review or its corrections, which are all independently verified above.",
+      "sources": ["research/result_manifest_v3.json", "results/il36r_results_v3/metrics.json", "results/il36r_results_v3/report.md", "results/il36r_results_v3b/metrics.json", "results/il36r_results_v3b/report.md", "research/before_v3b_alias_20261128T180925Z/metrics.json", "research/before_v3b_alias_20261128T180925Z/report.md", "results/il36r_results_v3/metrics_scoped_v2.json", "results/il36r_results_v3/report_scoped_v2.md"],
+      "uncertainty": "Symlink targets and byte hashes confirmed by ls -la and hashlib/sha256sum. Whether the alias was an intentional, approved relocation is not documented in any file read; no manifest note authorizes it.",
+      "next_action": "MAIN should either restore the frozen v3 bytes at the canonical v3 path (from the archived copies) and re-point any consumers expecting manifest_v3 hashes, or formally declare the v3->v3b alias with an updated manifest/hash record so the frozen-v3 hash contract is not silently broken. No scientific correction needed; v3b remains authoritative."
+    },
+    {
+      "finding_id": "FRV3B-11",
+      "affected_stages": ["V3_PREP", "V3_ABB2", "V3_ABB3", "V3_PACKAGE_SCOPED"],
+      "owner": "MAIN",
+      "severity": "info",
+      "basis": "artifact_observed",
+      "claim": "Active ledger read-only check: .execution/ledger.sqlite3 contains 8 stages (including V3_E2_SCOPED and V3_PACKAGE_SCOPED), 5 research returns with real leaf run IDs, 17 findings with dispositions and 35 events; the jobs table has 0 rows, confirming no scientific job submissions/resubmissions in this phase. Archived ledger under .execution/history/ is intact (archive_note original_stages=13). No ledger/DB was edited by this review.",
+      "sources": [".execution/ledger.sqlite3", ".execution/history/archive_note_20261128T180411Z.json", ".execution/history/ledger.before-v3-20261128T180411Z.sqlite3"],
+      "uncertainty": "Ledger opened in read-only URI mode; native receipt authenticity not independently verified beyond stored run IDs.",
+      "next_action": "No action; preserve accepted/unknown Boltz2 jobs, no resubmission."
+    }
+  ],
+  "artifacts": [
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/result_manifest_v3b.json", "sha256": "2bb22f23999617e75e911711e420ce1803f68f96b209515cea1599b80b69b759"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/result_manifest_v3.json", "sha256": "2ba2032246a19708c74b6bb82c4ac638ccf9a2f749dc385740b7780465869666"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/frozen_review_inputs.json", "sha256": "900d4c83f7265c0f6462b8cb89ef012966f1527a260f9306e89f2601fa73a377"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/calculator_checks.json", "sha256": "39bfe7e61a74b270f52dd0b824ea798ae55e50efca0ac9ed60d28f8100fbb17b"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/final_review_record.json", "sha256": "f7e416f58102ce67442f0514dbf01d2ad1e58d53aeade09ad479fe62f86142ae"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/results/il36r_results_v3b/designed_sequences.fasta", "sha256": "aa1d89c0abca3ead9bf8d6ea7baedc80410790a82908665dd9ff8bad6debd390"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/results/il36r_results_v3b/shortlist.csv", "sha256": "954e95312c162ba419a533ebae1f67bcd9246f22e03bd1d0aad9ca88238fa7e5"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/results/il36r_results_v3b/metrics.json", "sha256": "f4c2fa291f2eff1ba1a7873093d305affbe2f0a1ec11182379008f0c2b45461c"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/results/il36r_results_v3b/benchmark_comparison.csv", "sha256": "3b2a145fa1f374bd56d73c73aa99490d29b2397e5f5c65139f9408522f205718"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/results/il36r_results_v3b/report.md", "sha256": "364dbc3c88be1034c46cb1a4180b94480e36fc312afd049be257e5fc301defd9"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/results/il36r_results_v3b/raw/e2_aar_scoped_v2.json", "sha256": "d2193ef21bc2ea7318159259dab6fa4ab7fe0d4bc78e897e87763f30a67641ee"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/results/il36r_results_v3b/raw/abb3_alt_scrmsd_v3.json", "sha256": "b572f8e7cd56f3fb9a60b70cfc3ef72d4c32824ff31f67ea8518fe38df18641b"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/before_v3b_alias_20261128T180925Z/metrics.json", "sha256": "4aa88dca07be80b6a0db9ee8ce8c5294481e7e1202aa227e9a65ba5bc3305186"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/before_v3b_alias_20261128T180925Z/report.md", "sha256": "8eee93c40c9169809946f31e060794898671baf7e128641dec18660acee66527"}
+  ],
+  "blockers": [],
+  "next_action": "Final independent verdict: every claimed v3b correction is verified from bytes (hashes, scope-only denominators and flags, DESIGN_A stratification, DESIGN_B genuine 24-draw pool with B_draw1/B_draw11, DESIGN_C parent-aware optimization, native control, cosmetic ABB3 label erratum, |d|=2.59615 A, honest negative with no averaging, preserved Boltz2 UNAVAILABLE/empty values, MANUAL REUSE labels, unchanged frozen original bundle). One non-blocking integrity deviation: FRV3B-10, the frozen v3 bundle's metrics.json/report.md canonical paths are symlinks to v3b and no longer match result_manifest_v3.json (true v3 bytes survive only in research/before_v3b_alias_20261128T180925Z/). Forward to coordinator -> antibody-specialist-v2 -> MAIN; MAIN should restore/re-declare the v3 frozen path hash contract. No scientific correction and no job submission needed. Record file: research/final_result_review_v3b.json."
+}

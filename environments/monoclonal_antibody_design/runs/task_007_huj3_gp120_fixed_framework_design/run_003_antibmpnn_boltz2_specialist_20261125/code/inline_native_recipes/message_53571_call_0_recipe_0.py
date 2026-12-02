@@ -1,0 +1,4 @@
+from sci_tools import terminal
+# Check if generation succeeded
+r = terminal("tail -30 /home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/run_001_huj3_cdr_fixed_framework_design/logs/generation.log && echo '---G1 OUT---' && ls -la /home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/run_001_huj3_cdr_fixed_framework_design/02_generation/g1_cdr1_antibmpnn/out/ 2>/dev/null | head -10 && echo '---G3 OUT---' && ls -la /home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/run_001_huj3_cdr_fixed_framework_design/02_generation/g3_cdr3_antibmpnn/out/ 2>/dev/null | head -10 && echo '---G2 OUT---' && ls -la /home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/run_001_huj3_cdr_fixed_framework_design/02_generation/g2_cdr3_pmpnn/ 2>/dev/null | head -10")
+print(r["output"])

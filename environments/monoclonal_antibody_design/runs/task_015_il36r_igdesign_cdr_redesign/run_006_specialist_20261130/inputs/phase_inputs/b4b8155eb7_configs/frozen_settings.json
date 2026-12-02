@@ -1,0 +1,85 @@
+{
+  "phase": "alternatives_20261128T170632Z",
+  "task_id": "task_015_il36r_igdesign_cdr_redesign",
+  "lineage": "sequential alternative experiment; prior bundle bytes and original ledger intact",
+  "frozen_before_measurement": true,
+  "frozen_at": "2026-11-28T17:30:00Z",
+  "calculator_checks_sha256": "39bfe7e61a74b270f52dd0b824ea798ae55e50efca0ac9ed60d28f8100fbb17b",
+  "design_ceiling": {
+    "distinct_variants": 24,
+    "native_controls": 1,
+    "amendment_before_exceed": true
+  },
+  "designs": {
+    "DESIGN_A": {
+      "kind": "CPU reselection from existing pools",
+      "hypothesis": "corrected CE/NLL ascending + per-CDR diversity selects genuinely eligible distinct variants; zero new draws; NOT new generation",
+      "source_pools": [
+        "hcdr3_100.csv",
+        "hcdr123_100.csv",
+        "antibmpnn_hcdr3_results.csv",
+        "antibmpnn_hcdr123_results.csv"
+      ]
+    },
+    "DESIGN_B": {
+      "kind": "GPU new IgDesign inverse folding",
+      "hypothesis": "changed IL-36R D1D2 interface conditioning + changed LM/MPNN budget/temp + new seed; env igdesign; repo HEAD 70431eef",
+      "seed": 101,
+      "budget": {
+        "decoding_orders": 4,
+        "pmpnn": 6,
+        "lm": 1
+      },
+      "temperature": 0.8,
+      "restrict_to": [
+        "hcdr3"
+      ],
+      "epitope": "IL-36R interface residues from 6u6u chain R contact"
+    },
+    "DESIGN_C": {
+      "kind": "CPU conservative restricted-mutation optimization",
+      "hypothesis": "minimal single-CDR substitutions preserve native loop geometry; labelled optimization, NOT de-novo reconstruction"
+    }
+  },
+  "protection": {
+    "mask_vh_0based": [
+      [
+        25,
+        32
+      ],
+      [
+        50,
+        57
+      ],
+      [
+        96,
+        107
+      ]
+    ],
+    "vl": "native 108 aa unchanged",
+    "framework": "all other VH positions unchanged",
+    "antigen": "chain R unchanged"
+  },
+  "evaluation": {
+    "predictors": [
+      "ABB2",
+      "ABB3"
+    ],
+    "reference": "trimmed complex_hlr_6u6u.pdb (0c41871e...), experimental 6U6U Fv VH119/VL108",
+    "atoms": "backbone N,CA,C,O",
+    "fit": "one Kabsch on VH+VL framework excluding VH CDRs and VL 24-34/50-56/89-97; no regional refit",
+    "units": "angstrom",
+    "native_first": true,
+    "native_band": {
+      "perCDR": 0.5,
+      "Fv": 0.3
+    },
+    "no_predictor_averaging": true,
+    "no_gate_relaxation": true
+  },
+  "score_direction": {
+    "igdesign_ce": "lower better",
+    "antibmpnn_nll": "lower better; prior panel labels retained as scope labels"
+  },
+  "antigen_binding": "not evaluated by Fv predictors; no affinity claim"
+}

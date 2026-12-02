@@ -1,0 +1,37 @@
+dataset:
+  class: HER2
+  path: /home/boltzmann10/new_agent_scienece_env/antibody_design/task_021_abdesign_antibody_binding_retention/run_002_cleanledger_20261129T113300Z/src/task_021_abdesign_antibody_binding_retention/run_001_subagent_20261129T105945Z/raw/gearbind/5GGS_20261129T160611Z
+  node_feature: residue_symbol
+  residue_feature: default
+  split:
+    test_set: 1n8z_renum.pdb_HL_C
+task:
+  class: BindingAffinityChange
+  model:
+    class: DDGPredictor
+    hidden_dim: 128
+    pair_dim: 64
+    max_relpos: 32
+    num_layers: 2
+  normalization: false
+  task:
+  - ddG
+  criterion: mse
+  metric:
+  - mae
+  - rmse
+  - spearmanr
+  - pearsonr
+optimizer:
+  class: Adam
+  lr: 0.0001
+engine:
+  gpus:
+  - 0
+  batch_size: 4
+checkpoints:
+- /home/boltzmann10/.sci/cache/scratch/GearBind/checkpoints/new-gearbind-model-weights/bindddg0.pth
+- /home/boltzmann10/.sci/cache/scratch/GearBind/checkpoints/new-gearbind-model-weights/bindddg1.pth
+- /home/boltzmann10/.sci/cache/scratch/GearBind/checkpoints/new-gearbind-model-weights/bindddg2.pth
+- /home/boltzmann10/.sci/cache/scratch/GearBind/checkpoints/new-gearbind-model-weights/bindddg3.pth
+- /home/boltzmann10/.sci/cache/scratch/GearBind/checkpoints/new-gearbind-model-weights/bindddg4.pth

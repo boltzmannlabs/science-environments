@@ -1,0 +1,56 @@
+{
+  "C01": {
+    "name": "ThermoMPNN",
+    "record": "WF1",
+    "tool_source": "/home/boltzmann10/enzyme-candidate-tests-LZgZyQ/thermo",
+    "weights": "ThermoMPNN-ens1.ckpt + v_48_020.pt",
+    "inputs": {
+      "pdb_path": "Cetuximab_1yy9.pdb",
+      "n_variants": 659
+    },
+    "parameters": {
+      "mode": "single",
+      "device": "cuda",
+      "seed": 20261129
+    },
+    "output_sha256": "86765cc00c1f19fb6f5b139643b44252ba5741408757195b27d0cafe8a17e3f9"
+  },
+  "C02": {
+    "name": "freesasa",
+    "record": "WF2",
+    "tool_source": "conda base freesasa",
+    "inputs": {
+      "atoms": 8019,
+      "residues": 1044
+    },
+    "parameters": {
+      "algorithm": "Shrake-Rupley",
+      "radii": "element-based",
+      "max_asa": "Miller"
+    },
+    "output_sha256": "6928bb3d342875c8fc9612381ad4901559daa2f2f99a798afa962b31f77b0d36"
+  },
+  "C03": {
+    "name": "rank_aggregate",
+    "record": "WF3",
+    "parameters": {
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "rank": "average percentile",
+      "tie": "mut_name"
+    },
+    "output_sha256": "2613c917ced65ac16e0a40241d3ea637c6ae586ffdd1adc4c558fd21f36b40f4"
+  },
+  "C04": {
+    "name": "scipy.spearmanr + sklearn.roc_auc_score",
+    "record": "eval",
+    "parameters": {
+      "bootstrap": 2000,
+      "seed": 20261129,
+      "top5_percentile": 5
+    },
+    "output_sha256": "ce8ba85c623ee6febfd311d601f68b23322e1b4a97c7b623d6dca9505258eab2"
+  }
+}

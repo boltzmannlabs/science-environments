@@ -1,0 +1,4 @@
+from sci_tools import terminal
+# G3 succeeded! But the output is empty? Let me check where AntiBMPNN writes its output
+r = terminal("find /home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/run_001_huj3_cdr_fixed_framework_design/02_generation/ -type f -newer /home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/run_001_huj3_cdr_fixed_framework_design/02_generation/run_generation.sh | head -20 && echo '---' && find /home/boltzmann10/agent_sci_boltpro_errors_tools/antibmpnn/ -name '*.fasta' -newer /home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/run_001_huj3_cdr_fixed_framework_design/02_generation/run_generation.sh 2>/dev/null | head -10")
+print(r["output"])

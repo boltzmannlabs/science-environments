@@ -1,0 +1,291 @@
+{
+ "schema_version": "2.0",
+ "task_id": "task_010_chimera_epitope_conditioned_cdr_design",
+ "run_id": "research_001",
+ "phase": "research",
+ "worker": "antigen-researcher-v2",
+ "native_run_id": "sa-0-b6cef756",
+ "parent_native_run_id": "sa-0-a61b0a87",
+ "status": "completed",
+ "scientific_execution_performed": false,
+ "findings": [
+  {
+   "finding_id": "ANT-001",
+   "claim": "Step 0 reconciliation: the prior coordinator attempt (native run sa-0-836a13d9, lost to provider HTTP 429 after one delegate_task dispatch) left NO surviving record; research/antigen/ did not exist before this run (research/ contained only tool_catalog.json and tool_catalog.main_session.json). No content to reuse or amend; this record is the fresh canonical antigen/dataset leaf record.",
+   "basis": "artifact_observed",
+   "affected_stages": [
+    "research/antigen"
+   ],
+   "owner": "antigen-researcher-v2",
+   "severity": "info",
+   "sources": [
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/ (ls -laR before work)"
+   ],
+   "uncertainty": "A lost delegate result cannot be fully ruled out as written-then-deleted elsewhere under other grants; only the assigned research/antigen/ scope was inspectable and it was absent.",
+   "next_action": "MAIN treats this record as the sole antigen research output for run research_001."
+  },
+  {
+   "finding_id": "ANT-002",
+   "claim": "CHIMERA-Bench input acquisition plan (Zenodo record 20598827, published 2026-04-01, CC-BY-4.0, concept DOI 10.48550/arxiv.2603.13431): exactly two files \u2014 chimera-bench-v1.0.zip (878,617,649 bytes, Zenodo-published checksum md5:f9c8d890f1a219ac60dec7b2184ed799, URL https://zenodo.org/api/records/20598827/files/chimera-bench-v1.0.zip/content) and README.md (4,385 bytes, md5:4a5ef81a666e3845ffc2daee161fdd81). Zenodo publishes MD5 only; no sha256 digests exist for these artifacts \u2014 reported md5 values must not be presented as sha256. The zip's central directory (verified by HTTP range requests, 11,315 member entries + 6 __MACOSX) contains: complex_features/ 2,922 per-complex .pt files, structures/ 2,722 PDB files, metadata/{final_summary.csv, antibody_sequences.fasta, excluded_complexes.csv}, splits/{epitope_group,antigen_fold,temporal}.json, plus 5,660 .cache/huggingface stub entries. A HuggingFace mirror (mansoorbaloch/chimera-bench) and a separate optional 5.8 GB pre-computed-graphs download exist but are NOT required. Acquisition = the one 838.6 MiB zip at the frozen URL plus git clone of github mansoor181/chimera-bench @ c0ada2ff045e1622ef39e4a25db34724813f378a; verify the zip against the published MD5 after download (sha256 unavailable upstream).",
+   "basis": "artifact_observed",
+   "affected_stages": [
+    "input_acquisition",
+    "main_execution/preflight"
+   ],
+   "owner": "MAIN",
+   "severity": "info",
+   "sources": [
+    "evidence_001/zenodo_record.json",
+    "evidence_001/zenodo_zip_central_directory_listing.txt",
+    "https://zenodo.org/records/20598827",
+    "https://github.com/mansoor181/chimera-bench/tree/c0ada2ff045e1622ef39e4a25db34724813f378a"
+   ],
+   "uncertainty": "Zip member listing was obtained via central-directory range requests; individual member integrity beyond the two CRC32-verified files (epitope_group.json, final_summary.csv) is unverified until MAIN downloads and extracts the full archive. No sha256 is published anywhere upstream.",
+   "next_action": "MAIN downloads the zip, verifies md5 f9c8d890f1a219ac60dec7b2184ed799, clones the repo at the frozen commit, and records both digests in the run manifest."
+  },
+  {
+   "finding_id": "ANT-003",
+   "claim": "Epitope-group test-split structure: split sizes 2,338 train / 292 val / 292 test. Two complexes share an epitope-group cluster iff their sorted epitope residue identifiers (chain, position) are identical (handles discontinuous epitopes); clusters are held out whole, so the test set contains epitope patterns never seen in training. The actual 292 test complex IDs ({pdb}_{H}_{L}_{Ag} composite keys) are preserved verbatim in the extracted artifact. Per-complex design inputs are complex_features/{complex_id}.pt dictionaries carrying heavy/light/antigen sequences, IMGT+Chothia numbering, cdr_masks, paratope_residues, epitope_residues and contact pairs, with the bound complex structure at structures/{pdb}.pdb; the epitope-conditioned CDR-H3 task masks the designated CDR-H3 of the paired VH/VL framework in the native bound pose and regenerates it.",
+   "basis": "artifact_observed",
+   "affected_stages": [
+    "input_acquisition",
+    "main_execution/preflight",
+    "benchmark_execution"
+   ],
+   "owner": "MAIN",
+   "severity": "info",
+   "sources": [
+    "evidence_001/epitope_group_split.json",
+    "evidence_001/test_set_complex_ids.txt",
+    "evidence_001/chimera_paper_2603.13431v2_extracted.txt",
+    "evidence_001/repo_README.md"
+   ],
+   "uncertainty": "Exact .pt dictionary key inventory is taken from loader/README/CONTRIBUTING code paths; keys should be re-confirmed on the extracted archive before pipeline code freezes on them.",
+   "next_action": "MAIN pins the 292-ID test list (or the approved filtered subset) as the evaluation identity for all methods."
+  },
+  {
+   "finding_id": "ANT-004",
+   "claim": "CDR/epitope mask definitions used by the source: residues are dual-numbered under IMGT and Chothia (evaluator default --numbering-scheme imgt, chothia selectable). CDR boundaries (paper Table 6): IMGT H1 27-38, H2 56-65, H3 105-117, L1 27-38, L2 56-65, L3 105-117; Chothia H1 26-32, H2 52-56, H3 95-102, L1 24-34, L2 50-56, L3 89-97. Kabat is not used. Two distinct contact definitions coexist and must not be conflated: stored per-complex epitope/paratope annotations use a 4.5 A all-atom cutoff (curation), while ALL evaluation interface/epitope metrics use an 8.0 A CA-CA cutoff (chimera_bench/metrics.py compute_ca_contacts/compute_epitope_mask default cutoff=8.0; shared_config.yaml evaluation.contact_cutoff=4.5 applies to stored annotations). When --cdr-type is set, interface and epitope metrics are CDR-specific: only contacts whose antibody partner is a CDR residue count, because framework contacts are trivially preserved and would dominate scores; the native true epitope mask for CDR-specific evaluation is recomputed from native CDR-only CA coordinates.",
+   "basis": "artifact_observed",
+   "affected_stages": [
+    "main_execution/preflight",
+    "benchmark_execution",
+    "result_review"
+   ],
+   "owner": "MAIN",
+   "severity": "warning",
+   "sources": [
+    "evidence_001/repo_chimera_bench_metrics.py",
+    "evidence_001/repo_chimera_bench_evaluate.py",
+    "evidence_001/repo_baselines_shared_config.yaml",
+    "evidence_001/repo_DATASHEET.md",
+    "evidence_001/chimera_paper_2603.13431v2_extracted.txt"
+   ],
+   "uncertainty": "None material; the 4.5 A vs 8.0 A duality is a documented trap \u2014 severity warning only because misapplying it silently changes Fnat/DockQ/epitope F1.",
+   "next_action": "MAIN uses the source evaluator unmodified with --cdr-type H3 --numbering-scheme imgt and never re-derives contact masks with the 4.5 A curation cutoff for scoring."
+  },
+  {
+   "finding_id": "ANT-005",
+   "claim": "Source metric implementations and how to retain them unmodified: all six task metrics are implemented in chimera_bench/metrics.py \u2014 aar(), caar(pred,true,contact_mask), kabsch_rmsd() (SVD Kabsch then per-residue CA RMSD), fnat(pred_contacts,true_contacts) over CA-CA 8.0 A contact-pair sets, dockq_score(fnat,irmsd,lrmsd)=(fnat+1/(1+(irmsd/1.5)^2)+1/(1+(lrmsd/8.5)^2))/3, and epitope_metrics()->epitope_precision/recall/f1 via compute_epitope_mask at 8.0 A CA-CA. Orchestration is chimera_bench/evaluate.py: evaluate_designs() takes the K prediction .pt files per complex (format defined in CONTRIBUTING.md: complex_id, cdr_type, pred_sequence, pred_coords, pred_ab_full_coords, logits optional), emits per-metric best_* (min for rmsd/irmsd, max otherwise), median_*, diversity and novelty; evaluate_benchmark() adds bootstrap 95% CIs (rng seed 42); scripts/build_leaderboard.py maps best_* keys to leaderboard columns. Retention protocol: pip install -e the frozen-commit clone (no edits), generate one .pt per complex per design in the CONTRIBUTING format, and run python -m chimera_bench.evaluate --predictions preds/ --split epitope_group --cdr-type H3. Note: prediction .pt files load with weights_only=False (pickle) \u2014 only evaluate self-generated files; TM-score in-repo is a Kabsch approximation (paper says rescore with official TMscore binary for camera-ready; not one of the six benchmark metrics).",
+   "basis": "artifact_observed",
+   "affected_stages": [
+    "benchmark_execution",
+    "result_review"
+   ],
+   "owner": "MAIN",
+   "severity": "info",
+   "sources": [
+    "evidence_001/repo_chimera_bench_metrics.py",
+    "evidence_001/repo_chimera_bench_evaluate.py",
+    "evidence_001/repo_scripts_build_leaderboard.py",
+    "evidence_001/repo_CONTRIBUTING.md"
+   ],
+   "uncertainty": "lrmsd needed by dockq_score is computed inside evaluate_single from receptor/ligand CA sets; its exact atom selection should be re-read from evaluate.py at integration time (file is in evidence and unmodified).",
+   "next_action": "MAIN installs the frozen-commit package and runs the official evaluator verbatim on its own generated predictions."
+  },
+  {
+   "finding_id": "ANT-006",
+   "claim": "Candidate budget K for the published comparison is K=1 (one generated design per complex) for the MEAN and RAAD comparators: (a) baselines/mean/test_metrics.csv at the frozen commit holds single-generation values whose floats round exactly to the leaderboard MEAN H3 row (aar 0.4236->0.42, rmsd 2.0070->2.01, ppl 3.0045->3.00, tm 0.1917->0.19, n_liab 0.897->0.90) with no sampling repetition anywhere in chimera_trainer.py; (b) baselines/raad/test_metrics.csv reproduces the leaderboard RAAD H3 row verbatim; (c) the paper states DiffAb produces 'one set of predictions per complex'; (d) CONTRIBUTING.md frames extra files as optional ('Write K files per complex ... if you want best-of-K'). The evaluator's best-of-K is defined over however many .pt files exist (best_* = min/max over them), so at K=1 best-of-K equals the single design. Per the benchmark protocol, model-ranked top-1 must still be reported separately from any retrospective best-of-K summary, and any K chosen must be applied identically to every rerun baseline on the same subset.",
+   "basis": "artifact_observed",
+   "affected_stages": [
+    "benchmark_execution",
+    "result_review"
+   ],
+   "owner": "MAIN",
+   "severity": "warning",
+   "sources": [
+    "evidence_001/repo_mean_test_metrics.csv",
+    "evidence_001/repo_raad_test_metrics.csv",
+    "evidence_001/repo_mean_chimera_trainer.py",
+    "evidence_001/repo_CONTRIBUTING.md",
+    "evidence_001/repo_leaderboard.csv"
+   ],
+   "uncertainty": "No upstream document states 'K=1' in those words for every one of the 11 baselines; the reading is inferred from committed artifacts matching the leaderboard exactly. MAIN must freeze and record its chosen K explicitly (K=1 to mirror the published MEAN/RAAD comparison).",
+   "next_action": "MAIN fixes K=1 for comparator-parity runs (or a larger K applied uniformly), writes exactly K .pt files per complex, and reports model-ranked top-1 separately."
+  },
+  {
+   "finding_id": "ANT-007",
+   "claim": "Published reference values verified: the MAIN-supplied epitope-group test-set H3 values (MEAN: AAR 0.42+/-0.15, CAAR 0.21+/-0.23, CA RMSD 2.01+/-0.89 A, Fnat 0.48+/-0.31, DockQ 0.63+/-0.21, epitope F1 0.67+/-0.29; RAAD: 0.38+/-0.13, 0.21+/-0.23, 1.95+/-0.87, 0.49+/-0.30, 0.64+/-0.21, 0.67+/-0.27) match the frozen-commit repo leaderboard.csv rows (method=mean/raad, split=epitope_group, cdr_type=H3) and the README leaderboard table digit-for-digit, and the benchmark reference.md (read succeeded under this worker's grant; sha256 26a6fc8d6aeec369b020a0c9c56a2dab9b23a455b0be52ade5e2d94eb8759f01). SOURCE CONFLICT: the arXiv v2 HTML Table 1 reports different RAAD numbers (AAR 0.37+/-0.12, RMSD 1.75+/-0.77, Fnat 0.56+/-0.30, DockQ 0.70+/-0.15, EpiF1 0.72+/-0.25), i.e. paper-version skew against the frozen commit. The task contract names the repo @ c0ada2f as canonical, and MAIN-supplied values equal the repo; comparisons must cite the frozen-commit values, never the arXiv v2 table.",
+   "basis": "artifact_observed",
+   "affected_stages": [
+    "benchmark_execution",
+    "result_review"
+   ],
+   "owner": "MAIN",
+   "severity": "warning",
+   "sources": [
+    "evidence_001/repo_leaderboard.csv",
+    "evidence_001/repo_README.md",
+    "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_010_chimera_epitope_conditioned_cdr_design/reference.md",
+    "https://arxiv.org/html/2603.13431v2"
+   ],
+   "uncertainty": "arXiv v3 (README-linked) was not retrieved; the conflict is between arXiv v2 and the frozen commit only. benchmark_comparison.csv must label scopes (full 292-complex published vs filtered-subset rerun) explicitly.",
+   "next_action": "MAIN uses frozen-commit leaderboard values as the published comparator and records the arXiv v2 discrepancy in metrics.json provenance."
+  },
+  {
+   "finding_id": "ANT-008",
+   "claim": "Locally-feasible filtered target subset (RTX 3090 24GB with 664MiB already used, ~10GB free RAM, load ~6; hardware not probed): PRIMARY Tier A = epitope-group test complexes with protein antigen, X-ray diffraction, 0 < resolution <= 2.5 A, and complex_features .pt uncompressed size <= 300,000 bytes -> exactly 75 complexes (76 before the size cap; median feature 201KB, max 254KB, total ~15.2MB). FALLBACK Tier B = same filters with resolution <= 3.0 A -> 120 complexes (~24.4MB). Fixed ID lists are written as artifacts; selection is purely metadata-driven (final_summary.csv columns + zip central-directory sizes), so MAIN can regenerate and audit it deterministically. Per the benchmark protocol, any rerun comparator (e.g. MEAN or RAAD) must be rerun by MAIN on the SAME Tier A list under the SAME K as the new method \u2014 published full-test-set numbers may then only be shown side-by-side as a separately scoped reference, never mixed into the subset comparison. Rationale: excludes 127 EM entries (resolution 0.0/low-confidence), 5 peptide antigens, and the largest complexes; the 300KB cap drops only 1 Tier A complex while bounding GPU/RAM footprint of per-complex graphs. Note: published baseline checkpoints are NOT shipped (trained_models/.gitignore) and the paper trained on A100s, so baseline rerun means retraining on the Tier A train split \u2014 MAIN must scope which comparators are actually retrained locally versus compared against published values as source-reported context only.",
+   "basis": "interpretation",
+   "affected_stages": [
+    "main_execution/preflight",
+    "benchmark_execution"
+   ],
+   "owner": "MAIN",
+   "severity": "info",
+   "sources": [
+    "evidence_001/subset_tierA_cap300k.txt",
+    "evidence_001/subset_tierA_protein_xray_res2.5.txt",
+    "evidence_001/subset_tierB_cap300k.txt",
+    "evidence_001/subset_tierB_protein_xray_res3.0.txt",
+    "evidence_001/metadata_final_summary.csv",
+    "evidence_001/zenodo_zip_central_directory_listing.txt"
+   ],
+   "uncertainty": "Feature-file size is a proxy for graph/complex size, not a measured VRAM/RAM profile (hardware probing was out of scope per assignment); actual feasibility must be confirmed by MAIN's preflight on first complexes. The 838.6MiB zip download itself must fit the disk budget.",
+   "next_action": "MAIN approves Tier A (75 complexes) or Tier B (120), freezes the ID list in the run manifest, and reruns chosen baselines on that same list and budget."
+  },
+  {
+   "finding_id": "ANT-009",
+   "claim": "Dataset-level facts anchoring the dossier: 2,922 curated complexes from 2,721 PDBs (2,485 protein-antigen, 437 peptide-antigen; median resolution 2.72 A) built from 20,509 SAbDab entries via resolution<=4.0 A + paired VH/VL filters, MMseqs2 95% identity deduplication, and ANARCI validation (conserved IMGT Cys23/Trp41/Cys104, all six CDRs identifiable, no missing CA); mean 17.9 epitope and 20.5 paratope residues per complex; three splits (epitope-group, antigen-fold, temporal) each 80/10/10 at cluster level. Test-set composition (from the extracted metadata): 287 protein + 5 peptide antigens; 163 X-ray, 127 EM, 2 EM/homology. Every antigen here is a supplied benchmark target with paired VH/VL and a defined epitope \u2014 no reference-binder invention, assay control or developability endpoint is in scope for this task; measurable endpoints are the six computational metrics only, and native-recovery/pose-agreement do not establish experimental affinity.",
+   "basis": "artifact_observed",
+   "affected_stages": [
+    "main_execution/preflight",
+    "result_review"
+   ],
+   "owner": "antigen-researcher-v2",
+   "severity": "info",
+   "sources": [
+    "evidence_001/chimera_paper_2603.13431v2_extracted.txt",
+    "evidence_001/repo_DATASHEET.md",
+    "evidence_001/metadata_final_summary.csv",
+    "evidence_001/test_set_complex_ids.txt"
+   ],
+   "uncertainty": "Dataset-level statistics are source-reported from the paper/datasheet; the 292-row test join against final_summary.csv (0 missing IDs) was verified here directly.",
+   "next_action": "MAIN proceeds to workflow selection and preflight review with this dossier as the antigen/dataset basis."
+  }
+ ],
+ "artifacts": [
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/antigen/evidence_001/chimera_paper_2603.13431v2_extracted.txt",
+   "sha256": "f9f344529dc70f111b251d308c1f58872709e00ad2db8159ea1682281031a879"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/antigen/evidence_001/epitope_group_split.json",
+   "sha256": "9faddbd5e10d2fbbf691ec67533e175e0f0ea1f2ce7948a5495dcb1cf3d32b10"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/antigen/evidence_001/metadata_final_summary.csv",
+   "sha256": "2d6aaa796da29ac2271bb628c5490458c15cb0f334d7d8b597e31859123f7818"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/antigen/evidence_001/repo_CONTRIBUTING.md",
+   "sha256": "aaa92ef3a9b936a2ca834ca2bc7af1ab4bba7a2834cf7a3032fa804310f36300"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/antigen/evidence_001/repo_DATASHEET.md",
+   "sha256": "1f8fbf72f1860feadda2a90b7ae1c1dacec9c13eeacc1c0be68459689033f819"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/antigen/evidence_001/repo_README.md",
+   "sha256": "49c28d4d179cb5f28de48c3f7c4ba491f72fe2ae5708fafa62ec9f6b509542b2"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/antigen/evidence_001/repo_baselines_chimera_utils.py",
+   "sha256": "bc08a577e8b4c38bb66662ce9fbe90dc5c74404a5a6f43082aed72a36ba2332e"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/antigen/evidence_001/repo_baselines_shared_config.yaml",
+   "sha256": "ba1958090e0c5f1b93e60761adca0fd970c5bf0e830a5affc962af2753777a40"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/antigen/evidence_001/repo_chimera_bench_evaluate.py",
+   "sha256": "6701358342e47dbab9071b8e4e3468ad0dd3c2b5cf02997f4f81f9ccd1095942"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/antigen/evidence_001/repo_chimera_bench_metrics.py",
+   "sha256": "38e1afee749dd98b827d76e0e492c6f4489e97e047bb3d8247719b6efe60e8fd"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/antigen/evidence_001/repo_data_splits.py",
+   "sha256": "13cf220a8d1f3df1674ee70afd62cfb5a2bd77792a7ccaab47d0365c19960886"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/antigen/evidence_001/repo_leaderboard.csv",
+   "sha256": "7df743417cb7e5b05e873ab5610c64095f39b1aeefaaf2eb02f62e345fa7ce8f"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/antigen/evidence_001/repo_mean_chimera_trainer.py",
+   "sha256": "57c4075f2c551f71688e02ec03cdd06d795b4ec7f5be6a3f05d2987422da307b"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/antigen/evidence_001/repo_mean_config.yaml",
+   "sha256": "5c8df09ea9218ed56a0a5f4af6fc31b1e6351bf3c5976141361df5294d0d273b"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/antigen/evidence_001/repo_mean_test_metrics.csv",
+   "sha256": "edbc09a8da7469cca69a285229d0e4ea05899829771dd76ed1eda68149c2ad5d"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/antigen/evidence_001/repo_raad_chimera_trainer.py",
+   "sha256": "13ced77b653a305dca321c2d86a49d648435d879f9e8add18365a0e78ccbf1c8"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/antigen/evidence_001/repo_raad_test_metrics.csv",
+   "sha256": "4d542c3988c703b9614d8acb3e5be187c646b80c1612e28a2c324b9fa24b2ddc"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/antigen/evidence_001/repo_scripts_build_leaderboard.py",
+   "sha256": "695737c2a6b5a7cbd221218da7234a9915efdae183e9dc373238a2c72b22cc2a"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/antigen/evidence_001/subset_tierA_cap300k.txt",
+   "sha256": "95123ed818c240ae2b31cab8fbd9d4b90238d2b49874fcc384a005a32f5f4f56"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/antigen/evidence_001/subset_tierA_protein_xray_res2.5.txt",
+   "sha256": "651fdf0905148fbcd211b2002b85b3a60287efd35ee2baad49fbfe37296eec09"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/antigen/evidence_001/subset_tierB_cap300k.txt",
+   "sha256": "42b143cc549e6a95bc17b0653ae745841452d40a873658fbd278bcbf9272aed3"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/antigen/evidence_001/subset_tierB_protein_xray_res3.0.txt",
+   "sha256": "dc7595d8ab7d9be47c447652f2198cbef343871e52500c0dfc0044c171c77ba0"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/antigen/evidence_001/test_set_complex_ids.txt",
+   "sha256": "48bf34c759a4fe08e9c450b38d7353a1948ea5665b88e5ca0ea5df501bb64ae8"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/antigen/evidence_001/zenodo_record.json",
+   "sha256": "1466b3312fa0a6dd06eb50420b9c3b8b1419f24197bb5dcc96a04aa67ea93043"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/antigen/evidence_001/zenodo_zip_central_directory_listing.txt",
+   "sha256": "5dcb6c5e39a50bf1ba7a60de53f0df8a15923b7791ad4b95e0b2f1b9e55f3436"
+  }
+ ],
+ "child_returns": [],
+ "blockers": [],
+ "next_action": "MAIN: (1) download https://zenodo.org/api/records/20598827/files/chimera-bench-v1.0.zip/content and verify md5 f9c8d890f1a219ac60dec7b2184ed799 (no sha256 published upstream); (2) git clone mansoor181/chimera-bench @ c0ada2ff045e1622ef39e4a25db34724813f378a and pip install -e it unmodified; (3) approve the Tier A filtered subset (75 test complexes, evidence_001/subset_tierA_cap300k.txt) or Tier B (120) and freeze the ID list; (4) fix the candidate budget at K=1 for comparator parity and report model-ranked top-1 separately from best-of-K; (5) run generation and the official evaluator (python -m chimera_bench.evaluate --split epitope_group --cdr-type H3) on the SAME subset for every rerun baseline, citing frozen-commit leaderboard values as the published comparator."
+}

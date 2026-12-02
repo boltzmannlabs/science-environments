@@ -1,0 +1,308 @@
+{
+  "workflows": [
+    {
+      "id": "REUSE_DESIGN",
+      "objective": "Authentic preserved design outputs (A/B/C) validated as manual reuse, no regeneration"
+    },
+    {
+      "id": "REUSE_EVAL",
+      "objective": "Authentic preserved ABB2/ABB3 native-first metrics validated as manual reuse"
+    },
+    {
+      "id": "CORRECT_E2",
+      "objective": "Numeric per-CDR AAR from preserved generator outputs"
+    },
+    {
+      "id": "V3_PACKAGE",
+      "objective": "Corrected v3 five-file bundle with errata"
+    }
+  ],
+  "endpoints": [
+    {
+      "id": "E1_validity",
+      "required": true,
+      "definition": {
+        "metric": "mask/VL/framework protection",
+        "region": "declared VH CDRs",
+        "protocol": "no outside-mask edit; native VL byte-identical"
+      },
+      "control_id": "native_reference"
+    },
+    {
+      "id": "E2_recovery",
+      "required": true,
+      "definition": {
+        "metric": "numeric per-CDR amino-acid recovery AAR 0-1 higher; matches/denominator per edited CDR (HCDR1 8, HCDR2 8, HCDR3 12); joint length-weighted over 28 editable positions; protected framework/VL excluded; native control not a designed winner",
+        "region": "declared editable CDR positions with native held in evaluator",
+        "protocol": "DESIGN_A reused-panel descriptive; DESIGN_B one NEW 24-draw pool first-draw and best-of-24 (NOT separately executed 1-shot/best-of-100); DESIGN_C known-parent optimization"
+      },
+      "control_id": "native_reference"
+    },
+    {
+      "id": "E3_consistency",
+      "required": true,
+      "definition": {
+        "metric": "backbone N/CA/C/O regional scRMSD angstrom lower",
+        "region": "HCDR1/2/3/HCDR123/Fv",
+        "protocol": "experimental 6U6U Fv VH119/VL108; one framework Kabsch excluding VH CDRs + VL 24-34/50-56/89-97; no regional refit; native control first"
+      },
+      "control_id": "native_reference"
+    },
+    {
+      "id": "E4_selection",
+      "required": true,
+      "definition": {
+        "metric": "ranked distinct eligible pairs",
+        "region": "VH CDR edits; native VL; preserved framework",
+        "protocol": "prospective CE/NLL lower-better + diversity; no evaluator-native recovery oracle"
+      },
+      "control_id": "native_reference"
+    }
+  ],
+  "stages": [
+    {
+      "id": "V3_PREP",
+      "workflow": "REUSE_DESIGN",
+      "operation": "verify_frozen_inputs_and_calculator",
+      "tool": "MANUAL REUSE of preserved real artifacts",
+      "version": "alternatives_v3 lineage",
+      "inputs": [
+        {
+          "path": "research/result_manifest_v3.json",
+          "sha256": "2ba2032246a19708c74b6bb82c4ac638ccf9a2f749dc385740b7780465869666"
+        },
+        {
+          "path": "research/calculator_checks.json",
+          "sha256": "39bfe7e61a74b270f52dd0b824ea798ae55e50efca0ac9ed60d28f8100fbb17b"
+        }
+      ],
+      "parameters": {
+        "lineage": "v3 correction",
+        "no_rerun": true
+      },
+      "seed": null,
+      "depends_on": [],
+      "outputs": [
+        {
+          "path": "research/result_manifest_v3.json"
+        }
+      ],
+      "required_endpoints": [],
+      "kind": "manual"
+    },
+    {
+      "id": "V3_DESIGNS",
+      "workflow": "REUSE_DESIGN",
+      "operation": "manual_reuse_design_outputs",
+      "tool": "MANUAL REUSE of preserved real artifacts",
+      "version": "alternatives_v3 lineage",
+      "inputs": [
+        {
+          "path": "research/result_manifest_v3.json",
+          "sha256": "2ba2032246a19708c74b6bb82c4ac638ccf9a2f749dc385740b7780465869666"
+        },
+        {
+          "path": "results/il36r_results/raw/design_a_selected.json",
+          "sha256": "f6ae5ffdc01c02e299a8b39e6441dd67ac0d5fb0cb71d4ad56e1761227cf0a53"
+        },
+        {
+          "path": "results/il36r_results/raw/design_b_samples.csv",
+          "sha256": "5070ffd79bb7718715c51add31171e67cc94133dc752a6a113a508be68de6c90"
+        },
+        {
+          "path": "results/il36r_results/raw/design_c_variants.csv",
+          "sha256": "ff35661fa28cb0b86a14ad37de3adb91e4236d1a305da610564541b3e26ede03"
+        },
+        {
+          "path": "results/il36r_results/raw/alt_panel.json",
+          "sha256": "1c0a89c7b69de2ce55d4688c7538fdf8c9293acb890b51085c9d92ac9aba3ed6"
+        }
+      ],
+      "parameters": {
+        "draws": {
+          "A": 0,
+          "B": 24,
+          "C": 0
+        },
+        "new_draws_total": 24
+      },
+      "seed": null,
+      "depends_on": [
+        "V3_PREP"
+      ],
+      "outputs": [
+        {
+          "path": "results/il36r_results_v3/raw/alt_panel.json"
+        }
+      ],
+      "required_endpoints": [
+        "E1_validity",
+        "E4_selection"
+      ],
+      "kind": "manual"
+    },
+    {
+      "id": "V3_E2",
+      "workflow": "CORRECT_E2",
+      "operation": "numeric_aar_calculator",
+      "tool": "MANUAL REUSE of preserved real artifacts",
+      "version": "alternatives_v3 lineage",
+      "inputs": [
+        {
+          "path": "research/result_manifest_v3.json",
+          "sha256": "2ba2032246a19708c74b6bb82c4ac638ccf9a2f749dc385740b7780465869666"
+        },
+        {
+          "path": "results/il36r_results/raw/e2_aar_numeric.json",
+          "sha256": "fb4f7b26d471db30df7dafc6c6157eb372167a431b68c1ce168e75fc391bb54d"
+        }
+      ],
+      "parameters": {
+        "denominators": {
+          "hcdr1": 8,
+          "hcdr2": 8,
+          "hcdr3": 12,
+          "joint": 28
+        },
+        "native_control_not_winner": true
+      },
+      "seed": null,
+      "depends_on": [
+        "V3_PREP"
+      ],
+      "outputs": [
+        {
+          "path": "results/il36r_results_v3/raw/e2_aar_numeric.json"
+        }
+      ],
+      "required_endpoints": [
+        "E2_recovery"
+      ],
+      "kind": "manual"
+    },
+    {
+      "id": "V3_ABB2",
+      "workflow": "REUSE_EVAL",
+      "operation": "manual_reuse_abb2",
+      "tool": "MANUAL REUSE of preserved real artifacts",
+      "version": "alternatives_v3 lineage",
+      "inputs": [
+        {
+          "path": "research/result_manifest_v3.json",
+          "sha256": "2ba2032246a19708c74b6bb82c4ac638ccf9a2f749dc385740b7780465869666"
+        },
+        {
+          "path": "results/il36r_results/raw/abb2_alt_scrmsd.json",
+          "sha256": "6c8cb4e2fc745fef5134c03956a57fcf82deaf4e28fd4d156b4dbca66495ade0"
+        }
+      ],
+      "parameters": {
+        "native_gate": "PASS",
+        "native_fv": 0.4611
+      },
+      "seed": null,
+      "depends_on": [
+        "V3_DESIGNS"
+      ],
+      "outputs": [
+        {
+          "path": "results/il36r_results_v3/raw/abb2_alt_scrmsd.json"
+        }
+      ],
+      "required_endpoints": [
+        "E3_consistency"
+      ],
+      "kind": "manual"
+    },
+    {
+      "id": "V3_ABB3",
+      "workflow": "REUSE_EVAL",
+      "operation": "manual_reuse_abb3_corrected_label",
+      "tool": "MANUAL REUSE of preserved real artifacts",
+      "version": "alternatives_v3 lineage",
+      "inputs": [
+        {
+          "path": "research/result_manifest_v3.json",
+          "sha256": "2ba2032246a19708c74b6bb82c4ac638ccf9a2f749dc385740b7780465869666"
+        },
+        {
+          "path": "results/il36r_results/raw/abb3_alt_scrmsd.json",
+          "sha256": "a95893cebc7da993bac304868b2b86effda3efdddca062493cdcc7c07cb577b0"
+        },
+        {
+          "path": "results/il36r_results_v3/raw/abb3_alt_scrmsd_v3.json",
+          "sha256": "b572f8e7cd56f3fb9a60b70cfc3ef72d4c32824ff31f67ea8518fe38df18641b"
+        }
+      ],
+      "parameters": {
+        "native_gate": "PASS",
+        "native_fv": 0.6548,
+        "erratum": "FRV-GATE-02 label only"
+      },
+      "seed": null,
+      "depends_on": [
+        "V3_DESIGNS"
+      ],
+      "outputs": [
+        {
+          "path": "results/il36r_results_v3/raw/abb3_alt_scrmsd_v3.json"
+        }
+      ],
+      "required_endpoints": [
+        "E3_consistency"
+      ],
+      "kind": "manual"
+    },
+    {
+      "id": "V3_PACKAGE_STAGE",
+      "workflow": "V3_PACKAGE",
+      "operation": "package_v3_bundle",
+      "tool": "MANUAL REUSE of preserved real artifacts",
+      "version": "alternatives_v3 lineage",
+      "inputs": [
+        {
+          "path": "research/result_manifest_v3.json",
+          "sha256": "2ba2032246a19708c74b6bb82c4ac638ccf9a2f749dc385740b7780465869666"
+        },
+        {
+          "path": "results/il36r_results_v3/metrics.json",
+          "sha256": "4aa88dca07be80b6a0db9ee8ce8c5294481e7e1202aa227e9a65ba5bc3305186"
+        },
+        {
+          "path": "results/il36r_results_v3/report.md",
+          "sha256": "8eee93c40c9169809946f31e060794898671baf7e128641dec18660acee66527"
+        }
+      ],
+      "parameters": {
+        "lineage": "original bundle bytes preserved"
+      },
+      "seed": null,
+      "depends_on": [
+        "V3_E2",
+        "V3_ABB2",
+        "V3_ABB3"
+      ],
+      "outputs": [
+        {
+          "path": "results/il36r_results_v3/designed_sequences.fasta"
+        },
+        {
+          "path": "results/il36r_results_v3/shortlist.csv"
+        },
+        {
+          "path": "results/il36r_results_v3/metrics.json"
+        },
+        {
+          "path": "results/il36r_results_v3/benchmark_comparison.csv"
+        },
+        {
+          "path": "results/il36r_results_v3/report.md"
+        }
+      ],
+      "required_endpoints": [
+        "E4_selection"
+      ],
+      "kind": "manual"
+    }
+  ]
+}

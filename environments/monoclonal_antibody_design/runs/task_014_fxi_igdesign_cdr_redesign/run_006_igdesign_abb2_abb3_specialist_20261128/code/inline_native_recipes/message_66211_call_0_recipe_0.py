@@ -1,0 +1,2 @@
+from sci_tools import terminal
+print(terminal("find /home/boltzmann10/.sci -path '*boltzmann*protein-structure-prediction.md' -o -path '*boltzmann*protein-toolbox.md' 2>/dev/null | head -10")["output"])

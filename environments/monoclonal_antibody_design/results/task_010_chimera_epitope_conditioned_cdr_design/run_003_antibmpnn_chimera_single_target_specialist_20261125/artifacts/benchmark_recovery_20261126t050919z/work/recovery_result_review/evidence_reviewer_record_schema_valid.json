@@ -1,0 +1,104 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_010_chimera_epitope_conditioned_cdr_design",
+  "run_id": "benchmark_recovery_20261126T050919Z",
+  "phase": "result_review",
+  "worker": "monoclonal-evidence-reviewer-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "EVR2-TASK10-001",
+      "affected_stages": ["result_review", "preflight_review"],
+      "owner": "monoclonal-evidence-reviewer-v2",
+      "claim": "P1: All five chimera_cdr_results deliverables match the frozen manifest on sha256 and byte count exactly: benchmark_comparison.csv e2b4cffe...3728fb4 (2924 B), designed_sequences.fasta cce16fba...d600235 (43605 B), metrics.json b023531e...8245c5 (4739 B), report.md ea6f9662...d39873d3 (2174 B), shortlist.csv 23dd26e1...da2132fa59 (27203 B). The frozen manifest itself hashes to b49f160f...7b3c24bb6 and the prior record to b5276edf...b812481c3b7, both matching assignment values; frozen files were not edited.",
+      "basis": "artifact_observed",
+      "sources": ["work/recovery_review_manifest.json", "chimera_cdr_results/benchmark_comparison.csv", "chimera_cdr_results/designed_sequences.fasta", "chimera_cdr_results/metrics.json", "chimera_cdr_results/report.md", "chimera_cdr_results/shortlist.csv", "work/recovery_result_review/evidence_reviewer_record.json"],
+      "uncertainty": "None for the hash/byte equality; confirms only frozen bytes are unchanged, not biological truth or metric correctness.",
+      "severity": "info",
+      "next_action": "No action; MAIN preserves these frozen artifacts unchanged."
+    },
+    {
+      "finding_id": "EVR2-TASK10-002",
+      "affected_stages": ["result_review"],
+      "owner": "monoclonal-evidence-reviewer-v2",
+      "claim": "P2: Ranking integrity holds. generator_top1_rank is empty in all 74 W1 data rows (field 7) and generator_top1_status is 'UNAVAILABLE (K=1; no per-case generator ordering; design_score=None)' in all 74; no literal 'model_rank_score' string exists in shortlist.csv (0 matches). retrospective_best_of_K_rank and retrospective_across_case_summary_rank are present (74 values each) with retrospective_score_reference_derived and scope notes labeling them reference-derived and NOT prospective. PARENT-0001 check is N/A with an explicit reason in both chronology_evidence.json (PARENT_0001_perturbation_check) and metrics.json selection_integrity.PARENT_0001.",
+      "basis": "artifact_observed",
+      "sources": ["chimera_cdr_results/shortlist.csv", "chimera_cdr_results/metrics.json", "work/chronology_evidence.json"],
+      "uncertainty": "Byte/grep-level confirmation of labels and column contents; does not verify the underlying chronological claim that no prospective ordering was ever generated beyond the recorded evidence.",
+      "severity": "info",
+      "next_action": "No action; ranking-integrity criteria C1 satisfied as documented."
+    },
+    {
+      "finding_id": "EVR2-TASK10-003",
+      "affected_stages": ["result_review"],
+      "owner": "monoclonal-evidence-reviewer-v2",
+      "claim": "P3: Comparator provenance is preserved. benchmark_comparison.csv line 9 records 'NO MATCHED WIN' with the exact blocker (published MEAN/RAAD repos, weights and envs absent; K undeclared). Three published H3 MEAN rows carry Fnat 0.48/0.49/0.48 pinned to repo leaderboard + paper Table 3 (c0ada2ff045e) and two task-local MEAN/RAAD rows carry Fnat 0.03; all five published rows have matched_to_executed=NO and notes state provenance unresolved, retained and not averaged. No superiority claim is made, consistent with metrics.json matched_comparator.status=not_executed and report.md.",
+      "basis": "artifact_observed",
+      "sources": ["chimera_cdr_results/benchmark_comparison.csv", "chimera_cdr_results/metrics.json", "chimera_cdr_results/report.md", "criteria_freeze.json"],
+      "uncertainty": "Provenance conflict is genuinely unresolved by the bundle; verified only that both sources are retained and no matched claim is asserted.",
+      "severity": "info",
+      "next_action": "Keep the comparator arm HELD (WF-RECOVER-C) pending clone/env/weights and a declared K; do not promote source-reported rows to executed comparisons."
+    },
+    {
+      "finding_id": "EVR2-TASK10-004",
+      "affected_stages": ["result_review"],
+      "owner": "monoclonal-evidence-reviewer-v2",
+      "claim": "P4: W2 AntiBMPNN is documented as a separate fixed-native-backbone conditioning track: metrics.json conditioning_tracks marks W2 'fixed native backbone; geometry by construction; NOT independent prediction accuracy', with RMSD mean 2.2777614718855786e-07 A, Fnat/DockQ ~0.92 and epitope F1=1.0. Denominators W1 n=74 / W2 n=75 are preserved (workflow_W1_diffab.n_evaluated=74, workflow_W2.n_evaluated=75). The 7kmh_A_B_C length-change case is retained as a documented exclusion in shortlist.csv scope notes, criteria_freeze.json C4 and report.md (no 75-case fold expansion).",
+      "basis": "artifact_observed",
+      "sources": ["chimera_cdr_results/metrics.json", "chimera_cdr_results/shortlist.csv", "chimera_cdr_results/report.md", "criteria_freeze.json"],
+      "uncertainty": "Near-zero RMSD and Fnat ~0.92 are consistent with fixed-backbone reconstruction but are not independent evidence of prediction accuracy; this is a scope limitation, not a defect.",
+      "severity": "info",
+      "next_action": "No action; maintain the conditioning-track separation and the two denominators in any downstream reporting."
+    },
+    {
+      "finding_id": "EVR2-TASK10-005",
+      "affected_stages": ["result_review", "preflight_review"],
+      "owner": "monoclonal-evidence-reviewer-v2",
+      "claim": "P5: criteria_freeze.json frozen_at 2026-11-26T05:30:00Z hashes to 9af18bcc...7407911, matching the manifest; its mtime 05:32:03 UTC precedes all five corrected artifacts (05:34:36 UTC), and chronology_evidence.json records authored_before_corrected_artifact=true. Original bundle hashes are recorded (shortlist 856bcbfc..., metrics 21880d99...), three Boltz2 pilots are preserved (2q8b_H_L_A, 2r0l_H_L_A, 2xwt_A_B_C) and invalid_markers_retired=75. chronology hash 81a74db6...45454f46625b matches metrics.json chronology_evidence_sha256.",
+      "basis": "artifact_observed",
+      "sources": ["criteria_freeze.json", "work/chronology_evidence.json", "chimera_cdr_results/metrics.json", "work/recovery_review_manifest.json"],
+      "uncertainty": "Freeze precedence is verified by recorded hash and filesystem mtime; mtime is filesystem evidence, not an independent proof of authoring time.",
+      "severity": "info",
+      "next_action": "No action; preservation criteria C4/C5 satisfied as documented."
+    },
+    {
+      "finding_id": "EVR2-TASK10-006",
+      "affected_stages": ["result_review"],
+      "owner": "monoclonal-evidence-reviewer-v2",
+      "claim": "P6: findings_disposition_v2.json declares n_findings=47 with 47 unique finding_id values and all_ok=true; every decision has ok=true. Decision mix: 25 incorporated, 17 conflict_resolved, 5 inapplicable; prefix counts ANTIGEN=8, BENCH=8, REVIEW=10, SCOUT=9, WORKFLOW=12 (sum 47). criteria_freeze.json records WF-RECOVER-B as HELD pending MAIN approval for masked-input generation and WF-RECOVER-C as HELD pending clone/env/weights and declared K; the matched-comparator blocker is present in metrics.json and report.md. These held arms are documented, not silently waived.",
+      "basis": "artifact_observed",
+      "sources": ["work/findings_disposition_v2.json", "criteria_freeze.json", "chimera_cdr_results/metrics.json", "chimera_cdr_results/report.md"],
+      "uncertainty": "Counts are byte-verified; uniqueness was checked by prefix/total counts and recorded structure, not by a parsed set operation (no code execution permitted in this pass).",
+      "severity": "info",
+      "next_action": "MAIN keeps both held arms pending their stated approvals/prerequisites; do not certify held arms as completed."
+    },
+    {
+      "finding_id": "EVR2-TASK10-007",
+      "affected_stages": ["result_review"],
+      "owner": "monoclonal-evidence-reviewer-v2",
+      "claim": "VERDICT accept_with_notes. All six verification points are satisfied by hash/byte inspection and the prior scientific verdict stands; no scientific execution was performed in this schema-repair re-review. Two NON-BLOCKING notes carried forward: (a) manifest plan_sha256 7b891068...de88913a mismatches on-disk plan_recovery_v1.json 7de98d93...718cfa4a8, a metadata defect only, and results_snapshot eb9c6921...82550b13 has no specified derivation; MAIN should correct both in a NEW versioned manifest, not edit the frozen one. (b) any '47+10 findings' phrasing should be clarified by MAIN against the frozen 47; interpret it as 47 inclusive of REVIEW-0001..0010 unless MAIN states otherwise. Neither note changes the verdict.",
+      "basis": "interpretation",
+      "sources": ["work/recovery_review_manifest.json", "plan_recovery_v1.json", "work/findings_disposition_v2.json", "chimera_cdr_results/metrics.json"],
+      "uncertainty": "Metadata mismatch and phrase ambiguity are real but non-scientific; resolution requires MAIN action and does not affect the frozen result artifacts.",
+      "severity": "warning",
+      "next_action": "Coordinator places this record's sha256 in child_returns; MAIN opens a NEW versioned manifest to fix the plan_sha256/results_snapshot metadata and clarifies the 47+10 phrase."
+    }
+  ],
+  "artifacts": [
+    {"path": "work/recovery_review_manifest.json", "sha256": "b49f160fdbca996dd8a3f883d898f74512ce89388079a5e45b517bd7b3c24bb6"},
+    {"path": "work/recovery_result_review/evidence_reviewer_record.json", "sha256": "b5276edfe1be6b785431615f7161a1dee95829d619b099f62af70b812481c3b7"},
+    {"path": "chimera_cdr_results/benchmark_comparison.csv", "sha256": "e2b4cffe0a680d323462df1a3378898b00d1fe088766bc1388498310e3728fb4"},
+    {"path": "chimera_cdr_results/designed_sequences.fasta", "sha256": "cce16fbae45e70e74c9623ed5f1dedc89fea1ee7a34a68025d283b799d600235"},
+    {"path": "chimera_cdr_results/metrics.json", "sha256": "b023531e53f1fcb9c98ac885ddc8ec9e83772bb6e490457f4259077c458245c5"},
+    {"path": "chimera_cdr_results/report.md", "sha256": "ea6f9662f34e1b85c9bc0b55a5c472cdb3b3f9ce180659beccc190cbd39873d3"},
+    {"path": "chimera_cdr_results/shortlist.csv", "sha256": "23dd26e107c83266381fdaf95b39becce0dac3617bce943ead13ddda2132fa59"},
+    {"path": "criteria_freeze.json", "sha256": "9af18bccf9b82b7fa5905077f4079860919881f13b498863beb06db907407911"},
+    {"path": "work/chronology_evidence.json", "sha256": "81a74db6c445ba534c78ce2cbc457677fdf6ce0709d9a4c3630e45454f46625b"},
+    {"path": "work/findings_disposition_v2.json", "sha256": "a4c99786a9c40d80674a77354b8945888bf14461271aa555a92ad4d3502a99db"},
+    {"path": "plan_recovery_v1.json", "sha256": "7de98d939233c8315273ea3a0aaa8a63d2d0ef7eacca176abe0887a718cfa4a8"},
+    {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/benchmark_recovery_4_5_10_11_20261126T050919Z/task10_subagent/recovery.json", "sha256": "f187c633d0f75016f80fc0177d1ea6ba8046824a792a270022fa00680b039dae"}
+  ],
+  "blockers": [],
+  "next_action": "Schema-repair re-review complete with verdict accept_with_notes; all six verification points reproduced via hash/byte checks. Coordinator should record this record's sha256 in child_returns. MAIN should correct the two non-blocking metadata notes in a NEW versioned manifest (plan_sha256 mismatch and unspecified results_snapshot derivation) and clarify the 47+10 phrase; held arms WF-RECOVER-B/C remain pending their stated approvals/prerequisites. No frozen file was edited and no scientific job was submitted."
+}

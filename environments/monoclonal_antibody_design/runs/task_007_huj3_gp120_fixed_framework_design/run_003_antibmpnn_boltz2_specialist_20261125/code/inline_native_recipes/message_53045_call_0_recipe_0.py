@@ -1,0 +1,4 @@
+from sci_tools import terminal
+# Check what's in run_001 and check for ledger state
+r = terminal("ls -la /home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/run_001_huj3_cdr_fixed_framework_design/ && echo '---GENERATION---' && ls /home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/run_001_huj3_cdr_fixed_framework_design/02_generation/ && echo '---PROPERTIES---' && ls /home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/run_001_huj3_cdr_fixed_framework_design/04_properties/ && echo '---05_STRUCTURES---' && ls /home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/run_001_huj3_cdr_fixed_framework_design/05_structures/")
+print(r["output"])

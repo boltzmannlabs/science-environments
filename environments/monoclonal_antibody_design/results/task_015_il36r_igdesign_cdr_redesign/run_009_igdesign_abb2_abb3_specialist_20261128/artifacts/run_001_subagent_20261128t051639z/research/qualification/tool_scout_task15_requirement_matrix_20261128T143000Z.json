@@ -1,0 +1,160 @@
+{
+  "task_id": "15",
+  "worker": "antibody-tool-scout-v2",
+  "run_id": "sa-0-3ac27459",
+  "native_run_id": "sa-0-066a1fa4",
+  "research_only": true,
+  "key_distinction": "ABB2/ABB3/ABB3-LM/ESMFold are STRUCTURE GENERATORS, not scRMSD scorers. Requirements 1,3,4,5,7 are evaluator properties; the only existing scRMSD evaluator (Task16 compute_scrmsd.py) is 5J13/CA-only/VH122-VL108/HCDR3[96,111) and is NON-TRANSFERABLE. No Task15-specific evaluator exists on this host.",
+  "per_predictor_verdict_legend": {
+    "yes": "satisfied by the tool as-is",
+    "conditional": "satisfied only after setup/gate owned by MAIN",
+    "no": "tool cannot satisfy / cannot be confirmed",
+    "neutral": "property of generation/panel, not of the predictor"
+  },
+  "requirements": [
+    {
+      "req": 1,
+      "endpoint": "per-region scRMSD (Angstrom, lower) HCDR1/HCDR2/HCDR3/HCDR123/Fv on backbone N/CA/C/O",
+      "verdict": {
+        "ABB2": "no",
+        "ABB3": "no",
+        "ABB3-LM": "no",
+        "ESMFold": "no"
+      },
+      "reason": "Predictors output PDB structures only; none computes scRMSD. No Task15 scRMSD evaluator exists; compute_scrmsd.py computes per-region CA-only RMSD against 5J13.",
+      "blocker": "MAIN must freeze/build a Task15 scRMSD evaluator (6U6U Fv, N/CA/C/O)."
+    },
+    {
+      "req": 2,
+      "endpoint": "predictor checkpoint/code/env identity pinned",
+      "verdict": {
+        "ABB2": "yes",
+        "ABB3": "yes",
+        "ABB3-LM": "yes",
+        "ESMFold": "yes"
+      },
+      "reason": "runtime detail pins python/torch/CUDA/versions, checkpoint paths+sha256, code paths+sha256 and ABB3 repo commit 18e4058015a3; all inspected read-only.",
+      "note": "Code sha256 values are from the scout qualification artifact; no scientific run performed."
+    },
+    {
+      "req": 3,
+      "endpoint": "reference 6U6U chains H/L/R with IL-36R D1D2, native VH119/VL108",
+      "verdict": {
+        "ABB2": "conditional",
+        "ABB3": "conditional",
+        "ABB3-LM": "conditional",
+        "ESMFold": "conditional"
+      },
+      "reason": "Frozen 6u6u.pdb sha 0394e403... verified: H 1-221, L 1-214, R 21-217 (197 CA), backbone N/CA/C/O present. Predictors accept VH119/VL108 sequences but do NOT condition on antigen chain R; reference geometry belongs to the evaluator, which does not yet exist for Task15.",
+      "blocker": "Evaluator must read frozen 6U6U; predictor runs are sequence-only, no antigen conditioning."
+    },
+    {
+      "req": 4,
+      "endpoint": "atoms N/CA/C/O, not CA-only, no refit",
+      "verdict": {
+        "ABB2": "conditional",
+        "ABB3": "conditional",
+        "ABB3-LM": "conditional",
+        "ESMFold": "conditional"
+      },
+      "reason": "Predictor PDB outputs carry full atoms (ABB2 unrefined, ABB3 atom37, ESMFold output_to_pdb; ESMFold 25xG linker residues must be dropped). The ONLY evaluator, compute_scrmsd.py, parses CA only (line[12:16]=='CA').",
+      "blocker": "Task15 evaluator must parse N/CA/C/O; no refit rule must be enforced by evaluator."
+    },
+    {
+      "req": 5,
+      "endpoint": "masks 0-based HCDR3 96-107; HCDR123 25-32/50-57/96-107",
+      "verdict": {
+        "ABB2": "neutral",
+        "ABB3": "neutral",
+        "ABB3-LM": "neutral",
+        "ESMFold": "neutral"
+      },
+      "reason": "Predictors predict the sequence supplied; masks are set at generation (bench protocol section 3) and at evaluator region bounds. compute_scrmsd.py uses [25,33),[50,58),[96,111) => HCDR3 15 residues, WRONG for Spesolimab 12 residues.",
+      "blocker": "Evaluator region bounds must be re-derived; predictor input must carry already-masked designed sequences."
+    },
+    {
+      "req": 6,
+      "endpoint": "pairing H 1-221 + K(kappa)=chain L 1-214; native VL fixed",
+      "verdict": {
+        "ABB2": "yes",
+        "ABB3": "yes",
+        "ABB3-LM": "yes",
+        "ESMFold": "yes"
+      },
+      "reason": "All four take paired H+L sequences: ABB2 predict({'H':vh,'L':vl}); ABB3 string_to_input(heavy,light); ESMFold VH+25xG+VL. Frozen 6U6U chain labeled L is the kappa light chain (K); 1-214 CA confirmed. Native VL108 can be held fixed in the supplied pair.",
+      "note": "Chain-label K vs L is nomenclature, not a geometry mismatch."
+    },
+    {
+      "req": 7,
+      "endpoint": "single framework Kabsch excluding VH CDRs and VL 24-34/50-56/89-97, common frame, no per-region refit",
+      "verdict": {
+        "ABB2": "neutral",
+        "ABB3": "neutral",
+        "ABB3-LM": "neutral",
+        "ESMFold": "neutral"
+      },
+      "reason": "Alignment is an evaluator property. compute_scrmsd.py does one Kabsch over all 230 Fv CA with no framework/CDR exclusion; it does not implement the frozen E3 fit set.",
+      "blocker": "Task15 evaluator must implement framework-only Kabsch in a common frame, no refit."
+    },
+    {
+      "req": 8,
+      "endpoint": "matched native Spesolimab control with pass/fail tolerance gate BEFORE candidate scoring",
+      "verdict": {
+        "ABB2": "conditional",
+        "ABB3": "conditional",
+        "ABB3-LM": "conditional",
+        "ESMFold": "conditional"
+      },
+      "reason": "All four can generate a native-control structure from VH119/VL108 and published native rows exist (benchmark_reference.md: ABB2 Fv 0.3777, ABB3 0.5498, ABB3-LM 0.6509, ESMFold 1.1768). Task16 local native controls did NOT reproduce published rows; tolerance not frozen; gate is a MAIN/benchmark-analyst protocol decision, not a tool capability.",
+      "blocker": "Tolerance must be frozen BEFORE any candidate scoring; no predictor may be chosen to obtain a favorable control."
+    },
+    {
+      "req": 9,
+      "endpoint": "sampling budget/seeds/ranking preserved from AntiBMPNN descending-score labeling",
+      "verdict": {
+        "ABB2": "neutral",
+        "ABB3": "neutral",
+        "ABB3-LM": "neutral",
+        "ESMFold": "neutral"
+      },
+      "reason": "Owned by MAIN/panel, not predictors: AntiBMPNN seed 37, 40 seqs, model antibmpnn_020, temp 0.1; frozen 13-member panel follows descending reported generation score (score is negative log-likelihood; do not invert). Predictor seeds/aggregation for the amendment are not frozen.",
+      "blocker": "MAIN must freeze predictor seeds/aggregation and preserve descending-score panel labels."
+    }
+  ],
+  "best_matched": {
+    "predictor": "ABB2",
+    "why": "Lowest protocol/VRAM risk: pinned env+checkpoint+code, no linker removal and no ProtT5 offline dependency; published native row available for the gate. ESMFold needs 25xG linker drop and ~15-20GB peak not qualified under the 2GiB-reserve lock; ABB3/ABB3-LM need ConfigDict safe-globals and (for ABB3-LM) an offline ProtT5 cache with unmeasured VRAM.",
+    "env": "/home/boltzmann10/anaconda3/envs/rl_structure/bin/python; Python 3.10.20, torch 2.10.0+cu128, CUDA build 12.8, cuDNN 91002, numpy 2.2.6, biopython 1.86",
+    "checkpoint_dir": "/home/boltzmann10/anaconda3/envs/rl_structure/lib/python3.10/site-packages/ImmuneBuilder/trained_model",
+    "checkpoint_sha256": {
+      "antibody_model_1": "ecefff604457a105fe405dcca44a76b046609ff2ac3c355329974659f6881e09",
+      "antibody_model_2": "91dd9f5ebca8cc68f292d3a40ccdbc8a86974e7cebc4853e19565ecb8a8d508b",
+      "antibody_model_3": "33085a728cfb1059d9e817b785a21f1dda74eff8f083a0c2a033ae88bdbdcd45",
+      "antibody_model_4": "e2d666a22b1f0a7219baec778e67f36e448ad0cd8eed8dae044af20eec163a04"
+    },
+    "code": "run_abb2_lib.py sha256 969ccde79e425170f91555d5b1c6e9df8b1f6d926682e0ffdcce8ff25a45d5e9; run_predictors.py sha256 f26f6a0c227158b751434dab4c6448e660260d125f118af458d95eba13c53fd0",
+    "api": "ABodyBuilder2().predict({'H':vh,'L':vl}); ranking[0]; save_single_unrefined(index=best)",
+    "command": "temp script: import sys; sys.path.insert(0,'<RUN>/code'); import run_abb2_lib as lib; lib.run('<RUN>'); executed as /home/boltzmann10/anaconda3/envs/rl_structure/bin/python <tmp> with PYTHONPATH/PYTHONHOME removed, cwd=<RUN> (per run_predictors._py)",
+    "setup_gap": "run_abb2_lib.py reads <RUN>/raw/selected_sequences_r1.json and writes <RUN>/raw/structures/abb2/ -- Task16 filenames. MAIN must stage Task15 VH119/VL108 pairs at that path or adapt the wrapper; no Task15 scRMSD evaluator exists."
+  },
+  "native_control_gate": "Score UNMODIFIED Spesolimab VH119/VL108 under the EXACT candidate protocol (same predictor+checkpoint, 6U6U reference, atom set, residue map, alignment/bounds, seeds/settings). PASS = reproduces that predictor's published native row within a tolerance frozen IN ADVANCE; only then are candidate-vs-paper claims permitted. FAIL = no paper-equivalent comparison; report within-run candidate-vs-local-control only, labelled predictor-specific; do not select a favorable predictor. Gate runs BEFORE any candidate scoring.",
+  "hash_discrepancy": {
+    "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/bench_analyst_record_20261128T140000Z.json",
+    "computed_current_sha256": "8209f51680810c54effd0364d0402afbbe60dc4233668ed74ac5c9f9cbb4297a",
+    "cited_in_benchmark_summary": "8209f51680810c54effd0364d0402afbbe60dc4233668ed74ac5c9f9cbb4297a",
+    "cited_in_both_recorded_effects_blocks": "e21e71993a4bda8d90be5ddd172adb896032accd23c0e999ace0801ffa7ae23d",
+    "resolution": "On-disk content hashes to 8209f516... which matches the benchmark summary citation. The e21e7199... value in both recorded_effects blocks does NOT match current bytes. Authoritative current hash is 8209f516...; whether e21e7199... was a pre-edit version cannot be determined without its prior bytes."
+  },
+  "sources": [
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/bench_analyst_record_20261128T140000Z.json",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/bench_protocol_task15.md",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/tool_scout_qualification_task15_20261128T140500Z.json",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/tool_scout_runtime_qualification_detail_task15.json",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/compute_scrmsd.py",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/run_predictors.py",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/run_abb2_lib.py",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/run_esmfold_lib.py",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/frozen_refs/benchmark_reference.md",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/inputs/6u6u.pdb"
+  ]
+}

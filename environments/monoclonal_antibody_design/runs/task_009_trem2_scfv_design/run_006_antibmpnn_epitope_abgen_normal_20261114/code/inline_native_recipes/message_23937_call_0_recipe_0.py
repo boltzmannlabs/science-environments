@@ -1,0 +1,15 @@
+import json, torch, pandas as pd
+from pathlib import Path
+SRC = Path("/home/boltzmann10/science-environments/environments/antibody_design/src/task_009_trem2_scfv_design/run_003_epitope_abgen_local")
+print("=== run_001 contract H CDRs ===")
+c = json.load(open("/home/boltzmann10/science-environments/environments/antibody_design/src/task_009_trem2_scfv_design/run_001_antibmpnn_matched/inputs/execution_records/full_config.json"))
+print(json.dumps(c, indent=1)[:800])
+print("=== raw_preprocessing_request ===")
+print(json.dumps(json.load(open(SRC/"inputs/local_run1/raw_preprocessing_request.json")), indent=1)[:600])
+print("=== runtime tasks parquet ===")
+tt = pd.read_parquet(SRC/"inputs/local_run1/runtime_package/metadata/practical_tasks.parquet")
+print(tt[["mask_type","epitope_type"]].to_string() if hasattr(tt,'columns') else tt)
+print("=== feature pt mask ===")
+ft = torch.load(SRC/"inputs/local_run1/features/000_trem2_ref_scFv_T009_platform.pt", map_location="cpu", weights_only=False)
+def sm(m): return {k: (type(v).__name__) for k,v in m.items()} if isinstance(m, dict) else type(m)
+print(list(ft.keys())[:40] if isinstance(ft, dict) else type(ft))

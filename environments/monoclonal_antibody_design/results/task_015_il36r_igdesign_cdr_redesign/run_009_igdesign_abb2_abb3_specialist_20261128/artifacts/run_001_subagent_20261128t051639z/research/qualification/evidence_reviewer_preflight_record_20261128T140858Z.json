@@ -1,0 +1,208 @@
+{
+  "schema_version": "2.0",
+  "task_id": "15",
+  "run_id": "sa-0-3ac27459",
+  "phase": "preflight_review",
+  "worker": "monoclonal-evidence-reviewer-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "native_run_id": "sa-0-bf2c78c9",
+  "parent_native_run_id": "sa-0-3ac27459",
+  "findings": [
+    {
+      "finding_id": "rev.1",
+      "claim": "INDEPENDENT HASH VERIFICATION PASSED: all 12 ARTIFACT-INDEX files and every primary artifact cited by the peer records hash byte-identically to the assignment/parent values. Verified: 9 qualification files (tool_scout a52bc739.., runtime fcf807b0.., requirement_matrix 38149916.., scout_followup c401a251.., bench_record 8209f516.., bench_protocol 625966b7.., workflow_record 6de19044.., workflow_portfolio 7003c78c.., frozen_amendment b2aa6f9c..), 2 antigen files (antigen_handoff d9f2f138.., antigen_dossier a7510d8d..), repair_packet 18bf4d2f..; plus stage_manifest_frozen 6b2f3be8.., benchmark_reference ac4f1a88.., benchmark_comparison 0648d4e4.., 6u6u.pdb 0394e403.., boltz2_panel 5cd56c7e.., antibmpnn_jobs 7d5413ad.., boltz2_job_map 6d0adf50.., both result CSVs bab3cf42../bad1e93c.. and both W3/W4 run_manifests 9d707c2c../f768edd8... No drift detected.",
+      "basis": "artifact_observed",
+      "sources": [
+        "research/qualification/",
+        "antigen_research_artifacts/",
+        "results/il36r_results/raw/",
+        "src/inputs/",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/repair_20261128T134526Z/task15/repair_packet.json"
+      ],
+      "uncertainty": "Hashes verified by direct sha256sum; Task16 lead files (compute_scrmsd.py 58431038.., run_abb2_lib.py 969ccde..) were hash-checked against peer citations only where path access was granted; no exhaustive filesystem scan.",
+      "affected_stages": ["research", "preflight_review"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Adopt these computed hashes as authoritative in the result manifest; do not retype from parent prose."
+    },
+    {
+      "finding_id": "rev.2",
+      "claim": "STALE-HASH HANDLING CORRECT: bench_analyst_record_20261128T140000Z.json on disk hashes to 8209f51680810c54effd0364d0402afbbe60dc4233668ed74ac5c9f9cbb4297a (independently recomputed). The e21e71993a4bda8d90be5ddd172adb896032accd23c0e999ace0801ffa7ae23d value in recorded_effects is stale and is NOT reused by any peer. scoutf.1 and the requirement_matrix hash_discrepancy block resolve it explicitly and correctly to 8209f516....",
+      "basis": "artifact_observed",
+      "sources": [
+        "research/qualification/bench_analyst_record_20261128T140000Z.json",
+        "research/qualification/tool_scout_followup_record_20261128T143000Z.json",
+        "research/qualification/tool_scout_task15_requirement_matrix_20261128T143000Z.json"
+      ],
+      "uncertainty": "Whether e21e7199.. was an earlier version cannot be determined without prior bytes; no historical bytes were available. Resolution to current bytes is nonetheless unambiguous.",
+      "affected_stages": ["research", "verification", "PACKAGE"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Use 8209f516.. for manifest/verifier; reconcile the recorded_effects stale entry; never recompute to force the stale digest."
+    },
+    {
+      "finding_id": "rev.3",
+      "claim": "SCHEMA/IDENTITY VALIDITY PASSED: all five peer records (antigen sa-0-edc69c50, bench sa-1-eec60c21, scout sa-0-30d7d87a, scout_followup sa-0-066a1fa4, workflow sa-0-6feec16d) are schema_version 2.0, validate against the v2.0 handoff schema under manual constraint checking (jsonschema library unavailable in this interpreter), carry task_id 15 and parent run_id sa-0-3ac27459, scientific_execution_performed=false, and use unique namespaced finding IDs with finding_id/affected_stages/owner present. No closed-object or identity-field defect found. Formal validator execution belongs to qualified MAIN.",
+      "basis": "artifact_observed",
+      "sources": [
+        "antigen_research_artifacts/antigen_handoff_task15.json",
+        "research/qualification/bench_analyst_record_20261128T140000Z.json",
+        "research/qualification/tool_scout_qualification_task15_20261128T140500Z.json",
+        "research/qualification/tool_scout_followup_record_20261128T143000Z.json",
+        "research/qualification/workflow_scientist_repair_record_20261128T150000Z.json",
+        "/home/boltzmann10/Agent-Scientist/subagent-catalog/monoclonal-evidence-reviewer/skills/monoclonal-research-handoffs/references/research-handoff.schema.json"
+      ],
+      "uncertainty": "jsonschema module not installed in the review interpreter, so validation was a manual check of required fields, enums, additionalProperties and v2.0 conditional requirements, not a formal validator run.",
+      "affected_stages": ["research", "preflight_review"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Run the official verify_handoff.py in MAIN's qualified control interpreter before treating these records as operational completion evidence."
+    },
+    {
+      "finding_id": "rev.4",
+      "claim": "NATIVE-CONTROL GATE IS NOT GENUINELY PRE-FROZEN END-TO-END. The gate's structure is well specified and consistent across bench.3, scoutf.5, wf.5 and the requirement matrix (published rows ABB2 Fv 0.3777, ABB3 0.5498, ABB3-LM 0.6509, ESMFold 1.1768; gate precedes candidate scoring; FAIL permits only within-run candidate-vs-local-control). However the numeric PASS tolerance is explicitly UNFROZEN by every worker and no tolerance value appears in any artifact; the published rows are grounded in the frozen benchmark_reference.md. A tolerance frozen after seeing a control run would be invalid. This blocks any paper-comparable claim until MAIN derives it from the source evaluator definition.",
+      "basis": "artifact_observed",
+      "sources": [
+        "research/frozen_refs/benchmark_reference.md",
+        "research/qualification/bench_protocol_task15.md",
+        "research/qualification/frozen_amendment_proposal_task15.json",
+        "research/qualification/tool_scout_followup_record_20261128T143000Z.json",
+        "research/qualification/workflow_scientist_repair_record_20261128T150000Z.json"
+      ],
+      "uncertainty": "No numeric tolerance is documented anywhere; this review does not and must not invent one. Task16 local controls did not reproduce their published rows, so paper-equivalence is not automatic.",
+      "affected_stages": ["E3b_predictor_native_control", "E3_structural_consistency", "W5_PANEL"],
+      "owner": "MAIN",
+      "severity": "blocking",
+      "next_action": "Derive the tolerance from the source evaluator definition, freeze it in the amendment BEFORE the native control is scored, then run the native control and retain its receipt; do not select a favorable predictor on control failure."
+    },
+    {
+      "finding_id": "rev.5",
+      "claim": "GRAPH A RECOMMENDATION IS DEFENSIBLE ONLY AS A CONDITIONAL PLAN, NOT AS AN EXECUTABLE NODE. ABB2 is genuinely the lowest protocol/VRAM-risk generator with a pinned env/checkpoint/code and a published native row, and the portfolio correctly lists 'Task15-specific evaluator authored and self-tested' and 'tolerance frozen' as blocking prerequisites. But no Task15 scRMSD evaluator exists (only the non-transferable Task16 CA-only 5J13 script), so Graph A cannot score any candidate as proposed. The A>B>C ordering is explicitly a readiness/risk ordering, not a scientific ranking; that qualifier is honest and should be preserved.",
+      "basis": "interpretation",
+      "sources": [
+        "research/qualification/workflow_portfolio_task15_repair.md",
+        "research/qualification/frozen_amendment_proposal_task15.json",
+        "research/qualification/workflow_scientist_repair_record_20261128T150000Z.json",
+        "research/qualification/tool_scout_task15_requirement_matrix_20261128T143000Z.json"
+      ],
+      "uncertainty": "Evaluator correctness is unverified (no self-test yet); VRAM/RAM under the 2GiB reserve unmeasured; ABB2 wrapper input/output staging gap real (wrapper reads raw/selected_sequences_r1.json, writes raw/structures/abb2/).",
+      "affected_stages": ["E3_structural_consistency", "W5_PANEL"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "Adopt A>B>C as conditional stage IDs; author and self-test the Task15 N/CA/C/O evaluator, stage Task15 inputs or record a wrapper diff, and recheck live headroom before any launch. Mark E3 blocked until these are satisfied."
+    },
+    {
+      "finding_id": "rev.6",
+      "claim": "W3/W4 RECONCILIATION EVIDENCE IS COMPLETE BUT THE FLIP IS PENDING MAIN; NO RESUBMISSION WAS PROPOSED. All cited receipts exist on disk with matching hashes (antibmpnn_jobs.json 7d5413ad.., W3 run_manifest 9d707c2c.., W4 run_manifest f768edd8.., result CSVs bab3cf42../bad1e93c..). Direct ledger read (read-only) confirms the stage rows W3_ANTIBMPNN, W4_ANTIBMPNN, W5_PANEL and PACKAGE are still 'planned' with NULL evidence/job_id, i.e. the MAIN-owned DB reconciliation has not yet occurred. All five peer records explicitly forbid resubmit/cancel/schedule-against-executed commands; none proposes re-running AntiBMPNN or the 13 Boltz2 jobs.",
+      "basis": "artifact_observed",
+      "sources": [
+        ".execution/ledger.sqlite3",
+        "src/inputs/submitted_requests/antibmpnn_jobs.json",
+        "src/inputs/submitted_requests/boltz2_job_map.json",
+        "results/il36r_results/raw/antibmpnn_hcdr3/run_manifest.json",
+        "results/il36r_results/raw/antibmpnn_hcdr123/run_manifest.json",
+        "research/qualification/bench_analyst_record_20261128T140000Z.json",
+        "research/qualification/workflow_scientist_repair_record_20261128T150000Z.json"
+      ],
+      "uncertainty": "Mask-integrity counts (0 outside-mask edits, 40/40 native VL, VH 119 aa) remain source-reported in the repair brief, not independently recomputed; this review does not execute metrics. Ledger read was read-only; no DB edit performed.",
+      "affected_stages": ["W3_ANTIBMPNN", "W4_ANTIBMPNN", "W5_PANEL", "PACKAGE"],
+      "owner": "MAIN",
+      "severity": "blocking",
+      "next_action": "Flip W3/W4 to completed in the ledger using the verified receipts; do not resubmit, cancel or invoke schedule against executed jobs. Keep W5/PACKAGE partial/planned until genuine metrics and all five deliverables exist."
+    },
+    {
+      "finding_id": "rev.7",
+      "claim": "NO OVERCLAIMS OR SCOPE VIOLATIONS DETECTED IN THE QUALIFICATION RECORDS. All five peers set scientific_execution_performed=false and report no inference/job/upload/install/DB edit. Predictors are consistently labelled structure generators, not scorers; Boltz2 is UNAVAILABLE (13 accepted/unknown jobs, no downloaded scores) rather than zero; source-reported published rows are separated from computed/predicted values; Task16 values are leads only; valid negative outcomes and partial/blocked states are preserved. The published control rows in benchmark_reference.md match the values quoted by the gate findings exactly.",
+      "basis": "interpretation",
+      "sources": [
+        "research/frozen_refs/benchmark_reference.md",
+        "research/qualification/bench_analyst_record_20261128T140000Z.json",
+        "research/qualification/tool_scout_qualification_task15_20261128T140500Z.json",
+        "research/qualification/tool_scout_followup_record_20261128T143000Z.json",
+        "research/qualification/workflow_scientist_repair_record_20261128T150000Z.json"
+      ],
+      "uncertainty": "Reviewer judgment cannot replace a missing measurement; absence of overclaims here does not certify downstream results that do not yet exist.",
+      "affected_stages": ["research", "preflight_review", "benchmark_comparison"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Carry these scope separations (source_reported/computed/predicted/unavailable/not_applicable) into benchmark_comparison.csv verbatim."
+    },
+    {
+      "finding_id": "rev.8",
+      "claim": "CONSEQUENTIAL RESIDUAL UNCERTAINTIES ENUMERATED: (1) no Task15 scRMSD evaluator exists and none has been self-tested; (2) native-control tolerance unfrozen (rev.4); (3) per-predictor seeds/models/aggregation unfrozen; (4) VRAM/RAM peaks under the 2GiB reserve unmeasured, ESMFold ~15-20GB likely blocked, ABB3-LM ProtT5 VRAM unmeasured; (5) ABB2 wrapper adapter gap (Task16 filename paths); (6) Graph B upstream scRMSD aggregator not fully retrieved and ANARCI executable unconfirmed, so any reconstruction is a reimplementation until byte-level agreement; (7) boltzmann:tools skill denied once to the scout and not bypassed; MAIN's live tool inventory remains unreconciled. None of these were resolved by the research phase; each has a named MAIN next action.",
+      "basis": "artifact_observed",
+      "sources": [
+        "research/qualification/tool_scout_runtime_qualification_detail_task15.json",
+        "research/qualification/tool_scout_followup_record_20261128T143000Z.json",
+        "research/qualification/workflow_scientist_repair_record_20261128T150000Z.json",
+        "research/qualification/frozen_amendment_proposal_task15.json"
+      ],
+      "uncertainty": "Absence/presence established within the two authorized task roots only. Denied grant stays blocked until repaired by MAIN; this review did not retry or reroute it.",
+      "affected_stages": ["E3_structural_consistency", "E3b_predictor_native_control", "W5_PANEL", "PACKAGE", "preflight_review"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "Resolve each enumerated uncertainty with a frozen decision or an explicit blocked/partial record before and during execution; report ESMFold/lock blocks plainly rather than forcing a launch."
+    },
+    {
+      "finding_id": "rev.9",
+      "claim": "READINESS VERDICT: the research/preflight qualification package is internally consistent, hash-verified and complete as a REVIEW DELIVERABLE, so this review status is 'completed'. The proposed next stage (MAIN execution of Graph A / E3 structural evaluation) is NOT READY and is BLOCKED on three concrete prerequisites: (a) author and self-test a Task15 6U6U Fv N/CA/C/O scRMSD evaluator with framework-only Kabsch and 0-based 25-32/50-57/96-107 bounds; (b) derive and freeze the native-control tolerance from the source evaluator definition before any candidate scoring; (c) reconcile the W3/W4 ledger from real receipts. W5 and PACKAGE remain partial/planned: 13 Boltz2 jobs accepted/unknown with no metrics, and none of the five required deliverables exist at results/il36r_results/ (independently confirmed absent). Preserve all valid negative outcomes; no resubmit or cancel.",
+      "basis": "interpretation",
+      "sources": [
+        ".execution/ledger.sqlite3",
+        "results/il36r_results/",
+        "research/qualification/workflow_scientist_repair_record_20261128T150000Z.json",
+        "research/qualification/bench_analyst_record_20261128T140000Z.json",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/repair_20261128T134526Z/task15/repair_packet.json"
+      ],
+      "uncertainty": "Reviewer judgment cannot replace the missing scientific measurement; no evaluator, tolerance or metric exists yet for this task. Remote Boltz2 outcomes remain unknown; a worker timeout is not evidence external work did not happen.",
+      "affected_stages": ["E3_structural_consistency", "W5_PANEL", "PACKAGE", "preflight_review"],
+      "owner": "MAIN",
+      "severity": "blocking",
+      "next_action": "MAIN: adopt computed hashes; reconcile W3/W4 ledger from real receipts; freeze the prospective amendment (tolerance, predictor seeds/aggregation) BEFORE execution; author+self-test the Task15 evaluator; stage Task15 inputs / record wrapper diff; recheck live 2GiB-reserve headroom; run ONE ABB2 native control under the GPU lock before scoring the fixed 13-member panel; keep Boltz2 partial/blocked with no resubmit, cancel, re-wait or poll script; package and obtain authentic post-validation review only on genuine artifacts."
+    }
+  ],
+  "artifacts": [
+    {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/repair_20261128T134526Z/task15/repair_packet.json", "sha256": "18bf4d2f96779723d84e638477aa721a07453fa45410bfed785278a5e87fed32"},
+    {"path": "antigen_research_artifacts/antigen_handoff_task15.json", "sha256": "d9f2f138dbbbce24f8dbeef9ce19fda4045c57825c452237ccfea6ed9d9bb0a1"},
+    {"path": "antigen_research_artifacts/antigen_dossier_task15.md", "sha256": "a7510d8d3fc6ed885ebbc323438e3e435b7f6ef3745c65f13680aa20e8b8f2c4"},
+    {"path": "research/qualification/bench_analyst_record_20261128T140000Z.json", "sha256": "8209f51680810c54effd0364d0402afbbe60dc4233668ed74ac5c9f9cbb4297a"},
+    {"path": "research/qualification/bench_protocol_task15.md", "sha256": "625966b77f42720492c9920b51a853c845a5faa531945996883829189f1afcae"},
+    {"path": "research/qualification/tool_scout_qualification_task15_20261128T140500Z.json", "sha256": "a52bc739e3fa9d96c1838207bcefa46f482bd8b63e271b1be2025a2a2d84b2f4"},
+    {"path": "research/qualification/tool_scout_runtime_qualification_detail_task15.json", "sha256": "fcf807b00046a6c79d65a04d5e9f9654fa4d4678b8d62c5909bb9e080cff1110"},
+    {"path": "research/qualification/tool_scout_task15_requirement_matrix_20261128T143000Z.json", "sha256": "381499160d8aba5e115207cd818e62ffecf7cb949cde82c8f69c9271724138b0"},
+    {"path": "research/qualification/tool_scout_followup_record_20261128T143000Z.json", "sha256": "c401a2513c8f335a9b3522fc7a29c02a0b1ada20eff07ec6d2f0aad3999bff78"},
+    {"path": "research/qualification/workflow_scientist_repair_record_20261128T150000Z.json", "sha256": "6de1904484c096afb95a643bbf57ed8146deeb447a4780353cc00f3c82d7b47d"},
+    {"path": "research/qualification/workflow_portfolio_task15_repair.md", "sha256": "7003c78cf69bddd82f2ce9f80b24dcf230a6493e4d7cca14d5eef52d856243bb"},
+    {"path": "research/qualification/frozen_amendment_proposal_task15.json", "sha256": "b2aa6f9c01a19e1afd625a98f4c29a47197c976b6bc3af553fbc6742372212f9"},
+    {"path": "research/frozen_refs/benchmark_reference.md", "sha256": "ac4f1a88d84f4a5c16e413fc9f14b8dd71e76b483ab351835d61daa3687ca743"},
+    {"path": "src/inputs/6u6u.pdb", "sha256": "0394e403b0bea88fb6b38f96b489214a39446a99ca4e0b5060ed1643464b0d5b"}
+  ],
+  "blockers": [
+    {
+      "stage": "E3_structural_consistency / E3b_predictor_native_control",
+      "reason": "No Task15-specific scRMSD evaluator has been authored or self-tested, and the native-control PASS tolerance is unfrozen. Only the non-transferable Task16 CA-only 5J13 script exists. Any tolerance set after seeing a control run is invalid.",
+      "owner": "MAIN",
+      "next_action": "Author+self-test a 6U6U Fv VH119/VL108 N/CA/C/O evaluator with framework-only Kabsch and 0-based 25-32/50-57/96-107 bounds; derive and freeze the tolerance from the source evaluator definition BEFORE the native control is scored."
+    },
+    {
+      "stage": "W3_ANTIBMPNN / W4_ANTIBMPNN ledger",
+      "reason": "Ledger rows remain 'planned' with NULL evidence despite complete on-disk receipts; the reconciliation is an unperformed MAIN-owned DB write. No resubmission is authorized.",
+      "owner": "MAIN",
+      "next_action": "Flip W3/W4 to completed using the verified receipts (upload 8d740dd1..; docs 6b0a6b8e../6b0a6b9c..; run_manifests 9d707c2c../f768edd8..); do not re-run or invoke schedule."
+    },
+    {
+      "stage": "W5_PANEL / PACKAGE",
+      "reason": "13 Boltz2 jobs accepted/unknown after >7h service-pending with no downloaded metrics; all five required deliverables and boltz2_metrics.json are confirmed absent at results/il36r_results/; no authentic post-validation review exists.",
+      "owner": "MAIN",
+      "next_action": "Keep branch partial/blocked; do not resubmit, cancel, start a new indefinite foreground wait or create poll scripts. Package and review only on genuine metrics and all five deliverables."
+    },
+    {
+      "stage": "Graph A / resource qualification",
+      "reason": "VRAM/RAM peaks under the 2GiB reserve are unmeasured; ABB2 wrapper reads Task16 input paths; Graph C ESMFold (~15-20GB) likely blocked and ABB3-LM ProtT5 VRAM unmeasured; Graph B aggregator/ANARCI unconfirmed; boltzmann:tools denied grant unreconciled at MAIN.",
+      "owner": "MAIN",
+      "next_action": "Stage Task15 inputs or record a wrapper diff, recheck live headroom under the locks, keep A>B>C conditional, and report any VRAM/grant block plainly without retrying a denied grant."
+    }
+  ],
+  "next_action": "Independent pre-execution audit complete: hashes, identity and gate rows verified; stale hash correctly resolved to 8209f516..; no overclaims. MAIN must clear the four listed blockers before any execution — chiefly author+self-test the Task15 evaluator and freeze the native-control tolerance BEFORE scoring; reconcile W3/W4 from real receipts; keep Boltz2/W5/PACKAGE partial/blocked with no resubmit or re-wait; then run one ABB2 native control under the GPU lock and package only on genuine artifacts with authentic post-validation review. No scientific execution was performed by this reviewer."
+}

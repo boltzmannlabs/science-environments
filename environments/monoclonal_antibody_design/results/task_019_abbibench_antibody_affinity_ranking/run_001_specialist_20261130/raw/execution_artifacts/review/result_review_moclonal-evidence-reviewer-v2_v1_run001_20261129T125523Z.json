@@ -1,0 +1,263 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_019_abbibench_antibody_affinity_ranking",
+  "run_id": "run_001_subagent_20261129T105945Z",
+  "phase": "result_review",
+  "worker": "monoclonal-evidence-reviewer-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "reviewer.result_review.001",
+      "claim": "All seven required deliverables are present in the result root and their on-disk SHA-256 digests exactly match the checksums recorded in run.json. Verified on disk: run.json 65f4df9ccfca3d22260832137012b1dcf98769c7bc8569b99aecf257c68be5b2; candidates.csv 7b0335bd0c58e9f46ee7998ace2e366d3fe86a471e1917faff6bae90a387ef95; shortlist.csv cd56c8d61460b1dc99cfb0610e8920c13a63a68e46ef4071795683657eadbbdf; sequences.fasta 6dd820817160e0d6df1f224e71089f76e0f9477e680f5effeb501982ae45c122; metrics.csv 94cb9d9c3406e7f84ad64acc3df4de4c8721e127ff6e10e33544ef5907ed5e75; benchmark_comparison.csv ee7bf41bc18f8645cf86295af7fb916db92c9f1c6ddcff903499ac6b13e144c3; report.md af98a457a562451ca14ed969f6e8a6b29ea29c9636dd7c0c0c44ad0671424589.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/results/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/run.json",
+        "result-root on-disk files (sha256sum/hashlib)"
+      ],
+      "uncertainty": "Hash identity is exact; it establishes byte-level consistency only, not biological truth.",
+      "affected_stages": [
+        "PACK01",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "No correction needed; retain artifacts unchanged."
+    },
+    {
+      "finding_id": "reviewer.result_review.002",
+      "claim": "Each score CSV contains exactly 944 rows with class breakdown WT 1 + H_only 796 + L_only 104 + paired 43, 944 unique candidate IDs, mapping_status=ok on all 944 rows, and all finite log-likelihood scores. On-disk score CSV hashes: scores_ProteinMPNN.csv 84c78abe615719c53959610a15670277dc9c1d32bf62213c76f24602c129b9b6; scores_ESM-IF1.csv b9f85f5a7dca0f31008802ccf36b4a46eda982b60322210c150a15eeee549460; scores_AntiFold.csv 9a895549c0f5a32150edd7cf947cd8d4ab55a6026e57b1421d89f825a345b7b4.",
+      "basis": "artifact_observed",
+      "sources": [
+        "raw/scores_ProteinMPNN.csv",
+        "raw/scores_ESM-IF1.csv",
+        "raw/scores_AntiFold.csv",
+        "raw/frozen_scores_and_shortlists.json",
+        "src/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/inputs/evaluation_labels_QUARANTINED.csv"
+      ],
+      "uncertainty": "Counts and class labels are as recorded in the artifacts; WT exclusion and 943-mutant population independently confirmed against the evaluator label table (944 rows).",
+      "affected_stages": [
+        "SCORE_*",
+        "EVAL01",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "No correction needed."
+    },
+    {
+      "finding_id": "reviewer.result_review.003",
+      "claim": "Freeze discipline verified on disk: frozen_scores_and_shortlists.json has sha256 5bde8e7ff2324caee590c7b5e358877df1b5838392020b3ecc42c8713d340b5d (matching the contract pin), frozen_utc 2026-11-29T12:49:41.731776Z, score_direction higher_stronger, tie_rule lexicographic_ascending_candidate_id, WT control 5a12_ang2_0000. Timestamp ordering freeze (12:49:41Z) < evaluation join (12:50:11Z) < completion (12:50:19Z) holds. Recomputing top-20 from the 943 frozen mutant entries by score-descending plus lexicographic candidate-ID tie-break reproduces all three frozen shortlists exactly, and shortlist.csv matches the frozen shortlists row-for-row; WT appears in no shortlist. Frozen entry scores match raw score-CSV log-likelihoods and candidates.csv scores with zero mismatches across all 944 rows and three models.",
+      "basis": "artifact_observed",
+      "sources": [
+        "raw/frozen_scores_and_shortlists.json",
+        "raw/evaluation_full.json",
+        "run.json",
+        "shortlist.csv",
+        "candidates.csv"
+      ],
+      "uncertainty": "Tie-break reproduction used the declared rule; distinct-score counts (941/941/942) indicate few exact ties, so the tie rule is not strongly exercised by this panel.",
+      "affected_stages": [
+        "FREEZE02",
+        "EVAL01",
+        "PACK01",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "No correction needed."
+    },
+    {
+      "finding_id": "reviewer.result_review.004",
+      "claim": "All three reported Spearman rho values were independently recomputed from the frozen scores joined to the evaluator label table (excluding WT, n=943) and match to machine precision: ProteinMPNN 0.10247675682935661 (recomputed diff 4.2e-17), ESM-IF1 0.12126006156893922 (diff 5.6e-17), AntiFold 0.1751255399712206 (diff 0.0). Rho is identical between evaluation_full.json per-model, run.json outcome, metrics.csv, benchmark_comparison.csv computed_value and common_population_rho. Bootstrap CIs in metrics.csv/evaluation_full.json (1000 resamples, seed 20261129) bracket each point estimate; 943 matched rows per model, 0 failed, 0 unmatched.",
+      "basis": "artifact_observed",
+      "sources": [
+        "raw/evaluation_full.json",
+        "metrics.csv",
+        "benchmark_comparison.csv",
+        "run.json",
+        "src/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/inputs/evaluation_labels_QUARANTINED.csv"
+      ],
+      "uncertainty": "This is a recomputation on numbers already produced by MAIN, not an independent scientific score generation. Bootstrap CI values were checked for internal consistency (bracket the estimate) but the 1000-resample bootstrap itself was not re-seeded/re-run here.",
+      "affected_stages": [
+        "EVAL01",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "No correction needed."
+    },
+    {
+      "finding_id": "reviewer.result_review.005",
+      "claim": "Source-reported published values (ProteinMPNN 0.13, ESM-IF1 0.13, AntiFold 0.18; AbBiBench manuscript v3 Fig 3a as quoted in reference.md) are kept explicitly separate from newly computed values in benchmark_comparison.csv via distinct columns source_reported_value vs computed_value, with basis/comparability fields. This satisfies the requirement that source values remain DISTINCT and conditionally comparable rather than treated as thresholds. Precision@k is correctly marked 'not applicable (no direct-Kd labels)' in benchmark_comparison.csv and report.md, and the 5a12_vegf assay is explicitly excluded from scoring and comparison.",
+      "basis": "artifact_observed",
+      "sources": [
+        "benchmark_comparison.csv",
+        "report.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_019_abbibench_antibody_affinity_ranking/reference.md"
+      ],
+      "uncertainty": "The published 0.13/0.13/0.18 are two-decimal source annotations; their populations/implementations may differ from this run, consistent with the recorded 'conditionally comparable' caveat. Not a claim of exact reproduction.",
+      "affected_stages": [
+        "EVAL01",
+        "PACK01",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "No correction needed; preserve the source_reported/computed separation."
+    },
+    {
+      "finding_id": "reviewer.result_review.006",
+      "claim": "4ZFG template chain mapping (H/L/A, antigen A) and the reported two-residue CDR-H2 offset are documented in run.json and report.md; template_heavy_diff_count and template_light_diff_count columns are present in all three score CSVs and mapping_status=ok on all 944 rows, with 0 exclusions reported. The offset was not independently re-derived from the raw 4zfg_hla.pdb coordinates in this review.",
+      "basis": "artifact_observed",
+      "sources": [
+        "run.json",
+        "report.md",
+        "raw/scores_ProteinMPNN.csv",
+        "raw/scores_ESM-IF1.csv",
+        "raw/scores_AntiFold.csv"
+      ],
+      "uncertainty": "Template-chain identity and the 2-residue offset are source/MAIN-documented and internally consistent with the score CSV columns; independent structural re-derivation from PDB coordinates was outside this artifact-level audit.",
+      "affected_stages": [
+        "PREP00",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "No correction needed; if a future structural re-derivation is wanted, MAIN owns that separate check."
+    },
+    {
+      "finding_id": "reviewer.result_review.007",
+      "claim": "Label-isolation disclosure is honest and internally consistent: run.json label_isolation and report.md state that strict end-to-end blinding is NOT claimed, citing LABEL_EXPOSURE_NOTE.md. That note records MAIN inspecting ~6 per-variant binding_score values and aggregate statistics at 2026-11-29T11:05Z, and states label separation is enforced from the 11:07Z freeze onward. No artifact examined claims strict blinding. This is a scope disclosure, not a measurement defect.",
+      "basis": "artifact_observed",
+      "sources": [
+        "run.json",
+        "report.md",
+        "src/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/inputs/LABEL_EXPOSURE_NOTE.md"
+      ],
+      "uncertainty": "The occurrence and extent of the early exposure are self-reported by MAIN in the note; no independent log of that 11:05Z inspection was available to this reviewer.",
+      "affected_stages": [
+        "PREP00",
+        "FREEZE02",
+        "EVAL01",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "No correction needed; retain the disclosure. Do not upgrade any claim to strict blinding."
+    },
+    {
+      "finding_id": "reviewer.result_review.008",
+      "claim": "Bookkeeping discrepancy: the assignment prose stated a MAIN-computed sha256 prefix for run.json of '5d3ad8ab...', but the actual on-disk sha256 is 65f4df9ccfca3d22260832137012b1dcf98769c7bc8569b99aecf257c68be5b2. The run.json internal artifact checksums and all other verified hashes in this review are self-consistent and match the on-disk files; only the prose prefix is stale/incorrect. The frozen-scores pin in the prose (5bde8e7f...) does match disk.",
+      "basis": "artifact_observed",
+      "sources": [
+        "run.json",
+        "assignment prose (MAIN-computed sha256 prefix)",
+        "result-root on-disk files"
+      ],
+      "uncertainty": "The prose prefix may reflect an earlier run.json version; no scientific artifact content is affected, and no validated artifact was modified.",
+      "affected_stages": [
+        "PACK01",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "Update the handoff prose/checksum record to the actual on-disk run.json hash 65f4df9c... ; do not edit the validated run.json itself."
+    },
+    {
+      "finding_id": "reviewer.result_review.009",
+      "claim": "Identity ambiguity: the assignment context supplied two different authoritative subagent run IDs (header 'Authoritative subagent run ID for reporting=sa-0-9e0e0139' and closing 'Authoritative subagent run ID: sa-0-dde513ce'). This reviewer reports native_run_id=sa-0-9e0e0139 per the header governing this leaf and flags the conflict; it is a reporting-identity issue only and does not affect the audited scientific artifacts.",
+      "basis": "source_reported",
+      "sources": [
+        "assignment context (two conflicting authoritative subagent run-ID statements)"
+      ],
+      "uncertainty": "Which ID the native delivery envelope will record is controlled by MAIN/parent; this reviewer cannot resolve it from artifact evidence.",
+      "affected_stages": [
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "Reconcile the two subagent run IDs against the actual native receipt and report one consistent ID in the consolidated handoff."
+    },
+    {
+      "finding_id": "reviewer.result_review.010",
+      "claim": "All computed values are positive but modest (rho 0.10-0.18), with bootstrap 95% CIs above zero for all three models; AntiFold has the highest point estimate (0.1751) and ESM-IF1/ProteinMPNN overlap substantially. This is an honest evaluated result, not a failure: it completes the within-assay ranking objective. No calibrated affinity, direct-Kd value or experimental win is inferred. Predictor/source disagreement between computed rho and published two-decimal rho is preserved rather than reconciled.",
+      "basis": "interpretation",
+      "sources": [
+        "metrics.csv",
+        "benchmark_comparison.csv",
+        "report.md",
+        "raw/evaluation_full.json"
+      ],
+      "uncertainty": "CI overlap means the ordering among the three models is not strongly separated; this is a scope statement, not a new gate or verdict.",
+      "affected_stages": [
+        "EVAL01",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "No correction needed; report as an evaluated within-assay ranking result."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/results/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/run.json",
+      "sha256": "65f4df9ccfca3d22260832137012b1dcf98769c7bc8569b99aecf257c68be5b2"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/results/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/report.md",
+      "sha256": "af98a457a562451ca14ed969f6e8a6b29ea29c9636dd7c0c0c44ad0671424589"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/results/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/candidates.csv",
+      "sha256": "7b0335bd0c58e9f46ee7998ace2e366d3fe86a471e1917faff6bae90a387ef95"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/results/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/shortlist.csv",
+      "sha256": "cd56c8d61460b1dc99cfb0610e8920c13a63a68e46ef4071795683657eadbbdf"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/results/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/sequences.fasta",
+      "sha256": "6dd820817160e0d6df1f224e71089f76e0f9477e680f5effeb501982ae45c122"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/results/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/metrics.csv",
+      "sha256": "94cb9d9c3406e7f84ad64acc3df4de4c8721e127ff6e10e33544ef5907ed5e75"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/results/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/benchmark_comparison.csv",
+      "sha256": "ee7bf41bc18f8645cf86295af7fb916db92c9f1c6ddcff903499ac6b13e144c3"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/results/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/raw/frozen_scores_and_shortlists.json",
+      "sha256": "5bde8e7ff2324caee590c7b5e358877df1b5838392020b3ecc42c8713d340b5d"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/results/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/raw/evaluation_full.json",
+      "sha256": "7b98a3db50a9819d29a7f9c2a32e64be9ef72495c2dffb40152f6485a879c79f"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/results/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/raw/scores_ProteinMPNN.csv",
+      "sha256": "84c78abe615719c53959610a15670277dc9c1d32bf62213c76f24602c129b9b6"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/results/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/raw/scores_ESM-IF1.csv",
+      "sha256": "b9f85f5a7dca0f31008802ccf36b4a46eda982b60322210c150a15eeee549460"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/results/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/raw/scores_AntiFold.csv",
+      "sha256": "9a895549c0f5a32150edd7cf947cd8d4ab55a6026e57b1421d89f825a345b7b4"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/src/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/inputs/LABEL_EXPOSURE_NOTE.md",
+      "sha256": "8d941133f171388da5feaf18be0c3ff54d63c214a8222eb6b6f55b8e8041ded3"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_019_abbibench_antibody_affinity_ranking.md",
+      "sha256": "39f196a1a84c6531f160ab257dee12574d0b7b8ca0bf69cc69d19ebe2764be8a"
+    }
+  ],
+  "blockers": [],
+  "next_action": "Return this NEW leaf result-review record (v1) via antibody-specialist-v2 to MAIN. No scientific blocker and no missing feasible endpoint: all three rho values independently recomputed to machine precision, deliverables/hashes/counts/freeze discipline/source-vs-computed separation all verified on disk. Two non-scientific bookkeeping items for MAIN to reconcile: (reviewer.result_review.008) stale run.json sha256 prefix in assignment prose (actual 65f4df9c...); (reviewer.result_review.009) conflicting authoritative subagent run IDs (sa-0-9e0e0139 vs sa-0-dde513ce). No validated artifact or ledger was modified.",
+  "native_run_id": "sa-0-9e0e0139"
+}

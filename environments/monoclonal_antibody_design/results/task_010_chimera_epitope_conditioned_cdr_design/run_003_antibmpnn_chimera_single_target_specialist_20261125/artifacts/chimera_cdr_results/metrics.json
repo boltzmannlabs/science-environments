@@ -1,0 +1,868 @@
+{
+  "task_id": "task_010_chimera_epitope_conditioned_cdr_design",
+  "structural_scope": "Tier A 75-complex held-out subset of CHIMERA-Bench; CDR-H3 IMGT edit mask; paired VH/VL with bound antigen context",
+  "units": {
+    "aar": "fraction",
+    "caar": "fraction",
+    "rmsd": "angstrom",
+    "fnat": "fraction",
+    "dockq": "unitless",
+    "epitope_f1": "fraction",
+    "irmsd": "angstrom",
+    "tm_score": "unitless"
+  },
+  "metric_definitions": {
+    "aar": "CDR-H3 amino-acid recovery = matches/length over masked residues",
+    "caar": "AAR over native H3 residues with CA within 8A of any antigen CA",
+    "rmsd": "CA RMSD, Kabsch SVD det-corrected after >10A frame pre-alignment; equal loop length",
+    "fnat": "|pred CDR contacts AND native CDR contacts| / |native CDR contacts|, CA-CA <=8A",
+    "dockq": "(Fnat + 1/(1+(iRMSD/1.5)^2) + 1/(1+(LRMSD/8.5)^2))/3",
+    "epitope_f1": "F1 of CA-CA 8A epitope masks from native vs predicted CDR coordinates"
+  },
+  "candidate_hashes": {
+    "W1_2q8b_H_L_A": "51833597492a67765af8268b520f356755142fa794ca6318274dd08c9c5a2d1c",
+    "W1_2r0l_H_L_A": "6b4e1efb863ee3ba1e0edac816d3fd1c9092cafffd3e4eebd70fc90c86b089ab",
+    "W1_2xwt_A_B_C": "5f54ea4530e1950a9fdc6dfbc0243296023a0d5d2373e1bcabc7949d1bbb87c6",
+    "W1_2ypv_H_L_A": "88db52be9bee6bfd51738c7e6c39eec2c53eddcd4b0a5f92f827f02b7e293605",
+    "W1_3bn9_F_E_A": "1512fa355d6c6e279160842ee580fd1cda30540355b1eed35917e42bd96a091f",
+    "W1_3hb3_C_D_B": "e2a876f09e222a9a8859e3077195b6f6700f19db259f40024880c8db50fdfc26",
+    "W1_3l95_B_A_X": "29e81fa5952ce7c9f1467290d267bf83ba3d0023bab3192ff0d335351ca99819",
+    "W1_3se9_H_L_G": "594ec3a2accad2659d044f88b025d92fb5de5f9d0e78316db8ba7e6aabbf7c4d",
+    "W1_3skj_I_M_F": "654397165d563e5022cd0d53aa37d246ff8261cec380d95a85aa6e7a7e768bcc",
+    "W1_3wkm_H_L_A": "02edf1c1c1406835028d4fb69509edf312bcc08f317d19171b43a7d54af414a8",
+    "W1_3wkm_I_M_B": "139de7438f241e5f9000db4eec6a6a0512d4a497e4374020226cdc1ffaa39cbd",
+    "W1_4etq_H_L_C": "6fe462748f4c58359defcf82e4eb10bc478a5afa1f02d88863fd2ac7588a4d12",
+    "W1_4ffy_H_L_A": "cba88e61bfc32e8adca62070d80ac623012d83492ebfd47dd51230e49fa5f452",
+    "W1_4g6j_H_L_A": "d90bbf71d2a41faa87414ddcbcd4ee994c7a5892c0b7715002501acfe1332512",
+    "W1_4lvn_C_B_A": "b052836830f0872a3de4fdee7051618b0b73ef0b9e4369db802b85a21d3e33e8",
+    "W1_4nzr_H_L_M": "ff04793856cce338f77674181e258081e2664b9817c3ae9b955c313cba100793",
+    "W1_4nzt_H_L_M": "c94d54bf99456339bf4dde085861c87a29338b25857d5e6afda0bbfdece7db8f",
+    "W1_4rwy_H_L_A": "9e58dab4790070cff2cb4f7a5bebe6478985c87f764d74d65dc4c1be17eb6f72",
+    "W1_4s1q_H_L_G": "a8c2029c2824a0ce56eee772daf4fd1fa6d645fd4609757b0322b9c460606585",
+    "W1_4xvt_H_L_G": "87e9ec35b23d8a909a40231ec2f27f3bfa14bb19294c06726fcffbff07c200bc",
+    "W1_5do2_C_D_B": "eb66fc9756834330352afcf6f6fb2384addc32283a664ff60bc7a22c6d640316",
+    "W1_5ggv_H_L_Y": "b54979a0e9dd41dbb71e087cb1898e168355cbc9379c86b83c55a776b7e9dcfa",
+    "W1_5ngv_H_L_A": "68d89467359225f0f9b11ea5a4b531ff4d62e60e97db6b8c3334f197145d969a",
+    "W1_5nmv_H_L_K": "a64167e5923c493ac7a3a16594b8acc18f08eb158e44e669717c9b7b18e6fbf5",
+    "W1_5uea_H_L_D": "e050dbdf6bb6b15afd6d4fde1ce20c8e215a842a05cae7f1022aa9786f154c92",
+    "W1_5wb9_H_L_G": "eedaf62bf55d93e1838143884938b0119db0117e403cf48b7b8b057768f2faeb",
+    "W1_5xku_C_B_A": "b6ec8c591cb4062128c373070f35db84712dec0b3a30c3f6c587c53ffb3ed787",
+    "W1_6aod_B_A_C": "83f1fb3f4409fb7304dbe1f98f19a61a9f35e6a1ea683941aa269a532e4d53ba",
+    "W1_6e4x_Z_Y_B": "e4a8c7a16f67da69d48e5fe4d63e3b029904526a1bb712ef8205af85db4d7fe5",
+    "W1_6ieb_H_L_A": "4a24e53643d580b208276724597fbe02c47b205708a5e661d185d85508ad30fd",
+    "W1_6nmr_F_G_I": "946693fcfe84431f16c7139e7b2e1eac7dba273c2cdedba77d8b4c0a6d55c0f7",
+    "W1_6pcu_F_E_D": "eb1231ba869b87da281aadf8a2db43d64e96c2744a17c553b7a0efb4080c9cd0",
+    "W1_6pze_H_L_A": "0985a855f4d18e63422949575faeceb799eabc581ce736c78298eb77ab26bbc0",
+    "W1_6q0e_H_L_A": "56ec520b4cfd1ca66cae89eefa2ebb4230b7e96024c012df5834865ca4a9f34f",
+    "W1_6tyb_H_L_G": "30838afa195dbeb26d5fabb9223f2471c9cbd70de03be53bced05a873681475d",
+    "W1_6vc9_H_L_A": "dc53d9434a33f0dab401b7043321d458143713c44e399b110e4b999cedc28298",
+    "W1_6xq0_E_F_D": "4fff01726533aac8d97e9a134be0161cf00106e2f0ab849aca985dcdceeb54b2",
+    "W1_7a3n_H_L_A": "eea42f1cb526c1e5116ee8a500ff92d22a3bebe9ed02d3eeb84b799ff7c7cc7b",
+    "W1_7bei_H_L_E": "c51b0e1df55cf2344f1df9b83ec6b94c4664bb7db149ce2abd49c3b6b6893190",
+    "W1_7bek_H_L_E": "cc926f51986a260bb1179f3c29d014560675669cff22caf8cc53ed0fb0b67edb",
+    "W1_7eam_H_L_A": "bc7989611036d4140f58c57c4c9ba7cb584d3cfec93ab59d9401784d0c9c7511",
+    "W1_7fcp_B_D_A": "3101660c5a27c9f166d51452f411ef53b9821412b45b00b0268d40f3b1e56eb9",
+    "W1_7ket_A_B_C": "68ab0c825a8e837950e28e41284e65430b4f539bd455b667a0b53d3f327f5c44",
+    "W1_7l7r_B_A_G": "dc9fc6d7bf66a29daa53e0f4c7f511899e0eaf734524904e5168d58466b3fc2b",
+    "W1_7mzf_H_L_A": "d1eaa1cfbc6962ce85fae6464081613d2a8eceb87ab99888f8dd6adbad7578f3",
+    "W1_7mzi_H_L_A": "83ebc92795b021db25647a79562a135cba2ea0f4241755019d1df962323c3215",
+    "W1_7n3i_H_L_C": "ad459a2e8eab6a6132b335d7eb8cd124a5cb1af38b48c6ed966142a7f2c5cbaf",
+    "W1_7n4j_H_L_A": "0cd02b6e10f0b6f67890d0959eebc8863598543148d111d7befc77a48d1a4160",
+    "W1_7nx8_A_B_E": "2bd31b8bc7e2f12dd9f46e2ff40177bc3121d3fe3449697d7b37af9f8cfb91cf",
+    "W1_7ox1_H_L_X": "69409dd8ac872e88181c6b9511305f6da05e24b213466f8506bda00158b51e7e",
+    "W1_7q0g_H_L_E": "d884137fcc042620ad466cc925f527f6c207c86b11ae8d31a4af22a3c07525e7",
+    "W1_7sd5_H_L_A": "1ed2aa67c3fa9407dea0291a954aec2b2323c1b24184eb6e1f610999a598450b",
+    "W1_7sem_B_C_F": "21e29ae90d916cea098d345e1a6175e64394d0b59c784a54ecde9b2b4fc88406",
+    "W1_7str_H_L_C": "6b4f10c38961d13d23a86d6bc0ab5c658e95ec930afa082ed5025108f2ba53a7",
+    "W1_7udh_E_F_C": "294e49cd9839aab77616ba947b8287a5725522a687ff7d0dd193a101ff4ee202",
+    "W1_7ue9_H_L_C": "61259fbdfc245002ac3b90cb936dfe688a067d6cebc6e36309b3e217edf32833",
+    "W1_7wn2_H_L_R": "1a13393226970051717e9004a75746a46d05bca298cab34566c87cc3847525e2",
+    "W1_7wnb_H_L_R": "b205a5fcda91af810c1897bfcb45a110ff64bad4e0af137cc3ddf0fafcc4fda0",
+    "W1_7yds_B_C_A": "2c14b1961377ddc2dff7a7cd87956b4017a8054f0010afe104c746121a4f0dae",
+    "W1_8ahn_H_L_A": "4a2951b91b5c680623e2f055191e81a70ddc4a2175b214914c6957055aff321e",
+    "W1_8cwk_A_B_C": "6bdb58445115cbde95544fa61a82824b0020d736290eca8e5a1039c5212e4eb1",
+    "W1_8hes_H_L_C": "3e32360093769e1ff3877bfcd5b4e0a7ec36269eb24cd52046569f1b1da850ce",
+    "W1_8ivx_H_L_A": "13ae1872991ee5accbc2a36f664ea2bce2d95a1b3c64057fcb772ade339a07e4",
+    "W1_8qrg_H_L_E": "d3304a8949cf95eb84487de558f3980ea2a1a7afd50371f77fe76f91ce39566e",
+    "W1_8sdf_B_C_A": "877be4106ae85e6a13c66e18520c3336b455b0d94a018b61cb5427a2fe625ef1",
+    "W1_8szy_H_L_T": "7ec8ac1552627d5446fb7fb67500848803773be3a4dbedbb2c1ca80dd36fc297",
+    "W1_8vtd_B_A_C": "ce5542402e305f17391821b3ecfd0fe587f42d255f568b6b9c3abdee2e58d949",
+    "W1_9ggp_H_L_A": "511ac94318ecc3844975a48287398469f6fbd3a1d09953a5c3e0e21161423086",
+    "W1_9mid_H_L_C": "e2777dfa1b1f724c625a31b5a23cb54925d1a1864c0dc2b7e30a374afc07c62e",
+    "W1_9mif_H_L_C": "de8f7d242f35ed3529c3a158bf97f9bd9e88e152e6f1ecb9a0e487ad81375d60",
+    "W1_9ml8_P_Q_D": "e508aa3dec31949828504578b2824bdeb6ab526ea112da3397f9a82a5dfd23e0",
+    "W1_9mqv_H_L_A": "b735b0e3846d27255324337c412aca25d94fd1d817626cae097e4933bdc2df7a",
+    "W1_9npi_C_B_A": "ac06ac43f79ee4bc48dba1e5be1586f8a89841271df43b399157f45dfb2e209d",
+    "W1_9pi9_C_D_F": "174511fc710d85619bcd5c42f7a22f5879ac5bdc1155b6a3e0f533161a5288ad"
+  },
+  "workflow_W1_diffab_codesign": {
+    "description": "DiffAb sequence+structure co-design of CDR-H3; structural metrics are genuine co-design predictions",
+    "n_evaluated": 74,
+    "aggregate": {
+      "aar": {
+        "mean": 0.5242387166073058,
+        "std": 0.3118051224203262,
+        "n": 74
+      },
+      "caar": {
+        "mean": 0.33908193908193907,
+        "std": 0.42847612050994816,
+        "n": 74
+      },
+      "rmsd": {
+        "mean": 1.8411968756295187,
+        "std": 1.4279433011078544,
+        "n": 74
+      },
+      "fnat": {
+        "mean": 0.5950602287264355,
+        "std": 0.3692063314934726,
+        "n": 74
+      },
+      "dockq": {
+        "mean": 0.6737794472047792,
+        "std": 0.28742487788356297,
+        "n": 74
+      },
+      "epitope_f1": {
+        "mean": 0.6602472778939991,
+        "std": 0.3279299942967259,
+        "n": 74
+      },
+      "irmsd": {
+        "mean": 1.5881747297691553,
+        "std": 1.1970445779640693,
+        "n": 68
+      },
+      "tm_score": {
+        "mean": 0.36095252453362253,
+        "std": 0.36725454618637193,
+        "n": 74
+      },
+      "chimera_s": {
+        "mean": 0.5300310157643403,
+        "std": 0.2094655940809691,
+        "n": 74
+      },
+      "chimera_b": {
+        "mean": 0.50864170756493,
+        "std": 0.2662475707075608,
+        "n": 74
+      }
+    },
+    "skipped": [
+      {
+        "complex_id": "7kmh_A_B_C",
+        "error": "ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 9 is different from 8)"
+      }
+    ],
+    "evidence": [
+      "runs_w1_v2/evaluation_metrics.json",
+      "runs_w1_v2/evaluation_per_complex.csv"
+    ]
+  },
+  "workflow_W2_antibmpnn_fixed_backbone": {
+    "description": "AntiBMPNN fixed-backbone sequence design; structural metrics follow by construction (native backbone retained) and must NOT be read as structure-prediction accuracy",
+    "n_evaluated": 75,
+    "aggregate": {
+      "aar": {
+        "mean": 0.4099768118342623,
+        "std": 0.1704475631107696,
+        "n": 75
+      },
+      "caar": {
+        "mean": 0.25797162097162096,
+        "std": 0.29117204574546124,
+        "n": 75
+      },
+      "rmsd": {
+        "mean": 2.2777614718855786e-07,
+        "std": 8.62047041976867e-08,
+        "n": 75
+      },
+      "fnat": {
+        "mean": 0.92,
+        "std": 0.2712931993250107,
+        "n": 75
+      },
+      "dockq": {
+        "mean": 0.9199999999999794,
+        "std": 0.2712931993250046,
+        "n": 75
+      },
+      "epitope_f1": {
+        "mean": 1.0,
+        "std": 0.0,
+        "n": 75
+      },
+      "irmsd": {
+        "mean": 2.6838476546587643e-07,
+        "std": 2.2376617869432183e-07,
+        "n": 69
+      },
+      "tm_score": {
+        "mean": 0.999999999999778,
+        "std": 1.5556717424226424e-13,
+        "n": 75
+      },
+      "chimera_s": {
+        "mean": 0.8219999943055334,
+        "std": 0.09495261951443673,
+        "n": 75
+      },
+      "chimera_b": {
+        "mean": 0.7759999999999998,
+        "std": 0.08138795979750323,
+        "n": 75
+      }
+    },
+    "structural_interpretation": "RMSD~0, Fnat/DockQ~0.92, epitope F1=1.0 are consequences of the fixed-native-backbone hypothesis, not independent predictions",
+    "evidence": [
+      "runs_w2/eval_v2/evaluation_metrics.json",
+      "runs_w2/eval_v2/evaluation_per_complex.csv"
+    ]
+  },
+  "positive_control": {
+    "id": "EP_CTRL_NATIVE_RECON",
+    "result": {
+      "stage": "P4_converter_build",
+      "harness_import": "ok",
+      "positive_control": "native CDR-H3 seq+coords passed as prediction through OFFICIAL evaluate_prediction_full",
+      "n_complexes": 75,
+      "n_pass_strict": 75,
+      "zero_native_h3_contact_complexes": [
+        "2xwt_A_B_C",
+        "4nzt_H_L_M",
+        "6aod_B_A_C",
+        "7bei_H_L_E",
+        "7wnb_H_L_R",
+        "8qrg_H_L_E"
+      ],
+      "pass_rate": 1.0,
+      "per_complex": {
+        "2q8b_H_L_A": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 1.1804913358964084e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999879,
+          "epitope_f1": 1.0
+        },
+        "2r0l_H_L_A": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 1.5696276064435075e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999908,
+          "epitope_f1": 1.0
+        },
+        "2xwt_A_B_C": {
+          "aar": 1.0,
+          "caar": 0.0,
+          "rmsd": 1.6786963845146548e-07,
+          "fnat": 0.0,
+          "dockq": 0.0,
+          "epitope_f1": 1.0
+        },
+        "2ypv_H_L_A": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 1.3689437578735714e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999876,
+          "epitope_f1": 1.0
+        },
+        "3bn9_F_E_A": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 3.611280247179031e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999792,
+          "epitope_f1": 1.0
+        },
+        "3hb3_C_D_B": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 2.6630148767982837e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999915,
+          "epitope_f1": 1.0
+        },
+        "3l95_B_A_X": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 1.6638257228966502e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999899,
+          "epitope_f1": 1.0
+        },
+        "3se9_H_L_G": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 2.8217930829239824e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999724,
+          "epitope_f1": 1.0
+        },
+        "3skj_I_M_F": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 2.0333654153255623e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999609,
+          "epitope_f1": 1.0
+        },
+        "3wkm_H_L_A": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 1.144729111078501e-07,
+          "fnat": 1.0,
+          "dockq": 0.999999999999984,
+          "epitope_f1": 1.0
+        },
+        "3wkm_I_M_B": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 2.348784953680733e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999923,
+          "epitope_f1": 1.0
+        },
+        "4etq_H_L_C": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 1.973223257647522e-07,
+          "fnat": 1.0,
+          "dockq": 0.999999999999997,
+          "epitope_f1": 1.0
+        },
+        "4ffy_H_L_A": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 2.0327923416946763e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999915,
+          "epitope_f1": 1.0
+        },
+        "4g6j_H_L_A": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 2.1234436644350038e-07,
+          "fnat": 1.0,
+          "dockq": 0.999999999999992,
+          "epitope_f1": 1.0
+        },
+        "4lvn_C_B_A": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 3.3841684075107556e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999855,
+          "epitope_f1": 1.0
+        },
+        "4nzr_H_L_M": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 3.4022424241753403e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999899,
+          "epitope_f1": 1.0
+        },
+        "4nzt_H_L_M": {
+          "aar": 1.0,
+          "caar": 0.0,
+          "rmsd": 2.0334623457716388e-07,
+          "fnat": 0.0,
+          "dockq": 0.0,
+          "epitope_f1": 1.0
+        },
+        "4rwy_H_L_A": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 3.131916138849262e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999881,
+          "epitope_f1": 1.0
+        },
+        "4s1q_H_L_G": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 2.662208068919951e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999997821,
+          "epitope_f1": 1.0
+        },
+        "4xvt_H_L_G": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 3.666816503341329e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999852,
+          "epitope_f1": 1.0
+        },
+        "5do2_C_D_B": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 1.3465289764445798e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999895,
+          "epitope_f1": 1.0
+        },
+        "5ggv_H_L_Y": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 2.218135585047201e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999831,
+          "epitope_f1": 1.0
+        },
+        "5ngv_H_L_A": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 1.1554906385910085e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999959,
+          "epitope_f1": 1.0
+        },
+        "5nmv_H_L_K": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 1.9202659941889395e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999925,
+          "epitope_f1": 1.0
+        },
+        "5uea_H_L_D": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 3.0042051214624886e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999837,
+          "epitope_f1": 1.0
+        },
+        "5wb9_H_L_G": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 2.8265509361391726e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999934,
+          "epitope_f1": 1.0
+        },
+        "5xku_C_B_A": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 2.0134548857166106e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999892,
+          "epitope_f1": 1.0
+        },
+        "6aod_B_A_C": {
+          "aar": 1.0,
+          "caar": 0.0,
+          "rmsd": 1.462323097153845e-07,
+          "fnat": 0.0,
+          "dockq": 0.0,
+          "epitope_f1": 1.0
+        },
+        "6e4x_Z_Y_B": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 1.6596525840972162e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999778,
+          "epitope_f1": 1.0
+        },
+        "6ieb_H_L_A": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 1.9148010644107036e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999934,
+          "epitope_f1": 1.0
+        },
+        "6nmr_F_G_I": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 4.0834896208557825e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999818,
+          "epitope_f1": 1.0
+        },
+        "6pcu_F_E_D": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 1.8975137942696926e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999817,
+          "epitope_f1": 1.0
+        },
+        "6pze_H_L_A": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 1.6927632980672417e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999897,
+          "epitope_f1": 1.0
+        },
+        "6q0e_H_L_A": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 3.9349578122870066e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999701,
+          "epitope_f1": 1.0
+        },
+        "6tyb_H_L_G": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 1.8212241783973364e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999879,
+          "epitope_f1": 1.0
+        },
+        "6vc9_H_L_A": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 3.010686179366372e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999941,
+          "epitope_f1": 1.0
+        },
+        "6xq0_E_F_D": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 5.282610620318335e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999908,
+          "epitope_f1": 1.0
+        },
+        "7a3n_H_L_A": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 1.7875682367245348e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999675,
+          "epitope_f1": 1.0
+        },
+        "7bei_H_L_E": {
+          "aar": 1.0,
+          "caar": 0.0,
+          "rmsd": 1.756391929790585e-07,
+          "fnat": 0.0,
+          "dockq": 0.0,
+          "epitope_f1": 1.0
+        },
+        "7bek_H_L_E": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 1.9834983165230653e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999952,
+          "epitope_f1": 1.0
+        },
+        "7eam_H_L_A": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 1.8635075725617174e-07,
+          "fnat": 1.0,
+          "dockq": 0.999999999999987,
+          "epitope_f1": 1.0
+        },
+        "7fcp_B_D_A": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 1.0031625116943132e-07,
+          "fnat": 1.0,
+          "dockq": 0.999999999999989,
+          "epitope_f1": 1.0
+        },
+        "7ket_A_B_C": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 3.0169670802723103e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999917,
+          "epitope_f1": 1.0
+        },
+        "7kmh_A_B_C": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 1.418271274155567e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999979,
+          "epitope_f1": 1.0
+        },
+        "7l7r_B_A_G": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 3.4984358545477114e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999888,
+          "epitope_f1": 1.0
+        },
+        "7mzf_H_L_A": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 2.1546913700071495e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999897,
+          "epitope_f1": 1.0
+        },
+        "7mzi_H_L_A": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 1.7790042723445058e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999903,
+          "epitope_f1": 1.0
+        },
+        "7n3i_H_L_C": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 3.0319701769691514e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999893,
+          "epitope_f1": 1.0
+        },
+        "7n4j_H_L_A": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 2.0598176045765725e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999704,
+          "epitope_f1": 1.0
+        },
+        "7nx8_A_B_E": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 2.4901484951754226e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999947,
+          "epitope_f1": 1.0
+        },
+        "7ox1_H_L_X": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 1.840659617066764e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999947,
+          "epitope_f1": 1.0
+        },
+        "7q0g_H_L_E": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 1.068310551798969e-07,
+          "fnat": 1.0,
+          "dockq": 0.999999999999981,
+          "epitope_f1": 1.0
+        },
+        "7sd5_H_L_A": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 2.7681268861184203e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999858,
+          "epitope_f1": 1.0
+        },
+        "7sem_B_C_F": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 9.542575272505238e-08,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999899,
+          "epitope_f1": 1.0
+        },
+        "7str_H_L_C": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 2.4866151766088756e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999883,
+          "epitope_f1": 1.0
+        },
+        "7udh_E_F_C": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 2.181157551707094e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999888,
+          "epitope_f1": 1.0
+        },
+        "7ue9_H_L_C": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 1.346039552544264e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999961,
+          "epitope_f1": 1.0
+        },
+        "7wn2_H_L_R": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 1.18402534029958e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999867,
+          "epitope_f1": 1.0
+        },
+        "7wnb_H_L_R": {
+          "aar": 1.0,
+          "caar": 0.0,
+          "rmsd": 2.7959179445562625e-07,
+          "fnat": 0.0,
+          "dockq": 0.0,
+          "epitope_f1": 1.0
+        },
+        "7yds_B_C_A": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 1.761348820687939e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999858,
+          "epitope_f1": 1.0
+        },
+        "8ahn_H_L_A": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 2.427548249399116e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999921,
+          "epitope_f1": 1.0
+        },
+        "8cwk_A_B_C": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 3.5934901010864977e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999892,
+          "epitope_f1": 1.0
+        },
+        "8hes_H_L_C": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 3.3451276645352915e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999728,
+          "epitope_f1": 1.0
+        },
+        "8ivx_H_L_A": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 1.1734993797175278e-07,
+          "fnat": 1.0,
+          "dockq": 0.999999999999993,
+          "epitope_f1": 1.0
+        },
+        "8qrg_H_L_E": {
+          "aar": 1.0,
+          "caar": 0.0,
+          "rmsd": 1.910692742793109e-07,
+          "fnat": 0.0,
+          "dockq": 0.0,
+          "epitope_f1": 1.0
+        },
+        "8sdf_B_C_A": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 4.06840522099489e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999861,
+          "epitope_f1": 1.0
+        },
+        "8szy_H_L_T": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 2.851690088034805e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999586,
+          "epitope_f1": 1.0
+        },
+        "8vtd_B_A_C": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 1.5775029554149885e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999826,
+          "epitope_f1": 1.0
+        },
+        "9ggp_H_L_A": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 1.3745523302541197e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999893,
+          "epitope_f1": 1.0
+        },
+        "9mid_H_L_C": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 2.2778137498885858e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999995927,
+          "epitope_f1": 1.0
+        },
+        "9mif_H_L_C": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 2.87929308960569e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999897,
+          "epitope_f1": 1.0
+        },
+        "9ml8_P_Q_D": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 2.5956997704313845e-07,
+          "fnat": 1.0,
+          "dockq": 0.999999999999977,
+          "epitope_f1": 1.0
+        },
+        "9mqv_H_L_A": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 2.942122852116125e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999828,
+          "epitope_f1": 1.0
+        },
+        "9npi_C_B_A": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 2.1685533427316705e-07,
+          "fnat": 1.0,
+          "dockq": 0.9999999999999711,
+          "epitope_f1": 1.0
+        },
+        "9pi9_C_D_F": {
+          "aar": 1.0,
+          "caar": 1.0,
+          "rmsd": 1.6767451566633762e-07,
+          "fnat": 1.0,
+          "dockq": 0.999999999999976,
+          "epitope_f1": 1.0
+        }
+      },
+      "converter_contract": "pred .pt must carry complex_id, cdr_type=H3, pred_coords (N_h3,3) CA in native complex frame, true_coords (same), pred_sequence/true_sequence CDR-level strings"
+    },
+    "evidence": "work/p4_v2/converter_validation_report.json",
+    "interpretation": "native reconstruction gives AAR/RMSD/epitope-F1 = 1.0/0.0/1.0; validates converter and evaluator"
+  },
+  "boltz2_independent_structure_arm": {
+    "status": "bounded 3-complex pilot (2q8b, 2r0l, 2xwt)",
+    "msa_handling": "explicit msa:empty (single-sequence mode); earlier auto-MSA driver produced rc0/.done with zero structures and is retired as invalid",
+    "validated_complexes": [
+      "2q8b_H_L_A",
+      "2r0l_H_L_A",
+      "2xwt_A_B_C"
+    ],
+    "evidence": "runs_w2/boltz2_predictions/reconciliation.log"
+  },
+  "provenance": {
+    "task_sha256": "77d187e06045af6c24f840f35f541fc6d8bb5e9ae81bc055660cc70e6dd58420",
+    "evaluator": "official pinned CHIMERA-Bench baselines harness",
+    "candidate_source": "runs_w1_v2/predictions/*.pt",
+    "published_comparators": [
+      "research/benchmark/sources/mean_results.csv",
+      "research/benchmark/sources/raad_results.csv"
+    ]
+  }
+}

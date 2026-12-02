@@ -1,0 +1,556 @@
+{
+  "workflows": [
+    {
+      "id": "wfA_crystal_reference",
+      "objective": "WF-A primary: locked 5J13 crystal-reference IgDesign masked reconstruction in two separately labelled scope arms (HCDR3-only, HCDR123), predictor-matched scRMSD vs crystal Fv, ranked shortlist."
+    },
+    {
+      "id": "wfB_self_reference",
+      "objective": "WF-B sensitivity diagnostic: predictor-self-reference scRMSD using identical generated candidates and frozen protocol, labelled non-comparable to released crystal values; tests bias cancellation hypothesis, not a peer accuracy claim."
+    }
+  ],
+  "frozen_decisions": {
+    "schema_version": "1.0",
+    "task_id": "task_016_tslp_igdesign_cdr_redesign",
+    "run_id": "run_001_subagent_20261128T051639Z",
+    "frozen_at_utc": "2026-11-28T05:50:00Z",
+    "decisions": {
+      "local_route": "Boltzmann/ ToolUniverse unavailable; canonical Boltzmann igdesign schema cannot express required mask/temperature/budget -> local IgDesign @70431eef and local predictors authorized under task scope.",
+      "sample_budget": "10 decoding orders x 10 PMpNN x 1 LM = 100 samples per scope; lmdesign_num_lm_seqs=1. Resolves scout.003 (which wrote 10) vs task/bench aar.01 best-of-100: 100 rows matches best-of-100 and released protocol. No 1000-row factor.",
+      "total_independent_CE": "sum over ce_loss_independent_<region> columns emitted by IgDesign independent_loss=true (one column per edited region, per generated row). Lower is better.",
+      "AAR": "per-CDR position-wise identity fraction vs native CDR at declared positions; 1-shot = lowest-total-CE sample, best-of-100 = per-CDR max over 100 samples; fraction 0..1; separate columns.",
+      "dedup": "exact CDR-string tuple for the declared scope; shortlist top-5 per scope by total independent CE after dedup; native reference carried as separate positive control.",
+      "diversity": "Hamming distance between shortlisted CDR strings per scope (reported, not mixed into rank).",
+      "scRMSD": "Kabsch superposition on all 230 Fv CA (VH122+VL108) of prediction onto 5J13 crystal Fv; region CA RMSD HCDR1 [25,33) HCDR2 [50,58) HCDR3 [96,111) union HCDR123 and whole Fv; Angstrom; identical atoms/alignment/region for native control and candidates; drop residues absent from a prediction.",
+      "chain_map": "reference PDB chain C=VH, B=VL, A=TSLP antigen; IgDesign internal config uses A=antigen,H=heavy,L=light; sequence anchor mature VH index 0 = Q; edit mask 0-based 25-32/50-57/96-110.",
+      "predictors": [
+        "ABB2 (ImmuneBuilder, rl_structure env, rank-0 unrefined)",
+        "ABB3 (onehot, Zenodo 11354577)",
+        "ABB3-LM (language-loss + ProtT5)",
+        "ESMFold (esmfold_3B_v0, VH:VL 25xG linker, 3 recycles)"
+      ],
+      "ranking": "mean HCDR123 scRMSD across four predictors, ascending; AAR and CE reported separately; WF-A crystal-referenced primary; WF-B self-reference diagnostic labelled non-comparable to released values."
+    },
+    "inputs": {
+      "task_file": {
+        "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_016_tslp_igdesign_cdr_redesign.md",
+        "sha256": "f50425ed706e1115af3b264da886906f62a96028f2e029b033567915cdb83226"
+      },
+      "benchmark_reference": {
+        "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_016_tslp_igdesign_cdr_redesign/reference.md",
+        "sha256": "e10c869fab43ebe083d3149ba8ae657cdac05352f370179041309ce86990713e"
+      },
+      "structure_cif": {
+        "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/5J13.cif",
+        "sha256": "438291af87290feaf94ed02c76401eeb14dea352cec680f268bcb9161f587827"
+      },
+      "structure_pdb_converted": {
+        "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/5J13.pdb",
+        "sha256": "6dbdb53362106b3f31cbeeca12848a1f7295270f31afb99d123d3e12e36a02f3"
+      },
+      "csv": {
+        "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/Tezepelumab-TSLP.csv",
+        "sha256": "2cc6eaac6b6c97211549cb91d34b51056c448e0f4680b740e3b2a724fddc1ef0"
+      },
+      "native_cdrs": {
+        "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/native_cdrs.json",
+        "sha256": "e8ddf00492165f6c22436af6532d5d131e5afc9ba68b766369b968ab4d8d1aab"
+      }
+    }
+  },
+  "endpoints": [
+    {
+      "id": "validity",
+      "required": true,
+      "definition": {
+        "metric": "V-01: every VH change inside declared mask; scope fixed before generation; protected framework, entire VL and antigen unchanged; VH/VL pairing preserved",
+        "region": "VH zero-based 25-32/50-57/96-110; full VH122+VL108",
+        "protocol": "byte-compare generated CDR strings vs native at declared positions; reject out-of-mask edits; record scope label per candidate"
+      },
+      "control_id": "unmodified_reference_native"
+    },
+    {
+      "id": "aar",
+      "required": true,
+      "definition": {
+        "metric": "A-01: per-CDR amino-acid recovery on declared masked native reconstruction; 1-shot and best-of-100 reported separately; fraction 0..1 higher better",
+        "region": "HCDR1/HCDR2/HCDR3 at zero-based 25-32/50-57/96-110",
+        "protocol": "native editable sequence retained in evaluator; 100 samples per scope (10x10x1); 1-shot=lowest-CE sample; best-of-100=per-CDR max; sampling count recorded"
+      },
+      "control_id": "native_cdrs_in_evaluator"
+    },
+    {
+      "id": "scrmsd",
+      "required": true,
+      "definition": {
+        "metric": "S-01: predictor-matched HCDR1/HCDR2/HCDR3/HCDR123/Fv scRMSD in Angstrom, lower better",
+        "region": "Fv CA 230 atoms (VH122+VL108); regions HCDR1 [25,33) HCDR2 [50,58) HCDR3 [96,111) union HCDR123; whole Fv",
+        "protocol": "Kabsch C-alpha alignment over all Fv atoms vs 5J13 crystal Fv; identical prep/atoms/region for native control and candidates; predictors ABB2/ABB3/ABB3-LM/ESMFold; drop missing framework residues"
+      },
+      "control_id": "unmodified_reference_same_protocol"
+    },
+    {
+      "id": "shortlist",
+      "required": true,
+      "definition": {
+        "metric": "R-01: ranked nonduplicate shortlist with CDR-position diffs, geometry and sequence diversity, constraint preservation and exclusion reasons",
+        "region": "top-5 per scope by total independent CE after CDR-string dedup plus native control (separate)",
+        "protocol": "rank by mean HCDR123 scRMSD across four predictors ascending; CE, AAR and diversity reported separately; discordant predictors preserved"
+      },
+      "control_id": "unmodified_reference_separate"
+    },
+    {
+      "id": "benchcmp",
+      "required": true,
+      "definition": {
+        "metric": "B-01: published computational reference values vs executed results with respective scopes and comparability labels",
+        "region": "4 predictors x 5 regions (20 released values) from positive-control CSV row; AAR no released value",
+        "protocol": "positive-control scRMSD values labelled source-reported/context only; new values labelled computed; WF-B self-reference labelled non-comparable to released; no cross-predictor superiority claims"
+      },
+      "control_id": "positive_control_csv_row"
+    }
+  ],
+  "stages": [
+    {
+      "id": "S0_identity_freeze",
+      "workflow": "wfA_crystal_reference",
+      "operation": "Freeze identity, chain map, CDR mask, input hashes and settings manifest",
+      "tool": "local python (stdlib)",
+      "version": "stage_manifest sha256 fbc325aea59c0905444f1db3f50f6564879f18b0c04b0556f0081645745bc4c3",
+      "inputs": [
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_016_tslp_igdesign_cdr_redesign.md",
+          "sha256": "f50425ed706e1115af3b264da886906f62a96028f2e029b033567915cdb83226"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_016_tslp_igdesign_cdr_redesign/reference.md",
+          "sha256": "e10c869fab43ebe083d3149ba8ae657cdac05352f370179041309ce86990713e"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/5J13.cif",
+          "sha256": "438291af87290feaf94ed02c76401eeb14dea352cec680f268bcb9161f587827"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/5J13.pdb",
+          "sha256": "6dbdb53362106b3f31cbeeca12848a1f7295270f31afb99d123d3e12e36a02f3"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/Tezepelumab-TSLP.csv",
+          "sha256": "2cc6eaac6b6c97211549cb91d34b51056c448e0f4680b740e3b2a724fddc1ef0"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/native_cdrs.json",
+          "sha256": "e8ddf00492165f6c22436af6532d5d131e5afc9ba68b766369b968ab4d8d1aab"
+        }
+      ],
+      "parameters": {
+        "decisions": "see stage_manifest.json",
+        "loop_lengths": [
+          8,
+          8,
+          15
+        ],
+        "chain_map": {
+          "C": "VH",
+          "B": "VL",
+          "A": "antigen"
+        },
+        "verified_VH_indices": {
+          "GFTFRTYG": 25,
+          "IWYDGSNK": 50,
+          "ARAPQWELVHEAFDI": 96
+        }
+      },
+      "seed": null,
+      "depends_on": [],
+      "outputs": [
+        {
+          "path": "inputs/identity_verification.json"
+        }
+      ],
+      "required_endpoints": [],
+      "kind": "manual"
+    },
+    {
+      "id": "S1_generate_hcdr3",
+      "workflow": "wfA_crystal_reference",
+      "operation": "IgDesign masked native reconstruction HCDR3-only scope",
+      "tool": "local igdesign predict.py",
+      "version": "igdesign @70431eef; conda igdesign torch 2.15",
+      "inputs": [
+        {
+          "path": "inputs/execution_records/stage_manifest.json",
+          "sha256": "fbc325aea59c0905444f1db3f50f6564879f18b0c04b0556f0081645745bc4c3"
+        },
+        {
+          "path": "inputs/5J13.pdb",
+          "sha256": "6dbdb53362106b3f31cbeeca12848a1f7295270f31afb99d123d3e12e36a02f3"
+        }
+      ],
+      "parameters": {
+        "tool": "IgDesign @70431eef LMDesign+IgMPNN ACVR2B ckpts",
+        "budget": "10x10x1=100 samples/scope",
+        "temperatures": [
+          0.5,
+          0.5
+        ],
+        "independent_loss": true,
+        "condition_on_light_chain": true,
+        "condition_on_antigen": true,
+        "predict_light_chain": false,
+        "epitope": "all",
+        "memory_safe": "fp16 patch recipe run_igdesign_mmap.py",
+        "scopes": [
+          "HCDR3",
+          "HCDR123"
+        ]
+      },
+      "seed": 0,
+      "depends_on": [
+        "S0_identity_freeze"
+      ],
+      "outputs": [
+        {
+          "path": "raw/hcdr3_samples.csv"
+        },
+        {
+          "path": "raw/hcdr3_aar.json"
+        }
+      ],
+      "required_endpoints": [
+        "aar"
+      ],
+      "kind": "local",
+      "command": [
+        "/home/boltzmann10/anaconda3/envs/igdesign/bin/python",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/stage_driver.py",
+        "S1_generate_hcdr3"
+      ],
+      "cwd": ".",
+      "resources": {
+        "cpu": 4,
+        "ram_mb": 6000,
+        "gpu": true,
+        "gpu_mb": 20000
+      }
+    },
+    {
+      "id": "S1_generate_hcdr123",
+      "workflow": "wfA_crystal_reference",
+      "operation": "IgDesign masked native reconstruction HCDR123 scope",
+      "tool": "local igdesign predict.py",
+      "version": "igdesign @70431eef; conda igdesign torch 2.15",
+      "inputs": [
+        {
+          "path": "inputs/execution_records/stage_manifest.json",
+          "sha256": "fbc325aea59c0905444f1db3f50f6564879f18b0c04b0556f0081645745bc4c3"
+        },
+        {
+          "path": "inputs/5J13.pdb",
+          "sha256": "6dbdb53362106b3f31cbeeca12848a1f7295270f31afb99d123d3e12e36a02f3"
+        }
+      ],
+      "parameters": {
+        "tool": "IgDesign @70431eef LMDesign+IgMPNN ACVR2B ckpts",
+        "budget": "10x10x1=100 samples/scope",
+        "temperatures": [
+          0.5,
+          0.5
+        ],
+        "independent_loss": true,
+        "condition_on_light_chain": true,
+        "condition_on_antigen": true,
+        "predict_light_chain": false,
+        "epitope": "all",
+        "memory_safe": "fp16 patch recipe run_igdesign_mmap.py",
+        "scopes": [
+          "HCDR3",
+          "HCDR123"
+        ]
+      },
+      "seed": 0,
+      "depends_on": [
+        "S0_identity_freeze"
+      ],
+      "outputs": [
+        {
+          "path": "raw/hcdr123_samples.csv"
+        },
+        {
+          "path": "raw/hcdr123_aar.json"
+        }
+      ],
+      "required_endpoints": [
+        "aar"
+      ],
+      "kind": "local",
+      "command": [
+        "/home/boltzmann10/anaconda3/envs/igdesign/bin/python",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/stage_driver.py",
+        "S1_generate_hcdr123"
+      ],
+      "cwd": ".",
+      "resources": {
+        "cpu": 4,
+        "ram_mb": 6000,
+        "gpu": true,
+        "gpu_mb": 20000
+      }
+    },
+    {
+      "id": "S2_validity_shortlist",
+      "workflow": "wfA_crystal_reference",
+      "operation": "V-01 validity, total CE, dedup, AAR tables, top-5 per scope + native control",
+      "tool": "local python",
+      "version": "stdlib/pandas",
+      "inputs": [
+        {
+          "path": "raw/hcdr3_samples.csv",
+          "from_stage": "S1_generate_hcdr3"
+        },
+        {
+          "path": "raw/hcdr3_aar.json",
+          "from_stage": "S1_generate_hcdr3"
+        },
+        {
+          "path": "raw/hcdr123_samples.csv",
+          "from_stage": "S1_generate_hcdr123"
+        },
+        {
+          "path": "raw/hcdr123_aar.json",
+          "from_stage": "S1_generate_hcdr123"
+        }
+      ],
+      "parameters": {
+        "CE": "sum ce_loss_independent_* per row",
+        "dedup": "exact CDR-string tuple per scope",
+        "top_n": 5,
+        "control": "native reference carried separately"
+      },
+      "seed": null,
+      "depends_on": [
+        "S1_generate_hcdr3",
+        "S1_generate_hcdr123"
+      ],
+      "outputs": [
+        {
+          "path": "tslp_results/candidates.csv"
+        },
+        {
+          "path": "tslp_results/designed_sequences.fasta"
+        },
+        {
+          "path": "tslp_results/shortlist_raw.csv"
+        },
+        {
+          "path": "inputs/selected_fv_sequences.fasta"
+        }
+      ],
+      "required_endpoints": [
+        "validity",
+        "aar",
+        "shortlist"
+      ],
+      "kind": "local",
+      "command": [
+        "/home/boltzmann10/anaconda3/envs/igdesign/bin/python",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/stage_driver.py",
+        "S2_validity_shortlist"
+      ],
+      "cwd": ".",
+      "resources": {
+        "cpu": 4,
+        "ram_mb": 4000,
+        "gpu": false
+      }
+    },
+    {
+      "id": "S3_predictor_structures",
+      "workflow": "wfA_crystal_reference",
+      "operation": "Predict Fv of shortlist + native control with ABB2/ABB3/ABB3-LM/ESMFold",
+      "tool": "local predictors",
+      "version": "ABB2 ImmuneBuilder rl_structure; ABB3 Zenodo11354577; ESMFold v0",
+      "inputs": [
+        {
+          "path": "inputs/selected_fv_sequences.fasta",
+          "from_stage": "S2_validity_shortlist"
+        },
+        {
+          "path": "inputs/5J13.pdb",
+          "sha256": "6dbdb53362106b3f31cbeeca12848a1f7295270f31afb99d123d3e12e36a02f3"
+        }
+      ],
+      "parameters": {
+        "predictors": [
+          "ABB2",
+          "ABB3",
+          "ABB3-LM",
+          "ESMFold"
+        ],
+        "n_sequences": 11,
+        "abb2": "rank-0 unrefined",
+        "esmfold": "25xG linker, 3 recycles",
+        "abb3_weights": "Zenodo 11354577"
+      },
+      "seed": null,
+      "depends_on": [
+        "S2_validity_shortlist"
+      ],
+      "outputs": [
+        {
+          "path": "raw/structures_meta.json"
+        },
+        {
+          "path": "raw/abb2_meta.json"
+        },
+        {
+          "path": "raw/abb3_meta.json"
+        },
+        {
+          "path": "raw/abb3lm_meta.json"
+        },
+        {
+          "path": "raw/esmfold_plddt.json"
+        }
+      ],
+      "required_endpoints": [
+        "scrmsd"
+      ],
+      "kind": "local",
+      "command": [
+        "/home/boltzmann10/anaconda3/envs/igdesign/bin/python",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/stage_driver.py",
+        "S3_predictor_structures"
+      ],
+      "cwd": ".",
+      "resources": {
+        "cpu": 4,
+        "ram_mb": 6000,
+        "gpu": true,
+        "gpu_mb": 22000
+      }
+    },
+    {
+      "id": "S4_scrmsd_package",
+      "workflow": "wfA_crystal_reference",
+      "operation": "S-01 scRMSD, benchmark comparison, metrics.json, report.md",
+      "tool": "local python",
+      "version": "stdlib/numpy",
+      "inputs": [
+        {
+          "path": "raw/structures_meta.json",
+          "from_stage": "S3_predictor_structures"
+        },
+        {
+          "path": "inputs/selected_fv_sequences.fasta",
+          "from_stage": "S2_validity_shortlist"
+        },
+        {
+          "path": "tslp_results/shortlist_raw.csv",
+          "from_stage": "S2_validity_shortlist"
+        }
+      ],
+      "parameters": {
+        "alignment": "Kabsch 230 Fv CA",
+        "regions": [
+          "hcdr1",
+          "hcdr2",
+          "hcdr3",
+          "hcdr123",
+          "fv"
+        ],
+        "units": "Angstrom",
+        "ranking": "mean HCDR123 scRMSD ascending"
+      },
+      "seed": null,
+      "depends_on": [
+        "S3_predictor_structures",
+        "S2_validity_shortlist"
+      ],
+      "outputs": [
+        {
+          "path": "tslp_results/metrics.json"
+        },
+        {
+          "path": "tslp_results/benchmark_comparison.csv"
+        },
+        {
+          "path": "tslp_results/shortlist.csv"
+        },
+        {
+          "path": "tslp_results/report.md"
+        },
+        {
+          "path": "raw/scrmsd_all.json"
+        }
+      ],
+      "required_endpoints": [
+        "scrmsd",
+        "shortlist",
+        "benchcmp"
+      ],
+      "kind": "local",
+      "command": [
+        "/home/boltzmann10/anaconda3/envs/igdesign/bin/python",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/stage_driver.py",
+        "S4_scrmsd_package"
+      ],
+      "cwd": ".",
+      "resources": {
+        "cpu": 4,
+        "ram_mb": 4000,
+        "gpu": false
+      }
+    },
+    {
+      "id": "S5_wfb_diagnostic",
+      "workflow": "wfB_self_reference",
+      "operation": "S-01 self-reference diagnostic: each predictor prediction of native as its own target; labelled non-comparable",
+      "tool": "local python",
+      "version": "stdlib/numpy",
+      "inputs": [
+        {
+          "path": "raw/structures_meta.json",
+          "from_stage": "S3_predictor_structures"
+        },
+        {
+          "path": "inputs/selected_fv_sequences.fasta",
+          "from_stage": "S2_validity_shortlist"
+        }
+      ],
+      "parameters": {
+        "reference": "per-predictor own native prediction",
+        "comparability": "non-comparable to released crystal values",
+        "purpose": "cancel systematic predictor bias; sensitivity check"
+      },
+      "seed": null,
+      "depends_on": [
+        "S3_predictor_structures",
+        "S2_validity_shortlist"
+      ],
+      "outputs": [
+        {
+          "path": "raw/wfb_self_reference_metrics.json"
+        },
+        {
+          "path": "tslp_results/wfb_comparison.csv"
+        }
+      ],
+      "required_endpoints": [
+        "scrmsd"
+      ],
+      "kind": "local",
+      "command": [
+        "/home/boltzmann10/anaconda3/envs/igdesign/bin/python",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/stage_driver.py",
+        "S5_wfb_diagnostic"
+      ],
+      "cwd": ".",
+      "resources": {
+        "cpu": 4,
+        "ram_mb": 4000,
+        "gpu": false
+      }
+    }
+  ]
+}

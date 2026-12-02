@@ -1,0 +1,778 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_015_il36r_igdesign_cdr_redesign",
+  "run_id": "20261128_051909_472466",
+  "phase": "research",
+  "worker": "antibody-workflow-scientist-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "native_run_id": "sa-0-5c6610d6",
+  "parent_native_run_id": "sa-0-63fc2ba3",
+  "record_kind": "monoclonal_workflow_portfolio",
+  "authorized_objective": "Compose a compact reviewed executable portfolio of >=2 genuinely distinct design graphs (changed design/sampling hypothesis) plus a matched native-first ABB2/ABB3 experimental-reference structural evaluation plan. Portfolio/research only; MAIN executes all science.",
+  "scope_statement": "No design/prediction/property/benchmark model run; no job submitted/polled/downloaded; no upload/install; no ledger/DB/grant/provider/permission change. 28 accepted jobs and all frozen prior bundle bytes preserved. All tool paths below were checked read-only for existence and exact dependent-record hashes were verified unchanged.",
+  "dependent_records_verified": [
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/antigen_research_record.json",
+      "sha256": "5d298d64513952ee5b546d6c22d0e619f5abbb8e6de63574ff42784c86a4cd90",
+      "native_run_id": "sa-0-8ff5967c",
+      "verification": "sha256 recomputed and matched"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/tool_scout_record.json",
+      "sha256": "5b023698af3ede2aaccf39e8e8ca5379dc25da925d577322faa7c4c890ce8283",
+      "native_run_id": "sa-0-50122470",
+      "verification": "sha256 recomputed and matched"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/benchmark_audit_record.json",
+      "sha256": "8ba2eaae3547f25f6985b60c9190cc5d037a16e310aa4cb446c0834622abad52",
+      "native_run_id": "sa-1-8561210a",
+      "verification": "sha256 recomputed and matched"
+    }
+  ],
+  "frozen_reference_contract": {
+    "experimental_reference": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/inputs/6u6u.pdb",
+    "experimental_reference_sha256": "0394e403b0bea88fb6b38f96b489214a39446a99ca4e0b5060ed1643464b0d5b",
+    "note": "Use ONE experimental reference for both predictors. The trimmed complex_hlr_6u6u.pdb (sha 0c41871ea7e8fdeaa9d77e83d9636d50d9697783a8cc496358bc7538b1f9a7a0) is the geometry-provenance file for chain counts (H 221=VH+CH1, L 214=VL+CL, R 197=IL-36R D1D2); do NOT mix raw and trimmed files when mapping residues.",
+    "chain_map": "H = first 119 resolved VH residues; L = first 108 resolved VL residues; R = IL-36R D1D2 interface context only",
+    "native_vh119": "QVQLVQSGAEVKKPGASVKVSCKASGYSFTSSWIHWVKQAPGQGLEWMGEINPGNVRTNYNENFRNKVTMTVDTSISTAYMELSRLRSDDTAVYYCTVVFYGEPYFPYWGQGTLVTVSS",
+    "native_vl108": "QIVLTQSPGTLSLSPGERATMTCTASSSVSSSYFHWYQQKPGQAPRLWIYRTSRLASGVPDRFSGSGSGTDFTLTISRLEPEDAATYYCHQFHRSPLTFGAGTKLEIK",
+    "native_hcdrs": {
+      "HCDR1": "GYSFTSSW",
+      "HCDR2": "INPGNVRT",
+      "HCDR3": "TVVFYGEPYFPY"
+    },
+    "editable": "VH 0-based 25-32/50-57/96-107 (= full-H author 1-based 26-33/51-58/97-108), PDB author/positional basis, no insertion codes",
+    "protected": "whole VL (native VL108 in every candidate), VH framework, antigen chain R, all disallowed positions",
+    "false_endpoint_prohibited": "No native-self-zero improvement endpoint and no predicted-native reference. Native is a separate reproduction-control baseline, not an eligible designed winner."
+  },
+  "shared_preparation": {
+    "stage_id": "workflow.00",
+    "name": "Shared frozen-reference and panel preparation (qualified, executed once before any arm)",
+    "depends_on": [],
+    "operations": [
+      "Freeze experimental 6u6u.pdb reference + chain/residue map + CDR masks + native sequences in <phase>/configs/frozen_reference.json; verify sha 0394e403...d5b.",
+      "Record the pre-frozen scoring rules (E1-E4, tolerances, ranking objective) in <phase>/configs/frozen_evaluation.json BEFORE observing any new structural value.",
+      "Author and self-test <phase>/src/code/eval_abb3_scrmsd.py (Task15-matched) — see workflow.05 prerequisite; this is a blocking prerequisite for the ABB3 endpoint.",
+      "Assemble the common panel as the union of selected candidates from workflow.01/.02/.03; dedup by exact full Fv sequence across arms; cap 24 distinct candidates + 1 native control; justify any amendment in writing before scoring."
+    ],
+    "counting": "Track separately, per arm and overall: draws, unique sequences, eligible designs, selected candidates, structurally evaluated members; missing values are never zero and never favorable.",
+    "dedup_rule": "Key = exact (VH119,VL108) concatenated sequence; first occurrence by stable arm order workflow.01 < workflow.02 < workflow.03 retained; duplicates dropped and logged; native kept as its own control slot.",
+    "artifacts": [
+      "<phase>/configs/frozen_reference.json",
+      "<phase>/configs/frozen_evaluation.json",
+      "<phase>/results/il36r_results/raw/panel_manifest.json"
+    ]
+  },
+  "workflows": [
+    {
+      "id": "workflow.01",
+      "design_family": "DESIGN-A",
+      "label": "HONEST REUSE / RESELECT — no new model draws; NOT new generation, NOT native passthrough",
+      "name": "Corrected-likelihood + per-CDR max-min diversity reselection from EXISTING pools",
+      "scientific_question": "Can corrected likelihood ranking combined with per-CDR diversity over already-generated pools surface candidates closer to experimental 6U6U than the prior wrong-direction single-metric selection, with zero new draws?",
+      "changed_hypothesis_vs_prior": "Prior selected by a single metric with AntiBMPNN ranked DESCENDING by score (wrong: that picks worst likelihood). New objective: corrected lower-is-better likelihood (IgDesign CE ascending; AntiBMPNN NLL ascending) filtered to the best-likelihood quartile, then greedy max-min Hamming diversity across CDR tuples at editable positions. Different selection hypothesis, not a relabelled seed/sample.",
+      "inputs": [
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/il36r_results/raw/hcdr3_100.csv",
+          "rows": 100,
+          "columns": [
+            "hcdr3",
+            "ce_loss_independent_hcdr3"
+          ]
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/il36r_results/raw/hcdr123_100.csv",
+          "rows": 100,
+          "columns": [
+            "hcdr1",
+            "hcdr2",
+            "hcdr3",
+            "ce_loss_independent_hcdr1",
+            "ce_loss_independent_hcdr2",
+            "ce_loss_independent_hcdr3"
+          ]
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/il36r_results/raw/hcdr3_1shot.csv",
+          "rows": 1,
+          "note": "seed-0 one-shot pool"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/il36r_results/raw/hcdr123_1shot.csv",
+          "rows": 1,
+          "note": "seed-0 one-shot pool"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/il36r_results/raw/antibmpnn_hcdr3_results.csv",
+          "rows": 40,
+          "columns": [
+            "pdb_name",
+            "heavy_chain",
+            "light_chain",
+            "sample",
+            "score",
+            "seq_recovery"
+          ],
+          "sha256": "bab3cf42e74e602eea511b0273f9c9d5b497a6a648f8178010276082847fcc72"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/il36r_results/raw/antibmpnn_hcdr123_results.csv",
+          "rows": 40,
+          "columns": [
+            "pdb_name",
+            "heavy_chain",
+            "light_chain",
+            "sample",
+            "score",
+            "seq_recovery"
+          ],
+          "sha256": "bad1e93c150bc3964de0fb7a6618c2374678390c914bf152e0c05095d48b8b89"
+        }
+      ],
+      "nodes_and_dependencies": [
+        {
+          "node": "A1.load_pools",
+          "depends_on": [
+            "workflow.00"
+          ],
+          "op": "parse 6 CSV pools (282 total rows), echo columns/row counts"
+        },
+        {
+          "node": "A2.assert_integrity",
+          "depends_on": [
+            "A1.load_pools"
+          ],
+          "op": "for each row assert native sequence outside VH 0-based 25-32/50-57/96-107 (= full-H author 1-based 26-33/51-58/97-108), PDB author/positional basis, no insertion codes and native VL; drop+log violators"
+        },
+        {
+          "node": "A3.corrected_rank",
+          "depends_on": [
+            "A2.assert_integrity"
+          ],
+          "op": "IgDesign: ascending summed CE; AntiBMPNN: ascending score (masked NLL); record corrected rank"
+        },
+        {
+          "node": "A4.quartile_maxmin",
+          "depends_on": [
+            "A3.corrected_rank"
+          ],
+          "op": "keep best-likelihood quartile per pool, dedup CDR tuples, greedy max-min Hamming across CDR tuples until budget"
+        },
+        {
+          "node": "A5.emit",
+          "depends_on": [
+            "A4.quartile_maxmin"
+          ],
+          "op": "write selection JSON + FASTA/CSV; hand to workflow.00 panel assembly"
+        }
+      ],
+      "tools_env_versions": {
+        "interpreter": "system python3 (standard library csv/json only)",
+        "gpu": false,
+        "new_model_calls": 0,
+        "runner": "<phase>/src/code/designA_reselect.py (MAIN authors, deterministic)"
+      },
+      "command_skeleton": "python3 <phase>/src/code/designA_reselect.py --pools <raw dir> --out <phase>/results/il36r_results/raw/designA_selection.json",
+      "budget": {
+        "new_draws": 0,
+        "gpu": false,
+        "seed": "none (deterministic)",
+        "select_cap": "<=6 per mask scope, global <=24 distinct + native"
+      },
+      "masks": "VH 0-based 25-32/50-57/96-107 (= full-H author 1-based 26-33/51-58/97-108), PDB author/positional basis, no insertion codes",
+      "zero_protection_assertions": "zero outside-mask edits, native VL exact, framework exact, antigen untouched, exact two-chain sequence echo before scoring",
+      "controls": "Native baseline carried separately; selection uses ONLY design-stage likelihood+diversity — no evaluator-native-recovery oracle, no structural value used to pick candidates.",
+      "endpoint": "Feeds common panel; scored under workflow.04/05. Prospective ranking is blind to structural outcome.",
+      "stopping_conditions": [
+        "any row failing outside-mask/VL assertion is dropped and logged",
+        "if zero eligible rows remain, DESIGN-A contributes zero candidates (honest, not a tool failure)",
+        "global 24-distinct cap reached -> stop adding"
+      ],
+      "same_operation_alternatives": "None required (deterministic CPU operation on frozen pools).",
+      "expected_artifacts": [
+        "<phase>/results/il36r_results/raw/designA_selection.json",
+        "<phase>/results/il36r_results/raw/designA_selected.fasta"
+      ],
+      "resource_class": "CPU-light, no GPU, no shared lock needed",
+      "linked_source_findings": [
+        "scout.01",
+        "bench.01",
+        "bench.02",
+        "antigen.02"
+      ]
+    },
+    {
+      "id": "workflow.02",
+      "design_family": "DESIGN-B",
+      "label": "NEW GENERATION — genuinely changed conditioning + sampling hypothesis",
+      "name": "New local IgDesign inverse folding conditioned on explicit IL-36R D1D2 interface epitope set",
+      "scientific_question": "Does explicit antigen-interface epitope conditioning plus a changed LM/MPNN budget and output temperature with a new seed yield designs closer to experimental 6U6U than the prior 'all'-antigen seed-0 sampling?",
+      "changed_hypothesis_vs_prior": "Prior: epitope_idxs_or_all='all', 10 decoding orders x 10 PMpNN x 1 LM, temp 0.5, seed 0, independent_loss=true, condition_on_light=true, condition_on_antigen=true, predict_light=false. Changed: epitope_idxs_or_all = explicit H/R contact residue list derived from 6U6U (NOT 'all'); changed lmdesign_num_decoding_orders / num_pmpnn_seqs / num_lm_seqs; changed lmdesign_output_logit_temperature; new random_seed. Keeps predict_light_chain=false so native VL is preserved (runner forbids condition_on_light_chain and predict_light_chain both true).",
+      "inputs": [
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/inputs/6u6u.pdb",
+          "sha256": "0394e403b0bea88fb6b38f96b489214a39446a99ca4e0b5060ed1643464b0d5b",
+          "role": "structure backbone for inverse folding"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/inputs/complex_hlr_6u6u.pdb",
+          "sha256": "0c41871ea7e8fdeaa9d77e83d9636d50d9697783a8cc496358bc7538b1f9a7a0",
+          "role": "derive H/R interface contact epitope residue set"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/inputs/Spesolimab-IL36R.csv",
+          "sha256": "5ee0782ad74cd0a5b955403ee5ee9fd374df6503be964f25a559a9c6670244ca",
+          "role": "identity/positive-control context only"
+        }
+      ],
+      "nodes_and_dependencies": [
+        {
+          "node": "B0.derive_epitope",
+          "depends_on": [
+            "workflow.00"
+          ],
+          "op": "compute H/R interface contact residues from complex_hlr_6u6u.pdb; freeze list in config"
+        },
+        {
+          "node": "B1.config",
+          "depends_on": [
+            "B0.derive_epitope"
+          ],
+          "op": "author <phase>/configs/igdesign_alt_interface.yaml with changed bits; record seed and budget"
+        },
+        {
+          "node": "B2.generate",
+          "depends_on": [
+            "B1.config",
+            "GPU lock"
+          ],
+          "op": "run run_igdesign.py under shared exclusive GPU/RAM locks, 2 GiB reserve, one heavy job, remeasure resources at launch"
+        },
+        {
+          "node": "B3.assert",
+          "depends_on": [
+            "B2.generate"
+          ],
+          "op": "assert zero outside-mask edits, native VL exact, framework exact"
+        },
+        {
+          "node": "B4.dedup_select",
+          "depends_on": [
+            "B3.assert",
+            "workflow.01.A5.emit"
+          ],
+          "op": "dedup vs pools and DESIGN-A, greedy diverse selection, cap global 24+native"
+        },
+        {
+          "node": "B5.emit",
+          "depends_on": [
+            "B4.dedup_select"
+          ],
+          "op": "write designB_draws.csv + designB_selected.fasta; hand to panel assembly"
+        }
+      ],
+      "tools_env_versions": {
+        "interpreter": "/home/boltzmann10/anaconda3/envs/igdesign/bin/python (Py3.11, torch 2.15.0+cu132)",
+        "runner": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/code/run_igdesign.py",
+        "runner_sha256": "be5c23c82ad6681fae8b8d66992c9713126c558fd803cc84277ddf206d7f8c95",
+        "repo": "/home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign (pinned 70431eef...)",
+        "lm_checkpoint": "/home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign/ckpts/igdesign_acvr2b_holdout.ckpt (11506422598 bytes, PRESENT)",
+        "pmpnn_checkpoint": "/home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign/ckpts/igmpnn_acvr2b_holdout.ckpt (6774680 bytes, PRESENT)"
+      },
+      "command_skeleton": "env -u PYTHONPATH -u PYTHONHOME -u VIRTUAL_ENV /home/boltzmann10/anaconda3/envs/igdesign/bin/python /home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/code/run_igdesign.py --config <phase>/configs/igdesign_alt_interface.yaml",
+      "budget": {
+        "max_draws_per_scope": 100,
+        "scopes": [
+          "HCDR3",
+          "HCDR123"
+        ],
+        "new_seed": 1,
+        "temperature": "changed and frozen in config",
+        "select_cap": "bounded, global <=24 distinct + native"
+      },
+      "masks": "VH 0-based 25-32/50-57/96-107 (= full-H author 1-based 26-33/51-58/97-108), PDB author/positional basis, no insertion codes",
+      "zero_protection_assertions": "zero outside-mask edits, native VL exact, framework exact, antigen untouched, exact two-chain sequence echo before scoring; predict_light_chain=false guarantees native VL not regenerated",
+      "controls": "Native baseline separate; interface epitope list frozen before generation; no evaluator feedback into sampling.",
+      "endpoint": "Feeds common panel; scored blind under workflow.04/05.",
+      "resources": "~11.5 GB checkpoint + ~5.5 GB ESM2 fp16 fits 24 GB RTX 3090 (prior verified); shared exclusive GPU/RAM locks, 2 GiB reserve, one heavy GPU job at a time, no eviction/swap clearing; remeasure GPU/RAM at launch.",
+      "stopping_conditions": [
+        "OOM / checkpoint load failure / lock unavailable -> DESIGN-B blocked, do NOT force a favorable replacement",
+        "outside-mask or VL violation in a generated sequence -> drop+log",
+        "global 24-distinct cap -> stop"
+      ],
+      "same_operation_alternatives": "If local IgDesign is infeasible under locks: ONE NEW AntiBMPNN generation by MAIN via deferred boltzmann_submit with changed mask/temperature/seed (new submission only; NEVER resubmit accepted jobs 6b0a6b8e1505444128c173e8 / 6b0a6b9cf6e78e99d59f7937), explicitly authorized by MAIN before use. ABB3-LM is an evaluator, not a generator.",
+      "expected_artifacts": [
+        "<phase>/configs/igdesign_alt_interface.yaml",
+        "<phase>/results/il36r_results/raw/designB_draws.csv",
+        "<phase>/results/il36r_results/raw/designB_selected.fasta"
+      ],
+      "resource_class": "GPU-heavy, shared locks required",
+      "linked_source_findings": [
+        "scout.01",
+        "antigen.01",
+        "antigen.02",
+        "bench.01"
+      ]
+    },
+    {
+      "id": "workflow.03",
+      "design_family": "DESIGN-C",
+      "label": "LOCAL OPTIMIZATION — conservative restricted mutation; NOT de-novo generation, NOT native passthrough",
+      "name": "Conservative restricted-mutation design preserving native loop geometry",
+      "scientific_question": "Do minimal BLOSUM62>=0 conservative substitutions at editable CDR positions under native loop geometry improve whole-Fv backbone fidelity to experimental 6U6U?",
+      "changed_hypothesis_vs_prior": "Prior arms make many-residue de-novo CDR sequence changes. This arm tests only single/double conservative chemistry-preserving substitutions at editable positions with all other CDR coordinates/sequence identical to native; explicitly an OPTIMIZATION around native geometry, each candidate differing from native at >=1 allowed position (so not native passthrough).",
+      "inputs": [
+        {
+          "path": "native VH119/VL108 sequences (frozen_reference_contract)",
+          "role": "template"
+        },
+        {
+          "path": "BLOSUM62 matrix (standard)",
+          "role": "substitution filter"
+        }
+      ],
+      "nodes_and_dependencies": [
+        {
+          "node": "C1.enumerate",
+          "depends_on": [
+            "workflow.00"
+          ],
+          "op": "from native VH119 substitute allowed single/double positions with BLOSUM62>=0; keep VL/framework fixed"
+        },
+        {
+          "node": "C2.assert",
+          "depends_on": [
+            "C1.enumerate"
+          ],
+          "op": "assert >=1 edit inside editable positions, zero outside-mask edits, native VL exact"
+        },
+        {
+          "node": "C3.dedup_select",
+          "depends_on": [
+            "C2.assert",
+            "workflow.01.A5.emit",
+            "workflow.02.B5.emit"
+          ],
+          "op": "drop collisions with other arms, diverse subset, cap global 24+native"
+        },
+        {
+          "node": "C4.emit",
+          "depends_on": [
+            "C3.dedup_select"
+          ],
+          "op": "write designC_selected.fasta/.csv"
+        }
+      ],
+      "tools_env_versions": {
+        "interpreter": "system python3 (standard library)",
+        "gpu": false,
+        "runner": "<phase>/src/code/designC_restricted.py (MAIN authors)"
+      },
+      "command_skeleton": "python3 <phase>/src/code/designC_restricted.py --out <phase>/results/il36r_results/raw/designC_selected.fasta",
+      "budget": {
+        "new_draws": "bounded deterministic enumeration",
+        "gpu": false,
+        "seed": "none",
+        "select_cap": "remaining slots under 24 distinct + native"
+      },
+      "masks": "VH 0-based 25-32/50-57/96-107 (= full-H author 1-based 26-33/51-58/97-108), PDB author/positional basis, no insertion codes",
+      "zero_protection_assertions": "zero outside-mask edits, native VL exact, framework exact, antigen untouched, exact two-chain sequence echo before scoring; each candidate differs from native at >=1 editable position",
+      "controls": "Native template retained as its own control; optimization candidates never counted as native recovery.",
+      "endpoint": "Feeds common panel; scored blind under workflow.04/05.",
+      "stopping_conditions": [
+        "all enumerated candidates collide with other arms -> DESIGN-C contributes fewer/zero (honest)",
+        "global 24-distinct cap -> stop"
+      ],
+      "same_operation_alternatives": "IgDesign with a single-CDR restricted position list + low temperature is the closest model-based surrogate (workflow.02 path with restricted mask), but would change the hypothesis to model sampling — keep DESIGN-C labelled rule-based optimization.",
+      "expected_artifacts": [
+        "<phase>/results/il36r_results/raw/designC_selected.fasta",
+        "<phase>/results/il36r_results/raw/designC_selected.csv"
+      ],
+      "resource_class": "CPU-light, no GPU, no shared lock",
+      "setup_requirement": "setup-required: MAIN must author the deterministic rule-based script; no dedicated qualified restricted-mutation antibody tool with exposed local API was confirmed.",
+      "linked_source_findings": [
+        "scout.01",
+        "antigen.02"
+      ]
+    },
+    {
+      "id": "workflow.04",
+      "design_family": "EVAL-ABB2",
+      "label": "MATCHED NATIVE-FIRST STRUCTURAL EVALUATION (ABB2)",
+      "name": "ABB2 whole-Fv backbone RMSD to experimental 6U6U, native control FIRST",
+      "scientific_question": "Under the frozen matched protocol, how close is each arm's whole-Fv backbone to experimental 6U6U relative to the native control and the prior negative panel?",
+      "nodes_and_dependencies": [
+        {
+          "node": "E2A.native_gate",
+          "depends_on": [
+            "workflow.00"
+          ],
+          "op": "score unmodified native VH119/VL108 FIRST; identity test + non-trivial Kabsch test; gate against published native row with pre-frozen tolerance 0.50 A/CDR, 0.30 A/Fv"
+        },
+        {
+          "node": "E2B.predict",
+          "depends_on": [
+            "E2A.native_gate",
+            "GPU lock"
+          ],
+          "op": "ABodyBuilder2 rank-0 unrefined prediction for NEW panel members via run_abb2_lib.py; deterministic, no exposed seed"
+        },
+        {
+          "node": "E2C.score",
+          "depends_on": [
+            "E2B.predict"
+          ],
+          "op": "eval_abb2_scrmsd.py: sequence echo, single framework Kabsch, regional RMSDs in same frame"
+        },
+        {
+          "node": "E2D.report",
+          "depends_on": [
+            "E2C.score"
+          ],
+          "op": "old/new/native three-way under same predictor; improvement = native_rmsd - candidate_rmsd"
+        }
+      ],
+      "tools_env_versions": {
+        "interpreter": "/home/boltzmann10/anaconda3/envs/rl_structure/bin/python (Py3.10.20, torch 2.10.0+cu128)",
+        "ImmuneBuilder": "confirmed at /home/boltzmann10/anaconda3/envs/rl_structure/lib/python3.10/site-packages/ImmuneBuilder (ABB2 import OK)",
+        "predictor": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/code/run_abb2_lib.py (ABodyBuilder2 rank-0, best=ab.ranking[0], save_single_unrefined(index=best))",
+        "evaluator": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/code/eval_abb2_scrmsd.py",
+        "evaluator_sha256": "153874c2589353aec30420b750197f2cbaff86b57c8149805d4a2a21f74a811a",
+        "helper": "structural_metrics.superpose_all/regional_rmsds sha b0ca3bec74b1866b0b9df4ac9fa380b911c7e784b47801dc1c12aad9f2ca9751"
+      },
+      "command_skeleton": "env -u PYTHONPATH -u PYTHONHOME -u VIRTUAL_ENV /home/boltzmann10/anaconda3/envs/rl_structure/bin/python /home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/code/eval_abb2_scrmsd.py  (native FIRST, then candidates; writes <phase>/results/il36r_results/raw/abb2_scrmsd.json)",
+      "protocol": "EXPERIMENTAL 6u6u.pdb; VH first119 H, VL first108 L; atoms N/CA/C/O; ONE Kabsch on VH+VL framework excluding VH CDRs (0-based 25-32/50-57/96-107) and VL CDRs (1-based 24-34/50-56/89-97); regions HCDR1[25:33]/HCDR2[50:58]/HCDR3[96:108]/union HCDR123/whole Fv; no per-region refit; angstrom; lower=closer; exact two-chain sequence echo before scoring.",
+      "native_control": "prior LOCAL native gate PASS, native Fv 0.4611 A (deviations 0.327/0.262/0.093/0.200/0.083 vs published native row); published ABB2 native row HCDR1 .6209/HCDR2 .3009/HCDR3 .6636/HCDR123 .5699/Fv .3777 from amendment_E3_frozen.json (sha c0a4836b4fe79d1adb87f775ebb01a089a0b4ddbab1127e230a83e027849801d).",
+      "endpoints_E1_E4": {
+        "E1": "native reproduction control scored FIRST per predictor; gate against pre-frozen tolerance; a failed gate blocks that predictor's comparison, no threshold retune",
+        "E2": "per-arm whole-Fv backbone RMSD to experimental 6U6U (lower closer), per-CDR values secondary in same frame without refit",
+        "E3": "old-vs-new-vs-native three-way under the SAME predictor; native is separate baseline not eligible winner; preserve predictor disagreement",
+        "E4": "improvement = native_rmsd - candidate_rmsd within predictor; missing value is neither failure nor favorable zero"
+      },
+      "resource_class": "GPU-heavy for predictions (shared locks), CPU-light for scoring",
+      "stopping_conditions": [
+        "native gate FAIL -> block ABB2 comparison, preserve values, do not retune",
+        "sequence echo mismatch -> drop member and log",
+        "valid negative (all candidates worse than native) is a scientific outcome, NOT a tool failure -> retain, no replacement search"
+      ],
+      "same_operation_alternatives": "None; evaluator is frozen and self-tested. Do not switch to a different ABB2 model selection (rank-0 only) after seeing values.",
+      "expected_artifacts": [
+        "<phase>/results/il36r_results/raw/abb2_scrmsd.json",
+        "<phase>/results/il36r_results/raw/abb2_structures/"
+      ],
+      "linked_source_findings": [
+        "bench.03",
+        "scout.02",
+        "antigen.03"
+      ]
+    },
+    {
+      "id": "workflow.05",
+      "design_family": "EVAL-ABB3",
+      "label": "MATCHED NATIVE-FIRST STRUCTURAL EVALUATION (ABB3) — BLOCKED UNTIL EVALUATOR AUTHORED",
+      "name": "ABB3 whole-Fv backbone RMSD to experimental 6U6U, native control FIRST (onehot and LM routes kept separate)",
+      "scientific_question": "Do the ABB3 onehot and language-model routes independently reproduce native and rank the panel against experimental 6U6U under the SAME matched geometry as ABB2, without predictor averaging?",
+      "prerequisite": "MAIN MUST author a NEW Task15-matched ABB3 scRMSD evaluator (<phase>/src/code/eval_abb3_scrmsd.py) mirroring eval_abb2_scrmsd.py geometry BEFORE any ABB3 scoring. The only available scRMSD script (Task16 compute_scrmsd.py sha 58431038a1d8b76b83be2d341f9791ea03c1ef30196713d2955417a3c55d36b5) targets 5J13, CA-only, VH122/VL108, is NON-TRANSFERABLE and MUST NOT be used.",
+      "nodes_and_dependencies": [
+        {
+          "node": "E3A.author_evaluator",
+          "depends_on": [],
+          "op": "MAIN writes and self-tests eval_abb3_scrmsd.py (6U6U VH119/VL108, N/CA/C/O framework Kabsch, VH/VL CDR exclusions, sequence echo, native-first gate)",
+          "blocking": true
+        },
+        {
+          "node": "E3B.declare_band",
+          "depends_on": [
+            "E3A.author_evaluator"
+          ],
+          "op": "declare ABB3 native reproduction tolerance band BEFORE measuring any value"
+        },
+        {
+          "node": "E3C.native_gate",
+          "depends_on": [
+            "E3B.declare_band"
+          ],
+          "op": "score native FIRST under each declared route; identity + non-trivial Kabsch; gate against declared band"
+        },
+        {
+          "node": "E3D.predict",
+          "depends_on": [
+            "E3C.native_gate",
+            "GPU lock"
+          ],
+          "op": "ABB3 predictions via run_abb3_lib.py for variant abb3 (onehot/plddt ckpt) and/or abb3lm (language ckpt); routes are SEPARATE endpoints"
+        },
+        {
+          "node": "E3E.score",
+          "depends_on": [
+            "E3D.predict"
+          ],
+          "op": "eval_abb3_scrmsd.py per route; keep each route's values separate; no averaging"
+        },
+        {
+          "node": "E3F.report",
+          "depends_on": [
+            "E3E.score"
+          ],
+          "op": "old/new/native under each route separately; record predictor disagreement"
+        }
+      ],
+      "tools_env_versions": {
+        "interpreter": "/home/boltzmann10/anaconda3/envs/igdesign/bin/python (Py3.11 torch 2.15.0+cu132) — ONLY env where abodybuilder3 imports cleanly with lightning",
+        "predictor": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/run_abb3_lib.py",
+        "predictor_sha256": "7cf7677102556ba90e5ed4ebd87b2d50f1f8c98fbde5a77882118befffad69af",
+        "repo": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/abb3_repo (Exscientia/ABodyBuilder3)",
+        "onehot_plddt_ckpt": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/abb3_weights/plddt-loss/best_second_stage.ckpt (86999570 bytes, cached Zenodo 11354577)",
+        "language_ckpt": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/abb3_weights/language-loss/best_second_stage.ckpt (88536402 bytes, cached Zenodo 11354577)"
+      },
+      "command_skeleton": "NEW predictions: env -u PYTHONPATH -u PYTHONHOME -u VIRTUAL_ENV /home/boltzmann10/anaconda3/envs/igdesign/bin/python /home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/run_abb3_lib.py (staged NEW panel, variant abb3 and/or abb3lm); then python3 <phase>/src/code/eval_abb3_scrmsd.py (native FIRST).",
+      "protocol": "Identical matched geometry to workflow.04 against EXPERIMENTAL 6u6u.pdb; onehot (plddt-loss ckpt) and LM (ProtT5 language ckpt) are SEPARATE predictor/protocol endpoints; expose model pLDDT if available (PDB b-factor is placeholder zeros, NOT pLDDT); Task16 numbers are 5J13 source context and MUST NOT be imported as Task15 values.",
+      "endpoints_E1_E4": "Same E1-E4 as workflow.04, applied per declared ABB3 route; native baseline separate; no threshold retuning after observing values.",
+      "resource_class": "GPU-heavy for predictions (shared locks), CPU-light for scoring",
+      "stopping_conditions": [
+        "evaluator not authored/self-tested -> ABB3 endpoint BLOCKED (coverage gap reported honestly)",
+        "native gate FAIL -> block that route's comparison; preserve discordant predictors, never choose a favorable one",
+        "never substitute ABB2 values into an ABB3 column; no predictor averaging or calibrated composite"
+      ],
+      "same_operation_alternatives": "If ABB3 remains unavailable, record exact coverage and execute the feasible matched alternative (ABB2 alone) rather than substituting values; label the missing endpoint explicitly.",
+      "expected_artifacts": [
+        "<phase>/src/code/eval_abb3_scrmsd.py",
+        "<phase>/results/il36r_results/raw/abb3_scrmsd.json",
+        "<phase>/results/il36r_results/raw/abb3lm_scrmsd.json"
+      ],
+      "linked_source_findings": [
+        "scout.02",
+        "bench.03",
+        "antigen.03"
+      ]
+    }
+  ],
+  "conditional_priorities": [
+    {
+      "rank": 0,
+      "stage": "workflow.05.E3A / workflow.00",
+      "decision": "Author and self-test the Task15-matched ABB3 evaluator and freeze E1-E4 + tolerances BEFORE any scoring. This is the gating prerequisite, not a design arm.",
+      "failure_disables": "ABB3 endpoint only (workflow.05); ABB2 and design arms remain executable."
+    },
+    {
+      "rank": 1,
+      "stage": "workflow.01 (DESIGN-A)",
+      "decision": "Run FIRST: CPU-only, deterministic, zero new draws, no GPU lock. Produces the reselection candidate subset while GPU locks may be held by other work.",
+      "failure_disables": "Nothing else; a zero-eligible outcome simply contributes no candidates."
+    },
+    {
+      "rank": 2,
+      "stage": "workflow.02 (DESIGN-B)",
+      "decision": "Run SECOND: the one GPU-backed genuinely-new-generation arm. Requires shared GPU/RAM locks and remeasured free memory.",
+      "failure_disables": "Only DESIGN-B. Do NOT force a replacement: retain DESIGN-A/C and, if MAIN explicitly authorizes a same-objective alternative, use ONE NEW AntiBMPNN via deferred boltzmann_submit (never a resubmission). A valid negative is retained, not replaced."
+    },
+    {
+      "rank": 3,
+      "stage": "workflow.03 (DESIGN-C)",
+      "decision": "Run THIRD/optional: CPU-light rule-based optimization; executes even if DESIGN-B is blocked.",
+      "failure_disables": "Nothing; honest fewer/zero contribution."
+    },
+    {
+      "rank": 4,
+      "stage": "workflow.04 then workflow.05",
+      "decision": "Evaluate the common panel native-FIRST: ABB2 first (frozen, self-tested), then ABB3 per route once its evaluator exists and native gate passes.",
+      "failure_disables": "A failed native gate blocks that predictor only; the other predictor's values are kept separate."
+    }
+  ],
+  "score_direction_reconciliation": {
+    "status": "scout and benchmark AGREE — no conflict to resolve",
+    "igdesign_ce": "Both scout.01 and bench.01: LOWER cross-entropy is better (ascending). Prior ascending-CE selection was correct.",
+    "antibmpnn_score": "Both scout.01 and bench.01: CSV 'score' = ProteinMPNN masked NLL (negative log-likelihood); LOWER is better (ascending). Prior ranking used DESCENDING score and therefore selected worst-likelihood samples — this was WRONG and is corrected in workflow.01.",
+    "corrected_lowest_nll_examples": {
+      "HCDR3": [
+        "sample 10 (0.5813)",
+        "sample 11 (0.5820)",
+        "sample 18 (0.5855)"
+      ],
+      "HCDR123": [
+        "sample 39 (0.5093)",
+        "sample 2 (0.5125)",
+        "sample 15 (0.5294)"
+      ]
+    },
+    "prior_wrong_direction_examples": {
+      "HCDR3": [
+        "sample 4 (0.8448)",
+        "sample 14 (0.8260)",
+        "sample 1 (0.8252)"
+      ],
+      "HCDR123": [
+        "sample 17 (0.7115)",
+        "sample 30 (0.6471)",
+        "sample 29 (0.6362)"
+      ]
+    },
+    "residual_uncertainty": "scout.01/bench.01 advise confirming AntiBMPNN NLL direction against one downloaded AntiBMPNN artifact before locking; the platform wrapper may post-process. NLL differences across scopes/pools are not cross-comparable and neither CE nor NLL is affinity evidence."
+  },
+  "prospective_ranking_without_oracle": "Selection (workflow.01/.02/.03) uses ONLY design-stage information (corrected likelihood/diversity, conditioning hypothesis, rule-based conservatism). Structural evaluation (workflow.04/.05) is executed AFTER selection is frozen and is blind to it. No evaluator-native-recovery value is used to pick candidates, no threshold is retuned after observing values, and the native control is never an eligible designed winner.",
+  "candidate_ceiling": {
+    "rule": "24 distinct candidates + 1 native control",
+    "status": "frozen from intake; no amendment proposed",
+    "amendment_requires": "written justification recorded in <phase>/configs before any scoring",
+    "counts_tracked_separately": [
+      "draws",
+      "unique sequences",
+      "eligible designs",
+      "selected candidates",
+      "structurally evaluated members"
+    ]
+  },
+  "honest_negative_handling": "Prior local ABB2 panel: all 12 designed candidates worse than native (native Fv 0.4611 A; best igdesign_hcdr123_top2 Fv 0.5210 A) — a VALID negative retained. Prior shortlist.csv is strictly increasing; the intake-flagged inconsistency is confined to three adjacent prose inversions in report.md section 5 (<=0.0030 A) and does not change the conclusion. If NEW arms also fail to beat native, retain that honest result; do not gate-relax, resubmit, or swap predictors to obtain a favorable winner. Prior bundle bytes remain untouched.",
+  "finding_linkage": {
+    "antigen.01": [
+      {
+        "stage": "workflow.00",
+        "role": "frozen experimental reference + one-file chain map"
+      },
+      {
+        "stage": "workflow.04/05",
+        "role": "do not mix raw/trimmed files when mapping residues"
+      }
+    ],
+    "antigen.02": [
+      {
+        "stage": "workflow.01/.02/.03",
+        "role": "enforce VH 0-based 25-32/50-57/96-107 edit mask; zero outside-mask/VL assertions"
+      },
+      {
+        "stage": "workflow.04/05",
+        "role": "matched residue mapping by sequence alignment, not foreign author numbers"
+      }
+    ],
+    "antigen.03": [
+      {
+        "stage": "workflow.04/05",
+        "role": "prohibit native-self-zero endpoint; native as separate baseline"
+      },
+      {
+        "stage": "all",
+        "role": "honest negative retention"
+      }
+    ],
+    "scout.01": [
+      {
+        "stage": "workflow.01/.02/.03",
+        "role": "three distinct arms, reuse/new/opt labels, confirmed envs and ckpts"
+      },
+      {
+        "stage": "workflow.02",
+        "role": "AntiBMPNN direction confirmation caveat"
+      }
+    ],
+    "scout.02": [
+      {
+        "stage": "workflow.04/05",
+        "role": "matched ABB2/ABB3 protocol, native-first gate, separate predictors"
+      },
+      {
+        "stage": "workflow.05",
+        "role": "ABB3 evaluator prerequisite blocker"
+      }
+    ],
+    "scout.03": [
+      {
+        "stage": "workflow.02",
+        "role": "same-objective alternative = ONE new AntiBMPNN via MAIN; never resubmit accepted jobs"
+      }
+    ],
+    "bench.01": [
+      {
+        "stage": "workflow.01",
+        "role": "corrected lower-is-better direction for both scores"
+      },
+      {
+        "stage": "workflow.01",
+        "role": "reselect-not-generate labelling"
+      }
+    ],
+    "bench.02": [
+      {
+        "stage": "workflow.04/05 reporting",
+        "role": "emit corrected ascending-Fv order in NEW artifacts only; keep prior bytes intact"
+      }
+    ],
+    "bench.03": [
+      {
+        "stage": "workflow.04/05",
+        "role": "E1-E4 and matched protocol frozen before measurement; per-predictor columns, separated counts"
+      }
+    ]
+  },
+  "blockers": [
+    {
+      "stage": "workflow.05 (ABB3 structural evaluation)",
+      "reason": "No Task15-matched ABB3 scRMSD evaluator exists locally; Task16 compute_scrmsd.py is 5J13/CA-only/VH122 and non-transferable. Blocking for the ABB3 endpoint only.",
+      "owner": "MAIN",
+      "next_action": "Author and self-test <phase>/src/code/eval_abb3_scrmsd.py mirroring eval_abb2_scrmsd.py geometry, and declare the ABB3 native tolerance band before measuring."
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "workflow.finding.01",
+      "affected_stages": [
+        "research",
+        "preflight_review",
+        "design",
+        "structural_evaluation"
+      ],
+      "owner": "MAIN",
+      "basis": "interpretation",
+      "claim": "Composed 5 stable-ID graphs: workflow.01 DESIGN-A (honest reuse/reselect from pools, corrected lower-is-better likelihood + per-CDR max-min diversity, zero new draws); workflow.02 DESIGN-B (NEW local IgDesign inverse folding with explicit IL-36R D1D2 interface-epitope conditioning + changed LM/MPNN budget and temperature + new seed); workflow.03 DESIGN-C (labelled LOCAL OPTIMIZATION, conservative restricted mutation preserving native loop geometry); workflow.04 (matched native-first ABB2); workflow.05 (matched native-first ABB3, separate onehot/LM routes). A changed seed or renamed sequence alone is not counted as a distinct workflow; each design arm changes a consequential objective, conditioning hypothesis, or edit rule. All three design records verified hash-unchanged and all referenced tools/weights/pools verified present read-only.",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/tool_scout_record.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/antigen_research_record.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/benchmark_audit_record.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/alternatives_brief.md"
+      ],
+      "uncertainty": "Portfolio is a proposal only; no arm was executed. Environments/weights/pools were qualified for inputs, not by a new run in this phase. GPU/RAM must be remeasured at launch under shared locks.",
+      "severity": "info",
+      "next_action": "MAIN imports workflow.01-.05 as distinct phase stage IDs in the same ledger, preserving older stages/evidence."
+    },
+    {
+      "finding_id": "workflow.finding.02",
+      "affected_stages": [
+        "design",
+        "structural_evaluation"
+      ],
+      "owner": "MAIN",
+      "basis": "interpretation",
+      "claim": "Scout and benchmark records AGREE on score direction (no conflict): IgDesign CE ascending/lower-better and AntiBMPNN 'score' = masked NLL so lower/ascending is better. The prior panel ranked AntiBMPNN descending, selecting worst-likelihood samples; workflow.01 corrects this and is explicitly labelled reselection from existing pools. A blocking prerequisite remains for workflow.05: MAIN must author a Task15-matched ABB3 scRMSD evaluator before any ABB3 scoring; Task16 compute_scrmsd.py is non-transferable, and ABB2/ABB3 values must never be averaged or substituted across columns.",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/benchmark_audit_record.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/tool_scout_record.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/amendment_E3_frozen.json"
+      ],
+      "uncertainty": "AntiBMPNN NLL direction should be confirmed against one downloaded AntiBMPNN artifact before locking (platform wrapper may post-process); NLL values are not cross-comparable across scopes and neither score is affinity evidence.",
+      "severity": "blocking",
+      "next_action": "MAIN freeze lower-is-better for both scores in <phase>/configs, confirm AntiBMPNN direction against one downloaded artifact, and author/self-test eval_abb3_scrmsd.py plus its native band before measuring."
+    },
+    {
+      "finding_id": "workflow.finding.03",
+      "affected_stages": [
+        "preflight_review",
+        "design",
+        "result_analysis",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "basis": "interpretation",
+      "claim": "Conditional priorities and integrity rules are fixed: ABB3-evaluator authoring first (gates workflow.05 only), then DESIGN-A (CPU, deterministic) before DESIGN-B (single GPU arm under shared locks) then DESIGN-C (CPU optimization); native-first evaluation with ABB2 before ABB3. A failed native gate blocks only that predictor; DESIGN-B infeasibility never forces a favorable replacement (same-objective alternative = ONE NEW AntiBMPNN via MAIN authorization, never a resubmission of the 28 accepted jobs). Candidate ceiling 24 distinct + native retained; draws/unique/eligible/selected/evaluated counted separately and deduped across arms; prospective ranking never uses an evaluator-native-recovery oracle; prior valid negative (all 12 worse than native Fv 0.4611 A) and untouched bundle bytes are preserved — a negative is a scientific outcome, not a tool failure.",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/alternatives_brief.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/benchmark_audit_record.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/tool_scout_record.json"
+      ],
+      "uncertainty": "Scientific improvement cannot be guaranteed; if new arms also fail to beat native the honest negative must be reported, with no gate relaxation or predictor swap. Any amendment to the 24+native ceiling requires written justification before scoring.",
+      "severity": "info",
+      "next_action": "MAIN freeze E1-E4 and rankings in <phase>/configs/frozen_evaluation.json before observing any structural value, then execute the priority order and report old/new/native with separate predictor columns."
+    }
+  ],
+  "next_action": "MAIN: (1) import workflow.00-.05 as distinct phase stage IDs in the SAME ledger; (2) freeze E1-E4, lower-is-better directions and the 24+native ceiling in <phase>/configs before measuring; (3) author/self-test the Task15-matched ABB3 evaluator and declare its native band; (4) run DESIGN-A (CPU reselection) then the single GPU DESIGN-B arm under shared locks, then optional DESIGN-C; (5) assemble the deduped common panel and evaluate native-FIRST with ABB2 then ABB3 (routes separate); (6) report honest old/new/native under each predictor with separated counts, retain any negative, and request genuine NEW post-validation independent review. Do not resubmit/cancel any of the 28 accepted jobs or alter frozen prior bundle bytes."
+}

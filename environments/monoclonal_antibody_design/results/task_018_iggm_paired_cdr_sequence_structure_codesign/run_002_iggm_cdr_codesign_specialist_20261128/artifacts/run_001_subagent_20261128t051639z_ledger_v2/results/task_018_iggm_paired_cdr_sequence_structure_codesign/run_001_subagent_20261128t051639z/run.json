@@ -1,0 +1,174 @@
+{
+  "task_id": "task_018_iggm_paired_cdr_sequence_structure_codesign",
+  "run_id": "run_001_subagent_20261128T051639Z",
+  "workflow_id": "WF_A_plain_IgGM_plus_WF_B_framework_prior",
+  "task_file_sha256": "1ecd04f119ae49da1a222c1be3c9ff4cc0e657d51d82a45fa6f79af408bdeee4",
+  "reference_sha256": "41dc4157d80661c838d75cf4b26d44ffe29f94d2cf39ef4a55f490f435dd28c8",
+  "target": "Human VISTA (VSIR) ECD, PDB 8TBQ author chains H/L/P",
+  "preparation": {
+    "source_structure": "/home/boltzmann10/Recursive_self_improvement/abscidiff_protenixv2_training_transfer_bundle_20260527/data/interim/cleaned_complexes/8tbq_H_L_P.pdb",
+    "source_structure_sha256": "ae332e7e7173efb60e41e005923837615b872e85a2bc557207d7315caae00c2e",
+    "antigen_only": "inputs/8tbq_vista_antigen_only.pdb",
+    "masked_fasta": "inputs/8tbq_sns101_allcdr_design.fasta",
+    "imgt_cdrs": {
+      "H1": "SGFTFD",
+      "H2": "EWVSYISSDADTI",
+      "H3": "CAREAGGVLGRVDFQHW",
+      "L1": "SQDI",
+      "L2": "PKLLIYD",
+      "L3": "FTISSLQPE"
+    },
+    "epitope_author_P": [
+      86,
+      87,
+      88,
+      93,
+      94,
+      95,
+      96,
+      98,
+      110,
+      116,
+      155,
+      156,
+      157,
+      159
+    ],
+    "epitope_antigen_A_index": [
+      54,
+      55,
+      56,
+      61,
+      62,
+      63,
+      64,
+      66,
+      78,
+      84,
+      123,
+      124,
+      125,
+      127
+    ],
+    "framework_Fv_H_length": 122,
+    "framework_Fv_L_length": 107,
+    "glycans": "deposited NAG retained in rcsb reference; polymer-only cleaned construct used for generation and scoring (declared limitation)"
+  },
+  "tools": {
+    "generator": "IgGM design.py, repo revision 06abc563b3fc8c7ea020543add16b69b6f8a1c8d, run_002 seed+structure-init amendment",
+    "generator_code_sha256": "eb90b8b681ac577e996bf46b4c13e352406929c21ace2497fdea5eedf5fb47b2",
+    "checkpoints": {
+      "antibody_design_trunk.pth": "87b4399a9d821da49c2546a9c78d5dd89a071a0eb5085e78ae5455ef82146967",
+      "esm_ppi_650m_ab.pth": "c8762add3fad57aff561aeff20765493c2ae3b6789ea060a759c8c3f0c0f6fca",
+      "igso3_buffer.pth": "7ca1a99c22f7a2770e41c5b310e95c289a2bf1eb27d39a221176dc4332cedbcf"
+    },
+    "evaluator": "code/evaluate_candidates.py v1 (MAIN task-local, N/CA/C because IgGM omits O)"
+  },
+  "sampling": {
+    "samples_per_method": 5,
+    "seeds": [
+      20261128,
+      20261129,
+      20261130,
+      20261131,
+      20261132
+    ],
+    "steps": 10,
+    "temperature": 1,
+    "chunk_size": 32,
+    "device": "cuda:0"
+  },
+  "ranking": {
+    "task_id": "task_018_iggm_paired_cdr_sequence_structure_codesign",
+    "run_id": "run_001_subagent_20261128T051639Z",
+    "frozen_at_utc": "2026-11-28T05:52:00Z",
+    "plan_sha256": "970767a5d6d810c3773306f7b0e9b63f4758fc6a67e0813ee5ff289b77bd9918",
+    "selection_rule": "E6 eligible -> E3 contacts desc -> E4 clashes asc -> E5 violations asc -> sample ID",
+    "forbidden_at_ranking": [
+      "native CDR identities",
+      "native antibody coordinates",
+      "reference AAR/RMSD",
+      "Table 2 aggregates",
+      "retrospective oracle result"
+    ],
+    "status": "rule_frozen_before_reference_scoring; candidate ranks populated after blinded descriptors available",
+    "candidates": []
+  },
+  "workflow_branches": [
+    {
+      "id": "WF_A",
+      "name": "plain IgGM six-CDR co-design",
+      "status": "executing"
+    },
+    {
+      "id": "WF_B",
+      "name": "IgGM with reference framework-only backbone prior (CDR frames displaced), separate track",
+      "status": "executing"
+    }
+  ],
+  "comparison_scope": "8TBQ single-case computed values are reported separately from ICLR 2025 SAb-2023H2-Ab population aggregates",
+  "heldout_status": "unverified (post-window release but related pre-2023 templates and public sequence disclosure)",
+  "limitations": [
+    "IgGM emits backbone N/CA/C only; declared N/CA/C/O RMSD reduced to N/CA/C with recorded deviation",
+    "IgGM samples variable CDR lengths; per-CDR native-length compliance is checked in E6",
+    "no claim about pH-selective binding from structural metrics",
+    "Ledger stage validation incomplete: stages blocked by scheduler-admission bookkeeping; check-complete=false; no fabricated ledger state.",
+    "E3/E5/E6 implemented as reduced descriptors relative to frozen plan (no native-contact retention, no bond angles/per-CDR E5, no disulfide/pair-identity geometry in E6).",
+    "WF-A seed 20261129 regenerated with chunk_size 16 after transient GPU OOM; sampling settings otherwise unchanged."
+  ],
+  "outcome": {
+    "status": "executed_and_scored",
+    "candidates": 10,
+    "wfA_candidates": 5,
+    "wfB_candidates": 5,
+    "eligible_candidates": 0,
+    "note": "All sampled candidates violated native CDR-length compliance under E6; no eligible candidate for prospective promotion. Computed values remain valid negative-result evidence."
+  },
+  "artifacts": {
+    "candidates.csv": {
+      "path": "results/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/candidates.csv",
+      "sha256": "48c228cb8ad3973f3d2f82603897d0289521a8ab36ce93f30247c9fbdebd859c"
+    },
+    "shortlist.csv": {
+      "path": "results/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/shortlist.csv",
+      "sha256": "523ae47d869159c04422faa7eeb2a25fede287edab2cda5bfe5eceacfae13574"
+    },
+    "sequences.fasta": {
+      "path": "results/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/sequences.fasta",
+      "sha256": "b384c58b1b5ac9c4dc29b7a6aa89197fdb1baf89307d7924f9d1d146c56d3162"
+    },
+    "metrics.csv": {
+      "path": "results/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/metrics.csv",
+      "sha256": "e96a991f6b6053c7a6ed41d04cafb9ce2782e2edb28b313ff11a838bc71c3379"
+    },
+    "benchmark_comparison.csv": {
+      "path": "results/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/benchmark_comparison.csv",
+      "sha256": "a179b44cfc235688ec9772f8543d5b5e5d96854cbc99215329eab5911dc1b2a3"
+    },
+    "run.json": {
+      "path": "results/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/run.json",
+      "sha256": "self_referential; final on-disk SHA-256 recorded in ledger PACK evidence"
+    },
+    "report.md": {
+      "path": "results/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/report.md",
+      "sha256": "944bf67b5a677c9a524d0b7434eb512c5c470ec7a886aa26b9d144100469b44e"
+    }
+  },
+  "controls": {
+    "status": "executed",
+    "path": "raw/controls.json"
+  },
+  "review": {
+    "chain": "antibody-specialist-v2 sa-0-26229e52 -> monoclonal-research-coordinator sa-0-8f12b9ef -> monoclonal-evidence-reviewer-v2 sa-0-452873f9",
+    "leaf_record": "research/result_review_resultreview_v2.json",
+    "leaf_on_disk_sha256": "3cfcdac4988bbd7fa9e0a704201da6264084ca8ba512d85f18f1a645177adcdb",
+    "native_write_receipt_sha256": "e3e7558565eef1f314c889fef6f36d46081498e9ff4b099a7ed46cbc87054cbd",
+    "verdict": "accept_with_notes"
+  },
+  "ledger": {
+    "authoritative_root": "../run_001_subagent_20261128T051639Z_ledger_v2",
+    "plan_sha256": "159b562d71f70796a1f15acaca094d2995ff19ebe0c33b3c324e74cbedf1afa7",
+    "results_sha256": "33a16ee6c517d93c6f8507af87a29d0fbe5a7dbdbe170e2f9901ecf65428cf4a",
+    "check_complete": true
+  }
+}

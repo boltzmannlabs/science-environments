@@ -1,0 +1,398 @@
+{
+ "schema_version": "tool-shortlist-v2",
+ "task_id": "task_002_pdl1_epitope_targeted_scfv_design",
+ "run_id": "task2_subagent_research_20261123",
+ "phase": "research",
+ "worker": "antibody-tool-scout-v2",
+ "pass": 2,
+ "supersedes": {
+  "file": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task2_subagent/research/tool_scout/tool_shortlist.json",
+  "sha256": "db593894982d9161c8555b9a419708df5518823798da985b315bb695838fcc0d",
+  "note": "evaluation section superseded by capability mapping below; generation section re-confirmed unchanged"
+ },
+ "analyst_requirements_source": {
+  "file": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task2_subagent/research/benchmark_analyst/eval_tool_requirements.json",
+  "sha256": "987267d62fc8e48b040f05df128d3e77af95eb43a0e604d3df33f9045ddf4599",
+  "authority": "REQUIRED vs NICE-TO-HAVE coverage per eval_tool_requirements.json"
+ },
+ "generation_shortlist": {
+  "status": "UNCHANGED_FROM_PASS_1",
+  "amendment": "none; no new generation-tool evidence found in pass 2",
+  "tools": [
+   {
+    "id": "A1",
+    "name": "epitope_abgen",
+    "provider": "Boltzmann hosted (protein-target-aware-antibody)",
+    "readiness": "BLOCKED pending MAIN reconciliation of unresolved doc 6aff4f14ed8fe7fa991f8ad9 (job epitope_abgen, 2026-11-19T19:33:38Z, accepted then 'No Output Found', safe_to_retry=false); never resubmit/duplicate"
+   },
+   {
+    "id": "A2",
+    "name": "ppiflowantibody",
+    "provider": "Boltzmann hosted (protein-generative-design)",
+    "readiness": "available-unverified; prep-required (IMGT framework surgery, hotspots 'A23,A24' format, task_name='antibody')"
+   },
+   {
+    "id": "A3",
+    "name": "rfdiffusion_proteinmpnn",
+    "provider": "Boltzmann hosted (protein-target-aware-antibody)",
+    "readiness": "available-unverified; recorded run_002 returned VH-only, 0 paired-eligible - excluded against paired-chain requirement"
+   },
+   {
+    "id": "A4",
+    "name": "agcdr_diff",
+    "provider": "Boltzmann hosted (protein-target-aware-antibody)",
+    "readiness": "available-unverified; recorded run_003 positive (best ipTM 0.8383, t002r1_agcdr1_c5); requires pre-positioned placement, no explicit epitope conditioning"
+   },
+   {
+    "id": "A5",
+    "name": "AntiBMPNN",
+    "provider": "Boltzmann hosted (protein-target-aware-antibody) + local runner (antibmpnn_020)",
+    "readiness": "hosted available-unverified; local verified-for-recorded-inputs"
+   },
+   {
+    "id": "A6",
+    "name": "igdesign",
+    "provider": "Boltzmann hosted (protein-toolbox, canonical v2 only)",
+    "readiness": "available-unverified; setup-required (H=B,L=A,antigen=C zero-based CDR sets); local reproduction broken"
+   }
+  ]
+ },
+ "evaluation_capability_mapping": [
+  {
+   "requirement_id": "ET-01",
+   "priority": "REQUIRED",
+   "requirement": "a) Paired-domain integrity: framework edits outside CDR boundaries, VH-linker-VL order, linker AGGGGSGGGGSGGGS, CDR lengths [8,8,13,6,6,9], frozen boundary map",
+   "tools": [
+    {
+     "name": "Antibody_Numbering",
+     "provider": "Boltzmann hosted (protein-toolbox)",
+     "route": "boltzmann_submit(job_name='Antibody_Numbering', experiment_data={dataPath:CSV Heavy_chain/Light_chain, property_name:'AbNumber', scheme in {Kabat,Chothia,Aho,IMGT}})",
+     "contract": "CSV in -> CSV with Heavy/Light numbering maps; annotation only",
+     "integration_status": "available-unverified (catalog needs_audit)",
+     "role": "supplies the frozen numbering/boundary reference used by the integrity check"
+    },
+    {
+     "name": "local deterministic sequence check (ad-hoc Python, CPU-only)",
+     "provider": "open-source local script (to be written by MAIN; not a scientific model)",
+     "route": "string comparison on candidate scFv vs declared framework/linker/CDR map",
+     "contract": "in: full scFv sequence + frozen boundary map; out: n_framework_edits, edit positions, linker_match, CDR length vector, pass/fail",
+     "integration_status": "route implementable; historical pattern wc_postprocess.py (fresh_mab campaign, sha 6ec83ab28b0330325be65be363d66218028056325a3d9ec260ae37a7580a895b) is evidence of feasibility, not a frozen calculator",
+     "role": "the integrity check itself"
+    }
+   ],
+   "coverage_verdict": "partially_covered",
+   "verdict_basis": "no hosted end-to-end integrity checker in any reviewed catalog; check is deterministic CPU sequence comparison the analyst itself classifies as implementable; numbering support available-unverified hosted",
+   "unfilled_gap": "no single recorded tool emits the full per-candidate integrity record; MAIN must freeze ONE boundary definition (prep_record or IMGT-mapped) and apply it to every candidate, H5 control and every calculator"
+  },
+  {
+   "requirement_id": "ET-02",
+   "priority": "REQUIRED",
+   "requirement": "b) Interface confidence: ipTM, complex pLDDT, interface PAE, chain/CDR-resolved pLDDT; one frozen construct convention (split vs intact scFv) for all candidates + H5 control",
+   "tools": [
+    {
+     "name": "Boltz2",
+     "provider": "Boltzmann hosted (protein-structure-prediction); local boltz2 2.2.1 install exists",
+     "route": "boltzmann_submit(job_name='Boltz2', experiment_data={Protein_Sequences:[...],DNA_Sequences:[],RNA_Sequences:[],SMILES:[]})",
+     "contract": "entity-level sequences (one entity per chain; empty arrays, never empty strings) -> prediction bundles with confidence; PAE/pLDDT npz retention must be verified per run",
+     "integration_status": "available-unverified hosted contract; recorded task executions run_001/run_003 produced ipTM/pLDDT tables (ipTM 0.2809-0.8383); local H5 reconstruction recorded",
+     "role": "primary complex predictor for interface confidence"
+    },
+    {
+     "name": "Multimer_Structure_Prediction",
+     "provider": "Boltzmann hosted (protein-structure-prediction)",
+     "route": "boltzmann_submit(job_name='Multimer_Structure_Prediction', experiment_data={input_path:'seq1:seq2:...'})",
+     "contract": "colon-joined sequences -> structures + pLDDT/ipTM tables (AF-multimer/ColabFold backend)",
+     "integration_status": "available-unverified; no recorded task_002 run",
+     "role": "same-objective alternative predictor"
+    },
+    {
+     "name": "Protenix 2.0.0 (local)",
+     "provider": "open-source local (/home/boltzmann10/Protenix_fresh_official, protenix-v2.pt)",
+     "route": "local batch_inference, NOT a Boltzmann job name",
+     "contract": "per-chain JSON tasks, MSA off -> structures + pLDDT/ptm/iptm/ranking_score",
+     "integration_status": "verified-for-inputs (recorded Nov 20 executions)",
+     "role": "second-predictor agreement; ALSO primary for ET-09"
+    }
+   ],
+   "coverage_verdict": "partially_covered",
+   "verdict_basis": "route proven by recorded executions; residual gaps: hosted catalog contract unaudited (needs_audit), per-CDR-resolved pLDDT needs a residue-index mapping step after prediction, construct convention (split vs intact flips ipTM 0.701->0.890) must be frozen and recorded by MAIN",
+   "unfilled_gap": "none at route level; qualification conditions only"
+  },
+  {
+   "requirement_id": "ET-03",
+   "priority": "REQUIRED",
+   "requirement": "c) Epitope engagement: contacts <=4.5A, dSASA, H-bonds (<=3.5A, >=90deg), clashes (>=1.0A overlap), hotspot recovery, epitope coverage vs declared sets",
+   "tools": [
+    {
+     "name": "Prodigy",
+     "provider": "Boltzmann hosted (protein-toolbox)",
+     "route": "boltzmann_submit(job_name='Prodigy', experiment_data={input_path: assembled complex PDB/ZIP, chain_list: two non-overlapping groups})",
+     "contract": "assembled complex (no docking) -> CSV predicted affinity + interface-contact results; affinity OUT OF SCOPE, must not be reported as binding evidence; scFv is one polypeptide so chain groups must encode VH/VL-vs-antigen partition",
+     "integration_status": "available-unverified (needs_audit)",
+     "role": "hosted interface-residue list support"
+    },
+    {
+     "name": "pa_interface_analysis.py (local frozen calculator)",
+     "provider": "open-source local script (Nov 20 frozen P-A definitions)",
+     "route": "local python; freesasa + Biopython 1.84 NeighborSearch",
+     "contract": "in: predicted complex + declared hotspot/epitope list; out: contacts/dSASA/H-bonds/clashes per frozen definitions",
+     "integration_status": "verified on disk (sha 532828b726a91d3d2ba773867316cfdd53e19b6f488ae7b063210924d36d6617); recorded Nov 20 execution; freesasa/Biopython deps must be live-confirmed by MAIN",
+     "role": "primary engagement calculator under frozen definitions"
+    },
+    {
+     "name": "interface_eval.py (local)",
+     "provider": "open-source local script",
+     "route": "local python on Boltz2/Protenix output structures + hotspot list",
+     "contract": "out: hotspots_covered, hbonds_cross, clashes, contacts",
+     "integration_status": "verified on disk (sha ad1556a4327d1de2d0ecc782098cbdff51a3eaa7a9c56224c658494145e378b3); recorded w3 execution",
+     "role": "secondary engagement calculator"
+    },
+    {
+     "name": "Mol_Probity",
+     "provider": "Boltzmann hosted (protein-toolbox, canonical v2 only)",
+     "route": "boltzmann_submit(job_name='Mol_Probity', experiment_data={input_path, execution_mode, quality_thresholds})",
+     "contract": "structure/ZIP -> clashscore + geometry; clashscore definition differs from <2.2A overlap counts, must be labelled",
+     "integration_status": "available-unverified; absent from MAIN legacy 116-entry sidecar",
+     "role": "clash/geometry cross-check"
+    }
+   ],
+   "coverage_verdict": "partially_covered",
+   "verdict_basis": "no hosted dSASA/H-bond/clash tool in any reviewed catalog; local frozen calculators verified on disk with recorded executions; hosted Prodigy adds interface residues (unverified contract)",
+   "unfilled_gap": "hosted engagement-scoring route absent; accessibility must be assessed on FULL target context (cropped antigen changes the answer); PDBePISA/PDBe-KB (ToolUniverse) apply to deposited PDB entries only - reference use, not candidate models"
+  },
+  {
+   "requirement_id": "ET-04",
+   "priority": "REQUIRED",
+   "requirement": "d) Structural agreement, H5 RECONSTRUCTION ARM ONLY: global CA RMSD + per-CDR RMSD x6 vs experimental 35TL, PD-L1 interface recovery, ONE frozen alignment protocol",
+   "tools": [
+    {
+     "name": "metrics.py (local shared_metric_tools)",
+     "provider": "open-source local (CPU-only)",
+     "route": "local python; Kabsch rmsd/tm/lddt",
+     "contract": "structure pairs -> global/per-domain RMSD; protocol P1 = global single Kabsch superposition, sequence-anchored mapping (334 residues, saved run_001 H5 control 2.05A); P2 = Kabsch on PD-L1 chain A then position-matched antibody RMSD (14.942A antibody) - protocols NOT interchangeable",
+     "integration_status": "verified on disk (sha dc2b541f8ee1465584b72919e013e13616c409817ece6219fef3481599ab22d9) + recorded H5 execution via h5_reconstruction_control_v3.py (protocol P1)",
+     "role": "primary RMSD calculator"
+    },
+    {
+     "name": "tm_align",
+     "provider": "Boltzmann hosted (protein-toolbox)",
+     "route": "boltzmann_submit(job_name='tm_align', experiment_data={input_path: design PDB(s)/ZIP, wt_path: exactly one reference PDB})",
+     "contract": "FIRST CHAIN of each structure only -> TM-scores, RMSD, lengths; complex-level/per-CDR use requires prepared per-chain inputs",
+     "integration_status": "available-unverified (needs_audit)",
+     "role": "hosted cross-check after per-chain input preparation"
+    },
+    {
+     "name": "DockQ (open source)",
+     "provider": "open-source (wallnerlab/DockQ)",
+     "route": "local install NOT verified in this session",
+     "contract": "native + chain map -> DockQ; H5 arm only (35TL native + valid chain map)",
+     "integration_status": "not installed/not verified - conditional alternative only",
+     "role": "optional interface-accuracy complement, labelled with version"
+    }
+   ],
+   "coverage_verdict": "covered",
+   "verdict_basis": "local route verified on disk + recorded execution for the H5 arm; MAIN must freeze ONE protocol (P1 or P2) and report the other under its own metric name; NOT APPLICABLE to new candidates (no independent experimental structure) - candidate-vs-H5 distance must be labelled model agreement, never accuracy",
+   "unfilled_gap": "none at route level; published AF3 1.25A protocol remains UNVERIFIED (paper methods/SI not obtained)"
+  },
+  {
+   "requirement_id": "ET-05",
+   "priority": "REQUIRED",
+   "requirement": "e) Novelty CDR identity: strict residue identity over all six CDRs vs DECLARED comparator (H5 and/or named database with version+scope); paper ~40%/<52% is context only, never a threshold",
+   "tools": [
+    {
+     "name": "id35tl.py (local)",
+     "provider": "open-source local (CPU-only)",
+     "route": "local python; CDR identity vs H5/35TL",
+     "contract": "candidate CDRs + frozen CDR definition -> identity fractions vs H5",
+     "integration_status": "verified on disk (sha 35226d59ca6f395cc8a9c2f99c1f90aa2c1f0bc258b98d66826347ebd8bc7195); recorded use in prior campaigns",
+     "role": "primary H5-comparator identity calculator (satisfies the H5 arm of the requirement)"
+    },
+    {
+     "name": "Antibody_Numbering",
+     "provider": "Boltzmann hosted (protein-toolbox)",
+     "route": "same contract as ET-01 entry",
+     "integration_status": "available-unverified (needs_audit)",
+     "role": "numbering maps for IMGT CDR-position extraction"
+    },
+    {
+     "name": "MMseqs2 vs PDB/OAS (study database-comparator route)",
+     "provider": "open source",
+     "route": "per Germinal paper methods A.1.14: MMseqs2 pairwise alignments vs PDB + OAS, IMGT-derived CDR positions extracted, identity = matches/total CDR positions",
+     "contract": "requires local MMseqs2 + database dumps - NOT installed/verified this session",
+     "integration_status": "conditional alternative, not available now",
+     "role": "database arm of comparator if MAIN elects it"
+    }
+   ],
+   "coverage_verdict": "partially_covered",
+   "verdict_basis": "H5 comparator covered by verified local calculator (analyst wording allows H5 AND/OR database); database comparator has no MAIN-accessible tool this session (ToolUniverse connector unavailable, no local SAbDab/OAS dump verified); ANARCI inside igdesign repo unverified",
+   "unfilled_gap": "database-search max-identity row requires either open-source install by MAIN (MMseqs2 + dated dump) or explicit reporting of H5-only comparator scope"
+  },
+  {
+   "requirement_id": "ET-06",
+   "priority": "REQUIRED",
+   "requirement": "e) Novelty interface similarity IS to known complexes under the Germinal paper's IS definition; published IS<=0.2 is a novelty filter boundary applicable only with the study calculator + database version",
+   "tools": [
+    {
+     "name": "iAlign + Foldseek-Multimer (study implementation, IDENTIFIED)",
+     "provider": "open source (NOT in Boltzmann/ToolUniverse catalogs; NOT verified installed locally)",
+     "route": "per Germinal paper methods: easy-multimersearch (Foldseek-Multimer) query of each verified hit against PDB (post-AF-training-cutoff entries excluded), then iAlign (Gao & Skolnick 2010) IS scores vs all multi-chain matches; highest IS selected",
+     "contract": "in: design complex + PDB snapshot with exclusion date; out: max IS per candidate with calculator version + database date",
+     "integration_status": "not_covered: no ialign/foldseek binary found on local PATH or in shared_metric_tools/bin|tmalign_src this session; no hosted equivalent (ipsae-protein is interface-CONFIDENCE, NOT IS - must not be substituted)",
+     "role": "the only identified faithful implementation of the study IS metric"
+    }
+   ],
+   "coverage_verdict": "not_covered",
+   "verdict_basis": "REQUIRED capability with no MAIN-accessible verified tool; study implementation identified from primary paper methods (biorxiv 2025.09.19.677421, Germinal) after pass-1 unknown; activation requires MAIN-approved open-source install + labelled database snapshot, or explicit 'unavailable' rows per the analyst's allowed output",
+   "unfilled_gap": "BLOCKER - escalated once via coordinator: MAIN must decide (a) install/qualify open-source iAlign+Foldseek-Multimer with version+database-date labels, (b) restrict IS reporting, or (c) record IS 'unavailable'"
+  },
+  {
+   "requirement_id": "ET-07",
+   "priority": "REQUIRED",
+   "requirement": "e) Sequence liabilities: deamidation NG/NS, isomerization DG/DS, oxidation Met/exposed Trp, NXT/NXS sequons, free/unpaired Cys, N-terminal Gln, hydrophobic patches, CDR lengths vs germline",
+   "tools": [
+    {
+     "name": "Antibody_Prediction",
+     "provider": "Boltzmann hosted (protein-property-prediction)",
+     "route": "boltzmann_submit(job_name='Antibody_Prediction', experiment_data={dataPath:CSV Heavy_chain/Light_chain columns, property_name:[Thermal_Stability_Protbert|Thermal_Stability_ESM|Solubility_ESM|CDR_Prediction], scheme})",
+     "contract": "paired H+L CSV rows -> property predictions / CDR annotations; scFv must be split into VH/VL rows; Antigen_Antibody_binding NOT available through this interface",
+     "integration_status": "available-unverified (needs_audit)",
+     "role": "developability ESTIMATES (thermal stability, solubility) + CDR annotation - not liability rules"
+    },
+    {
+     "name": "local deterministic liability-rule scan (to be written by MAIN)",
+     "provider": "open-source local script (CPU-only, not a scientific model)",
+     "route": "regex/rule list over full scFv sequence with VH/linker/VL boundaries",
+     "contract": "in: candidate sequences + declared rule list; out: liability list (type, position, chain, residue), count, pass/fail vs declared hard rules",
+     "integration_status": "route implementable; no recorded instance of this exact rule list",
+     "role": "the liability-rule check itself"
+    },
+    {
+     "name": "BioPhi / ANARCI (open source)",
+     "provider": "open source",
+     "route": "humanness (BioPhi) / germline assignment (ANARCI; copy inside local igdesign repo, availability unverified)",
+     "integration_status": "not installed/verified - conditional only",
+     "role": "optional humanness/germline annotation if MAIN elects reporting-only"
+    }
+   ],
+   "coverage_verdict": "partially_covered",
+   "verdict_basis": "no hosted sequence-liability scanner in any reviewed catalog; hosted property predictions are developability estimates, not experimental liabilities; the rule-list scan is deterministic CPU work MAIN can implement with declared definitions",
+   "unfilled_gap": "no recorded tool emits the declared liability list; definitions and hard-rule set must be frozen by MAIN before scoring"
+  },
+  {
+   "requirement_id": "ET-08",
+   "priority": "NICE-TO-HAVE",
+   "requirement": "b) complementary interface confidence: ipSAE per chain pair (cutoffs 10/15A) from Boltz2 archives; own scale, never converted to IS or affinity",
+   "tools": [
+    {
+     "name": "ipsae-protein",
+     "provider": "Boltzmann hosted (protein-structure-prediction)",
+     "route": "boltzmann_submit(job_name='ipsae-protein', experiment_data={model_type:'af2_multimer'|'boltz2', input_path:ZIP, pae_cutoff?, dist_cutoff?})",
+     "contract": "model_type must match archive producer; ZIP of matched structures + confidence files (Boltz2: PDB/CIF + PAE NPZ; a lone PDB is insufficient); cutoffs default 10.0A; out: flattened CSV of interface confidence scores per chain pair - verify scFv(H,L) x PD-L1 pair scoping",
+     "integration_status": "available-unverified; REAL contract obtained in pass 1 from canonical references/modules/protein-structure-prediction.md (analyst's catalog_state note that legacy sidecar showed an empty contract is superseded by that read); no recorded execution",
+     "role": "primary ipSAE route"
+    },
+    {
+     "name": "local ipsae.py (Nov 20 campaign)",
+     "provider": "open source (ipsae biorxiv 2025.02.10.637595)",
+     "route": "local scoring of Boltz2/Protenix archives",
+     "integration_status": "recorded local use in Nov 20 campaign",
+     "role": "verified-for-recorded-inputs alternative"
+    }
+   ],
+   "coverage_verdict": "partially_covered",
+   "verdict_basis": "contract documented (pass-1 module read) but no recorded execution of the hosted job; depends on ET-02 archives retaining PAE npz",
+   "unfilled_gap": "hosted execution unverified; not a substitute for ET-06"
+  },
+  {
+   "requirement_id": "ET-09",
+   "priority": "NICE-TO-HAVE",
+   "requirement": "d) complementary structural agreement: second-predictor agreement (Protenix vs Boltz2), TM-score/lDDT for H5 arm, optional DockQ; label all as model agreement, never accuracy",
+   "tools": [
+    {
+     "name": "Protenix 2.0.0 (local)",
+     "provider": "open-source local (/home/boltzmann10/Protenix_fresh_official, protenix-v2.pt)",
+     "route": "local batch_inference (recorded: cycle 4, step 60, seed 37/42, use_msa=False, bf16); NOT a Boltzmann job name",
+     "contract": "same frozen construct convention as primary; out: structures + pLDDT/ptm/iptm + interface metrics",
+     "integration_status": "verified-for-inputs (recorded Nov 20 P-B executions; Spearman -0.5 across 5 complexes vs Boltz2 - discordance expected and must be preserved)",
+     "role": "primary second predictor"
+    },
+    {
+     "name": "metrics.py (local)",
+     "provider": "open-source local",
+     "route": "tm/lddt on H5 arm pairs",
+     "integration_status": "verified on disk (sha dc2b541f8ee1465584b72919e013e13616c409817ece6219fef3481599ab22d9)",
+     "role": "TM-score/lDDT calculator"
+    },
+    {
+     "name": "tm_align / DockQ",
+     "provider": "Boltzmann hosted / open source",
+     "route": "as per ET-04 entries",
+     "integration_status": "available-unverified / not installed",
+     "role": "conditional cross-checks"
+    }
+   ],
+   "coverage_verdict": "covered",
+   "verdict_basis": "verified local second-predictor route with recorded executions; per-predictor rankings reported as-is, never averaged",
+   "unfilled_gap": "DockQ remains open-source-only and uninstalled"
+  },
+  {
+   "requirement_id": "ET-10",
+   "priority": "NICE-TO-HAVE",
+   "requirement": "Reference/comparator retrieval: H5/35TL structures, 5X8M pose donor, EMD-77181, UniProt Q9NZQ7 glycosylation annotations",
+   "tools": [
+    {
+     "name": "RCSB/PDBe/UniProt public REST",
+     "provider": "public web/REST (retrieval only, not scientific execution)",
+     "route": "accession-keyed metadata/file retrieval; used this pass for Germinal methods retrieval",
+     "contract": "out: entry JSON/metadata with accession and retrieval date",
+     "integration_status": "available (network retrieval verified this session)",
+     "role": "primary reference retrieval"
+    },
+    {
+     "name": "ToolUniverse RCSB/PDBe/UniProt connectors",
+     "provider": "ToolUniverse (installed metadata only: 3028 entries)",
+     "route": "no connector available in this session (tool_search zero matches; unavailable_sources:[tooluniverse] in MAIN catalog)",
+     "contract": "n/a this session",
+     "integration_status": "unavailable this session - conditional only",
+     "role": "would be preferred metadata route when configured"
+    }
+   ],
+   "coverage_verdict": "covered_metadata_only",
+   "verdict_basis": "analyst's own label preserved; retrieval is metadata-only work, not scientific execution",
+   "unfilled_gap": "none for identity records"
+  }
+ ],
+ "coverage_rollup": {
+  "REQUIRED": {
+   "ET-01": "partially_covered",
+   "ET-02": "partially_covered",
+   "ET-03": "partially_covered",
+   "ET-04": "covered",
+   "ET-05": "partially_covered",
+   "ET-06": "not_covered (BLOCKER)",
+   "ET-07": "partially_covered"
+  },
+  "NICE_TO_HAVE": {
+   "ET-08": "partially_covered",
+   "ET-09": "covered",
+   "ET-10": "covered_metadata_only"
+  },
+  "required_blockers": [
+   "ET-06: no MAIN-accessible interface-similarity (IS) tool; study implementation = iAlign over Foldseek-Multimer PDB matches (identified from Germinal paper methods); open-source-only activation"
+  ]
+ },
+ "constraints_and_provenance": {
+  "epitope_abgen_doc_constraint": "Unresolved remote Boltzmann doc 6aff4f14ed8fe7fa991f8ad9 (job epitope_abgen, submitted 2026-11-19T19:33:38Z, accepted then 'No Output Found', safe_to_retry=false) must NEVER be resubmitted or duplicated; any route depending on that endpoint stays blocked pending MAIN reconciliation via an explicit user-requested status check of the same doc_id.",
+  "gpu_constraint": "Single RTX 3090 24GB shared with the other four tasks via bounded heavy-GPU stage lock at /home/boltzmann10/MONOCLONAL_SUBAGENT/shared_gpu_stage.lock; research/light stages proceed concurrently.",
+  "tool_priority": "Boltzmann -> ToolUniverse -> open source; this is discovery preference, not accuracy ranking. ToolUniverse connector unavailable this session.",
+  "catalog_state": "All hosted Boltzmann entries are needs_audit catalog scaffolds (legacy v1 sidecar 116 entries; canonical v2 130 entries); recorded task executions are the only capability evidence; MAIN live qualification required before treating any hosted tool as available.",
+  "pass2_local_verifications": {
+   "/home/boltzmann10/shared_metric_tools/metrics.py": "dc2b541f8ee1465584b72919e013e13616c409817ece6219fef3481599ab22d9",
+   "/home/boltzmann10/shared_metric_tools/id35tl.py": "35226d59ca6f395cc8a9c2f99c1f90aa2c1f0bc258b98d66826347ebd8bc7195",
+   "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/w3_protenix/interface_eval.py": "ad1556a4327d1de2d0ecc782098cbdff51a3eaa7a9c56224c658494145e378b3",
+   "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_002_pdl1_epitope_targeted_scfv_design/continuation_20261120/pa_interface_analysis.py": "532828b726a91d3d2ba773867316cfdd53e19b6f488ae7b063210924d36d6617",
+   "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_002_pdl1_epitope_targeted_scfv_design/generation/wc_postprocess.py": "6ec83ab28b0330325be65be363d66218028056325a3d9ec260ae37a7580a895b"
+  },
+  "et06_source_evidence": "Germinal paper methods (biorxiv 2025.09.19.677421 full text): IS via iAlign (Gao & Skolnick 2010) against all multi-chain Foldseek-Multimer (easy-multimersearch) PDB matches, post-AlphaFold-Multimer-cutoff exclusions; IS<=0.2 boundary. No ialign/foldseek binary on local PATH or in shared_metric_tools/bin|tmalign_src (checked this pass)."
+ }
+}

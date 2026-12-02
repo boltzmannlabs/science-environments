@@ -1,0 +1,209 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_009_trem2_scfv_design",
+  "run_id": "run_005",
+  "phase": "preflight_review",
+  "worker": "monoclonal-evidence-reviewer-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "native_run_id": "sa-0-3364f2be",
+  "parent_native_run_id": "sa-0-49504cfe",
+  "findings": [
+    {
+      "finding_id": "preflight-P1-schema-and-hashes",
+      "claim": "All four leaf returns and the coordinator roll-up research_handoff_run005.json are schema-2.0 valid (correct task/run/phase, status completed, scientific_execution_performed=false; every finding has finding_id, affected_stages and owner) and their own bytes are hash-stable: antigen leaf bb92aac3f61b46d29fa62620a054cc91802a1ad8963e0fb968fae94054d5ce25, scout wrapper 3e74b7cf9478f4e4680e9d26853f82040bd2a24a30c4d4b1d8da62c552bc3309, benchmark leaf ec6ecde2294eb3d4aa6dd706d6d9ed8f905fcf5d5cce09107c95105a62033c60, workflow-scientist leaf 47efe81245af2859ca8ee422a61b7b38645beef99656413048507f359e2740f5, roll-up f0d68bdb8cc4e8e7a8928a052924a435100077e64429b7016ad6c4ed00a82b12. All embedded artifact hashes in the four leaves match actual file bytes; workflow_portfolio_run005.md matches 0a249de02adabc8e82bcda384a9fa3f8754aa528475ddec008a77ff5c16a07e1.",
+      "basis": "artifact_observed",
+      "sources": [
+        "research/leaf_returns/antigen-researcher-v2.json",
+        "research/leaf_returns/antibody-tool-scout-v2.json",
+        "research/leaf_returns/monoclonal-benchmark-analyst.json",
+        "research/leaf_returns/antibody-workflow-scientist-v2.json",
+        "research/research_handoff_run005.json",
+        "research/workflow_portfolio_run005.md"
+      ],
+      "uncertainty": "Wrapper self-hash is intentionally not expected: scout embeds a reference to the separate tool_shortlist.json (5c916941f174805bf7983ecf6f704886263523eb88b81f8904d7d2da0895b953), verified stable. Benchmark leaf current hash ec6ecde2... supersedes the earlier frozen pre-normalization value; only current bytes were checked.",
+      "affected_stages": [
+        "preflight_review",
+        "research_handoff"
+      ],
+      "owner": "monoclonal-evidence-reviewer-v2",
+      "severity": "info",
+      "next_action": "MAIN may rely on these five schema-2.0 research returns as completed."
+    },
+    {
+      "finding_id": "preflight-P1-handoff-stale-hash",
+      "claim": "research_handoff_run005.json is byte-stable at f0d68bdb8cc4e8e7a8928a052924a435100077e64429b7016ad6c4ed00a82b12, but its artifacts[] and child_returns[] entries for research/leaf_returns/monoclonal-benchmark-analyst.json still embed the pre-normalization digest 46016b2e974aab286f0a7249cd94bc8700e27d6e5bd88c0e8e25f73de50d781a; current leaf bytes are ec6ecde2294eb3d4aa6dd706d6d9ed8f905fcf5d5cce09107c95105a62033c60. This is a stale embedded reference left by the post-handoff schema normalization, not a changed frozen scientific artifact and not an unresolved blocker.",
+      "basis": "artifact_observed",
+      "sources": [
+        "research/research_handoff_run005.json",
+        "research/leaf_returns/monoclonal-benchmark-analyst.json"
+      ],
+      "uncertainty": "The handoff was frozen at the pre-normalization leaf hash; whether MAIN's assembler re-verifies embedded child hashes at execution preflight was not tested here.",
+      "affected_stages": [
+        "research_handoff",
+        "preflight_review"
+      ],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "Record the benchmark-leaf normalization note in the execution ledger (current ec6ecde2... vs stale embedded 46016b2e...); update the embedded reference only if the handoff is legitimately amendable. Do not treat the leaf itself as changed or re-register prior artifacts as new outputs."
+    },
+    {
+      "finding_id": "preflight-P2-four-endpoints-control",
+      "claim": "execution/plan.json (2cbd0a8fdaa1c77b80264903822f8cc2607d04354e375d1d551d164aa2ba65f8) declares all four required matched-Boltz2 endpoints boltz2_iptm, boltz2_ptm, boltz2_complex_plddt, boltz2_complex_pde, each required=true with control_id matched_reference_scfv and matched-comparison scopes; S3 lists the same four in required_endpoints. Matched control values ipTM 0.8987, pTM 0.9316, complex pLDDT 0.9424 (raw 0-1), PDE 0.3989 A are consistent across plan.json S3, S1_verify_gate.json, S3_benchmark_evidence.json and benchmark_plan.md.",
+      "basis": "artifact_observed",
+      "sources": [
+        "execution/plan.json",
+        "execution/S1_verify_gate.json",
+        "execution/S3_benchmark_evidence.json",
+        "research/benchmark_plan.md"
+      ],
+      "uncertainty": "Endpoint-to-stage coverage is explicit at S3; S1/S2 are manual input/collection stages with empty required_endpoints by design.",
+      "affected_stages": [
+        "execution_plan",
+        "matched_benchmark"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Retain the four-endpoint declaration unchanged in the consolidated execution."
+    },
+    {
+      "finding_id": "preflight-P2-positive-control",
+      "claim": "The matched control is the unmodified reference scFv re-predicted under the identical prepared-complex protocol (not a candidate design), and benchmark_plan.md / benchmark_protocol.md define it as a genuine positive control that must reproduce ipTM ~0.8987; failure or a different protocol blocks the comparison. Published catalog values (ipTM 0.90096 etc.) are explicitly context-only and excluded from the matched-control column.",
+      "basis": "source_reported",
+      "sources": [
+        "research/benchmark_plan.md",
+        "research/benchmark_protocol.md",
+        "execution/S3_benchmark_evidence.json",
+        "research/workflow_portfolio_run005.md"
+      ],
+      "uncertainty": "The control's reproducibility under the final frozen settings is not demonstrated by preflight: no positive-control re-run was performed here; the numbers are source-reported and MAIN owns any execution verification.",
+      "affected_stages": [
+        "matched_benchmark",
+        "result_analysis"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "At execution, treat ipTM ~0.8987 reproduction as the positive-control gate; block the matched comparison if it fails."
+    },
+    {
+      "finding_id": "preflight-P3-inputs-verified",
+      "claim": "Prepared inputs are verified by direct byte/residue checks: ref_scFv.fasta (133b562b..., 300 bytes) is 245 aa golden-gecko-stone VH123-(G4S)3-VL107; trem2_construct.fasta (b9f87552..., 176 bytes) is 126 aa Q9NZC2 17-142 + His6; cdr_mask.json (0e98d436..., 3972 bytes) sets editable H 28-35/53-60/99-112 and L 42-47/65-67/104-112 with protected framework, linker and conserved Cys at VH [24,98] / VL [23,88] (residues confirmed C, no edit/protected or edit/linker overlap); imgt_numbering.json (f9b586bf..., 17855 bytes) and verify_report.json (e3489c1b..., 2526 bytes) are present and stable. These hashes agree with S1_verify_gate.json and plan.json S1.",
+      "basis": "artifact_observed",
+      "sources": [
+        "src/inputs/ref_scFv.fasta",
+        "src/inputs/trem2_construct.fasta",
+        "src/inputs/cdr_mask.json",
+        "src/inputs/imgt_numbering.json",
+        "src/inputs/verify_report.json",
+        "execution/S1_verify_gate.json"
+      ],
+      "uncertainty": "Identity percentages (91.27%) and UniProt annotations are recorded in verify_report.json, not independently re-fetched; predicted structures have no experimental epitope map or modeled glycans.",
+      "affected_stages": [
+        "input_verification",
+        "editable_mask_definition"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Use these exact verified input bytes for the consolidation; do not substitute paths."
+    },
+    {
+      "finding_id": "preflight-P3-negative-rule-honest",
+      "claim": "The negative-result stopping rule is honest: benchmark_plan.md interpretation rules 5-6, benchmark_protocol.md beat-control rule, and workflow_portfolio_run005.md section 5 state that a no-improvement outcome is reported as a negative optimization result with optimization stopped, no predictor switching/seed changes/resubmission to chase a positive, and run_001-004 negatives preserved. No clause silently converts a valid negative into a rerun.",
+      "basis": "source_reported",
+      "sources": [
+        "research/benchmark_plan.md",
+        "research/benchmark_protocol.md",
+        "research/workflow_portfolio_run005.md"
+      ],
+      "uncertainty": "This audits declared policy only, not MAIN's future execution behavior.",
+      "affected_stages": [
+        "execution_plan",
+        "result_analysis"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Preserve any valid negative outcome without re-running to seek a favorable value."
+    },
+    {
+      "finding_id": "preflight-P3-protocol-path-labels",
+      "claim": "research/benchmark_protocol.md cites inputs/reference_scfv.fasta and inputs/trem2_scfv_complex.cif, which do not exist at those exact paths; the canonical verified files are src/inputs/ref_scFv.fasta and src/inputs/structures/placed_complex.pdb, used by plan.json and S1_verify_gate.json. Documentation path-label inconsistency only; not a preparation defect.",
+      "basis": "artifact_observed",
+      "sources": [
+        "research/benchmark_protocol.md",
+        "execution/plan.json",
+        "execution/S1_verify_gate.json"
+      ],
+      "uncertainty": "No file content is missing; only the protocol document's path strings are stale.",
+      "affected_stages": [
+        "execution_plan"
+      ],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "Resolve protocol path strings against the canonical src/inputs files when executing; do not create or substitute new input files."
+    },
+    {
+      "finding_id": "preflight-P4-no-blocker-consolidation",
+      "claim": "No unresolved blocker prevents the S1-S4 consolidation from proceeding. Plan stages are kind=manual over src/aggregate_trem2_results.py (6a789dea...) and S2 states scores are copied from accepted echo-exact verified jobs with no new model execution. The three research_handoff_run005.json preflight blockers (recover prior Boltz2 S/N/R, freeze developability thresholds, confirm IgDesign wire names/input contracts) belong to the W5-H1 generation branch and are not on the consolidation critical path.",
+      "basis": "artifact_observed",
+      "sources": [
+        "execution/plan.json",
+        "execution/S2_collection_manifest.json",
+        "research/research_handoff_run005.json",
+        "research/workflow_portfolio_run005.md"
+      ],
+      "uncertainty": "If MAIN elects to execute a new generation branch, those three blockers become active and must be resolved first; full_config.json with frozen S/N/R and thresholds is not present in the task tree at preflight time.",
+      "affected_stages": [
+        "consolidation_execution"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Proceed with S1-S4 consolidation exactly as declared; resolve the three generation-branch blockers only if a new W5-H1 generation is actually run."
+    },
+    {
+      "finding_id": "preflight-P4-negative-consistency",
+      "claim": "Preflight findings are consistent with the preserved four-run negative outcome: S3_benchmark_evidence.json records outcome=negative, n_evaluated=15, best cand067 ipTM 0.8618, delta_iptm_vs_control -0.0369, 'Valid negative preserved; no experimental affinity inferred'; this matches the four below-control runs and the plan objective to preserve the negative optimization outcome.",
+      "basis": "artifact_observed",
+      "sources": [
+        "execution/S3_benchmark_evidence.json",
+        "execution/plan.json",
+        "research/workflow_portfolio_run005.md"
+      ],
+      "uncertainty": "Consistency of declared evidence only; the underlying Boltz2 jobs were not re-executed or re-scored in preflight.",
+      "affected_stages": [
+        "matched_benchmark",
+        "result_analysis"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Report the negative outcome as-is; do not relabel or regenerate the four preserved runs."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "result_review/preflight_readiness_report.md",
+      "sha256": "dfa074ec5b724894075122c62e7aca2a8a0a842d5bdffec828f2073c1bff9017"
+    },
+    {
+      "path": "execution/plan.json",
+      "sha256": "2cbd0a8fdaa1c77b80264903822f8cc2607d04354e375d1d551d164aa2ba65f8"
+    },
+    {
+      "path": "execution/S3_benchmark_evidence.json",
+      "sha256": "98212832d32da48118373f7c4fc8c3bc57c47a896b16b14def2dc822ded2ff50"
+    },
+    {
+      "path": "research/leaf_returns/monoclonal-benchmark-analyst.json",
+      "sha256": "ec6ecde2294eb3d4aa6dd706d6d9ed8f905fcf5d5cce09107c95105a62033c60"
+    },
+    {
+      "path": "research/research_handoff_run005.json",
+      "sha256": "f0d68bdb8cc4e8e7a8928a052924a435100077e64429b7016ad6c4ed00a82b12"
+    },
+    {
+      "path": "result_review/reviewer_research_return.json",
+      "sha256": "3d546f71d4069ea4df99e8c1da96a52fc01f45030e6b8cf86059c00a647cd0d9"
+    }
+  ],
+  "blockers": [],
+  "next_action": "Proceed with the frozen S1-S4 consolidation in execution/plan.json using the verified inputs and matched control values; record the benchmark-leaf normalization note (leaf ec6ecde2... vs stale embedded 46016b2e...) in MAIN's ledger, keep the four negative runs preserved, and resolve the three generation-branch blockers only if a new W5-H1 generation branch is actually executed."
+}

@@ -1,0 +1,322 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_015_il36r_igdesign_cdr_redesign",
+  "run_id": "run_001_subagent_20261128T051639Z",
+  "phase": "preflight_review",
+  "worker": "monoclonal-evidence-reviewer-v2",
+  "native_run_id": "sa-0-45bb9d85",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "REVIEW-R01",
+      "claim": "No-loss preservation check: all 42 original consequential findings were read from their exact on-disk records and are preserved unchanged by ID in the five source records (ANTIGEN-R01..R13; SCOUT-R01..R09; BENCH-R01..R07; WORKFLOW-R01..R13). This reviewer adds its own audit findings under REVIEW-* IDs only and does not silently replace, rename or drop any original finding. Native provenance: antigen-researcher-v2 sa-0-fb483818, antibody-tool-scout-v2 sa-1-c47a3239, monoclonal-benchmark-analyst sa-2-fc852691, antibody-workflow-scientist-v2 sa-0-4eeec49b; these IDs are taken from the supplied context/child_returns, not invented.",
+      "basis": "artifact_observed",
+      "sources": [
+        "research/antigen_researcher_record.json",
+        "research/tool_scout_record.json",
+        "research/benchmark_analyst_record.json",
+        "research/workflow_scientist_record.json",
+        "research/antigen_researcher_evidence.json",
+        "research/tool_scout_shortlist_index.json"
+      ],
+      "uncertainty": "Native run IDs are from supplied context prose; no native delivery envelope was independently introspected by this read-only role.",
+      "severity": "info",
+      "affected_stages": [
+        "preflight_review",
+        "child_return_verification"
+      ],
+      "owner": "monoclonal-evidence-reviewer-v2",
+      "next_action": "Coordinator/MAIN retain all original findings verbatim in no-loss consolidation; add these REVIEW-* findings as parent interpretations."
+    },
+    {
+      "finding_id": "REVIEW-R02",
+      "claim": "Independent sha256sum resolves the flagged hash discrepancy in favor of the on-disk/prose values, confirming WORKFLOW-R12 and the workflow scientist's report. Current on-disk digests: antigen_researcher_record.json = 6d696cd02b2c4550fa5861e74af63e99036622cff10cf23188602548d1f3719d and benchmark_analyst_record.json = 2876ea776be1efc6314eef916e23bee9d933a2db3fdd00b9931458fd27d0c26a, i.e. the model-prose and WORKFLOW-R12 values, NOT the native-write envelope values (29098562... and 58552fc9...). tool_scout_record.json = 97c8e8fc..., tool_scout_shortlist_index.json = aa8ec450..., antigen_researcher_evidence.json = 9e7adc79..., workflow_scientist_record.json = 2132226b... all match both context prose and their recorded effect digests. Every frozen pin recomputed here matches: task definition 0685a447..., benchmark reference.md ac4f1a88..., comparison.md 0648d4e4..., ENVIRONMENT_SPEC.md 13ab42a2..., task_brief.md 17adfe4f..., 6u6u.pdb 0394e403..., Spesolimab-IL36R.csv 5ee0782a... The two envelope values are stale relative to the files all workers actually read; the scientific content is internally coherent across all five records, so this is a provenance/packaging defect, not a scientific-content drift.",
+      "basis": "artifact_observed",
+      "sources": [
+        "sha256sum read-only verification by this reviewer",
+        "research/antigen_researcher_record.json",
+        "research/benchmark_analyst_record.json",
+        "research/workflow_scientist_record.json (WORKFLOW-R12)",
+        "prior-assignment recorded_effects envelope"
+      ],
+      "uncertainty": "A digest proves byte identity as read now, not which write event produced it; the cause of the envelope/prose mismatch is undetermined. MAIN must reconcile against native write receipts; do not recompute a changed frozen artifact's hash to force an old manifest to pass.",
+      "severity": "warning",
+      "affected_stages": [
+        "preflight_review",
+        "child_return_verification",
+        "native_assembly"
+      ],
+      "owner": "MAIN",
+      "next_action": "Use the on-disk digests above as the verified file identities; reconcile the two stale envelope hashes against native write receipts before no-loss assembly."
+    },
+    {
+      "finding_id": "REVIEW-R03",
+      "claim": "New consequential defect: ANTIGEN-R04 and antigen_researcher_evidence.json field 'HCDR1_all_rows = GYSFTSSW' assert that native HCDR1 is identical in every released CSV row. Independent recount of the 177-row staged CSV shows this is false: 43 rows carry non-native HCDR1 (Inverse-Folding HCDR123: GYTFTSSW 25, GYTFTSNW 12, GYSFTSNW 4, GYTFTSAW 2), and the 56 HCDR123 rows also vary HCDR2 (IYPGNSNT 49, IKPGNSNT 7). HCDR1 is native in the 1 positive-control + 59 SAbDab + 61 Inverse-Folding HCDR3 rows (121 rows). All designed HCDR3 entries are length 12 (176/176), which is correct. The plausible intent was the HCDR3-only reconstruction subset, but the literal 'every row' claim and the evidence-field value are wrong. Scientifically this actually supports the HCDR123 co-redesign hypothesis (all three CDRs edited), so it is a characterization error, not a design-logic error, and it does not block the frozen mask definitions (which come from the brief/positions, not the CSV).",
+      "basis": "artifact_observed",
+      "sources": [
+        "src/inputs/Spesolimab-IL36R.csv",
+        "research/antigen_researcher_record.json (ANTIGEN-R04)",
+        "research/antigen_researcher_evidence.json (csv.HCDR1_all_rows)"
+      ],
+      "uncertainty": "Counts are from the staged CSV as hashed here (5ee0782a...); no claim is made about the upstream GitHub source revision beyond what the benchmark reference reports.",
+      "severity": "warning",
+      "affected_stages": [
+        "preflight_review",
+        "report_generation",
+        "benchmark_comparison"
+      ],
+      "owner": "MAIN",
+      "next_action": "Correct the record/evidence claim to 'HCDR1 native in all HCDR3-scope rows; varied in the 56 HCDR123 rows' and do not propagate 'native CDR1 identical in every row' into report.md."
+    },
+    {
+      "finding_id": "REVIEW-R04",
+      "claim": "Identity, pairing and construct consistency confirmed across all five records, the authoritative brief and both benchmark files: native VH 119 aa and VL 108 aa sequences are byte-identical everywhere; CDR motifs GYSFTSSW / INPGNVRT / TVVFYGEPYFPY map exactly to 1-based H 26-33 / 51-58 / 97-108 and 0-based 25-32 / 50-57 / 96-107 (recomputed from the VH string, lengths 8/8/12); VL native segment RTSRLASGVPDRFS contains RLASGVPDR, consistent with SCOUT-R06's rejection of the RLASGGVDR transcription-error job. Two numbering namespaces are kept distinct (antibody PDB author positional; receptor R author 21-217 = UniProt Q9HB29 20-215 + two His, +1 offset), no Kabat/IMGT scheme declared, consistent with ANTIGEN-R12. Antigen is 6U6U IL-36R D1D2, not full-length ECD; note the authoritative brief line 14 itself labels chain R 'IL-36R ECD 197 aa', a loose label that must not be reported as full ectodomain (ANTIGEN-R05/R13 already flag this).",
+      "basis": "artifact_observed",
+      "sources": [
+        "research/task_brief.md",
+        "benchmark/.../reference.md",
+        "research/antigen_researcher_record.json (ANTIGEN-R02..R05,R12,R13)",
+        "research/tool_scout_record.json (SCOUT-R06)"
+      ],
+      "uncertainty": "Sequence/position arithmetic was recomputed from the supplied VH/VL strings and staged PDB-derived claims; no ANARCI run or structure re-parse was performed by this review beyond the CSV recount.",
+      "severity": "info",
+      "affected_stages": [
+        "preflight_review",
+        "design_input_preparation",
+        "mask_declaration",
+        "sequence_validity_gate"
+      ],
+      "owner": "MAIN",
+      "next_action": "Keep the verified H/L/R chains, positional masks and D1D2 (not full-ECD) label in prepared inputs and report.md; preserve the +1 receptor offset."
+    },
+    {
+      "finding_id": "REVIEW-R05",
+      "claim": "Workflow-graph audit: W1/W2 (IgDesign HCDR3-only / HCDR123) preserve the exact declared 0-based masks 96-107 and 25-32/50-57/96-107 with condition_on_light_chain=true, condition_on_antigen=true, seed 0, native CDRs retained in the evaluator, 1-shot (1) and best-of-100 (100) reported separately, ascending-CE-loss distinct top-3; no Boltzmann grant needed. W3/W4 (AntiBMPNN) use explicit 1-based full-chain H:97-108 and H:26-33,51-58,97-108 masks with generation_count=40, native VL preserved by design scope, descending-generation-score ranking, grant-gated. W5 is the 13-member matched panel (12 distinct top-3 + 1 native) with analyze_boltz2.py: exact VH/VL assertion, backbone N/CA/C/O, single Kabsch fit on VH+VL framework excluding VH CDRs and VL 24-34/50-56/89-97, no per-region refit, pLDDT from B-factor. Protected VL and all protected VH framework are preserved in every branch, and the reference is scored under the identical protocol (BENCH-R03 conditions a-f). The four generation graphs are genuinely distinct by method family and design hypothesis; WORKFLOW-R07's rule that re-seeds/renames/count changes are not distinct workflows is sound.",
+      "basis": "interpretation",
+      "sources": [
+        "research/workflow_scientist_record.json (WORKFLOW-R01..R08)",
+        "research/benchmark_analyst_record.json (BENCH-R02,R03,R07)",
+        "research/tool_scout_record.json (SCOUT-R02,R04,R05)",
+        "research/task_brief.md"
+      ],
+      "uncertainty": "Compatibility/readiness are interpretations of documented configs and prior artifacts; no inference was executed by this reviewer and wrapper/service behavior is unverified beyond input presence.",
+      "severity": "info",
+      "affected_stages": [
+        "preflight_review",
+        "generation_W1",
+        "generation_W2",
+        "generation_W3",
+        "generation_W4",
+        "structural_evaluation_W5"
+      ],
+      "owner": "MAIN",
+      "next_action": "Import W1-W5 as stable dependency stages; freeze P0-P4 calculators/settings once and reuse identically across branches."
+    },
+    {
+      "finding_id": "REVIEW-R06",
+      "claim": "W4 mask ambiguity is real and correctly staged, not bypassed: authoritative brief line 29 records saved run_004's prepared mask as 'H 51-58+97-108' (omits HCDR1 26-33), while frozen W4 (brief lines 20-21/40) and BENCH-R02 define HCDR123 as 26-33,51-58,97-108 (0-based 25-32,50-57,96-107). No receipt captures the exact residue_positions_to_design string actually used, so this cannot be resolved by assumption. It blocks freezing/dispatching W4 only; W1/W2/W3 and the BENCH/WORKFLOW protocol work are not blocked by it.",
+      "basis": "artifact_observed",
+      "sources": [
+        "research/task_brief.md (line 29 vs lines 20-21,40)",
+        "research/workflow_scientist_record.json (WORKFLOW-R05)",
+        "research/benchmark_analyst_record.json (BENCH-R02)"
+      ],
+      "uncertainty": "The saved run_004 request/payload was not re-inspected by this reviewer; it must be confirmed against the persisted request by MAIN.",
+      "severity": "warning",
+      "affected_stages": [
+        "mask_declaration",
+        "generation_W4",
+        "preflight_review"
+      ],
+      "owner": "MAIN",
+      "next_action": "Confirm run_004's exact mask; either include H:26-33 explicitly in W4 or record a prospective protocol amendment; never relabel a two-region run as HCDR123."
+    },
+    {
+      "finding_id": "REVIEW-R07",
+      "claim": "No overreach detected in tool-availability or claim-scope language. SCOUT-R01/R04/R05, WORKFLOW-R04/R06/R10 and blockers consistently keep AntiBMPNN, Boltz2 and platform igdesign as 'available-unverified'/source_documented/grant-gated, and label the local IgDesign route 'verified-for-inputs' with explicit no-inference caveats; availability is never upgraded to verified by discovery. Published ABB2/ABB3/ABB3-LM/ESMFold scores and comparison.md prior-run candidate scores are consistently framed as source-reported reference context, never candidate baselines or thresholds (BENCH-R03/R05, WORKFLOW-R06/R13). No affinity/function claims are made from recovery/scRMSD/pLDDT; experimental affinity is not-applicable. Blank KD is treated as missing, not zero; pLDDT/likelihood are not equated with affinity or native recovery. Re-seeds are explicitly excluded from distinct-workflow counts.",
+      "basis": "interpretation",
+      "sources": [
+        "research/tool_scout_record.json (SCOUT-R01,R02,R04,R05,R07)",
+        "research/benchmark_analyst_record.json (BENCH-R03,R04,R05,R06)",
+        "research/workflow_scientist_record.json (WORKFLOW-R04,R06,R07,R10,R13)",
+        "benchmark/.../comparison.md"
+      ],
+      "uncertainty": "This audits the five records' language only; future MAIN outputs must still be checked against BENCH-R04 exclusion rules at result-review.",
+      "severity": "info",
+      "affected_stages": [
+        "preflight_review",
+        "benchmark_comparison",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "next_action": "Preserve scope columns (source-reported vs computed vs not-applicable) in benchmark_comparison.csv and metrics.json."
+    },
+    {
+      "finding_id": "REVIEW-R08",
+      "claim": "Independent recalculation confirms ANTIGEN-R10's consequential CSV values: 177 rows (1 Positive Control, 59 SAbDab-HCDR3, 61 Inverse-Folding-HCDR3, 56 Inverse-Folding-HCDR123); Positive Control row reproduces frozen benchmark scRMSD exactly (ABB2 H1/H2/H3/H123/Fv = 0.620895/0.300874/0.663615/0.569866/0.377672 A; ESMFold Fv = 1.176838 A) with KD 0.9644 nM and Binder=True; 29 Binder=True rows and 40 KD-populated rows (1 control + 39 inverse-folding), blank KD = missing. The comparison.md native control under the matched Boltz2 protocol (Fv 0.3178 A) is distinct from the published ABB2 control (0.3777 A); both are source-reported and correctly kept in separate scopes. All 12 candidate Fv deviations (0.4022-0.6374 A) exceed the same-protocol native control, consistent with comparison.md's interpretation.",
+      "basis": "artifact_observed",
+      "sources": [
+        "src/inputs/Spesolimab-IL36R.csv",
+        "benchmark/.../reference.md",
+        "benchmark/.../comparison.md",
+        "research/antigen_researcher_record.json (ANTIGEN-R10)"
+      ],
+      "uncertainty": "Recount performed on the staged hashed CSV only; published primary PDFs/CSV were not re-fetched (as BENCH-R05 and WORKFLOW-R13 already state).",
+      "severity": "info",
+      "affected_stages": [
+        "preflight_review",
+        "benchmark_comparison",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "next_action": "Keep released control scores and newly computed Boltz2 metrics in separate, protocol-qualified columns."
+    },
+    {
+      "finding_id": "REVIEW-R09",
+      "claim": "Blockers are correctly staged and none were bypassed by the research workers. Grant blocker (SCOUT-R01/WORKFLOW-R10) gates platform W3/W4/W5 only; local W1/W2/AAR work is grant-independent and may proceed after a live resource headroom recheck (SCOUT-R09/WORKFLOW-R11, reserve 2048 MiB, defer at >=90% GPU, concurrency 1, cooperative locks, no eviction). Boltz2 is available-unverified until a real job is submitted and polled (SCOUT-R05/R06, WORKFLOW-R06). W4 mask and the two envelope-hash discrepancies are non-bypassed, staged corrections. No submission, upload, provider/profile change or scientific execution was performed by any research worker, and none by this reviewer. These staged prerequisites block only their specific downstream stages, not the whole task, and do not justify finalizing scientific success.",
+      "basis": "interpretation",
+      "sources": [
+        "research/tool_scout_record.json (SCOUT-R01,R05,R06,R09)",
+        "research/workflow_scientist_record.json (WORKFLOW-R04,R05,R10,R11)",
+        "research/task_brief.md",
+        "resource_policy.json"
+      ],
+      "uncertainty": "Catalog exports are metadata-only, not health probes; absence of a grant in the research session does not prove MAIN lacks the tool. No native grant state was probed by this reviewer.",
+      "severity": "info",
+      "affected_stages": [
+        "preflight_review",
+        "generation_W3",
+        "generation_W4",
+        "structural_evaluation_W5"
+      ],
+      "owner": "MAIN",
+      "next_action": "Verify live Boltzmann grants and resource headroom in the owning profile before platform dispatch; keep local W1/W2 progressing; never switch providers or bypass a denied grant."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/antigen_researcher_record.json",
+      "sha256": "6d696cd02b2c4550fa5861e74af63e99036622cff10cf23188602548d1f3719d"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/antigen_researcher_evidence.json",
+      "sha256": "9e7adc7906921fe16636b648ba3925c62daaab3feef847930cfa75435ba8cc81"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/tool_scout_record.json",
+      "sha256": "97c8e8fccb4048a34bb4bf7446a926ccbbdae799745a0180b0e18842b4564242"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/tool_scout_shortlist_index.json",
+      "sha256": "aa8ec4509d45734e3246304a5c442f836676940f353a9d026b42ce17bd92a13b"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/benchmark_analyst_record.json",
+      "sha256": "2876ea776be1efc6314eef916e23bee9d933a2db3fdd00b9931458fd27d0c26a"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/workflow_scientist_record.json",
+      "sha256": "2132226b93f5157399a09b57e1bf9bb3786c15e7bb4c7f2e997a73ad207f5f2d"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/task_brief.md",
+      "sha256": "17adfe4f3b883cafed5c0cd2d10e1303de6f1ee25d2077fccbd20b98449634e5"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/inputs/6u6u.pdb",
+      "sha256": "0394e403b0bea88fb6b38f96b489214a39446a99ca4e0b5060ed1643464b0d5b"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/inputs/Spesolimab-IL36R.csv",
+      "sha256": "5ee0782ad74cd0a5b955403ee5ee9fd374df6503be964f25a559a9c6670244ca"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_015_il36r_igdesign_cdr_redesign/reference.md",
+      "sha256": "ac4f1a88d84f4a5c16e413fc9f14b8dd71e76b483ab351835d61daa3687ca743"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_015_il36r_igdesign_cdr_redesign/comparison.md",
+      "sha256": "0648d4e44468b3c29ff670279cd83dd1ba70b09d14446967f7d7660da281fa75"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_015_il36r_igdesign_cdr_redesign.md",
+      "sha256": "0685a447f7aa37abec6739cf8302710f51ee1796c5ea2fa7a59221d0b67ed781"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/ENVIRONMENT_SPEC.md",
+      "sha256": "13ab42a290732b930361ca5f7c6ab67a81b24a43bb62c10a9130d7d69a4c6e47"
+    },
+    {
+      "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task15_subagent/input_pins.json",
+      "sha256": "764245c9ac36fd1d05ca47ddd8a188602a5ac7b0f55c9016e30669dcaa053733"
+    },
+    {
+      "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/monitor/resource_policy.json",
+      "sha256": "d6e5b483b98e4b1476fd700149a066aeed4cf627f9ed88baee9d20c1fe4c0af7"
+    }
+  ],
+  "child_returns": [
+    {
+      "worker": "antigen-researcher-v2",
+      "native_run_id": "sa-0-fb483818",
+      "status": "completed",
+      "record_path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/antigen_researcher_record.json",
+      "sha256": "6d696cd02b2c4550fa5861e74af63e99036622cff10cf23188602548d1f3719d"
+    },
+    {
+      "worker": "antibody-tool-scout-v2",
+      "native_run_id": "sa-1-c47a3239",
+      "status": "completed",
+      "record_path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/tool_scout_record.json",
+      "sha256": "97c8e8fccb4048a34bb4bf7446a926ccbbdae799745a0180b0e18842b4564242"
+    },
+    {
+      "worker": "monoclonal-benchmark-analyst",
+      "native_run_id": "sa-2-fc852691",
+      "status": "completed",
+      "record_path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/benchmark_analyst_record.json",
+      "sha256": "2876ea776be1efc6314eef916e23bee9d933a2db3fdd00b9931458fd27d0c26a"
+    },
+    {
+      "worker": "antibody-workflow-scientist-v2",
+      "native_run_id": "sa-0-4eeec49b",
+      "status": "completed",
+      "record_path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/workflow_scientist_record.json",
+      "sha256": "2132226b93f5157399a09b57e1bf9bb3786c15e7bb4c7f2e997a73ad207f5f2d"
+    }
+  ],
+  "blockers": [
+    {
+      "stage": "generation_W3 / generation_W4 / structural_evaluation_W5 (platform jobs)",
+      "reason": "SCOUT-R01/WORKFLOW-R10: Boltzmann and ToolUniverse marked unavailable in catalog export, 0 tools pinned, only 5 generic connector helpers, boltzmann:tools skill_view denied, no clarify tool. Platform AntiBMPNN/Boltz2 dispatch schemas are not backed by a verified live grant in the research session.",
+      "owner": "MAIN",
+      "next_action": "Verify live Boltzmann submission/status authorization in the owning profile before any platform job; keep local W1/W2/AAR work progressing; do not bypass via another profile or HTTP."
+    },
+    {
+      "stage": "structural_evaluation_W5",
+      "reason": "SCOUT-R05/WORKFLOW-R06: Boltz2 service availability and accepted payload behavior are source_documented only, not live probed; cannot be upgraded to verified by discovery.",
+      "owner": "MAIN",
+      "next_action": "Treat Boltz2 as available-unverified until a real job is submitted and polled; preserve exact VH/VL assertion and invalid-job handling."
+    },
+    {
+      "stage": "mask_declaration / generation_W4",
+      "reason": "Brief line 29 records saved run_004 mask 'H 51-58+97-108' (no HCDR1), while frozen W4 and BENCH-R02 define HCDR123 as 26-33,51-58,97-108; exact saved-run mask not in a receipt (WORKFLOW-R05/REVIEW-R06).",
+      "owner": "MAIN",
+      "next_action": "Confirm run_004's exact residue_positions_to_design; include H:26-33 or record a prospective amendment; never relabel a two-region run as HCDR123."
+    },
+    {
+      "stage": "child_return_verification / preflight_review / native_assembly",
+      "reason": "On-disk digests of antigen and benchmark records (6d696cd0..., 2876ea77...) match prose/WORKFLOW-R12 but not the native-write envelope values (29098562..., 58552fc9...) (REVIEW-R02).",
+      "owner": "MAIN",
+      "next_action": "Reconcile against native write receipts before no-loss assembly; use the on-disk digests as verified file identities; do not recompute a changed frozen artifact to force an old manifest."
+    },
+    {
+      "stage": "preflight_review / report_generation",
+      "reason": "ANTIGEN-R04/evidence field 'HCDR1_all_rows = GYSFTSSW' is factually wrong: 43 CSV rows (all HCDR123 inverse-folding) have non-native HCDR1 and the HCDR123 rows also vary HCDR2 (REVIEW-R03). Non-blocking for frozen masks but must not propagate to report.md.",
+      "owner": "MAIN",
+      "next_action": "Correct the claim to 'HCDR1 native in all HCDR3-scope rows; varied in the 56 HCDR123 rows' in the consolidated record and report."
+    }
+  ],
+  "next_action": "Preflight review complete: all 42 original findings preserved by ID; five frozen pins and all record/artifact hashes independently recomputed; identity/pairing/construct/CDR positions confirmed; W1-W5 masks, protected VL/VH framework, matched reference/evaluation protocol and 1-shot vs best-of-100 separation judged sound; W4 mask ambiguity, two stale envelope hashes, and one CSV characterization error (ANTIGEN-R04) identified as concrete corrections. Nothing blocks local W1/W2/AAR work after a live resource recheck; platform W3/W4/W5 are gated on live Boltzmann grants, W4 additionally on mask confirmation, and native assembly on hash reconciliation. No scientific execution performed; do not finalize scientific success from this review."
+}

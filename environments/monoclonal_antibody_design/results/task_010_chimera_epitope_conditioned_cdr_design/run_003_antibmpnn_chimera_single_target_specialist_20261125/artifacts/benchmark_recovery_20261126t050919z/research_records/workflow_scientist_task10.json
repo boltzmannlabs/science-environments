@@ -1,0 +1,205 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_010_chimera_epitope_conditioned_cdr_design",
+  "run_id": "sa-0-eb664dab",
+  "phase": "research",
+  "worker": "workflow-scientist",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "WORKFLOW-1001",
+      "affected_stages": ["WF-A.1", "WF-A.2", "WF-A.3", "WF-A.4", "WF-A.5", "WF-A.6", "WF-A.7"],
+      "owner": "MAIN",
+      "claim": "WF-RECOVER-A 'scope-and-relabel repair' is READY NOW and fully feasible without any generation, prediction, property or benchmark model: A.1 verify chronology/freeze evidence read-only (BENCH-1002: freeze_manifest declares native reference barred but build_results_bundle.py lines 70-74 compute design_score from native-reference Fnat/DockQ/RMSD and lines 92-95 sort by it; shortlist.csv ranks native-identical H3 top, first change at rank 21; design_score=None in W1_S2_convert.py:161; shortlist mtime postdates evaluation_metrics.json => chronology test fails); A.2 build corrected comparison table with three separate columns (generator top1 = UNAVAILABLE for W1, retrospective best-of-K, across-case summary ranks) and no backdating; A.3 dual-source MEAN labeling (published 0.48 +/- 0.31 vs task-local 0.03 +/- 0.04, all 12 metrics differ, ANTIGEN-1002/BENCH-1006); A.4 W2 AntiBMPNN as separate conditioning track, fixed-backbone by construction (BENCH-1004); A.5 keep 74/75 denominators separate and flag length-change case 7kmh_A_B_C (BENCH-1005); A.6 apply matched-comparison checklist (BENCH-1007) and declare NO matched win, contextual only; A.7 record disposition of all prior findings and retain all raw metrics.",
+      "basis": "interpretation",
+      "sources": ["recovery.json", "benchmark_analyst_task10.json#BENCH-1002,BENCH-1003,BENCH-1004,BENCH-1005,BENCH-1006,BENCH-1007", "antigen_researcher_v2_task10.json#ANTIGEN-1002,ANTIGEN-1007"],
+      "uncertainty": "A.6 conclusion (no matched win) follows from the three completed returns; BENCH-1008/ANTIGEN-1008 note some workers lacked benchmark_comparison.csv/reference.md in read scope, so the 0.03 cell mapping remains source-reported plus artifact correlation, not independently re-inspected here.",
+      "severity": "warning",
+      "next_action": "MAIN initializes WF-RECOVER-A stages in the new recovery ledger, freezes evaluation/selection rules before inspecting any outcome, and executes A.1-A.7 as CPU-only documentation/verification work."
+    },
+    {
+      "finding_id": "WORKFLOW-1002",
+      "affected_stages": ["WF-B.1", "WF-B.2", "WF-B.3", "WF-B.4", "WF-B.5"],
+      "owner": "MAIN",
+      "claim": "WF-RECOVER-B 'prospective masked-input generation arm' is a genuinely distinct scientific workflow (new generation, not relabeling) but BLOCKED pending MAIN approval and strict freeze-before-scoring discipline. Stages: B.1 construct masked inputs with native reference withheld from ordering; B.2 document prior public exposure of each case; B.3 hash-recorded freeze of selection rule and K before any scoring (rejects the W1 failure mode); B.4 generate with DiffAb local repo (commit c3e2966 reported by SCOUT-0003, conda env diffab, weights present) K-sample mode with model-only ordering; B.5 score only after freeze using metrics.py and preserve raw metrics plus predictor disagreement. Maps primarily to BM10-01 and completion criterion 1; can support criterion 2 only if a matched arm is also built.",
+      "basis": "interpretation",
+      "sources": ["tool_scout_v2_task10.json#SCOUT-0003,SCOUT-0007", "benchmark_analyst_task10.json#BENCH-1003,BENCH-1008", "antigen_researcher_v2_task10.json#ANTIGEN-1004"],
+      "uncertainty": "Numeric K is undeclared in retrieved sources (ANTIGEN-1004); SCOUT-0007 reports a protocol with best-of-K/median/separate model-ranked top1 and a frozen pre-scoring rule, but no matched K/selection comparison exists. DiffAb availability is local-only per SCOUT-0003 and was not re-verified here.",
+      "severity": "blocking",
+      "next_action": "MAIN must explicitly approve generation, fix K and selection rule in a hash-recorded freeze BEFORE scoring, and acquire shared GPU/RAM locks; otherwise leave WF-B stages unexecuted and record the reason."
+    },
+    {
+      "finding_id": "WORKFLOW-1003",
+      "affected_stages": ["WF-C.1", "WF-C.2", "WF-C.3"],
+      "owner": "MAIN",
+      "claim": "WF-RECOVER-C 'matched comparator arm' is currently BLOCKED and cannot be configured as executable. SCOUT-0004: MEAN/RAAD are not executable locally (no repos, weights, envs or baselines dir, no job contract); upstream checkpoints are RAbD-trained, not CHIMERA-retrained; activation requires clone + env + weight download (install needing MAIN approval). Boltzmann catalog exposes agcdr_diff, rfdiffusion_proteinmpnn, epitope_abgen, AntiBMPNN, Boltz2 but NO DiffAb/MEAN/RAAD job contract (SCOUT-0002), and catalog text is not live availability. Preservation rule: do not delete the comparator endpoint; keep it as a held stage with objective intact and propose a qualified replacement only as a prospective, labeled protocol amendment.",
+      "basis": "source_reported",
+      "sources": ["tool_scout_v2_task10.json#SCOUT-0002,SCOUT-0004,SCOUT-0008", "benchmark_analyst_task10.json#BENCH-1007"],
+      "uncertainty": "SCOUT inventory is narrower than MAIN's direct tool capture (SCOUT-0001: 25 direct tools, no boltzmann_* callable, ToolUniverse information-only); a MAIN-side connector could alter enablement, but no callable connector was confirmed. No comparator arm has been configured or run.",
+      "severity": "blocking",
+      "next_action": "MAIN decides whether to seek install approval for MEAN/RAAD; until then keep WF-C.1-C.3 unexecuted and record MEAN/RAAD rows as contextual published baselines only, never as a matched win/loss comparator."
+    },
+    {
+      "finding_id": "WORKFLOW-1004",
+      "affected_stages": ["WF-A.1", "WF-A.2", "WF-A.3", "WF-A.6", "WF-B.1", "WF-B.5", "WF-C.3"],
+      "owner": "workflow-scientist",
+      "claim": "Shared qualified preparation is identical across branches and should be executed once, reused by input/tool/settings identity: verify hashes of recovery.json and the three research records (done here), use task-local metrics.py byte-identical to pinned metrics.py (sha prefix 38e1afee reported by ANTIGEN-1005/SCOUT-0005), leaderboard.csv (sha prefix 7df74341, SCOUT-0005), pinned commit c0ada2ff045e1622ef39e4a25db34724813f378a (ANTIGEN-1001), IMGT/Chothia auto-detect, native full-antibody splicing, Fnat 8A CA-CA symmetric cutoff with 4.5A annotation masks and DockQ formula (ANTIGEN-1006). All of A.1-A.7 and B.1/B.5 are CPU/RAM-only with no GPU dependency and can overlap in MAIN's ledger; B.4 requires GPU lock; C requires install/network approval.",
+      "basis": "source_reported",
+      "sources": ["antigen_researcher_v2_task10.json#ANTIGEN-1001,ANTIGEN-1005,ANTIGEN-1006", "tool_scout_v2_task10.json#SCOUT-0005,SCOUT-0009", "benchmark_analyst_task10.json#BENCH-1008"],
+      "uncertainty": "Hashes quoted by workers are 8-hex prefixes in the supplied brief and are NOT asserted here as verified 64-hex digests; only the four artifacts listed in this record's artifacts array were independently hashed. Boltz2 local binary 2.2.1 with 3 pilots exists but folds must not be forced to 75 (SCOUT-0009).",
+      "severity": "info",
+      "next_action": "MAIN schedules shared-prep checks once, marks CPU-only stages overlap-safe, and reserves GPU locks only for WF-B.4."
+    },
+    {
+      "finding_id": "WORKFLOW-1005",
+      "affected_stages": ["WF-A.1", "WF-B.1", "WF-C.1"],
+      "owner": "workflow-scientist",
+      "claim": "The three graphs are scientifically distinct, not seed/renaming variants: A changes only evidence scope and labeling (no new samples), B changes the sampling/design hypothesis by generating genuinely prospective masked-input candidates under a pre-scored freeze, C changes the comparator family by attempting matched MEAN/RAAD arms. Priority is conditional: A first (ready, repairs BM10-01..04 and criteria 1 and 3); B second only on explicit MAIN approval (adds criterion-1 provenance, not a win claim by itself); C last and held (needed for any criterion-2 matched win). No winner is forced because the underlying evidence is not comparable.",
+      "basis": "interpretation",
+      "sources": ["recovery.json", "antigen_researcher_v2_task10.json#ANTIGEN-1002,ANTIGEN-1007", "benchmark_analyst_task10.json#BENCH-1006,BENCH-1007"],
+      "uncertainty": "Prioritization is a planning judgment from the three returns, not an empirically timed result; MAIN may reorder on resource grounds without changing scientific criteria.",
+      "severity": "info",
+      "next_action": "MAIN records all three workflows and their dispositions in the plan ledger even if B/C are not executed, and freezes selection rules before inspecting outcomes."
+    },
+    {
+      "finding_id": "WORKFLOW-1006",
+      "affected_stages": ["WF-A.1", "WF-A.2", "WF-B.3"],
+      "owner": "workflow-scientist",
+      "claim": "BM10-01 mapping: no reference-derived rank may be presented as prospective. W1 ordering failed the chronology test (BENCH-1001/1002), so generator top1 for W1 is UNAVAILABLE; retrospective best-of-K is oracle (ANTIGEN-1004) and must be labeled as such; across-case summary ranks are a third, distinct column. A valid prospective arm requires masked inputs, documented prior public exposure and a hash-recorded freeze before scoring (BENCH-1003). No backdating of any freeze is permitted.",
+      "basis": "source_reported",
+      "sources": ["benchmark_analyst_task10.json#BENCH-1001,BENCH-1002,BENCH-1003", "antigen_researcher_v2_task10.json#ANTIGEN-1004"],
+      "uncertainty": "Retrospective 74/75 rows are different estimands (ANTIGEN-1007); their conversion to prospective status is not supported by any retrieved artifact.",
+      "severity": "blocking",
+      "next_action": "MAIN rejects any W1 top1-as-prospective claim in the corrected table and records the chronology failure evidence with original finding IDs."
+    },
+    {
+      "finding_id": "WORKFLOW-1007",
+      "affected_stages": ["WF-A.3", "WF-A.6"],
+      "owner": "workflow-scientist",
+      "claim": "BM10-02 mapping: the MEAN Fnat 0.03 vs 0.48 conflict is a different-source conflict (ANTIGEN-1002), not a split/K/metric-version effect; metrics.py is byte-identical (ANTIGEN-1005). Retain 0.48 +/- 0.31 as pinned published leaderboard/paper Table 3 (epitope_group H3) and 0.03 +/- 0.04 as task-local generated eval (mean_results.csv/raad_results.csv) with all 12 metrics differing. BENCH-1006 additionally reports leaderboard CSV block Fnat 0.03 +/- 0.04 / DockQ 0.57 +/- 0.07 vs reference.md block Fnat 0.48 / DockQ 0.63 / epitope F1 0.67 with +/- SD dropped — baseline rows remain internally contradictory and must be explicitly unresolved, not averaged or cherry-picked.",
+      "basis": "source_reported",
+      "sources": ["antigen_researcher_v2_task10.json#ANTIGEN-1002,ANTIGEN-1005", "benchmark_analyst_task10.json#BENCH-1006"],
+      "uncertainty": "No win claim against the 0.03 source is permitted until its provenance is reproduced or it is declared non-published; two source cells cannot be merged into one baseline number.",
+      "severity": "blocking",
+      "next_action": "MAIN writes two labeled baseline rows plus an 'unresolved contradiction' note, preserving raw per-metric values from both sources."
+    },
+    {
+      "finding_id": "WORKFLOW-1008",
+      "affected_stages": ["WF-A.2", "WF-A.5", "WF-A.6"],
+      "owner": "workflow-scientist",
+      "claim": "BM10-03 mapping: published rows are full-set 292 best-of-K; the local DiffAb74/AntiBMPNN75 result (74 and 75 respectively) is a different estimand with a best-of-K subset mismatch (ANTIGEN-1007). Keep three ranks separate, keep 74 and 75 denominators separate, and exclude length-change case 7kmh_A_B_C (native H3 9 -> predicted 8) from structural metrics while retaining it sequence-only (BENCH-1005). No matched win claim is available from these rows.",
+      "basis": "source_reported",
+      "sources": ["antigen_researcher_v2_task10.json#ANTIGEN-1003,ANTIGEN-1004,ANTIGEN-1007", "benchmark_analyst_task10.json#BENCH-1005"],
+      "uncertainty": "Numeric K in published rows is undeclared in retrieved sources; exact subset composition of the 74/75 local rows was not re-derived here.",
+      "severity": "blocking",
+      "next_action": "MAIN annotates each local row with estimand, denominator and exclusion status and does not compare it numerically to 292-case published rows as a win."
+    },
+    {
+      "finding_id": "WORKFLOW-1009",
+      "affected_stages": ["WF-A.4"],
+      "owner": "workflow-scientist",
+      "claim": "BM10-04 mapping: W2 AntiBMPNN fixed-backbone metrics are true by construction (RMSD 2.28e-07 A, Fnat/DockQ 0.92, epitope F1 1.0, n=75; BENCH-1004). The 75/75 positive control validates the evaluation harness, not design performance, and native full-antibody splicing inherits native contacts (ANTIGEN-1006). W2 must be a separate conditioning track, never pooled with W1 structural design metrics.",
+      "basis": "source_reported",
+      "sources": ["benchmark_analyst_task10.json#BENCH-1004,BENCH-1008", "antigen_researcher_v2_task10.json#ANTIGEN-1006"],
+      "uncertainty": "The reported metrics were not recomputed here; they are retained from the completed benchmark-analyst return.",
+      "severity": "warning",
+      "next_action": "MAIN creates a distinct W2 conditioning-track table with an explicit 'fixed backbone by construction' note and the harness positive control."
+    },
+    {
+      "finding_id": "WORKFLOW-1010",
+      "affected_stages": ["WF-A.6", "WF-B.5", "WF-C.3"],
+      "owner": "workflow-scientist",
+      "claim": "Completion criterion 2 (comparable split/K/selection/conditioning/evaluator for any win claim) is not satisfiable from current evidence. BENCH-1007 requires equal subset/split plus IDs, K, selection rule, conditioning, evaluator version and commit c0ada2ff, CDR mask/numbering and chain maps; no two available rows meet this, so any cross-row comparison is contextual only. Boltz2 pilots and the 75/75 positive control are not population benchmarks (BENCH-1008).",
+      "basis": "interpretation",
+      "sources": ["benchmark_analyst_task10.json#BENCH-1007,BENCH-1008", "antigen_researcher_v2_task10.json#ANTIGEN-1001,ANTIGEN-1007"],
+      "uncertainty": "If MAIN later obtains a genuinely matched arm (e.g. via an approved comparator), criterion 2 could be revisited under a newly frozen rule; that would be a prospective protocol amendment, not a retroactive repair.",
+      "severity": "blocking",
+      "next_action": "MAIN states 'no matched win available' in the corrected comparison table and keeps criterion 2 open, with WF-C held as the only route to close it."
+    },
+    {
+      "finding_id": "WORKFLOW-1011",
+      "affected_stages": ["WF-A.1", "WF-B.4", "WF-C.1", "WF-C.2"],
+      "owner": "workflow-scientist",
+      "claim": "Stop/fallback and no-fake-freeze conditions: stop any branch that would order designs using native-reference-derived scores; stop if a freeze is authored after scoring or lacks a hash record; stop if denominators, masks or numbering maps cannot be matched; do not resubmit an unknown accepted job or regenerate a successful stage; a valid negative result is a scientific outcome, not a tool failure. If a selected stage's tool fails, preserve its objective and propose a compatible qualified replacement as a labeled prospective amendment rather than deleting the endpoint. Do not force 75 Boltz2 folds. No GitHub commit/push or external messaging by this worker.",
+      "basis": "interpretation",
+      "sources": ["recovery.json", "benchmark_analyst_task10.json#BENCH-1001,BENCH-1002,BENCH-1003", "tool_scout_v2_task10.json#SCOUT-0004,SCOUT-0009"],
+      "uncertainty": "Replacement-tool qualification cannot be completed until MAIN confirms actual connector availability beyond the scout's narrower inventory (SCOUT-0001).",
+      "severity": "warning",
+      "next_action": "MAIN encodes these stop conditions in the new recovery ledger and applies them to every proposed stage before execution."
+    },
+    {
+      "finding_id": "WORKFLOW-1012",
+      "affected_stages": ["WF-A.7"],
+      "owner": "workflow-scientist",
+      "claim": "All three completed first-wave returns were consolidated without re-derivation and their original finding IDs retained: ANTIGEN-1001..1008, SCOUT-0001..0009, BENCH-1001..1008. Each consequential finding is linked above to a stage, control, uncertainty or explicit decision. This worker performed no scientific execution, no job submission, no upload, no install and no ledger write; the only artifact produced is this findings record. Prior validated science (positive control, raw metrics, pilots, pinned sources) is preserved, not superseded.",
+      "basis": "artifact_observed",
+      "sources": ["antigen_researcher_v2_task10.json", "tool_scout_v2_task10.json", "benchmark_analyst_task10.json", "recovery.json"],
+      "uncertainty": "ANTIGEN-1008/BENCH-1008 read-scope caveats are carried forward; transport completion of the sibling returns is confirmed by hash, scientific interpretation remains that of those workers.",
+      "severity": "info",
+      "next_action": "MAIN imports all sibling findings unchanged, records a reasoned disposition for each, and obtains independent post-validation review after executing WF-RECOVER-A."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/benchmark_recovery_4_5_10_11_20261126T050919Z/task10_subagent/recovery.json",
+      "sha256": "f187c633d0f75016f80fc0177d1ea6ba8046824a792a270022fa00680b039dae"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/benchmark_recovery_20261126T050919Z/research_records/antigen_researcher_v2_task10.json",
+      "sha256": "607fcd1153eeeaa28c0d5953cb0babb15980bfa74812d6d26da3d56e2429c555"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/benchmark_recovery_20261126T050919Z/research_records/tool_scout_v2_task10.json",
+      "sha256": "406755f25df41dea0df5dea639e2d99421ec92ae62441d35cb71e464b4919913"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/benchmark_recovery_20261126T050919Z/research_records/benchmark_analyst_task10.json",
+      "sha256": "9ac8ce36e6248852a9b9b361e0ed76ceb9df70951abb8692a247433ebe4a99b3"
+    }
+  ],
+  "blockers": [
+    {
+      "stage": "WF-B.1-B.5 (prospective masked-input generation arm)",
+      "reason": "Requires explicit MAIN approval for generation and a hash-recorded freeze of K and selection rule before any scoring; no valid pre-reference ordering exists in W1 and no numeric K is declared in retrieved sources.",
+      "owner": "MAIN",
+      "next_action": "Approve or decline generation; if approved, fix masked inputs, document prior public exposure, freeze before scoring, reserve GPU/RAM locks, and execute DiffAb K-sample with model-only ordering; otherwise record stages as unexecuted with this reason."
+    },
+    {
+      "stage": "WF-C.1-C.3 (matched comparator arm)",
+      "reason": "SCOUT-0004: MEAN/RAAD not executable locally (no repos/weights/envs/baselines dir, no contract); upstream checkpoints RAbD-trained not CHIMERA-retrained; activation needs clone + env + weight download (install requiring MAIN approval). No callable boltzmann connector or job contract confirmed (SCOUT-0001/0002/0008).",
+      "owner": "MAIN",
+      "next_action": "Keep comparator endpoint held with objective intact; decide on install approval or declare criterion 2 open with MEAN/RAAD rows used only as contextual published baselines."
+    },
+    {
+      "stage": "WF-A.6 / completion criterion 2 (matched win claim)",
+      "reason": "No available pair of rows satisfies the matched-comparison checklist (subset/split+IDs, K, selection rule, conditioning, evaluator version/commit c0ada2ff, CDR mask/numbering+chain maps); baseline rows are also internally contradictory (BENCH-1006).",
+      "owner": "MAIN",
+      "next_action": "Declare no matched win, preserve all raw metrics and the unresolved contradiction note, and revisit only under a newly frozen prospective protocol."
+    }
+  ],
+  "child_returns": [
+    {
+      "worker": "antigen-researcher-v2",
+      "native_run_id": "sa-0-f1c98e82",
+      "status": "completed",
+      "record_path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/benchmark_recovery_20261126T050919Z/research_records/antigen_researcher_v2_task10.json",
+      "sha256": "607fcd1153eeeaa28c0d5953cb0babb15980bfa74812d6d26da3d56e2429c555"
+    },
+    {
+      "worker": "tool-scout-v2",
+      "native_run_id": "sa-1-3cf62117",
+      "status": "completed",
+      "record_path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/benchmark_recovery_20261126T050919Z/research_records/tool_scout_v2_task10.json",
+      "sha256": "406755f25df41dea0df5dea639e2d99421ec92ae62441d35cb71e464b4919913"
+    },
+    {
+      "worker": "benchmark-analyst",
+      "native_run_id": "sa-2-a328b34b",
+      "status": "completed",
+      "record_path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/benchmark_recovery_20261126T050919Z/research_records/benchmark_analyst_task10.json",
+      "sha256": "9ac8ce36e6248852a9b9b361e0ed76ceb9df70951abb8692a247433ebe4a99b3"
+    }
+  ],
+  "next_action": "MAIN: execute WF-RECOVER-A (A.1-A.7) now in the new recovery root; freeze evaluation/selection criteria before inspecting outcomes; decide explicitly on WF-B approval; keep WF-C held per SCOUT-0004; preserve raw metrics and all source IDs, then obtain independent post-validation review. Record path for this findings file is reported in the delivery envelope with its verified sha256; no scientific success is certified by this return."
+}

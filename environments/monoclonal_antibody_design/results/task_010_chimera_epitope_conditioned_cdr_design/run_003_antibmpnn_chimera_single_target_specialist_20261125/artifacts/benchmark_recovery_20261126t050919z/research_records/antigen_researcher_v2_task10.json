@@ -1,0 +1,174 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_010_chimera_epitope_conditioned_cdr_design",
+  "run_id": "sa-0-f1c98e82",
+  "phase": "research",
+  "worker": "antigen-researcher-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "ANTIGEN-1001",
+      "claim": "All three pinned primary sources were reachable and independently retrieved; commit identity verified. GitHub mansoor181/chimera-bench @ c0ada2ff045e resolves to full SHA c0ada2ff045e1622ef39e4a25db34724813f378a (committer date 2026-06-09, message 'add public package'). arXiv 2603.13431 current version is v3 (published 2026-03-13, updated 2026-06-05). Zenodo record 20598827 (DOI 10.48550/arxiv.2603.13431, created 2026-06-08) describes the 2,922-complex dataset. No pinned source was unreachable; web_extract backend was search-only, so retrieval used direct HTTP GET of the exact pinned URLs (all HTTP 200).",
+      "basis": "artifact_observed",
+      "sources": [
+        "https://api.github.com/repos/mansoor181/chimera-bench/commits/c0ada2ff045e",
+        "https://export.arxiv.org/api/query?id_list=2603.13431",
+        "https://zenodo.org/api/records/20598827",
+        "https://arxiv.org/html/2603.13431v3",
+        "https://raw.githubusercontent.com/mansoor181/chimera-bench/c0ada2ff045e/README.md"
+      ],
+      "uncertainty": "HTTP retrieval confirms content at the pinned ref at access time; pinned tag/ref immutability beyond the verified SHA is assumed, not re-proven. Paper version used for quoted tables is v3; earlier versions were not diffed.",
+      "affected_stages": ["benchmark_source_reconciliation", "comparison_equivalence"],
+      "owner": "antigen-researcher-v2",
+      "severity": "info",
+      "next_action": "MAIN should archive the retrieved primary snapshots by hash alongside the recovery manifest; no user approval needed."
+    },
+    {
+      "finding_id": "ANTIGEN-1002",
+      "claim": "RESOLVED: MEAN Fnat 0.03 vs 0.48 is a different SOURCE/provenance, not a split-scope, K/selection, or metric-version difference. Pinned leaderboard.csv @ c0ada2ff045e gives mean,epitope_group,H3 Fnat=0.48±0.31 (identical to README leaderboard and paper Table 3: MEAN AAR 0.42±0.15, Fnat 0.48±0.31, DockQ 0.63±0.21). No MEAN row anywhere in the pinned leaderboard has Fnat 0.03 (all MEAN H3 rows: 0.48 epitope_group, 0.62 antigen_fold, 0.60 temporal). The value 0.03 appears in task-local research/benchmark/sources/mean_results.csv (mean,epitope_group,H3 fnat=0.03±0.04) and raad_results.csv (raad,epitope_group,H3 fnat=0.03±0.04). Those local CSVs differ from the pinned leaderboard on ALL 12 metric columns for every MEAN split/CDR row, so they are a distinct locally generated evaluation, not a published CHIMERA baseline row and not a single-metric version skew.",
+      "basis": "artifact_observed",
+      "sources": [
+        "https://raw.githubusercontent.com/mansoor181/chimera-bench/c0ada2ff045e/leaderboard.csv",
+        "https://raw.githubusercontent.com/mansoor181/chimera-bench/c0ada2ff045e/README.md",
+        "https://arxiv.org/html/2603.13431v3",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/mean_results.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/raad_results.csv"
+      ],
+      "uncertainty": "The exact generator of the local 0.03 CSVs (which predictions, which run, which evaluator invocation) is not established from granted scope; the local chimera_utils.py code path uses the same 8 Angstrom CDR-specific definition as pinned metrics.py, so the discrepancy is most plausibly prediction-input/conditioning or an earlier/unversioned evaluation, but that cause is NOT proven. benchmark_comparison.csv itself was not in granted read scope, so the mapping of its exact 0.03 cell to these local CSVs is source_reported-from-supplied-text plus artifact correlation, not a direct file read.",
+      "affected_stages": ["baseline_row_reconciliation", "comparison_equivalence", "win_claim"],
+      "owner": "antigen-researcher-v2",
+      "severity": "blocking",
+      "next_action": "MAIN must keep both values labeled by source: pinned published CHIMERA MEAN H3 Fnat=0.48±0.31 vs task-local generated CSV 0.03±0.04; do not average or select the favorable row. Do not claim any win against a 0.03 baseline until its provenance is reproduced or declared non-published."
+    },
+    {
+      "finding_id": "ANTIGEN-1003",
+      "claim": "Split IDs and case counts are pinned and consistent across README, paper Table 2, and the split JSON layout: epitope_group train/val/test = 2338/292/292 (primary, unseen epitope clusters), antigen_fold = 2338/292/292 (unseen antigen folds), temporal = 2337/292/293 (prospective post-2023). Primary task is CDR-H3 design on the epitope-group split with 292 test complexes. Source-stated exclusions: 59 complexes removed during curation (27 missing backbone atoms, 12 atypical V-genes unnumberable by ANARCI, 11 engineered conserved-residue substitutions, 9 incomplete CDR/conserved-position annotations, including 3 lambda chains lacking CDR-L2 and 6 missing IMGT anchor positions/CDR regions). The pinned leaderboard covers H1,H2,H3,L1,L2,L3 across three splits; epitope_group H3 has 10 method rows including DiffAb and MEAN.",
+      "basis": "source_reported",
+      "sources": [
+        "https://raw.githubusercontent.com/mansoor181/chimera-bench/c0ada2ff045e/README.md",
+        "https://arxiv.org/html/2603.13431v3",
+        "https://zenodo.org/api/records/20598827"
+      ],
+      "uncertainty": "The specific DiffAb 74 vs AntiBMPNN 75 case-count discrepancy and the one length-change case are reported in the supplied recovery.json issue text (BM10-03) and sibling benchmark-analyst findings BENCH-1005; the pinned primary sources give the 292-complex test split and the 59-exclusion breakdown but do NOT enumerate which cases DiffAb or AntiBMPNN dropped. Exact per-case exclusions remain not-assessed from pinned sources alone.",
+      "affected_stages": ["comparison_equivalence", "subset_definition"],
+      "owner": "antigen-researcher-v2",
+      "severity": "warning",
+      "next_action": "MAIN should retain the 74/75 counts with exact exclusions from the local artifacts (sibling BENCH-1005) and never compare a 75-case AntiBMPNN result to a published full-set best-of-K row without declaring the subset mismatch."
+    },
+    {
+      "finding_id": "ANTIGEN-1004",
+      "claim": "Selection rule is best-of-K, not generator top-1. Pinned README states primary task is 'CDR-H3 design on the epitope-group split (best-of-K, mean±std over the test set)'. evaluate_designs() in pinned evaluate.py evaluates K designs per complex and emits best_<metric> = max over K for aar, caar, fnat, dockq, epitope_f1, chimera_s, chimera_b and min over K for rmsd, irmsd, lrmsd, plus median_* and diversity. build_leaderboard.py flattens best_* summary mean/std into leaderboard.csv columns. CONTRIBUTING.md instructs submitting K .pt files per complex for best-of-K and diversity metrics. A numeric K budget is NOT declared in the retrieved pinned README, CONTRIBUTING, evaluator code, or paper text examined.",
+      "basis": "artifact_observed",
+      "sources": [
+        "https://raw.githubusercontent.com/mansoor181/chimera-bench/c0ada2ff045e/README.md",
+        "https://raw.githubusercontent.com/mansoor181/chimera-bench/c0ada2ff045e/CONTRIBUTING.md",
+        "https://raw.githubusercontent.com/mansoor181/chimera-bench/c0ada2ff045e/chimera_bench/evaluate.py",
+        "https://raw.githubusercontent.com/mansoor181/chimera-bench/c0ada2ff045e/scripts/build_leaderboard.py"
+      ],
+      "uncertainty": "K numeric value not found with the searched phrases in the retrieved pinned text; a per-baseline K may exist in files not fetched. Absence here is a scoped not-found, not proof that no K is specified anywhere in the repository. Best-of-K selection uses the native reference to pick the best design, i.e. published rows are retrospective oracle selection, which is scientifically distinct from prospective generator top1.",
+      "affected_stages": ["selection_chronology", "comparison_equivalence", "rank_labeling"],
+      "owner": "antigen-researcher-v2",
+      "severity": "blocking",
+      "next_action": "MAIN must keep three ranks separate: genuine generator top1, retrospective best-of-K (oracle), and across-case summary; never label retrospective best-of-K as prospective selection, and retrieve/confirm per-baseline K if a matched numeric budget is required."
+    },
+    {
+      "finding_id": "ANTIGEN-1005",
+      "claim": "Metric definitions are pinned and version-matched to task-local sources. Task-local research/benchmark/sources/metrics.py is byte-identical (sha256 38e1afee749dd98b827d76e0e492c6f4489e97e047bb3d8247719b6efe60e8fd) to pinned chimera_bench/metrics.py at c0ada2ff045e; evaluate.py, build_leaderboard.py, and CONTRIBUTING.md are also byte-identical. Definitions: Fnat = |pred_contacts ∩ native_contacts| / |native_contacts| using a symmetric 8.0 Angstrom CA-CA cutoff (compute_ca_contacts cutoff=8.0; chimera_utils CA_CUTOFF=8.0); annotations/paratope masks use a 4.5 Angstrom heavy-atom cutoff; DockQ = 1/3(Fnat + 1/(1+(iRMSD/1.5)^2) + 1/(1+(LRMSD/8.5)^2)) with Kabsch-aligned full-antibody CA LRMSD (paper A.2.3 and metrics.py). Epitope F1 uses 8 Angstrom CA-CA masks. TM-score is a fast Kabsch approximation; paper/README say rescore with official TMscore for camera-ready numbers. When --cdr-type is set, interface and epitope metrics count only contacts whose antibody partner is a CDR residue, to avoid framework contacts dominating.",
+      "basis": "artifact_observed",
+      "sources": [
+        "https://raw.githubusercontent.com/mansoor181/chimera-bench/c0ada2ff045e/chimera_bench/metrics.py",
+        "https://arxiv.org/html/2603.13431v3",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/metrics.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/chimera_utils.py"
+      ],
+      "uncertainty": "Same-code identity rules out a pure metric-implementation-version explanation of 0.03 vs 0.48, because both the local CSV generator and pinned leaderboard nominally use this 8 Angstrom CDR-specific definition. The remaining difference must be in prediction inputs/conditioning/coordinate construction or an unversioned evaluation, which is not proven here. The work/benchmark_shim/benchmark/evaluation/metrics.py is a one-line re-export shim, not a metric reimplementation.",
+      "affected_stages": ["metric_version_control", "evaluator_equivalence"],
+      "owner": "antigen-researcher-v2",
+      "severity": "info",
+      "next_action": "MAIN should record evaluator identity by hash and evaluate any new arm with the pinned chimera_bench evaluator; do not attribute the 0.03/0.48 gap to 4.5 vs 8 Angstrom cutoffs."
+    },
+    {
+      "finding_id": "ANTIGEN-1006",
+      "claim": "Epitope masks, chain maps, and prediction contract are pinned: complex_id format {pdb}_{Hchain}_{Lchain}_{Agchain}; numbering schemes IMGT and Chothia with per-residue cdr_masks (-1=FR, 0-2=H1-H3, 3-5=L1-L3); prediction .pt must carry complex_id, concatenated heavy+light pred_sequence, pred_coords (CA), and pred_ab_full_coords for interface/DockQ. Per-CDR residue indices are obtained via cdr_indices(feat, 'H3', scheme). Task-local chimera_utils.get_cdr_indices auto-detects scheme by trying IMGT then Chothia when lengths mismatch, and construct_pred_ab_full_coords splices predicted CDR CA into the native antibody CA array before computing contacts. Antigen features include 128 surface points and 6 chemical features; contact annotations use 4.5 Angstrom and interface metrics 8 Angstrom.",
+      "basis": "source_reported",
+      "sources": [
+        "https://raw.githubusercontent.com/mansoor181/chimera-bench/c0ada2ff045e/README.md",
+        "https://raw.githubusercontent.com/mansoor181/chimera-bench/c0ada2ff045e/CONTRIBUTING.md",
+        "https://raw.githubusercontent.com/mansoor181/chimera-bench/c0ada2ff045e/chimera_bench/evaluate.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/chimera_utils.py"
+      ],
+      "uncertainty": "IMGT/Chothia auto-detection by length is a possible mechanism affecting the one length-change case flagged in BM10-03, but its involvement is not confirmed from granted artifacts. Native full-antibody backbone splicing means fixed-backbone predictions inherit native framework contacts by construction.",
+      "affected_stages": ["input_format", "length_change_case", "conditioning_track"],
+      "owner": "antigen-researcher-v2",
+      "severity": "info",
+      "next_action": "MAIN should declare numbering scheme explicitly per arm and keep the length-change case scoped, consistent with sibling BENCH-1005."
+    },
+    {
+      "finding_id": "ANTIGEN-1007",
+      "claim": "DiffAb is one of 11 retrained CHIMERA baselines (diffusion, epitope-conditioned, multi-CDR), and the pinned leaderboard has a full-set epitope-group H3 DiffAb row (AAR 0.22±0.12, Fnat 0.48±0.32, DockQ 0.58±0.23). Published baseline rows are best-of-K over the full 292-complex test set with oracle selection; a 74-case DiffAb result or a 75-case AntiBMPNN fixed-backbone result is not the same estimand. No matched superiority claim is supported by comparing those counts to the pinned published row.",
+      "basis": "source_reported",
+      "sources": [
+        "https://raw.githubusercontent.com/mansoor181/chimera-bench/c0ada2ff045e/README.md",
+        "https://raw.githubusercontent.com/mansoor181/chimera-bench/c0ada2ff045e/leaderboard.csv",
+        "https://arxiv.org/html/2603.13431v3"
+      ],
+      "uncertainty": "Pinned sources do not document the local 74/75 evaluation runs; that count comes from supplied recovery text and sibling benchmark-analyst evidence. Whether the published DiffAb row used all 292 cases is stated as best-of-K over the test set in README but the exact per-case success count is not in the CSV.",
+      "affected_stages": ["win_claim", "comparison_equivalence", "subset_definition"],
+      "owner": "antigen-researcher-v2",
+      "severity": "blocking",
+      "next_action": "MAIN should require equal subset, split, K, selection rule, conditioning, and evaluator for any win claim; otherwise report the comparison as contextual only."
+    },
+    {
+      "finding_id": "ANTIGEN-1008",
+      "claim": "Scope limitation: benchmark_comparison.csv, the original reference.md, the issue markdown, and the original task markdown are NOT in granted read scope. A search under the workspace found benchmark_comparison.csv only in task5 ledger directories, outside task10. Therefore the exact BM10-02 cell text (MEAN Fnat 0.03 in leaderboard CSV vs 0.48 in reference.md) is taken from supplied recovery.json text; the reconciliation in ANTIGEN-1002 rests on pinned primary sources plus the task-local research/benchmark/sources CSVs, not on a direct read of benchmark_comparison.csv.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/benchmark_recovery_4_5_10_11_20261126T050919Z/task10_subagent/recovery.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/mean_results.csv"
+      ],
+      "uncertainty": "No direct verification of benchmark_comparison.csv contents. This is a transport/scope blocker, not a biological negative; it does not negate ANTIGEN-1002's source-level resolution.",
+      "affected_stages": ["baseline_row_reconciliation"],
+      "owner": "antigen-researcher-v2",
+      "severity": "warning",
+      "next_action": "MAIN, which holds the broader read grant, should read benchmark_comparison.csv and reference.md and confirm the 0.03 cell maps to the task-local CSV provenance; no re-delegation to this worker is required."
+    }
+  ],
+  "artifacts": [
+    {"path": "https://raw.githubusercontent.com/mansoor181/chimera-bench/c0ada2ff045e/leaderboard.csv", "sha256": "7df743417cb7e5b05e873ab5610c64095f39b1aeefaaf2eb02f62e345fa7ce8f"},
+    {"path": "/home/boltzmann10/.sci/cache/scratch/cb_csv.txt", "sha256": "7df743417cb7e5b05e873ab5610c64095f39b1aeefaaf2eb02f62e345fa7ce8f"},
+    {"path": "/home/boltzmann10/.sci/cache/scratch/cb_paper.txt", "sha256": "657a542fae82cabce21876c53b4b6036fc464998857395e1840b24b2c86463ca"},
+    {"path": "/home/boltzmann10/.sci/cache/scratch/cb_paper_clean.txt", "sha256": "ac31c90356d13bedaeba6c220a67d90e3d3cd96044cf4f77a5ae2f1431298665"},
+    {"path": "/home/boltzmann10/.sci/cache/scratch/resp_19b9cb3c.txt", "sha256": "49c28d4d179cb5f28de48c3f7c4ba491f72fe2ae5708fafa62ec9f6b509542b2"},
+    {"path": "/home/boltzmann10/.sci/cache/scratch/resp_82877eee.txt", "sha256": "6275fa8618b9eb1d821ed151cba9c19d35ee266571a4ac7d3862139265271abd"},
+    {"path": "/home/boltzmann10/.sci/cache/scratch/resp_a8b14e71.txt", "sha256": "e18acaca4f292f32ef6d6283e4def1e353efe4489215471b9a447e5803595232"},
+    {"path": "/home/boltzmann10/.sci/cache/scratch/resp_9d6358fe.txt", "sha256": "1341390135e2f96e6008c03c177969fbe988e6f4beafd92647b17139386deaeb"},
+    {"path": "/home/boltzmann10/.sci/cache/scratch/cb_commit.txt", "sha256": "24a997df70a886fa37fdc448ba99d5a1368c34868ca08e565ffe11fde7090f3d"},
+    {"path": "/home/boltzmann10/.sci/cache/scratch/cb_lbhistory.json", "sha256": "2738ace7f74983c3fd7485b9a5892a87462bd381d8c6877924b400da529159ba"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/mean_results.csv", "sha256": "ffc813270da9ce8e270d86c4bc14bc99069ea755907887ccde09cb1b67c84045"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/raad_results.csv", "sha256": "8a1e1d77a3c8e6ea4ada1f9a6bde67c432aa890bf199224e39fd7c985c8fc10e"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/metrics.py", "sha256": "38e1afee749dd98b827d76e0e492c6f4489e97e047bb3d8247719b6efe60e8fd"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/evaluate.py", "sha256": "6701358342e47dbab9071b8e4e3468ad0dd3c2b5cf02997f4f81f9ccd1095942"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/build_leaderboard.py", "sha256": "695737c2a6b5a7cbd221218da7234a9915efdae183e9dc373238a2c72b22cc2a"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/CONTRIBUTING.md", "sha256": "aaa92ef3a9b936a2ca834ca2bc7af1ab4bba7a2834cf7a3032fa804310f36300"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/chimera_utils.py", "sha256": "bc08a577e8b4c38bb66662ce9fbe90dc5c74404a5a6f43082aed72a36ba2332e"},
+    {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/benchmark_recovery_4_5_10_11_20261126T050919Z/task10_subagent/recovery.json", "sha256": "f187c633d0f75016f80fc0177d1ea6ba8046824a792a270022fa00680b039dae"}
+  ],
+  "blockers": [
+    {
+      "stage": "baseline_row_reconciliation",
+      "reason": "benchmark_comparison.csv, reference.md, issue md and original task md are outside this worker's granted read scope; benchmark_comparison.csv exists only in task5 ledger directories. BM10-02 cell text is therefore source_reported-from-supplied-text, not directly verified.",
+      "owner": "MAIN",
+      "next_action": "MAIN should read those files under its own grant and confirm the 0.03 cell maps to the task-local mean_results.csv provenance."
+    },
+    {
+      "stage": "comparison_equivalence",
+      "reason": "Numeric sampling budget K is not declared in the retrieved pinned sources, and no scientific execution is authorized for this worker, so a matched comparator reproduction cannot be performed here.",
+      "owner": "MAIN",
+      "next_action": "MAIN should retrieve/confirm per-baseline K and run any matched comparator arm itself; keep currently available comparisons contextual."
+    }
+  ],
+  "next_action": "MAIN: treat MEAN Fnat 0.48±0.31 (pinned published CHIMERA epitope-group H3) and 0.03±0.04 (task-local generated CSV) as distinct-source values; retain both, never average or cherry-pick. Preserve best-of-K oracle vs generator-top1 vs across-case ranks as separate columns, require matched split/K/selection/conditioning/evaluator for any win claim, and keep AntiBMPNN fixed-backbone geometry in its own conditioning track. Locally written record: benchmark_recovery_20261126T050919Z/research_records/antigen_researcher_v2_task10.json.",
+  "native_run_id": "sa-0-f1c98e82",
+  "parent_native_run_id": "sa-0-76bd5827"
+}

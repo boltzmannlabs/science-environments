@@ -1,0 +1,221 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_010_chimera_epitope_conditioned_cdr_design",
+  "run_id": "sa-1-3cf62117",
+  "phase": "research",
+  "worker": "antibody-tool-scout-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "native_run_id": "sa-1-3cf62117",
+  "findings": [
+    {
+      "finding_id": "SCOUT-0001",
+      "affected_stages": [
+        "research",
+        "execution"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "Grant cross-check: MAIN session 20261124_111910_e8c620 captured exactly 25 direct tools (browser*, clarify, delegate_task, execute_code, memory, patch, read_file, search_files, skill_manage/view/list, terminal, text_to_speech, vision_analyze, web_extract/search, write_file, tool_search/describe/call). No ToolUniverse connector and no native boltzmann_* callable appear in MAIN's capture; research/tool_catalog.json marks boltzmann and tooluniverse 'unavailable' (dated 2026-11-24 metadata, not a live probe). My own deferred catalog is smaller (5 boltzmann helpers + session_search/terminal/process/todo/computer_use) - forward the caveat that the scout inventory is narrower than MAIN's; MAIN decides/executes. skill_view('boltzmann:tools') returned 'This skill is not selected for the specialist', so module contracts were read directly from the canonical catalog JSON on disk (information-only, not a grant to execute).",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/tool_catalog.main_session.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/tool_catalog.json",
+        "tool_describe(boltzmann_submit/upload/status/download/fetch_tool_log)"
+      ],
+      "uncertainty": "MAIN snapshot is dated, not a current health check; Boltzmann execution additionally requires profile authorization via /add_boltzmann per the assignment. No denial was encountered in my own calls; the skill-selection error is a grant limitation, not evidence MAIN lacks the skill.",
+      "severity": "warning",
+      "next_action": "Coordinator/MAIN to confirm current Boltzmann authorization and whether the boltzmann:tools skill is selected in MAIN; scout shortlist uses on-disk canonical contract text only."
+    },
+    {
+      "finding_id": "SCOUT-0002",
+      "affected_stages": [
+        "design_generation",
+        "execution"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "Canonical Boltzmann catalog (tool-contracts.v1.json, schema_version 2, status canonical, 'no claim of universal live verification') exposes exact job names relevant here: agcdr_diff (antibody_pdb_path, antigen_pdb_path, num_samples 1-100, num_steps 2-100), rfdiffusion_proteinmpnn (antibody_pdb_path, antigen_pdb_path, num_sequences, antibody_type), epitope_abgen (antigen_pdb_path, antibody_pdb_path, mask_cdrs hcdr3/heavy_cdrs/all_cdrs, heavy/light chain ids, antigen_chain_ids, epitope_residues, samples_per_task 1-16, seed, max_tokens), AntiBMPNN (input_path PDB/ZIP, chains_to_design array, generation_count 1-10000) and Boltz2. These are catalog job identifiers, not native callables; a callable contract requires the boltzmann:tools module plus profile authorization. None of DiffAb, MEAN or RAAD has a Boltzmann job contract.",
+      "basis": "source_reported",
+      "sources": [
+        "/home/boltzmann10/.sci/installs/5e04752af021f2a7/environments/0e455678de25453da64d919392205c35/workspace/plugins/boltzmann/skills/boltzmann-tools/references/tool-contracts.v1.json",
+        "/home/boltzmann10/.sci/installs/5e04752af021f2a7/environments/0e455678de25453da64d919392205c35/workspace/plugins/boltzmann/skills/boltzmann-tools/references/modules/protein-target-aware-antibody.md"
+      ],
+      "uncertainty": "Catalog text is documented capability, not live service availability; no submit/upload was performed (forbidden in this assignment). AntiBMPNN is fixed-backbone conditioning; agcdr_diff/epitope_abgen are different objectives from task-010 epitope-conditioned H3 sequence redesign and need benchmark review before use as comparators.",
+      "severity": "info",
+      "next_action": "MAIN may qualify AntiBMPNN (fixed-backbone track) or Boltz2 (optional folds) through the authorized route if selected; no exact DiffAb/MEAN/RAAD replacement exists in Boltzmann."
+    },
+    {
+      "finding_id": "SCOUT-0003",
+      "affected_stages": [
+        "design_generation",
+        "result_analysis"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "DiffAb (our own generator, not a published comparator) is verified-for-inputs locally: repo /home/boltzmann10/Dileep_kumar/Rabies/design_setup/tool_repos/diffab at commit c3e2966601bf8025025ab87717b31b08fdd4834e, conda env diffab (Python 3.8.20, torch 1.12.1+cu11.3, CUDA true), all four weights present, entrypoint design_pdb.py from repo root. It has NO native tool contract (neither Boltzmann job nor ToolUniverse connector) - route is local executable only. It supports K-sample generation and model-only ordering, so it can support a declared K and a prospective model-score top1 if scoring is withheld until after the freeze (per metric_protocol_research_001.md section 3).",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/tools/evaluation_tool_notes.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/tools/tool_scout_research_001.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/metric_protocol_research_001.md"
+      ],
+      "uncertainty": "Readiness re-confirmed from prior scout record, not re-executed here; no new pilot run. Prospective freeze requires MAIN to actually withhold native-reference scoring before selection - the existing build_results_bundle.py design_score uses native AAR/CAAR/Fnat/DockQ/epitopeF1/RMSD and is retrospective by construction (BM10-01).",
+      "severity": "warning",
+      "next_action": "MAIN: keep executed DiffAb K=1 metrics (AAR 0.5242, Fnat 0.5951, DockQ 0.6738 on Tier A 74/75) as raw; label old shortlist retrospective; only a new masked-input arm with pre-freeze model scores can be called prospective."
+    },
+    {
+      "finding_id": "SCOUT-0004",
+      "affected_stages": [
+        "benchmark_comparison",
+        "result_analysis"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "MEAN and RAAD (the published CHIMERA comparators required for a matched comparison) are NOT executable here and have no callable contract: no local repos, weights, dedicated envs, and no baselines/ directory in the local chimera-bench snapshot; no Boltzmann job; no ToolUniverse connector. Upstream checkpoints are source-reported (THUNLP-MT/MEAN rabd_cdrh3_mean.ckpt / opt_cdrh3_mean.ckpt; LirongWu/RAAD) and are RAbD-trained, not CHIMERA-retrained. Therefore a locally matched comparator run with a declared subset/K/selection rule cannot be configured - exact blocker: assets unavailable plus no native contract, and activation would require clone+env+weight download (install) outside scout scope and requiring MAIN approval.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/tools/evaluation_tool_notes.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/tools/chimera_bench_metrics_local_snapshot.md",
+        "https://github.com/THUNLP-MT/MEAN",
+        "https://github.com/LirongWu/RAAD",
+        "https://arxiv.org/abs/2603.13431"
+      ],
+      "uncertainty": "Web availability of upstream checkpoints is source-reported from READMEs, not downloaded or executed; local absence is directly observed this turn (baselines/, mean/, raad/ paths MISSING). No numerical superiority claim over MEAN/RAAD can be treated as matched evidence.",
+      "severity": "blocking",
+      "next_action": "MAIN: keep all MEAN/RAAD values in benchmark_comparison.csv explicitly source-reported and scope-mismatched context (292-complex full set vs Tier A 75/74, source-default K not recoverable); do not claim matched reproduction, or approve a separately qualified MEAN/RAAD clone+weights stage if a genuine matched arm is required."
+    },
+    {
+      "finding_id": "SCOUT-0005",
+      "affected_stages": [
+        "evaluation",
+        "benchmark_comparison"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "Scoring evaluator is locally available as a library, not a native callable: /home/boltzmann10/NAGAJYOTHI/audited_benchmarks_20261109/chimera-bench/chimera_bench/metrics.py (sha256 38e1afee749dd98b827d76e0e492c6f4489e97e047bb3d8247719b6efe60e8fd) implements aar, caar, kabsch_rmsd, fnat, interface_rmsd, dockq_score, epitope_metrics, bootstrap_ci etc.; leaderboard.csv sha256 7df743417cb7e5b05e873ab5610c64095f39b1aeefaaf2eb02f62e345fa7ce8f. The leaderboard-producing baselines harness (baselines/chimera_utils.py::evaluate_prediction_full) is MISSING locally, and the snapshot has no .git so pinned commit c0ada2ff045e1622ef39e4a25db34724813f378a cannot be verified locally. No pip dockq package in any env; use metrics.py::dockq_score.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/NAGAJYOTHI/audited_benchmarks_20261109/chimera-bench/chimera_bench/metrics.py",
+        "/home/boltzmann10/NAGAJYOTHI/audited_benchmarks_20261109/chimera-bench/leaderboard.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/tools/chimera_bench_metrics_local_snapshot.md"
+      ],
+      "uncertainty": "Metric code was not executed here; MAIN must verify import under its control interpreter before scoring. Library-vs-harness endpoint divergence documented (EP-01) means harness semantics, not the library CLI, define published-number comparability.",
+      "severity": "warning",
+      "next_action": "MAIN freezes metrics.py definitions for the six endpoints, verifies import, and labels any reimplementation as 'reimplementation, validated'; do not mix 4.5 A annotation and 8.0 A C\u03b1 metric cutoffs."
+    },
+    {
+      "finding_id": "SCOUT-0006",
+      "affected_stages": [
+        "result_analysis",
+        "benchmark_comparison"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "BM10-02/03/04 reconciliation evidence: mean_results.csv H3 epitope_group Fnat 0.03\u00b10.04 (sha256 ffc813270da9ce8e270d86c4bc14bc99069ea755907887ccde09cb1b67c84045) and raad_results.csv H3 0.03\u00b10.04 (sha256 8a1e1d77a3c8e6ea4ada1f9a6bde67c432aa890bf199224e39fd7c985c8fc10e) conflict with reference.md/leaderboard Fnat 0.48/0.49; these are different dev-CSV vs leaderboard/paper-Table-3 paths/scopes, not interchangeable, and the benchmark protocol already selects leaderboard/reference as the comparator. Published rows are best-of-K (epitope-group H3) with source-default K not recoverable (BM10-03), and AntiBMPNN near-zero RMSD (2.28e-07 A) with Fnat/DockQ 0.92 is fixed-native-backbone geometry by construction (BM10-04), not independent prediction accuracy.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/mean_results.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/raad_results.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/metric_protocol_research_001.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/chimera_cdr_results/benchmark_comparison.csv"
+      ],
+      "uncertainty": "K of published runs is not recoverable from pinned repo/paper; any K choice for an internal arm carries a K-mismatch caveat. The dev CSV vs leaderboard divergence is documented by the benchmark analyst, not independently re-derived by me.",
+      "severity": "info",
+      "next_action": "MAIN: resolve BM10-02 by version/scope labeling (no averaging incompatible sources), keep DiffAb/AntiBMPNN raw metrics, and present published best-of-K as source-reported context only."
+    },
+    {
+      "finding_id": "SCOUT-0007",
+      "affected_stages": [
+        "result_analysis",
+        "benchmark_comparison"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "Declared-subset/K/selection-rule support: the benchmark protocol defines EP-09 best-of-K, median and separate model-ranked top-1, plus a frozen pre-scoring selection rule (K fixed before scoring, exact-sequence dedup, rank by design method's own score, no native-reference signal before freeze). DiffAb can supply K samples; published MEAN/RAAD comparators are best-of-K at source-default K on the 292-complex epitope_group test split, while our executed arms are K=1 on a 74/75-complex Tier A subset. Thus no matched K/selection comparison currently exists.",
+      "basis": "source_reported",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/metric_protocol_research_001.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/chimera_cdr_results/benchmark_comparison.csv"
+      ],
+      "uncertainty": "A new matched arm would require generating comparators on the same subset with the same K - blocked by SCOUT-0004. Protocol text is guidance from the pinned commit, not an executed workflow.",
+      "severity": "warning",
+      "next_action": "MAIN: if no matched comparator execution is approved, state explicitly that no like-for-like K/selection comparison was obtained and keep deltas as scope-mismatched context."
+    },
+    {
+      "finding_id": "SCOUT-0008",
+      "affected_stages": [
+        "research",
+        "execution"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "ToolUniverse is information-only here: a science-tooluniverse venv with tooluniverse CLI binaries exists under /home/boltzmann10/.sci/environments/science-tooluniverse/..., but no ToolUniverse connector is exposed in my deferred catalog or MAIN's 25-tool capture. Official listing docs describe inspecting tool specs independently of loading; a local package spec or listing is not proof of an authenticated executable service. No antibody comparator tool was confirmed callable via this route.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/.sci/environments/science-tooluniverse/gen-812c282f59a14dcc8dfe6948f9aed76c/venv/bin/tooluniverse",
+        "https://zitniklab.hms.harvard.edu/ToolUniverse/guide/listing_tools.html",
+        "/home/boltzmann10/.sci/skills/monoclonal-tool-discovery/references/source-guidance.md"
+      ],
+      "uncertainty": "Venv existence is not connector authorization; no connector/credential change or install is permitted under this discovery grant.",
+      "severity": "info",
+      "next_action": "MAIN may review a ToolUniverse connector if one is activated in the owning profile; until then treat as conditional alternative, not an executable node."
+    },
+    {
+      "finding_id": "SCOUT-0009",
+      "affected_stages": [
+        "structure_prediction",
+        "result_analysis"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "Boltz2 (optional independent folds, NOT required by the original task) has two routes: local verified-for-inputs (binary /home/boltzmann10/anaconda3/envs/struct-filter/bin/boltz, boltz-2.2.1, ckpt boltz2_conf.ckpt sha256 090e82ac8c92f5e943fa1b39e7410a44027bea7243c0bbb3caa67a77fc1428e1) and Boltzmann job 'Boltz2'. Three real pilots already exist; the false auto-MSA markers were retired. Forcing 75 independent folds solely to erase a pilot caveat is not scientifically required.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/tools/evaluation_tool_notes.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/benchmark_recovery_4_5_10_11_20261126T050919Z/task10_subagent/recovery.json"
+      ],
+      "uncertainty": "Boltz2 job route needs same authorization caveat as SCOUT-0002; no prediction was run here.",
+      "severity": "info",
+      "next_action": "MAIN: retain pilot evidence; expand independent folds only if the selected matched track and resource budget justify it."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/benchmark_recovery_4_5_10_11_20261126T050919Z/task10_subagent/recovery.json",
+      "sha256": "f187c633d0f75016f80fc0177d1ea6ba8046824a792a270022fa00680b039dae"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/tool_catalog.main_session.json",
+      "sha256": "785fc1a7cc36de5658a57927e8b7e4176affba1b2bc1a79a077360edb3dbdd76"
+    },
+    {
+      "path": "/home/boltzmann10/NAGAJYOTHI/audited_benchmarks_20261109/chimera-bench/chimera_bench/metrics.py",
+      "sha256": "38e1afee749dd98b827d76e0e492c6f4489e97e047bb3d8247719b6efe60e8fd"
+    },
+    {
+      "path": "/home/boltzmann10/NAGAJYOTHI/audited_benchmarks_20261109/chimera-bench/leaderboard.csv",
+      "sha256": "7df743417cb7e5b05e873ab5610c64095f39b1aeefaaf2eb02f62e345fa7ce8f"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/mean_results.csv",
+      "sha256": "ffc813270da9ce8e270d86c4bc14bc99069ea755907887ccde09cb1b67c84045"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/raad_results.csv",
+      "sha256": "8a1e1d77a3c8e6ea4ada1f9a6bde67c432aa890bf199224e39fd7c985c8fc10e"
+    }
+  ],
+  "blockers": [
+    {
+      "stage": "benchmark_comparison",
+      "reason": "MEAN/RAAD comparators have no local assets (repos/weights/envs and baselines/ all absent) and no native callable contract; upstream checkpoints are source-reported RAbD-trained, not CHIMERA-retrained. No locally matched comparator arm can be configured.",
+      "owner": "MAIN",
+      "next_action": "Keep MEAN/RAAD numbers as source-reported, scope-mismatched context; approve a separately qualified clone+env+weights stage only if a genuine matched arm is required."
+    },
+    {
+      "stage": "execution / tool_contract_access",
+      "reason": "boltzmann:tools skill is not selected for this specialist and Boltzmann execution requires profile authorization via /add_boltzmann; no native boltzmann_* or ToolUniverse connector appears in MAIN's captured tool set; scorers/comparators in the canonical catalog are job identifiers, not callables.",
+      "owner": "MAIN / monoclonal-research-coordinator",
+      "next_action": "Confirm current Boltzmann authorization and skill selection in MAIN; otherwise no candidate tool may be executed from this shortlist."
+    },
+    {
+      "stage": "evaluation",
+      "reason": "Leaderboard-producing baselines harness (baselines/chimera_utils.py) is missing from the local snapshot and pinned commit c0ada2ff cannot be verified locally (no .git); only the metrics.py library path is available.",
+      "owner": "MAIN",
+      "next_action": "Freeze metrics.py definitions, verify import in the control interpreter, and label any reimplementation explicitly."
+    }
+  ],
+  "next_action": "MAIN: (1) relabel the existing build_results_bundle.py ranking as retrospective (BM10-01) and preserve raw DiffAb K=1 / AntiBMPNN fixed-backbone metrics; (2) keep MEAN/RAAD and the Fnat 0.03-vs-0.48 rows as explicitly source-reported, scope-mismatched context with the version/scope reconciliation, claiming no matched win; (3) note that no Boltzmann/ToolUniverse comparator contract is executable in this session and that the scout inventory is narrower than MAIN's; (4) only if a matched arm is approved, qualify components and re-run K-selection under the frozen pre-scoring rule. No scientific execution was performed by this scout."
+}

@@ -1,0 +1,108 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_009_trem2_scfv_design",
+  "run_id": "run_005",
+  "phase": "research",
+  "worker": "antigen-researcher-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "antigen-rv2-identity",
+      "claim": "Target antigen is TREM2: UniProt Q9NZC2 residues 17-142 (contiguous exact-match mapping) as a soluble extracellular construct bearing a C-terminal His6 tag (HHHHHH); 126 aa total. Recorded identity to TREM2 is 91.27%. No sequence was re-derived or re-fetched; identity/accession are as recorded in the verified inputs.",
+      "basis": "artifact_observed",
+      "sources": [
+        "src/inputs/verify_report.json",
+        "src/inputs/trem2_construct.fasta"
+      ],
+      "uncertainty": "Accession, range and identity are transcribed from verify_report.json / trem2_construct.fasta; no fresh UniProt retrieval was performed under this read scope. 91.27% identity (tag included) is the recorded value, not an independently recomputed one; the tag/non-TREM2 residues are not claimed to be native TREM2 sequence.",
+      "affected_stages": [
+        "target_definition",
+        "structure_input_preparation"
+      ],
+      "owner": "MAIN",
+      "severity": "info"
+    },
+    {
+      "finding_id": "antigen-rv2-topology-glyco",
+      "claim": "UniProt-conserved numbering places signal peptide 1-18, extracellular domain 19-174 and Ig-like V-type domain 29-112; construct 17-142 spans the Ig-like V-type domain and both annotated N-glycosylation sequons (N20, N79) and both disulfides (36-110, 51-60). No glycan atoms are present in the structural inputs.",
+      "basis": "source_reported",
+      "sources": [
+        "src/inputs/verify_report.json"
+      ],
+      "uncertainty": "Feature positions and N-glycosylation/disulfide annotations are UniProt-derived metadata recorded in verify_report.json, not experimentally confirmed for this expressed construct. Absence of modeled glycans in the CIF/PDB inputs is a modeling fact and is NOT evidence of biological absence; glycosylation state of the expressed protein remains unverified.",
+      "affected_stages": [
+        "epitope_accessibility_assessment",
+        "specificity_control_selection"
+      ],
+      "owner": "MAIN",
+      "severity": "warning"
+    },
+    {
+      "finding_id": "antigen-rv2-presentation",
+      "claim": "Antigen is presented as a single modeled chain Boltz2 chain A (126 aa, mean pLDDT 93.38) in ref_boltz2.cif; trem2_antigen.pdb is that chain extracted and renumbered 1-126, and placed_complex.pdb combines it with the scFv. ref_boltz2.cif chain B and ref_esmfold.cif chain A are the scFv (245 aa, 100% identity to reference scFv), not antigen; best identity of those chains to TREM2 is only 6.53%. All coordinates are predicted (Boltz2/ESMFold), not experimental.",
+      "basis": "artifact_observed",
+      "sources": [
+        "src/inputs/verify_report.json",
+        "src/inputs/structures/trem2_antigen.pdb",
+        "src/inputs/structures/placed_complex.pdb"
+      ],
+      "uncertainty": "Chain assignments, pLDDT and identity values are from verify_report.json and PDB REMARK headers. Predicted models are not crystal/cryo-EM structures; low-pLDDT regions exist (min ~50). No experimental complex or epitope-paratope contact map is present, so true binding geometry is unverified.",
+      "affected_stages": [
+        "structure_input_preparation",
+        "result_analysis"
+      ],
+      "owner": "MAIN",
+      "severity": "info"
+    },
+    {
+      "finding_id": "antigen-rv2-reference-pairing",
+      "claim": "The reference binder is a distinct human scFv ('golden-gecko-stone'), VH-(G4S)3-VL, 245 aa: VH 123 aa (IGHV3-23*01 / IGHJ4*01) and VL/kappa 107 aa (IGKV1-39*01 / IGKJ2*01). IMGT numbering and CDR masks define editable VH/VL CDR positions with framework, linker and conserved intradomain cysteines locked; VH/VL pairing is preserved. This is the design scaffold/reference binder, not the antigen.",
+      "basis": "artifact_observed",
+      "sources": [
+        "src/inputs/ref_scFv.fasta",
+        "src/inputs/imgt_numbering.json",
+        "src/inputs/cdr_mask.json"
+      ],
+      "uncertainty": "Germline calls, numbering, CDR ranges and locked positions are as recorded in imgt_numbering.json/cdr_mask.json; they are design constraints on the reference binder and do not establish that this scFv binds TREM2. No binding/affinity evidence is present in the authorized inputs.",
+      "affected_stages": [
+        "design_scaffold_selection",
+        "editable_mask_definition"
+      ],
+      "owner": "MAIN",
+      "severity": "info"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_009_trem2_scfv_design/src/inputs/verify_report.json",
+      "sha256": "e3489c1bbc9e4272806aa72ab2b758ac2c0d69e1331fb689449714f2fdf350bc"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_009_trem2_scfv_design/src/inputs/trem2_construct.fasta",
+      "sha256": "b9f875529f40a008a892efa1ab3e93ec88cac03cd7cc539291df4e297b5df438"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_009_trem2_scfv_design/src/inputs/ref_scFv.fasta",
+      "sha256": "133b562b90bd9af86062d447b0d53194e505de3df2d4c920b0d29cea7367fa5d"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_009_trem2_scfv_design/src/inputs/imgt_numbering.json",
+      "sha256": "f9b586bf683104b0e6cb5db956f8d3966d7a38b78d6f0bc97efd2d99a1cc17d7"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_009_trem2_scfv_design/src/inputs/cdr_mask.json",
+      "sha256": "0e98d43662b66f10cc063f052071d372a830e18ffbbb0e1f7b180cd15b2b2a8b"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_009_trem2_scfv_design/src/inputs/structures/trem2_antigen.pdb",
+      "sha256": "0f036755cc61960b95af667c8303fb08d48e9ff8cc393b43e96e3b2260f60760"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_009_trem2_scfv_design/src/inputs/structures/placed_complex.pdb",
+      "sha256": "64cfbe0a32f6d42e2f7fb18922093f394e79bec4d4e0fe3c97c416dd3006ad60"
+    }
+  ],
+  "blockers": [],
+  "next_action": "MAIN may use these re-affirmed, verified-input antigen facts as context for target definition and structure-input preparation. No execution was performed here; glycosylation state and true epitope/paratope geometry remain unverified and, if decision-critical, require separate experimental or authorized follow-up."
+}

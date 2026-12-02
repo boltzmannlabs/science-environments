@@ -1,0 +1,369 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_011_il17a_igdesign_cdr_redesign",
+  "worker": "antigen-researcher-v2",
+  "phase": "phase1_identity_reconciliation_v2",
+  "status": "completed",
+  "host_run_id": "sa-0-f4cf36ae",
+  "access_date": "2026-11-26",
+  "record_scope": "Focused reconciliation of the GLOBAL-ABSENCE portion of ANTIGEN.003/004 from the completed phase1_identity_gate_v1 record (sha256 2ac6a25c91d4792e55346cc44fbda84040f6633601d8928268a6e995cb5c1cef). Research only: no model runs, predictions, job submissions, uploads, installs, provider/profile changes or ledger writes. Every authoritative query below records its actual HTTP status and response body/summary, classified as CONFIRMED_NEGATIVE (well-formed successful empty result), CONFIRMED_POSITIVE, CONFIRMED_CONTROL, MALFORMED_REQUEST_RETRIED, or RETRIEVAL_FAILURE/UNCERTAINTY. The separately established 6PPG IL-17F identity is NOT re-opened or relabelled.",
+  "reconciliation_target": "Global-absence claim only: '6PPG is the only deposited afasevikumab complex' and 'no exact IL-17A + afasevikumab complex exists.' Determine whether prior empty/rate-limited responses should be recorded as uncertainty rather than definitive absence.",
+  "transport_vs_scientific_completion": {
+    "transport": "COMPLETED: this reconciliation research assignment delivered its per-query evidence ledger, record artifact and real sha256. Native run id sa-0-f4cf36ae.",
+    "scientific": "NOT COMPLETED for the original IL-17A task: the exact missing-input blocker below remains. This record changes confidence framing of a retrieval claim; it does not supply an experimental IL-17A + afasevikumab complex, does not authorize target substitution and does not certify original-task completion."
+  },
+  "query_ledger": [
+    {
+      "qid": "Q1",
+      "endpoint": "RCSB Search API v2 (POST /rcsbsearch/v2/query), full_text 'afasevikumab'",
+      "url": "https://search.rcsb.org/rcsbsearch/v2/query",
+      "http_status": 204,
+      "response_bytes": 0,
+      "body_summary": "Empty body (no JSON payload).",
+      "classification": "CONFIRMED_NEGATIVE (after control validation Q8/Q9/Q10)",
+      "note": "In phase1_identity_gate_v1 this specific query was recorded as rate-limited/empty and excluded from the uniqueness conclusion. Controls Q8 (nonsense string -> 204) and Q9 ('interleukin' -> 200, total_count=16918) plus Q10 (rerun with headers: HTTP/2 204, content-type: application/json, empty body, no Retry-After header) establish that this RCSB endpoint returns 204 with an empty body for a well-formed zero-hit result, not a rate-limit. The v1 uncertainty is therefore RESOLVED for this query."
+    },
+    {
+      "qid": "Q2",
+      "endpoint": "RCSB Search API v2, full_text 'MCAF5352A'",
+      "url": "https://search.rcsb.org/rcsbsearch/v2/query",
+      "http_status": 200,
+      "response_bytes": 178,
+      "body_summary": "total_count=1; result_set=['6PPG'] (score 1.0).",
+      "classification": "CONFIRMED_POSITIVE",
+      "note": "Returned successfully in the same batch as the 204 responses, confirming endpoint liveness at time of access."
+    },
+    {
+      "qid": "Q3",
+      "endpoint": "RCSB Search API v2, AND(full_text 'IL17A', full_text 'afasevikumab')",
+      "url": "https://search.rcsb.org/rcsbsearch/v2/query",
+      "http_status": 204,
+      "response_bytes": 0,
+      "body_summary": "Empty body.",
+      "classification": "CONFIRMED_NEGATIVE (after control validation Q8/Q9/Q10)",
+      "note": "The combined query that was rate-limited/empty in v1 now returns 204 under a validated well-formed-empty semantics. RCSB full text indexes deposited text (title/abstract/entity names), so 'IL17A' here is a text token, not an antigen-sequence determination."
+    },
+    {
+      "qid": "Q4",
+      "endpoint": "RCSB Data API REST, core/entry/6PPG",
+      "url": "https://data.rcsb.org/rest/v1/core/entry/6PPG",
+      "http_status": 200,
+      "response_bytes": 19870,
+      "body_summary": "struct.title='Crystal structure of IL17FF bound to Fab fragments of MCAF5352A'; deposit_date 2019-07-06; initial_release_date 2019-12-11; 6 polymer entities.",
+      "classification": "CONFIRMED_POSITIVE / identity evidence",
+      "note": "Alternate authoritative primary endpoint (RCSB Data API, distinct from the Search API that was rate-limited). Independently confirms the only afasevikumab/MCAF5352A hit is an IL17FF, not IL-17A, structure."
+    },
+    {
+      "qid": "Q5",
+      "endpoint": "PDBe search API, q=afasevikumab",
+      "url": "https://www.ebi.ac.uk/pdbe/search/pdb/select?q=afasevikumab&fl=id,title&rows=50&wt=json",
+      "http_status": 200,
+      "response_bytes": 210,
+      "body_summary": "responseHeader.status=0; response.numFound=0; docs=[].",
+      "classification": "CONFIRMED_NEGATIVE (alternate authoritative endpoint)",
+      "note": "PDBe (EBI) is an independent database from RCSB; well-formed JSON with explicit numFound=0."
+    },
+    {
+      "qid": "Q6",
+      "endpoint": "PDBe search API, q=MCAF5352A",
+      "url": "https://www.ebi.ac.uk/pdbe/search/pdb/select?q=MCAF5352A&fl=id,title&rows=50&wt=json",
+      "http_status": 200,
+      "response_bytes": 482,
+      "body_summary": "numFound=3, all docs title 'Crystal structure of IL17FF bound to Fab fragments of MCAF5352A'.",
+      "classification": "CONFIRMED_POSITIVE (alternate authoritative endpoint)",
+      "note": "Three docs are the chain/entity rows of one entry; see Q11 for explicit pdb_id."
+    },
+    {
+      "qid": "Q7",
+      "endpoint": "PDBe API, pdb/entry/molecules/6ppg",
+      "url": "https://www.ebi.ac.uk/pdbe/api/pdb/entry/molecules/6ppg",
+      "http_status": 200,
+      "response_bytes": 4989,
+      "body_summary": "entity_id=1: molecule_name 'Interleukin-17F', gene_name IL17F, in_chains ['F','G'], length 133, sequence RKIPKVGHTFFQKP...; entity_id=2: 'Fab MCAF5352A light chain' in_chains ['A','L'].",
+      "classification": "CONFIRMED_POSITIVE / identity evidence (alternate authoritative endpoint)",
+      "note": "Independent confirmation that 6PPG antigen chains F/G are Interleukin-17F, from PDBe's own entity annotation."
+    },
+    {
+      "qid": "Q8",
+      "endpoint": "RCSB Search API v2 NEGATIVE CONTROL, full_text 'zzzzqqqqnotarealword'",
+      "url": "https://search.rcsb.org/rcsbsearch/v2/query",
+      "http_status": 204,
+      "response_bytes": 0,
+      "body_summary": "Empty body; header HTTP/2 204, content-type: application/json, no Retry-After.",
+      "classification": "CONFIRMED_CONTROL",
+      "note": "Establishes that 204+empty body is the endpoint's well-formed zero-hit response."
+    },
+    {
+      "qid": "Q9",
+      "endpoint": "RCSB Search API v2 POSITIVE CONTROL, full_text 'interleukin'",
+      "url": "https://search.rcsb.org/rcsbsearch/v2/query",
+      "http_status": 200,
+      "response_bytes": 448,
+      "body_summary": "total_count=16918; result_set begins 1ILT, 1ILR, 2IRT, 4NWN, 1IRP.",
+      "classification": "CONFIRMED_CONTROL",
+      "note": "Establishes endpoint liveness and that successful queries return HTTP 200 with a total_count body."
+    },
+    {
+      "qid": "Q10",
+      "endpoint": "RCSB Search API v2, full_text 'afasevikumab' rerun with response headers captured",
+      "url": "https://search.rcsb.org/rcsbsearch/v2/query",
+      "http_status": 204,
+      "response_bytes": 0,
+      "body_summary": "Empty body; header HTTP/2 204, content-type: application/json, no Retry-After / rate-limit header.",
+      "classification": "CONFIRMED_NEGATIVE",
+      "note": "Directly re-tests the previously rate-limited query with header evidence."
+    },
+    {
+      "qid": "Q11",
+      "endpoint": "PDBe search API, q=MCAF5352A with pdb_id field",
+      "url": "https://www.ebi.ac.uk/pdbe/search/pdb/select?q=MCAF5352A&fl=pdb_id,id,title&rows=50&wt=json",
+      "http_status": 200,
+      "response_bytes": 564,
+      "body_summary": "numFound=3; every doc pdb_id='6ppg', title 'Crystal structure of IL17FF bound to Fab fragments of MCAF5352A'.",
+      "classification": "CONFIRMED_POSITIVE (alternate authoritative endpoint)",
+      "note": "No PDBe entry other than 6ppg surfaced for the antibody's research-code name."
+    },
+    {
+      "qid": "Q12",
+      "endpoint": "PDBe search API, q='IL17A AND afasevikumab'",
+      "url": "https://www.ebi.ac.uk/pdbe/search/pdb/select?q=IL17A%20AND%20afasevikumab&fl=pdb_id,id,title&rows=50&wt=json",
+      "http_status": 200,
+      "response_bytes": 227,
+      "body_summary": "responseHeader.status=0; q='IL17A AND afasevikumab'; response.numFound=0; docs=[].",
+      "classification": "CONFIRMED_NEGATIVE (alternate authoritative endpoint)",
+      "note": "Independent endpoint reproduces the combined-text absence as a well-formed zero result."
+    },
+    {
+      "qid": "Q13",
+      "endpoint": "RCSB Search API v2 sequence search, afasevikumab VH @95% identity (initial malformed request)",
+      "url": "https://search.rcsb.org/rcsbsearch/v2/query",
+      "http_status": 400,
+      "response_bytes": 380,
+      "body_summary": "'Invalid sequence [...]: either contains illegal characters, or is below the minimum length [10], or incompatible with target database [protein]' - the >vh|FASTA header in the value was rejected.",
+      "classification": "MALFORMED_REQUEST_RETRIED",
+      "note": "A client-side malformed parameter, NOT a retrieval failure about structure existence and NOT a biological negative. Retried successfully as Q15."
+    },
+    {
+      "qid": "Q14",
+      "endpoint": "RCSB Search API v2 sequence search, afasevikumab VL @95% identity (initial malformed request)",
+      "url": "https://search.rcsb.org/rcsbsearch/v2/query",
+      "http_status": 400,
+      "response_bytes": 365,
+      "body_summary": "Same invalid-sequence message for the FASTA-header-prefixed VL value.",
+      "classification": "MALFORMED_REQUEST_RETRIED",
+      "note": "Retried successfully as Q16."
+    },
+    {
+      "qid": "Q15",
+      "endpoint": "RCSB Search API v2 sequence search, afasevikumab VH @95% identity, plain sequence",
+      "url": "https://search.rcsb.org/rcsbsearch/v2/query",
+      "http_status": 200,
+      "response_bytes": 178,
+      "body_summary": "total_count=1; result_set=['6PPG'] (score 1.0).",
+      "classification": "CONFIRMED_POSITIVE / naming-independent identity evidence",
+      "note": "Searches by VH amino-acid sequence, independent of any name or annotation: only 6PPG contains a >=95% identical heavy variable domain."
+    },
+    {
+      "qid": "Q16",
+      "endpoint": "RCSB Search API v2 sequence search, afasevikumab VL @95% identity, plain sequence",
+      "url": "https://search.rcsb.org/rcsbsearch/v2/query",
+      "http_status": 200,
+      "response_bytes": 2587,
+      "body_summary": "total_count=37; top hit 6PPG score 1.0; all remaining hits score <=0.789 (7LOP 0.789, 6MHR/7SSC 0.632, others lower).",
+      "classification": "CONFIRMED_POSITIVE / naming-independent identity evidence",
+      "note": "Only 6PPG is an exact (100%) VL match; the lower-identity hits are unrelated light chains and do not represent the afasevikumab pair."
+    },
+    {
+      "qid": "Q17",
+      "endpoint": "RCSB Search API v2 sequence search, afasevikumab VH @100% identity",
+      "url": "https://search.rcsb.org/rcsbsearch/v2/query",
+      "http_status": 200,
+      "response_bytes": 178,
+      "body_summary": "total_count=1; result_set=['6PPG'].",
+      "classification": "CONFIRMED_POSITIVE / naming-independent identity evidence",
+      "note": "Exact VH identity occurs in exactly one deposited experimental entry."
+    },
+    {
+      "qid": "Q18",
+      "endpoint": "RCSB Search API v2 sequence search, afasevikumab VL @100% identity",
+      "url": "https://search.rcsb.org/rcsbsearch/v2/query",
+      "http_status": 200,
+      "response_bytes": 178,
+      "body_summary": "total_count=1; result_set=['6PPG'].",
+      "classification": "CONFIRMED_POSITIVE / naming-independent identity evidence",
+      "note": "Exact VL identity occurs in exactly one deposited experimental entry. VH (Q17) and VL (Q18) converge on 6PPG."
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "ANTIGEN2.001",
+      "claim": "The two RCSB queries that were rate-limited/empty in the completed identity gate (full_text 'afasevikumab' and AND('IL17A','afasevikumab')) are now CONFIRMED NEGATIVE well-formed empty results, not retrieval failures: RCSB Search API v2 returns HTTP 204 with an empty JSON-typed body for zero hits. The prior uncertainty attached to those two calls is resolved downward, and the uniqueness conclusion no longer rests on only the MCAF5352A/sequence/Thera-SAbDab searches.",
+      "evidence_basis": "Q1 (afasevikumab) HTTP 204/0 bytes; Q3 (IL17A AND afasevikumab) HTTP 204/0 bytes; Q10 (afasevikumab rerun with headers) HTTP/2 204, content-type application/json, no Retry-After. Semantics established by paired controls: Q8 nonsense string -> HTTP 204/0 bytes, Q9 'interleukin' -> HTTP 200/total_count=16918. Q2 (MCAF5352A) HTTP 200/total_count=1 ['6PPG'] in the same batch, proving liveness rather than global throttling. Per-query status and body are retained in query_ledger Q1/Q3/Q8/Q9/Q10.",
+      "sources": [
+        "https://search.rcsb.org/rcsbsearch/v2/query"
+      ],
+      "artifacts": [
+        "source_snapshots/rcsb_v2_afasevikumab.json",
+        "source_snapshots/rcsb_v2_IL17A_AND_afasevikumab.json",
+        "source_snapshots/rcsb_v2_afasevikumab_rerun.json",
+        "source_snapshots/rcsb_v2_negcontrol.json",
+        "source_snapshots/rcsb_v2_poscontrol.json",
+        "source_snapshots/rcsb_v2_MCAF5352A.json",
+        "source_snapshots/hdr_q_neg.txt",
+        "source_snapshots/hdr_q_pos.txt",
+        "source_snapshots/hdr_q_afase.txt"
+      ],
+      "uncertainty": "RCSB full_text indexes deposited text tokens, not antigen identity by sequence; a 204 confirms no text match, not a proof about all antigen sequences. The 204=empty semantics are established for this endpoint at this access date and could change in a future runtime; this is not an exhaustive scan of every entry's coordinates.",
+      "affected_stages": [
+        "input_identity_gate",
+        "recovery_planning"
+      ],
+      "owner": "antigen-researcher-v2",
+      "status": "supported"
+    },
+    {
+      "finding_id": "ANTIGEN2.002",
+      "claim": "An alternate authoritative primary endpoint (PDBe, EBI) independently confirms the same picture: no afasevikumab entry (numFound=0), only 6ppg for MCAF5352A, no IL17A+afasevikumab text match (numFound=0), and 6ppg entity 1 is Interleukin-17F in chains F/G. RCSB Data API independently confirms 6PPG's title is the IL17FF/MCAF5352A complex.",
+      "evidence_basis": "Q5 PDBe afasevikumab HTTP 200/210 bytes numFound=0 (CONFIRMED_NEGATIVE); Q6 PDBe MCAF5352A HTTP 200/482 bytes numFound=3 all title 'IL17FF bound to Fab fragments of MCAF5352A' (CONFIRMED_POSITIVE); Q11 PDBe MCAF5352A with pdb_id HTTP 200/564 bytes numFound=3 all pdb_id='6ppg' (CONFIRMED_POSITIVE); Q12 PDBe 'IL17A AND afasevikumab' HTTP 200/227 bytes numFound=0 (CONFIRMED_NEGATIVE); Q7 PDBe molecules/6ppg HTTP 200/4989 bytes entity_id=1 'Interleukin-17F' gene IL17F in_chains ['F','G'] (CONFIRMED_POSITIVE identity evidence); Q4 RCSB Data API core/entry/6PPG HTTP 200/19870 bytes struct.title 'Crystal structure of IL17FF bound to Fab fragments of MCAF5352A' (CONFIRMED_POSITIVE). All bodies well-formed JSON with explicit status/numFound - confirmed results, not retrieval failures. PDBe (EBI) is independent of RCSB.",
+      "sources": [
+        "https://www.ebi.ac.uk/pdbe/search/pdb/select?q=afasevikumab&fl=id,title&rows=50&wt=json",
+        "https://www.ebi.ac.uk/pdbe/search/pdb/select?q=MCAF5352A&fl=pdb_id,id,title&rows=50&wt=json",
+        "https://www.ebi.ac.uk/pdbe/search/pdb/select?q=IL17A%20AND%20afasevikumab&fl=pdb_id,id,title&rows=50&wt=json",
+        "https://www.ebi.ac.uk/pdbe/api/pdb/entry/molecules/6ppg",
+        "https://data.rcsb.org/rest/v1/core/entry/6PPG"
+      ],
+      "artifacts": [
+        "source_snapshots/pdbe_afasevikumab.json",
+        "source_snapshots/pdbe_MCAF5352A.json",
+        "source_snapshots/pdbe_MCAF5352A_ids.json",
+        "source_snapshots/pdbe_IL17A_AND_afasevikumab.json",
+        "source_snapshots/pdbe_molecules_6ppg.json",
+        "source_snapshots/rcsb_data_6PPG.json"
+      ],
+      "uncertainty": "Text search on PDBe/RCSB is name/text-based and independent endpoints can share underlying depositor annotations; two endpoints are stronger than one but are not an exhaustive structural-sequence scan of all entries.",
+      "affected_stages": [
+        "input_identity_gate",
+        "recovery_planning"
+      ],
+      "owner": "antigen-researcher-v2",
+      "status": "supported"
+    },
+    {
+      "finding_id": "ANTIGEN2.003",
+      "claim": "A naming-independent exact-sequence search is the strongest structural-identity evidence: the afasevikumab VH sequence at 100% identity occurs in exactly one experimental entry (6PPG), the VL at 100% identity occurs in exactly one entry (6PPG), and at 95% VH identity still only 6PPG is returned. No entry other than 6PPG contains the afasevikumab Fv pair, so none can be an afasevikumab+IL-17A complex at that identity.",
+      "evidence_basis": "Q17 VH@100% HTTP 200 total_count=1 ['6PPG']; Q18 VL@100% HTTP 200 total_count=1 ['6PPG']; Q15 VH@95% HTTP 200 total_count=1 ['6PPG']; Q16 VL@95% HTTP 200 total_count=37 with only 6PPG at score 1.0 and all others <=0.789. Initial FASTA-header requests Q13/Q14 returned HTTP 400 (malformed client parameter) and were retried successfully; these 400s are classified MALFORMED_REQUEST_RETRIED, not biological negatives or structure-existence uncertainty. VH sequences: EVQLVESGGG...GTLVTVSS; VL: EIVLTQSP...GTKVEIK (Thera-SAbDab 100% Fv sequences). Per-query status/body in query_ledger Q13-Q18.",
+      "sources": [
+        "https://search.rcsb.org/rcsbsearch/v2/query",
+        "https://opig.stats.ox.ac.uk/webapps/sabdab-sabpred/therasabdab/therasummary/?INN=Afasevikumab"
+      ],
+      "artifacts": [
+        "source_snapshots/rcsb_v2_seq_VH_95.json",
+        "source_snapshots/rcsb_v2_seq_VH_95b.json",
+        "source_snapshots/rcsb_v2_seq_VL_95.json",
+        "source_snapshots/rcsb_v2_seq_VL_95b.json",
+        "source_snapshots/rcsb_v2_seq_VH_100.json",
+        "source_snapshots/rcsb_v2_seq_VL_100.json"
+      ],
+      "uncertainty": "Sequence search covers experimental PDB entries only and matches deposited chains; a structure with engineered sequence changes in the Fv, an entry not yet released, or a withheld structure would not be excluded. The 95% VL result set contains many lower-identity light chains; only the 100% result is used for the exact-pair claim.",
+      "affected_stages": [
+        "input_identity_gate",
+        "feasibility_decision"
+      ],
+      "owner": "antigen-researcher-v2",
+      "status": "supported"
+    },
+    {
+      "finding_id": "ANTIGEN2.004",
+      "claim": "REAFFIRMED, NOT RE-OPENED: 6PPG deposited antigen chains F/G are Interleukin-17F (UniProt Q96PD4), not IL-17A. This was established from deposited coordinates in the completed identity gate (ANTIGEN.002/.005) and is independently corroborated here by PDBe entity annotation (entity_id=1 'Interleukin-17F', gene IL17F, chains F/G) and the RCSB Data API title 'IL17FF bound to ... MCAF5352A'. It does not depend on the success or failure of any text query and is not relabelled by this reconciliation.",
+      "evidence_basis": "Q7 PDBe molecules/6ppg HTTP 200 entity 1 molecule_name 'Interleukin-17F', gene_name IL17F, in_chains ['F','G'], length 133; Q4 RCSB Data API HTTP 200 struct.title 'Crystal structure of IL17FF bound to Fab fragments of MCAF5352A'. Consistent with ANTIGEN.002/.005 gemmi parse of 6PPG.cif and UniProt Q96PD4. Per-query status/body in query_ledger Q4/Q7.",
+      "sources": [
+        "https://www.ebi.ac.uk/pdbe/api/pdb/entry/molecules/6ppg",
+        "https://data.rcsb.org/rest/v1/core/entry/6PPG",
+        "https://files.rcsb.org/download/6PPG.cif",
+        "https://rest.uniprot.org/uniprotkb/Q96PD4.fasta"
+      ],
+      "artifacts": [
+        "source_snapshots/pdbe_molecules_6ppg.json",
+        "source_snapshots/rcsb_data_6PPG.json"
+      ],
+      "uncertainty": "Modeled construct boundaries from coordinates do not prove absence of unmodeled termini; no change from v1. The IL-17F assignment is from deposited/annotated structural data, not from the 'IL17A' assay label.",
+      "affected_stages": [
+        "input_identity_gate",
+        "old_result_interpretation"
+      ],
+      "owner": "antigen-researcher-v2",
+      "status": "supported"
+    },
+    {
+      "finding_id": "ANTIGEN2.005",
+      "claim": "CORRECTED CONFIDENCE FRAMING of the global-absence claim. Supported: from successful, well-formed queries on RCSB Search API v2, RCSB Data API, PDBe and Thera-SAbDab as of 2026-11-26, ONLY 6PPG was surfaced as an experimental afasevikumab/MCAF5352A complex, and no IL-17A+afasevikumab complex was surfaced; the exact Fv sequence occurs only in 6PPG. Not excluded: a structure that is not-yet-deposited/released, deliberately withheld, deposited with an Fv sequence too diverged for exact-ID search, or not indexed by the text fields queried cannot be ruled out by these means. The v1 language 'the only deposited structure claim remains exhaustive' and 'NO exact complex exists' is therefore narrowed from definitive absence to confirmed-absence-from-successful-queries plus bounded residual uncertainty.",
+      "evidence_basis": "Convergence of Q1/Q2/Q3/Q10 (RCSB Search, with Q8/Q9 controls), Q4 (RCSB Data API), Q5/Q7/Q11/Q12 (PDBe), Q15-Q18 (naming-independent sequence search), and the Thera-SAbDab Fv summary '100% seqID Fv Structure 6ppg; 99% None; 95-98% None'. Prior rate-limited responses (v1 blockers) are reclassified as CONFIRMED_NEGATIVE via controls (ANTIGEN2.001), so they no longer need to be carried as retrieval-failure uncertainty for this specific claim; remaining uncertainty is the general deposition/indexing limit, catalogued in uncertainty fields of ANTIGEN2.001-003.",
+      "sources": [
+        "https://search.rcsb.org/rcsbsearch/v2/query",
+        "https://data.rcsb.org/rest/v1/core/entry/6PPG",
+        "https://www.ebi.ac.uk/pdbe/search/pdb/select?q=afasevikumab&fl=id,title&rows=50&wt=json",
+        "https://opig.stats.ox.ac.uk/webapps/sabdab-sabpred/therasabdab/therasummary/?INN=Afasevikumab"
+      ],
+      "artifacts": [],
+      "uncertainty": "Confidence is 'confirmed from successful well-formed queries as of the access date', not logical proof of nonexistence. Absence of evidence from text/sequence-indexed public structures is not evidence of biological absence, and no wet-labbinding claim is evaluated here.",
+      "affected_stages": [
+        "input_identity_gate",
+        "recovery_planning",
+        "feasibility_decision"
+      ],
+      "owner": "antigen-researcher-v2",
+      "status": "supported"
+    },
+    {
+      "finding_id": "ANTIGEN2.006",
+      "claim": "MISSING-INPUT BLOCKER UNCHANGED AND REAFFIRMED EXACTLY: an authoritative experimental IL-17A + Afasevikumab verified VH/VL complex with chain IDs, residue map, construct boundaries and isoform. This blocker stands on the 6PPG IL-17F identity mismatch (ANTIGEN2.004) regardless of the confidence level of the global-absence claim: even if an IL-17A+afasevikumab structure were later deposited, no such verified input is available under the original declared task now. No target substitution is authorized.",
+      "evidence_basis": "ANTIGEN.002/.005 (deposited coordinates: 6PPG antigen is IL-17F Q96PD4), reaffirmed by ANTIGEN2.004; recovery.json research_and_fixes forbids silent target switching or guessed isoform/pose; ANTIGEN2.005 narrows the global-absence wording but does not supply a structure. A modelled/predicted IL-17A complex would be a separate labelled arm and cannot be represented as the supplied experimental reference.",
+      "sources": [
+        "https://www.rcsb.org/structure/6PPG",
+        "https://www.ebi.ac.uk/pdbe/api/pdb/entry/molecules/6ppg"
+      ],
+      "artifacts": [],
+      "uncertainty": "This is a blocker about currently available authoritative inputs, not a claim that no IL-17A+afasevikumab complex can ever exist or be built computationally. Historical IL-17F-conditioned/antigen-free results remain valid under their actual scope and are not relabelled.",
+      "affected_stages": [
+        "feasibility_decision",
+        "execution_planning"
+      ],
+      "owner": "antigen-researcher-v2",
+      "status": "supported"
+    }
+  ],
+  "summary_prose": "Focused v2 reconciliation complete (research only). Every authoritative query was re-run with explicit HTTP status and response-body capture. The two RCSB full-text queries previously recorded as rate-limited/empty (afasevikumab; IL17A AND afasevikumab) now return HTTP 204 with an empty JSON-typed body; paired negative (nonsense->204) and positive ('interleukin'->200, total_count=16918) controls plus a header-captured rerun (HTTP/2 204, content-type: application/json, no Retry-After) establish 204=well-formed zero hits, so those calls are CONFIRMED_NEGATIVE rather than retrieval-failure uncertainty. Two HTTP 400s during sequence search were malformed client requests (FASTA header in the value) and were retried successfully; they are classified MALFORMED_REQUEST_RETRIED, not evidence about structure existence. Alternate authoritative endpoints corroborate: PDBe gives numFound=0 for afasevikumab, only 6ppg for MCAF5352A, numFound=0 for 'IL17A AND afasevikumab', and PDBe entity 1 of 6ppg is Interleukin-17F chains F/G; RCSB Data API title is the IL17FF/MCAF5352A complex. Naming-independent exact-sequence search (VH 100%, VL 100%, VH 95%) returns only 6PPG. Confidence framing is corrected: confirmed from successful well-formed queries that only 6PPG was surfaced as of 2026-11-26, with bounded residual uncertainty for not-yet-deposited/withheld/diverged/text-unindexed structures. The separately established 6PPG IL-17F (Q96PD4) chain F/G mismatch is reaffirmed from deposited/PDBe data and NOT relabelled. The exact missing-input blocker is unchanged: an authoritative experimental IL-17A + Afasevikumab verified VH/VL complex with chain IDs, residue map, construct boundaries and isoform; it stands regardless of global-absence confidence. Transport: this research assignment completed (native run sa-0-f4cf36ae). Original IL-17A scientific task remains blocked pending that input; no model runs, submissions, uploads, installs or ledger changes were made.",
+  "blockers": [
+    "EXACT MISSING-INPUT BLOCKER (unchanged): no authoritative experimental IL-17A + Afasevikumab verified VH/VL complex with chain IDs, residue map, construct boundaries and isoform is available under the original declared task; the only deposited afasevikumab Fv complex is with IL-17F (6PPG, chains F/G, Q96PD4). This stands regardless of the global-absence confidence level. No target substitution authorized.",
+    "Residual (not a retrieval failure): a not-yet-deposited/released, withheld, Fv-diverged or text-unindexed IL-17A+afasevikumab structure cannot be excluded by public text/sequence queries; recorded as bounded uncertainty, not absence."
+  ],
+  "next_actions": [
+    "MAIN should update the recovery plan/ledger to record the corrected confidence framing (ANTIGEN2.005): global absence is confirmed-from-successful-queries as of 2026-11-26 with bounded residual uncertainty, and the v1 rate-limit uncertainty on the two RCSB text queries is resolved by controls (ANTIGEN2.001).",
+    "MAIN should keep the original IL-17A arm blocked on the exact missing input (ANTIGEN2.006) and preserve old IL-17F-conditioned/antigen-free results under their actual scope; no relabelling as IL-17A completion.",
+    "Independently ready work may proceed: scope erratum for the IgDesign Table 2 / Thera-SAbDab 'IL17A' label conflict versus deposited IL-17F, with independent hash verification (ANTIGEN2.004 and v1 ANTIGEN.002/.006).",
+    "If a modelled IL-17A+afasevikumab arm is explicitly authorized, label it predicted/modelled, freeze exact hashes and use one declared matched protocol with its own native control; it must not be represented as the published benchmark's experimental reference."
+  ],
+  "source_artifacts": {
+    "source_snapshots/rcsb_v2_afasevikumab.json": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_snapshots/rcsb_v2_IL17A_AND_afasevikumab.json": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_snapshots/rcsb_v2_afasevikumab_rerun.json": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_snapshots/rcsb_v2_negcontrol.json": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_snapshots/rcsb_v2_poscontrol.json": "db0ed3bbd963857dc546ecc57b0ae3e35c20ba4a4e69acd2251e3a2289edf36f",
+    "source_snapshots/rcsb_v2_MCAF5352A.json": "6430d9539780a5bba84d4addf0bea8d53f3e72a5dbaa94af43e33c588f5948d6",
+    "source_snapshots/hdr_q_neg.txt": "f25c199e16877bf19dc80f79a42c420e58c35a5ed737d95f4b42e3a1f1b8db76",
+    "source_snapshots/hdr_q_pos.txt": "e40444ff6e96736b94e2bb9956c2f6c7ef5ec6df645c0dddeab512c5b7ae9c3c",
+    "source_snapshots/hdr_q_afase.txt": "d38734e62a80f8531fccebec5984fdde3ddf26f0f1d694cacdb2832a0f9116b8",
+    "source_snapshots/rcsb_data_6PPG.json": "bf1080b7e0112772d0bf4bd831f025acade5d50dc525bdd4dc11d2c196f11d2f",
+    "source_snapshots/pdbe_afasevikumab.json": "4cef3539f95d86a79f9d4c51cd2df69e854caa83a11fa32c78fc6ea8faab75ab",
+    "source_snapshots/pdbe_MCAF5352A.json": "bf14036425b88db1f51d5cb26a8c8b3ea670e035e669155f690120608d815616",
+    "source_snapshots/pdbe_MCAF5352A_ids.json": "dbef928b8c7fc0946b8025cddc649467765eaea769f8fbf9da1d1b83ffe50f51",
+    "source_snapshots/pdbe_IL17A_AND_afasevikumab.json": "716e157f6e96411cc46878ad1dad5967a2e35f069f08c7bc621f20ddf12e1217",
+    "source_snapshots/pdbe_molecules_6ppg.json": "6d9c46c221ea30ca13117bfe727e9a8f132bd2529d0c6b8913b3fd951c327a01",
+    "source_snapshots/rcsb_v2_seq_VH_95.json": "a63d5b5a18fe25bed32495a47428785013faa32d53739ae37e82c17e5264d0bc",
+    "source_snapshots/rcsb_v2_seq_VH_95b.json": "191d560864b252ea59c5ae65a21e65c622a50c0bd8fb67819d6e7c537b39c3c7",
+    "source_snapshots/rcsb_v2_seq_VL_95.json": "b1bf142ada3d48c025e61a099ccb5d84306e4ef5a06f273d428094dc80e7f4e6",
+    "source_snapshots/rcsb_v2_seq_VL_95b.json": "bb85f4c86a0dfb737cbdea69d5522ffb4ba1e1abdd5ac9517877725a55c3b6d7",
+    "source_snapshots/rcsb_v2_seq_VH_100.json": "ced753f7abd75c2c9d51b7d855bf3ff96c767b7993c8645350c31580ad46388f",
+    "source_snapshots/rcsb_v2_seq_VL_100.json": "788d2eef9c1986e9622eb044116bff86e98fee3f4c4c402b1bcdf379d93abee6"
+  }
+}

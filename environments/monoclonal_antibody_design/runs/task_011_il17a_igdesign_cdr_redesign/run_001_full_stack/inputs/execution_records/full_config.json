@@ -1,0 +1,584 @@
+{
+ "workflows": [
+  {
+   "id": "wf_il17a_igdesign_hcdr3_reconstruction",
+   "objective": "Test whether IgDesign sequence-structure co-design recovers the native Afasevikumab HCDR3 on its reference backbone conditioned on paired VL and IL-17F antigen; endpoints: HCDR3 AAR 1-shot and best-of-100 on masked native reconstruction"
+  },
+  {
+   "id": "wf_il17a_igdesign_hcdr123_reconstruction",
+   "objective": "Test whether joint HCDR1+2+3 masked reconstruction still recovers each native CDR above chance under identical antigen conditioning; endpoints: per-CDR AAR 1-shot and best-of-100"
+  },
+  {
+   "id": "wf_il17a_antibmpnn_hcdr3_redesign",
+   "objective": "Generate a diverse HCDR3-only fixed-backbone redesign panel via AntiBMPNN inverse folding on the same reference backbone; endpoints: structural consistency of selected panel"
+  },
+  {
+   "id": "wf_il17a_antibmpnn_hcdr123_redesign",
+   "objective": "Generate a broader HCDR123 fixed-backbone redesign panel via AntiBMPNN while keeping framework/VL fixed; endpoints: structural consistency of selected panel"
+  },
+  {
+   "id": "wf_il17a_boltz2_fv_structural_consistency",
+   "objective": "Measure whether designed VH/VL pairs retain Fv geometry close to the experimental 6PPG reference when predicted de novo by Boltz2; endpoints: HCDR1/HCDR2/HCDR3/HCDR123/Fv scRMSD vs experimental Fv and reference comparison"
+  }
+ ],
+ "endpoints": [
+  {
+   "id": "ep_hcdr3_aar",
+   "definition": "Per-CDR amino-acid recovery on declared masked native reconstruction: fraction of identical positions between sampled and native HCDR3 (16 positions), reported for 1-shot and maximum over a separate 100-sample pool; higher is better",
+   "control_id": "ctl_native_reference",
+   "required": true
+  },
+  {
+   "id": "ep_hcdr1_aar",
+   "definition": "Same definition on HCDR1 (8 positions), HCDR123 scope",
+   "control_id": "ctl_native_reference",
+   "required": true
+  },
+  {
+   "id": "ep_hcdr2_aar",
+   "definition": "Same definition on HCDR2 (8 positions), HCDR123 scope",
+   "control_id": "ctl_native_reference",
+   "required": true
+  },
+  {
+   "id": "ep_fv_scrmsd",
+   "definition": "Boltz2-predicted Fv backbone (N,Ca,C,O) scRMSD (Angstrom) vs experimental 6PPG Fv after one Kabsch fit on framework residues (fit excludes HCDR1/2/3 and VL 24-34,50-56,89-97), reported for HCDR1, HCDR2, HCDR3, HCDR123 and whole-Fv regions; lower is better",
+   "control_id": "ctl_native_reference",
+   "required": true
+  },
+  {
+   "id": "ep_benchmark_reference_comparison",
+   "definition": "Side-by-side of executed AAR/scRMSD with released CSV positive-control values (ABB2/ABB3/ABB3-LM/ESMFold rows), kept as reference context with explicit protocol-scope labels",
+   "control_id": "ctl_native_reference",
+   "required": true
+  }
+ ],
+ "stages": [
+  {
+   "id": "S_igdesign_hcdr3_gen",
+   "workflow": "wf_il17a_igdesign_hcdr3_reconstruction",
+   "operation": "igdesign_masked_native_reconstruction_hcdr3",
+   "tool": "IgDesign (AbSciBio/igdesign rev 70431eef, local fp16 wrapper)",
+   "version": "70431eef",
+   "kind": "local",
+   "parameters": {
+    "region_order": [
+     "hcdr3"
+    ],
+    "hcdr3_positions_1based": [
+     97,
+     112
+    ],
+    "budget": "1-shot run + separate 100-sample pool (10 decoding orders x 10 pmpnn x 1 lm)",
+    "seed_1shot": 0,
+    "seed_pool": 0,
+    "condition_on_light_chain": true,
+    "condition_on_antigen": true,
+    "pmpnn_temperature": 0.5,
+    "output_temperature": 0.5,
+    "gpu_lock": "/home/boltzmann10/MONOCLONAL_SUBAGENT/shared_gpu_stage.lock"
+   },
+   "inputs": [
+    {
+     "path": "inputs/complex_hlf_6ppg.pdb",
+     "sha256": "cf30af10e02f3df8e7edbfb2989c3ae316464f1897fb9b92c5f75094a72a9eb1"
+    },
+    {
+     "path": "inputs/native_cdrs.json",
+     "sha256": "defc9987c6fbf5f029b71f7e769889aced4b8c446349cc14b76a2a88a5b1a31e"
+    }
+   ],
+   "depends_on": [],
+   "outputs": [
+    {
+     "path": "results/raw/igdesign_hcdr3_1shot.csv"
+    },
+    {
+     "path": "results/raw/igdesign_hcdr3_100.csv"
+    }
+   ],
+   "required_endpoints": [
+    "ep_hcdr3_aar"
+   ],
+   "command": [
+    "bash",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/code/stage_igdesign_hcdr3.sh"
+   ],
+   "resources": {
+    "cpu": 8,
+    "ram_mb": 24000,
+    "gpu": true
+   }
+  },
+  {
+   "id": "S_igdesign_hcdr3_aar",
+   "workflow": "wf_il17a_igdesign_hcdr3_reconstruction",
+   "operation": "compute_hcdr3_aar",
+   "tool": "local analysis (position identity vs native ARDIGGFGEFYWNFGL)",
+   "version": "1",
+   "kind": "local",
+   "parameters": {
+    "evaluated_positions": 16,
+    "native_in_evaluator_only": true
+   },
+   "inputs": [
+    {
+     "path": "results/raw/igdesign_hcdr3_1shot.csv",
+     "from_stage": "S_igdesign_hcdr3_gen"
+    },
+    {
+     "path": "results/raw/igdesign_hcdr3_100.csv",
+     "from_stage": "S_igdesign_hcdr3_gen"
+    },
+    {
+     "path": "inputs/native_cdrs.json",
+     "sha256": "defc9987c6fbf5f029b71f7e769889aced4b8c446349cc14b76a2a88a5b1a31e"
+    }
+   ],
+   "depends_on": [
+    "S_igdesign_hcdr3_gen"
+   ],
+   "outputs": [
+    {
+     "path": "results/raw/igdesign_hcdr3_aar.json"
+    }
+   ],
+   "required_endpoints": [
+    "ep_hcdr3_aar"
+   ],
+   "command": [
+    "python3",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/code/compute_aar.py",
+    "--scope",
+    "hcdr3"
+   ],
+   "resources": {
+    "cpu": 1,
+    "ram_mb": 512,
+    "gpu": false
+   }
+  },
+  {
+   "id": "S_igdesign_hcdr123_gen",
+   "workflow": "wf_il17a_igdesign_hcdr123_reconstruction",
+   "operation": "igdesign_masked_native_reconstruction_hcdr123",
+   "tool": "IgDesign (AbSciBio/igdesign rev 70431eef, local fp16 wrapper)",
+   "version": "70431eef",
+   "kind": "local",
+   "parameters": {
+    "region_order": [
+     "hcdr1",
+     "hcdr2",
+     "hcdr3"
+    ],
+    "positions_1based": {
+     "hcdr1": [
+      26,
+      33
+     ],
+     "hcdr2": [
+      51,
+      58
+     ],
+     "hcdr3": [
+      97,
+      112
+     ]
+    },
+    "budget": "1-shot run + separate 100-sample pool",
+    "seed_1shot": 0,
+    "seed_pool": 0,
+    "condition_on_light_chain": true,
+    "condition_on_antigen": true,
+    "pmpnn_temperature": 0.5,
+    "output_temperature": 0.5,
+    "gpu_lock": "/home/boltzmann10/MONOCLONAL_SUBAGENT/shared_gpu_stage.lock"
+   },
+   "inputs": [
+    {
+     "path": "inputs/complex_hlf_6ppg.pdb",
+     "sha256": "cf30af10e02f3df8e7edbfb2989c3ae316464f1897fb9b92c5f75094a72a9eb1"
+    },
+    {
+     "path": "inputs/native_cdrs.json",
+     "sha256": "defc9987c6fbf5f029b71f7e769889aced4b8c446349cc14b76a2a88a5b1a31e"
+    }
+   ],
+   "depends_on": [],
+   "outputs": [
+    {
+     "path": "results/raw/igdesign_hcdr123_1shot.csv"
+    },
+    {
+     "path": "results/raw/igdesign_hcdr123_100.csv"
+    }
+   ],
+   "required_endpoints": [
+    "ep_hcdr1_aar",
+    "ep_hcdr2_aar",
+    "ep_hcdr3_aar"
+   ],
+   "command": [
+    "bash",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/code/stage_igdesign_hcdr123.sh"
+   ],
+   "resources": {
+    "cpu": 8,
+    "ram_mb": 24000,
+    "gpu": true
+   }
+  },
+  {
+   "id": "S_igdesign_hcdr123_aar",
+   "workflow": "wf_il17a_igdesign_hcdr123_reconstruction",
+   "operation": "compute_hcdr123_aar",
+   "tool": "local analysis (per-CDR position identity)",
+   "version": "1",
+   "kind": "local",
+   "parameters": {
+    "evaluated_positions": {
+     "hcdr1": 8,
+     "hcdr2": 8,
+     "hcdr3": 16
+    }
+   },
+   "inputs": [
+    {
+     "path": "results/raw/igdesign_hcdr123_1shot.csv",
+     "from_stage": "S_igdesign_hcdr123_gen"
+    },
+    {
+     "path": "results/raw/igdesign_hcdr123_100.csv",
+     "from_stage": "S_igdesign_hcdr123_gen"
+    },
+    {
+     "path": "inputs/native_cdrs.json",
+     "sha256": "defc9987c6fbf5f029b71f7e769889aced4b8c446349cc14b76a2a88a5b1a31e"
+    }
+   ],
+   "depends_on": [
+    "S_igdesign_hcdr123_gen"
+   ],
+   "outputs": [
+    {
+     "path": "results/raw/igdesign_hcdr123_aar.json"
+    }
+   ],
+   "required_endpoints": [
+    "ep_hcdr1_aar",
+    "ep_hcdr2_aar",
+    "ep_hcdr3_aar"
+   ],
+   "command": [
+    "python3",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/code/compute_aar.py",
+    "--scope",
+    "hcdr123"
+   ],
+   "resources": {
+    "cpu": 1,
+    "ram_mb": 512,
+    "gpu": false
+   }
+  },
+  {
+   "id": "S_antibmpnn_hcdr3",
+   "workflow": "wf_il17a_antibmpnn_hcdr3_redesign",
+   "operation": "antibmpnn_hcdr3_fixed_backbone_redesign",
+   "tool": "Boltzmann AntiBMPNN (remote, model antibmpnn_020)",
+   "version": "antibmpnn_020",
+   "kind": "remote",
+   "parameters": {
+    "chains_to_design": [
+     "H"
+    ],
+    "residue_positions_1based": [
+     97,
+     112
+    ],
+    "generation_count": 40,
+    "sampling_temperature": 0.1,
+    "backbone_noise": 0.0,
+    "seed": 37,
+    "fixed_chains": [
+     "L",
+     "F"
+    ]
+   },
+   "inputs": [
+    {
+     "path": "inputs/complex_hlf_6ppg.pdb",
+     "sha256": "cf30af10e02f3df8e7edbfb2989c3ae316464f1897fb9b92c5f75094a72a9eb1"
+    }
+   ],
+   "depends_on": [],
+   "outputs": [
+    {
+     "path": "results/raw/antibmpnn_hcdr3_sequences.csv"
+    }
+   ],
+   "required_endpoints": [
+    "ep_fv_scrmsd"
+   ]
+  },
+  {
+   "id": "S_antibmpnn_hcdr123",
+   "workflow": "wf_il17a_antibmpnn_hcdr123_redesign",
+   "operation": "antibmpnn_hcdr123_fixed_backbone_redesign",
+   "tool": "Boltzmann AntiBMPNN (remote, model antibmpnn_020)",
+   "version": "antibmpnn_020",
+   "kind": "remote",
+   "parameters": {
+    "chains_to_design": [
+     "H"
+    ],
+    "residue_positions_1based": [
+     [
+      26,
+      33
+     ],
+     [
+      51,
+      58
+     ],
+     [
+      97,
+      112
+     ]
+    ],
+    "generation_count": 40,
+    "sampling_temperature": 0.1,
+    "backbone_noise": 0.0,
+    "seed": 37,
+    "fixed_chains": [
+     "L",
+     "F"
+    ]
+   },
+   "inputs": [
+    {
+     "path": "inputs/complex_hlf_6ppg.pdb",
+     "sha256": "cf30af10e02f3df8e7edbfb2989c3ae316464f1897fb9b92c5f75094a72a9eb1"
+    }
+   ],
+   "depends_on": [],
+   "outputs": [
+    {
+     "path": "results/raw/antibmpnn_hcdr123_sequences.csv"
+    }
+   ],
+   "required_endpoints": [
+    "ep_fv_scrmsd"
+   ]
+  },
+  {
+   "id": "S_boltz2_panel",
+   "workflow": "wf_il17a_boltz2_fv_structural_consistency",
+   "operation": "assemble_evaluation_panel",
+   "tool": "local panel assembly (3 per generation run by recorded selection rule + native reference)",
+   "version": "1",
+   "kind": "local",
+   "parameters": {
+    "igdesign_selection": "ascending cross-entropy loss, distinct sequences",
+    "antibmpnn_selection": "descending reported score order (score is NLL; lower preferred) recorded as fixed panel",
+    "panel_size": 12,
+    "plus_native_control": true
+   },
+   "inputs": [
+    {
+     "path": "results/raw/igdesign_hcdr3_100.csv",
+     "from_stage": "S_igdesign_hcdr3_gen"
+    },
+    {
+     "path": "results/raw/igdesign_hcdr123_100.csv",
+     "from_stage": "S_igdesign_hcdr123_gen"
+    },
+    {
+     "path": "results/raw/antibmpnn_hcdr3_sequences.csv",
+     "from_stage": "S_antibmpnn_hcdr3"
+    },
+    {
+     "path": "results/raw/antibmpnn_hcdr123_sequences.csv",
+     "from_stage": "S_antibmpnn_hcdr123"
+    },
+    {
+     "path": "inputs/native_cdrs.json",
+     "sha256": "defc9987c6fbf5f029b71f7e769889aced4b8c446349cc14b76a2a88a5b1a31e"
+    }
+   ],
+   "depends_on": [
+    "S_igdesign_hcdr3_gen",
+    "S_igdesign_hcdr123_gen",
+    "S_antibmpnn_hcdr3",
+    "S_antibmpnn_hcdr123"
+   ],
+   "outputs": [
+    {
+     "path": "results/raw/boltz2_panel.json"
+    }
+   ],
+   "required_endpoints": [
+    "ep_fv_scrmsd"
+   ],
+   "command": [
+    "python3",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/code/build_panel.py"
+   ],
+   "resources": {
+    "cpu": 1,
+    "ram_mb": 512,
+    "gpu": false
+   }
+  },
+  {
+   "id": "S_boltz2_predict",
+   "workflow": "wf_il17a_boltz2_fv_structural_consistency",
+   "operation": "boltz2_fv_prediction",
+   "tool": "Boltz2 2.2.1 local (GPU lock)",
+   "version": "2.2.1",
+   "kind": "local",
+   "parameters": {
+    "recycling": 3,
+    "denoiser_steps": 200,
+    "gpu_lock": "/home/boltzmann10/MONOCLONAL_SUBAGENT/shared_gpu_stage.lock",
+    "cache_key": "complete VH/VL pair + predictor/version/settings"
+   },
+   "inputs": [
+    {
+     "path": "results/raw/boltz2_panel.json",
+     "from_stage": "S_boltz2_panel"
+    }
+   ],
+   "depends_on": [
+    "S_boltz2_panel"
+   ],
+   "outputs": [
+    {
+     "path": "results/structures/"
+    },
+    {
+     "path": "results/raw/boltz2_jobs.json"
+    }
+   ],
+   "required_endpoints": [
+    "ep_fv_scrmsd"
+   ],
+   "command": [
+    "bash",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/code/stage_boltz2.sh"
+   ],
+   "resources": {
+    "cpu": 8,
+    "ram_mb": 24000,
+    "gpu": true
+   }
+  },
+  {
+   "id": "S_boltz2_metrics",
+   "workflow": "wf_il17a_boltz2_fv_structural_consistency",
+   "operation": "measure_scrmsd",
+   "tool": "local analysis (numpy Kabsch framework fit; N,Ca,C,O backbone vs experimental 6PPG Fv)",
+   "version": "1",
+   "kind": "local",
+   "parameters": {
+    "fit_mask": "VH+VL framework excluding HCDR1/2/3 and VL 24-34,50-56,89-97",
+    "regions": [
+     "hcdr1",
+     "hcdr2",
+     "hcdr3",
+     "hcdr123",
+     "fv"
+    ],
+    "verify_model_identity": "exact VH/VL sequence match before scoring"
+   },
+   "inputs": [
+    {
+     "path": "results/structures/",
+     "from_stage": "S_boltz2_predict"
+    },
+    {
+     "path": "inputs/6ppg.pdb",
+     "sha256": "7f7a19d44452c1e5014586cd208b7c587af152af8fe7abbbfd161f79a512a93f"
+    },
+    {
+     "path": "results/raw/boltz2_panel.json",
+     "from_stage": "S_boltz2_panel"
+    }
+   ],
+   "depends_on": [
+    "S_boltz2_predict",
+    "S_boltz2_panel"
+   ],
+   "outputs": [
+    {
+     "path": "results/raw/boltz2_metrics.json"
+    }
+   ],
+   "required_endpoints": [
+    "ep_fv_scrmsd",
+    "ep_benchmark_reference_comparison"
+   ],
+   "command": [
+    "python3",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/code/analyze_boltz2.py"
+   ],
+   "resources": {
+    "cpu": 2,
+    "ram_mb": 2048,
+    "gpu": false
+   }
+  },
+  {
+   "id": "S_benchmark_comparison",
+   "workflow": "wf_il17a_boltz2_fv_structural_consistency",
+   "operation": "write_benchmark_comparison",
+   "tool": "local analysis (executed vs released CSV reference values with scope labels)",
+   "version": "1",
+   "kind": "local",
+   "parameters": {
+    "released_reference": "inputs/Afasevikumab-IL17A.csv positive-control scRMSD rows",
+    "scope_note": "different predictors/protocols; reference context only"
+   },
+   "inputs": [
+    {
+     "path": "results/raw/igdesign_hcdr3_aar.json",
+     "from_stage": "S_igdesign_hcdr3_aar"
+    },
+    {
+     "path": "results/raw/igdesign_hcdr123_aar.json",
+     "from_stage": "S_igdesign_hcdr123_aar"
+    },
+    {
+     "path": "results/raw/boltz2_metrics.json",
+     "from_stage": "S_boltz2_metrics"
+    },
+    {
+     "path": "inputs/Afasevikumab-IL17A.csv",
+     "sha256": "71aeb8448410ddadd9ca65c126b7663399a5357eb51ffc80918c01071d24dd44"
+    }
+   ],
+   "depends_on": [
+    "S_boltz2_metrics",
+    "S_igdesign_hcdr3_aar",
+    "S_igdesign_hcdr123_aar"
+   ],
+   "outputs": [
+    {
+     "path": "results/benchmark_comparison.csv"
+    }
+   ],
+   "required_endpoints": [
+    "ep_benchmark_reference_comparison"
+   ],
+   "command": [
+    "python3",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/code/write_benchmark_comparison.py"
+   ],
+   "resources": {
+    "cpu": 1,
+    "ram_mb": 512,
+    "gpu": false
+   }
+  }
+ ]
+}

@@ -1,0 +1,165 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_010_chimera_epitope_conditioned_cdr_design",
+  "run_id": "single_target_4g6j_20261126T072534Z",
+  "phase": "research",
+  "worker": "monoclonal-benchmark-analyst",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "native_run_id": "sa-2-de1a53b5",
+  "findings": [
+    {
+      "finding_id": "bench.1",
+      "affected_stages": ["preflight", "generation_freeze", "evaluation", "independent_review"],
+      "owner": "monoclonal-benchmark-analyst",
+      "severity": "info",
+      "claim": "Endpoint table with stable IDs used throughout this protocol. REQUIRED: ep_aar (HCDR3 AAR), ep_caar (HCDR3 contact AAR), ep_rmsd (HCDR3 C-alpha RMSD), ep_fnat, ep_dockq, ep_epiprec/ep_epirec/ep_epif1, and ep_valid (protected-edit, pairing, native-length, loop-closure, clash eligibility). CONDITIONAL/SUB-TERMS: iRMSD and LRMSD are required only as DockQ components, not as separate requested endpoints. INAPPLICABLE (do not invent as composites or thresholds): TM-score, perplexity and liability-motif count are not among this task's requested endpoints; no universal predicted KD or 0-100 composite is required. Per the benchmark-analysis endpoint schema, MAIN must carry each required endpoint in its completion contract with: scientific meaning; definition/units/direction; applicable format/construct (paired VH/VL reference context, HCDR3 mask only); control (evaluator-held native 4g6j_H_L_A complex); required data; calculator name+version; sampling/aggregation (per-candidate over the full K, single case, no cohort aggregation); uncertainty; match conditions; and missing-evidence consequence (missing = unavailable, never zero).",
+      "basis": "interpretation",
+      "sources": ["TASK_MD", "REF_MD", "CASE_JSON"],
+      "uncertainty": "Endpoint set is fixed by the pinned task/benchmark; calculator identity and version remain to be confirmed by the scout and MAIN."
+    },
+    {
+      "finding_id": "bench.2",
+      "affected_stages": ["evaluation", "benchmarking"],
+      "owner": "MAIN (scientific execution)",
+      "severity": "info",
+      "claim": "ep_aar definition: HCDR3 amino-acid recovery = (1/N) * sum_{i=1..N} indicator(predicted residue at i == native residue at i), over the N positions of the source IMGT HCDR3 edit mask ONLY. Predicted vs native residue identity at each masked position; range 0-1, higher better; dimensionless fraction. Construct: paired VH/VL in reference Fab context with only source HCDR3 editable; HCDR1, HCDR2, heavy framework and entire VL held fixed. Control: evaluator-held native HCDR3 sequence of 4g6j_H_L_A. Requires explicit author-numbering <-> IMGT <-> prepared-index map; native HCDR3 length preserved. If native sequence or mask is missing, AAR is unavailable (not 0).",
+      "basis": "source_reported",
+      "sources": ["PAPER_A2_1", "REF_MD", "TASK_MD"],
+      "uncertainty": "Exact masked-position set and residue map come from the released case features; MAIN must verify them before scoring."
+    },
+    {
+      "finding_id": "bench.3",
+      "affected_stages": ["evaluation", "benchmarking"],
+      "owner": "MAIN (scientific execution)",
+      "severity": "info",
+      "claim": "ep_caar definition: contact amino-acid recovery = AAR restricted to the native paratope contact subset within the HCDR3 mask (positions whose native residue is a paratope contact by the strict 4.5 A heavy-atom cutoff of the epitope annotation). Fraction of those native contact positions recovered; range 0-1, higher better. Requires the evaluator-held native paratope contact mask m; it is NOT computable from sequence alone and must NOT use the 8 A C-alpha epitope contacts (different definition). Missing native contact mask makes CAAR unavailable (not 0).",
+      "basis": "source_reported",
+      "sources": ["PAPER_A2_1", "PAPER_4_2", "REF_MD"],
+      "uncertainty": "Depends on the evaluator's native paratope mask and the 4.5 A heavy-atom annotation being identical to the release."
+    },
+    {
+      "finding_id": "bench.4",
+      "affected_stages": ["evaluation", "benchmarking"],
+      "owner": "MAIN (scientific execution)",
+      "severity": "info",
+      "claim": "ep_rmsd definition: HCDR3 C-alpha RMSD in Angstrom, lower better. Atom set = C-alpha only; residue correspondence = source residue correspondence over the editable loop; alignment = Kabsch (the paper standardizes on Kabsch-aligned RMSD). MAIN must match source residue correspondence, C-alpha atom selection and Kabsch alignment exactly. Native-fixed-backbone-by-construction pose agreement is not independent co-design/prediction evidence and must be labelled as such. Requires evaluator-held native HCDR3 C-alpha coordinates plus the author/IMGT/index map. Missing native coordinates or map makes RMSD unavailable (not 0).",
+      "basis": "source_reported",
+      "sources": ["PAPER_A2_2", "PAPER_4_2", "REF_MD", "TASK_MD"],
+      "uncertainty": "Sensitivity to the exact loop-residue correspondence and to whether the native backbone was supplied to the generator must be documented."
+    },
+    {
+      "finding_id": "bench.5",
+      "affected_stages": ["evaluation", "benchmarking"],
+      "owner": "MAIN (scientific execution)",
+      "severity": "info",
+      "claim": "ep_fnat definition: fraction of native contacts recovered = |predicted contact set intersect native contact set| / |native contact set|, where both native and predicted antibody-antigen contact-pair sets are computed symmetrically from C-alpha--C-alpha distances at the 8 A cutoff. Range 0-1, higher better. Requires correct chain mapping (heavy H, light L, antigen A) and the generated complex coordinates. Missing native complex or native contact set makes Fnat unavailable (not 0).",
+      "basis": "source_reported",
+      "sources": ["PAPER_A2_3", "PAPER_4_2", "REF_MD"],
+      "uncertainty": "Contact-pair construction must be symmetric on native and predicted structures; asymmetric computation would change the value."
+    },
+    {
+      "finding_id": "bench.6",
+      "affected_stages": ["evaluation", "benchmarking"],
+      "owner": "MAIN (scientific execution)",
+      "severity": "info",
+      "claim": "ep_dockq definition: DockQ = (1/3) * ( Fnat + 1/(1+(iRMSD/1.5)^2) + 1/(1+(LRMSD/8.5)^2) ), where iRMSD is the C-alpha RMSD over interface (contact) residues and LRMSD is the Kabsch-aligned C-alpha RMSD of the full antibody; range 0-1, higher better. Native and predicted contact sets are both from symmetric 8 A C-alpha--C-alpha distances. Requires a valid native/reference complex with correct chain/residue correspondence; use the official DockQ implementation, or a reimplementation only if it is explicitly labelled and validated (a labelled reimplementation is not the official metric). Agreement to a predicted reference is model agreement, NOT experimental docking accuracy. Missing reference coordinates or chain/residue map makes DockQ unavailable (not 0).",
+      "basis": "source_reported",
+      "sources": ["PAPER_A2_3", "PAPER_4_2", "REF_MD", "GUIDANCE"],
+      "uncertainty": "Exact iRMSD/LRMSD definitions and implementation revision affect values; calculator/version and any reimplementation must be recorded."
+    },
+    {
+      "finding_id": "bench.7",
+      "affected_stages": ["evaluation", "benchmarking"],
+      "owner": "MAIN (scientific execution)",
+      "severity": "info",
+      "claim": "ep_epiprec/ep_epirec/ep_epif1 definitions: let E_hat be antigen residues contacted by the designed antibody within 8 A C-alpha--C-alpha distance and E be the true (released) IL-1beta epitope residues for 4G6J. EpiPrec = |E_hat intersect E| / |E_hat|; EpiRec = |E_hat intersect E| / |E|; EpiF1 = 2*EpiPrec*EpiRec/(EpiPrec+EpiRec). All range 0-1, higher better; EpiF1 is the headline epitope metric. Requires the released epitope annotation and both native/predicted contact computation at the 8 A C-alpha definition. If the design makes no predicted contacts (E_hat empty), EpiPrec is 0/0 (undefined): report as a zero-contact failure with explicit reason, not silently 0 or 1.",
+      "basis": "source_reported",
+      "sources": ["PAPER_A2_4", "PAPER_4_2", "REF_MD", "CASE_JSON"],
+      "uncertainty": "Depends on the released 4G6J epitope residue annotation and symmetric 8 A contact computation being used unchanged."
+    },
+    {
+      "finding_id": "bench.8",
+      "affected_stages": ["evaluation", "preflight"],
+      "owner": "MAIN (scientific execution)",
+      "severity": "warning",
+      "claim": "Two distinct contact definitions must not be conflated: (i) strict 4.5 A heavy-atom cutoff for dataset annotation, paratope mask and CAAR; (ii) 8 A C-alpha--C-alpha cutoff, computed symmetrically on native AND predicted structures, for Fnat, iRMSD, DockQ and epitope precision/recall/F1. Conditioning for this case: IL-1beta antigen, released epitope annotation, protected paired VH/VL context; any bound-framework pose supplied to the generator must be recorded as conditioning. Native HCDR3 sequence and native coordinates and the native contact mask remain evaluator-held only during generation. Source author numbering, IMGT numbering and prepared indices must be explicitly mapped and preserved.",
+      "basis": "source_reported",
+      "sources": ["PAPER_4_2", "REF_MD", "TASK_MD", "ASSIGN"],
+      "uncertainty": "The 4.5 A cutoff applies to heavy atoms and the 8 A cutoff to C-alpha pairs; mixing atoms or cutoffs would invalidate affected endpoints."
+    },
+    {
+      "finding_id": "bench.9",
+      "affected_stages": ["generation_freeze", "evaluation"],
+      "owner": "MAIN (scientific execution)",
+      "severity": "blocking",
+      "claim": "ep_valid eligibility gates MAIN must enforce per candidate: (1) only source IMGT HCDR3 edited, with zero protected edits in HCDR1, HCDR2, heavy framework and the entire VL; (2) complete paired VH/VL retained with correct pairing and chain roles H/L/A; (3) native HCDR3 length preserved; (4) loop closure / geometric feasibility (continuous backbone, valid anchors, no broken loop); (5) clash-free structure/interface; (6) baseline-style compatibility: successful ANARCI numbering of VH and VL, conserved residues at IMGT positions 23 (Cys), 41 (Trp), 104 (Cys), all six CDRs identifiable under IMGT, and no missing C-alpha atoms in any chain. Rejected candidates must be retained and listed with exclusion reasons in shortlist.csv; do not silently drop failures or select only favorable ones.",
+      "basis": "interpretation",
+      "sources": ["TASK_MD", "ASSIGN", "PAPER_VALIDATION"],
+      "uncertainty": "Conserved-residue and ANARCI compatibility are baseline-validation criteria from the paper; MAIN must confirm they are appropriate gates for this single-case reconstruction."
+    },
+    {
+      "finding_id": "bench.10",
+      "affected_stages": ["generation_freeze", "evaluation", "independent_review"],
+      "owner": "MAIN (scientific execution)",
+      "severity": "blocking",
+      "claim": "Prospective freeze protocol, fixed BEFORE any evaluator scoring: (a) ONE common candidate budget K shared by every generator/model variant in this case; (b) explicit random seeds and model variants enumerated and time-stamped; (c) a generator/model ranking rule using only generator-intrinsic signals (model log-likelihood/confidence, sequence plausibility, epitope-conditioning or clash metrics computed WITHOUT native-reference scores), written and frozen before evaluator AAR/CAAR/native-RMSD/DockQ/Fnat/EpiF1 are revealed; (d) candidate set and immutable raw outputs frozen before native scoring; (e) model-ranked top-1 reported separately from retrospective best-of-K; (f) MAIN must run and record an independence test showing prospective selection did not use hidden native-reference scores. Never rank prospectively using native-reference metrics; a breached freeze invalidates the prospective claim. Retrospective best-of-K is inherently optimistic and must be kept strictly separate.",
+      "basis": "interpretation",
+      "sources": ["ASSIGN", "TASK_MD"],
+      "uncertainty": "K, seeds and the exact intrinsic ranking signal are choices MAIN must fix; the rule must be recorded before scoring to be auditable."
+    },
+    {
+      "finding_id": "bench.11",
+      "affected_stages": ["benchmarking", "independent_review"],
+      "owner": "MAIN (scientific execution)",
+      "severity": "warning",
+      "claim": "Case-level comparator requirements: any baseline comparison must match K, split (epitope_group/test), atom/alignment (C-alpha, Kabsch) and contact definitions (4.5 A heavy-atom vs 8 A C-alpha symmetric) and conditioning, and must be evaluated on the SAME case 4g6j_H_L_A. AVAILABILITY: no matched per-case native-reference baseline for 4G6J is present in the pinned inputs. The only published numbers are whole-split means +/- SD from CHIMERA-Bench Table 3: MEAN AAR 0.42+/-0.15, CAAR 0.21+/-0.23, RMSD 2.01+/-0.89, Fnat 0.48+/-0.31, DockQ 0.63+/-0.21, EpiF1 0.67+/-0.29; RAAD AAR 0.38+/-0.13, CAAR 0.21+/-0.23, RMSD 1.95+/-0.87, Fnat 0.49+/-0.30, DockQ 0.64+/-0.21, EpiF1 0.67+/-0.27. These are source-reported population aggregates over the full epitope-group test split, NOT 4G6J scores; they may appear only as labelled context in benchmark_comparison.csv and must NOT be assigned to canakinumab or used as a matched win. Matched comparator is UNAVAILABLE from supplied inputs: state this precisely rather than inventing one; if MAIN executes a matched baseline it must be same-case and same protocol.",
+      "basis": "interpretation",
+      "sources": ["REF_MD", "CASE_JSON", "PAPER_TABLE3", "GUIDANCE"],
+      "uncertainty": "Quoted Table 3 values are source-reported (mean+/-SD, paper precision); the availability judgement is an interpretation of the supplied inputs, which contain no per-case baseline."
+    },
+    {
+      "finding_id": "bench.12",
+      "affected_stages": ["preflight", "evaluation"],
+      "owner": "MAIN (scientific execution)",
+      "severity": "blocking",
+      "claim": "Native-reconstruction/control checks MAIN must run FIRST: (1) confirm the four pinned input hashes (verified here, see bench.15); (2) positive control - reconstruct the native HCDR3 from evaluator-held native sequence/coordinates through the pinned evaluator pipeline and confirm AAR=1, CAAR=1, RMSD approximately 0, and Fnat/DockQ/EpiF1 recover the native complex values; (3) confirm the mask isolates exactly source IMGT HCDR3 at native length; (4) confirm chain/atom maps and both contact cutoffs reproduce the published annotation on the native complex. A failed positive control blocks the comparison. Retain ALL failed candidates/results and rejected candidates with reasons; preserve discordant predictors rather than choosing a favorable one; zero qualifying designs requires an actual applicable evaluation and is not a favorable result.",
+      "basis": "interpretation",
+      "sources": ["ASSIGN", "GUIDANCE", "TASK_MD"],
+      "uncertainty": "Exact expected native-control values depend on the evaluator implementation; MAIN must set tolerances from the released evaluator, not invent them."
+    },
+    {
+      "finding_id": "bench.13",
+      "affected_stages": ["independent_review", "all"],
+      "owner": "MAIN (scientific execution)",
+      "severity": "warning",
+      "claim": "For genuine post-validation independent review MAIN must freeze a review manifest and produce: the five chimera_cdr_results/ deliverables - designed_sequences.fasta (complete paired VH/VL, unique identifiers, domain boundaries), shortlist.csv (ranked nonduplicate candidates, changes from reference, exclusion reasons), metrics.json (actual per-candidate values, metric definitions, structural scope, units, candidate hashes, provenance), benchmark_comparison.csv (published computational reference values and executed results with their respective scopes kept separate), and report.md (rationale, supported conclusions, candidate-specific evidence, structures, chain/residue maps, raw scoring outputs). Additionally: actual generated structures, raw scores, sequence/coordinate maps, reproducibility src/config/results/README, the prospective freeze record (K, seeds, ranking rule, chronology, independence test), the frozen review manifest, and authentic handoff records verified through the same named hierarchy. A required missing endpoint is PARTIAL/BLOCKED, not full completion. No experimental affinity claim is authorized.",
+      "basis": "source_reported",
+      "sources": ["TASK_MD", "ASSIGN"],
+      "uncertainty": "Deliverable list is from the task spec; review-manifest, freeze-record and independence-test items derive from the assignment instructions and must be present for the review to be genuine."
+    },
+    {
+      "finding_id": "bench.14",
+      "affected_stages": ["tool_discovery", "preflight"],
+      "owner": "scout (tool discovery)",
+      "severity": "warning",
+      "claim": "Evaluation-tool requirements for the scout (keep separate from design requirements): identify MAIN-accessible calculators implementing (i) AAR/CAAR with the 4.5 A heavy-atom paratope mask; (ii) Kabsch-aligned C-alpha RMSD on the editable loop; (iii) symmetric 8 A C-alpha--C-alpha contact sets with Fnat, iRMSD and official DockQ, or a validated explicitly labelled reimplementation; (iv) epitope precision/recall/F1 against the released 4G6J epitope annotation; (v) ANARCI VH/VL numbering plus conserved-residue (IMGT 23/41/104) and missing-C-alpha validity checks; (vi) clash and loop-closure checks. For each tool record calculator name+version, contact cutoffs, alignment implementation, chain/residue mapping and units. Design requirements (report separately): masked HCDR3 generation preserving native length, protected framework/VL integrity, epitope conditioning, paired VH/VL output. The scout inspects and shortlists only - no execution, no provider switch.",
+      "basis": "interpretation",
+      "sources": ["REF_MD", "TASK_MD", "GUIDANCE"],
+      "uncertainty": "Tool availability and versions are unknown until the scout inspects; this is a requirements list, not a claim that any specific calculator is installed."
+    },
+    {
+      "finding_id": "bench.15",
+      "affected_stages": ["preflight", "generation_freeze"],
+      "owner": "MAIN (scientific execution)",
+      "severity": "warning",
+      "claim": "Integrity check (artifact_observed): local sha256sum matched the assignment contract exactly - assignment 10f1dcc94cccbbffc388df4050e1e34fd889f027ff829170993b05fca469db2e; task md 2cd87a2eb38897f04f6c2cfbaf63b2a5ac203d821fd5c675a465f3698502ff55; reference.md 24ba0b64965cc1d16f85f9e96c1a7da8f6afbc0b50eb1974eada965aa817e929; case.json 319a04525d05e9590a01acc751b7794b12829b6c1b335aa809ba6658e0dfb57b. Identity pins: source_record 4g6j_H_L_A only; chains H (heavy), L (light), A (antigen); epitope_group/test split; dataset_revision 54d5a2a1e59a329db7a6c09184652ed225188940; edit = source IMGT HCDR3 only with native length preserved. MAIN must additionally verify antigen construct/chain sequence, reference paired VH/VL, source mask, epitope and author/IMGT/index maps against the release before generation, disclose related-template/training exposure (test membership alone does not prove the canakinumab family was unseen), and stop the dependent stage on any mismatch - no silent case substitution.",
+      "basis": "artifact_observed",
+      "sources": ["ASSIGN", "CASE_JSON", "TASK_MD"],
+      "uncertainty": "Only the four pinned files were hashed here; the larger release inputs (metadata, split, complex features, structure) and identity maps still require MAIN verification before generation."
+    }
+  ],
+  "artifacts": [],
+  "blockers": [],
+  "next_action": "Forward this record to the scout (bench.14) and to MAIN as the frozen completion contract. MAIN must verify pinned inputs and identity maps (bench.15), freeze one K with explicit seeds and a native-score-independent ranking rule before generation (bench.10), run native-reconstruction and control checks first and retain failed candidates (bench.12), compute every required endpoint with the pinned definitions and cutoffs (bench.2-8, bench.9), label published whole-split means as context only and report the matched per-case comparator as unavailable unless MAIN executes a same-case matched baseline (bench.11), and produce the complete artifact set plus frozen review manifest before genuine post-validation independent review (bench.13). No scientific execution was performed by this worker."
+}

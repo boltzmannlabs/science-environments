@@ -1,0 +1,134 @@
+{
+  "document": "antigen_context_run004",
+  "task_id": "task_003_pd1_framework_guided_cdr_design",
+  "run_id": "run_004_diffab_igdesign_comparison",
+  "phase": "research",
+  "worker": "antigen-researcher-v2",
+  "native_run_id": "sa-0-0cc03dff",
+  "prepared_utc": "2026-11-23",
+  "scientific_execution_performed": false,
+  "scope": "Antigen identity, structural context, framework provenance and comparator facts for run_004 (DiffAb codesign_multicdrs H_CDR3+L_CDR3 vs IgDesign fp16 CDR redesign on the fixed humanized framework vs human PD-1 ECD). Read-only verification against approved local sources; no live database fetches, no scientific tool execution, no job submission.",
+  "verified_integrity": {
+    "task_md": {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_003_pd1_framework_guided_cdr_design.md",
+      "sha256": "1474fd91fd27a4e236871ccc963b3ddef81f1df30ab646d1d5659b497f57210d",
+      "matches_frozen_contract": true
+    },
+    "benchmark_reference_md": {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_003_pd1_framework_guided_cdr_design/reference.md",
+      "sha256": "4c2b4be5bad6dc5bae175e2860364ce1b2bccaf273fd7a999b415413be96c6d9",
+      "matches_frozen_contract": true
+    },
+    "stage0_sequences_fasta": {
+      "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_003_pd1_framework_guided_cdr_design/runs/stage0/inputs/stage0_sequences.fasta",
+      "sha256": "aa5b18a97e51dcce647ec297a12b882cb4d455cda0881864ab92bc53693ea621",
+      "matches_claimed": true
+    },
+    "stage0_complex_pdb": {
+      "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_003_pd1_framework_guided_cdr_design/runs/stage0/stage0_complex.pdb",
+      "sha256": "acf76ca94d8dee743692db475ed41293d993f3b4f53c60cdc04ab29d0adb2547",
+      "matches_claimed": true,
+      "note": "Actual location runs/stage0/stage0_complex.pdb; the assignment-cited runs/stage0/inputs/ subpath does not exist. Byte-identical copies verified at runs/W2_igdesign/inputs/stage0_complex.pdb and runs/W3_diffab/inputs/stage0_complex.pdb (same sha256)."
+    }
+  },
+  "antigen_identity": {
+    "claim_verified": "Target = human PD-1 (PDCD1) ECD, UniProt Q15116 mature 25-150, 126 aa. The stage0 fasta stage0_PD1 record is byte-identical to UniProt Q15116 residues 25-150 (direct string comparison this session against local Q15116.txt: entry v209, sequence version 3, DT 04-NOV-2026, ID PDCD1_HUMAN 288 AA, FT SIGNAL 1..24, FT CHAIN 25..288). N-term LDSPDRPWNP, C-term ELRVTERRAE, length 126.",
+    "residue_93_finding": "UniProt Q15116 canonical residue 93 is CYS, not SER. Every run_004 input artifact carries C at the UniProt-93 position (stage0 fasta; stage0_complex.pdb antigen chain A residue 69 = CYS under construct i = UniProt-24). 4ZQK experimental construct: atom records show SER observed at auth B93, and the 4ZQK entity canonical SEQRES differs from UniProt around that position (D at the entity-internal equivalent), so 4ZQK is a non-canonical construct in this region. Unambiguous facts: (i) UniProt canonical = C93, (ii) 4ZQK observed = S93, (iii) run_004 inputs = C93.",
+    "assignment_discrepancy": "The assignment text 'wild-type S93' conflicts with the local UniProt flat file (C93). The prior antigen_verification.json (2026-11-20) is internally inconsistent: its verified[2] says 'single S93C substitution relative to UniProt' (reading UniProt as S93) while its own evidence_detail records '4ZQK B 93: SER'. benchmark_protocol_run004.json section 3.1 says 'wild-type S93 (4ZQK S93C construct artifact NOT transferred)' - the same swapped labeling. This is a labeling/direction error only: no sequence artifact is affected, since all verified artifacts are byte-identical to UniProt 25-150 (C93). The prior package's core claim 'PD1 fasta == UniProt 25-150' remains TRUE and is re-verified here."
+  },
+  "epitope_mask_provenance": {
+    "claim": "26 residues F63..I134 from 4ZQK PD-1:PD-L1 CA<10 A, UniProt numbering, construct index i = UniProt-24.",
+    "mask_list": ["F63", "V64", "L65", "N66", "Y68", "S73", "N74", "Q75", "T76", "D77", "K78", "L79", "A80", "A81", "P83", "E84", "G124", "I126", "S127", "L128", "A129", "P130", "K131", "A132", "Q133", "I134"],
+    "verified_this_session": {
+      "count": 26,
+      "count_basis": "Identical 26-item list appears in pd1_interface_residues.json (4ZQK_PD1_vs_PDL1), derived_sequences_and_analysis.json (epitope_interface_analysis.4ZQK_PD1_vs_PDL1), select_and_gate.py MASK_RES, and benchmark_protocol_run004.json section 3.1.",
+      "numbering": "All 26 positions within UniProt 25-150; anchors F63 and I134 present; ascending; per-residue identity matches the stage0 PD-1 construct at position n-25 for all 26 (verified programmatically).",
+      "definition_consistency": "select_and_gate.py implements 'antigen residue CA within 10 A of any antibody (H+L) CA' with construct map i = uniprot-24, matching the stated definition; epitope_overlap.json records mask_source as the 4ZQK CA<10A recomputation in pd1_interface_residues.json."
+    },
+    "prior_recomputation_evidence": "antigen_verification.json (2026-11-20, runs sa-0-945afb29 / sa-0-255b7dab) verified[3]: all 26 4ZQK residues F63..I134 match UniProt Q15116 numbering exactly; corrected recomputation pass verified 4ZQK and 6UMT masks exactly.",
+    "not_independently_verified": "Fresh CA<10 A recomputation from 4ZQK.cif atom coordinates in THIS session: the terminal command performing it was denied by the user mid-session and was not retried per denial rules. Live PDB/RCSB fetch: prohibited, not attempted.",
+    "4zqk_record": "4ZQK = X-ray, resolution 2.45 A, title 'Structure of the complex of human programmed death-1 (PD-1) and its ligand PD-L1' (rcsb_4ZQK_entry.json; cif _struct.title; citation Zak/Dubin/Holak, Structure). Entity 1 = PD-L1 (Q9NZQ7, auth A), entity 2 = PD-1 (PDCD1_HUMAN Q15116, auth B, auth range 33-206, observed 33-146). Local paper fulltext cites 4ZQK four times as the PD-1:PD-L1 reference for designed-antibody epitope-overlap analysis."
+  },
+  "framework_provenance": {
+    "claim": "IGHV3-23*01+IGHJ4*02 / IGKV1-5*01+IGKJ1*01 per PMC12815924 Table 1 (Chothia numbering).",
+    "table1_verified": "pmc12815924_fulltext.xml table-wrap id=Tab1, caption 'Sequence and length of antibody templates for the tFold system inputs ... antibody numbering scheme employed is Chothia'. Rows verified: FR-H1 EVQLLESGGGLVQPGGSLRLSCAAS (25), FR-H2 AMSWVRQAPGKGLEWVSAI (19), FR-H3 TYYADSVKGRFTISRDNSKNTLYLQMNSLRAEDTAVYYCAK (41), FR-H4 WGQGTLVTVSS (11), FR-L1 DIQMTQSPSTLSASVGDRVTITC (23), FR-L2 WYQQKPGKAPKLLIY (15), FR-L3 GVPSRFSGSGSGTEFTLTISSLQPDDFATYYC (32), FR-L4 FGQGTKVEIK (10); CDR lengths H1 7, H2 6, H3 7-18, L1 11, L2 7, L3 9-11.",
+    "stage0_consistency_verified": "stage0_VH residues 1-98 identical to the IGHV3-23*01 AIRR protein record and stage0_VL residues 1-88 identical to the IGKV1-5*01 record (germline_references.fasta, string comparison this session). Full reconstruction check: VH = Table-1 FRs + germline CDR-H1 GFTFSSY / CDR-H2 SGSGGS + placeholder CDR-H3 GGGSGGGSS at positions 99-107 + FR-H4, byte-exact; VL analogous with CDR-L1 RASQSISSWLA / CDR-L2 DASSLES / placeholder CDR-L3 GGGSGGGSGS at 89-98, byte-exact. VH 118 aa, VL 108 aa; CDR-H3 window [99,107] and CDR-L3 window [89,98] confirmed in stage0_input_manifest.json.",
+    "j_genes_verified": "J-gene reading-frame translations computed this session from germline_references.fasta nucleotide records: IGHJ4*02 frame+2 = YFDYWGQGTLVTVSS (contains FR-H4); IGKJ1*01 frame+1 = WTFGQGTKVEIK (contains FR-L4). Consistent with FR4 being J-derived.",
+    "paper_text_verified": "pmc12815924_fulltext_flat.txt: 'We utilized the IGHV3-23/IGKV1-5 and IGHJ4/IGKJ1 antibody templates, which are humanized...' (offset ~90738) and 'fixed J genes (IGHJ4/IGKJ1) and 36 CDR3 length combinations (Table 1)' (offset ~13003).",
+    "limits": "No live IMGT/UniProt fetch (prohibited); germline identity rests on the local AIRR-derived germline_references.fasta (sha256 6fa64c14d80e99e2a59b99e833e9674ff4692d60141b4cf9a1d5aeb0237ea856) plus the prior package's recorded verification. Note: derived_sequences_and_analysis.json cites the Table-1 xml hash as the 16-char prefix 3f3157c99ac8e3b4; the full verified sha256 of pmc12815924_fulltext.xml is 3f3157c99ac8e3b490f01550028d1d730fbff7f4d23cff8a4c28118a513f5635 (prefix match, not a discrepancy)."
+  },
+  "comparators": {
+    "H965": {
+      "role": "Published final-design comparator ONLY; never a candidate, never the design parent (task md lines 10/15/21).",
+      "individual_evidence": "KD 81.6 nM by SPR (best PD-1 design of the paper); SPR competition: anti-PD1-H965 exhibited strong binding to PD-1 alone but its response units significantly decreased in the presence of PD-L1, confirming competition with PD-L1 for PD-1 binding (pmc12815924_fulltext_flat.txt offset ~23656; main text ~15777: 'the best PD-1 antibody exhibited a moderate affinity of 81.6 nM'; abstract: 81.6 nM for PD-1).",
+      "sequences_verified": "VH EVQLLESGGGLVQPGGSLRLSCAASGFTFSSYAMSWVRQAPGKGLEWVSAISGGGSYTYYADSVKGRFTISRDNSKNTLYLQMNSLRAEDTAVYYCAKEYINTFTYWGQGTLVTVSS; VL DIQMTQSPSTLSASVGDRVTITCRASQSISSWLAWYQQKPGKAPKLLIYAASRLQSGVPSRFSGSGSGTEFTLTISSLQPDDFATYYCQQSYSYPPLTFGQGTKVEIK - verified against the MOESM1 PDF (PD-1 table, first row by affinity: Anti-PD1-H965, KD 81.6).",
+      "source_locator": "PMC12815924 / s41467-025-67361-9, Supplementary Table 7 'Antibody sequences targeting PD1 designed by the tFold System and their affinities' (PDF table heading directly above the PD-1 rows, PDF pages 7-8). CAUTION: the MOESM1 flat-text .txt extraction places captions one table early (the flat 'Table 7' header is followed by PD-L1 rows; the H965 row follows the flat 'Table 6' header); the PDF is authoritative for labels."
+    },
+    "D12": {
+      "role": "Sequence comparator ONLY; not a design input (task md line 15).",
+      "evidence": "PDB 8AS0 SEQRES entities: entity 2 (H) and entity 1 (L) per local 8AS0_seqres.json and 8AS0.cif. D12 VH variable region residues 1-98 identical to stage0_VH (verified this session; first difference at position 99, the CDR-H3 region; D12 CDR-H3 = SYNHPMFDY). D12 VL differs from stage0_VL from position 10 (D12 light chain is IGKV1-39-like: CDR-L1 RASQSISSYLN vs stage0 IGKV1-5 RASQSISSWLA), consistent with Peissert 2022 AMG library IGKV1D-39*01 and with the paper's phrasing that established therapeutic antibodies share identical V genes (e.g., D12 for PD-1) - a heavy-chain V-gene match. D12 KD 5.4e-8 M is Peissert 2022 SPR in scFv monomer format - different format, not comparable to Fab KD.",
+      "paper_context": "pmc12815924 fulltext offset ~18093: 'The PD-1 antibody exhibited a CDR-H3 edit distance of 5 (with D12's CDR-H3 length of 9 compared to our design's 8 residues)'.",
+      "numbering_caveat": "8AS0 auth numbering includes tag segments; the 8AS0 PD-1 mask/mapping uses UniProt-consistent numbering (prior antigen_verification finding; carry-forward)."
+    },
+    "no_published_per_candidate_endpoint": "Confirmed: the paper's PD-1 affinity table covers only its own designs (H965, H303, H698, HC33, HA11, HA88, H434, HB26, HB07, HA09). No published endpoint of any kind exists for new run_004 candidates. Panel AUROC 0.76 / EF1% 7.41 (745-antibody panel, 27 positives), campaign AUC 0.95 (40-design retrospective) and CDR-H3 AAR 0.317 (SAbDab-22-DesignAb aggregate) are population-scoped and must not be assigned to H965, D12, any candidate, or any arm (benchmark_protocol_run004.json class lint rules)."
+  },
+  "structural_context": {
+    "stage0_complex_pdb": {
+      "identity": "Protenix-predicted Fab:PD-1 complex, selected pose seed_101/sample_0; chains H (1-118), L (1-108), A (antigen 1-126, construct numbering = UniProt-24); ligands/waters stripped, no HETATM; antigen residue 69 (= UniProt 93) is CYS, matching the C93 construct; all three chains byte-identical to submitted sequences (pose-report echo check).",
+      "confidence": "ipTM 0.6589; epitope overlap 24/26 (0.9231) vs the 26-res mask; gate >= 9/26 passed; selected from 15 poses by max(overlap, ipTM); seed_101 alternatives 18-23; seeds 102/103 poses only 3-6 (off-epitope registers).",
+      "suitability": "Suitable as the identical fixed-complex conditioning input for BOTH run_004 arms: the same bytes (sha256 acf76ca9...) were already used by prior W2_igdesign and W3_diffab lanes, guaranteeing matched conditioning geometry; framework byte-protection keeps FR coordinates fixed while CDR-H3/L3 are redesigned.",
+      "risks": [
+        "Model-derived, not experimental: moderate ipTM 0.659; 2/26 mask residues not contacted by the selected pose; pose error propagates into both arms equally but bounds epitope-overlap interpretability (supports a competition hypothesis, NOT demonstrated PD-L1 blockade).",
+        "Rediffusion conditioning rule: per benchmark_protocol_run004.json E05, design poses are never scored as evidence; screening is sequence-only rediffusion with MSA reuse. stage0_complex.pdb is a generation-time conditioning context only.",
+        "C93 vs S93: run_004 antigen is UniProt-canonical C93; 4ZQK's observed SER93 is that crystal's construct property; the mask excludes position 93, so the mask is unaffected.",
+        "Predictor scale isolation: Protenix ipTM is not comparable to Bolt2 values or to published tFold-Ag scores (E05/E09 rules)."
+      ]
+    },
+    "4zqk_as_epitope_prior": "Experimental PD-1:PD-L1 interface (X-ray 2.45 A) is the correct ligand-blocking epitope prior; the paper itself uses 4ZQK superposition for designed-antibody epitope-overlap analysis. Construct caveat: 4ZQK PD-1 is a non-canonical construct (auth 33-206 with gaps; entity canonical differs from UniProt near 93), so the verified UniProt-numbering frame (construct i = UniProt-24) is the correct transfer basis; direct auth-numbering reads would be wrong."
+  },
+  "source_conflicts": [
+    {
+      "id": "C1_s93_direction",
+      "what": "Residue-93 wild-type labeling is direction-swapped across documents: the assignment and benchmark_protocol_run004.json say 'wild-type S93'; prior antigen_verification.json verified[2] says 'S93C relative to UniProt' (reading UniProt as S93) while its own evidence_detail records '4ZQK B 93: SER'. The local UniProt flat file has C93, and all actual run_004 input artifacts carry C93 (byte-identical to UniProt 25-150).",
+      "resolution": "Correct statement: UniProt Q15116 canonical = C93 (wild type); 4ZQK crystal observed SER93; run_004 uses C93. Fix wording in run_004 outputs ('UniProt-canonical C93; 4ZQK S93 construct artifact not transferred'); no sequence change required.",
+      "severity": "info (labeling only; no data impact)"
+    },
+    {
+      "id": "C2_stage0_complex_path",
+      "what": "Assignment cites runs/stage0/inputs/stage0_complex.pdb (nonexistent); actual file runs/stage0/stage0_complex.pdb, hash matches the claimed value; byte-identical copies in W2/W3 lane inputs.",
+      "resolution": "Path correction only; already recorded in benchmark_protocol_run004.json section 6.",
+      "severity": "info"
+    },
+    {
+      "id": "C3_h965_table_label",
+      "what": "H965 KD source table: prior derived_sequences_and_analysis.json says 'Supplementary Table 6, MOESM1 page 7'; benchmark_evidence_check.json and benchmark_protocol_run004.json say Supplementary Table 7.",
+      "resolution": "PDF verified this session: Table 6 = Flu A; Table 7 = PD-1 (Anti-PD1-H965 first row, KD 81.6). Correct locator = Supplementary Table 7. Flat-text caption offset is an extraction artifact (see C4).",
+      "severity": "info (citation correction, already flagged as bench_run004_009)"
+    },
+    {
+      "id": "C4_flattext_table_offset",
+      "what": "MOESM1 flat-text .txt places supplementary table captions one table early relative to their rows (page-break artifact): the flat 'Table 7' header is followed by PD-L1 entries; the H965 row follows the flat 'Table 6' header.",
+      "resolution": "Anchor future greps on entry IDs (Anti-PD1-H965), not caption strings; the PDF is authoritative for table labels.",
+      "severity": "info (methodological)"
+    },
+    {
+      "id": "C5_diffab_seed",
+      "what": "Prior package internal: DiffAb seed 20261119 (ev_manifest generator strings) vs 20261120 (frozen_constraints/report).",
+      "resolution": "Unchanged carry-forward: historical_context rows quote the manifest-level seed and note the discrepancy.",
+      "severity": "info"
+    }
+  ],
+  "uncertainties_and_limits": {
+    "no_live_fetches": "No live UniProt/IMGT/PDB/RCSB fetches (prohibited). All verification is against local snapshots; database currency beyond snapshot dates unverified. UniProt entry version 209 / sequence version 3 per the local flat file (DT 04-NOV-2026).",
+    "mask_recomputation": "Fresh CA<10 A recomputation from 4ZQK.cif coordinates was not performed this session (terminal command denied by the user; not retried per denial rules). Mask acceptance rests on this session's internal-consistency checks (count, numbering frame, per-residue identities vs the verified construct, definition consistency across five artifacts) plus the prior package's recorded independent recomputation (2026-11-20).",
+    "germline_limits": "Germline identity rests on local AIRR-derived references plus prior verification; no live IMGT cross-check. D12 light chain is IGKV1-39-like (vs framework IGKV1-5), so light-chain comparisons to D12 must note the V-gene difference; heavy-chain residues 1-98 identity is exact.",
+    "hashes_completed": "Prior carry-forward item resolved read-only this session: 6UMT.cif sha256 59e870b3704265d0d81bab6ee2c223ce5d3b24088c6d237ecf2c74b038cc2518; 8AS0.cif sha256 0f8d9a97f18ed195f80c40614cc7da6a3fbd2b02e029c4da1ec390ec91e4ca19 (both were elided in the 2026-11-20 log display)."
+  },
+  "next_main_actions": [
+    "Reuse the verified shared inputs unchanged for both arms: stage0_sequences.fasta (aa5b18a97e51dcce647ec297a12b882cb4d455cda0881864ab92bc53693ea621) and runs/stage0/stage0_complex.pdb (acf76ca94d8dee743692db475ed41293d993f3b4f53c60cdc04ab29d0adb2547).",
+    "Correct residue-93 wording in run_004 records: UniProt-canonical C93; 4ZQK observed SER93 is that crystal's construct artifact and is not transferred. No sequence change.",
+    "Cite H965 KD 81.6 nM as Supplementary Table 7 (PDF-verified) individual SPR + PD-L1 competition evidence; keep D12 as sequence comparator (8AS0 SEQRES provenance, heavy-chain-only framework identity).",
+    "Enforce comparator/aggregate separation per benchmark_protocol_run004.json classes and lint rules.",
+    "No antigen-side blockers for run_004; MAIN may proceed to the two-arm matched execution."
+  ]
+}

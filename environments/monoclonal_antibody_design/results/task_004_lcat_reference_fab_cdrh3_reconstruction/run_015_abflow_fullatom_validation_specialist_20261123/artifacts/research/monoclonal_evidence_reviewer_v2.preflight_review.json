@@ -1,0 +1,228 @@
+{
+ "schema_version": "2.0",
+ "task_id": "task_004_lcat_reference_fab_cdrh3_reconstruction",
+ "run_id": "research_20261123",
+ "phase": "preflight_review",
+ "worker": "monoclonal-evidence-reviewer-v2",
+ "parent_native_run_id": "sa-0-5126e501",
+ "status": "completed",
+ "scientific_execution_performed": false,
+ "findings": [
+  {
+   "finding_id": "review/records-verified-consistent",
+   "claim": "All five scoped worker records are complete, internally consistent schema-2.0 returns: on-disk sha256 values match the coordinator-stated digests exactly (antigen 6ea03f23..., scout 039774ec..., benchmark 895f7a54..., workflow 54ab595a..., followup 4ccc424f...); every record carries task_id/run_id/phase=scientific_execution_performed=false/parent sa-0-5126e501; all findings are namespaced (antigen/ scout/ benchmark/ workflow/), have complete required fields, artifact digests are well-formed 64-hex, and no record lists itself in its own artifacts array. Findings counts: 10/12/12/12/6.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/research/ (five records, sha256sum + JSON field audit this session)"
+   ],
+   "uncertainty": "Consistency is structural (schema/identity/digests), not a guarantee of biological truth of the underlying claims; claim-level checks are separate findings below.",
+   "affected_stages": ["preflight", "research"],
+   "owner": "MAIN",
+   "severity": "info",
+   "next_action": "MAIN performs no-loss assembly directly from these on-disk records."
+  },
+  {
+   "finding_id": "review/benchmark-digest-supersession",
+   "claim": "Digest supersession resolved: the benchmark-analyst file NOW carries sha256 895f7a54e2f47802b533a3d382966238cc7fe6538f197346b3adab31b5e78de4 (recomputed this session), not the native write-ledger intermediate 790a3818e69c6464086059dc81d10a4f5a57c54add14f0136c74d5e45a32c9a. The record is internally consistent (schema 2.0, 12 findings namespaced benchmark/), and every sibling cross-reference (workflow and followup records) already cites 895f7a54; no record cites the superseded digest. The ledger entry is a pre-final write state in the producer chain, not file corruption.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/research/monoclonal_benchmark_analyst.research.json",
+    "prior-assignment native write-effect ledger (recorded_effects entry with sha256 790a3818...)"
+   ],
+   "uncertainty": "The exact number of write steps between the ledger snapshot and the final state is not reconstructable here; the current bytes and their sibling verification are the operative evidence.",
+   "affected_stages": ["preflight", "research"],
+   "owner": "MAIN",
+   "severity": "info",
+   "next_action": "MAIN assembly uses 895f7a54 and records 790a3818 as a superseded ledger intermediate."
+  },
+  {
+   "finding_id": "review/case-facts-independently-verified",
+   "claim": "Consequential case facts verified against the retained primary files, not the author summaries: 5BV7 REMARK 2 resolution 2.45 A; SEQADV PHE A4 / ASP A5 vs UNP P04180 LEU28/ASN29 (engineered L4F/N5D) with dataset chain A carrying A4 PHE/A5 ASP at min distance 62.32 A from any chain-C atom; mask window = chain C IMGT tokens 105-117 incl. 111A-C/112A-C = 19 residues / 155 atom rows, sequence AREGAAVRSFYYSYYGMDV, 112-group file order 112C,112B,112A,112 (insertions precede base, matching the antigen record); rabd_test entry 0 = 5bv7 heavy C/light B/antigen [A]/imgt/pre_numbered with cdrh3_pos [95,113] confirmed as 0-based indices (heavy_chain_seq[95:114] == cdrh3_seq, len 126); dataset chains coordinate-identical to native (chain A: 3036/3036 atoms identical including numbering; chain C: 126/126 CA in file order, chain B: 109/109 CA, max deviation 0.0) — so the workflow's premise that dataset antigen chain A numbering IS original PDB numbering is verified, while antibody chains require the declared IMGT remapping.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/dataset_5bv7.pdb (sha256 bfaa5a0e6993aa5405d1e825c7fe4ae0e3c74e8c06a4ed0e7e774d94c5fe1783)",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/5BV7.pdb (sha256 1dcf9fb069162547fe3cef527af3e82692f35f50a9a4a92d99392052bf8cc905)",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/rabd_test.json (sha256 2d5ef8b569aa265b786b749be25496aee49144c412686c6016d1c471c084acd9)"
+   ],
+   "uncertainty": "None for the retained files; if MAIN re-derives the dataset PDB, hashes and counts must be re-verified (155 atom rows is source-specific).",
+   "affected_stages": ["masked_input_build", "evaluation", "benchmark_comparison"],
+   "owner": "MAIN",
+   "severity": "info",
+   "next_action": "Proceed with S0 on the hash-verified source; keep the position-token (not ordinal) mask selection."
+  },
+  {
+   "finding_id": "review/fab1-identity-source-backed",
+   "claim": "The Fab1-vs-27C3 identity correction is source-backed and survives independent checks: 4XX1 TITLE reads 'LOW RESOLUTION STRUCTURE OF LCAT IN COMPLEX WITH FAB1'; the released heavy_chain_seq matches native 5BV7 chain C (Fab1) exactly over its 126 N-terminal residues while native chain H (27C3, 222 residues) does not contain that sequence; 5BV7 contains chains A/B/C/H/L as expected for the ternary LCAT-27C3-Fab1 assembly. The antigen record's caution — no agonist activity attributable to the reconstructed Fab1 H3 — is correctly scoped and must be carried into every report.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/4XX1.pdb (TITLE record; sha256 b95e47480266e40d56140879f96425b333330b205973d72194c1fa76140ee3e4)",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/5BV7.pdb (chains C/H sequences computed this session)",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/pmc4742745.html (sha256 645447e01cad14076344c6c57dc2e7a03f9526861bc39c9e6c41ca27398c8e28)"
+   ],
+   "uncertainty": "Fab1 functional characterization beyond 'crystallization tool Fab' remains absent from retained sources; this is a reporting-scope caution, not a reconstruction blocker.",
+   "affected_stages": ["task_framing", "reporting", "benchmark_comparison"],
+   "owner": "MAIN",
+   "severity": "warning",
+   "next_action": "MAIN records the Fab1 identity correction and the no-agonist-attribution rule in run_005 reporting."
+  },
+  {
+   "finding_id": "review/leakage-claim-scope-accurate",
+   "claim": "The no-released-train-leakage claim was independently recomputed and is accurately scoped, with no overclaim: across all 3227 rabd_train.json entries there are 0 exact heavy-chain-sequence matches, 0 CDR-H3-sequence matches and 0 antigen-60-residue-prefix matches to the 5bv7 test entry. The antigen record itself states the limits (authors' released manifests only; homolog near-duplicates not assessed; per-tool SAbDab-trained reference exposure possible and to be recorded per tool), so the claim is not presented as absence of training exposure.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/rabd_train.json (sha256 f263b0ae57626b5ebec22737fee3c84c228e5e45cab6ad7bcd5058bb242b9ddd; 3227 entries rescanned this session)",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/rabd_test.json (sha256 2d5ef8b569aa265b786b749be25496aee49144c412686c6016d1c471c084acd9)"
+   ],
+   "uncertainty": "Near-duplicate/homolog training exposure remains unassessed (would need the full training PDB set); the exposure ledger must keep recording it as unverified, never as absent.",
+   "affected_stages": ["generation", "reporting", "benchmark_comparison"],
+   "owner": "MAIN",
+   "severity": "info",
+   "next_action": "Keep the claim text as scoped; record reference exposure per generator in run_005."
+  },
+  {
+   "finding_id": "review/catalog-bounds-provenance",
+   "claim": "Tool-shortlist integrity holds with one provenance caveat: in the retained tool_catalog.boltzmann.json copy, epitope_abgen/AntiBMPNN/agcdr_diff are all status=active, execution_blocked=false, with schemas matching the quoted field forms (AntiBMPNN residue_positions_to_design one-based '101-106,115,119-123' style; generation_count 1-10000); however the epitope_abgen numeric bounds quoted by scout/workflow (max_tokens 32-416 default 384, samples_per_task 1-16 default 4, seed range) come from the plugin module markdown (sha256 753ca5a4...), while this catalog copy carries EMPTY descriptions and no min/max/default for those fields, and required=[]. Payload bound enforcement therefore depends on the live resolved schema at submission time.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/research/tool_catalog.boltzmann.json (sha256 a21567dd21d7067c0f0fb29a14a833257ed2db702cbb397cb6a3c4c1e4079ba9)",
+    "/home/boltzmann10/.sci/installs/5e04752af021f2a7/environments/0e455678de25453da64d919392205c35/workspace/plugins/boltzmann/skills/boltzmann-tools/references/modules/protein-target-aware-antibody.md (as cited by scout/workflow)"
+   ],
+   "uncertainty": "Whether the executing connector's resolved schema carries the same bounds is unobservable from here; the three-install catalog divergence (130/122/129 tools) compounds this.",
+   "affected_stages": ["preflight", "generation"],
+   "owner": "MAIN",
+   "severity": "warning",
+   "next_action": "Pin the active plugin install (or re-read the resolved schema at submission) before freezing run_005 payloads; treat module-md bounds as documented intent, not enforced contract."
+  },
+  {
+   "finding_id": "review/eval-coverage-verdicts-confirmed",
+   "claim": "The followup record's cluster verdicts are confirmed against the live filesystem/repo: the lddt CLI binary exists ONLY at /home/boltzmann10/anaconda3/envs/abflow_benchmark/bin/lddt (single hit across all conda envs); NO DockQ binary exists in any env bin (only the repo bundle AbFlow/DockQ/DockQ.py, v1-lineage: Bio.PDB/SVDSuperimposer imports, no v2/DockQ2 module); cal_metrics.py line 133 verbatim coerces DockQ failures to 0 ('Error in dockq: {e}, set to 0'); cal_metrics RMSD key inventory contains only in-place and per-CDR variants (aligned=True/False) with no H3-aligned-whole-complex composite, confirming EP3b has no released implementation; the bundled evaluation/TMscore binary and all evaluator-script sha256 values cited in the followup record match the on-disk files byte-exactly (13/13 recomputed).",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/lcat_task004/AbFlow/cal_metrics.py (sha256 7c4413ee83bbf09d5391883ac9d551d50b35c11be2d737b0741f1fd513d75cdf)",
+    "/home/boltzmann10/lcat_task004/AbFlow/DockQ/DockQ.py (sha256 c89dd07e9a45f5368c6758fead2a10bc742ccfb20b43e320aae3ac481950ce24)",
+    "/home/boltzmann10/lcat_task004/AbFlow/evaluation/ (tm_score.py, lddt.py, dockq.py, rmsd.py, TMscore — hashes match followup record)",
+    "/home/boltzmann10/anaconda3/envs/*/bin (lddt/DockQ glob this session)"
+   ],
+   "uncertainty": "DockQ v2 absence was verified by binary/module inspection, not by exhaustive pip-metadata search of every env; the followup record's abflow_benchmark ModuleNotFoundError observation stands as the strongest evidence.",
+   "affected_stages": ["evaluation", "execution"],
+   "owner": "MAIN",
+   "severity": "warning",
+   "next_action": "S5 evaluation is valid only after the evaluation-contract freeze (EP3b fresh labeled script, DockQ v1-only or approved v2 install, lddt env pin, TM 0-1 normalization, DockQ-failure exclusion overriding cal_metrics swallow-to-0)."
+  },
+  {
+   "finding_id": "review/run-id-space-and-distinctness-verified",
+   "claim": "Run-ID space and portfolio distinctness verified: configs/, src/ and results/ for this task under environments/antibody_design contain exactly run_001_abflow_h3_reconstruction, run_002_diffab_local, run_003_antibmpnn_native_backbone, run_004_abflow_multi_cdr — so run_005_epitope_abgen_antibmpnn_h3 is the next independent ID. The workflow record's distinctness map (WF-A changed conditioning+pipeline: epitope-conditioned backbone + designed-backbone inverse folding; WF-B changed input construction; WF-C changed validation/selection) contains no renamed duplicate of run_001-004, and the prior-run comparability map (run_001 14.472 A = EP3c only; run_002 pose-conditioned RMSD not comparable to pose-blind EP3; run_003 sequence-recovery-only; run_004 multi-CDR-only) is consistent with comparison.md's recorded values (14.472, 0.5526, 2.6302 present).",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/{configs,src,results}/task_004_lcat_reference_fab_cdrh3_reconstruction/ (directory listings this session)",
+    "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_004_lcat_reference_fab_cdrh3_reconstruction/comparison.md (sha256 5ceaa5ed525239223ae697613deb62808c83afb3fc44910b495d65c6cb4ae4b1)"
+   ],
+   "uncertainty": "Directory state is as of this session; MAIN must re-list immediately before creating run_005 (already mandated by workflow/next-run-id-recommendation).",
+   "affected_stages": ["preflight", "generation"],
+   "owner": "MAIN",
+   "severity": "info",
+   "next_action": "Re-list the three directories, then create run_005 without touching run_001-004."
+  },
+  {
+   "finding_id": "review/readiness-flags-open",
+   "claim": "The three readiness flags remain genuinely open (untested behaviors, not evidence gaps) and are correctly carried as conditions rather than resolved: (1) epitope_abgen behavior on the 612-residue 3-chain complex with max_tokens<=416 is undocumented — first submission must be qualified with a pre-declared crop-fallback rule; (2) agcdr_diff acceptance of a 19-residue H3-gap input is untested (WF-B is conditional and needs the pre-declared all-CDR handling); (3) WF-C checkpoint APIs are uninspected (inference entry points exist in the repo — generate.py/struct_generate.py — but fitness, GPU memory fit and ddG applicability are unverified; bounded smoke test required under the GPU lock).",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/research/antibody_workflow_scientist_v2.research.json (findings workflow/max-tokens-budget-risk, workflow/run-006-agcdr-diff-gap-input, workflow/run-007-independent-folding-selection)",
+    "/home/boltzmann10/lcat_task004/AbFlow (root scripts listed this session; checkpoints re-hashed: complex_structure_prediction e079d3cf..., ddg_predictor 71f09920...)"
+   ],
+   "uncertainty": "None of these can be resolved without MAIN's qualified execution; a service rejection of WF-B's gap input is a valid recorded negative result, not a retry trigger.",
+   "affected_stages": ["preflight", "generation", "candidate_freeze"],
+   "owner": "MAIN",
+   "severity": "warning",
+   "next_action": "Record crop-fallback and single-submission rules in the run_005 config; keep WF-B/WF-C conditional with their pre-declarations."
+  },
+  {
+   "finding_id": "review/transport-truncation-no-loss",
+   "claim": "Coordinator-observed display truncation caused no evidence loss: the three summaries whose middles were omitted in the coordinator's view (antigen, benchmark, workflow) exist complete on disk — each JSON parses cleanly with all findings/fields intact (verified field-completeness this session), and the benchmark record's full EP1-EP9 endpoint inventory including EP8/EP9 is present in the file.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/research/{antigen_researcher_v2,monoclonal_benchmark_analyst,antibody_workflow_scientist_v2}.research.json"
+   ],
+   "uncertainty": "None; display truncation affected only the coordinator's model-view, not the files.",
+   "affected_stages": ["preflight", "research"],
+   "owner": "MAIN",
+   "severity": "info",
+   "next_action": "MAIN assembles the consolidated package from the on-disk records (never from truncated summaries)."
+  },
+  {
+   "finding_id": "review/grant-asymmetry-no-integrity-impact",
+   "claim": "The lead/coordinator read denials of research/ do not undermine evidence integrity: this reviewer session read all five records, the catalogs and the intake files freely (consistent with the scout's non-reproduction of the denial); the records were written by the worker sessions themselves, carry real digests verified by two sibling sessions plus this one, and no cited artifact inside the task scope failed verification. The asymmetry is a transport/path-guard property, not an evidence defect.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/research/ (full read this session)",
+    "scout record finding scout/research-dir-grant (antibody_tool_scout_v2.research.json sha256 039774ec...)"
+   ],
+   "uncertainty": "Paths outside the assigned scope were not probed; nothing here overrides a denied grant elsewhere.",
+   "affected_stages": ["research", "preflight"],
+   "owner": "coordinator",
+   "severity": "info",
+   "next_action": "Coordinator relays record paths + hashes; MAIN reads/verifies within its own grants."
+  },
+  {
+   "finding_id": "review/readiness-verdict-ready-with-conditions",
+   "claim": "READINESS VERDICT: READY-WITH-CONDITIONS for run_005_epitope_abgen_antibmpnn_h3 on the shared S0-S6 skeleton. No blocking defect in the evidence base; all consequential claims audited were verified or correctly scoped. Binding conditions in execution order: (C1) pin the active Boltzmann plugin install / re-read the resolved request schema, then freeze the run_005 config recording the eight open decisions (epitope derivation, seeds/pool sizes, max_tokens + pre-declared crop-fallback rule, CAAR cutoff, DockQ version/form, track scope, evaluator freeze, plugin pin); (C2) S0 fresh masked-input rebuild + gate from the hash-verified dataset source (never copy the 2026-11-19 gate, sha e8592f06... verified present as provenance); (C3) S1 non-leaking epitope derivation from the MASKED input only, with cutoff and script hash frozen pre-submission (dataset chain A numbering = original numbering, verified); (C4) freeze the evaluation contract BEFORE generation (EP3b fresh labeled script + hash; DockQ v1-only decision or user-approved v2 install; lddt via abflow_benchmark env pin; TM 0-1 normalization; DockQ-failure exclusion override); (C5) single qualified epitope_abgen submission, poll the same job ID, adapter-handle crops/failures as recorded behavior without blind resubmission; (C6) AntiBMPNN renumber-then-select window adapter per designed backbone (C-terminal-drop artifact); (C7) S4 freeze manifest before native unseal, identity-to-native flagged; (C8) WF-B/WF-C only as conditional successors with their pre-declarations and bounded smoke test.",
+   "basis": "interpretation",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/research/ (all five records audited this session)"
+   ],
+   "uncertainty": "Conditions C1/C4 involve choices with no hidden correct answer (declared conventions); service behavior in C5 is unknowable before the qualified submission.",
+   "affected_stages": ["preflight", "masked_input_build", "generation", "sequence_realization", "candidate_freeze", "evaluation"],
+   "owner": "MAIN",
+   "severity": "info",
+   "next_action": "MAIN executes conditions C1-C8 in order, then proceeds to scientific execution."
+  }
+ ],
+ "artifacts": [
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/research/antigen_researcher_v2.research.json", "sha256": "6ea03f239503b51fbeee4fe1256f19c1208c80cd89c50202db7e83032013bd2c"},
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/research/antibody_tool_scout_v2.research.json", "sha256": "039774eccab1cd62abaf9e120aef23057ac9c0eea4999251a8581b7f92d4780e"},
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/research/monoclonal_benchmark_analyst.research.json", "sha256": "895f7a54e2f47802b533a3d382966238cc7fe6538f197346b3adab31b5e78de4"},
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/research/antibody_workflow_scientist_v2.research.json", "sha256": "54ab595ad5a654a0b54f2464c9977b81fee250c0b217da7649a6695656e2725d"},
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/research/antibody_tool_scout_v2.eval_coverage_followup.json", "sha256": "4ccc424fdbb2d3f71bbcb8db124c33413daa668ccfedb405f1a9c3c2eb9cd7a0"},
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/research/tool_catalog.boltzmann.json", "sha256": "a21567dd21d7067c0f0fb29a14a833257ed2db702cbb397cb6a3c4c1e4079ba9"},
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/dataset_5bv7.pdb", "sha256": "bfaa5a0e6993aa5405d1e825c7fe4ae0e3c74e8c06a4ed0e7e774d94c5fe1783"},
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/5BV7.pdb", "sha256": "1dcf9fb069162547fe3cef527af3e82692f35f50a9a4a92d99392052bf8cc905"},
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/rabd_test.json", "sha256": "2d5ef8b569aa265b786b749be25496aee49144c412686c6016d1c471c084acd9"},
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/rabd_train.json", "sha256": "f263b0ae57626b5ebec22737fee3c84c228e5e45cab6ad7bcd5058bb242b9ddd"},
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/4XX1.pdb", "sha256": "b95e47480266e40d56140879f96425b333330b205973d72194c1fa76140ee3e4"},
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/masked_input/masked_input_gate.json", "sha256": "e8592f06b6d116a84e06d913a625df0fd90f75b6735b76987f68313952c95c4e"},
+  {"path": "/home/boltzmann10/lcat_task004/AbFlow/cal_metrics.py", "sha256": "7c4413ee83bbf09d5391883ac9d551d50b35c11be2d737b0741f1fd513d75cdf"},
+  {"path": "/home/boltzmann10/lcat_task004/AbFlow/DockQ/DockQ.py", "sha256": "c89dd07e9a45f5368c6758fead2a10bc742ccfb20b43e320aae3ac481950ce24"},
+  {"path": "/home/boltzmann10/lcat_task004/AbFlow/evaluation/TMscore", "sha256": "6564b46863d9f5ec85c89751d6fe5fed77fbcb5fe44a2e0e4d69a493cd07a0fc"},
+  {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_004_lcat_reference_fab_cdrh3_reconstruction/reference.md", "sha256": "7c8fc8f43e698fcf1b8f78adb46c5cfc2970fbed336e74820f88af878730d403"},
+  {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_004_lcat_reference_fab_cdrh3_reconstruction/comparison.md", "sha256": "5ceaa5ed525239223ae697613deb62808c83afb3fc44910b495d65c6cb4ae4b1"}
+ ],
+ "child_returns": [
+  {"worker": "antigen-researcher-v2", "native_run_id": "sa-0-a4dc06ae", "status": "completed", "record_path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/research/antigen_researcher_v2.research.json", "sha256": "6ea03f239503b51fbeee4fe1256f19c1208c80cd89c50202db7e83032013bd2c"},
+  {"worker": "antibody-tool-scout-v2", "native_run_id": "sa-0-f066ae4b", "status": "completed", "record_path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/research/antibody_tool_scout_v2.research.json", "sha256": "039774eccab1cd62abaf9e120aef23057ac9c0eea4999251a8581b7f92d4780e"},
+  {"worker": "monoclonal-benchmark-analyst", "native_run_id": "sa-0-2c0ac4c3", "status": "completed", "record_path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/research/monoclonal_benchmark_analyst.research.json", "sha256": "895f7a54e2f47802b533a3d382966238cc7fe6538f197346b3adab31b5e78de4"},
+  {"worker": "antibody-workflow-scientist-v2", "native_run_id": "sa-0-de7d1ec4", "status": "completed", "record_path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/research/antibody_workflow_scientist_v2.research.json", "sha256": "54ab595ad5a654a0b54f2464c9977b81fee250c0b217da7649a6695656e2725d"},
+  {"worker": "antibody-tool-scout-v2 (eval-coverage followup)", "native_run_id": "sa-0-8fb73b52", "status": "completed", "record_path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/research/antibody_tool_scout_v2.eval_coverage_followup.json", "sha256": "4ccc424fdbb2d3f71bbcb8db124c33413daa668ccfedb405f1a9c3c2eb9cd7a0"}
+ ],
+ "blockers": [
+  {
+   "stage": "preflight (run_005 config freeze)",
+   "reason": "Active Boltzmann plugin install unpinned across three catalog trees (130/122/129 tools), and the numeric payload bounds (max_tokens 32-416, samples_per_task 1-16, seed) are sourced from module markdown while the retained catalog copy carries empty descriptions/no bounds — payloads cannot be frozen against a known contract.",
+   "owner": "MAIN",
+   "next_action": "Pin the resolved install or re-read its live request schema at submission time, then freeze run_005 config decisions 1-8 (including seed, samples_per_task=8, max_tokens and the pre-declared crop-fallback rule)."
+  },
+  {
+   "stage": "evaluation (shared terminal node S5)",
+   "reason": "Evaluation contract not yet frozen and two hard gaps remain: EP3b (Kabsch-fit-on-H3 then whole-complex RMSD) has no implementation anywhere (confirmed against cal_metrics.py and evaluation/), and DockQ v2 has no executable endpoint (no DockQ binary in any env; repo bundle is v1-lineage only) — plus the mandatory override of cal_metrics.py's DockQ-failure-to-0 coercion (line 133).",
+   "owner": "MAIN",
+   "next_action": "Write and hash the labeled EP3b script on the verified Kabsch primitives; record a DockQ v1-only decision (bundled DockQ.py sha256 c89dd07e..., cdrh3-only pseudo-chain form, explicit chain mapping) or obtain user approval for a v2 install; freeze the evaluator set (p3_lib/p3_run/cal_metrics/configs/evaluation/* hashes already verified), CAAR cutoff, lddt env pin and TM 0-1 normalization before generation."
+  },
+  {
+   "stage": "generation (WF-A S2a)",
+   "reason": "epitope_residues provenance (leak risk) and the max_tokens-vs-612-residue behavior are undecided; the epitope_abgen payload cannot be submitted without the non-leaking derivation and the pre-declared crop-fallback rule.",
+   "owner": "MAIN",
+   "next_action": "Compute the masked-proximity epitope set in S1 from the masked input only (verified premise: dataset chain A numbering is original numbering), freeze set+cutoff+script hash in the config, then submit once and poll the same job ID."
+  }
+ ],
+ "next_action": "Verdict READY-WITH-CONDITIONS: MAIN executes conditions C1-C8 of finding review/readiness-verdict-ready-with-conditions in order — pin plugin + freeze run_005 config (8 decisions), fresh S0 mask+gate, S1 non-leaking epitope derivation, evaluation-contract freeze (EP3b script, DockQ v1/v2 disposition, lddt env, TM normalization, failure-exclusion override), single qualified epitope_abgen submission, AntiBMPNN renumber-then-select adapter, S4 freeze before unseal, then EP1-EP9 evaluation; WF-B (run_006) and WF-C (run_007) remain conditional successors with their pre-declarations and a bounded checkpoint smoke test."
+}

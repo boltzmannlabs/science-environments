@@ -1,0 +1,77 @@
+{
+  "task_id": "task_020_flab_antibody_developability_ranking",
+  "run_id": "run_001_subagent_20261129T105945Z",
+  "frozen_utc": "2026-11-29T11:31:44.603252+00:00",
+  "endpoint": "expression enrichment only; independent of binding/Tm/immunogenicity",
+  "population": {
+    "source_csv_sha256": "7ec320e663f01f1bfeee9c62eb2520d602a11e3cf12d8ca93a714e89ccb48e4b",
+    "expected_rows": 4275,
+    "scoring_input_sha256": "9fc30db0c1b3a6db17241599e45c6ec273a9823eb563d8867b3638952822ac46",
+    "id_scheme": "row_<source_row_5digit>_<sha256(heavy|light)[:16]>",
+    "complete_pairs": 4275,
+    "unique_pairs": 4275
+  },
+  "label_isolation": {
+    "labels_file": "inputs/evaluation_labels/labels_restricted.csv",
+    "labels_sha256": "7e8ccc92391a0c23e867e1385dd1ed20064b1420ec37d80d317487d1276a7146",
+    "exposure_disclosure": "MAIN inspected only task/reference prose and published aggregate reference correlations before dispatch; no source CSV/per-variant row labels were exposed to any research worker. After scoring and rankings are frozen, MAIN calculator joins labels once.",
+    "scoring_context": "scoring workers receive heavy/light only; label columns absent from scoring input"
+  },
+  "methods": [
+    {
+      "id": "G1_progen2_small",
+      "family": "autoregressive causal-LM token perplexity",
+      "source": "FLAb pinned commit e05e3f013578 (models/progen2_score.py; adapter repaired in MAIN from pinned upstream by appending 7 missing \")\" characters; repair recorded verbatim in code/)",
+      "weights": "hugohrban/progen2-small HF (config+tokenizer+model.safetensors, model id 43237a0b733c6629226a079266d2985c9fdce9b7), chosen as public reproduction of 151M ProGen2-small",
+      "chain_treatment": "heavy and light scored separately; mean perplexity = (H_ppl+L_ppl)/2; no linker",
+      "perplexity": "exp(-mean token NLL), one-token shift, logits restricted to ids 5..29, targets rebased -5",
+      "seed": 42,
+      "device": "cuda fp16",
+      "score_direction": "lower mean perplexity = predicted higher expression fitness"
+    },
+    {
+      "id": "G2_esm2_150m",
+      "family": "masked pseudo-perplexity (separate chains)",
+      "source": "FLAb pinned models/esm2_score.py esm2_150M_score",
+      "weights": "facebook/esm2_t30_150M_UR50D (public HF, a695f6045e2e32885fa60af20c13cb35398ce30c)",
+      "chain_treatment": "heavy and light separately; mean pseudo-perplexity=(H_ppl+L_ppl)/2",
+      "perplexity": "exp(mean masked-token cross entropy over one forward pass with all non-special tokens masked simultaneously, per pinned FLAb implementation)",
+      "seed": 42,
+      "device": "cuda fp32 (pinned scorer uses torch default float32)",
+      "score_direction": "lower mean pseudo-perplexity = predicted higher expression fitness"
+    }
+  ],
+  "comparator": "Published Koenig G6 Exp. ProGen2-Small r=0.56 rho=0.45 tau=0.31 (reference.md; pinned upstream corr CSV value 0.5616031881352544/0.44928031569009264/0.30744769422800594)",
+  "sign_rule": "Report SIGNED correlations between raw mean perplexity and fitness, which are expected negative when lower perplexity predicts higher fitness. For comparison with paper-reported positive values, report the sign-inverted value = -raw signed correlation as a clearly labelled derived orientation; never substitute abs() and never change raw scores.",
+  "metric_contract": {
+    "pearson": "signed scipy.stats.pearsonr(raw_mean_ppl, fitness)",
+    "spearman": "signed scipy.stats.spearmanr(raw_mean_ppl, fitness)",
+    "kendall": "signed scipy.stats.kendalltau(raw_mean_ppl, fitness, variant=\"b\") (tau-b tie convention per FLAb Supp A.5 n1/n2)",
+    "population": "exact matched finite rows for all three; exclude WT/parent control row if identified from source but report it separately",
+    "undefined": "null + exact reason; never 0"
+  },
+  "selection_rule": "Frozen top-20 = 20 lowest mean perplexity rows among all scored complete pairs, deterministic tie-break by (raw score, source_row asc); computed and persisted BEFORE label join. No label-driven tuning, sign fitting or hyperparameter search.",
+  "shards": {
+    "size": 500,
+    "count": 9,
+    "receipt": "results/.../raw/shard_receipts.jsonl"
+  },
+  "resources": {
+    "gpu_lock": "/home/boltzmann10/MONOCLONAL_SUBAGENT/shared_gpu_stage.lock",
+    "ram_lock": "/home/boltzmann10/MONOCLONAL_SUBAGENT/shared_ram_stage.lock",
+    "headroom_mb": 2048,
+    "max_gpu_concurrency": 1,
+    "cpu_workers": 2
+  },
+  "research_returns": {
+    "root_run": "sa-0-ad8f0062",
+    "coordinator": "sa-0-4d3bf3c8",
+    "leaves": {
+      "antigen-researcher-v2": "sa-0-f09f1244",
+      "antibody-tool-scout-v2": "sa-1-209d1626",
+      "antibody-workflow-scientist-v2": "sa-0-d39c963d",
+      "monoclonal-benchmark-analyst": "sa-2-56f6058a",
+      "monoclonal-evidence-reviewer-v2": "sa-0-946b0f0f"
+    }
+  }
+}

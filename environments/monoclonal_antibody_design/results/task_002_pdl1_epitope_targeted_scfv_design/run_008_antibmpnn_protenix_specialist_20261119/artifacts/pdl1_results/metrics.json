@@ -1,0 +1,1487 @@
+{
+ "task": "task_002_pdl1_epitope_targeted_scfv_design",
+ "format": "scFv (VH 1-120 + linker 121-135 AGGGGSGGGGSGGGS + VL 136-242); NOT IgG/Fab",
+ "input_identities": {
+  "scaffold_pdb": {
+   "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/research/sources/germinal_scfv_framework.pdb",
+   "sha256": "cbdb24aac3fe9b15b738816421fa02b422d341fde5ccd6ffb12a763763516a93",
+   "description": "trastuzumab clinical-parent scFv framework, 242 res"
+  },
+  "target_pdb": {
+   "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/research/sources/germinal_pdl1_target.pdb",
+   "sha256": "d7351a441c34cbb9c799798425295106f25beca45428f96d8d8a8f63c586e132",
+   "seq_sha256": "c434254957dd7a7d80ce4ca859f9a6d101a1205f4ff822177dd0b3c31f02e968",
+   "description": "PD-L1 chain A, Germinal PREDICTED model, 115 res"
+  },
+  "antibmpnn_weights": {
+   "path": "/home/boltzmann10/feb_work/ProteinMPNN/model_weights/abmpnn.pt",
+   "sha256": "fd41b40ee0f51974d73e1acb754cd8acaa36b3327543d5d28bcf4aa4e07b4a1b",
+   "verified_on_disk": true
+  }
+ },
+ "executed_nodes": {
+  "W1.2_antibmpnn_generation": {
+   "candidates": 75,
+   "cdr_lengths_preserved": [
+    8,
+    8,
+    13,
+    6,
+    6,
+    9
+   ],
+   "framework": "fixed (byte-identical to parent)",
+   "source_artifacts": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/generation/candidates.fasta",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/generation/candidates_cdr.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/generation/mask_definition.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/generation/preflight_report.json"
+   ]
+  },
+  "W1.3_boltz2_screening": {
+   "screened": 8,
+   "ok": 8,
+   "rc0": 8,
+   "boltz_version": "2.2.1",
+   "seed": 37,
+   "gpu_free_mib_at_start": 24113,
+   "per_candidate_seconds": {
+    "cand_053": 68.2,
+    "cand_021": 65.7,
+    "cand_073": 63.5,
+    "cand_061": 62.4,
+    "cand_038": 64.3,
+    "cand_034": 64.9,
+    "cand_050": 63.8,
+    "cand_002": 69.8
+   },
+   "chain_convention": "A=PD-L1(1-115), B=VH(1-120), C=VL(1-107), linker omitted (input_manifest.json)",
+   "source_artifacts": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/evaluation/boltz2/run_status.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/evaluation/screening_results.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/evaluation/screening_summary.csv"
+   ]
+  },
+  "W1.5_novelty_liabilities": {
+   "methods": {
+    "h5_cdr_extraction": "Needleman-Wunsch global alignment (match +1, mismatch -1, linear gap -1; same as preflight h5_check) of H5 VH/VL to parent VH/VL; parent CDR intervals mapped through alignment columns; H5 residues at those columns extracted (gaps skipped).",
+    "identity": "per-CDR and concatenated-CDR identity vs H5 = NW alignment matches / alignment length (x100). Comparator scope: H5 ONLY - NOT the paper's known-antibody-sequence database.",
+    "is_metric": "OUR frozen definition (not the paper's): antigen-side interface residue Jaccard. I = PD-L1 chain A residues with any atom <=5.0 A of antibody chains B+C (VH+VL; input_manifest chain_convention: A=target, B=VH 1-120, C=VL 1-107, linker omitted). IS = |I_cand \u2229 I_35TL| / |I_cand \u222a I_35TL| in germinal numbering; lower = more interface novelty under this definition.",
+    "numbering_map_35tl": "35TL chain A (114 res, PDB numbering 2..115) NW-aligned to 115-res germinal target; map established column-wise (114 paired residues; germinal residue 1 has no 35TL counterpart).",
+    "liabilities": "CDR-region scan only: unpaired Cys (any CDR Cys; framework disulfide Cys already paired), N-glycosylation N[^P][ST], deamidation NG/NS, isomerization DG/DS, H3 oxidation-prone M+W count, H3 hydrophobic run >=4 (set FILMVWYA). Framework inherited from clinical-parent scaffold; framework liabilities NOT redesigned."
+   },
+   "h5_cdrs": {
+    "VH_CDR1": "SIDMY",
+    "VH_CDR2": "INGVT",
+    "VH_CDR3": "SIVMLPFHGY",
+    "VL_CDR1": "QDVGKD",
+    "VL_CDR2": "YYKFLY",
+    "VL_CDR3": "LNANTGGIT",
+    "lengths": {
+     "VH_CDR1": 5,
+     "VH_CDR2": 5,
+     "VH_CDR3": 10,
+     "VL_CDR1": 6,
+     "VL_CDR2": 6,
+     "VL_CDR3": 9
+    },
+    "concat": "SIDMYINGVTSIVMLPFHGYQDVGKDYYKFLYLNANTGGIT"
+   },
+   "parent_cdr_lengths": {
+    "VH_CDR1": 8,
+    "VH_CDR2": 8,
+    "VH_CDR3": 13,
+    "VL_CDR1": 6,
+    "VL_CDR2": 6,
+    "VL_CDR3": 9
+   },
+   "i_35tl": {
+    "residues_germinal_numbering": [
+     37,
+     39,
+     41,
+     42,
+     43,
+     44,
+     49,
+     51,
+     52,
+     55,
+     56,
+     58,
+     59,
+     94,
+     96,
+     98,
+     99,
+     100,
+     102,
+     103,
+     104,
+     105,
+     106
+    ],
+    "size": 23,
+    "raw_35tl_numbering": [
+     37,
+     39,
+     41,
+     42,
+     43,
+     44,
+     49,
+     51,
+     52,
+     55,
+     56,
+     58,
+     59,
+     94,
+     96,
+     98,
+     99,
+     100,
+     102,
+     103,
+     104,
+     105,
+     106
+    ],
+    "unmapped_35tl_residues": []
+   },
+   "input_hashes": {
+    "framework_pdb": "cbdb24aac3fe9b15b738816421fa02b422d341fde5ccd6ffb12a763763516a93",
+    "target_pdb": "d7351a441c34cbb9c799798425295106f25beca45428f96d8d8a8f63c586e132",
+    "35tl_pdb": "cffc4623e7139143f59ce1b10b1fc889851e2b9a182300a6a2c838c463808406",
+    "h5_fasta": "5bbf5f426764a2394899b657f257b6be0896b782563eb39d39260f066b1010e2",
+    "candidates_cdr_json": "5cdc7f16d5cb5b417e18159e3e0aec950e8aae494f7f61bedb020929df9290c8"
+   },
+   "candidates": {
+    "cand_002": {
+     "cdr_identity_vs_h5_pct": {
+      "VH_CDR1": 37.5,
+      "VH_CDR2": 50.0,
+      "VH_CDR3": 23.1,
+      "VL_CDR1": 33.3,
+      "VL_CDR2": 33.3,
+      "VL_CDR3": 20.0
+     },
+     "cdr_identity_vs_h5_detail": {
+      "VH_CDR1": {
+       "matches": 3,
+       "aln_len": 8,
+       "cand": "GFNIKDTY",
+       "h5": "SIDMY"
+      },
+      "VH_CDR2": {
+       "matches": 4,
+       "aln_len": 8,
+       "cand": "IYPTNGYT",
+       "h5": "INGVT"
+      },
+      "VH_CDR3": {
+       "matches": 3,
+       "aln_len": 13,
+       "cand": "SRWGGYGFYAMDY",
+       "h5": "SIVMLPFHGY"
+      },
+      "VL_CDR1": {
+       "matches": 2,
+       "aln_len": 6,
+       "cand": "QSVSSA",
+       "h5": "QDVGKD"
+      },
+      "VL_CDR2": {
+       "matches": 2,
+       "aln_len": 6,
+       "cand": "SASSLY",
+       "h5": "YYKFLY"
+      },
+      "VL_CDR3": {
+       "matches": 2,
+       "aln_len": 10,
+       "cand": "QQSYSTPPT",
+       "h5": "LNANTGGIT"
+      }
+     },
+     "cdr_identity_concat_vs_h5_pct": 31.4,
+     "cdr_identity_concat_detail": {
+      "matches": 16,
+      "aln_len": 51
+     },
+     "is_metric_antigen_jaccard": 0.4444,
+     "i_cand_residues": [
+      39,
+      41,
+      43,
+      44,
+      46,
+      49,
+      59,
+      93,
+      94,
+      96,
+      98,
+      104,
+      105,
+      106,
+      108,
+      110
+     ],
+     "i_cand_size": 16,
+     "i_intersection": [
+      39,
+      41,
+      43,
+      44,
+      49,
+      59,
+      94,
+      96,
+      98,
+      104,
+      105,
+      106
+     ],
+     "i_union_size": 27,
+     "liabilities": [
+      "deamid_NG:VH_CDR2x1",
+      "oxidation_prone_MW:H3x2",
+      "hydrophobic_run:H3>=4"
+     ],
+     "n_liabilities": 3
+    },
+    "cand_021": {
+     "cdr_identity_vs_h5_pct": {
+      "VH_CDR1": 37.5,
+      "VH_CDR2": 50.0,
+      "VH_CDR3": 21.4,
+      "VL_CDR1": 33.3,
+      "VL_CDR2": 33.3,
+      "VL_CDR3": 20.0
+     },
+     "cdr_identity_vs_h5_detail": {
+      "VH_CDR1": {
+       "matches": 3,
+       "aln_len": 8,
+       "cand": "GFNIKDTY",
+       "h5": "SIDMY"
+      },
+      "VH_CDR2": {
+       "matches": 4,
+       "aln_len": 8,
+       "cand": "IYPTNGYT",
+       "h5": "INGVT"
+      },
+      "VH_CDR3": {
+       "matches": 3,
+       "aln_len": 14,
+       "cand": "SRWGYDGMYAMDY",
+       "h5": "SIVMLPFHGY"
+      },
+      "VL_CDR1": {
+       "matches": 2,
+       "aln_len": 6,
+       "cand": "QSVSSA",
+       "h5": "QDVGKD"
+      },
+      "VL_CDR2": {
+       "matches": 2,
+       "aln_len": 6,
+       "cand": "SASSLY",
+       "h5": "YYKFLY"
+      },
+      "VL_CDR3": {
+       "matches": 2,
+       "aln_len": 10,
+       "cand": "QQYYSTPPT",
+       "h5": "LNANTGGIT"
+      }
+     },
+     "cdr_identity_concat_vs_h5_pct": 30.8,
+     "cdr_identity_concat_detail": {
+      "matches": 16,
+      "aln_len": 52
+     },
+     "is_metric_antigen_jaccard": 0.7143,
+     "i_cand_residues": [
+      35,
+      37,
+      39,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      49,
+      51,
+      52,
+      54,
+      55,
+      56,
+      58,
+      59,
+      96,
+      98,
+      100,
+      102,
+      103,
+      104,
+      106,
+      108
+     ],
+     "i_cand_size": 25,
+     "i_intersection": [
+      37,
+      39,
+      41,
+      42,
+      43,
+      44,
+      49,
+      51,
+      52,
+      55,
+      56,
+      58,
+      59,
+      96,
+      98,
+      100,
+      102,
+      103,
+      104,
+      106
+     ],
+     "i_union_size": 28,
+     "liabilities": [
+      "deamid_NG:VH_CDR2x1",
+      "iso_DG:VH_CDR3x1",
+      "oxidation_prone_MW:H3x3",
+      "hydrophobic_run:H3>=4"
+     ],
+     "n_liabilities": 4
+    },
+    "cand_034": {
+     "cdr_identity_vs_h5_pct": {
+      "VH_CDR1": 37.5,
+      "VH_CDR2": 50.0,
+      "VH_CDR3": 23.1,
+      "VL_CDR1": 33.3,
+      "VL_CDR2": 33.3,
+      "VL_CDR3": 20.0
+     },
+     "cdr_identity_vs_h5_detail": {
+      "VH_CDR1": {
+       "matches": 3,
+       "aln_len": 8,
+       "cand": "GFNIKDTY",
+       "h5": "SIDMY"
+      },
+      "VH_CDR2": {
+       "matches": 4,
+       "aln_len": 8,
+       "cand": "IYPTNGYT",
+       "h5": "INGVT"
+      },
+      "VH_CDR3": {
+       "matches": 3,
+       "aln_len": 13,
+       "cand": "SRWGGDGFYAMDY",
+       "h5": "SIVMLPFHGY"
+      },
+      "VL_CDR1": {
+       "matches": 2,
+       "aln_len": 6,
+       "cand": "QSVSSA",
+       "h5": "QDVGKD"
+      },
+      "VL_CDR2": {
+       "matches": 2,
+       "aln_len": 6,
+       "cand": "SASSLY",
+       "h5": "YYKFLY"
+      },
+      "VL_CDR3": {
+       "matches": 2,
+       "aln_len": 10,
+       "cand": "QQYYSTPPT",
+       "h5": "LNANTGGIT"
+      }
+     },
+     "cdr_identity_concat_vs_h5_pct": 31.4,
+     "cdr_identity_concat_detail": {
+      "matches": 16,
+      "aln_len": 51
+     },
+     "is_metric_antigen_jaccard": 0.7407,
+     "i_cand_residues": [
+      37,
+      39,
+      41,
+      43,
+      44,
+      45,
+      46,
+      49,
+      51,
+      52,
+      54,
+      55,
+      56,
+      58,
+      59,
+      94,
+      96,
+      98,
+      100,
+      102,
+      103,
+      104,
+      106,
+      108
+     ],
+     "i_cand_size": 24,
+     "i_intersection": [
+      37,
+      39,
+      41,
+      43,
+      44,
+      49,
+      51,
+      52,
+      55,
+      56,
+      58,
+      59,
+      94,
+      96,
+      98,
+      100,
+      102,
+      103,
+      104,
+      106
+     ],
+     "i_union_size": 27,
+     "liabilities": [
+      "deamid_NG:VH_CDR2x1",
+      "iso_DG:VH_CDR3x1",
+      "oxidation_prone_MW:H3x2",
+      "hydrophobic_run:H3>=4"
+     ],
+     "n_liabilities": 4
+    },
+    "cand_038": {
+     "cdr_identity_vs_h5_pct": {
+      "VH_CDR1": 37.5,
+      "VH_CDR2": 50.0,
+      "VH_CDR3": 23.1,
+      "VL_CDR1": 33.3,
+      "VL_CDR2": 33.3,
+      "VL_CDR3": 20.0
+     },
+     "cdr_identity_vs_h5_detail": {
+      "VH_CDR1": {
+       "matches": 3,
+       "aln_len": 8,
+       "cand": "GFNIKDTY",
+       "h5": "SIDMY"
+      },
+      "VH_CDR2": {
+       "matches": 4,
+       "aln_len": 8,
+       "cand": "IYPTNGYT",
+       "h5": "INGVT"
+      },
+      "VH_CDR3": {
+       "matches": 3,
+       "aln_len": 13,
+       "cand": "SRWYGYGFYAMDY",
+       "h5": "SIVMLPFHGY"
+      },
+      "VL_CDR1": {
+       "matches": 2,
+       "aln_len": 6,
+       "cand": "QSVSSA",
+       "h5": "QDVGKD"
+      },
+      "VL_CDR2": {
+       "matches": 2,
+       "aln_len": 6,
+       "cand": "SASSLY",
+       "h5": "YYKFLY"
+      },
+      "VL_CDR3": {
+       "matches": 2,
+       "aln_len": 10,
+       "cand": "QQYYSTPPT",
+       "h5": "LNANTGGIT"
+      }
+     },
+     "cdr_identity_concat_vs_h5_pct": 31.4,
+     "cdr_identity_concat_detail": {
+      "matches": 16,
+      "aln_len": 51
+     },
+     "is_metric_antigen_jaccard": 0.4,
+     "i_cand_residues": [
+      39,
+      41,
+      43,
+      44,
+      45,
+      46,
+      49,
+      58,
+      59,
+      60,
+      61,
+      62,
+      93,
+      94,
+      96,
+      98,
+      104,
+      106,
+      108
+     ],
+     "i_cand_size": 19,
+     "i_intersection": [
+      39,
+      41,
+      43,
+      44,
+      49,
+      58,
+      59,
+      94,
+      96,
+      98,
+      104,
+      106
+     ],
+     "i_union_size": 30,
+     "liabilities": [
+      "deamid_NG:VH_CDR2x1",
+      "oxidation_prone_MW:H3x2",
+      "hydrophobic_run:H3>=4"
+     ],
+     "n_liabilities": 3
+    },
+    "cand_050": {
+     "cdr_identity_vs_h5_pct": {
+      "VH_CDR1": 37.5,
+      "VH_CDR2": 50.0,
+      "VH_CDR3": 23.1,
+      "VL_CDR1": 33.3,
+      "VL_CDR2": 33.3,
+      "VL_CDR3": 20.0
+     },
+     "cdr_identity_vs_h5_detail": {
+      "VH_CDR1": {
+       "matches": 3,
+       "aln_len": 8,
+       "cand": "GFNIKDTY",
+       "h5": "SIDMY"
+      },
+      "VH_CDR2": {
+       "matches": 4,
+       "aln_len": 8,
+       "cand": "IYPTNGYT",
+       "h5": "INGVT"
+      },
+      "VH_CDR3": {
+       "matches": 3,
+       "aln_len": 13,
+       "cand": "SRWYGYGFYYMDY",
+       "h5": "SIVMLPFHGY"
+      },
+      "VL_CDR1": {
+       "matches": 2,
+       "aln_len": 6,
+       "cand": "QSVSSA",
+       "h5": "QDVGKD"
+      },
+      "VL_CDR2": {
+       "matches": 2,
+       "aln_len": 6,
+       "cand": "SASSLY",
+       "h5": "YYKFLY"
+      },
+      "VL_CDR3": {
+       "matches": 2,
+       "aln_len": 10,
+       "cand": "QQSYSTPPT",
+       "h5": "LNANTGGIT"
+      }
+     },
+     "cdr_identity_concat_vs_h5_pct": 31.4,
+     "cdr_identity_concat_detail": {
+      "matches": 16,
+      "aln_len": 51
+     },
+     "is_metric_antigen_jaccard": 0.5556,
+     "i_cand_residues": [
+      37,
+      39,
+      41,
+      43,
+      44,
+      46,
+      49,
+      56,
+      58,
+      59,
+      60,
+      61,
+      94,
+      96,
+      98,
+      100,
+      104,
+      106,
+      108
+     ],
+     "i_cand_size": 19,
+     "i_intersection": [
+      37,
+      39,
+      41,
+      43,
+      44,
+      49,
+      56,
+      58,
+      59,
+      94,
+      96,
+      98,
+      100,
+      104,
+      106
+     ],
+     "i_union_size": 27,
+     "liabilities": [
+      "deamid_NG:VH_CDR2x1",
+      "oxidation_prone_MW:H3x2",
+      "hydrophobic_run:H3>=4"
+     ],
+     "n_liabilities": 3
+    },
+    "cand_053": {
+     "cdr_identity_vs_h5_pct": {
+      "VH_CDR1": 37.5,
+      "VH_CDR2": 50.0,
+      "VH_CDR3": 23.1,
+      "VL_CDR1": 33.3,
+      "VL_CDR2": 33.3,
+      "VL_CDR3": 20.0
+     },
+     "cdr_identity_vs_h5_detail": {
+      "VH_CDR1": {
+       "matches": 3,
+       "aln_len": 8,
+       "cand": "GFNIKDTY",
+       "h5": "SIDMY"
+      },
+      "VH_CDR2": {
+       "matches": 4,
+       "aln_len": 8,
+       "cand": "IYPTNGYT",
+       "h5": "INGVT"
+      },
+      "VH_CDR3": {
+       "matches": 3,
+       "aln_len": 13,
+       "cand": "SRWYYYGFYAMDY",
+       "h5": "SIVMLPFHGY"
+      },
+      "VL_CDR1": {
+       "matches": 2,
+       "aln_len": 6,
+       "cand": "QSVSSA",
+       "h5": "QDVGKD"
+      },
+      "VL_CDR2": {
+       "matches": 2,
+       "aln_len": 6,
+       "cand": "SASSLY",
+       "h5": "YYKFLY"
+      },
+      "VL_CDR3": {
+       "matches": 2,
+       "aln_len": 10,
+       "cand": "QQSYSTPPT",
+       "h5": "LNANTGGIT"
+      }
+     },
+     "cdr_identity_concat_vs_h5_pct": 31.4,
+     "cdr_identity_concat_detail": {
+      "matches": 16,
+      "aln_len": 51
+     },
+     "is_metric_antigen_jaccard": 0.5,
+     "i_cand_residues": [
+      39,
+      43,
+      44,
+      46,
+      49,
+      59,
+      60,
+      94,
+      96,
+      98,
+      99,
+      100,
+      104,
+      105,
+      106,
+      108
+     ],
+     "i_cand_size": 16,
+     "i_intersection": [
+      39,
+      43,
+      44,
+      49,
+      59,
+      94,
+      96,
+      98,
+      99,
+      100,
+      104,
+      105,
+      106
+     ],
+     "i_union_size": 26,
+     "liabilities": [
+      "deamid_NG:VH_CDR2x1",
+      "oxidation_prone_MW:H3x2",
+      "hydrophobic_run:H3>=4"
+     ],
+     "n_liabilities": 3
+    },
+    "cand_061": {
+     "cdr_identity_vs_h5_pct": {
+      "VH_CDR1": 37.5,
+      "VH_CDR2": 50.0,
+      "VH_CDR3": 21.4,
+      "VL_CDR1": 33.3,
+      "VL_CDR2": 33.3,
+      "VL_CDR3": 20.0
+     },
+     "cdr_identity_vs_h5_detail": {
+      "VH_CDR1": {
+       "matches": 3,
+       "aln_len": 8,
+       "cand": "GFNIKDTY",
+       "h5": "SIDMY"
+      },
+      "VH_CDR2": {
+       "matches": 4,
+       "aln_len": 8,
+       "cand": "IYPTNGYT",
+       "h5": "INGVT"
+      },
+      "VH_CDR3": {
+       "matches": 3,
+       "aln_len": 14,
+       "cand": "SRWGYYGMYAMDY",
+       "h5": "SIVMLPFHGY"
+      },
+      "VL_CDR1": {
+       "matches": 2,
+       "aln_len": 6,
+       "cand": "QSVSSA",
+       "h5": "QDVGKD"
+      },
+      "VL_CDR2": {
+       "matches": 2,
+       "aln_len": 6,
+       "cand": "SASSLY",
+       "h5": "YYKFLY"
+      },
+      "VL_CDR3": {
+       "matches": 2,
+       "aln_len": 10,
+       "cand": "QQSYSTPPT",
+       "h5": "LNANTGGIT"
+      }
+     },
+     "cdr_identity_concat_vs_h5_pct": 30.8,
+     "cdr_identity_concat_detail": {
+      "matches": 16,
+      "aln_len": 52
+     },
+     "is_metric_antigen_jaccard": 0.5385,
+     "i_cand_residues": [
+      39,
+      41,
+      43,
+      44,
+      46,
+      49,
+      56,
+      58,
+      59,
+      60,
+      94,
+      96,
+      98,
+      104,
+      105,
+      106,
+      108
+     ],
+     "i_cand_size": 17,
+     "i_intersection": [
+      39,
+      41,
+      43,
+      44,
+      49,
+      56,
+      58,
+      59,
+      94,
+      96,
+      98,
+      104,
+      105,
+      106
+     ],
+     "i_union_size": 26,
+     "liabilities": [
+      "deamid_NG:VH_CDR2x1",
+      "oxidation_prone_MW:H3x3",
+      "hydrophobic_run:H3>=4"
+     ],
+     "n_liabilities": 3
+    },
+    "cand_073": {
+     "cdr_identity_vs_h5_pct": {
+      "VH_CDR1": 37.5,
+      "VH_CDR2": 50.0,
+      "VH_CDR3": 23.1,
+      "VL_CDR1": 33.3,
+      "VL_CDR2": 33.3,
+      "VL_CDR3": 20.0
+     },
+     "cdr_identity_vs_h5_detail": {
+      "VH_CDR1": {
+       "matches": 3,
+       "aln_len": 8,
+       "cand": "GFNIKDTY",
+       "h5": "SIDMY"
+      },
+      "VH_CDR2": {
+       "matches": 4,
+       "aln_len": 8,
+       "cand": "IYPTNGYT",
+       "h5": "INGVT"
+      },
+      "VH_CDR3": {
+       "matches": 3,
+       "aln_len": 13,
+       "cand": "SRWGGYGLYAMDY",
+       "h5": "SIVMLPFHGY"
+      },
+      "VL_CDR1": {
+       "matches": 2,
+       "aln_len": 6,
+       "cand": "QSVSSA",
+       "h5": "QDVGKD"
+      },
+      "VL_CDR2": {
+       "matches": 2,
+       "aln_len": 6,
+       "cand": "SASSLY",
+       "h5": "YYKFLY"
+      },
+      "VL_CDR3": {
+       "matches": 2,
+       "aln_len": 10,
+       "cand": "QQYYSTPPT",
+       "h5": "LNANTGGIT"
+      }
+     },
+     "cdr_identity_concat_vs_h5_pct": 31.4,
+     "cdr_identity_concat_detail": {
+      "matches": 16,
+      "aln_len": 51
+     },
+     "is_metric_antigen_jaccard": 0.0,
+     "i_cand_residues": [
+      7,
+      22,
+      24,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      73,
+      74,
+      76,
+      77,
+      79
+     ],
+     "i_cand_size": 15,
+     "i_intersection": [],
+     "i_union_size": 38,
+     "liabilities": [
+      "deamid_NG:VH_CDR2x1",
+      "oxidation_prone_MW:H3x2",
+      "hydrophobic_run:H3>=4"
+     ],
+     "n_liabilities": 3
+    }
+   },
+   "raw_results": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/pdl1_results/w15_results.json"
+  }
+ },
+ "comparators": {
+  "h5_fasta": {
+   "path": "/home/boltzmann10/shared_metric_tools/prepared/task002_h5_pdl1.fasta",
+   "sha256": "5bbf5f426764a2394899b657f257b6be0896b782563eb39d39260f066b1010e2",
+   "role": "EVAL ONLY - never a design input or parent"
+  },
+  "pdb_35tl": {
+   "path": "/home/boltzmann10/shared_metric_tools/prepared/35TL.pdb",
+   "sha256": "cffc4623e7139143f59ce1b10b1fc889851e2b9a182300a6a2c838c463808406",
+   "role": "experimental complex (EMD-77181 derived), IS comparison only"
+  },
+  "h5_boltz2_rmsd_prior": {
+   "path": "/home/boltzmann10/shared_metric_tools/results/task002_h5_rmsd.json",
+   "H5_antibody_CA_RMSD_A": 14.942,
+   "note": "Boltz2-local measurement; published 1.25 A is a different predictor"
+  },
+  "published_benchmark_KEPT_SEPARATE": {
+   "H5_CA_RMSD_A": 1.25,
+   "designs_passing_computational_filters": 470,
+   "experimentally_validated": 48,
+   "CDR_identity_pct": "~40 typical / <52 cap (vs known-sequence DB)",
+   "IS": "<= 0.2 (paper definition)",
+   "note": "published values from the Germinal paper; NOT executed here and never mixed into executed results"
+  }
+ },
+ "candidate_metrics_8": {
+  "source": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/evaluation/screening_results.json",
+  "records": [
+   {
+    "antibmpnn_score": 0.2261,
+    "candidate_id": "cand_038",
+    "iptm": 0.8899,
+    "complex_plddt": 0.9108,
+    "ab_iptm": 0.7947,
+    "ac_iptm": 0.8022,
+    "ptm": 0.9213,
+    "hotspots_contacted": [
+     39,
+     41,
+     96,
+     98
+    ],
+    "n_hotspots_contacted": 4,
+    "constraint_40_contacted": false,
+    "cdr_contributions": {
+     "H1": [
+      [
+       "B",
+       33
+      ]
+     ],
+     "H3": [
+      [
+       "B",
+       101
+      ],
+      [
+       "B",
+       102
+      ],
+      [
+       "B",
+       103
+      ],
+      [
+       "B",
+       104
+      ],
+      [
+       "B",
+       105
+      ]
+     ]
+    },
+    "n_cdr_residues": 6,
+    "interface_hbonds_crude": 15,
+    "interface_clashes_lt2p4": 7,
+    "confidence_json": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/evaluation/boltz2/cand_038/boltz_results_cand_038/predictions/cand_038/confidence_cand_038_model_0.json",
+    "predicted_pdb": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/evaluation/boltz2/cand_038/boltz_results_cand_038/predictions/cand_038/cand_038_model_0.pdb"
+   },
+   {
+    "antibmpnn_score": 0.2276,
+    "candidate_id": "cand_050",
+    "iptm": 0.7487,
+    "complex_plddt": 0.9266,
+    "ab_iptm": 0.5168,
+    "ac_iptm": 0.5218,
+    "ptm": 0.8243,
+    "hotspots_contacted": [
+     37,
+     39,
+     41,
+     96,
+     98
+    ],
+    "n_hotspots_contacted": 5,
+    "constraint_40_contacted": false,
+    "cdr_contributions": {
+     "H3": [
+      [
+       "B",
+       101
+      ],
+      [
+       "B",
+       102
+      ],
+      [
+       "B",
+       103
+      ],
+      [
+       "B",
+       104
+      ],
+      [
+       "B",
+       105
+      ]
+     ]
+    },
+    "n_cdr_residues": 5,
+    "interface_hbonds_crude": 14,
+    "interface_clashes_lt2p4": 2,
+    "confidence_json": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/evaluation/boltz2/cand_050/boltz_results_cand_050/predictions/cand_050/confidence_cand_050_model_0.json",
+    "predicted_pdb": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/evaluation/boltz2/cand_050/boltz_results_cand_050/predictions/cand_050/cand_050_model_0.pdb"
+   },
+   {
+    "antibmpnn_score": 0.2293,
+    "candidate_id": "cand_002",
+    "iptm": 0.7422,
+    "complex_plddt": 0.9432,
+    "ab_iptm": 0.5008,
+    "ac_iptm": 0.511,
+    "ptm": 0.819,
+    "hotspots_contacted": [
+     39,
+     41,
+     96,
+     98
+    ],
+    "n_hotspots_contacted": 4,
+    "constraint_40_contacted": false,
+    "cdr_contributions": {
+     "H3": [
+      [
+       "B",
+       99
+      ],
+      [
+       "B",
+       103
+      ],
+      [
+       "B",
+       104
+      ],
+      [
+       "B",
+       105
+      ]
+     ]
+    },
+    "n_cdr_residues": 4,
+    "interface_hbonds_crude": 13,
+    "interface_clashes_lt2p4": 1,
+    "confidence_json": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/evaluation/boltz2/cand_002/boltz_results_cand_002/predictions/cand_002/confidence_cand_002_model_0.json",
+    "predicted_pdb": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/evaluation/boltz2/cand_002/boltz_results_cand_002/predictions/cand_002/cand_002_model_0.pdb"
+   },
+   {
+    "antibmpnn_score": 0.2216,
+    "candidate_id": "cand_061",
+    "iptm": 0.7165,
+    "complex_plddt": 0.9358,
+    "ab_iptm": 0.453,
+    "ac_iptm": 0.4564,
+    "ptm": 0.8021,
+    "hotspots_contacted": [
+     39,
+     41,
+     96,
+     98
+    ],
+    "n_hotspots_contacted": 4,
+    "constraint_40_contacted": false,
+    "cdr_contributions": {
+     "H3": [
+      [
+       "B",
+       100
+      ],
+      [
+       "B",
+       101
+      ],
+      [
+       "B",
+       102
+      ],
+      [
+       "B",
+       103
+      ],
+      [
+       "B",
+       105
+      ]
+     ]
+    },
+    "n_cdr_residues": 5,
+    "interface_hbonds_crude": 9,
+    "interface_clashes_lt2p4": 0,
+    "confidence_json": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/evaluation/boltz2/cand_061/boltz_results_cand_061/predictions/cand_061/confidence_cand_061_model_0.json",
+    "predicted_pdb": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/evaluation/boltz2/cand_061/boltz_results_cand_061/predictions/cand_061/cand_061_model_0.pdb"
+   },
+   {
+    "antibmpnn_score": 0.2262,
+    "candidate_id": "cand_034",
+    "iptm": 0.7021,
+    "complex_plddt": 0.908,
+    "ab_iptm": 0.4447,
+    "ac_iptm": 0.4303,
+    "ptm": 0.798,
+    "hotspots_contacted": [
+     37,
+     39,
+     41,
+     96,
+     98
+    ],
+    "n_hotspots_contacted": 5,
+    "constraint_40_contacted": false,
+    "cdr_contributions": {
+     "H1": [
+      [
+       "B",
+       33
+      ]
+     ],
+     "H2": [
+      [
+       "B",
+       52
+      ],
+      [
+       "B",
+       55
+      ],
+      [
+       "B",
+       57
+      ]
+     ],
+     "H3": [
+      [
+       "B",
+       99
+      ],
+      [
+       "B",
+       103
+      ],
+      [
+       "B",
+       105
+      ]
+     ]
+    },
+    "n_cdr_residues": 7,
+    "interface_hbonds_crude": 17,
+    "interface_clashes_lt2p4": 1,
+    "confidence_json": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/evaluation/boltz2/cand_034/boltz_results_cand_034/predictions/cand_034/confidence_cand_034_model_0.json",
+    "predicted_pdb": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/evaluation/boltz2/cand_034/boltz_results_cand_034/predictions/cand_034/cand_034_model_0.pdb"
+   },
+   {
+    "antibmpnn_score": 0.2029,
+    "candidate_id": "cand_053",
+    "iptm": 0.6888,
+    "complex_plddt": 0.9448,
+    "ab_iptm": 0.3999,
+    "ac_iptm": 0.4058,
+    "ptm": 0.7818,
+    "hotspots_contacted": [
+     39,
+     96,
+     98
+    ],
+    "n_hotspots_contacted": 3,
+    "constraint_40_contacted": false,
+    "cdr_contributions": {
+     "H1": [
+      [
+       "B",
+       33
+      ]
+     ],
+     "H3": [
+      [
+       "B",
+       101
+      ],
+      [
+       "B",
+       103
+      ],
+      [
+       "B",
+       104
+      ],
+      [
+       "B",
+       105
+      ]
+     ]
+    },
+    "n_cdr_residues": 5,
+    "interface_hbonds_crude": 11,
+    "interface_clashes_lt2p4": 2,
+    "confidence_json": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/evaluation/boltz2/cand_053/boltz_results_cand_053/predictions/cand_053/confidence_cand_053_model_0.json",
+    "predicted_pdb": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/evaluation/boltz2/cand_053/boltz_results_cand_053/predictions/cand_053/cand_053_model_0.pdb"
+   },
+   {
+    "antibmpnn_score": 0.2184,
+    "candidate_id": "cand_021",
+    "iptm": 0.6853,
+    "complex_plddt": 0.9167,
+    "ab_iptm": 0.4119,
+    "ac_iptm": 0.3969,
+    "ptm": 0.7862,
+    "hotspots_contacted": [
+     37,
+     39,
+     41,
+     96,
+     98
+    ],
+    "n_hotspots_contacted": 5,
+    "constraint_40_contacted": false,
+    "cdr_contributions": {
+     "H1": [
+      [
+       "B",
+       33
+      ]
+     ],
+     "H2": [
+      [
+       "B",
+       52
+      ],
+      [
+       "B",
+       55
+      ],
+      [
+       "B",
+       57
+      ]
+     ],
+     "H3": [
+      [
+       "B",
+       99
+      ],
+      [
+       "B",
+       101
+      ],
+      [
+       "B",
+       105
+      ]
+     ]
+    },
+    "n_cdr_residues": 7,
+    "interface_hbonds_crude": 13,
+    "interface_clashes_lt2p4": 1,
+    "confidence_json": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/evaluation/boltz2/cand_021/boltz_results_cand_021/predictions/cand_021/confidence_cand_021_model_0.json",
+    "predicted_pdb": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/evaluation/boltz2/cand_021/boltz_results_cand_021/predictions/cand_021/cand_021_model_0.pdb"
+   },
+   {
+    "antibmpnn_score": 0.2184,
+    "candidate_id": "cand_073",
+    "iptm": 0.6651,
+    "complex_plddt": 0.9256,
+    "ab_iptm": 0.3554,
+    "ac_iptm": 0.354,
+    "ptm": 0.7685,
+    "hotspots_contacted": [],
+    "n_hotspots_contacted": 0,
+    "constraint_40_contacted": false,
+    "cdr_contributions": {},
+    "n_cdr_residues": 0,
+    "interface_hbonds_crude": 8,
+    "interface_clashes_lt2p4": 0,
+    "confidence_json": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/evaluation/boltz2/cand_073/boltz_results_cand_073/predictions/cand_073/confidence_cand_073_model_0.json",
+    "predicted_pdb": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/evaluation/boltz2/cand_073/boltz_results_cand_073/predictions/cand_073/cand_073_model_0.pdb"
+   }
+  ]
+ },
+ "status_checks": {
+  "W2_tool_discovery": "boltzmann_submit, boltzmann_status, boltzmann_download, boltzmann_upload, boltzmann_fetch_tool_log discovered via tool_search in this session context; NO scientific submission attempted (CPU-only work package; frozen contract has no submissions)",
+  "W3_protenix_env": "conda env 'protenix_fresh' present (/home/boltzmann10/anaconda3/envs/protenix_fresh); CPU-only import probe CUDA_VISIBLE_DEVICES='' python -c 'import protenix' -> OK rc=0 (/home/boltzmann10/Protenix_fresh_official/protenix/__init__.py); no Protenix predictions run"
+ },
+ "bundle_file_hashes": {
+  "designed_sequences.fasta": "7ed66465be1516229025577c969c0c92d11451ce438231885bc51cb981136e46",
+  "shortlist.csv": "ead6a217127cb64c5a1e8d1fd7c98a1c64fa7d73c85119bf183cd4f42b336810",
+  "benchmark_comparison.csv": "9495e205516a6aefb9360790220e0b83bacc5e07dc6b54f84481611df25bb086",
+  "report.md": "2ba999649c7258d822aaafbd9848db203851f58a2fc2e3a2b899f96dc86de674"
+ },
+ "eligibility_rule_frozen": "n_hotspots >= 4 AND iptm >= 0.70",
+ "eligible_candidates": [
+  "cand_038",
+  "cand_050",
+  "cand_002",
+  "cand_061",
+  "cand_034"
+ ],
+ "disclaimer": "computational predictions only; no experimental validation; scFv format",
+ "w2_platform": {
+  "job_name": "epitope_abgen",
+  "doc_id": "6aff4f14ed8fe7fa991f8ad9",
+  "experiment_name": "Target-Aware CDR Designer / Epitope Conditioned Antibody Generation - 20261119-193338Z - 93caa8",
+  "status": "OUTCOME_UNKNOWN \u2014 result-service blocker",
+  "detail": "Submission accepted 2026-11-19T19:33:38Z; first boltzmann_status returned \"No Output Found\" (status unknown, safe_to_retry false). Per plugin contract: polling ended, no resubmission, job outcome unknown pending service fix or explicit recheck request.",
+  "inputs": {
+   "antigen": "w2_platform/inputs/w2_antigen_pdl1_A.pdb (sha256 59fccc0f...)",
+   "antibody": "w2_platform/inputs/w2_antibody_framework_HL.pdb (sha256 54311bda...)"
+  },
+  "pose_provenance": "W1 Boltz2 cand_038 model (ipTM 0.8899) split into antigen A / antibody B+C; H5 coordinates NOT used for generation",
+  "request": "w2_platform/w2_request.json",
+  "receipt": "w2_platform/submission_receipt.json"
+ },
+ "w3_protenix_cross_predictor": {
+  "model": "protenix-v2 local checkpoint reuse (APRIL_EXPERimentation sha256 8f931f9774a396b6...), no download",
+  "protocol": "matched to W1 Boltz2 construct: A=PD-L1 115, B=VH 120, C=VL 107, linker omitted; use_msa=False, seed 42, 1 sample, cycle 4, step 60, bf16; GPU peak ~3.8 GB, single process",
+  "matched_results": {
+   "cand_002": {
+    "hotspots_unique": [
+     37,
+     39,
+     41,
+     96,
+     98
+    ],
+    "n_hotspots_unique": 5,
+    "hbonds": 27,
+    "clashes": 4,
+    "plddt": 78.91,
+    "ptm": 0.5816,
+    "iptm": 0.3919,
+    "ranking_score": 0.4298
+   },
+   "cand_034": {
+    "hotspots_unique": [
+     37,
+     39,
+     41,
+     96,
+     98
+    ],
+    "n_hotspots_unique": 5,
+    "hbonds": 20,
+    "clashes": 1,
+    "plddt": 84.12,
+    "ptm": 0.7477,
+    "iptm": 0.6477,
+    "ranking_score": 0.6677
+   },
+   "cand_038": {
+    "hotspots_unique": [
+     37,
+     39,
+     41,
+     96,
+     98
+    ],
+    "n_hotspots_unique": 5,
+    "hbonds": 13,
+    "clashes": 0,
+    "plddt": 82.15,
+    "ptm": 0.6634,
+    "iptm": 0.5018,
+    "ranking_score": 0.5341
+   },
+   "cand_050": {
+    "hotspots_unique": [
+     37,
+     39,
+     41,
+     96,
+     98
+    ],
+    "n_hotspots_unique": 5,
+    "hbonds": 22,
+    "clashes": 5,
+    "plddt": 85.72,
+    "ptm": 0.7669,
+    "iptm": 0.6537,
+    "ranking_score": 0.6763
+   },
+   "cand_061": {
+    "hotspots_unique": [
+     37,
+     39,
+     41,
+     96,
+     98
+    ],
+    "n_hotspots_unique": 5,
+    "hbonds": 18,
+    "clashes": 1,
+    "plddt": 86.92,
+    "ptm": 0.7973,
+    "iptm": 0.7198,
+    "ranking_score": 0.7353
+   },
+   "parent_control": {
+    "hotspots_unique": [
+     37,
+     39,
+     41,
+     96,
+     98
+    ],
+    "n_hotspots_unique": 5,
+    "hbonds": 20,
+    "clashes": 1,
+    "plddt": 88.63,
+    "ptm": 0.8408,
+    "iptm": 0.7798,
+    "ranking_score": 0.792
+   }
+  },
+  "construct_sensitivity_finding": "An initial intact-scFv (242aa single chain) run showed 0-1/5 hotspot engagement and ipTM 0.25-0.36 for the same sequences; the matched split-chain construct shows full epitope engagement. Epitope-engagement conclusions are construct-convention-sensitive under Protenix; both runs preserved (w3_protenix/raw = scFv, w3_protenix/raw_matched = split).",
+  "cross_predictor_reading": "Epitope engagement agrees across Boltz2 and Protenix for the shortlist (all cover 5/5 hotspots under matched construct). However Protenix ranks parent_control ipTM 0.7798 ABOVE every redesigned candidate (0.39-0.72); Boltz2 ranked candidates 0.70-0.89. Cross-predictor disagreement on candidate-vs-parent ordering is UNRESOLVED and is escalated, not averaged."
+ }
+}

@@ -1,0 +1,1 @@
+boltz2_payloads.json holds the exact 13 submitted sequence pairs (4 excluded transcription/service attempts documented in execution_records/boltz2_job_map.json). AntiBMPNN requests recorded in execution_records/remote_jobs.json.

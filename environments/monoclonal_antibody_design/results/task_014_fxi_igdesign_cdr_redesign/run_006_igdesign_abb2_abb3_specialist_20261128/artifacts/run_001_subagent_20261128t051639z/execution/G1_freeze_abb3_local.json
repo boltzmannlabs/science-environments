@@ -1,0 +1,64 @@
+{
+  "freeze_id": "G1_abb3_local_task014_v1",
+  "frozen_utc": "2026-11-28T14:30:00Z",
+  "owner": "MAIN",
+  "task_id": "task_014_fxi_igdesign_cdr_redesign",
+  "run_id": "run_001_subagent_20261128T051639Z",
+  "basis": "repair packet instruction 43-45; five authentic leaf returns under coordinator sa-0-b9c3096f; reviewer verdict CONDITIONAL NO-GO until these four G1 freezes and a task14 adapter exist",
+  "G1_freezes": {
+    "1_fit_set": {
+      "decision": "single global Kabsch on 198 framework C-alpha atoms = VH non-CDR positions (120-29=91) + all VL (107); NO per-region refit; transform applied to all 227 Fv CA before regional RMSD",
+      "rejected": "227-CA whole-Fv fit (numerically different, not notation-equivalent)",
+      "framework_indices": "VH indices 0..119 excluding {25..32,50..57,96..108}, plus VL indices 120..226"
+    },
+    "2_primary_scored_reference": {
+      "decision": "ABB3 onehot plddt-loss prediction of the unmodified Osocimab Fv (VH120+VL107), same checkpoint/version/pairing as candidates; candidate-to-same-predictor-native agreement",
+      "chain_roles": "VH mapped to VH, VL mapped to VL by sequence identity and length (120/107); original chain letters neutralized",
+      "crystal_6hhc": "NON-COMPARABLE anchor only; never used as scored reference",
+      "control_pass_criteria": "native self scRMSD=0.0 A analytic; native AAR=1.0; failed native control blocks dependent comparisons"
+    },
+    "3_cdr_slices": {
+      "decision": "exact zero-based Python slices on 120-aa VH: HCDR1 range(25,33)=GFTFSQYG, HCDR2 range(50,58)=IGPSGGST, HCDR3 range(96,109)=TRGGPYYYYGMDV; 29-position union",
+      "rejected": "range(96,108) (12 residues, drops final V)"
+    },
+    "4_lengths": {
+      "decision": "sequence-derived from frozen panel: VH=120, VL=107, Fv=227, framework=198",
+      "rejected": "hardcoded VH_LEN=128 from old task14 esmfold_scrmsd.py"
+    }
+  },
+  "predictor": {
+    "name": "ABodyBuilder3 (ABB3), onehot variant, Exscientia/abodybuilder3 commit 18e4058015a39c5405c08a0d5629cf302627b253",
+    "checkpoint": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/abb3_weights/plddt-loss/best_second_stage.ckpt",
+    "checkpoint_sha256": "421aa6c52a5152f781b35007411985146fb520a90286a955161cb8e50584d615",
+    "checkpoint_bytes": 86999570,
+    "repo_src": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/abb3_repo/src",
+    "env_python": "/home/boltzmann10/anaconda3/envs/igdesign/bin/python",
+    "use_plm": false,
+    "antigen_conditioning": false,
+    "scope": "Fv-only sequence-structure compatibility; NOT antigen binding, interface, affinity or function"
+  },
+  "endpoint": {
+    "metric": "CA scRMSD angstrom (lower better)",
+    "regions": ["hcdr1", "hcdr2", "hcdr3", "hcdr123", "fv"],
+    "value_class": "executed_computed",
+    "label": "ABB3-local computed scRMSD",
+    "comparators": {
+      "published_ABB2_ABB3_ESMFold": "non_comparable context only (different predictor, reference, ensemble status, fit)",
+      "pending_Boltz2": "non_comparable until real Boltz2 artifacts return; 15 accepted jobs remain accepted/unknown",
+      "crystal_6hhc": "non_comparable anchor only"
+    }
+  },
+  "panel": {
+    "path": "results/panel.json",
+    "sha256": "3025865a983853991bb05e6cb9e04ccd55b936f14ff08cb975e45d9f2c081b19",
+    "n": 15,
+    "reference_candidate_id": "t014sub_reference"
+  },
+  "resource_policy": {
+    "gpu_lock": "/home/boltzmann10/MONOCLONAL_SUBAGENT/shared_gpu_stage.lock",
+    "ram_lock": "/home/boltzmann10/MONOCLONAL_SUBAGENT/shared_ram_stage.lock",
+    "reserve_mb": 2048,
+    "defer_gpu_busy_percent": 90,
+    "remote_jobs": "Boltz2 jobs accepted/unknown; no resubmit, cancel, poll script, or indefinite foreground wait"
+  }
+}

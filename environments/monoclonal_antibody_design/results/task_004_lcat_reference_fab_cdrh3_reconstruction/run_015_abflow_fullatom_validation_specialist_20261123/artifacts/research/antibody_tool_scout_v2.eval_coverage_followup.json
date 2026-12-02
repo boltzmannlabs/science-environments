@@ -1,0 +1,131 @@
+{
+ "schema_version": "2.0",
+ "task_id": "task_004_lcat_reference_fab_cdrh3_reconstruction",
+ "run_id": "research_20261123",
+ "phase": "research",
+ "worker": "antibody-tool-scout-v2",
+ "parent_native_run_id": "sa-0-5126e501",
+ "status": "completed",
+ "scientific_execution_performed": false,
+ "findings": [
+  {
+   "finding_id": "scout/evalcov-cluster1-sequence-recovery",
+   "affected_stages": ["evaluation", "execution", "result_analysis"],
+   "owner": "MAIN",
+   "severity": "info",
+   "claim": "CLUSTER 1 VERDICT: COVERED-CONDITIONAL (local verified route; no missing grant). (a) Position-wise AAR over the 19 masked IMGT CDR-H3 positions with insertion-code-aware correspondence is covered by the executed prior-campaign stack /home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/phase3_eval/p3_lib.py (parse_pdb/chain_seq preserve icodes; proven on the exact token set 105-117 incl. 111A-C/112A-C in the 2026-11-19 evaluation) driven by p3_run.py; denominator 19, no alignment/rotation. AbFlow cal_metrics.py (repo df39b478800e5117d4e58cd08b714755ec3d6ad2, sha256 7c4413ee83bbf09d5391883ac9d551d50b35c11be2d737b0741f1fd513d75cdf) is the protocol-matched AAR/CAAR implementation but operates only inside AbFlow AgAbComplex loading. (b) CAAR: BOTH cutoff options have verified evidence this session: paper-matched <6.6 A is CONTACT_DIST=6.6 at configs.py line 31 (sha256 540460b3dc870f5157e23c9283a353ff17289e02d82cfd3422decafcd2162236, comment confirms residue-interaction rule), and the prior 5.0 A heavy-atom set is frozen in native_contact_set.json (7 positions {111, 111A, 111B, 111C, 112A, 112B, 112C}, constant-denominator note). (c) Full-chain sequence diff for zero out-of-mask edits on C/B uses the same chain_seq route, with Boltzmann job Antibody_Numbering (AbNumber, IMGT scheme) available as annotation cross-check. Residual gap: MAIN must declare ONE contact cutoff per lane before evaluation and freeze p3_lib.py+p3_run.py hashes; cyclic-CAAR variants remain unavailable and must never be reported as zero.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/phase3_eval/p3_lib.py",
+    "/home/boltzmann10/lcat_task004/AbFlow/cal_metrics.py",
+    "/home/boltzmann10/lcat_task004/AbFlow/configs.py",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/phase3_eval/native_contact_set.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/research/monoclonal_benchmark_analyst.research.json (sha256 895f7a54e2f47802b533a3d382966238cc7fe6538f197346b3adab31b5e78de4, native run sa-0-2c0ac4c3)"
+   ],
+   "uncertainty": "cal_metrics.py route was code-inspected, not executed; its residue correspondence depends on AbFlow data structures (data/pdb_utils AgAbComplex). p3 route is executed-once (2026-11-19) but protocol-level, not package-pinned. Which cutoff MAIN declares changes CAAR values non-interchangeably."
+  },
+  {
+   "finding_id": "scout/evalcov-cluster2-structural-metrics",
+   "affected_stages": ["evaluation", "execution", "result_analysis"],
+   "owner": "MAIN",
+   "severity": "warning",
+   "claim": "CLUSTER 2 VERDICT: PARTIAL. EP3a (whole-Fv in-place CA RMSD, chains C+B, antigen excluded, no superposition): covered twice — cal_metrics.py emits key 'RMSD(CA) aligned' = compute_rmsd(gt_x, pred_x, aligned=False) over heavy+light CA (the misleading key name is confirmed in code; no alignment is applied) and p3_lib has the same identity-frame computation (executed prior). EP3c (in-place 19-residue H3-only CA RMSD): cal_metrics per-CDR 'RMSD(CA) CDR{cdr} aligned' variant (aligned=False) plus executed p3 route (prior H3 placement RMSDs 14.47/14.58 A were exactly this variant). Kabsch primitives verified: evaluation/rmsd.py kabsch/kabsch_rotation (comment: validated with kabsch from RefineGNN; sha256 3aafff18b73eb51707f2fd9843bdb95ceb4604c933d599551754b8128374d014) and p3_lib.kabsch. EP3b (Kabsch-fit-on-H3-then-RMSD-over-entire-complex): NO implementation exists anywhere in the AbFlow repo or prior stacks — a fresh labeled implementation is required (blocker). EP4 (TM-score merged Fv, 0-1): bundled binary /home/boltzmann10/lcat_task004/AbFlow/evaluation/TMscore (executable, sha256 6564b46863d9f5ec85c89751d6fe5fed77fbcb5fe44a2e0e4d69a493cd07a0fc) + wrapper evaluation/tm_score.py (merge_to_one_chain then TMscore, regex-parsed 0-1 score) — present but NOT executed via the repo route in any prior campaign; the executed p3 TM reimplementation previously emitted raw sums normalized only by L_norm division, the exact artifact the analyst warned against — the fresh driver must emit the 0-1 normalized value. EP5 (all-atom lDDT agreement-to-reference): evaluation/lddt.py (sha256 717ff50d3473f4c0f27cf133e3c0dfaa18fa52556d4ffd391f11bfc3660d8d26) shells out to an 'lddt' CLI with -x via os.system — that binary is NOT on the system PATH; it EXISTS at /home/boltzmann10/anaconda3/envs/abflow_benchmark/bin/lddt, so the repo route is executable only with the abflow_benchmark env PATH activated (or absolute-path invocation); fallback is the executed p3 Mariani-2013 reimplementation. Boltzmann supplementary: tm_align (first-chain-only — needs per-chain splitting for 3-chain 5BV7 complexes) and Mol_Probity (geometry, measurement_only). EP3d/EP3e are multi-CDR-track only (out of Track-H3 scope): per-CDR Kabsch exists in cal_metrics ('RMSD(CA) CDR' aligned=True); a full-atom endpoint would be another fresh implementation.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/lcat_task004/AbFlow/cal_metrics.py",
+    "/home/boltzmann10/lcat_task004/AbFlow/evaluation/rmsd.py",
+    "/home/boltzmann10/lcat_task004/AbFlow/evaluation/tm_score.py",
+    "/home/boltzmann10/lcat_task004/AbFlow/evaluation/lddt.py",
+    "/home/boltzmann10/lcat_task004/AbFlow/evaluation/TMscore",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/phase3_eval/p3_lib.py"
+   ],
+   "uncertainty": "Bundled TMscore and the abflow_benchmark lddt binary exact versions are unpinned — MAIN must capture version strings/file hashes at evaluation time. tm_align multi-chain ZIP behavior untested. EP3b fitness rests on verified Kabsch primitives but the composite metric itself is unaudited until written and hashed."
+  },
+  {
+   "finding_id": "scout/evalcov-cluster3-interface-metrics",
+   "affected_stages": ["evaluation", "execution", "result_analysis"],
+   "owner": "MAIN",
+   "severity": "warning",
+   "claim": "CLUSTER 3 VERDICT: PARTIAL — v1 covered with setup pinning, v2 NOT AVAILABLE. EP6 DockQ v1 AbFlow Table-1 form (CDR-H3-only pseudo-chain vs antigen, explicit chain mapping): implementation verified in two layers — evaluation/dockq.py (sha256 6c81b0a5dbddcbd52d93365292b56ffb6bb6d4e1679548f90de5f0c3c5fe1576) implements cdrh3_only=True by splicing get_cdr() into the antigen peptides and calling 'DockQ --mapping <mod_chains>:<ref_chains>'; the bundled DockQ/DockQ.py (sha256 c89dd07e9a45f5368c6758fead2a10bc742ccfb20b43e320aae3ac481950ce24) is the v1 lineage CLI (Basu & Wallner reference banner; supports -native_chain1/-native_chain2/-model_chain1/-no_needle; Biopython 1.79 verified importable in abflow_benchmark). SETUP CONSTRAINT: the wrapper invokes a bare 'DockQ' command and NO conda env exposes a DockQ binary (only lddt exists, in abflow_benchmark) — the repo route runs only with the repo DockQ/ directory on PATH or direct 'python DockQ/DockQ.py' invocation; MAIN must pin the invocation form. EP6 DockQ v2 (Mirabello & Wallner 2024): NO executable endpoint — pip dockq absent from system python, abflow_benchmark (ModuleNotFoundError verified this session) and all broad-pass-checked envs; ToolUniverse is keyless with no metric capability; no Boltzmann DockQ job exists. Missing grant: MAIN approval for a setup-required pip install of the dockq v2 package into a declared env, or an explicit v1-only decision. EP7 interface contacts + clash fraction: covered by executed p3 route — p3_lib.residue_contact_pairs(cutoff parameter) and clash_fraction(thresh=2.0) with pair denominators; Boltzmann Prodigy supplementary on supplied complexes.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/lcat_task004/AbFlow/evaluation/dockq.py",
+    "/home/boltzmann10/lcat_task004/AbFlow/DockQ/DockQ.py",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/phase3_eval/p3_lib.py",
+    "/home/boltzmann10/anaconda3/envs/abflow_benchmark/bin (lddt present, DockQ absent)"
+   ],
+   "uncertainty": "Bundled DockQ.py exact sub-version vs the paper's runs is unpinnable from the manuscript (analyst already records this); v1-vs-v2 values are expected to differ (paper aggregate 0.423 v1 vs 0.339 v2). The cdrh3_only pseudo-chain form materially changes the value and must be labeled per run."
+  },
+  {
+   "finding_id": "scout/evalcov-cluster4-constraints-integrity",
+   "affected_stages": ["generation", "evaluation", "execution", "result_review"],
+   "owner": "MAIN",
+   "severity": "info",
+   "claim": "CLUSTER 4 VERDICT: COVERED (lightweight local scripting; no missing grant, no GPU). EP8 constraint compliance: out-of-mask edit detection via p3_lib.chain_seq full-chain diff on C/B (executed prior; prior evaluator kept the dual record of sequence-level zero-edit plus declared framework-coordinate regeneration); window CA-CA spacing via p3_lib.consecutive_ca (<=4.2 A threshold must be re-declared in the fresh run config); chain pairing C+B and CDR-boundary tokens are fixed by the audited gate record masked_input_gate.json (sha256 e8592f06b6d116a84e06d913a625df0fd90f75b6735b76987f68313952c95c4e, mask = chain C IMGT 105-117 incl. icodes, 19 residues); antigen L4F/N5D verification has direct precedent in the same gate; Boltzmann Antibody_Numbering (IMGT) and Mol_Probity are supplementary cross-checks. EP9 evidence integrity: freeze-manifest tooling (per-candidate sequence+structure sha256 + timestamps BEFORE native-recovery evaluation), reference-exposure ledger and per-candidate-vs-aggregate separation are plain scripting conventions — sha256sum hashing was itself exercised this session for every endpoint listed in artifacts. Violations must reject with reason (gate-script behavior, precedent in the 11-check 2026-11-19 gate).",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/masked_input/masked_input_gate.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/phase3_eval/p3_lib.py",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/MAIN_decisions_freeze_rules.md"
+   ],
+   "uncertainty": "Validity thresholds (4.2 A CA-CA) follow prior-campaign gates and need re-declaration, not re-derivation. Exposure auditing of generator checkpoints against 5BV7 remains out of scope (unverified exposure)."
+  },
+  {
+   "finding_id": "scout/evalcov-exception-swallowing-override",
+   "affected_stages": ["evaluation", "result_analysis", "result_review"],
+   "owner": "MAIN",
+   "severity": "warning",
+   "claim": "Code-level hazard for EP9: AbFlow cal_metrics.py (sha256 7c4413ee83bbf09d5391883ac9d551d50b35c11be2d737b0741f1fd513d75cdf) wraps its DockQ call in 'except Exception ... set to 0' — reusing the repo evaluator unchanged would coerce DockQ failures to 0, exactly the exception-swallowing the benchmark analyst prohibits. The fresh evaluation driver must instead record the failure and exclude the candidate from the DockQ lane; the prior fresh evaluator already set the correct precedent by emitting 'UNAVAILABLE (antigen pose passthrough; no independent docking)' rather than 0 for wf3.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/lcat_task004/AbFlow/cal_metrics.py",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/eval/evaluate_fresh_v3.py"
+   ],
+   "uncertainty": "None on the code behavior (read verbatim); scope limited to the DockQ try/except — no audit of other silent-fallback paths in the repo stack was performed."
+  },
+  {
+   "finding_id": "scout/evalcov-overall-decision-and-freeze-list",
+   "affected_stages": ["evaluation", "execution", "preflight"],
+   "owner": "MAIN",
+   "severity": "warning",
+   "claim": "OVERALL DECISION: the local reimplementation route + partial Boltzmann evaluators does NOT satisfy all four clusters as-is. Clusters 1 and 4 are covered by verified local endpoints (with declarations); cluster 2 has one hard gap (EP3b fresh implementation) plus two setup pins (lddt binary only in abflow_benchmark env; TM 0-1 normalization); cluster 3 has one hard gap (DockQ v2 absent everywhere) plus one setup pin (repo DockQ wrapper needs PATH/direct-python invocation). Before S5 evaluation is valid MAIN must FREEZE: (1) evaluator file set + sha256 — p3_lib.py ca6118541c924119c15e74ec892836b610bf02f828a4d1a094cfeec5e8414119, p3_run.py f28f7999321eedfba98726746814b082e8192a5c58b3f904972c6c96be373301, cal_metrics.py 7c4413ee..., configs.py 540460b3..., evaluation/{tm_score,lddt,dockq,rmsd}.py and TMscore binary, DockQ/DockQ.py c89dd07e... — at repo commit df39b478800e5117d4e58cd08b714755ec3d6ad2; (2) the CAAR contact cutoff (6.6 A paper-matched vs 5.0 A prior 7-position set) per lane; (3) DockQ version + pseudo-complex form + explicit chain mapping (C/B vs A; bundled v1 sha c89dd07e...) and the v2 disposition; (4) the lddt invocation env (abflow_benchmark PATH) or the labeled p3 reimplementation; (5) EP3b fresh implementation script + hash, labeled 'RMSD complex @H3-align'; (6) the exception-override behavior for DockQ failures. Only an approved pip dockq v2 install (or recorded v1-only decision) and the EP3b script remain as prerequisites beyond freezing.",
+   "basis": "interpretation",
+   "sources": [
+    "/home/boltzmann10/lcat_task004/AbFlow (git df39b478800e5117d4e58cd08b714755ec3d6ad2)",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/phase3_eval/",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/research/antibody_tool_scout_v2.research.json (sha256 039774eccab1cd62abaf9e120aef23057ac9c0eea4999251a8581b7f92d4780e, native run sa-0-f066ae4b)"
+   ],
+   "uncertainty": "Freeze list is scoped to evaluation validity for Track-H3; if MAIN declares an additional multi-CDR track, EP3d/EP3e endpoints need their own freeze entries. Binary version strings (TMscore, lddt, DockQ sub-version) are only capturable at run time."
+  }
+ ],
+ "artifacts": [
+  {"path": "/home/boltzmann10/lcat_task004/AbFlow/cal_metrics.py", "sha256": "7c4413ee83bbf09d5391883ac9d551d50b35c11be2d737b0741f1fd513d75cdf"},
+  {"path": "/home/boltzmann10/lcat_task004/AbFlow/configs.py", "sha256": "540460b3dc870f5157e23c9283a353ff17289e02d82cfd3422decafcd2162236"},
+  {"path": "/home/boltzmann10/lcat_task004/AbFlow/evaluation/tm_score.py", "sha256": "8cd2dc489aba98b66e2edd2b0b5b8e32873a424d58de49a454a671b7bb0d9b89"},
+  {"path": "/home/boltzmann10/lcat_task004/AbFlow/evaluation/lddt.py", "sha256": "717ff50d3473f4c0f27cf133e3c0dfaa18fa52556d4ffd391f11bfc3660d8d26"},
+  {"path": "/home/boltzmann10/lcat_task004/AbFlow/evaluation/dockq.py", "sha256": "6c81b0a5dbddcbd52d93365292b56ffb6bb6d4e1679548f90de5f0c3c5fe1576"},
+  {"path": "/home/boltzmann10/lcat_task004/AbFlow/evaluation/rmsd.py", "sha256": "3aafff18b73eb51707f2fd9843bdb95ceb4604c933d599551754b8128374d014"},
+  {"path": "/home/boltzmann10/lcat_task004/AbFlow/evaluation/TMscore", "sha256": "6564b46863d9f5ec85c89751d6fe5fed77fbcb5fe44a2e0e4d69a493cd07a0fc"},
+  {"path": "/home/boltzmann10/lcat_task004/AbFlow/DockQ/DockQ.py", "sha256": "c89dd07e9a45f5368c6758fead2a10bc742ccfb20b43e320aae3ac481950ce24"},
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/phase3_eval/p3_lib.py", "sha256": "ca6118541c924119c15e74ec892836b610bf02f828a4d1a094cfeec5e8414119"},
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/phase3_eval/p3_run.py", "sha256": "f28f7999321eedfba98726746814b082e8192a5c58b3f904972c6c96be373301"},
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/phase3_eval/native_contact_set.json", "sha256": "a7fe38e13f4ef8da71e970a1c56899134ecc1329802d62627c811ac8b091e83d"},
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/masked_input/masked_input_gate.json", "sha256": "e8592f06b6d116a84e06d913a625df0fd90f75b6735b76987f68313952c95c4e"},
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/research/monoclonal_benchmark_analyst.research.json", "sha256": "895f7a54e2f47802b533a3d382966238cc7fe6538f197346b3adab31b5e78de4"}
+ ],
+ "blockers": [
+  {
+   "stage": "evaluation",
+   "reason": "EP3b (Kabsch fit on CDR-H3 then RMSD over the entire antigen-antibody complex, Sec 5.2 variant) has no released or prior-campaign implementation: absent from AbFlow repo (cal_metrics.py and evaluation/ contain only in-place and per-region variants) and from the p3 stack.",
+   "owner": "MAIN",
+   "next_action": "Write and freeze a labeled fresh implementation 'RMSD complex @H3-align' on the verified Kabsch primitives (evaluation/rmsd.py kabsch or p3_lib.kabsch), recording script path + sha256 in the run config before S5 evaluation."
+  },
+  {
+   "stage": "evaluation",
+   "reason": "DockQ v2 (Mirabello & Wallner 2024) has no executable endpoint: pip dockq absent from system python and abflow_benchmark (ModuleNotFoundError verified this session) and from all broad-pass-checked environments; ToolUniverse keyless with no metric capability; no Boltzmann DockQ job exists.",
+   "owner": "MAIN",
+   "next_action": "Either approve a setup-required pip install of the dockq v2 package into a declared environment (then pin version + sha256), or record an explicit v1-only decision (bundled DockQ/DockQ.py sha256 c89dd07e9a45f5368c6758fead2a10bc742ccfb20b43e320aae3ac481950ce24, cdrh3-only pseudo-chain form, explicit chain mapping) with the paper v1-vs-v2 aggregate delta labeled as context."
+  }
+ ],
+ "next_action": "MAIN records the evaluation-contract freeze (evaluator script paths + sha256 set, CAAR cutoff declaration per lane, DockQ version/pseudo-chain form/chain mapping, lddt invocation env, TM 0-1 normalization, DockQ failure-exclusion override), resolves the two blockers (EP3b fresh implementation; DockQ v2 install approval or v1-only decision), then proceeds to masked-input rebuild and generation under the freeze rules; broad-pass record and all other files remain unmodified."
+}

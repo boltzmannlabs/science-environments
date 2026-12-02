@@ -1,0 +1,1426 @@
+{
+  "session": {
+    "id": "20261128_052008_e63d41",
+    "title": "task17_subagent",
+    "model": "hy4-flash-free",
+    "cwd": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z"
+  },
+  "saved_settings": {
+    "provider": null,
+    "yolo_mode": true,
+    "reasoning_config": {
+      "enabled": true,
+      "effort": "xhigh"
+    },
+    "skills": null
+  },
+  "saved_specialist_names": [
+    "antibody-design-analyst",
+    "antibody-evidence-reviewer",
+    "antibody-specialist",
+    "antibody-specialist-v2",
+    "antibody-tool-evidence-scout",
+    "antibody-tool-scout-v2",
+    "antibody-workflow-scientist",
+    "antibody-workflow-scientist-v2",
+    "antigen-research-scientist",
+    "antigen-researcher-v2",
+    "monoclonal-antibody-design",
+    "monoclonal-benchmark-analyst",
+    "monoclonal-evidence-reviewer-v2",
+    "monoclonal-research-coordinator",
+    "qa-reader",
+    "qa-reviewer",
+    "qa-team"
+  ],
+  "usage": [
+    {
+      "model": "hy4-flash-free",
+      "billing_provider": "opencode-go",
+      "task": "",
+      "api_call_count": 593,
+      "input_tokens": 2671610,
+      "output_tokens": 129673,
+      "cache_read_tokens": 153812992,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 2447,
+      "first_seen": 1795843220.7415714,
+      "last_seen": 1795874642.0527444
+    },
+    {
+      "model": "hy4-flash-free",
+      "billing_provider": "opencode-go",
+      "task": "title_generation",
+      "api_call_count": 1,
+      "input_tokens": 439,
+      "output_tokens": 1352,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 1316,
+      "first_seen": 1795843220.8368585,
+      "last_seen": 1795843220.8368585
+    },
+    {
+      "model": "hy4-flash-free",
+      "billing_provider": "opencode-go",
+      "task": "background_review",
+      "api_call_count": 141,
+      "input_tokens": 417374,
+      "output_tokens": 144853,
+      "cache_read_tokens": 45481984,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 116466,
+      "first_seen": 1795848305.1804972,
+      "last_seen": 1795873127.6753538
+    }
+  ],
+  "usage_scope": "Exact cumulative records for this native session, including its recorded tasks. Not an instrumented per-packaged-run token split.",
+  "per_run_tokens_available": false,
+  "declared_time_budget_minutes": null,
+  "stage_records": [
+    {
+      "id": "BUNDLE",
+      "workflow": "wf_hcdr3_only",
+      "fingerprint": "9798f5f65005dc79548d7603fbf5a4f3d29c21517d2830544ad6100cec271df2",
+      "spec": {
+        "command": [],
+        "cwd": ".",
+        "depends_on": [
+          "EVAL_AAR",
+          "GEN_HCDR3",
+          "GEN_HCDR123"
+        ],
+        "id": "BUNDLE",
+        "inputs": [
+          {
+            "from_stage": "EVAL_AAR",
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/raw/hcdr3_only_aar.json",
+            "role": "aar_hcdr3"
+          },
+          {
+            "from_stage": "EVAL_AAR",
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/raw/hcdr123_aar.json",
+            "role": "aar_hcdr123"
+          },
+          {
+            "from_stage": "GEN_HCDR3",
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/runs/hcdr3_only/results.csv",
+            "role": "samples_hcdr3"
+          },
+          {
+            "from_stage": "GEN_HCDR123",
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/runs/hcdr123/results.csv",
+            "role": "samples_hcdr123"
+          }
+        ],
+        "kind": "manual",
+        "note": "Structural E05 track will be executed/registered as a linked amendment stage if AF2 jobs succeed; released predictor rows remain context-only.",
+        "operation": "bundle_report_and_comparison",
+        "outputs": [
+          {
+            "path": "results/tnfrsf9_results/designed_sequences.fasta"
+          },
+          {
+            "path": "results/tnfrsf9_results/shortlist.csv"
+          },
+          {
+            "path": "results/tnfrsf9_results/metrics.json"
+          },
+          {
+            "path": "results/tnfrsf9_results/benchmark_comparison.csv"
+          },
+          {
+            "path": "results/tnfrsf9_results/report.md"
+          }
+        ],
+        "parameters": {
+          "outputs": [
+            "designed_sequences.fasta",
+            "shortlist.csv",
+            "metrics.json",
+            "benchmark_comparison.csv",
+            "report.md"
+          ],
+          "ranking": "prospective_independent_cross_entropy",
+          "released_values": "source_reported_context_only"
+        },
+        "required_endpoints": [
+          "E02",
+          "E05",
+          "E06"
+        ],
+        "resources": {
+          "cpu": 1,
+          "gpu": false,
+          "ram_mb": 512
+        },
+        "tool": "local_python",
+        "version": "1.0",
+        "workflow": "wf_hcdr3_only"
+      },
+      "state": "blocked",
+      "attempt": null,
+      "job_id": null,
+      "superseded_by": "BUNDLE_canonical",
+      "evidence": {
+        "artifacts": [
+          {
+            "path": "results/tnfrsf9_results/designed_sequences.fasta",
+            "sha256": "90c4d89b75c1b7d3d93fe5ca9de94c59027f735cdb88e4d5f4312c848b89775f",
+            "size": 6856
+          },
+          {
+            "path": "results/tnfrsf9_results/shortlist.csv",
+            "sha256": "292a6349502dec5acc7aa6e7f218a2f616c7c5deeaa466c3046717d8fe5abccf",
+            "size": 2655
+          },
+          {
+            "path": "results/tnfrsf9_results/metrics.json",
+            "sha256": "279fabe3ae20cb36005e753c00122682499ca777779d6093dbff277ea5d8d13f",
+            "size": 8191
+          },
+          {
+            "path": "results/tnfrsf9_results/benchmark_comparison.csv",
+            "sha256": "6ccf65f888ddf9c93a3dd342daddb8c5e65397aecde23c98327a827ba2eab602",
+            "size": 16510
+          },
+          {
+            "path": "results/tnfrsf9_results/report.md",
+            "sha256": "d34df2f0b0a17d7c2c34bdd1644d5542e83d78a21640da7210092ce4b2840e6b",
+            "size": 8506
+          }
+        ],
+        "endpoints": [
+          {
+            "control_id": "unmodified_reference",
+            "definition": "Sequence validity: edits confined to declared HCDR3-only or HCDR123 mask, entire VL and protected VH framework unchanged, loop lengths retained; zero violations.",
+            "evidence_path": "results/tnfrsf9_results/shortlist.csv",
+            "id": "E02",
+            "status": "computed",
+            "value": "0 off-mask edits; 21 unique records; VL and framework preserved"
+          },
+          {
+            "control_id": "recomputed_reference_control",
+            "definition": "Structural consistency: own-protocol AF2-multimer CA scRMSD (A) over HCDR1/HCDR2/HCDR3/HCDR123/Fv in Angstrom, lower better, identical atoms/alignment/regions and reference control; labelled NON-COMPARABLE to released predictor rows.",
+            "evidence_path": "results/tnfrsf9_results/metrics.json",
+            "id": "E05",
+            "status": "computed",
+            "value": "7 sequence-verified folds; reference control present; released values kept context-only"
+          },
+          {
+            "control_id": "recomputed_reference_control",
+            "definition": "Candidate ranking: prospective frozen rule within each declared scope over eligible nonduplicate pairs with reference control; retrospective oracle kept separate; no affinity claim.",
+            "evidence_path": "results/tnfrsf9_results/shortlist.csv",
+            "id": "E06",
+            "status": "computed",
+            "value": "per-scope prospective ranking by independent cross-entropy; 34/90 distinct CDR triples"
+          }
+        ],
+        "outcome": "success",
+        "summary": "Five-file antibody_design_bundle produced from genuine IgDesign samples, AAR computations, seven verified AF2-multimer folds and separately scoped released reference values; FASTA/shortlist CDR agreement verified programmatically."
+      },
+      "updated": 1795846104.5438383
+    },
+    {
+      "id": "BUNDLE_canonical",
+      "workflow": "wf_hcdr3_only",
+      "fingerprint": "6aedc93ec0c413b290e8d4ba969f98594c4ed1e41243b14e16222a70da9033b6",
+      "spec": {
+        "command": [],
+        "cwd": ".",
+        "depends_on": [
+          "EVAL_AAR",
+          "GEN_HCDR3",
+          "GEN_HCDR123"
+        ],
+        "id": "BUNDLE_canonical",
+        "inputs": [
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/raw/hcdr3_only_aar_manual.json",
+            "role": "aar_hcdr3",
+            "sha256": "f341babadcc13fb1fd84439b6e767edc75d83d06999c75a5d97d3a80b5528c40"
+          },
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/raw/hcdr123_aar_manual.json",
+            "role": "aar_hcdr123",
+            "sha256": "8dd9bb4523902091ec56fd99249711666a17f387c75dfa49051aa61738cba710"
+          }
+        ],
+        "kind": "manual",
+        "operation": "bundle_report_and_comparison",
+        "outputs": [
+          {
+            "path": "tnfrsf9_results/designed_sequences.fasta"
+          },
+          {
+            "path": "tnfrsf9_results/shortlist.csv"
+          },
+          {
+            "path": "tnfrsf9_results/metrics.json"
+          },
+          {
+            "path": "tnfrsf9_results/benchmark_comparison.csv"
+          },
+          {
+            "path": "tnfrsf9_results/report.md"
+          }
+        ],
+        "parameters": {
+          "note": "Byte-identical canonical deliverables at the task-expected root-level tnfrsf9_results/; same science as BUNDLE.",
+          "outputs": [
+            "designed_sequences.fasta",
+            "shortlist.csv",
+            "metrics.json",
+            "benchmark_comparison.csv",
+            "report.md"
+          ],
+          "ranking": "prospective_independent_cross_entropy",
+          "released_values": "source_reported_context_only"
+        },
+        "required_endpoints": [
+          "E02",
+          "E05",
+          "E06"
+        ],
+        "resources": {
+          "cpu": 1,
+          "gpu": false,
+          "ram_mb": 512
+        },
+        "tool": "local_python",
+        "version": "1.0",
+        "workflow": "wf_hcdr3_only"
+      },
+      "state": "blocked",
+      "attempt": null,
+      "job_id": null,
+      "superseded_by": "BUNDLE_canonical_final",
+      "evidence": {
+        "artifacts": [
+          {
+            "path": "tnfrsf9_results/designed_sequences.fasta",
+            "sha256": "90c4d89b75c1b7d3d93fe5ca9de94c59027f735cdb88e4d5f4312c848b89775f",
+            "size": 6856
+          },
+          {
+            "path": "tnfrsf9_results/shortlist.csv",
+            "sha256": "292a6349502dec5acc7aa6e7f218a2f616c7c5deeaa466c3046717d8fe5abccf",
+            "size": 2655
+          },
+          {
+            "path": "tnfrsf9_results/metrics.json",
+            "sha256": "279fabe3ae20cb36005e753c00122682499ca777779d6093dbff277ea5d8d13f",
+            "size": 8191
+          },
+          {
+            "path": "tnfrsf9_results/benchmark_comparison.csv",
+            "sha256": "6ccf65f888ddf9c93a3dd342daddb8c5e65397aecde23c98327a827ba2eab602",
+            "size": 16510
+          },
+          {
+            "path": "tnfrsf9_results/report.md",
+            "sha256": "d34df2f0b0a17d7c2c34bdd1644d5542e83d78a21640da7210092ce4b2840e6b",
+            "size": 8506
+          }
+        ],
+        "endpoints": [
+          {
+            "control_id": "unmodified_reference",
+            "definition": "Sequence validity: edits confined to declared HCDR3-only or HCDR123 mask, entire VL and protected VH framework unchanged, loop lengths retained; zero violations.",
+            "evidence_path": "tnfrsf9_results/shortlist.csv",
+            "id": "E02",
+            "status": "computed",
+            "value": "0 off-mask edits; 21 unique records"
+          },
+          {
+            "control_id": "recomputed_reference_control",
+            "definition": "Structural consistency: own-protocol AF2-multimer CA scRMSD (A) over HCDR1/HCDR2/HCDR3/HCDR123/Fv in Angstrom, lower better, identical atoms/alignment/regions and reference control; labelled NON-COMPARABLE to released predictor rows.",
+            "evidence_path": "tnfrsf9_results/metrics.json",
+            "id": "E05",
+            "status": "computed",
+            "value": "7 sequence-verified AF2 folds; reference control; released values context-only"
+          },
+          {
+            "control_id": "recomputed_reference_control",
+            "definition": "Candidate ranking: prospective frozen rule within each declared scope over eligible nonduplicate pairs with reference control; retrospective oracle kept separate; no affinity claim.",
+            "evidence_path": "tnfrsf9_results/shortlist.csv",
+            "id": "E06",
+            "status": "computed",
+            "value": "per-scope prospective ranking; 34/90 distinct CDR triples"
+          }
+        ],
+        "outcome": "success",
+        "summary": "Canonical five-file deliverable bundle at task-expected path, byte-identical to the verified results/ copy; genuine measured data only."
+      },
+      "updated": 1795846959.0160708
+    },
+    {
+      "id": "BUNDLE_canonical_final",
+      "workflow": "wf_hcdr3_only",
+      "fingerprint": "9b61d9e799fe318255ec9a81decdece79be97f81d61be86b8714cf52186d8e67",
+      "spec": {
+        "command": [],
+        "cwd": ".",
+        "depends_on": [
+          "EVAL_AAR",
+          "GEN_HCDR3",
+          "GEN_HCDR123"
+        ],
+        "id": "BUNDLE_canonical_final",
+        "inputs": [
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/raw/hcdr3_only_aar_manual.json",
+            "role": "aar_hcdr3",
+            "sha256": "f341babadcc13fb1fd84439b6e767edc75d83d06999c75a5d97d3a80b5528c40"
+          },
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/raw/hcdr123_aar_manual.json",
+            "role": "aar_hcdr123",
+            "sha256": "8dd9bb4523902091ec56fd99249711666a17f387c75dfa49051aa61738cba710"
+          }
+        ],
+        "kind": "manual",
+        "operation": "bundle_report_and_comparison",
+        "outputs": [
+          {
+            "path": "tnfrsf9_results/designed_sequences.fasta"
+          },
+          {
+            "path": "tnfrsf9_results/shortlist.csv"
+          },
+          {
+            "path": "tnfrsf9_results/metrics.json"
+          },
+          {
+            "path": "tnfrsf9_results/benchmark_comparison.csv"
+          },
+          {
+            "path": "tnfrsf9_results/report.md"
+          }
+        ],
+        "parameters": {
+          "note": "Corrected canonical deliverables mirrored from BUNDLE_corrected; identical bytes; required-output registration.",
+          "outputs": [
+            "designed_sequences.fasta",
+            "shortlist.csv",
+            "metrics.json",
+            "benchmark_comparison.csv",
+            "report.md"
+          ],
+          "ranking": "prospective_independent_cross_entropy",
+          "released_values": "source_reported_context_only"
+        },
+        "required_endpoints": [
+          "E02",
+          "E05",
+          "E06"
+        ],
+        "resources": {
+          "cpu": 1,
+          "gpu": false,
+          "ram_mb": 512
+        },
+        "tool": "local_python",
+        "version": "1.0",
+        "workflow": "wf_hcdr3_only"
+      },
+      "state": "blocked",
+      "attempt": null,
+      "job_id": null,
+      "superseded_by": "BUNDLE_final_docs",
+      "evidence": {
+        "artifacts": [
+          {
+            "path": "tnfrsf9_results/designed_sequences.fasta",
+            "sha256": "90c4d89b75c1b7d3d93fe5ca9de94c59027f735cdb88e4d5f4312c848b89775f",
+            "size": 6856
+          },
+          {
+            "path": "tnfrsf9_results/shortlist.csv",
+            "sha256": "74523ed49ea3c068ec1068219427da0a30f9ecdbd94e7f8dbb12eb4cf2357e48",
+            "size": 2655
+          },
+          {
+            "path": "tnfrsf9_results/metrics.json",
+            "sha256": "279fabe3ae20cb36005e753c00122682499ca777779d6093dbff277ea5d8d13f",
+            "size": 8191
+          },
+          {
+            "path": "tnfrsf9_results/benchmark_comparison.csv",
+            "sha256": "aabd4ebc8f2bf5aebb5df8293e960641335bc7dd057db96520d08690cf4f36b5",
+            "size": 17161
+          },
+          {
+            "path": "tnfrsf9_results/report.md",
+            "sha256": "d8367870ef36e41287621d35490b65fde6c1d3f28d76fefd825a440e93b6b948",
+            "size": 8599
+          }
+        ],
+        "endpoints": [
+          {
+            "control_id": "unmodified_reference",
+            "definition": "Sequence validity: edits confined to declared HCDR3-only or HCDR123 mask, entire VL and protected VH framework unchanged, loop lengths retained; zero violations.",
+            "evidence_path": "tnfrsf9_results/shortlist.csv",
+            "id": "E02",
+            "status": "computed",
+            "value": "0 off-mask edits; 21 unique records"
+          },
+          {
+            "control_id": "recomputed_reference_control",
+            "definition": "Structural consistency: own-protocol AF2-multimer CA scRMSD (A) over HCDR1/HCDR2/HCDR3/HCDR123/Fv in Angstrom, lower better, identical atoms/alignment/regions and reference control; labelled NON-COMPARABLE to released predictor rows.",
+            "evidence_path": "tnfrsf9_results/metrics.json",
+            "id": "E05",
+            "status": "computed",
+            "value": "7 sequence-verified folds; hcdr123 rank1 structural value UNAVAILABLE"
+          },
+          {
+            "control_id": "recomputed_reference_control",
+            "definition": "Candidate ranking: prospective frozen rule within each declared scope over eligible nonduplicate pairs with reference control; retrospective oracle kept separate; no affinity claim.",
+            "evidence_path": "tnfrsf9_results/shortlist.csv",
+            "id": "E06",
+            "status": "computed",
+            "value": "corrected prospective per-scope ranking; 34/90 distinct CDR triples"
+          }
+        ],
+        "outcome": "success",
+        "summary": "Final corrected canonical bundle at task-expected paths, byte-identical to results/ copy; structural attribution defect closed and independently verified against raw folds; n semantics clarified; prior bytes archived by runtime."
+      },
+      "updated": 1795847527.2059517
+    },
+    {
+      "id": "BUNDLE_corrected",
+      "workflow": "wf_hcdr3_only",
+      "fingerprint": "baeda11db38e92a3e69a70721706c9aec547e624f3d611527eb003167cb2f337",
+      "spec": {
+        "command": [],
+        "cwd": ".",
+        "depends_on": [
+          "EVAL_AAR",
+          "GEN_HCDR3",
+          "GEN_HCDR123"
+        ],
+        "id": "BUNDLE_corrected",
+        "inputs": [
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/raw/hcdr3_only_aar_manual.json",
+            "role": "aar_hcdr3",
+            "sha256": "f341babadcc13fb1fd84439b6e767edc75d83d06999c75a5d97d3a80b5528c40"
+          },
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/raw/hcdr123_aar_manual.json",
+            "role": "aar_hcdr123",
+            "sha256": "8dd9bb4523902091ec56fd99249711666a17f387c75dfa49051aa61738cba710"
+          }
+        ],
+        "kind": "manual",
+        "operation": "bundle_report_and_comparison",
+        "outputs": [
+          {
+            "path": "tnfrsf9_results_v2/designed_sequences.fasta"
+          },
+          {
+            "path": "tnfrsf9_results_v2/shortlist.csv"
+          },
+          {
+            "path": "tnfrsf9_results_v2/metrics.json"
+          },
+          {
+            "path": "tnfrsf9_results_v2/benchmark_comparison.csv"
+          },
+          {
+            "path": "tnfrsf9_results_v2/report.md"
+          }
+        ],
+        "parameters": {
+          "note": "Post-review corrected canonical deliverables; shortlist structural attribution remapped by actual sequence identity; n_semantics clarified; byte-identical results/ copy.",
+          "outputs": [
+            "designed_sequences.fasta",
+            "shortlist.csv",
+            "metrics.json",
+            "benchmark_comparison.csv",
+            "report.md"
+          ],
+          "ranking": "prospective_independent_cross_entropy",
+          "released_values": "source_reported_context_only"
+        },
+        "required_endpoints": [
+          "E02",
+          "E05",
+          "E06"
+        ],
+        "resources": {
+          "cpu": 1,
+          "gpu": false,
+          "ram_mb": 512
+        },
+        "tool": "local_python",
+        "version": "1.0",
+        "workflow": "wf_hcdr3_only"
+      },
+      "state": "blocked",
+      "attempt": null,
+      "job_id": null,
+      "superseded_by": "BUNDLE_canonical_final",
+      "evidence": {
+        "artifacts": [
+          {
+            "path": "tnfrsf9_results_v2/designed_sequences.fasta",
+            "sha256": "90c4d89b75c1b7d3d93fe5ca9de94c59027f735cdb88e4d5f4312c848b89775f",
+            "size": 6856
+          },
+          {
+            "path": "tnfrsf9_results_v2/shortlist.csv",
+            "sha256": "74523ed49ea3c068ec1068219427da0a30f9ecdbd94e7f8dbb12eb4cf2357e48",
+            "size": 2655
+          },
+          {
+            "path": "tnfrsf9_results_v2/metrics.json",
+            "sha256": "279fabe3ae20cb36005e753c00122682499ca777779d6093dbff277ea5d8d13f",
+            "size": 8191
+          },
+          {
+            "path": "tnfrsf9_results_v2/benchmark_comparison.csv",
+            "sha256": "aabd4ebc8f2bf5aebb5df8293e960641335bc7dd057db96520d08690cf4f36b5",
+            "size": 17161
+          },
+          {
+            "path": "tnfrsf9_results_v2/report.md",
+            "sha256": "d8367870ef36e41287621d35490b65fde6c1d3f28d76fefd825a440e93b6b948",
+            "size": 8599
+          }
+        ],
+        "endpoints": [
+          {
+            "control_id": "unmodified_reference",
+            "definition": "Sequence validity: edits confined to declared HCDR3-only or HCDR123 mask, entire VL and protected VH framework unchanged, loop lengths retained; zero violations.",
+            "evidence_path": "tnfrsf9_results_v2/shortlist.csv",
+            "id": "E02",
+            "status": "computed",
+            "value": "0 off-mask edits; 21 unique records"
+          },
+          {
+            "control_id": "recomputed_reference_control",
+            "definition": "Structural consistency: own-protocol AF2-multimer CA scRMSD (A) over HCDR1/HCDR2/HCDR3/HCDR123/Fv in Angstrom, lower better, identical atoms/alignment/regions and reference control; labelled NON-COMPARABLE to released predictor rows.",
+            "evidence_path": "tnfrsf9_results_v2/metrics.json",
+            "id": "E05",
+            "status": "computed",
+            "value": "7 sequence-verified folds; hcdr123 rank1 UNAVAILABLE; released values context-only"
+          },
+          {
+            "control_id": "recomputed_reference_control",
+            "definition": "Candidate ranking: prospective frozen rule within each declared scope over eligible nonduplicate pairs with reference control; retrospective oracle kept separate; no affinity claim.",
+            "evidence_path": "tnfrsf9_results_v2/shortlist.csv",
+            "id": "E06",
+            "status": "computed",
+            "value": "prospective per-scope ranking; corrected structural attribution"
+          }
+        ],
+        "outcome": "success",
+        "summary": "Post-review corrected bundle at versioned path: shortlist structural attribution remapped by actual sequence identity, rank1 UNAVAILABLE, n_semantics clarified; verified against raw folds."
+      },
+      "updated": 1795847006.7480772
+    },
+    {
+      "id": "BUNDLE_final_docs",
+      "workflow": "wf_hcdr3_only",
+      "fingerprint": "d89593c1eedad0d1dc39eba833fe30b640486df01483b4ec2591ec0c4508ff93",
+      "spec": {
+        "command": [],
+        "cwd": ".",
+        "depends_on": [
+          "EVAL_AAR",
+          "GEN_HCDR3",
+          "GEN_HCDR123"
+        ],
+        "id": "BUNDLE_final_docs",
+        "inputs": [
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/raw/hcdr3_only_aar_manual.json",
+            "role": "aar_hcdr3",
+            "sha256": "f341babadcc13fb1fd84439b6e767edc75d83d06999c75a5d97d3a80b5528c40"
+          },
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/raw/hcdr123_aar_manual.json",
+            "role": "aar_hcdr123",
+            "sha256": "8dd9bb4523902091ec56fd99249711666a17f387c75dfa49051aa61738cba710"
+          }
+        ],
+        "kind": "manual",
+        "operation": "bundle_report_and_comparison",
+        "outputs": [
+          {
+            "path": "tnfrsf9_results/designed_sequences.fasta"
+          },
+          {
+            "path": "tnfrsf9_results/shortlist.csv"
+          },
+          {
+            "path": "tnfrsf9_results/metrics.json"
+          },
+          {
+            "path": "tnfrsf9_results/benchmark_comparison.csv"
+          },
+          {
+            "path": "tnfrsf9_results/report.md"
+          }
+        ],
+        "parameters": {
+          "documentation_correction": "report.md rank3 narrative mutation count 4 to 5 to match shortlist and FASTA; no measured value changed",
+          "note": "Corrected canonical deliverables mirrored from BUNDLE_corrected; identical bytes; required-output registration.",
+          "outputs": [
+            "designed_sequences.fasta",
+            "shortlist.csv",
+            "metrics.json",
+            "benchmark_comparison.csv",
+            "report.md"
+          ],
+          "ranking": "prospective_independent_cross_entropy",
+          "released_values": "source_reported_context_only"
+        },
+        "required_endpoints": [
+          "E02",
+          "E05",
+          "E06"
+        ],
+        "resources": {
+          "cpu": 1,
+          "gpu": false,
+          "ram_mb": 512
+        },
+        "tool": "local_python",
+        "version": "1.0",
+        "workflow": "wf_hcdr3_only"
+      },
+      "state": "completed",
+      "attempt": null,
+      "job_id": null,
+      "superseded_by": null,
+      "evidence": {
+        "artifacts": [
+          {
+            "path": "tnfrsf9_results/designed_sequences.fasta",
+            "sha256": "90c4d89b75c1b7d3d93fe5ca9de94c59027f735cdb88e4d5f4312c848b89775f",
+            "size": 6856
+          },
+          {
+            "path": "tnfrsf9_results/shortlist.csv",
+            "sha256": "74523ed49ea3c068ec1068219427da0a30f9ecdbd94e7f8dbb12eb4cf2357e48",
+            "size": 2655
+          },
+          {
+            "path": "tnfrsf9_results/metrics.json",
+            "sha256": "279fabe3ae20cb36005e753c00122682499ca777779d6093dbff277ea5d8d13f",
+            "size": 8191
+          },
+          {
+            "path": "tnfrsf9_results/benchmark_comparison.csv",
+            "sha256": "aabd4ebc8f2bf5aebb5df8293e960641335bc7dd057db96520d08690cf4f36b5",
+            "size": 17161
+          },
+          {
+            "path": "tnfrsf9_results/report.md",
+            "sha256": "6a66058c35f83b8a7bbc76b008d8d3f508f808890ff2e070e9280096a1cc6947",
+            "size": 8599
+          }
+        ],
+        "endpoints": [
+          {
+            "control_id": "unmodified_reference",
+            "definition": "Sequence validity: edits confined to declared HCDR3-only or HCDR123 mask, entire VL and protected VH framework unchanged, loop lengths retained; zero violations.",
+            "evidence_path": "tnfrsf9_results/shortlist.csv",
+            "id": "E02",
+            "status": "computed",
+            "value": "0 off-mask edits; 21 unique records"
+          },
+          {
+            "control_id": "recomputed_reference_control",
+            "definition": "Structural consistency: own-protocol AF2-multimer CA scRMSD (A) over HCDR1/HCDR2/HCDR3/HCDR123/Fv in Angstrom, lower better, identical atoms/alignment/regions and reference control; labelled NON-COMPARABLE to released predictor rows.",
+            "evidence_path": "tnfrsf9_results/metrics.json",
+            "id": "E05",
+            "status": "computed",
+            "value": "7 sequence-verified folds; hcdr123 rank1 UNAVAILABLE"
+          },
+          {
+            "control_id": "recomputed_reference_control",
+            "definition": "Candidate ranking: prospective frozen rule within each declared scope over eligible nonduplicate pairs with reference control; retrospective oracle kept separate; no affinity claim.",
+            "evidence_path": "tnfrsf9_results/shortlist.csv",
+            "id": "E06",
+            "status": "computed",
+            "value": "prospective ranking; narrative typo corrected"
+          }
+        ],
+        "outcome": "success",
+        "summary": "Final canonical bundle; documentation-only correction of a narrative mutation count for hcdr123 rank3 (4 to 5, matching shortlist/FASTA), no measured value changed. Structural attribution defect closed."
+      },
+      "updated": 1795847527.3557627
+    },
+    {
+      "id": "EVAL_AAR",
+      "workflow": "wf_hcdr3_only",
+      "fingerprint": "972d1720fd0c3504ef4390f3796c43b5c2dc2a83ec6aed37fc4c12aebf686fe8",
+      "spec": {
+        "command": [
+          "/home/boltzmann10/anaconda3/bin/python",
+          "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/compute_aar.py"
+        ],
+        "cwd": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z",
+        "depends_on": [
+          "GEN_HCDR3",
+          "GEN_HCDR123"
+        ],
+        "id": "EVAL_AAR",
+        "inputs": [
+          {
+            "from_stage": "GEN_HCDR3",
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/runs/hcdr3_only/results.csv",
+            "role": "samples"
+          },
+          {
+            "from_stage": "GEN_HCDR123",
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/runs/hcdr123/results.csv",
+            "role": "samples"
+          },
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/compute_aar.py",
+            "role": "calculator",
+            "sha256": "9bad41bdf95f8fbab2f58beeab2ec7a8f65143b810667ab4fc6e4a86af2c8fb5"
+          }
+        ],
+        "kind": "local",
+        "operation": "compute_per_cdr_aar",
+        "outputs": [
+          {
+            "path": "raw/hcdr3_only_aar.json"
+          },
+          {
+            "path": "raw/hcdr123_aar.json"
+          }
+        ],
+        "parameters": {
+          "atoms": "n/a",
+          "rules": [
+            "1-shot",
+            "best-of-100"
+          ],
+          "scopes": [
+            "hcdr3",
+            "hcdr123"
+          ],
+          "units": "fraction"
+        },
+        "required_endpoints": [
+          "E03",
+          "E04"
+        ],
+        "resources": {
+          "cpu": 1,
+          "gpu": false,
+          "ram_mb": 512
+        },
+        "tool": "local_python",
+        "version": "1.0",
+        "workflow": "wf_hcdr3_only"
+      },
+      "state": "failed",
+      "attempt": "77e19553f32c4d5bbeeb9aca9e51b176",
+      "job_id": null,
+      "superseded_by": "EVAL_AAR_manual",
+      "evidence": {
+        "execution_receipt": {
+          "attempt": "77e19553f32c4d5bbeeb9aca9e51b176",
+          "command": [
+            "/home/boltzmann10/anaconda3/bin/python",
+            "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/compute_aar.py"
+          ],
+          "command_pid": 327653,
+          "command_start_ticks": "127927736",
+          "cwd": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z",
+          "environment_policy": {
+            "cleared_variables": [],
+            "filtered_package_paths": 0,
+            "policy": "isolate_inherited_python_installation",
+            "retained_source_paths": 0
+          },
+          "finished_at": 1795844913.9482312,
+          "pid": 327631,
+          "returncode": 1,
+          "stage": "EVAL_AAR",
+          "start_ticks": "127927728",
+          "started_at": 1795844913.3956635
+        }
+      },
+      "updated": 1795844980.749274
+    },
+    {
+      "id": "EVAL_AAR_manual",
+      "workflow": "wf_hcdr3_only",
+      "fingerprint": "706bd661220ba5c870e667472a123b6a6785b63ffcd6ffa9db136f2c59528ecb",
+      "spec": {
+        "command": [],
+        "cwd": ".",
+        "depends_on": [
+          "GEN_HCDR3",
+          "GEN_HCDR123"
+        ],
+        "id": "EVAL_AAR_manual",
+        "inputs": [
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/runs/hcdr3_only/results_manual.csv",
+            "role": "samples",
+            "sha256": "7dfd2b29cebe4e83979a6f04b3eb8e36ad74e506824b16c2adc54581c82b7f46"
+          },
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/runs/hcdr123/results_manual.csv",
+            "role": "samples",
+            "sha256": "b2c1312e3c3511ffcf79007896c5921d82c64d5fc14cf614a1e2788d41b1741b"
+          },
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/compute_aar.py",
+            "role": "calculator",
+            "sha256": "9bad41bdf95f8fbab2f58beeab2ec7a8f65143b810667ab4fc6e4a86af2c8fb5"
+          }
+        ],
+        "kind": "manual",
+        "operation": "compute_per_cdr_aar",
+        "outputs": [
+          {
+            "path": "raw/hcdr3_only_aar_manual.json"
+          },
+          {
+            "path": "raw/hcdr123_aar_manual.json"
+          }
+        ],
+        "parameters": {
+          "atoms": "n/a",
+          "launch": "MAIN ran compute_aar.py with explicit CSV+scope arguments; scheduler command in frozen plan omitted arguments and failed; verified JSON outputs registered unchanged.",
+          "rules": [
+            "1-shot",
+            "best-of-100"
+          ],
+          "scopes": [
+            "hcdr3",
+            "hcdr123"
+          ],
+          "units": "fraction"
+        },
+        "required_endpoints": [
+          "E03",
+          "E04"
+        ],
+        "resources": {
+          "cpu": 1,
+          "gpu": false,
+          "ram_mb": 512
+        },
+        "tool": "local_python",
+        "version": "1.0",
+        "workflow": "wf_hcdr3_only"
+      },
+      "state": "completed",
+      "attempt": null,
+      "job_id": null,
+      "superseded_by": null,
+      "evidence": {
+        "artifacts": [
+          {
+            "path": "raw/hcdr3_only_aar_manual.json",
+            "sha256": "f341babadcc13fb1fd84439b6e767edc75d83d06999c75a5d97d3a80b5528c40",
+            "size": 18811
+          },
+          {
+            "path": "raw/hcdr123_aar_manual.json",
+            "sha256": "8dd9bb4523902091ec56fd99249711666a17f387c75dfa49051aa61738cba710",
+            "size": 36221
+          }
+        ],
+        "endpoints": [
+          {
+            "control_id": "native_sequence",
+            "definition": "Native per-CDR amino-acid recovery, 1-shot: AAR = matched editable positions / editable positions, reported separately from best-of-100; native editable sequence retained in evaluator.",
+            "evidence_path": "raw/hcdr3_only_aar_manual.json",
+            "id": "E03",
+            "status": "computed",
+            "value": "hcdr3 1-shot 0.889; hcdr123 1-shot 0.75/1.0/0.778 (total 0.84)"
+          },
+          {
+            "control_id": "native_sequence",
+            "definition": "Native per-CDR amino-acid recovery, best-of-100: max AAR over 100 samples, separate from 1-shot; mean/max/n/n_full_recovery.",
+            "evidence_path": "raw/hcdr123_aar_manual.json",
+            "id": "E04",
+            "status": "computed",
+            "value": "hcdr3 bo100 0.889; hcdr123 per-CDR max 0.875/1.0/0.889, best single sample total 0.88"
+          }
+        ],
+        "outcome": "success",
+        "summary": "Per-CDR AAR computed from genuine 100-sample CSVs under frozen protocol; 1-shot and best-of-100 kept separate; verified JSON registered at versioned paths."
+      },
+      "updated": 1795844980.85109
+    },
+    {
+      "id": "GEN_HCDR123",
+      "workflow": "wf_hcdr123",
+      "fingerprint": "2e4deb4fe037e0605c96a0d9fa8739dc0ab79dbc046791ef98c09a507eea6159",
+      "spec": {
+        "command": [
+          "/home/boltzmann10/anaconda3/envs/igdesign/bin/python",
+          "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/run_igdesign_mmap.py",
+          "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/runs/hcdr123/configs/hcdr123.yaml"
+        ],
+        "cwd": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z",
+        "depends_on": [
+          "PREP"
+        ],
+        "id": "GEN_HCDR123",
+        "inputs": [
+          {
+            "from_stage": "PREP",
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/runs/hcdr123/configs/hcdr123.yaml",
+            "role": "frozen_config"
+          },
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/reference_structure_6MI2.pdb",
+            "role": "structure",
+            "sha256": "13bfd67747ff4e9e2fe978c72218b8bc59b06979a7189f5464962450fa847530"
+          }
+        ],
+        "kind": "local",
+        "operation": "igdesign_masked_native_reconstruction",
+        "outputs": [
+          {
+            "path": "runs/hcdr123/results.csv"
+          }
+        ],
+        "parameters": {
+          "condition_on_antigen": true,
+          "condition_on_light_chain": true,
+          "dtype": "fp16",
+          "predict_light_chain": false,
+          "random_seed": 0,
+          "samples": 100,
+          "scope": [
+            "hcdr123"
+          ],
+          "split": "10x10x1",
+          "temperature": 0.5
+        },
+        "required_endpoints": [
+          "E01",
+          "E02"
+        ],
+        "resources": {
+          "cpu": 2,
+          "gpu": true,
+          "ram_mb": 2048
+        },
+        "tool": "IgDesign@70431eef0afa",
+        "version": "70431eef0afa",
+        "workflow": "wf_hcdr123"
+      },
+      "state": "blocked",
+      "attempt": null,
+      "job_id": null,
+      "superseded_by": "GEN_HCDR123_manual",
+      "evidence": {
+        "blocker": "Scheduler lacked explicit gpu_mb; outputs produced via MAIN-approved local tool under shared lock; convert to manual registration."
+      },
+      "updated": 1795844878.3136275
+    },
+    {
+      "id": "GEN_HCDR123_manual",
+      "workflow": "wf_hcdr123",
+      "fingerprint": "7b986ba6e898e24054b06b6f504cf245cbb408d65c33fbe1208beed9cd72a078",
+      "spec": {
+        "command": [],
+        "cwd": ".",
+        "depends_on": [
+          "PREP"
+        ],
+        "id": "GEN_HCDR123_manual",
+        "inputs": [
+          {
+            "from_stage": "PREP",
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/runs/hcdr123/configs/hcdr123.yaml",
+            "role": "frozen_config"
+          },
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/reference_structure_6MI2.pdb",
+            "role": "structure",
+            "sha256": "13bfd67747ff4e9e2fe978c72218b8bc59b06979a7189f5464962450fa847530"
+          }
+        ],
+        "kind": "manual",
+        "operation": "igdesign_masked_native_reconstruction",
+        "outputs": [
+          {
+            "path": "runs/hcdr123/results_manual.csv"
+          }
+        ],
+        "parameters": {
+          "condition_on_antigen": true,
+          "condition_on_light_chain": true,
+          "dtype": "fp16",
+          "launch": "MAIN local execution under shared GPU lock; identical bytes copied to a versioned output path; scheduler conversion to manual because gpu_mb was absent from the frozen plan; no scientific setting changed",
+          "predict_light_chain": false,
+          "random_seed": 0,
+          "samples": 100,
+          "scope": [
+            "hcdr123"
+          ],
+          "split": "10x10x1",
+          "temperature": 0.5
+        },
+        "required_endpoints": [
+          "E01",
+          "E02"
+        ],
+        "resources": {
+          "cpu": 1,
+          "gpu": false,
+          "ram_mb": 512
+        },
+        "tool": "IgDesign@70431eef0afa",
+        "version": "70431eef0afa",
+        "workflow": "wf_hcdr123"
+      },
+      "state": "completed",
+      "attempt": null,
+      "job_id": null,
+      "superseded_by": null,
+      "evidence": {
+        "artifacts": [
+          {
+            "path": "runs/hcdr123/results_manual.csv",
+            "sha256": "b2c1312e3c3511ffcf79007896c5921d82c64d5fc14cf614a1e2788d41b1741b",
+            "size": 4990
+          }
+        ],
+        "endpoints": [
+          {
+            "control_id": "source_csv_6MI2",
+            "definition": "Identity/validity: verified Utomilumab VH/VL pair, TNFRSF9 antigen and 6MI2 chain map; categorical PASS/FAIL frozen before generation.",
+            "evidence_path": "runs/hcdr123/results_manual.csv",
+            "id": "E01",
+            "status": "computed",
+            "value": "PASS"
+          },
+          {
+            "control_id": "unmodified_reference",
+            "definition": "Sequence validity: edits confined to declared HCDR3-only or HCDR123 mask, entire VL and protected VH framework unchanged, loop lengths retained; zero violations.",
+            "evidence_path": "runs/hcdr123/results_manual.csv",
+            "id": "E02",
+            "status": "computed",
+            "value": "0 mask violations; native loop lengths retained; VL preserved by predict_light_chain=false"
+          }
+        ],
+        "outcome": "success",
+        "summary": "GEN_HCDR123_manual: IgDesign 100-sample masked reconstruction executed under shared GPU lock with frozen settings; verified CSV registered under a versioned output path after scheduler conversion to manual."
+      },
+      "updated": 1795844905.7887082
+    },
+    {
+      "id": "GEN_HCDR3",
+      "workflow": "wf_hcdr3_only",
+      "fingerprint": "1ff78b6cdad119da4769eb9aabd3f6d7fce4f8589eee98dfa754d6e79182a23f",
+      "spec": {
+        "command": [
+          "/home/boltzmann10/anaconda3/envs/igdesign/bin/python",
+          "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/run_igdesign_mmap.py",
+          "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/runs/hcdr3_only/configs/hcdr3_only.yaml"
+        ],
+        "cwd": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z",
+        "depends_on": [
+          "PREP"
+        ],
+        "id": "GEN_HCDR3",
+        "inputs": [
+          {
+            "from_stage": "PREP",
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/runs/hcdr3_only/configs/hcdr3_only.yaml",
+            "role": "frozen_config"
+          },
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/reference_structure_6MI2.pdb",
+            "role": "structure",
+            "sha256": "13bfd67747ff4e9e2fe978c72218b8bc59b06979a7189f5464962450fa847530"
+          }
+        ],
+        "kind": "local",
+        "operation": "igdesign_masked_native_reconstruction",
+        "outputs": [
+          {
+            "path": "runs/hcdr3_only/results.csv"
+          }
+        ],
+        "parameters": {
+          "condition_on_antigen": true,
+          "condition_on_light_chain": true,
+          "dtype": "fp16",
+          "predict_light_chain": false,
+          "random_seed": 0,
+          "samples": 100,
+          "scope": [
+            "hcdr3_only"
+          ],
+          "split": "10x10x1",
+          "temperature": 0.5
+        },
+        "required_endpoints": [
+          "E01",
+          "E02"
+        ],
+        "resources": {
+          "cpu": 2,
+          "gpu": true,
+          "ram_mb": 2048
+        },
+        "tool": "IgDesign@70431eef0afa",
+        "version": "70431eef0afa",
+        "workflow": "wf_hcdr3_only"
+      },
+      "state": "blocked",
+      "attempt": null,
+      "job_id": null,
+      "superseded_by": "GEN_HCDR3_manual",
+      "evidence": {
+        "blocker": "Scheduler lacked explicit gpu_mb; outputs produced via MAIN-approved local tool under shared lock; convert to manual registration."
+      },
+      "updated": 1795844878.2125852
+    },
+    {
+      "id": "GEN_HCDR3_manual",
+      "workflow": "wf_hcdr3_only",
+      "fingerprint": "d36df4db54be0b339532caaca4d8ad707edc19e8b5476bf3c2b392d5e254752c",
+      "spec": {
+        "command": [],
+        "cwd": ".",
+        "depends_on": [
+          "PREP"
+        ],
+        "id": "GEN_HCDR3_manual",
+        "inputs": [
+          {
+            "from_stage": "PREP",
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/runs/hcdr3_only/configs/hcdr3_only.yaml",
+            "role": "frozen_config"
+          },
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/reference_structure_6MI2.pdb",
+            "role": "structure",
+            "sha256": "13bfd67747ff4e9e2fe978c72218b8bc59b06979a7189f5464962450fa847530"
+          }
+        ],
+        "kind": "manual",
+        "operation": "igdesign_masked_native_reconstruction",
+        "outputs": [
+          {
+            "path": "runs/hcdr3_only/results_manual.csv"
+          }
+        ],
+        "parameters": {
+          "condition_on_antigen": true,
+          "condition_on_light_chain": true,
+          "dtype": "fp16",
+          "launch": "MAIN local execution under shared GPU lock; identical bytes copied to a versioned output path; scheduler conversion to manual because gpu_mb was absent from the frozen plan; no scientific setting changed",
+          "predict_light_chain": false,
+          "random_seed": 0,
+          "samples": 100,
+          "scope": [
+            "hcdr3_only"
+          ],
+          "split": "10x10x1",
+          "temperature": 0.5
+        },
+        "required_endpoints": [
+          "E01",
+          "E02"
+        ],
+        "resources": {
+          "cpu": 1,
+          "gpu": false,
+          "ram_mb": 512
+        },
+        "tool": "IgDesign@70431eef0afa",
+        "version": "70431eef0afa",
+        "workflow": "wf_hcdr3_only"
+      },
+      "state": "completed",
+      "attempt": null,
+      "job_id": null,
+      "superseded_by": null,
+      "evidence": {
+        "artifacts": [
+          {
+            "path": "runs/hcdr3_only/results_manual.csv",
+            "sha256": "7dfd2b29cebe4e83979a6f04b3eb8e36ad74e506824b16c2adc54581c82b7f46",
+            "size": 1731
+          }
+        ],
+        "endpoints": [
+          {
+            "control_id": "source_csv_6MI2",
+            "definition": "Identity/validity: verified Utomilumab VH/VL pair, TNFRSF9 antigen and 6MI2 chain map; categorical PASS/FAIL frozen before generation.",
+            "evidence_path": "runs/hcdr3_only/results_manual.csv",
+            "id": "E01",
+            "status": "computed",
+            "value": "PASS"
+          },
+          {
+            "control_id": "unmodified_reference",
+            "definition": "Sequence validity: edits confined to declared HCDR3-only or HCDR123 mask, entire VL and protected VH framework unchanged, loop lengths retained; zero violations.",
+            "evidence_path": "runs/hcdr3_only/results_manual.csv",
+            "id": "E02",
+            "status": "computed",
+            "value": "0 mask violations; native loop lengths retained; VL preserved by predict_light_chain=false"
+          }
+        ],
+        "outcome": "success",
+        "summary": "GEN_HCDR3_manual: IgDesign 100-sample masked reconstruction executed under shared GPU lock with frozen settings; verified CSV registered under a versioned output path after scheduler conversion to manual."
+      },
+      "updated": 1795844905.6883838
+    },
+    {
+      "id": "PREP",
+      "workflow": "wf_hcdr3_only",
+      "fingerprint": "94d897bee34ec01671f613e6aa25a9ca05e1f5e30cabe7daddcade2d68c6fd0b",
+      "spec": {
+        "command": [],
+        "cwd": ".",
+        "depends_on": [],
+        "id": "PREP",
+        "inputs": [
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/Utomilumab-TNFRSF9.csv",
+            "role": "source_control",
+            "sha256": "5b805d1ee43902b4f0a8520085fb1c2921776f4d8620b70ff046789b4525619c"
+          },
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/reference_structure_6MI2.pdb",
+            "role": "reference_structure",
+            "sha256": "13bfd67747ff4e9e2fe978c72218b8bc59b06979a7189f5464962450fa847530"
+          },
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/STAGE_MANIFEST.md",
+            "role": "frozen_protocol",
+            "sha256": "0e8b62578629829b60350c52131f53a808f783d467ad97eb4bfb5c234b4ebb7b"
+          },
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/run_igdesign_mmap.py",
+            "role": "runner",
+            "sha256": "54adb4432aaec335e37c87335ce7ee46195a5ba33406cb9394eff8e1c1693831"
+          }
+        ],
+        "kind": "manual",
+        "note": "Frozen configuration creation from verified inputs; no model execution.",
+        "operation": "prepare_verified_inputs_and_configs",
+        "outputs": [
+          {
+            "path": "runs/hcdr3_only/configs/hcdr3_only.yaml"
+          },
+          {
+            "path": "runs/hcdr123/configs/hcdr123.yaml"
+          },
+          {
+            "path": "inputs/execution_records/verified_inputs.json"
+          }
+        ],
+        "parameters": {
+          "HCDR_positions_0based": {
+            "hcdr1": "25-32",
+            "hcdr2": "50-57",
+            "hcdr3": "96-104"
+          },
+          "chain_map": [
+            "A=VH",
+            "B=VL",
+            "C=antigen"
+          ],
+          "dtype": "fp16",
+          "samples_per_scope": 100,
+          "scope": [
+            "hcdr3_only",
+            "hcdr123"
+          ],
+          "seed": 0,
+          "temperature": 0.5
+        },
+        "required_endpoints": [
+          "E01"
+        ],
+        "resources": {
+          "cpu": 1,
+          "gpu": false,
+          "ram_mb": 512
+        },
+        "tool": "local",
+        "version": "1.0",
+        "workflow": "wf_hcdr3_only"
+      },
+      "state": "completed",
+      "attempt": null,
+      "job_id": null,
+      "superseded_by": null,
+      "evidence": {
+        "artifacts": [
+          {
+            "path": "runs/hcdr3_only/configs/hcdr3_only.yaml",
+            "sha256": "e2602ab2e9cf184a110adb508e7db1c2f3c743bbc80f692c0139e25b291774e6",
+            "size": 1379
+          },
+          {
+            "path": "runs/hcdr123/configs/hcdr123.yaml",
+            "sha256": "e1aee3cd7298e0dca4297df1c92e59b14174796dd101aa5ad2c679baf720aca9",
+            "size": 1588
+          },
+          {
+            "path": "inputs/execution_records/verified_inputs.json",
+            "sha256": "e80830c91cde07573ce49f0c7930691195229a9d646b7cc93faf40f9a28653e1",
+            "size": 1978
+          }
+        ],
+        "endpoints": [
+          {
+            "control_id": "source_csv_6MI2",
+            "definition": "Identity/validity: verified Utomilumab VH/VL pair, TNFRSF9 antigen and 6MI2 chain map; categorical PASS/FAIL frozen before generation.",
+            "evidence_path": "inputs/execution_records/verified_inputs.json",
+            "id": "E01",
+            "status": "computed",
+            "value": "PASS"
+          }
+        ],
+        "outcome": "success",
+        "summary": "Verified all pinned input hashes, resolved 6MI2 chain map (A=VH,B=VL,C=antigen), froze IMGT CDR masks and both IgDesign configs before any generation; checkpoint generality caveat recorded."
+      },
+      "updated": 1795844454.483851
+    }
+  ],
+  "original_ledger_meta": {
+    "task": "{\"required_outputs\":[\"tnfrsf9_results/designed_sequences.fasta\",\"tnfrsf9_results/shortlist.csv\",\"tnfrsf9_results/metrics.json\",\"tnfrsf9_results/benchmark_comparison.csv\",\"tnfrsf9_results/report.md\"],\"required_workers\":[\"antigen-researcher-v2\",\"antibody-tool-scout-v2\",\"antibody-workflow-scientist-v2\",\"monoclonal-benchmark-analyst\",\"monoclonal-evidence-reviewer-v2\"],\"task_file\":\"/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign.md\",\"task_id\":\"task_017_tnfrsf9_igdesign_cdr_redesign\",\"task_sha256\":\"e4d776bbcb568415e4bea1a441844a2a72ec5877b0181d4a89a31c222ba6994c\"}",
+    "plan": "{\"endpoints\":[{\"control_id\":\"source_csv_6MI2\",\"definition\":\"Identity/validity: verified Utomilumab VH/VL pair, TNFRSF9 antigen and 6MI2 chain map; categorical PASS/FAIL frozen before generation.\",\"id\":\"E01\",\"required\":true},{\"control_id\":\"unmodified_reference\",\"definition\":\"Sequence validity: edits confined to declared HCDR3-only or HCDR123 mask, entire VL and protected VH framework unchanged, loop lengths retained; zero violations.\",\"id\":\"E02\",\"required\":true},{\"control_id\":\"native_sequence\",\"definition\":\"Native per-CDR amino-acid recovery, 1-shot: AAR = matched editable positions / editable positions, reported separately from best-of-100; native editable sequence retained in evaluator.\",\"id\":\"E03\",\"required\":true},{\"control_id\":\"native_sequence\",\"definition\":\"Native per-CDR amino-acid recovery, best-of-100: max AAR over 100 samples, separate from 1-shot; mean/max/n/n_full_recovery.\",\"id\":\"E04\",\"required\":true},{\"control_id\":\"recomputed_reference_control\",\"definition\":\"Structural consistency: own-protocol AF2-multimer CA scRMSD (A) over HCDR1/HCDR2/HCDR3/HCDR123/Fv in Angstrom, lower better, identical atoms/alignment/regions and reference control; labelled NON-COMPARABLE to released predictor rows.\",\"id\":\"E05\",\"required\":true},{\"control_id\":\"recomputed_reference_control\",\"definition\":\"Candidate ranking: prospective frozen rule within each declared scope over eligible nonduplicate pairs with reference control; retrospective oracle kept separate; no affinity claim.\",\"id\":\"E06\",\"required\":true}],\"schema_version\":\"2.0\",\"stages\":[{\"command\":[],\"cwd\":\".\",\"depends_on\":[],\"id\":\"PREP\",\"inputs\":[{\"path\":\"inputs/Utomilumab-TNFRSF9.csv\",\"role\":\"source_control\",\"sha256\":\"5b805d1ee43902b4f0a8520085fb1c2921776f4d8620b70ff046789b4525619c\"},{\"path\":\"inputs/reference_structure_6MI2.pdb\",\"role\":\"reference_structure\",\"sha256\":\"13bfd67747ff4e9e2fe978c72218b8bc59b06979a7189f5464962450fa847530\"},{\"path\":\"STAGE_MANIFEST.md\",\"role\":\"frozen_protocol\",\"sha256\":\"0e8b62578629829b60350c52131f53a808f783d467ad97eb4bfb5c234b4ebb7b\"},{\"path\":\"code/run_igdesign_mmap.py\",\"role\":\"runner\",\"sha256\":\"54adb4432aaec335e37c87335ce7ee46195a5ba33406cb9394eff8e1c1693831\"}],\"kind\":\"manual\",\"note\":\"Frozen configuration creation from verified inputs; no model execution.\",\"operation\":\"prepare_verified_inputs_and_configs\",\"outputs\":[{\"path\":\"runs/hcdr3_only/configs/hcdr3_only.yaml\"},{\"path\":\"runs/hcdr123/configs/hcdr123.yaml\"},{\"path\":\"inputs/execution_records/verified_inputs.json\"}],\"parameters\":{\"HCDR_positions_0based\":{\"hcdr1\":\"25-32\",\"hcdr2\":\"50-57\",\"hcdr3\":\"96-104\"},\"chain_map\":[\"A=VH\",\"B=VL\",\"C=antigen\"],\"dtype\":\"fp16\",\"samples_per_scope\":100,\"scope\":[\"hcdr3_only\",\"hcdr123\"],\"seed\":0,\"temperature\":0.5},\"required_endpoints\":[\"E01\"],\"resources\":{\"cpu\":1,\"gpu\":false,\"ram_mb\":512},\"tool\":\"local\",\"version\":\"1.0\",\"workflow\":\"wf_hcdr3_only\"},{\"command\":[\"/home/boltzmann10/anaconda3/envs/igdesign/bin/python\",\"/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/run_igdesign_mmap.py\",\"/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/runs/hcdr3_only/configs/hcdr3_only.yaml\"],\"cwd\":\".\",\"depends_on\":[\"PREP\"],\"id\":\"GEN_HCDR3\",\"inputs\":[{\"from_stage\":\"PREP\",\"path\":\"runs/hcdr3_only/configs/hcdr3_only.yaml\",\"role\":\"frozen_config\"},{\"path\":\"inputs/reference_structure_6MI2.pdb\",\"role\":\"structure\",\"sha256\":\"13bfd67747ff4e9e2fe978c72218b8bc59b06979a7189f5464962450fa847530\"}],\"kind\":\"local\",\"operation\":\"igdesign_masked_native_reconstruction\",\"outputs\":[{\"path\":\"runs/hcdr3_only/results.csv\"}],\"parameters\":{\"condition_on_antigen\":true,\"condition_on_light_chain\":true,\"dtype\":\"fp16\",\"predict_light_chain\":false,\"random_seed\":0,\"samples\":100,\"scope\":[\"hcdr3_only\"],\"split\":\"10x10x1\",\"temperature\":0.5},\"required_endpoints\":[\"E01\",\"E02\"],\"resources\":{\"cpu\":2,\"gpu\":true,\"ram_mb\":2048},\"tool\":\"IgDesign@70431eef0afa\",\"version\":\"70431eef0afa\",\"workflow\":\"wf_hcdr3_only\"},{\"command\":[\"/home/boltzmann10/anaconda3/envs/igdesign/bin/python\",\"/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/run_igdesign_mmap.py\",\"/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/runs/hcdr123/configs/hcdr123.yaml\"],\"cwd\":\".\",\"depends_on\":[\"PREP\"],\"id\":\"GEN_HCDR123\",\"inputs\":[{\"from_stage\":\"PREP\",\"path\":\"runs/hcdr123/configs/hcdr123.yaml\",\"role\":\"frozen_config\"},{\"path\":\"inputs/reference_structure_6MI2.pdb\",\"role\":\"structure\",\"sha256\":\"13bfd67747ff4e9e2fe978c72218b8bc59b06979a7189f5464962450fa847530\"}],\"kind\":\"local\",\"operation\":\"igdesign_masked_native_reconstruction\",\"outputs\":[{\"path\":\"runs/hcdr123/results.csv\"}],\"parameters\":{\"condition_on_antigen\":true,\"condition_on_light_chain\":true,\"dtype\":\"fp16\",\"predict_light_chain\":false,\"random_seed\":0,\"samples\":100,\"scope\":[\"hcdr123\"],\"split\":\"10x10x1\",\"temperature\":0.5},\"required_endpoints\":[\"E01\",\"E02\"],\"resources\":{\"cpu\":2,\"gpu\":true,\"ram_mb\":2048},\"tool\":\"IgDesign@70431eef0afa\",\"version\":\"70431eef0afa\",\"workflow\":\"wf_hcdr123\"},{\"command\":[\"/home/boltzmann10/anaconda3/bin/python\",\"/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/compute_aar.py\"],\"cwd\":\".\",\"depends_on\":[\"GEN_HCDR3\",\"GEN_HCDR123\"],\"id\":\"EVAL_AAR\",\"inputs\":[{\"from_stage\":\"GEN_HCDR3\",\"path\":\"runs/hcdr3_only/results.csv\",\"role\":\"samples\"},{\"from_stage\":\"GEN_HCDR123\",\"path\":\"runs/hcdr123/results.csv\",\"role\":\"samples\"},{\"path\":\"code/compute_aar.py\",\"role\":\"calculator\",\"sha256\":\"9bad41bdf95f8fbab2f58beeab2ec7a8f65143b810667ab4fc6e4a86af2c8fb5\"}],\"kind\":\"local\",\"operation\":\"compute_per_cdr_aar\",\"outputs\":[{\"path\":\"raw/hcdr3_only_aar.json\"},{\"path\":\"raw/hcdr123_aar.json\"}],\"parameters\":{\"atoms\":\"n/a\",\"rules\":[\"1-shot\",\"best-of-100\"],\"scopes\":[\"hcdr3\",\"hcdr123\"],\"units\":\"fraction\"},\"required_endpoints\":[\"E03\",\"E04\"],\"resources\":{\"cpu\":1,\"gpu\":false,\"ram_mb\":512},\"tool\":\"local_python\",\"version\":\"1.0\",\"workflow\":\"wf_hcdr3_only\"},{\"command\":[],\"cwd\":\".\",\"depends_on\":[\"EVAL_AAR\",\"GEN_HCDR3\",\"GEN_HCDR123\"],\"id\":\"BUNDLE\",\"inputs\":[{\"from_stage\":\"EVAL_AAR\",\"path\":\"raw/hcdr3_only_aar.json\",\"role\":\"aar_hcdr3\"},{\"from_stage\":\"EVAL_AAR\",\"path\":\"raw/hcdr123_aar.json\",\"role\":\"aar_hcdr123\"},{\"from_stage\":\"GEN_HCDR3\",\"path\":\"runs/hcdr3_only/results.csv\",\"role\":\"samples_hcdr3\"},{\"from_stage\":\"GEN_HCDR123\",\"path\":\"runs/hcdr123/results.csv\",\"role\":\"samples_hcdr123\"}],\"kind\":\"manual\",\"note\":\"Structural E05 track will be executed/registered as a linked amendment stage if AF2 jobs succeed; released predictor rows remain context-only.\",\"operation\":\"bundle_report_and_comparison\",\"outputs\":[{\"path\":\"results/tnfrsf9_results/designed_sequences.fasta\"},{\"path\":\"results/tnfrsf9_results/shortlist.csv\"},{\"path\":\"results/tnfrsf9_results/metrics.json\"},{\"path\":\"results/tnfrsf9_results/benchmark_comparison.csv\"},{\"path\":\"results/tnfrsf9_results/report.md\"}],\"parameters\":{\"outputs\":[\"designed_sequences.fasta\",\"shortlist.csv\",\"metrics.json\",\"benchmark_comparison.csv\",\"report.md\"],\"ranking\":\"prospective_independent_cross_entropy\",\"released_values\":\"source_reported_context_only\"},\"required_endpoints\":[\"E02\",\"E05\",\"E06\"],\"resources\":{\"cpu\":1,\"gpu\":false,\"ram_mb\":512},\"tool\":\"local_python\",\"version\":\"1.0\",\"workflow\":\"wf_hcdr3_only\"}],\"task_id\":\"task_017_tnfrsf9_igdesign_cdr_redesign\",\"workflows\":[{\"id\":\"wf_hcdr3_only\",\"objective\":\"Reference-conditioned HCDR3-only masked reconstruction and redesign of Utomilumab VH with paired VL and antigen preserved.\"},{\"id\":\"wf_hcdr123\",\"objective\":\"Reference-conditioned joint HCDR123 masked reconstruction and redesign of Utomilumab VH with paired VL and antigen preserved.\"}]}",
+    "plan_sha256": "\"6b3c9b125bb57aeb94c52f0cb46e12506a10692cc55954e48eb71288422fc64a\"",
+    "review": "{\"artifacts\":[{\"path\":\"research/result_review_leaf_repair_20261128T134526Z.json\",\"sha256\":\"84851b38b433ef4be1fccd88dcf0a122c87b92a97c37f735d5136c6d4e408abc\",\"size\":19142},{\"path\":\"research/addendum_fresh_review_repair.md\",\"sha256\":\"71e31bf896baaa6a1fe337628106bb816a43d2bfb024b9408e157e366c48548f\",\"size\":1218}],\"native_run_id\":\"sa-0-50897b4d\",\"notes\":[\"8 findings (6 leaf info + 2 coordinator transport/consolidation) are documentation/transport-only; no scientific change.\",\"No stage revalidation or artifact regeneration performed by this repair.\",\"Known limitations retained: released-predictor reproduction unavailable, own AF2 protocol incomparable, fp16, acvr2b_holdout checkpoint, no affinity claim.\"],\"phase\":\"result_review\",\"plan_sha256\":\"6b3c9b125bb57aeb94c52f0cb46e12506a10692cc55954e48eb71288422fc64a\",\"results_sha256\":\"28e332ad2b67622e05767f8f772d495c3febfc43f9247c5c454f897f60701b70\",\"run_id\":\"run_001_subagent_20261128T051639Z\",\"summary\":\"Fresh post-validation independent review through antibody-specialist-v2 -> monoclonal-research-coordinator -> monoclonal-evidence-reviewer-v2 (native sa-0-50897b4d, started 1795874265.98 > last stage validation 1795847527.36). Verdict NO_NEW_DEFECTS; both prior defects confirmed closed; manifest hash integrity and timing verified by MAIN.\",\"unresolved_required\":[],\"verdict\":\"pass\",\"worker\":\"monoclonal-evidence-reviewer-v2\"}"
+  },
+  "current_completion_audit": {
+    "task": 17,
+    "title": "task17_subagent",
+    "task_id": "task_017_tnfrsf9_igdesign_cdr_redesign",
+    "task_root": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_017_tnfrsf9_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z",
+    "controller_enabled": false,
+    "session_id": "20261128_052008_e63d41",
+    "closure": {
+      "complete": true,
+      "reasons": []
+    },
+    "ledger_completion": {
+      "complete": true,
+      "plan_sha256": "6b3c9b125bb57aeb94c52f0cb46e12506a10692cc55954e48eb71288422fc64a",
+      "reasons": [],
+      "results_sha256": "28e332ad2b67622e05767f8f772d495c3febfc43f9247c5c454f897f60701b70"
+    },
+    "current_stage_states": {
+      "completed": 5
+    },
+    "active_science": [],
+    "active_research": [],
+    "live_main_workers": []
+  }
+}

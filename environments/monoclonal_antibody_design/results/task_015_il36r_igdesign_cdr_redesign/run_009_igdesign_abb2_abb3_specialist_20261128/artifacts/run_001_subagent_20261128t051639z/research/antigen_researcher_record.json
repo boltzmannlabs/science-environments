@@ -1,0 +1,288 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_015_il36r_igdesign_cdr_redesign",
+  "run_id": "run_001_subagent_20261128T051639Z",
+  "phase": "research",
+  "worker": "antigen-researcher-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "ANTIGEN-R01",
+      "claim": "All five pinned inputs retyped by this role match their frozen SHA-256 pins: task definition 0685a447..., benchmark reference.md ac4f1a88..., ENVIRONMENT_SPEC.md 13ab42a2..., staged src/inputs/6u6u.pdb 0394e403..., staged src/inputs/Spesolimab-IL36R.csv 5ee0782a.... The authoritative brief at run .../research/task_brief.md was readable by this role (the parent's direct-read grant restriction did not propagate); its identity, CDR and design-intent text was used verbatim.",
+      "basis": "artifact_observed",
+      "sources": [
+        "src/inputs/6u6u.pdb",
+        "src/inputs/Spesolimab-IL36R.csv",
+        "research/task_brief.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task15_subagent/input_pins.json",
+        "research/antigen_researcher_evidence.json"
+      ],
+      "uncertainty": "Hash match establishes file identity, not biological correctness. Originating MAIN profile identity is not persisted in tool-catalog metadata (stated uncertainty).",
+      "severity": "info",
+      "affected_stages": [
+        "research",
+        "preflight_review",
+        "all_execution_workflows"
+      ],
+      "owner": "antigen-researcher-v2",
+      "next_action": "MAIN relies on verified pins; no dependent stage blocked by drift."
+    },
+    {
+      "finding_id": "ANTIGEN-R02",
+      "claim": "Reference antibody identity is corroborated across independent records: RCSB 6U6U COMPND names BI00655130 Fab (engineered human, CHO-expressed), Thera-SAbDab annotates chains H/L as Spesolimab, SWISS-MODEL lists isoform 2 of Q9HB29, and the released CSV uses Target=IL36R, Reference Ab=Spesolimab. Spesolimab (BI 655130) is a humanized IgG1-kappa antagonist of human IL-36R.",
+      "basis": "source_reported",
+      "sources": [
+        "https://www.rcsb.org/structure/6U6U",
+        "https://www.rcsb.org/annotations/6U6U",
+        "https://swissmodel.expasy.org/repository/uniprot/Q9HB29",
+        "src/inputs/Spesolimab-IL36R.csv",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC7314403",
+        "research/antigen_researcher_evidence.json"
+      ],
+      "uncertainty": "6U6U is a Fab construct, not full IgG; 'Spesolimab' assignment comes from database annotation plus consistent sequence, not from a depositor-supplied sequence accession. Thera-SAbDab target annotation appears as IL36RN (likely database nomenclature inconsistency) while antigen chain is IL1RL2.",
+      "severity": "info",
+      "affected_stages": [
+        "research",
+        "design_input_preparation",
+        "structural_evaluation"
+      ],
+      "owner": "antigen-researcher-v2",
+      "next_action": "Treat Spesolimab as reference identity; keep Fab vs full-IgG format distinction explicit in report.md."
+    },
+    {
+      "finding_id": "ANTIGEN-R03",
+      "claim": "The complete native VH/VL pair is verified by direct ATOM-record reconstruction: chain H 221 residues with VH residues 1-119 exactly matching the brief's 119-aa VH; chain L SEQRES 215 residues with 214 resolved, whose first 108 residues exactly match the brief's 108-aa VL followed by kappa CL. No residue naming conflicts or insertion codes in H/L.",
+      "basis": "artifact_observed",
+      "sources": [
+        "src/inputs/6u6u.pdb",
+        "research/task_brief.md",
+        "research/antigen_researcher_evidence.json"
+      ],
+      "uncertainty": "Light-chain C-terminal Cys215 is unresolved (REMARK 465); absence of coordinates is not biological absence. No de novo sequencing of the source protein was performed.",
+      "severity": "info",
+      "affected_stages": [
+        "design_input_preparation",
+        "sequence_validity_gate",
+        "all_generation_workflows"
+      ],
+      "owner": "antigen-researcher-v2",
+      "next_action": "MAIN uses brief VH/VL verbatim as protected backbone; preserve VL exactly and full H chain numbering in outputs."
+    },
+    {
+      "finding_id": "ANTIGEN-R04",
+      "claim": "CDR motifs are located at 1-based chain-H positions 26-33 (GYSFTSSW), 51-58 (INPGNVRT) and 97-108 (TVVFYGEPYFPY), matching the brief's editable 0-based positions 25-32, 50-57 and 96-107; lengths 8/8/12. The released CSV has 177 data rows (1 Positive Control, 59 SAbDab-HCDR3, 61 Inverse-Folding-HCDR3, 56 Inverse-Folding-HCDR123); native CDR1 is identical in every row and all designed HCDR3 entries are 12 residues, consistent with constrained reconstruction.",
+      "basis": "artifact_observed",
+      "sources": [
+        "src/inputs/6u6u.pdb",
+        "src/inputs/Spesolimab-IL36R.csv",
+        "research/antigen_researcher_evidence.json"
+      ],
+      "uncertainty": "Positions are PDB author numbering; no Kabat/IMGT/ANARCI scheme is declared in the brief or CSV, so masks are positional, not scheme-qualified.",
+      "severity": "info",
+      "affected_stages": [
+        "mask_declaration",
+        "sequence_validity_gate",
+        "native_recovery_scoring"
+      ],
+      "owner": "antigen-researcher-v2",
+      "next_action": "MAIN declares HCDR3-only vs HCDR123 masks using these coordinates and records the numbering basis as author/positional."
+    },
+    {
+      "finding_id": "ANTIGEN-R05",
+      "claim": "The exact antigen construct is the extracellular D1-D2 fragment of human IL-36R (IL1RL2/IL1RRP2, UniProt Q9HB29): COMPND fragment residues 20-215, DBREF chain R 21-215 mapping to UNP Q9HB29 21-215, 197 resolved ATOM residues with author numbering 21-217. Residues 216-217 are annotated expression-tag His (SEQADV), so author numbering is +1 relative to UniProt mature numbering for receptor residues. 197-aa SEQRES/ATOM chain R sequence was extracted and archived in evidence notes.",
+      "basis": "artifact_observed",
+      "sources": [
+        "src/inputs/6u6u.pdb",
+        "https://www.uniprot.org/uniprotkb/Q9HB29/entry",
+        "https://www.rcsb.org/annotations/6U6U",
+        "research/antigen_researcher_evidence.json"
+      ],
+      "uncertainty": "The brief calls this 'exact supplied reference construct' and separately 'extracellular context'; D1D2 is a truncated ectodomain (native receptor is a 575-aa type I membrane protein with three Ig domains, transmembrane and TIR). No D3, transmembrane or IL1RAP was present in the complex.",
+      "severity": "warning",
+      "affected_stages": [
+        "antigen_input_preparation",
+        "interface_definition",
+        "structural_evaluation",
+        "biological_interpretation"
+      ],
+      "owner": "antigen-researcher-v2",
+      "next_action": "MAIN keeps receptor chain R plus the +1 numbering offset and His tag handling explicit in any prepared structural input; do not relabel D1D2 as full-length ECD."
+    },
+    {
+      "finding_id": "ANTIGEN-R06",
+      "claim": "Primary literature and structure meta corroborate presentation: Larson et al., Protein Sci 2020 (PMID 32239732, DOI 10.1002/pro.3862) crystallized BI 655130 Fab with IL-36R D1D2 (residues 20-215) because flexibility hindered full-ECD crystallization; one 1:1 complex in asymmetric unit, Fab elbow angle 124 degrees, X-ray 2.31 A, R-free 0.202, deposited 2019-08-30 and released 2020-04-22 (current entry version 2.2 with carbohydrate remediation).",
+      "basis": "source_reported",
+      "sources": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC7314403",
+        "https://www.rcsb.org/structure/6U6U",
+        "https://www.rcsb.org/experimental/6U6U",
+        "research/antigen_researcher_evidence.json"
+      ],
+      "uncertainty": "Crystal packing and the crystallization-chaperone role of the Fab mean a single snapshot; no dynamic/conformational ensemble in the supplied reference.",
+      "severity": "info",
+      "affected_stages": [
+        "research",
+        "structural_evaluation",
+        "biological_interpretation"
+      ],
+      "owner": "antigen-researcher-v2",
+      "next_action": "Report 6U6U as a 2.31 A D1D2:Fab snapshot, not evidence of native full-length receptor dynamics."
+    },
+    {
+      "finding_id": "ANTIGEN-R07",
+      "claim": "Interface computed from staged ATOM records at 4.5 A heavy-atom cutoff: receptor epitope spans author-numbered R residues 87, 113-114, 117-132, 164-166, 190-192 and 211-213. Heavy-chain contacts: HCDR1 13 residues, HCDR2 11, HCDR3 18, framework 7; light-chain contacts: LCDR1 6, LCDR2 2, LCDR3 12. HCDR3 centers on R:117-128 and R:211-213; HCDR1/2 contact the D1-D2 linker region including R:117-119 and R:164-166.",
+      "basis": "artifact_observed",
+      "sources": [
+        "src/inputs/6u6u.pdb",
+        "research/antigen_researcher_evidence.json"
+      ],
+      "uncertainty": "Geometric contact calculation on the staged file, not an experimental alanine-scan epitope; cutoff-dependent and chain-qualified. R numbering is author (+1 vs UniProt).",
+      "severity": "warning",
+      "affected_stages": [
+        "interface_definition",
+        "design_input_preparation",
+        "candidate_interpretation"
+      ],
+      "owner": "antigen-researcher-v2",
+      "next_action": "MAIN preserves receptor chain R and its context when defining the reference interface; do not replace the full interface with an HCDR3-only subset."
+    },
+    {
+      "finding_id": "ANTIGEN-R08",
+      "claim": "Covalent and glycan context from the staged structure: 8 disulfides (H:22-96, H:146-202, L:23-89, L:135-195, R:22-103, R:42-95, R:118-165, R:146-195); 42 NAG residues including glycans attached at R:41 (Asn, chain A glycan) and R:109 (Asn, NAG R303), one sodium ion and 192 waters. The R:118-165 disulfide pins the D1-D2 linker directly within the antibody epitope.",
+      "basis": "artifact_observed",
+      "sources": [
+        "src/inputs/6u6u.pdb",
+        "research/antigen_researcher_evidence.json"
+      ],
+      "uncertainty": "Observed NAG occupancy in crystal, not a complete physiological glycoform; missing glycans are not evidence of absence. Receptor was expressed in Homo sapiens per COMPND/SOURCE.",
+      "severity": "info",
+      "affected_stages": [
+        "structural_evaluation",
+        "interface_definition"
+      ],
+      "owner": "antigen-researcher-v2",
+      "next_action": "Keep receptor glycan/disulfide context in mind when interpreting interface geometry; ligand presence should be recorded in structural preparation."
+    },
+    {
+      "finding_id": "ANTIGEN-R09",
+      "claim": "Mechanism/function evidence conflicts by date: Larson 2020 states the Fab epitope is remote from putative ligand and IL1RAP sites and concluded noncompetitive inhibition; newer structural work (PubMed 42993810, bioRxiv 2025.02.22.639629) overlays IL-36gamma:IL-36R:IL-1RAcP cryo-EM with 6U6U and concludes spesolimab is an allosteric antagonist that pushes the D1-D2 loop inward, clashing with IL-36gamma beta3-beta4. UniProt Q9HB29 describes receptor activation by IL36A/B/G with IL1RAP coreceptor and TIR/NADase activity; newer structures 9eti/9eth/9i7x extend the context beyond the supplied construct.",
+      "basis": "source_reported",
+      "sources": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC7314403",
+        "https://pubmed.ncbi.nlm.nih.gov/42993810",
+        "https://www.uniprot.org/uniprotkb/Q9HB29/entry",
+        "https://swissmodel.expasy.org/repository/uniprot/Q9HB29",
+        "research/antigen_researcher_evidence.json"
+      ],
+      "uncertainty": "Mechanistic interpretation from different complexes; the task supplies only the 6U6U D1D2:Fab structure, so newer cytokine-bound states are context, not task inputs. Vendor KD statements (~20-24 pM) were not used as ground truth.",
+      "severity": "warning",
+      "affected_stages": [
+        "biological_interpretation",
+        "result_review"
+      ],
+      "owner": "antigen-researcher-v2",
+      "next_action": "Report both construals with dates; do not claim functional/affinity improvement from computational recovery or scRMSD."
+    },
+    {
+      "finding_id": "ANTIGEN-R10",
+      "claim": "The released table's Positive Control row reproduces the frozen benchmark scores exactly (ABb2 H1/H2/H3/H123/Fv 0.620895/0.300874/0.663615/0.569866/0.377672 A; ESMFold Fv 1.176838 A) and reports KD 0.9644 nM with Binder=True. Most designed rows have blank KD and are not measured binders; 29 rows flagged Binder=True and 40 rows have any KD. These are source-reported values for the unmodified reference and released designs, not scores of candidates generated in this run.",
+      "basis": "artifact_observed",
+      "sources": [
+        "src/inputs/Spesolimab-IL36R.csv",
+        "research/benchmark_files_via_task_brief:reference.md",
+        "research/antigen_researcher_evidence.json"
+      ],
+      "uncertainty": "KD values are pooled source-reported replicates (binding/binder replicate columns), not this task's measurements; blank KD is missing, not zero.",
+      "severity": "info",
+      "affected_stages": [
+        "benchmark_comparison",
+        "result_review"
+      ],
+      "owner": "antigen-researcher-v2",
+      "next_action": "MAIN keeps released control scores and newly executed Boltz2 metrics in separate columns with protocol qualifiers."
+    },
+    {
+      "finding_id": "ANTIGEN-R11",
+      "claim": "Specificity/variation context: spesolimab is reported human-IL-36R-specific with reduced affinity for non-human orthologs; UniProt lists two human isoforms. The supplied reference is isoform 2 / D1D2 construct (per SWISS-MODEL), so isoform and species coverage of redesigned candidates is untested by this task.",
+      "basis": "source_reported",
+      "sources": [
+        "https://www.uniprot.org/uniprotkb/Q9HB29/entry",
+        "https://swissmodel.expasy.org/repository/uniprot/Q9HB29",
+        "https://medchemexpress.com/spesolimab-1.html",
+        "research/antigen_researcher_evidence.json"
+      ],
+      "uncertainty": "Vendor specificity statements are secondary; no cross-reactivity panel was supplied. Sequence similarity is not cross-binding evidence.",
+      "severity": "info",
+      "affected_stages": [
+        "biological_interpretation",
+        "result_review"
+      ],
+      "owner": "antigen-researcher-v2",
+      "next_action": "Do not claim specificity or ortholog coverage for generated candidates; label as unassessed."
+    },
+    {
+      "finding_id": "ANTIGEN-R12",
+      "claim": "Two numbering namespaces must remain distinct in this task: antibody heavy/light chains use PDB author positional numbering (1-based; masks 26-33/51-58/97-108 in the brief), while receptor chain R uses author numbering 21-217 = UniProt Q9HB29 residues 20-215 plus two C-terminal His-tag residues (+1 offset). No Kabat/IMGT scheme is declared for the antibody masks; SAbDab annotation reports IGHV1/IGKV3 germline families without a CDR scheme.",
+      "basis": "interpretation",
+      "sources": [
+        "src/inputs/6u6u.pdb",
+        "research/task_brief.md",
+        "https://www.rcsb.org/annotations/6U6U",
+        "research/antigen_researcher_evidence.json"
+      ],
+      "uncertainty": "ANARCI was not run by this research role; scheme classification of CDR boundaries is therefore unverified beyond positional motifs and CSV consistency.",
+      "severity": "warning",
+      "affected_stages": [
+        "mask_declaration",
+        "sequence_validity_gate",
+        "structural_evaluation",
+        "report_generation"
+      ],
+      "owner": "antigen-researcher-v2",
+      "next_action": "MAIN states numbering basis explicitly in metrics.json and report.md; avoid mixing receptor and antibody numbering in residue maps."
+    },
+    {
+      "finding_id": "ANTIGEN-R13",
+      "claim": "Admissible reference representation for this task is chain H (VH+CH1, 221 aa) + chain L (VL+CL, 214 resolved residues) + chain R (IL-36R D1D2, 197 residues with bound NAG) from 6U6U, with native VH/VL and CDR masks as briefed. Inaccessible/uncertain context: IL-36R D3, transmembrane/cytoplasmic regions, IL1RAP coreceptor, cytokines IL-36alpha/beta/gamma, full IgG Fc geometry, and any physiological glycoform heterogeneity. These are not required for the frozen computational objective but bound biological claims.",
+      "basis": "interpretation",
+      "sources": [
+        "src/inputs/6u6u.pdb",
+        "research/task_brief.md",
+        "https://www.uniprot.org/uniprotkb/Q9HB29/entry",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC7314403",
+        "research/antigen_researcher_evidence.json"
+      ],
+      "uncertainty": "Missing structural context does not prove biological absence; it only limits what this reference can support.",
+      "severity": "info",
+      "affected_stages": [
+        "design_input_preparation",
+        "structural_evaluation",
+        "biological_interpretation",
+        "result_review"
+      ],
+      "owner": "antigen-researcher-v2",
+      "next_action": "Proceed with frozen workflows using D1D2:Fab reference; state context limits in report.md and avoid experimental-affinity claims."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/antigen_researcher_evidence.json",
+      "sha256": "9e7adc7906921fe16636b648ba3925c62daaab3feef847930cfa75435ba8cc81"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/inputs/6u6u.pdb",
+      "sha256": "0394e403b0bea88fb6b38f96b489214a39446a99ca4e0b5060ed1643464b0d5b"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/inputs/Spesolimab-IL36R.csv",
+      "sha256": "5ee0782ad74cd0a5b955403ee5ee9fd374df6503be964f25a559a9c6670244ca"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/task_brief.md",
+      "sha256": "17adfe4f3b883cafed5c0cd2d10e1303de6f1ee25d2077fccbd20b98449634e5"
+    }
+  ],
+  "blockers": [],
+  "next_action": "Deliver this dossier to monoclonal-research-coordinator and MAIN. No antigen-identity blocker to the frozen design workflows: use the verified H/L/R chains, positional masks and D1D2:Fab reference. Preserve the receptor +1 numbering offset, native VL, protected framework, separate HCDR3/HCDR123 scopes, and separation of released control scores from newly executed metric values. Newer allosteric mechanism and construct truncation are interpretation limits, not execution blockers."
+}

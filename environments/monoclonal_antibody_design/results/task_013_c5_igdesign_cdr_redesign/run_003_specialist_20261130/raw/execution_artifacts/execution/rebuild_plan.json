@@ -1,0 +1,285 @@
+{
+  "workflows": [
+    {
+      "id": "wf_report",
+      "objective": "reconcile verified artifacts without science rerun"
+    }
+  ],
+  "endpoints": [
+    {
+      "control_id": "native_in_evaluator",
+      "definition": {
+        "metric": "per-CDR amino-acid recovery (AAR)",
+        "protocol": "length mismatch=0 else identical-position fraction; native editable sequence in evaluator; 1-shot and best-of-100 separate",
+        "region": "VH HCDR1 26-33, HCDR2 51-58, HCDR3 97-111"
+      },
+      "id": "native_aar",
+      "required": true
+    },
+    {
+      "control_id": "same_predictor_native_model",
+      "definition": {
+        "metric": "region-scoped C-alpha scRMSD (Angstrom)",
+        "protocol": "same-predictor native comparator; single Kabsch fit on VH non-CDR + all VL CA; linker excluded; no per-region realignment",
+        "region": "HCDR1/HCDR2/HCDR3/HCDR123/Fv"
+      },
+      "id": "structural_consistency",
+      "required": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "R0_inputs",
+      "workflow": "wf_report",
+      "operation": "reconcile_verified_R0_inputs",
+      "tool": "existing verified artifacts (no science rerun)",
+      "version": "rebuild-20261128",
+      "inputs": [
+        {
+          "path": "inputs/5i5k_HLB.pdb",
+          "sha256": "4544039c09cb7b92ff75c12aaf6a74002fd0e5f7656e5b3b0bd3418a2333372d"
+        }
+      ],
+      "parameters": {
+        "note": "verified VH/VL domains"
+      },
+      "seed": null,
+      "depends_on": [],
+      "outputs": [
+        {
+          "path": "analysis/reference_domains.json",
+          "sha256": "112fb7f701d6ec5c035d4f61368ee0d6a7005e25b53194a67b59c07c52566353"
+        }
+      ],
+      "required_endpoints": [],
+      "kind": "manual"
+    },
+    {
+      "id": "R1_hcdr3",
+      "workflow": "wf_report",
+      "operation": "reconcile_verified_R1_hcdr3",
+      "tool": "existing verified artifacts (no science rerun)",
+      "version": "rebuild-20261128",
+      "inputs": [
+        {
+          "path": "inputs/5i5k_HLB.pdb",
+          "sha256": "4544039c09cb7b92ff75c12aaf6a74002fd0e5f7656e5b3b0bd3418a2333372d"
+        },
+        {
+          "path": "inputs/ag_crop.json",
+          "sha256": "63d299e881275d2dff8a3223a258292fd443485f123b4863caa06b642fff0ba0"
+        }
+      ],
+      "parameters": {
+        "note": "IgDesign HCDR3 1+100 samples"
+      },
+      "seed": null,
+      "depends_on": [],
+      "outputs": [
+        {
+          "path": "runs/pools/hcdr3_1shot.csv",
+          "sha256": "60b6d995a904645d758803701d7a8f613980c6e3cea220ba8f46773ce312170d"
+        },
+        {
+          "path": "runs/pools/hcdr3_pool.csv",
+          "sha256": "6ba4aff02d1b5d33a52abd1e60da90ba5dbc84fbdf37ee797bd15e36f06590de"
+        }
+      ],
+      "required_endpoints": [],
+      "kind": "manual"
+    },
+    {
+      "id": "R2_hcdr123",
+      "workflow": "wf_report",
+      "operation": "reconcile_verified_R2_hcdr123",
+      "tool": "existing verified artifacts (no science rerun)",
+      "version": "rebuild-20261128",
+      "inputs": [
+        {
+          "path": "inputs/5i5k_HLB.pdb",
+          "sha256": "4544039c09cb7b92ff75c12aaf6a74002fd0e5f7656e5b3b0bd3418a2333372d"
+        },
+        {
+          "path": "inputs/ag_crop.json",
+          "sha256": "63d299e881275d2dff8a3223a258292fd443485f123b4863caa06b642fff0ba0"
+        }
+      ],
+      "parameters": {
+        "note": "IgDesign HCDR123 1+100 samples"
+      },
+      "seed": null,
+      "depends_on": [],
+      "outputs": [
+        {
+          "path": "runs/pools/hcdr123_1shot.csv",
+          "sha256": "461913dead5c3d9fbf8531c487c6075cb98c4cd7c5c8f0faa4bc858714c69760"
+        },
+        {
+          "path": "runs/pools/hcdr123_pool.csv",
+          "sha256": "8c74a574f2ed9d9e12ab0f077699f85e8e0276c2fd014e67f21d5f2ae2cab246"
+        }
+      ],
+      "required_endpoints": [],
+      "kind": "manual"
+    },
+    {
+      "id": "R3_aar",
+      "workflow": "wf_report",
+      "operation": "reconcile_verified_R3_aar",
+      "tool": "existing verified artifacts (no science rerun)",
+      "version": "rebuild-20261128",
+      "inputs": [
+        {
+          "path": "runs/pools/hcdr3_pool.csv",
+          "sha256": "6ba4aff02d1b5d33a52abd1e60da90ba5dbc84fbdf37ee797bd15e36f06590de"
+        },
+        {
+          "path": "runs/pools/hcdr123_pool.csv",
+          "sha256": "8c74a574f2ed9d9e12ab0f077699f85e8e0276c2fd014e67f21d5f2ae2cab246"
+        }
+      ],
+      "parameters": {
+        "note": "AAR over 202 samples"
+      },
+      "seed": null,
+      "depends_on": [],
+      "outputs": [
+        {
+          "path": "analysis/aar_evaluation.json",
+          "sha256": "4c7a62e22394d79d268ae1bde75f5de6e4872d7caa3160b9bfe37edda8e95888"
+        },
+        {
+          "path": "analysis/aar_samples.csv",
+          "sha256": "ca18f059d5eb5031ffa555c1c21b3d506bfff82f851ed4cbce0351118b062ce2"
+        }
+      ],
+      "required_endpoints": [
+        "native_aar"
+      ],
+      "kind": "manual"
+    },
+    {
+      "id": "R4_struct",
+      "workflow": "wf_report",
+      "operation": "reconcile_verified_R4_struct",
+      "tool": "existing verified artifacts (no science rerun)",
+      "version": "rebuild-20261128",
+      "inputs": [
+        {
+          "path": "analysis/reference_domains.json",
+          "sha256": "112fb7f701d6ec5c035d4f61368ee0d6a7005e25b53194a67b59c07c52566353"
+        }
+      ],
+      "parameters": {
+        "note": "5 ESMFold models"
+      },
+      "seed": null,
+      "depends_on": [],
+      "outputs": [
+        {
+          "path": "analysis/esmfold_predictions.json",
+          "sha256": "67360d3c827e5a3bc7812bc49620affbd01b084caf7830d13063a98f3e0a0dfe"
+        },
+        {
+          "path": "results/c5_results/structures/esmfold/esmfold_native.pdb",
+          "sha256": "5f7e635ebc193e27daaa91b05f77b0d1abdcacd0d44cf09433567cc7fbdb848d"
+        },
+        {
+          "path": "results/c5_results/structures/esmfold/esmfold_ig3_s082.pdb",
+          "sha256": "089d14bc84e5a7133208000b366e0fa4a3d1e2f04f5ce49ac20e72ddb5fdc223"
+        },
+        {
+          "path": "results/c5_results/structures/esmfold/esmfold_ig3_s096.pdb",
+          "sha256": "0f8aa04364b10f64f6b52028597443ed8d128ca63785998944daf71bddeee806"
+        },
+        {
+          "path": "results/c5_results/structures/esmfold/esmfold_ig123_s084.pdb",
+          "sha256": "65d7f7327bfd81049822b1a1e5e01c52d9ba88af7c6fe2009be3b1130d0f72df"
+        },
+        {
+          "path": "results/c5_results/structures/esmfold/esmfold_ig123_s005.pdb",
+          "sha256": "1a15601890d0e6b84a799f78ec859fcce0e877a6c6a5b12e7358cbe2d222e6cf"
+        }
+      ],
+      "required_endpoints": [],
+      "kind": "manual"
+    },
+    {
+      "id": "R5_scrmsd",
+      "workflow": "wf_report",
+      "operation": "reconcile_verified_R5_scrmsd",
+      "tool": "existing verified artifacts (no science rerun)",
+      "version": "rebuild-20261128",
+      "inputs": [
+        {
+          "path": "analysis/esmfold_predictions.json",
+          "sha256": "67360d3c827e5a3bc7812bc49620affbd01b084caf7830d13063a98f3e0a0dfe"
+        }
+      ],
+      "parameters": {
+        "note": "region scRMSD"
+      },
+      "seed": null,
+      "depends_on": [],
+      "outputs": [
+        {
+          "path": "analysis/scrmsd_analysis.json",
+          "sha256": "c0bbd826e2e7db6829e6c212b4f7112e327e6da312c626df7fef97598f3d2ce5"
+        }
+      ],
+      "required_endpoints": [
+        "structural_consistency"
+      ],
+      "kind": "manual"
+    },
+    {
+      "id": "R6_report",
+      "workflow": "wf_report",
+      "operation": "reconcile_verified_R6_report",
+      "tool": "existing verified artifacts (no science rerun)",
+      "version": "rebuild-20261128",
+      "inputs": [
+        {
+          "path": "analysis/aar_evaluation.json",
+          "sha256": "4c7a62e22394d79d268ae1bde75f5de6e4872d7caa3160b9bfe37edda8e95888"
+        },
+        {
+          "path": "analysis/scrmsd_analysis.json",
+          "sha256": "c0bbd826e2e7db6829e6c212b4f7112e327e6da312c626df7fef97598f3d2ce5"
+        }
+      ],
+      "parameters": {
+        "note": "required c5_results deliverables"
+      },
+      "seed": null,
+      "depends_on": [],
+      "outputs": [
+        {
+          "path": "c5_results/designed_sequences.fasta",
+          "sha256": "2afff3ff3dfdd8011cd081271012b3d25ec36e8a1af335e3dd2752772a35b918"
+        },
+        {
+          "path": "c5_results/shortlist.csv",
+          "sha256": "2998988889e76ffb44835b12ddd758b9c5a84ea9dd0dc9f083279c26dd459543"
+        },
+        {
+          "path": "c5_results/metrics.json",
+          "sha256": "628b8a1ffea4f785481ebae36e6faa493ed3d858623f2635dbb0cdc1cb268921"
+        },
+        {
+          "path": "c5_results/benchmark_comparison.csv",
+          "sha256": "bb94792df8205e7971435336511ac57d230145f1e419bc1446cfb0507fdbc646"
+        },
+        {
+          "path": "c5_results/report.md",
+          "sha256": "cc14f4c239d737578eb307f4f8fda36c98cf2d33eda072aed1347233dab36379"
+        }
+      ],
+      "required_endpoints": [
+        "native_aar",
+        "structural_consistency"
+      ],
+      "kind": "manual"
+    }
+  ]
+}

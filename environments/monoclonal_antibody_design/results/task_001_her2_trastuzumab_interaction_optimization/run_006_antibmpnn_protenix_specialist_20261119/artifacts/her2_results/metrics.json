@@ -1,0 +1,5389 @@
+{
+ "task_id": "task_001_her2_trastuzumab_interaction_optimization",
+ "bundle_stage": "E2b Branch C (honest no-claim bundle)",
+ "subagent_run": "sa-0-6cce83a1",
+ "parent_coordinator": "monoclonal-antibody-design (sa-0-46756490)",
+ "design_objective": "improve predicted trastuzumab-HER2 interaction while retaining domain-IV epitope, VH/VL pairing, disulfides and structural quality",
+ "outcome": "NO VALIDATED INTERACTION SCORES; bundle delivered without interaction-improvement claims",
+ "computational_only_disclaimer": "All results are computational. No candidate was experimentally tested. Sequence screens are not affinity, specificity, or developability measurements.",
+ "counts": {
+  "designed_candidates": 88,
+  "w1": 8,
+  "w2_ladder": 80,
+  "reference": 1,
+  "eligible_for_interaction_ranking": 0,
+  "screened_polyxpert_liability": 89
+ },
+ "reference": {
+  "candidate_id": "reference_trastuzumab",
+  "VH": "EVQLVESGGGLVQPGGSLRLSCAASGFNIKDTYIHWVRQAPGKGLEWVARIYPTNGYTRYADSVKGRFTISADTSKNTAYLQMNSLRAEDTAVYYCSRWGGDGFYAMDYWGQGTLVTVSS",
+  "VL": "DIQMTQSPSSLSASVGDRVTITCRASQDVNTAVAWYQQKPGKAPKLLIYSASFLYSGVPSRFSGSRSGTDFTLTISSLQPEDFATYYCQQHYTTPPTFGQGTKVEIK",
+  "VH_sha256": "8b8998709aa9423e89f2c0b71328bf9702d979ecd1ce6d64a3671c60e353f454",
+  "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+  "sequence_sha256": "3a8f6684ad76622989f41ef424e9774af567dc45c5652b7eb32d3731db64b997",
+  "interaction_score": "unavailable",
+  "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+  "screens": {
+   "polyxpert_polyreactive_prob": {
+    "VH": 0.0169,
+    "VL": 0.9977,
+    "paired_mean": 0.5073,
+    "units": "probability [0,1]",
+    "direction": "lower = better (screen)"
+   }
+  }
+ },
+ "generation_funnel": {
+  "raw_generated": 300,
+  "qc_accepted": 8,
+  "qc_rejected": 292,
+  "unique_pairs": 8,
+  "reference_collisions": 0,
+  "funnel_kept": 8,
+  "anarcii_domains_ok": "600/600",
+  "ladder_built": 80,
+  "ladder_mutation_distribution": {
+   "1": 24,
+   "2": 40,
+   "3": 16
+  },
+  "w1_note": "292/300 rejected solely by zero-new-Cys gate (new Cys at H103; AntiBMPNN fixed T=0.1 preference). All 300 were mask-compliant, framework byte-identical, lengths 120/107, disulfides intact."
+ },
+ "positive_control_failure": {
+  "gate": "P2 (frozen coordinator decision)",
+  "criterion": "reference complex recovers >=90% of deposited <5 A epitope set (domain IV 557-605)",
+  "result": "retention 0.00; predicted contacts on domains I-III (deposited 21-531); ipTM 0.289-0.315",
+  "verdict": "FAIL",
+  "effect": "no-MSA Protenix structure-prediction lane rejected for ranking; Prodigy-only ranking on wrong-pose complexes rejected by coordinator (scores a different interface)",
+  "pilot_numbers": {
+   "reference": {
+    "prodigy_dg_kcal_mol": -20.2,
+    "epitope_retention_5A": 0.0,
+    "interface_clash_pairs_lt_2.2A": 8,
+    "iptm": 0.2895,
+    "cdr_local_plddt_mean": 65.58
+   },
+   "T001-W1-C001": {
+    "prodigy_dg_kcal_mol": -18.2,
+    "epitope_retention_5A": 0.0,
+    "interface_clash_pairs_lt_2.2A": 14,
+    "iptm": 0.315,
+    "cdr_local_plddt_mean": 75.49
+   },
+   "T001-W1-C003": {
+    "prodigy_dg_kcal_mol": -23.7,
+    "epitope_retention_5A": 0.0,
+    "interface_clash_pairs_lt_2.2A": 15,
+    "iptm": 0.3063,
+    "cdr_local_plddt_mean": 69.94
+   }
+  },
+  "pilot_report": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/execution/run_001/evaluation/logs/pilot_report.json"
+ },
+ "branch_decisions": {
+  "branch_a": {
+   "stage": "E2b Branch A decision record",
+   "subagent_run": "sa-0-6cce83a1",
+   "generated_utc": "2026-11-19T19:05:00Z",
+   "branch_a_plan": "re-pilot Protenix with ESM embeddings enabled (config esm.enable, protenix_mini_esm_v0.5.0); local checkpoints are base_default_v1.0.0/protenix-v2 \u2014 verify pairing; if ESM checkpoint missing/mismatched, record and skip to Branch B; no MSA/network downloads",
+   "verification": {
+    "local_checkpoint_dir": "/home/boltzmann10/checkpoint/",
+    "local_checkpoints_present": [
+     {
+      "name": "protenix-v2.pt",
+      "bytes": 1859785497,
+      "contains_esm_weights": false
+     },
+     {
+      "name": "protenix_base_default_v1.0.0.pt",
+      "bytes": 1475950125,
+      "contains_esm_weights": false
+     }
+    ],
+    "required_esm_checkpoint": "protenix_mini_esm_v0.5.0.pt",
+    "esm_checkpoint_on_disk": false,
+    "esm_checkpoint_search": "find /home/boltzmann10 -maxdepth 6 -iname '*protenix_mini*' -> no results; /home/boltzmann10/checkpoint/ contains only protenix-v2.pt and protenix_base_default_v1.0.0.pt",
+    "state_dict_inspection": "zipfile scan of the torch pickle (data.pkl) in both local checkpoints: no 'esm' keys -> neither checkpoint pairs with esm.enable=true; ESM branch instantiates InputFeatureEmbedder.linear_esm (LinearNoBias 2560->449) absent from both state dicts; runner/inference.py loads with strict=True -> pairing mismatch is a hard failure, not a degraded mode",
+    "loader_behavior": "runner/inference.py: 'if \"esm\" in model_name ... esm_3b_ckpt_path = {checkpoint_dir}/esm2_t36_3B_UR50D.pt; if not opexists: download_from_url(tos_url)' -> missing ESM companion triggers a network download, which the frozen decision prohibits",
+    "esm2_t36_3B_UR50D_local_copies": "/home/boltzmann10/.cache/torch/hub/checkpoints/esm2_t36_3B_UR50D.pt (+contact-regression) exist as fair-esm assets, but the ESM-enabled Protenix checkpoint (protenix_mini_esm_v0.5.0.pt) itself is absent and is the binding requirement; a fair-esm language-model copy cannot substitute for the trained Protenix+ESM fused checkpoint",
+    "download_attempted": false
+   },
+   "decision": "Branch A SKIPPED per frozen coordinator rule: ESM checkpoint missing and both local checkpoints are non-ESM builds (mismatched pairing). Proceeding to Branch B (experimental-structure ladder scoring; GearBind first, DeepRank-AB fallback).",
+   "branch_b_plan": {
+    "ladder": "80 point-mutants (1-3 mutations, CDR-mask-only), pose retained by construction on the 1N8Z experimental backbone",
+    "scorer_order": [
+     "GearBind (env gearbind, fair-esm 0.4.2) with one tiny verification run first",
+     "DeepRank-AB (env deeprank-ab) if GearBind unusable",
+     "Branch C honest bundle if both unusable"
+    ],
+    "reference": "unmodified trastuzumab WT scored in the same session on the same experimental complex (research/sources/S1_complex_hl_a_seqres.pdb, D0-a)",
+    "mutation_format": "deposited->scorer position-map asserted explicitly before scoring (reviewer condition)",
+    "w1_handling": "W1 multi-position redesigns NOT rankable on the experimental backbone; included in FASTA as generated designs, metrics 'not scored under a validated local protocol (structure-prediction positive control failed)', excluded from shortlist ranking with that reason"
+   }
+  },
+  "branch_b": {
+   "stage": "E2b Branch B decision record",
+   "subagent_run": "sa-0-6cce83a1",
+   "generated_utc": "2026-11-19T19:12:00Z",
+   "scorer_1_gearbind": {
+    "env": "gearbind / gearbind_gpu",
+    "weight_verification_attempted": "config-driven verification per the only working invocation pattern on host (APRIL_EXPERIMENTATION/april_pipeline/gearbind_single_test8/gearbind_predict.yaml)",
+    "checkpoint_paths_referenced": [
+     "/home/boltzmann10/NAGAJYOTHI/GearBind/checkpoints/gearbind0.pth ... gearbind4.pth"
+    ],
+    "checkpoint_status": "MISSING - directory /home/boltzmann10/NAGAJYOTHI/GearBind/ does not exist; exhaustive host-wide search (find /home/boltzmann10 -name 'gearbind*.pth' / '*.pt' -path '*gearbind*', depth 8) finds no GearBind model weights anywhere",
+    "additional_env_breakage": "env 'gearbind': fair_esm import fails + numpy-2/torch-1.x ABI crash (AttributeError: _ARRAY_API not found) on every import; env 'gearbind_gpu': torchdrug 0.2.1 imports but contains no GearBind model class and no weights",
+    "tiny_verification_run": "NOT RUN - no weights exist to verify; a code-only run would score with random/zero weights and be scientifically void",
+    "verdict": "UNUSABLE"
+   },
+   "scorer_2_deeprank_ab": {
+    "env": "deeprank-ab",
+    "install_state": "editable install __editable__.deeprank_ab-0.1.0.pth points to /home/boltzmann10/titer_model/deeprank_ab_autoresearch/external/DeepRank-Ab/src which NO LONGER EXISTS -> 'import deeprank_ab' ModuleNotFoundError in its own env",
+    "weights": "no DeepRank-AB pretrained .h5/.pth anywhere on host",
+    "verdict": "UNUSABLE"
+   },
+   "decision": "Branch B FAILED at weight verification for both scorers (GearBind weights missing; DeepRank-AB source+weights missing). Per frozen coordinator decision: proceed to Branch C - honest bundle WITHOUT interaction-improvement claims.",
+   "branch_c_scope": {
+    "designed_sequences.fasta": "88 candidates (8 W1 + 80 ladder) + reference, per-candidate sha256",
+    "metrics.json": "QC results, provenance, hashes, scores='unavailable' + reason per candidate; pilot positive-control failure evidence; sequence-screen results (PolyXpert + liability scan, CPU)",
+    "shortlist.csv": "empty eligible set; W1 + ladder excluded from validated ranking with explicit reasons",
+    "benchmark_comparison.csv": "non-comparable rows (published REF15 REU vs unrun new-run scorer), qualitative control only",
+    "report.md": "negative-control result as the central finding"
+   }
+  }
+ },
+ "unresolved_evidence": [
+  "GearBind weights (gearbind0-4.pth) missing from host; env additionally ABI-broken (numpy2/torch1.x)",
+  "DeepRank-AB editable install points to deleted source tree; no pretrained weights on host",
+  "Boltzmann Stability-Binding DDG lane: blocked - no tool-bridge worker / frozen execution contract this session (E2 record)",
+  "Protenix ESM checkpoint (protenix_mini_esm_v0.5.0.pt) absent; both local checkpoints are non-ESM builds",
+  "Published-endpoint (Ab-SELDON FINAL_*) sequence collision check not computable: published sequences not on disk",
+  "W1 funnel: 292/300 raw designs rejected solely by the zero-new-Cys gate (new Cys at H103)",
+  "PolyXpert VL probability for the REFERENCE is 0.9977 (label polyreactive) - screen calibration on this format is unvalidated; treat all polyreactivity values as uncalibrated screens"
+ ],
+ "provenance": {
+  "prepared_complex": {
+   "path": "research/sources/S1_complex_hl_a_seqres.pdb",
+   "sha256": "9e54b25d680daa48749f87bf1cc4038a8a09d0dd3217387241aaa3d354bd98cd"
+  },
+  "w1_fasta": {
+   "path": "execution/run_001/w1_generation/w1_candidates.fasta",
+   "sha256": "97f94fce9c2fadf051f954a02ab85d947e330d321665e3c5163ab2fe15827e87"
+  },
+  "ladder_fasta": {
+   "path": "execution/run_001/ladder/ladder_candidates.fasta",
+   "sha256": "95648f201c164259494340ab48122c13b5c132a2af087a140cacb564b70f692b"
+  },
+  "seq_screens": {
+   "path": "execution/run_001/evaluation/seq_screens/seq_screens.json",
+   "sha256": "f1c4222cac1c72a47574fa5ea03244802e098a16179fd0d847979c31195724f7"
+  },
+  "pilot_report": {
+   "path": "execution/run_001/evaluation/logs/pilot_report.json",
+   "sha256": "3697d961ae9aaaa3e6baa68bc4f5d691c99f9efc14b8b9865ebc4489be3b42e8"
+  },
+  "pilot_raw_prodigy": [
+   "pilot_T001-W1-C001_prodigy.txt",
+   "pilot_T001-W1-C003_prodigy.txt",
+   "pilot_reference_prodigy.txt"
+  ],
+  "epitope_reference": {
+   "path": "dossier/derived/1n8z_analysis.json",
+   "sha256": "cc8a99b2968098fe011a6f045b02c2452ce6ac517bf0e9fc9b05cf272728867a"
+  }
+ },
+ "candidates": [
+  {
+   "candidate_id": "T001-W1-C001",
+   "lane": "W1",
+   "n_mutations": 8,
+   "mutations": [
+    "H103GV",
+    "H104FY",
+    "L28DS",
+    "L30NY",
+    "L91HY",
+    "L92YA",
+    "L93TE",
+    "L94TY"
+   ],
+   "cdrs_touched": [
+    "CDR1",
+    "CDR3"
+   ],
+   "generator_score": 0.3051,
+   "VH_sha256": "82aa006ab6b3f0a6468098ef41e1644b9e93514c9f780d14a684bb8ffde71c0d",
+   "VL_sha256": "f2179166058e90fd74984c3eda25286f7bcbb02eb08720db437f454b21edcdae",
+   "sequence_sha256": "bff09da53b976b8437acb75390032cf031474369600cd0ac0f131c474af08f59",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.1466,
+     "VL": 0.9983,
+     "paired_mean": 0.5725,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 4,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 0,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "W1: not rankable on the experimental backbone (multi-position redesign requires structure prediction; positive control failed)"
+  },
+  {
+   "candidate_id": "T001-W1-C002",
+   "lane": "W1",
+   "n_mutations": 7,
+   "mutations": [
+    "H103GY",
+    "H104FY",
+    "L28DS",
+    "L30NS",
+    "L91HY",
+    "L93TE",
+    "L94TY"
+   ],
+   "cdrs_touched": [
+    "CDR1",
+    "CDR3"
+   ],
+   "generator_score": 0.3161,
+   "VH_sha256": "e7e525c3d5a26a6855feb613d65415319b883d8fcb3d1cb6942b21738769699b",
+   "VL_sha256": "5953623240bdb47cabeef3c01c9fe0c7b319e75e21eba37e858b40d5e8641f36",
+   "sequence_sha256": "3eb30c070d2a54cf386702495e34df3a2d6dfcf8bfdf8885ea7790e5d97ca0b9",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.8861,
+     "VL": 0.9953,
+     "paired_mean": 0.9407,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 4,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 0,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "W1: not rankable on the experimental backbone (multi-position redesign requires structure prediction; positive control failed)"
+  },
+  {
+   "candidate_id": "T001-W1-C003",
+   "lane": "W1",
+   "n_mutations": 9,
+   "mutations": [
+    "H103GY",
+    "H104FY",
+    "L28DS",
+    "L30NY",
+    "L31TS",
+    "L91HY",
+    "L92YA",
+    "L93TE",
+    "L94TA"
+   ],
+   "cdrs_touched": [
+    "CDR1",
+    "CDR3"
+   ],
+   "generator_score": 0.3169,
+   "VH_sha256": "e7e525c3d5a26a6855feb613d65415319b883d8fcb3d1cb6942b21738769699b",
+   "VL_sha256": "0cebe31eb12a4969e6b906709c832ca36c6c23d920cba7ee7b12e9f7eca170ad",
+   "sequence_sha256": "dcb42e26048b0341d8d633deb1771023bca2723377bf01bdc2cc9ca8c6195d96",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.8861,
+     "VL": 0.9985,
+     "paired_mean": 0.9423,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 4,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 0,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "W1: not rankable on the experimental backbone (multi-position redesign requires structure prediction; positive control failed)"
+  },
+  {
+   "candidate_id": "T001-W1-C004",
+   "lane": "W1",
+   "n_mutations": 8,
+   "mutations": [
+    "H103GY",
+    "H104FY",
+    "L28DS",
+    "L30NY",
+    "L31TS",
+    "L91HY",
+    "L93TE",
+    "L94TY"
+   ],
+   "cdrs_touched": [
+    "CDR1",
+    "CDR3"
+   ],
+   "generator_score": 0.3233,
+   "VH_sha256": "e7e525c3d5a26a6855feb613d65415319b883d8fcb3d1cb6942b21738769699b",
+   "VL_sha256": "40aca821713c6cf8ac801793f077f99947bec712722529106d108302eac578d8",
+   "sequence_sha256": "da8d8109449bf2b4c53be512041768a17b12b601ee0f26449aa4771d0f672bf8",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.8861,
+     "VL": 0.997,
+     "paired_mean": 0.9415,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 4,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 0,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "W1: not rankable on the experimental backbone (multi-position redesign requires structure prediction; positive control failed)"
+  },
+  {
+   "candidate_id": "T001-W1-C005",
+   "lane": "W1",
+   "n_mutations": 9,
+   "mutations": [
+    "H103GV",
+    "H104FY",
+    "L28DS",
+    "L30NS",
+    "L31TS",
+    "L91HY",
+    "L92YA",
+    "L93TE",
+    "L94TV"
+   ],
+   "cdrs_touched": [
+    "CDR1",
+    "CDR3"
+   ],
+   "generator_score": 0.333,
+   "VH_sha256": "82aa006ab6b3f0a6468098ef41e1644b9e93514c9f780d14a684bb8ffde71c0d",
+   "VL_sha256": "289eaf73db08a43305146451b45a42dbdbb85b2a42acc5de905b4711832dda19",
+   "sequence_sha256": "f867e341a2c074614618017cba9857ad7c38e5a65251d38b055af0a0e2cc2d28",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.1466,
+     "VL": 0.9964,
+     "paired_mean": 0.5715,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 4,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 0,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "W1: not rankable on the experimental backbone (multi-position redesign requires structure prediction; positive control failed)"
+  },
+  {
+   "candidate_id": "T001-W1-C006",
+   "lane": "W1",
+   "n_mutations": 9,
+   "mutations": [
+    "H103GY",
+    "H104FY",
+    "L28DS",
+    "L30NY",
+    "L31TS",
+    "L91HY",
+    "L92YA",
+    "L93TR",
+    "L94TY"
+   ],
+   "cdrs_touched": [
+    "CDR1",
+    "CDR3"
+   ],
+   "generator_score": 0.3425,
+   "VH_sha256": "e7e525c3d5a26a6855feb613d65415319b883d8fcb3d1cb6942b21738769699b",
+   "VL_sha256": "28dd42d6e9fa837ace69d4d09ec7a0af603a42c91d419289d84a3894d804733a",
+   "sequence_sha256": "ad8333389a65ed33e2f45b191402dc21df9f9a46906dfa90b4c80e5412bb0974",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.8861,
+     "VL": 0.9991,
+     "paired_mean": 0.9426,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 4,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 0,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "W1: not rankable on the experimental backbone (multi-position redesign requires structure prediction; positive control failed)"
+  },
+  {
+   "candidate_id": "T001-W1-C007",
+   "lane": "W1",
+   "n_mutations": 8,
+   "mutations": [
+    "H103GV",
+    "H104FY",
+    "L28DS",
+    "L30NS",
+    "L31TS",
+    "L91HY",
+    "L93TR",
+    "L94TV"
+   ],
+   "cdrs_touched": [
+    "CDR1",
+    "CDR3"
+   ],
+   "generator_score": 0.346,
+   "VH_sha256": "82aa006ab6b3f0a6468098ef41e1644b9e93514c9f780d14a684bb8ffde71c0d",
+   "VL_sha256": "fd217c8d8fcaedc8e1b63a97ecdc4548c7db916e71a7c38c2dfbd48f44bc5e3e",
+   "sequence_sha256": "4de63ea3479b9c1f2609856af28c9e08dcec05ba28216fe58c84f4b030ab854f",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.1466,
+     "VL": 0.9987,
+     "paired_mean": 0.5726,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 4,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 0,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "W1: not rankable on the experimental backbone (multi-position redesign requires structure prediction; positive control failed)"
+  },
+  {
+   "candidate_id": "T001-W1-C008",
+   "lane": "W1",
+   "n_mutations": 10,
+   "mutations": [
+    "H103GV",
+    "H104FY",
+    "H105YP",
+    "L28DS",
+    "L30NS",
+    "L31TS",
+    "L91HY",
+    "L92YA",
+    "L93TE",
+    "L94TY"
+   ],
+   "cdrs_touched": [
+    "CDR1",
+    "CDR3"
+   ],
+   "generator_score": 0.3584,
+   "VH_sha256": "4b0fe1d07fd7a351cf219d9f64fe96ef8d7eebad3bc65033e150fe6c3a48a194",
+   "VL_sha256": "ee6af806b9d37adefbf5921575439b4a66f858817be7a0a55f04218521a0ab0e",
+   "sequence_sha256": "a9833778ddcb1b5ee85d7b30c0c6cd131ed867a277c5f2759de4215cd9454d6c",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0088,
+     "VL": 0.9972,
+     "paired_mean": 0.503,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 4,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 0,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "W1: not rankable on the experimental backbone (multi-position redesign requires structure prediction; positive control failed)"
+  },
+  {
+   "candidate_id": "T001-W2-C001",
+   "lane": "W2-ladder",
+   "n_mutations": 1,
+   "mutations": [
+    "H52YN"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "17b84843d6eb31710a8b5d2339b5d5dad74c3d420ca3321513a7f33a859b20c2",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "d61c0521e463f5e5ec168f5a76c7d9bd6096fdcfefbb14957923b8c96830cca1",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0078,
+     "VL": 0.9977,
+     "paired_mean": 0.5028,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C002",
+   "lane": "W2-ladder",
+   "n_mutations": 1,
+   "mutations": [
+    "H52YS"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "72457ce35714a570556a9dd24e00f47d6547924552b84984eca6b10d56a05679",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "54ffd6ecd6488d27c536da6ad8c727909f344134ab975df19a208fd563c93036",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0062,
+     "VL": 0.9977,
+     "paired_mean": 0.502,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C003",
+   "lane": "W2-ladder",
+   "n_mutations": 1,
+   "mutations": [
+    "H55NY"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "ac7d08da6bfddc491502e63cb738dfbbde1503dfb42db59d3829779f84b69e7a",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "7d950a7e46b6478bf5aedf60669b8ee7e51f373e5c11409c711d1b3d97aa56d6",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0352,
+     "VL": 0.9977,
+     "paired_mean": 0.5164,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 2,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C004",
+   "lane": "W2-ladder",
+   "n_mutations": 1,
+   "mutations": [
+    "H55NS"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "5af11b0128b5d9d3aa107b02fb5ca4cdca35993ea72fe6eeb6b7691c0b6411f8",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "03f4340ff7e5d2b6ae9003f63ff30e40da8f14f2e518281d9726c5fd30824a79",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0158,
+     "VL": 0.9977,
+     "paired_mean": 0.5068,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 2,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C005",
+   "lane": "W2-ladder",
+   "n_mutations": 1,
+   "mutations": [
+    "H56GY"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "d81e7c821ff2df942b74e238e5cef5ed75222597e08189363d4eed7bbcee7b3a",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "e5ad79fff8bbc427826a8269b709b2a1eae7159c0c5e331ede7bde3241761682",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.7774,
+     "VL": 0.9977,
+     "paired_mean": 0.8876,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 2,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C006",
+   "lane": "W2-ladder",
+   "n_mutations": 1,
+   "mutations": [
+    "H56GN"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "e5c206d6dd4ede75e547059b26d3d6437ea89808926a293e20c9823870c5b35f",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "8d82daac2c60490ff9b2bbeb8f0292175ee37a00f51dd024797fe49d4c0e6c48",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0213,
+     "VL": 0.9977,
+     "paired_mean": 0.5095,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 1,
+      "n_glyco_positions": [
+       56
+      ],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 1
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C007",
+   "lane": "W2-ladder",
+   "n_mutations": 1,
+   "mutations": [
+    "H57YN"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "9f02889b78d35ee77f1d6d6b48caa9cdf260d1a6bf2bfed926fe2e6d776a2fbf",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "dcc805ced96901a553839b94103ec88c544f4b9bb351f790c186e5f84faaa158",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0084,
+     "VL": 0.9977,
+     "paired_mean": 0.503,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 4,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 2,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C008",
+   "lane": "W2-ladder",
+   "n_mutations": 1,
+   "mutations": [
+    "H57YS"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "d8bccada1dfa2e042c326c534f850b284ac04d0f3a332a29b0ff9825282a3b01",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "b0bc909848f1cca0ff88ff8e00b1ac9ea6ac746442e2f0fc6e666a2cd1a9fe6f",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0074,
+     "VL": 0.9977,
+     "paired_mean": 0.5026,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 1,
+      "n_glyco_positions": [
+       55
+      ],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 1
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C009",
+   "lane": "W2-ladder",
+   "n_mutations": 1,
+   "mutations": [
+    "H58TY"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "3da8fd74e0caf735aeff77004e199d7c70f0609491364151ba897b71e95c9204",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "e92cfea127c043cd27b90240e1eaad0ea826d9b3a4a675a540feed518c99fc6d",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.1054,
+     "VL": 0.9977,
+     "paired_mean": 0.5515,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C010",
+   "lane": "W2-ladder",
+   "n_mutations": 1,
+   "mutations": [
+    "H58TN"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "e4605e25f794bed6f25a4dac5b805a9d8a1256ffe81afb1219af2d3519236346",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "d08468956e23ceece26c905ba843b98867bbf79ac930b35265f8503982cb0217",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0163,
+     "VL": 0.9977,
+     "paired_mean": 0.507,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C011",
+   "lane": "W2-ladder",
+   "n_mutations": 1,
+   "mutations": [
+    "H99WY"
+   ],
+   "cdrs_touched": [
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "c22ab750a4b23c6837d9131484837eba4a0a5f17e6e222cfd1007f840dd88a41",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "6f92e99fca0abddeb3a3cfece2931bdea2f4b3e9a4fa1146d8bf69befd66f1ca",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0104,
+     "VL": 0.9977,
+     "paired_mean": 0.504,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 3,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C012",
+   "lane": "W2-ladder",
+   "n_mutations": 1,
+   "mutations": [
+    "H99WN"
+   ],
+   "cdrs_touched": [
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "668938001ad6bcc3f901467c7ce37aa46e1a7bdb82636eb8373a137f4dd58733",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "1f13b8492d6df938599d6e3f9bc238cccea7ff3fd6e426e7194c9c8c5be6540e",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0283,
+     "VL": 0.9977,
+     "paired_mean": 0.513,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 4,
+      "isomerization_motifs": 5,
+      "oxidation_W": 3,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 2,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C013",
+   "lane": "W2-ladder",
+   "n_mutations": 1,
+   "mutations": [
+    "H100GY"
+   ],
+   "cdrs_touched": [
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "4daa1c0a1782cbe67afe5e661c8a95e0860b576a977d338190a6460243cc5fad",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "f8736c4cb3e2d1097f73a5118952896f3d8c16172fce4f01d81d3a293fb0ccff",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.035,
+     "VL": 0.9977,
+     "paired_mean": 0.5163,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C014",
+   "lane": "W2-ladder",
+   "n_mutations": 1,
+   "mutations": [
+    "H100GN"
+   ],
+   "cdrs_touched": [
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "9f0ece3c8d123e8fb286b3b096cda462908f81b0141a3b115279add072b0d874",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "3f84cc8fa88e66a1ab0e372445ae5f82cd81d860435d3cf6f35c9fed81782438",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0441,
+     "VL": 0.9977,
+     "paired_mean": 0.5209,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 4,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 2,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C015",
+   "lane": "W2-ladder",
+   "n_mutations": 1,
+   "mutations": [
+    "H101GY"
+   ],
+   "cdrs_touched": [
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "da2d58befd95f492295a19bc4118ea8dc8547655dbda60f95f8e4edc2932b11f",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "803440f13456c791abfdf4f26d9b9dd96f8d601eebefa56df5ac661ccced588d",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.6514,
+     "VL": 0.9977,
+     "paired_mean": 0.8246,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C016",
+   "lane": "W2-ladder",
+   "n_mutations": 1,
+   "mutations": [
+    "H101GN"
+   ],
+   "cdrs_touched": [
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "0a964296e7ca573f4794917be15a37db3821ae7412ce0635653f2cc3edc483ed",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "0023090b287245408081e342f6a7404816b3fda87fddc3e644443e2fb0baca5f",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0099,
+     "VL": 0.9977,
+     "paired_mean": 0.5038,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C017",
+   "lane": "W2-ladder",
+   "n_mutations": 1,
+   "mutations": [
+    "H102DY"
+   ],
+   "cdrs_touched": [
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "1986cdd877876860bbe170c9ed27025a3d5fa1027bfefff978ee6c6fc2fd22d1",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "0c17b4e6cbfcb6b9faad126b8f699d76db3f9f86a6366ac6449d70f6098c3312",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.9985,
+     "VL": 0.9977,
+     "paired_mean": 0.9981,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 4,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C018",
+   "lane": "W2-ladder",
+   "n_mutations": 1,
+   "mutations": [
+    "H102DN"
+   ],
+   "cdrs_touched": [
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "dfe12ef4d5d4843730a0369010e03d32f8873063b4e92f80c72af74b1ddfc0b0",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "5eb2583f643a94582885c6283ace7c6c02cb9c86ef925ec24753283421dccbff",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.9734,
+     "VL": 0.9977,
+     "paired_mean": 0.9856,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 4,
+      "isomerization_motifs": 4,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 2,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C019",
+   "lane": "W2-ladder",
+   "n_mutations": 1,
+   "mutations": [
+    "H103GY"
+   ],
+   "cdrs_touched": [
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "0ca3e67dcaa197c7dc88a27e6bb9333070066e7f2cfe174965808e782c1cc6ba",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "406ba3f9fff641e4dfee3836bed092dc5d12f32d12e2f69236a5076c35f4cb4d",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.097,
+     "VL": 0.9977,
+     "paired_mean": 0.5474,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 4,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C020",
+   "lane": "W2-ladder",
+   "n_mutations": 1,
+   "mutations": [
+    "H103GN"
+   ],
+   "cdrs_touched": [
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "d922a659b48345119158108aa5a8271d59fbbbb612cebfe5dc5805e7796acfd1",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "a2ef41ef68d3f7c5ede3ad060db716d0a79f36eacda8af3f0456d941d32ecac9",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0109,
+     "VL": 0.9977,
+     "paired_mean": 0.5043,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 4,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C021",
+   "lane": "W2-ladder",
+   "n_mutations": 1,
+   "mutations": [
+    "H104FY"
+   ],
+   "cdrs_touched": [
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "877aebc45f78ecafcfc78c0410eae8a95ab2217aa732fe0dd11de42d53346716",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "ba3d3c70b89598d3360018e5cde07cd3fc0bd98a4e33757a3287bd3716f24eb0",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0177,
+     "VL": 0.9977,
+     "paired_mean": 0.5077,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C022",
+   "lane": "W2-ladder",
+   "n_mutations": 1,
+   "mutations": [
+    "H104FN"
+   ],
+   "cdrs_touched": [
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "c3bd0832e63de71993902b97130862cfa66565d485e03ffe4583414ae1f7368c",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "8b99038ba37bc9e92abe6832d166b743b09a923479bb2f0ffeefcb6a77a4c9b7",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0081,
+     "VL": 0.9977,
+     "paired_mean": 0.5029,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C023",
+   "lane": "W2-ladder",
+   "n_mutations": 1,
+   "mutations": [
+    "H105YN"
+   ],
+   "cdrs_touched": [
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "a834db637c7d258e1e56057fb91dbae04504091b1cad70118ad92eed79b2b692",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "2f8c437dd4bca1c9e80d1b64621fa7ec53c71d7acc38d869079e50d579fdcd9d",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0068,
+     "VL": 0.9977,
+     "paired_mean": 0.5022,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C024",
+   "lane": "W2-ladder",
+   "n_mutations": 1,
+   "mutations": [
+    "H105YS"
+   ],
+   "cdrs_touched": [
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "32ce7c2ebebb4087067a2fae6c1c8e7a68650cb2b1e7d9b2a3f58962cb07cda2",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "ca86d6bd24ceb869bb17f70afe837c8acd341dfdb1737295a7e0b8741f3d0d4c",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0043,
+     "VL": 0.9977,
+     "paired_mean": 0.501,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C025",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H52YN",
+    "H55NY"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "97930047c1da26556d52b936c7ed26e7c3fb9df2ec17fb95c20e22f79baeca13",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "b54f302cc2d18e11a4591e7955a141407279d673b0e557d5f21779d22e260a75",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0135,
+     "VL": 0.9977,
+     "paired_mean": 0.5056,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 2,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C026",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H52YN",
+    "H55NS"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "52f02b0a8700bd709557955e0a64a2379b41a313e0c4373c1a44d02f8aa46140",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "d4361c8e9411d95e66d861a3a33da25a9aa477e42acdfbebed7dae2466dcdd26",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0072,
+     "VL": 0.9977,
+     "paired_mean": 0.5025,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 2,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C027",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H52YS",
+    "H55NY"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "40c688780ad0e10cf4da94ee52fbabaeb7f5eee5ba31d550aef8272e387bdb6a",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "34b428eb27c3e10a58c4912349986bd2ee1d75c18a742fa51f07ddbc281d73b8",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0117,
+     "VL": 0.9977,
+     "paired_mean": 0.5047,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 2,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C028",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H52YS",
+    "H55NS"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "ae778fff2436c3b5cccec8f772f09e8187d036c9066ab16fc9a732a5499cbc89",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "79a8c1e25a90eb964b9b7ae15042d2566e57f361db22261a9cd37775cc691d35",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0058,
+     "VL": 0.9977,
+     "paired_mean": 0.5018,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 2,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C029",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H56GY",
+    "H57YN"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "9ccf2d2fd13133772b4e29c2b116c1f0a3b8aa20191d8180031461ca64e97e4c",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "f3c24828e96c158887aa023ae8fde1b6e383c12ef8fb991d1f928f7d56045f47",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0254,
+     "VL": 0.9977,
+     "paired_mean": 0.5116,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C030",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H56GY",
+    "H57YS"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "f1d5041ba57efd9087a07d1c01099e4d2d0edd73bfdb917e45fc0d1680f153bf",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "f813329944294855f58eec555d7aaee7e5beac4a222ac9be298f0e680c19c724",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0555,
+     "VL": 0.9977,
+     "paired_mean": 0.5266,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 2,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 1,
+      "n_glyco_positions": [
+       55
+      ],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 1
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C031",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H56GN",
+    "H57YN"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "7d62f9dd5ecef6013df21446780571a7cdbfb1a2f0f7b76166d7e0efff3745bf",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "92a5676cb06e9793442ac24484f82b6cad1e460cda9bd14aa91c8e9f8bdeb358",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0112,
+     "VL": 0.9977,
+     "paired_mean": 0.5045,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 4,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 1,
+      "n_glyco_positions": [
+       56
+      ],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 3,
+      "cdr_n_glyco": 1
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C032",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H56GN",
+    "H57YS"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "8437fa76110026b9eae9fa12ee8b02b1f248023bb72356c539e7983ce39d5c5f",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "85cf43da15486febceb1e15bc946ee5c8e781fc9c89fa61362cb42bb48d0459c",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0106,
+     "VL": 0.9977,
+     "paired_mean": 0.5041,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 4,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 1,
+      "n_glyco_positions": [
+       55
+      ],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 2,
+      "cdr_n_glyco": 1
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C033",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H58TY",
+    "H99WY"
+   ],
+   "cdrs_touched": [
+    "CDR2",
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "009f55c6bcccd6f4aeca874c9187c13c6e89923e7b0c5f391c4997e4408bb3c5",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "5b50897d1be21b6f5d783f6def10d1b9787e8080e465457b63774e412fe231ad",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0576,
+     "VL": 0.9977,
+     "paired_mean": 0.5277,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 3,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C034",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H58TY",
+    "H99WN"
+   ],
+   "cdrs_touched": [
+    "CDR2",
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "764c60f80c5817f4d7738e8cfca5de280495bccda292e6f3aa1f79c146ffc1fe",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "703afb393194031b6599b4acc99fc6eb1c47112181a20b646fc3b63d5e2cb65f",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.9699,
+     "VL": 0.9977,
+     "paired_mean": 0.9838,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 4,
+      "isomerization_motifs": 5,
+      "oxidation_W": 3,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 2,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C035",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H58TN",
+    "H99WY"
+   ],
+   "cdrs_touched": [
+    "CDR2",
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "6d6024fc45a08753fddc6ef28a81b5da8fae8c3a91b75f81aafefdd030c02b7a",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "de688e8f9d14aec40e34ab87f8cb4018a4fe7bd22a841b44391fda10e3fd2f66",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0109,
+     "VL": 0.9977,
+     "paired_mean": 0.5043,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 3,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C036",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H58TN",
+    "H99WN"
+   ],
+   "cdrs_touched": [
+    "CDR2",
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "bd3a4d142b77f5ff34c4d9b28c56af099af3b4f08cfb8785503fa4f1feabca24",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "d4d6615afb7079176020865790eb10ff3356d60898032e7bbda72693962f9730",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0473,
+     "VL": 0.9977,
+     "paired_mean": 0.5225,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 4,
+      "isomerization_motifs": 5,
+      "oxidation_W": 3,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 2,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C037",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H100GY",
+    "H101GY"
+   ],
+   "cdrs_touched": [
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "35b2cd4f0d3226d5604da4359d483d260e85a499a06065ae8dbf4bad71336842",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "f8eccb113cbab614e7b4815ea83905430c2bdd390f2b5d3f0771d909ca9d9ae6",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.9879,
+     "VL": 0.9977,
+     "paired_mean": 0.9928,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C038",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H100GY",
+    "H101GN"
+   ],
+   "cdrs_touched": [
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "ba27b5bff3f49e2a8cc29530b4b36805c8521ce54feb85b37a7cb3bb6dd801df",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "62d35058b31fec2c429fec3b14a06bcb78b31bc05edcfa89a74d00c94dc97841",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0177,
+     "VL": 0.9977,
+     "paired_mean": 0.5077,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C039",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H100GN",
+    "H101GY"
+   ],
+   "cdrs_touched": [
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "d26abc17757e7c36dbc3da7d45e26acc4e9d870de081f44098ccf01988929fec",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "a6a12089d240ef1341d99fee72c80b90cb99c5b6662dc5e82a6625489662ab1f",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0675,
+     "VL": 0.9977,
+     "paired_mean": 0.5326,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C040",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H100GN",
+    "H101GN"
+   ],
+   "cdrs_touched": [
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "2acac16b91ef6bddd20f6b6ee30682937400481b885bbf4aca0ee025c8be06c5",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "858309ce190e2d6733b33f9795b5a323ca1da7eb471bf1d1a6034041da3da397",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0184,
+     "VL": 0.9977,
+     "paired_mean": 0.5081,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 4,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 2,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C041",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H102DY",
+    "H103GY"
+   ],
+   "cdrs_touched": [
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "46a4a6677020ae9924a137111d15a23c3f4f909e6f778a73ce504b9a8293526a",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "d834bf8c9196e46525ed0b3111a3598d1fd86af36eb64d7dc779ea3c03c2cce7",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.9992,
+     "VL": 0.9977,
+     "paired_mean": 0.9985,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 4,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C042",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H102DY",
+    "H103GN"
+   ],
+   "cdrs_touched": [
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "1322066ac918c0f740c34139bfc0f2c3510bb998ab3f650221a523b6614b051e",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "a5ad71dbfef7234d081b1580f9d30312407e546b2d0cf8b661becc600eec4a7b",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.9955,
+     "VL": 0.9977,
+     "paired_mean": 0.9966,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 4,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C043",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H102DN",
+    "H103GY"
+   ],
+   "cdrs_touched": [
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "bc1a9815b102d2999882fe8cc235fd722ee89f15503f0782afdccc6f9bd463b5",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "92a3b830fa978fe7065e5568b1e95347f58453d55bbd759fce1d4fa10c5af7d0",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.993,
+     "VL": 0.9977,
+     "paired_mean": 0.9953,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 4,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C044",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H102DN",
+    "H103GN"
+   ],
+   "cdrs_touched": [
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "79e857239b0a63cf31f47f36fc6bb771c255e7ee426515d46fd65953b8ca5740",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "c13a3be211018942b42be7826b886fd7768b51ff7e77f9dd9a2948934e5ca9fe",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.1134,
+     "VL": 0.9977,
+     "paired_mean": 0.5555,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 4,
+      "isomerization_motifs": 4,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 2,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C045",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H52YN",
+    "H56GY"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "d845b3d0a09b7476242fd72613bc4d58be37b4c7b0d8772b78cf49f10cbd24b7",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "bbb0ae8997d354719edcaf092ea96804957041c2ec4d57186e709fe2e44f3325",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0154,
+     "VL": 0.9977,
+     "paired_mean": 0.5066,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 2,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C046",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H52YN",
+    "H57YN"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "4c182d33fefeb55665d811d6bc86391b58e65978b1e5c40e9f8084f76acb6bf9",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "b02b535705523ae3b82121315e31bb9d078db6716dffa33a290be1c9e0d15a48",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0054,
+     "VL": 0.9977,
+     "paired_mean": 0.5016,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 4,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 2,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C047",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H52YN",
+    "H58TY"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "c6e461167691c6e75431fd9e5eef177034c27a7187d5ed6abe3579168459f5c4",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "e74df6d5de346f1fd9ab753276420bde3f91c712e09f2f2b2db22fcc5e6ac7bb",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0181,
+     "VL": 0.9977,
+     "paired_mean": 0.5079,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C048",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H52YN",
+    "H99WY"
+   ],
+   "cdrs_touched": [
+    "CDR2",
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "cd9732125b0f9a5dd4c4567a180d73f2816bc8ad2ad98ef77f836b4ac7973515",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "4b6c28a1639a4b75ef31d35bc1f971eda85bee0b62ba22291736697718f9ff27",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0049,
+     "VL": 0.9977,
+     "paired_mean": 0.5013,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 3,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C049",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H52YN",
+    "H100GY"
+   ],
+   "cdrs_touched": [
+    "CDR2",
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "e074b496dd9b876323ce889c92edaeadd0f88065ab10064ea973e97e9eda2ad8",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "7769e280f7f7bfeaf0ffd12d936512cce51b66f452069da877d7d79d14c44791",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0134,
+     "VL": 0.9977,
+     "paired_mean": 0.5056,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C050",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H52YN",
+    "H101GY"
+   ],
+   "cdrs_touched": [
+    "CDR2",
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "c7e6e793756b809ab6a258bed8ad8c52ee9a5336024a95c108601a9ac641ceae",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "36b46970b186fa242adb94cc9ffa5b2d61ab5581140af5891e03d2240df22979",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0222,
+     "VL": 0.9977,
+     "paired_mean": 0.51,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C051",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H52YN",
+    "H102DY"
+   ],
+   "cdrs_touched": [
+    "CDR2",
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "2c11e19149a08f12897e665cb71c4ae4d69e7d228f8b6ed745e98e6923953f91",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "a8d7488d845c405a429a95b8f6ef1fcda24c513129406097890e3200cfa6b479",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.9925,
+     "VL": 0.9977,
+     "paired_mean": 0.9951,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 4,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C052",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H52YN",
+    "H103GY"
+   ],
+   "cdrs_touched": [
+    "CDR2",
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "7cf1bd8a9fd4c78c7dc61b134cc2a3a9551e8d8ec2e7adb75073a766f3920af2",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "69a71edfe4a9042796556dc020465042071a77ebca4032c1175e13f4f28ddea1",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0191,
+     "VL": 0.9977,
+     "paired_mean": 0.5084,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 4,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C053",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H52YN",
+    "H104FY"
+   ],
+   "cdrs_touched": [
+    "CDR2",
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "30029e7bb060277dbe65f86e9449b523ef48eea20e691598f5d1ae6985fdc060",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "97a8618e70766656809e40855b647cb127e711fef817c5b55c051242fb014465",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0077,
+     "VL": 0.9977,
+     "paired_mean": 0.5027,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C054",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H52YN",
+    "H105YN"
+   ],
+   "cdrs_touched": [
+    "CDR2",
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "f83f3f1ec17b3d7d79d87fa4ddd57b0b3e0d0e44f6c820440b1357f744695df1",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "6315e6170219b9bd92f547edf569ebbfbbc31bea1b91ba5051b2dfc8f78b9b46",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0034,
+     "VL": 0.9977,
+     "paired_mean": 0.5006,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C055",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H55NY",
+    "H56GY"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "1094a358a4725ea93ef3fa2328587b741109fc9bd67ec8a1bb89e3424db71c52",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "06980e60063d02c76c04249d8b0c0fba06b8c8656eda0edd29fd9668fbe770a4",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.986,
+     "VL": 0.9977,
+     "paired_mean": 0.9919,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 2,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C056",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H55NY",
+    "H57YN"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "c075b7a6831b4f80b7f6ab05dd40defc749abbd2858e48013a5584ad3d0a11bc",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "dd8adb70e727bdae934a654e6f34441e893f5acbddafa1831d3baafb7e386576",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0144,
+     "VL": 0.9977,
+     "paired_mean": 0.506,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C057",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H55NY",
+    "H58TY"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "119f781ab6fdfa202435f9963ad15e4c26107bb9045572f498d0138c028fc18e",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "db7af90a3393a21c1cd13996881e3835efe15eba56701aa3b3d3855e4faa7790",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.9815,
+     "VL": 0.9977,
+     "paired_mean": 0.9896,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 2,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C058",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H55NY",
+    "H99WY"
+   ],
+   "cdrs_touched": [
+    "CDR2",
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "f02617f43b7bf6a99061e2f77942317ca1940c650f54af506cd468fd1a6c94a8",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "659f699c14887a7cf88930182a5d03738806c56714a837b20b8fa9a24807658e",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.019,
+     "VL": 0.9977,
+     "paired_mean": 0.5083,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 2,
+      "isomerization_motifs": 5,
+      "oxidation_W": 3,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C059",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H55NY",
+    "H100GY"
+   ],
+   "cdrs_touched": [
+    "CDR2",
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "ee73734c26296400c2071832fda1160870f11abe6af4f2f1b0a140c6d521b642",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "670e914a80be17ba03c4068ea8f2f884dbf6c753a55f4c5f87cdbc028fda74d8",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.7449,
+     "VL": 0.9977,
+     "paired_mean": 0.8713,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 2,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C060",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H55NY",
+    "H101GY"
+   ],
+   "cdrs_touched": [
+    "CDR2",
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "3f7c2575d9039bc7854ea55afd2b79bd4da466eab33f22e211b2eba228ec9a52",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "abc34f3757012061899a2d26ce0dce6a75dbe83c1f55736bdc3d4c0a44924615",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.9704,
+     "VL": 0.9977,
+     "paired_mean": 0.9841,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 2,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C061",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H55NY",
+    "H102DY"
+   ],
+   "cdrs_touched": [
+    "CDR2",
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "41713a69ba781a27a2469cfcfa94a407907be53e789ad2a16ba31cc75968eed7",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "5e1a5c9ea1589941856917081ade4fad896ea1b16841c6cde385e1940f62befd",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.9989,
+     "VL": 0.9977,
+     "paired_mean": 0.9983,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 2,
+      "isomerization_motifs": 4,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C062",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H55NY",
+    "H103GY"
+   ],
+   "cdrs_touched": [
+    "CDR2",
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "8e3be86174f3a64a53d844c5273d67ef0e02a444a851f7c72ae0bc7dd9b9c6de",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "646b68f4c6ad79abb5b7fe7ce972ef6f99d0feb45b54393ffa411497752e0052",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.9663,
+     "VL": 0.9977,
+     "paired_mean": 0.982,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 2,
+      "isomerization_motifs": 4,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C063",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H55NY",
+    "H104FY"
+   ],
+   "cdrs_touched": [
+    "CDR2",
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "b79ccad3077219ba67303857e857386f351df78375e3b7c6f1f40e3314af54cd",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "b0f8c1ab7432bb219eab7e43c7efa4d5c015c8068e0638b097ffd97c340afab7",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0474,
+     "VL": 0.9977,
+     "paired_mean": 0.5226,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 2,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C064",
+   "lane": "W2-ladder",
+   "n_mutations": 2,
+   "mutations": [
+    "H55NY",
+    "H105YN"
+   ],
+   "cdrs_touched": [
+    "CDR2",
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "64f4e0302b084e34d3857a659052336b7268b3b9be6bcd6ed4cc334ad8e9ce47",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "abcad5629ef2cdd6ce98f9cbfca8ea808f070b5b7f2fb6b10734cdf724755664",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0138,
+     "VL": 0.9977,
+     "paired_mean": 0.5058,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 2,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C065",
+   "lane": "W2-ladder",
+   "n_mutations": 3,
+   "mutations": [
+    "H52YN",
+    "H55NY",
+    "H56GY"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "3a0cba91856ad4d2c202554144a8fcd09aaccb604660b96c45ea39e06740d5f8",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "088a97674274967c612c4767c84e6b3b102bcae6d2d604539b18d7b2b6dfc7a8",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0347,
+     "VL": 0.9977,
+     "paired_mean": 0.5162,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 2,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C066",
+   "lane": "W2-ladder",
+   "n_mutations": 3,
+   "mutations": [
+    "H52YS",
+    "H55NY",
+    "H56GY"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "eaf02526a593b2605b7a7c104c148ec70305a819bd9bb71cb5589bbc6074f324",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "5d8257b91106efd24366761ed685fd83b350ba74ebc51a3ca360b542c79d811d",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.044,
+     "VL": 0.9977,
+     "paired_mean": 0.5209,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 2,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C067",
+   "lane": "W2-ladder",
+   "n_mutations": 3,
+   "mutations": [
+    "H52YN",
+    "H55NY",
+    "H57YN"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "376633c50fad8746423326c2a46cdac4dad172506fe89cb05aee17500f5b963e",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "dae6bf6ca47e4bad9d08520eed5783d24365b3516057ef6064a32f3b998e73c6",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0071,
+     "VL": 0.9977,
+     "paired_mean": 0.5024,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C068",
+   "lane": "W2-ladder",
+   "n_mutations": 3,
+   "mutations": [
+    "H52YS",
+    "H55NY",
+    "H57YN"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "4c3a7a3655ef46c812c59219daa82e654fe6dd70f4f0d4da3a94650811795298",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "8135efd1b87fb4cbafb4600934471918b6fbc00d46500536e83106a2a99c46e6",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0055,
+     "VL": 0.9977,
+     "paired_mean": 0.5016,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C069",
+   "lane": "W2-ladder",
+   "n_mutations": 3,
+   "mutations": [
+    "H52YN",
+    "H56GY",
+    "H58TY"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "67e3633fa16a059b7fa35704ecb9a0fa8d05a72829bee2af338fa127c6a749a1",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "6c35eb8cee6202d55df06a866c933fe1996749963a471801177f4fa556075044",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0468,
+     "VL": 0.9977,
+     "paired_mean": 0.5222,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 2,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C070",
+   "lane": "W2-ladder",
+   "n_mutations": 3,
+   "mutations": [
+    "H52YS",
+    "H56GY",
+    "H58TY"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "a3872eb2e5f87e54bc8d2e1fc9c04303f6425a38943666b8c9cf44c7ade27041",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "d75eee18ad2736fff6acc4da5051647cd088aa8f573b1a7655caa8651bef6d4e",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0659,
+     "VL": 0.9977,
+     "paired_mean": 0.5318,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 2,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C071",
+   "lane": "W2-ladder",
+   "n_mutations": 3,
+   "mutations": [
+    "H55NY",
+    "H56GY",
+    "H99WY"
+   ],
+   "cdrs_touched": [
+    "CDR2",
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "734a19f4d8b195af4db6e2825d11d32372eece7461a67d94f1d54860aae6f777",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "da9da47ff5c2e69846dcb88e32ee7a33ef8a8b6918a697daf3f9b4a0ab7f8507",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.9747,
+     "VL": 0.9977,
+     "paired_mean": 0.9862,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 2,
+      "isomerization_motifs": 5,
+      "oxidation_W": 3,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C072",
+   "lane": "W2-ladder",
+   "n_mutations": 3,
+   "mutations": [
+    "H55NS",
+    "H56GY",
+    "H99WY"
+   ],
+   "cdrs_touched": [
+    "CDR2",
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "bd41df296e616b6ac4bca4df7ac08dfa5ef20c1614ee733f867d6308699b14a8",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "cfa0a1b1b98071f77eaeb0e35d4ebe742d4d5f2bb8afcb1f44b634654c4568a6",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.3733,
+     "VL": 0.9977,
+     "paired_mean": 0.6855,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 2,
+      "isomerization_motifs": 5,
+      "oxidation_W": 3,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C073",
+   "lane": "W2-ladder",
+   "n_mutations": 3,
+   "mutations": [
+    "H52YN",
+    "H57YN",
+    "H99WY"
+   ],
+   "cdrs_touched": [
+    "CDR2",
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "a4d9f1a1a00e7bca7fff2318296dc13d551becc2504ad0fb6ec6fb13aff52ca4",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "8be0075009ce4bb331ee0114af380d48c9ea4d470f066db48affa661c7a0eb40",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0034,
+     "VL": 0.9977,
+     "paired_mean": 0.5006,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 4,
+      "isomerization_motifs": 5,
+      "oxidation_W": 3,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 2,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C074",
+   "lane": "W2-ladder",
+   "n_mutations": 3,
+   "mutations": [
+    "H52YS",
+    "H57YN",
+    "H99WY"
+   ],
+   "cdrs_touched": [
+    "CDR2",
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "00f761b3b74e83664d9937ca47bdcc7d007b213c720d211078ad51b6da257d5c",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "eeaae6041053057ab1936d9774ea42be60e96b9dd8cf7205c3743448ea2c7b47",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0026,
+     "VL": 0.9977,
+     "paired_mean": 0.5001,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 4,
+      "isomerization_motifs": 5,
+      "oxidation_W": 3,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 2,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C075",
+   "lane": "W2-ladder",
+   "n_mutations": 3,
+   "mutations": [
+    "H55NY",
+    "H57YN",
+    "H58TY"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "0ae5a3897559c5deea9db54e9d583914829917d326aa044ee1fd4f1b339a9ccd",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "8689716361a1cf5857b8d35452a7a77451898733991adcd27c650e0a652d5d9d",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0617,
+     "VL": 0.9977,
+     "paired_mean": 0.5297,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 2,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C076",
+   "lane": "W2-ladder",
+   "n_mutations": 3,
+   "mutations": [
+    "H55NS",
+    "H57YN",
+    "H58TY"
+   ],
+   "cdrs_touched": [
+    "CDR2"
+   ],
+   "generator_score": null,
+   "VH_sha256": "5a3a0fa7454aa36be16636bb6997e4bbba1cf1695bd8671f7bf4861416fdfce4",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "f10d45600edf288304b100445aaa5de8559de907598a1f3707b695e6cd58cfe9",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0206,
+     "VL": 0.9977,
+     "paired_mean": 0.5091,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 2,
+      "isomerization_motifs": 5,
+      "oxidation_W": 4,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C077",
+   "lane": "W2-ladder",
+   "n_mutations": 3,
+   "mutations": [
+    "H56GY",
+    "H58TY",
+    "H99WY"
+   ],
+   "cdrs_touched": [
+    "CDR2",
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "d2f69791710cd0c95596d3fd924bc15b0117a0e501b6473ec59c7919fedf59d9",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "0dcb1980f7fa4e9b338a80addc4a5d8717d010b2c6645448223456d05bba3432",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.9842,
+     "VL": 0.9977,
+     "paired_mean": 0.9909,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 2,
+      "isomerization_motifs": 5,
+      "oxidation_W": 3,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 0,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C078",
+   "lane": "W2-ladder",
+   "n_mutations": 3,
+   "mutations": [
+    "H56GN",
+    "H58TY",
+    "H99WY"
+   ],
+   "cdrs_touched": [
+    "CDR2",
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "8be31c6ed9cd05e6c23264d56cb1fdf9c2526564563f2ec009977ef63d92fe83",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "7664882c3afd06066891d371b766b9ec87fc87ecb32cbceebf20fce139229c53",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.1912,
+     "VL": 0.9977,
+     "paired_mean": 0.5945,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 3,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C079",
+   "lane": "W2-ladder",
+   "n_mutations": 3,
+   "mutations": [
+    "H52YN",
+    "H58TY",
+    "H99WY"
+   ],
+   "cdrs_touched": [
+    "CDR2",
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "a4e053bed740139a77a580a45df0947e7c7b8ed74bc8970731b8921b039d8f3a",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "9645e9416bbdae428b2cd8f9878d350a3dbf9b8778e8281de8063936f5c20688",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0137,
+     "VL": 0.9977,
+     "paired_mean": 0.5057,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 3,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  },
+  {
+   "candidate_id": "T001-W2-C080",
+   "lane": "W2-ladder",
+   "n_mutations": 3,
+   "mutations": [
+    "H52YS",
+    "H58TY",
+    "H99WY"
+   ],
+   "cdrs_touched": [
+    "CDR2",
+    "CDR3"
+   ],
+   "generator_score": null,
+   "VH_sha256": "51c6ff4fd31b320306011fe9018e65a8a54f52d02eedc999b4794a403d6502c7",
+   "VL_sha256": "54785c99f723d6189985caeb5db492bdb8ca3b0f77dd99c7e7b707f0868b4732",
+   "sequence_sha256": "1abdcaeb00ae9ab54a74991c048a8c740310ccbf3ce7579e2de4c3a946735c1e",
+   "interaction_score": "unavailable",
+   "interaction_score_units": null,
+   "interaction_score_direction": null,
+   "interaction_score_reason": "not scored under a validated local protocol (structure-prediction positive control failed; GearBind/DeepRank-AB weights unavailable)",
+   "screens": {
+    "polyxpert_polyreactive_prob": {
+     "VH": 0.0106,
+     "VL": 0.9977,
+     "paired_mean": 0.5041,
+     "units": "probability [0,1]",
+     "direction": "lower = better (screen)"
+    },
+    "liabilities": {
+     "VH": {
+      "deamidation_motifs": 3,
+      "isomerization_motifs": 5,
+      "oxidation_W": 3,
+      "oxidation_M": 2,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     },
+     "VL": {
+      "deamidation_motifs": 1,
+      "isomerization_motifs": 0,
+      "oxidation_W": 1,
+      "oxidation_M": 1,
+      "n_glycosylation_motifs": 0,
+      "n_glyco_positions": [],
+      "cys_count": 2,
+      "non_conserved_cys_positions": [],
+      "cdr_deamidation": 1,
+      "cdr_n_glyco": 0
+     }
+    },
+    "liability_units": "sequence-level motif counts (screen; not accessibility-based)"
+   },
+   "eligible_for_interaction_ranking": false,
+   "exclusion_reason": "ladder: no validated local scorer available (GearBind/DeepRank-AB weights missing)"
+  }
+ ]
+}

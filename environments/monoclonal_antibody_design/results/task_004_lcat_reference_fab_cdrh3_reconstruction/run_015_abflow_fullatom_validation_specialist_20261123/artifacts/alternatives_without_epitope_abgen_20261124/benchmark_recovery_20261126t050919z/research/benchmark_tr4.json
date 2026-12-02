@@ -1,0 +1,360 @@
+{
+  "record_type": "leaf_benchmark_protocol_and_availability_map",
+  "schema_version": "2.0",
+  "task_id": "task_004_lcat_reference_fab_cdrh3_reconstruction",
+  "run_id": "tr4_rec_research_benchmark_20261126T050919Z",
+  "worker": "monoclonal-benchmark-analyst",
+  "phase": "research",
+  "native_run_id": "sa-2-1e7c939e",
+  "scientific_execution_performed": false,
+  "authoritative_input": {
+    "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/benchmark_recovery_4_5_10_11_20261126T050919Z/task4_subagent/recovery.json",
+    "declared_sha256": "6cf873b68346f0548d1ae4c5fb833383ef33d60b2ed56dc0c2622b71af179ff3",
+    "observed_sha256": "6cf873b68346f0548d1ae4c5fb833383ef33d60b2ed56dc0c2622b71af179ff3",
+    "verified": true
+  },
+  "primary_sources": {
+    "original_task": {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_004_lcat_reference_fab_cdrh3_reconstruction.md", "sha256": "bc41fada41f74d77d0ad8c34089e5fd5f7743ab57736a95bd5061b71383e800b"},
+    "benchmark_reference": {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_004_lcat_reference_fab_cdrh3_reconstruction/reference.md"},
+    "issue_report": {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/benchmark_issues_4_5_10_11_20261125T124319Z/BENCHMARK_ISSUES.md", "task4_ids": ["BM04-01", "BM04-02", "BM04-03", "BM04-04"]},
+    "historical_metrics": {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/lcat_results/metrics.json"},
+    "historical_report": {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/lcat_results/report.md"},
+    "historical_comparison": {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/lcat_results/benchmark_comparison.csv"},
+    "paper": {"title": "AbFlow: End-to-end Paratope-Centric Antibody Design by Interaction Enhanced Flow Matching", "arxiv": "2602.07084v2", "doi": "10.1145/3770854.3780296", "metric_definitions": "Section 5.2, Section 5.3, Appendix C; Table 1 and Table 2"},
+    "dockq_reference": {"implementation": "wallnerlab/DockQ (github.com/wallnerlab/DockQ; Basu & Wallner 2016)", "dockq_v2": "Mirabello & Wallner 2024"}
+  },
+  "target_input_mapping": {
+    "antigen": "Human LCAT, deposited L4F/N5D construct; retains deposited substitutions, distinct from wild-type LCAT",
+    "reference_antibody": "Anti-LCAT Fab in PDB 5BV7; identity note: reference Fab is crystallization-tool Fab1 (chains C heavy / B light), NOT the agonistic mAb 27C3; reconstruction accuracy implies no LCAT agonist activity",
+    "benchmark_entry": "5bv7 in authors' datasets/RAbD/test.json (60-case RAbD test manifest)",
+    "chain_assignment": "dataset: heavy C, light B, antigen A; MUST verify dataset-to-deposition chain/residue mapping rather than assume native PDB identifiers; IMGT numbering with insertion codes",
+    "format": "paired heavy/light Fab variable domains",
+    "objective": "antigen-conditioned CDR-H3 sequence/structure reconstruction",
+    "legal_h3_mask": {
+      "chain": "C (heavy)",
+      "numbering": "IMGT 105-117 including insertion codes 111A-C / 112A-C",
+      "n_residues": 19,
+      "realized_design_window": "AntiBMPNN residue positions 96-114 (reported per-candidate edit window)",
+      "constraints": ["withhold native H3 sequence, loop coordinates and native complex pose from generation until candidate freeze", "preserve unmasked residues, paired-chain identity and declared CDR boundaries", "no six-CDR expansion without separate track", "preserve L4F/N5D substitutions", "frozen sequence/ranking before native scoring; copied reference is not a new design"]
+    },
+    "exposure_record": "Native reference was publicly exposed in prior chat; task is not inherently blind. Record exposure honestly; do NOT claim whole-agent blindness. Keep native H3/pose out of generation-tool inputs."
+  },
+  "endpoint_table": [
+    {
+      "endpoint_id": "EP1",
+      "name": "AAR (amino-acid recovery)",
+      "meaning": "fraction of masked CDR-H3 positions whose designed residue equals held-out native residue",
+      "definition_units_direction": "position-wise matches / 19 masked residues; unitless fraction; higher is better",
+      "format_construct": "paired Fab, heavy chain C CDR-H3 mask only",
+      "control_reference": "held-out native H3 sequence of 5BV7 chain C; NO published 5BV7 candidate-specific value exists",
+      "required_data": ["frozen designed sequences", "held-out native H3 sequence", "legal 19-residue IMGT mask with insertion codes"],
+      "calculator_version": "position-wise identity count; version pin not applicable (simple count)",
+      "sampling_aggregation": "per candidate, then mean/min/max over 32 candidates (20 unique H3 sequences)",
+      "uncertainty": "n=32 sequences, 20 unique; mean 0.2665, min 0.2632, max 0.3158 (computed, shared single fold)",
+      "match_conditions": "identical 19-residue mask and IMGT insertion-code handling; native sequence unsealed only after freeze",
+      "missing_evidence_consequence": "UNAVAILABLE (not zero) if native sequence or legal mask missing",
+      "status": "computed"
+    },
+    {
+      "endpoint_id": "EP2",
+      "name": "CAAR (contact-residue AAR)",
+      "meaning": "AAR restricted to CDR-H3 residues that contact the epitope",
+      "definition_units_direction": "identity over native contact subset / number of contact positions; unitless; higher is better; contact = min heavy-atom distance from epitope < 6.6 A (Ramaraj et al. 2012)",
+      "format_construct": "paired Fab with antigen chain A; H3 contact positions defined from NATIVE complex, not designed model",
+      "control_reference": "native 5BV7 complex contact set at 6.6 A (12 contact positions in this run)",
+      "required_data": ["native complex for contact definition", "designed sequences", "mask", "explicit contact threshold and atom set"],
+      "calculator_version": "paper CAAR (Ramaraj 2012); evaluator version must be pinned",
+      "sampling_aggregation": "per candidate then mean/min/max; all 32 candidates 0.1667 (computed)",
+      "uncertainty": "n=32; 12-position denominator; mean=min=max 0.1667",
+      "match_conditions": "6.6 A threshold, native-defined contacts, same chain map; do not redefine contacts from designed model",
+      "missing_evidence_consequence": "UNAVAILABLE (not zero) if native complex or contact definition missing",
+      "status": "computed"
+    },
+    {
+      "endpoint_id": "EP3a",
+      "name": "RMSD - whole-Fv in-place CA (released-evaluator variant)",
+      "meaning": "CA RMSD over whole Fv without alignment, as in released evaluator variant",
+      "definition_units_direction": "Angstrom; lower is better; value 54.41148627000221",
+      "format_construct": "whole Fv (VH C + VL B) CA",
+      "control_reference": "native Fv CA",
+      "required_data": ["model and native CA correspondence", "in-place (no superposition) alignment"],
+      "calculator_version": "must pin evaluator variant",
+      "sampling_aggregation": "single shared-fold backbone value (identical for all 32 candidates)",
+      "uncertainty": "backbone-level, NOT per-candidate; whole-Fv refold of placeholder-bridged complex",
+      "match_conditions": "must state atom set (CA), alignment (in-place) and region (whole Fv)",
+      "missing_evidence_consequence": "UNAVAILABLE if correspondence undefined",
+      "status": "computed"
+    },
+    {
+      "endpoint_id": "EP3b",
+      "name": "RMSD - whole complex after Kabsch on H3 (Sec 5.2 variant)",
+      "meaning": "whole antigen-antibody complex CA RMSD after structural alignment on CDR-H3, per paper Section 5.2",
+      "definition_units_direction": "Angstrom; lower is better; value 41.73823695372685",
+      "format_construct": "whole complex (antigen A + VH C + VL B)",
+      "control_reference": "native complex",
+      "required_data": ["model and native complex", "H3 correspondence for alignment", "whole complex CA correspondence"],
+      "calculator_version": "must pin evaluator variant",
+      "sampling_aggregation": "single shared-fold backbone value",
+      "uncertainty": "backbone-level; alignment on placeholder GLY-bridge H3 coordinates",
+      "match_conditions": "Section 5.2 definition; do not merge with Table 2 full-atom RMSD",
+      "missing_evidence_consequence": "UNAVAILABLE if alignment correspondence undefined",
+      "status": "computed"
+    },
+    {
+      "endpoint_id": "EP3c",
+      "name": "RMSD - H3 absolute coordinates, no Kabsch (App C variant)",
+      "meaning": "RMSD of absolute CDR-H3 coordinates without Kabsch alignment, per paper Appendix C",
+      "definition_units_direction": "Angstrom; lower is better; value 26.004287330725823",
+      "format_construct": "CDR-H3 only",
+      "control_reference": "native H3 coordinates",
+      "required_data": ["model and native H3 coordinates", "no superposition"],
+      "calculator_version": "must pin evaluator variant",
+      "sampling_aggregation": "single shared-fold backbone value",
+      "uncertainty": "backbone-level; genuine negative (poor reconstruction)",
+      "match_conditions": "Appendix C definition; conflicts with Section 5.2 whole-complex description - resolve before exact-reproduction claim",
+      "missing_evidence_consequence": "UNAVAILABLE if H3 coordinates undefined",
+      "status": "computed"
+    },
+    {
+      "endpoint_id": "EP4",
+      "name": "TM-score (Fv C-alpha)",
+      "meaning": "global Cα fold similarity between generated and native Fv",
+      "definition_units_direction": "TM-score (Zhang & Skolnick 2007; Xu & Zhang 2010); unitless 0-1; higher is better; value 0.1090291885008689",
+      "format_construct": "merged Fv Cα (VH C + VL B)",
+      "control_reference": "native Fv Cα",
+      "required_data": ["model and native Cα with chain/residue correspondence", "alignment mode"],
+      "calculator_version": "TM-score tool version must be pinned",
+      "sampling_aggregation": "single shared-fold backbone value (identical across candidates)",
+      "uncertainty": "backbone-level, not per-candidate all-atom; genuine negative vs 60-case band 0.9736",
+      "match_conditions": "same Cα atom set, chain map and alignment mode as comparator",
+      "missing_evidence_consequence": "UNAVAILABLE (not zero) if native coordinates or correspondence missing",
+      "status": "computed"
+    },
+    {
+      "endpoint_id": "EP5-bb",
+      "name": "lDDT - Fv backbone",
+      "meaning": "local distance difference test over backbone atoms, agreement to reference (NOT pLDDT confidence)",
+      "definition_units_direction": "lDDT (Mariani et al. 2013); unitless 0-1; higher is better; value 0.666843539219788",
+      "format_construct": "Fv backbone",
+      "control_reference": "native Fv",
+      "required_data": ["model and native backbone coordinates", "inclusion radius and atom set"],
+      "calculator_version": "lDDT implementation + inclusion radius must be pinned",
+      "sampling_aggregation": "single shared-fold backbone value",
+      "uncertainty": "backbone-level, not all-atom; distinct from predicted confidence",
+      "match_conditions": "same atom set, inclusion radius and reference as comparator",
+      "missing_evidence_consequence": "UNAVAILABLE (not zero) if native coordinates missing",
+      "status": "computed"
+    },
+    {
+      "endpoint_id": "EP5-allatom",
+      "name": "lDDT - all-atom, per candidate",
+      "meaning": "local distance difference test over all atoms, per candidate full-atom structure",
+      "definition_units_direction": "lDDT all-atom; unitless 0-1; higher is better",
+      "format_construct": "per-candidate full-atom Fab (and complex if interface-inclusive)",
+      "control_reference": "native full-atom reference",
+      "required_data": ["per-candidate full-atom coordinates", "native full-atom coordinates", "atom mapping", "pinned inclusion radius"],
+      "calculator_version": "lDDT implementation + inclusion radius must be pinned by evaluator discovery",
+      "sampling_aggregation": "per candidate then aggregate",
+      "uncertainty": "NONE AVAILABLE - candidates are sequence-level on one shared fold",
+      "match_conditions": "requires candidate-specific full-atom structures; cannot be inherited from backbone-level shared fold",
+      "missing_evidence_consequence": "UNAVAILABLE (explicitly NOT zero). No per-candidate all-atom structures were generated; by-construction backbone value must not be relabeled as all-atom.",
+      "status": "unavailable"
+    },
+    {
+      "endpoint_id": "EP6-v1",
+      "name": "DockQ v1 (Basu & Wallner 2016)",
+      "meaning": "docking quality of the held-out antibody-antigen complex interface",
+      "definition_units_direction": "DockQ score 0-1; higher is better; outputs DockQ, iRMSD, LRMSD, fnat, fnonnat, F1, clashes",
+      "format_construct": "candidate full-atom complex (VH C + VL B + antigen A) vs native complex",
+      "control_reference": "held-out native 5BV7 complex with explicit chain/residue map; published Table 1 DockQ 0.423 +/- 0.161 is a 60-case aggregate, not a 5BV7 value",
+      "required_data": ["candidate full-atom complex", "native reference complex", "valid chain/residue correspondence", "pinned DockQ version"],
+      "calculator_version": "official wallnerlab/DockQ; version MUST be pinned (v1 vs v2 not interchangeable)",
+      "sampling_aggregation": "per candidate then aggregate",
+      "uncertainty": "NONE AVAILABLE - fold H3 coordinates are collapsed poly-GLY placeholder bridge refold; pseudo-complex DockQ on placeholder geometry is not meaningful",
+      "match_conditions": "explicit native chain mapping (C/B/A), residue correspondence with IMGT insertion codes, same DockQ version as comparator; agreement between predictions is model agreement, NOT experimental docking accuracy",
+      "missing_evidence_consequence": "UNAVAILABLE (recorded, never zeroed). Missing reference/complex coordinates makes DockQ unavailable, not zero.",
+      "status": "unavailable"
+    },
+    {
+      "endpoint_id": "EP6-v2",
+      "name": "DockQ v2 (Mirabello & Wallner 2024)",
+      "meaning": "updated DockQ across full test set; paper reports separate value AbFlow 0.339 vs dyMEAN 0.332",
+      "definition_units_direction": "DockQ v2 score; higher is better",
+      "format_construct": "same complex requirements as v1",
+      "control_reference": "paper Table 1 v2 comparison (0.339 AbFlow / 0.332 dyMEAN) - separate from v1 0.423",
+      "required_data": ["candidate full-atom complex", "native complex", "DockQ v2 implementation"],
+      "calculator_version": "DockQ v2 must be pinned; do not cross-compare v1 and v2 numbers",
+      "sampling_aggregation": "per candidate then aggregate",
+      "uncertainty": "NONE AVAILABLE - no executable endpoint in current environment",
+      "match_conditions": "do not inherit the v1 threshold or mix with Table 1 v1 0.423",
+      "missing_evidence_consequence": "UNAVAILABLE (no executable endpoint); never zeroed",
+      "status": "unavailable"
+    },
+    {
+      "endpoint_id": "EP7-contacts",
+      "name": "Interface contacts (native contact recovery)",
+      "meaning": "fraction/identity of native interfacial contacts recovered (DockQ fnat/fnonnat/F1)",
+      "definition_units_direction": "fnat = retrieved native contacts / native contacts; F1 = harmonic mean precision/recall; higher is better; unitless",
+      "format_construct": "candidate full-atom complex vs native",
+      "control_reference": "native interface contact definition from 5BV7",
+      "required_data": ["candidate full-atom complex", "native complex", "contact distance threshold and atom set"],
+      "calculator_version": "DockQ contact definitions; threshold must be pinned by evaluator discovery",
+      "sampling_aggregation": "per candidate then aggregate",
+      "uncertainty": "NONE - no real complex; contacts on placeholder GLY-bridge geometry not meaningful",
+      "match_conditions": "same native contact definition and distance cutoff as comparator; do not redefine from designed model",
+      "missing_evidence_consequence": "UNAVAILABLE (placeholder geometry); not zero",
+      "status": "unavailable"
+    },
+    {
+      "endpoint_id": "EP7-clashes",
+      "name": "Interface clashes (steric overlap)",
+      "meaning": "number of clashing interfacial residues in model (DockQ: inter-residue distance < 2 A); paper Figure 3 describes clashes as undesirable atomic overlap",
+      "definition_units_direction": "count of clashing interfacial residues; lower is better; clash cutoff 2 A per DockQ implementation (must confirm evaluator cutoff)",
+      "format_construct": "candidate full-atom complex",
+      "control_reference": "native interface geometry; also reported qualitatively in paper Figure 3 case study, not as a 60-case aggregate threshold",
+      "required_data": ["candidate full-atom complex", "clash distance cutoff and atom set"],
+      "calculator_version": "DockQ clash calculation; cutoff must be pinned by evaluator discovery",
+      "sampling_aggregation": "per candidate then aggregate",
+      "uncertainty": "NONE - no real complex; clashes on placeholder geometry not meaningful",
+      "match_conditions": "same clash cutoff/atom set; no universal published clash threshold for this task",
+      "missing_evidence_consequence": "UNAVAILABLE (placeholder geometry); not zero",
+      "status": "unavailable"
+    },
+    {
+      "endpoint_id": "EP8",
+      "name": "Constraint compliance - out-of-mask edits, pairing, geometry",
+      "meaning": "reject prohibited edits outside mask and invalid structures",
+      "definition_units_direction": "count of out-of-window edits (0 by construction); L4F/N5D preserved; valid geometry check",
+      "format_construct": "designed sequences and any realized structure",
+      "control_reference": "masked input and declared CDR boundaries",
+      "required_data": ["designed sequences", "mask definition", "structure validity check if structure claimed"],
+      "calculator_version": "task-defined; window max CA-CA stored null",
+      "sampling_aggregation": "per candidate",
+      "uncertainty": "0 edits is by construction (AntiBMPNN residue_positions_to_design), NOT evidence of full-atom structural validity; whole-Fv framework is a refold",
+      "match_conditions": "window 96-114 only; do not expand to six CDRs",
+      "missing_evidence_consequence": "UNAVAILABLE for geometric validity if no per-candidate structure exists; sequence-level zero is not structural validation",
+      "status": "computed_sequence_level"
+    },
+    {
+      "endpoint_id": "EP9",
+      "name": "Evidence integrity - freeze manifest and exposure record",
+      "meaning": "freeze manifest hashes/timestamps before native unseal; candidate hashes; exposure record",
+      "definition_units_direction": "boolean/integrity; manifest sha d69b49f91490ded49719557ce71eb1753988f19cecc40c78353a0104d61d52e9",
+      "format_construct": "run provenance",
+      "control_reference": "freeze manifest; native unseal after freeze",
+      "required_data": ["freeze manifest", "candidate hashes", "exposure record"],
+      "calculator_version": "sha256",
+      "sampling_aggregation": "per run",
+      "uncertainty": "identity_to_native = 0 across 32 candidates",
+      "match_conditions": "freeze before native scoring; copied native is not a new design",
+      "missing_evidence_consequence": "UNAVAILABLE - would invalidate input-isolation claim",
+      "status": "computed"
+    }
+  ],
+  "thresholds": {
+    "CAAR_contact_distance_A": 6.6,
+    "clash_distance_A": 2.0,
+    "lDDT_inclusion_radius_A": "MUST be pinned by evaluator discovery; not specified in task/paper excerpt",
+    "DockQ_quality_bins": "standard DockQ bins exist in Basu & Wallner 2016 but must be verified against the chosen evaluator before use as acceptance boundaries",
+    "no_universal_predicted_KD_or_composite": true,
+    "note": "confidence, contacts and humanness are not experimental affinity/function/immunogenicity; do not force a composite score"
+  },
+  "availability_map": {
+    "computed_executed_this_run": {
+      "EP1_AAR": {"mean": 0.2665, "min": 0.2632, "max": 0.3158, "basis": "computed"},
+      "EP2_CAAR": {"mean": 0.1667, "min": 0.1667, "max": 0.1667, "basis": "computed"},
+      "EP3a_RMSD_wholeFv_inplace_A": 54.41148627000221,
+      "EP3b_RMSD_complex_H3aligned_A": 41.73823695372685,
+      "EP3c_RMSD_H3_inplace_A": 26.004287330725823,
+      "EP4_TMscore_fv": 0.1090291885008689,
+      "EP5_bb_lDDT": 0.666843539219788,
+      "EP8_out_of_mask_edits": "0 by construction",
+      "EP9_identity_to_native": 0
+    },
+    "measured_experimental": {
+      "status": "NONE",
+      "note": "no wet-lab assay was run; reconstruction accuracy does not establish LCAT binding or agonist activity; task does not require a new assay"
+    },
+    "source_reported": {
+      "scope": "AbFlow paper Table 1 (60-case RAbD aggregates) and Table 2 (separate full-atom evaluation); NOT 5BV7 candidate values",
+      "table1_60case_mean_sd": {"AAR": "0.4234 +/- 0.1334", "TMscore": "0.9736 +/- 0.009", "lDDT": "0.8522 +/- 0.0216", "CAAR": "0.2824 +/- 0.2037", "RMSD": "8.25 +/- 4.55 A", "DockQ_v1": "0.423 +/- 0.161"},
+      "dockq_v2_separate": {"AbFlow": 0.339, "dyMEAN": 0.332},
+      "table2_fullatom_separate": {"RMSD_A": 1.102, "TMscore": 0.9707, "lDDT": 0.8151, "DockQ": 0.431},
+      "table2_multicdr_rmsd_A": {"H1_H2_H3": "0.63 / 0.55 / 1.83", "L1_L2_L3": "0.64 / 0.25 / 0.65"},
+      "published_5bv7_candidate_specific_values": "DO NOT EXIST"
+    },
+    "unavailable_missing_is_never_zero": [
+      "EP5-allatom: per-candidate all-atom lDDT (no per-candidate full-atom structures; backbone shared-fold value must not be relabeled)",
+      "EP6-v1 DockQ: no valid candidate complex (placeholder GLY-bridge fold); recorded unavailable, never zeroed",
+      "EP6-v2 DockQ: no executable endpoint",
+      "EP7 interface contacts: placeholder geometry not meaningful",
+      "EP7 clashes: placeholder geometry not meaningful",
+      "paper-exact Table 1 RMSD: definition ambiguity (Sec 5.2 whole-complex-after-H3-align vs App C absolute-H3-no-Kabsch); Table 1 and Table 2 RMSDs must not be merged",
+      "published 5BV7 candidate-specific values: do not exist",
+      "per-candidate all-atom candidate structures: not generated by CSP single-fold + AntiBMPNN sequence realization route"
+    ],
+    "not_applicable": [
+      "experimental affinity/agonism endpoints: no assay, and task does not require one",
+      "60-case mean/SD reproduction from a single case",
+      "DockQ computed as agreement between two predictions: model agreement, not experimental docking accuracy",
+      "pLDDT confidence substituted for lDDT agreement-to-reference",
+      "any universal predicted KD or 0-100 composite score"
+    ]
+  },
+  "evaluation_tool_discovery_requirements": {
+    "purpose": "exact per-endpoint tool contracts, correspondence/alignment and legal-H3-mask requirements that the scout must find as MAIN-accessible, before MAIN executes any endpoint",
+    "per_endpoint_contracts": [
+      {"endpoint": "EP1/EP2 AAR/CAAR", "tool": "position-wise identity + native contact definition", "inputs": ["frozen designed FASTA", "held-out native H3 seq", "legal 19-res mask", "native complex for 6.6 A contacts"], "must_pin": ["mask coordinates and insertion codes", "contact cutoff 6.6 A", "atom set for contact distance"], "output": "per-candidate AAR/CAAR + aggregate"},
+      {"endpoint": "EP3a/b/c RMSD", "tool": "RMSD evaluator with selectable atom set/alignment/region", "inputs": ["model + native coordinates"], "must_pin": ["CA vs all-atom", "in-place vs Kabsch-on-H3 vs complex-after-H3-align", "H3 vs Fv vs whole complex region", "which table (1 vs 2) the comparator comes from"], "output": "RMSD in Angstrom per declared variant"},
+      {"endpoint": "EP4 TM-score", "tool": "TM-score evaluator", "inputs": ["model + native CA with chain/residue correspondence"], "must_pin": ["tool version", "alignment mode", "chain mapping C/B/A"], "output": "TM-score"},
+      {"endpoint": "EP5-bb / EP5-allatom lDDT", "tool": "lDDT evaluator (Mariani 2013)", "inputs": ["per-candidate full-atom model + native reference (all-atom for EP5-allatom)"], "must_pin": ["inclusion radius", "atom set backbone vs all-atom", "tool version", "not pLDDT"], "output": "per-candidate lDDT + aggregate"},
+      {"endpoint": "EP6 DockQ v1/v2", "tool": "official wallnerlab/DockQ, version pinned", "inputs": ["candidate full-atom complex", "native complex", "chain map C/B/A", "residue correspondence with IMGT insertion codes"], "must_pin": ["version v1 vs v2", "chain/residue map", "native complex coordinates"], "output": ["DockQ", "iRMSD", "LRMSD", "fnat", "fnonnat", "F1", "clashes"]},
+      {"endpoint": "EP7 contacts/clashes", "tool": "DockQ contact/clash computation", "inputs": ["candidate full-atom complex", "native complex"], "must_pin": ["contact cutoff", "clash cutoff 2 A", "heavy-atom vs CA", "interface residue definition"], "output": "fnat/F1 and clash count"}
+    ],
+    "correspondence_alignment_requirements": [
+      "verify dataset-to-deposition chain and residue mapping (heavy C, light B, antigen A); do not assume prepared chain IDs equal native PDB IDs",
+      "preserve IMGT insertion codes (111A-C, 112A-C) in every model-native residue map",
+      "declare alignment mode per endpoint; agreement between predictions is not experimental docking accuracy",
+      "hold native complex reference for scoring only; keep native H3/pose out of generation inputs",
+      "distinguish backbone-level shared-fold values from per-candidate all-atom values"
+    ],
+    "legal_h3_mask_requirements": [
+      "mask exactly chain C IMGT 105-117 incl 111A-C/112A-C = 19 residues",
+      "no changes outside mask; preserve pairing and L4F/N5D; no six-CDR expansion without separate track",
+      "freeze sequences/rankings before native unseal; copied native is not a new design",
+      "record reference exposure honestly; do not claim whole-agent blindness"
+    ],
+    "route_requirements": [
+      "compatible full-atom paired candidate complex route with legal H3 masks and verified atom/residue identity",
+      "agcdr_diff gap-discard route is a historical negative; do not retry unchanged",
+      "CSP single-fold + sequence realization cannot yield candidate-specific all-atom structures; rebuilding/evaluation needs a real structure-generating arm",
+      "epitope_abgen remains excluded by user; do not resubmit or poll; MAIN reconciles accepted/unknown job 6b053046e20bc548f6f4fe16"
+    ]
+  },
+  "issue_coverage": {
+    "BM04-01": "Required candidate structure/interface outputs missing. EP6 DockQ, EP7 contacts/clashes and EP5-allatom are UNAVAILABLE by construction; 32 sequence candidates on one shared whole-Fv fold do not supply candidate-specific structural/interface evidence. Fix requires a compatible full-atom route; evaluation tool contracts above define the target.",
+    "BM04-02": "agcdr_diff gap-input job 6b056214c45f4015f0eb3825 terminal NEGATIVE: service discarded the 19-residue H3 gap, generated no CDR-H3 in any of 8 outputs. Preserve as input-compatibility negative; do not recompute or retry unchanged.",
+    "BM04-03": "Alternative reconstruction quality poor: EP3c H3 in-place CA RMSD ~26.0 A and EP4 TM 0.109 are genuine negatives to keep; no native-like reconstruction claim; do not run extra branches merely to obtain a positive.",
+    "BM04-04": "Single-case vs 60-case aggregate. 5BV7 is one of 60 RAbD cases; local run is a single case with n=32 sequences on ONE shared fold (effectively n=1 structure). Published mean+/-SD are 60-case aggregates and are context bands only. No 60-case reproduction or superiority claim. A matched single-case baseline or correctly aligned broader benchmark is needed for a direct superiority claim."
+  },
+  "bm04_04_framing": {
+    "local_scope": "single 5BV7 case; 32 sequences on one shared fold; no per-candidate structures",
+    "published_scope": "60-case RAbD test aggregates (Table 1) plus a separate Table 2 full-atom evaluation; DockQ v2 reported separately",
+    "claim_boundary": "single-case values vs 60-case mean+/-SD are context only; no reproduction, no superiority, no 60-case SD from n=1",
+    "required_for_superiority": "matched single-case baseline under same conditioning, or a correctly aligned broader benchmark with same subset/candidate budget/selection rule"
+  },
+  "historical_negatives_preserved": [
+    {"job": "6b056214c45f4015f0eb3825", "route": "agcdr_diff gap input", "verdict": "terminal NEGATIVE - gap discarded, no H3", "action": "preserve; do not recompute or retry unchanged"},
+    {"route": "CSP single fold + AntiBMPNN sequence realization", "verdict": "32 SEQUENCE-level candidates on ONE shared fold; EP6/EP7 per-candidate on shared fold, not candidate-specific full-atom structures; per-candidate all-atom lDDT unavailable by construction", "action": "preserve; do not relabel backbone/shared-fold values as per-candidate all-atom"},
+    {"values": {"AAR_mean": 0.2665, "TM": 0.109, "lDDT_bb": 0.667}, "verdict": "genuine negatives", "action": "preserve; no positivity shopping"},
+    {"route": "epitope_abgen", "verdict": "EXCLUDED by user; 6b044b2f8e07760a3d1b018f failed, 6b053046e20bc548f6f4fe16 accepted/unknown", "action": "never resubmit or poll; MAIN reconciles accepted/unknown"}
+  ],
+  "outstanding_for_main": [
+    "Provide a compatible full-atom paired candidate complex route with legal H3 masks and verified atom/residue identity (or retain the precise unresolved capability/input blocker).",
+    "Run EP5-allatom, EP6, EP7 with pinned tool versions and explicit correspondence/alignment; missing endpoints stay UNAVAILABLE, not zero.",
+    "Resolve the RMSD definition discrepancy (Sec 5.2 vs App C) and keep Table 1 and Table 2 RMSDs separate before any exact-reproduction claim.",
+    "Supply a matched single-case baseline or aligned broader benchmark for any BM04-04 superiority claim; do not claim 60-case reproduction.",
+    "Reconcile excluded accepted/unknown job 6b053046e20bc548f6f4fe16; do not resubmit."
+  ],
+  "verification_note": "Read access to recovery.json, original task, benchmark reference.md, issue report, historical metrics/report/comparison and primary-source web search all succeeded; no grant denial occurred. benchmark reference.md links to comparison.md that does not exist at the referenced path (missing file, not a denial). web_extract of the paper PDF failed due to the configured search-only backend; primary metric definitions were obtained via web_search snippets of the paper (HTML/PDF/DOI) instead. No hashes were fabricated; only the recovery.json hash was independently recomputed and matched the frozen value."
+}

@@ -1,0 +1,257 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_001_her2_trastuzumab_interaction_optimization",
+  "run_id": "pre_run_research_20261123",
+  "phase": "research",
+  "worker": "monoclonal-benchmark-analyst",
+  "native_run_id": "sa-1-6f7568c3",
+  "parent_native_run_id": "sa-0-a5c08434",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "BA-001",
+      "claim": "Matched-protocol requirement set for the next run (MAIN completion contract). (a) One frozen HER2 construct (607-aa ECD seqres; source PDB 1N8Z sha256 ed934d36...) and one numbering map (deposited<->prepared) used unchanged for design, prediction and scoring. (b) One frozen entity-set/record semantics: either separate HER2+VH and HER2+VL predictions per construct (run_001 semantics, proven to yield both records) or a 3-entity submission verified to return VH-VL, VH-HER2 and VL-HER2 pairwise records; whichever is chosen applies identically to reference and candidates. (c) The unmodified trastuzumab reference is evaluated in the SAME batch/session as every candidate, never imported from a prior batch. (d) Identical Prodigy chain_list grouping and assembly frame, identical confidence/score-extraction code and tool versions for reference and candidates. (e) Deltas reported only as within-scorer candidate-minus-reference in the scorer's own units and direction. (f) Rank key and pass/fail gates pre-stated and frozen before scoring. (g) Any protocol change (construct, numbering, record semantics, scorer settings, extraction code) invalidates cross-batch deltas: reference and candidates are re-scored together in the new batch; no partial re-use of old candidate scores alongside new reference scores.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_001_her2_trastuzumab_interaction_optimization/reference.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_001_her2_trastuzumab_interaction_optimization.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/run.json",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_001_her2_trastuzumab_interaction_optimization/research/benchmark_evidence_check.md"
+      ],
+      "uncertainty": "Whether a 3-entity Boltz2 submission reliably returns all three pairwise records (including VL-HER2) is unverified in-session; scout/MAIN must confirm tool semantics before freezing choice (b).",
+      "affected_stages": [
+        "evaluation_design",
+        "S0_prep",
+        "S3_structure",
+        "S4_affinity",
+        "S5_evaluation"
+      ],
+      "owner": "antibody-specialist-v2",
+      "severity": "info",
+      "next_action": "MAIN adopts this set as the next run's frozen evaluation contract before any candidate scoring; coordinator forwards to scout for tool-semantics confirmation on record coverage."
+    },
+    {
+      "finding_id": "BA-002",
+      "claim": "Endpoint and unit bookkeeping rules. Families never pooled and never converted across families: (1) confidence endpoints ipTM/complex ipLDDT/CDR-local pLDDT, dimensionless 0-1, higher better; (2) Prodigy predicted dG in kcal/mol, lower better, on matched predicted structures; derived Kd = exp(dG/RT) (R=0.0019872041, T=298.15 K) must be labelled derived and inherits the model error; (3) published Rosetta REF15 REU, lower better within its own protocol, source-reported only; (4) counts (clashes at declared cutoff) and (5) retention fractions (0-1), each with own definition. Every metrics row carries: units, direction of favorability, calculator tool+version, construct/preparation ID and run ID. Firewall: published REU values (-94.8663, -92.6947, initials -49.6996/-48.9576, all per-run values) never enter new-result fields; prior-run local values (run_001_antibmpnn_matched, run_001_platform) enter only as provenance-labelled historical context under their own run IDs.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_001_her2_trastuzumab_interaction_optimization/reference.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/metrics.csv",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/benchmark_comparison.csv"
+      ],
+      "uncertainty": "None on the rules themselves; run_001 metrics.csv already conforms and is the template.",
+      "affected_stages": [
+        "S5_evaluation",
+        "benchmark_comparison"
+      ],
+      "owner": "antibody-specialist-v2",
+      "severity": "info",
+      "next_action": "MAIN enforces per-row units/direction/provenance columns in the next run's metrics.json and benchmark_comparison.csv."
+    },
+    {
+      "finding_id": "BA-003",
+      "claim": "Comparability decision rules for each benchmark_comparison.csv row. Decision enum per metric row: comparable-matched-local (same tool, same batch, local reference vs local candidates only); source-reported-control-only (published REU rows: value verbatim in the published column with JCIM DOI + Zenodo + log-path provenance, new-result field empty); non-comparable (any REU<->local-family pairing, and any cross-batch or cross-protocol local pairing such as run_001_antibmpnn_matched vs run_001_platform dG values). Numeric deltas are computed only for comparable-matched-local rows. REU question recommendation: proceed with the matched local protocol and explicit non-comparability labelling versus published REF15 unless a Rosetta-capable route is verified - the 2026-11-20 catalog evidence found no executable Rosetta/REF15 in the Boltzmann (130) or ToolUniverse (3028) catalogs, PyRosetta present only as license-gated package metadata; flagged for the scout to re-verify current availability. Arithmetic re-checked this session from supplied numbers: best-by-arm selections reproduce (diversity min -94.8663 = run 6; random min -92.6947 = run 4); div6 delta -45.1667 exact; ran4 delta recomputes to -43.7371 vs source-stated -43.7370 (0.0001 REU source rounding: record, do not fix); C006 VH delta -1.2, C007 VL delta -1.4, C008 VL ipTM delta +0.468 all reproduce; published 8-run spread is ~28.16 REU (diversity) and ~25.87 REU (random), so single-endpoint comparisons against best-of-8 are weak and no acceptance threshold is legitimate from published data.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_001_her2_trastuzumab_interaction_optimization/reference.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_001_her2_trastuzumab_interaction_optimization/research/benchmark_evidence_check.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_001_her2_trastuzumab_interaction_optimization/research/readiness_table.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/benchmark_comparison.csv"
+      ],
+      "uncertainty": "Catalog availability evidence is dated 2026-11-20; scout must re-verify whether any MAIN-accessible Rosetta-capable route now exists. JCIM/Zenodo artifacts were not independently retrieved this session; REU values trusted as transcribed in reference.md.",
+      "affected_stages": [
+        "benchmark_comparison",
+        "evaluation_design"
+      ],
+      "owner": "monoclonal-benchmark-analyst",
+      "severity": "warning",
+      "next_action": "Coordinator forwards the REU/Rosetta verification request to antibody-tool-scout-v2; MAIN applies the decision enum to every benchmark_comparison.csv row of the next run."
+    },
+    {
+      "finding_id": "BA-004",
+      "claim": "REQUIRED EVALUATION-TOOL COVERAGE LIST (for the scout; discovery only, no execution). MINIMAL TIER (all required for a valid matched comparison): (1) Pairing/edit-mask/length verification: paired VH/VL present, VH 120 / VL 107 aa in the frozen construct numbering, framework identity to trastuzumab, all edits inside the declared CDR windows (run_001 mask: Kabat H31-35,50-65,95-102 / L24-34,50-56,89-97 or the run's frozen equivalent), disulfide cysteines preserved, dedupe; local script acceptable (run_001 stage2_verify_mask.py precedent), Antibody_Numbering (protein-toolbox) if a Kabat<->deposited cross-map is needed. (2) Complex structure prediction with per-chain records: Boltz2 (or Multimer_Structure_Prediction) yielding BOTH a HER2+VH and a HER2+VL record per construct - mandatory to close the historical VL-HER2 gap - with identical submission format for reference and candidates. (3) Interface confidence: ipTM and complex ipLDDT per record (0-1) plus CDR-local mean pLDDT from per-residue confidence arrays, reported per chain record. (4) Interaction energy: Prodigy dG (kcal/mol) on the matched predicted structures with identical chain_list grouping for reference and candidates; within-scorer candidate-minus-reference deltas only. (5) Epitope/contact retention vs 1N8Z crystal contacts: sequence-position-mapped, distance-based contact overlap computed on BOTH records against a re-frozen crystal contact set, plus antibody-side paratope retention, calibrated on the in-batch unmodified reference (see BA-006). (6) Geometry/clash QC: heavy-atom clash count at a declared cutoff (run_001: <2.2 A) on both records. RECOMMENDED TIER: (7) geometry validation via Mol_Probity (protein-toolbox) on predicted complexes; (8) developability/sequence-liability screen via Antibody_Prediction (protein-property-prediction) or equivalent - historical gap G3 if unavailable, report unresolved rather than zeros; (9) optional stability via Stability-Binding DDG (registered method name; backend stability-binding-ddg), gated on the sign-convention control (blocker B2); (10) optional humanness/immunogenicity estimate, labelled estimate only (historical gap G5); (11) optional supplementary interface score ipSAE (ipsae-protein) requiring matched structure+PAE artifacts with model_type matching the producer. Constraint: no predictor value substitutes experimental affinity; the Antigen_Antibody_binding enum is not a verified analysis (readiness RT-S14 note).",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_001_her2_trastuzumab_interaction_optimization/research/readiness_table.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/run.json",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_001_her2_trastuzumab_interaction_optimization/comparison.md"
+      ],
+      "uncertainty": "Tool names reflect the 2026-11-20 catalog snapshot; scout must confirm current MAIN-accessible entries and their input contracts. No tool execution was performed by this worker.",
+      "affected_stages": [
+        "scout_tool_coverage",
+        "evaluation_design",
+        "S3_structure",
+        "S4_affinity",
+        "S5_evaluation"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "severity": "info",
+      "next_action": "Coordinator forwards this list to antibody-tool-scout-v2 for MAIN-accessible tool discovery and shortlisting; MAIN turns the minimal tier into the next run's endpoint table."
+    },
+    {
+      "finding_id": "BA-005",
+      "claim": "Reuse rules for prior outputs. run_001_antibody_matched evidence (env tree, COMPLETE) may be cited as historical context under its own run ID with file hashes; its raw artifacts (structures, Prodigy CSVs, confidence arrays) may be re-used as inputs to a new run only under bit-matched conditions: same 1N8Z construct (sha256 ed934d36...), same numbering map, same entity/record semantics, same Prodigy chain grouping, same extraction-code semantics; if any condition changes, reference and candidates are re-evaluated together in the new batch. run_001_platform (fresh campaign, protocol v3) values are NOT poolable with run_001_antibmpnn_matched values: different protocol (3-entity Boltz2 with Prodigy on the VH-HER2 record only; reference dG -10.4 kcal/mol vs -10.2 in run_001 on different record semantics) - candidate-level cross-run comparisons are non-comparable; only within-run deltas in each run are valid. The 30 unevaluated candidates of run_001's 38-unique library may be evaluated in a new run only under the new frozen matched protocol with the reference re-evaluated in the same batch, retaining AntiBMPNN/run_001 provenance and never relabelling them as newly generated.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/run.json",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/metrics.csv",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_001_her2_trastuzumab_interaction_optimization/fresh_results_report.md"
+      ],
+      "uncertainty": "Whether the next run's generator (e.g., igdesign per the reserved run_002 slot) produces candidates on the same construct/numbering must be checked at input qualification before any re-use decision.",
+      "affected_stages": [
+        "evaluation_design",
+        "S3_structure",
+        "S4_affinity"
+      ],
+      "owner": "antibody-specialist-v2",
+      "severity": "info",
+      "next_action": "MAIN documents per-run compatibility conditions in the next run's workflow.md before reusing or re-evaluating any prior candidate."
+    },
+    {
+      "finding_id": "BA-006",
+      "claim": "Assessment of the residue-ID overlap metric (run_001: 0-6.2%). Implementation (stage6_evaluate.py): strict residue-NUMBER intersection between the Prodigy-recorded HER2 interface IDs of the VL record only (epitope_recovery_rec2) and a 16-residue 1N8Z crystal set (range 532-603), divided by 16 - values are quantized to 1/16 = 6.25% steps, so the observed 0.0%/6.2% span is literally zero or one residue. The unmodified REFERENCE itself scores 0.0%: the metric fails its positive-control sanity check and cannot discriminate binding-pose fidelity; a 6.2% candidate is not demonstrably better epitope-posed than the reference. Additional inconsistency: the historical dossier extraction (epitope_contacts.csv, <=5 A) lists 19 distinct HER2 contact residues in 557-605, while run_001's set is 16 residues (<6 A, 532-603) - the crystal contact set must be re-frozen once, with stated cutoff and numbering frame. Better-grounded binding-region retention gate for the next run: (i) map predicted HER2 residue positions to 1N8Z numbering by exact sequence alignment of the same 607-aa construct; (ii) compute distance-based contacts (declared heavy-atom cutoff) directly on predicted structures instead of reusing Prodigy interface IDs; (iii) calibrate on the in-batch unmodified reference and gate on candidate recall RELATIVE to the reference's own recall under the identical procedure (e.g., >=50-70% of reference recall; MAIN fixes the number after seeing the calibrated reference value), computed separately for HER2+VH and HER2+VL records; (iv) add antibody-side paratope retention (fraction of reference antibody contact positions, per the 1N8Z contact table, still contacting HER2); (v) treat retention as a pass/fail gate, not a ranking score - failures are excluded or flagged regardless of energy. run_001's published overlap column should be read as unvalidated context only.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/code/stage6_evaluate.py",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/inputs/crystal_contacts.csv",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/metrics.csv",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_001_her2_trastuzumab_interaction_optimization/research/epitope_contacts.csv",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_001_her2_trastuzumab_interaction_optimization/comparison.md"
+      ],
+      "uncertainty": "Why the reference recovers 0% (numbering-frame artifact vs genuinely displaced de novo interface) is undetermined; if the corrected spatial procedure still yields 0% reference recall, the relative gate is undefined and MAIN must diagnose the mapping before using any retention gate.",
+      "affected_stages": [
+        "S5_evaluation",
+        "evaluation_design",
+        "benchmark_comparison"
+      ],
+      "owner": "monoclonal-benchmark-analyst",
+      "severity": "warning",
+      "next_action": "MAIN implements the re-frozen contact set and reference-calibrated retention gate in the next run's evaluation stage; analyst reviews the calibrated reference recall before the gate number is frozen."
+    },
+    {
+      "finding_id": "BA-007",
+      "claim": "Per-chain record completeness is a required endpoint: the fresh campaign recorded that Boltz2 never produced VL-HER2 records there (VL-mediated effects on HER2 binding unmeasured), while run_001_antibmpnn_matched did produce and score both HER2+VH and HER2+VL records for the reference and all 8 candidates. The next run must treat BOTH per-chain records as required: any missing VH-HER2 or VL-HER2 record for any candidate is missingness (not zero) reported per candidate, and batch acceptance requires both records for the reference control.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_001_her2_trastuzumab_interaction_optimization/fresh_results_report.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/metrics.csv"
+      ],
+      "uncertainty": "None material; the two campaigns demonstrate both the gap and the working precedent.",
+      "affected_stages": [
+        "S3_structure",
+        "S4_affinity",
+        "S5_evaluation"
+      ],
+      "owner": "antibody-specialist-v2",
+      "severity": "warning",
+      "next_action": "MAIN verifies at submission design that the chosen prediction semantics returns both records; report per-record missingness in metrics."
+    },
+    {
+      "finding_id": "BA-008",
+      "claim": "Run-slot state for next-run planning: configs/, src/ and results/ for this task contain only run_001_antibmpnn_matched; empty directory scaffolding for run_002_igdesign_codesign exists under results/ and src/ (created 2026-11-23, no files, no config JSON, no benchmark comparison entry). MAIN should either populate that slot with a genuine igdesign co-design run or choose the next independent descriptive run ID; run_001 evidence must be preserved unmodified. igdesign precedent exists (platform campaign arm B; readiness RT-S7 lists igdesign in protein-toolbox as contracted).",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_002_igdesign_codesign",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_002_igdesign_codesign",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_001_her2_trastuzumab_interaction_optimization/research/readiness_table.md"
+      ],
+      "uncertainty": "Intent of the empty scaffolding is unknown (possibly a reserved slot from a concurrent session); no scientific content exists in it.",
+      "affected_stages": [
+        "run_id_allocation",
+        "evaluation_design"
+      ],
+      "owner": "antibody-specialist-v2",
+      "severity": "info",
+      "next_action": "MAIN inspects the three per-run directories immediately before execution and chooses the next run ID per the environment contract, avoiding collision with the empty scaffolding."
+    },
+    {
+      "finding_id": "BA-009",
+      "claim": "Uncertainties and MAIN decisions. (1) REU boundary: accept matched-local non-comparability labelling or pursue a verified Rosetta-capable route (user approval/licensing decision if ever proposed) - BA-003/blocker B1. (2) Stability-Binding DDG sign convention (RT-S11) must be resolved with a reference+control run before any stability ranking - blocker B2. (3) Crystal contact set must be re-frozen once (16-residue <6 A 532-603 vs 19-residue <=5 A 557-605 discrepancy) - BA-006. (4) Unknown whether Ab-SELDON's interaction REF15 score is the full complex total_score or an interface-term subset; matters only if a Rosetta path appears. (5) No acceptance threshold is legitimate from published data; best-of-8 endpoints are not thresholds and initial scores are per-run starting structures. (6) Source-internal facts retained, not fixed: 0.0001 REU rounding in the ran4 delta; aligned_energies.csv disagrees for some entries (random run 5 -80.3354) - per-run logs remain the authoritative source. (7) JCIM/Zenodo artifacts not independently retrieved this session. (8) epitope_abgen doc 6aff4f14ed8fe7fa991f8ad9 stays UNKNOWN-never-resubmit (prior campaign rule). (9) Boltz2 record semantics for 3-entity vs two-submission designs must be confirmed before freezing the protocol (BA-001). (10) No experimental affinity/function exists for any candidate: computational improvement does not establish affinity or therapeutic activity.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_001_her2_trastuzumab_interaction_optimization/reference.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_001_her2_trastuzumab_interaction_optimization/research/readiness_table.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_001_her2_trastuzumab_interaction_optimization/fresh_results_report.md"
+      ],
+      "uncertainty": "Items 1, 4, 7 and 9 are open factual questions requiring scout verification or user decision; the remainder are recorded boundary conditions, not gaps in this return.",
+      "affected_stages": [
+        "evaluation_design",
+        "benchmark_comparison",
+        "stability_endpoint"
+      ],
+      "owner": "antibody-specialist-v2",
+      "severity": "warning",
+      "next_action": "MAIN decides items 1-3 before the next run's execution; coordinator routes item 1 and record-semantics verification to the scout."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_001_her2_trastuzumab_interaction_optimization/reference.md",
+      "sha256": "8079220f98a363aec0c3feddd92e0104a30e02d39d7c937efa8ad4bf05d54309"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_001_her2_trastuzumab_interaction_optimization/comparison.md",
+      "sha256": "26fa31b102be8728b2c22ed461f405da88eaad11a3549aa717299a39956bea36"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_001_her2_trastuzumab_interaction_optimization.md",
+      "sha256": "7705b662eb7b48d02903c97d508b7d75119f88e544a4d8ec1efdbc701e6ff4ae"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/metrics.csv",
+      "sha256": "538525a1553214462d78c5019c540110fea93f067c42536752cda9caefeeec72"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/benchmark_comparison.csv",
+      "sha256": "d8fa3a9a2d1e6a7269fc2bd706b464ab36343506f6c532d5ed4c4197e1c2ee05"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/report.md",
+      "sha256": "5a43d3bc0a0373c08cfc6fd1a21f510a7b491923666979ce9163fbb7413baed9"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/run.json",
+      "sha256": "2e9423472700f9bddb05e5f80b8e26ddeed3fe98f632d671c34c6813826d54ed"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/code/stage6_evaluate.py",
+      "sha256": "15d0aecc7da1859699e240f2eb9f2c323e815e365c0d0ce1250ef17f4de51704"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/inputs/crystal_contacts.csv",
+      "sha256": "75d3f880bc3592df62eb89ae79c89da2fe9e3c70f1164234281f005773e24bcd"
+    },
+    {
+      "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_001_her2_trastuzumab_interaction_optimization/fresh_results_report.md",
+      "sha256": "2438b3e340bff4e962cefbc1aee0b016a17c7bcb34d5bec3b8f2ed5043ed76cb"
+    },
+    {
+      "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_001_her2_trastuzumab_interaction_optimization/research/readiness_table.md",
+      "sha256": "33d2d260701f513e2cb060f89a75c392fdd1800fa5998c7f8a4864dfbc7dca0f"
+    },
+    {
+      "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_001_her2_trastuzumab_interaction_optimization/research/benchmark_evidence_check.md",
+      "sha256": "e3162d57acc94c01f6018a4029c4e7e7b2619bbc3efcab97e47936dbd0eab634"
+    },
+    {
+      "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_001_her2_trastuzumab_interaction_optimization/research/epitope_contacts.csv",
+      "sha256": "b8d5986789b108787c864596a82b558255639da638f881a5e246c1ba5a2e40c8"
+    }
+  ],
+  "blockers": [
+    {
+      "stage": "benchmark_comparison (REU-matched rows)",
+      "reason": "No executable Rosetta/REF15 scorer verified as MAIN-accessible (2026-11-20 catalogs: Boltzmann 130 / ToolUniverse 3028 entries, PyRosetta license-gated metadata only); published REU endpoints therefore cannot be paired with new-run values as comparable rows.",
+      "owner": "antibody-tool-scout-v2",
+      "next_action": "Scout re-verifies whether any MAIN-accessible Rosetta-capable route now exists and reports evidence; until then MAIN keeps REU rows source-reported-control-only with non-comparable labelling (BA-003). User approval required before any licensed Rosetta route is adopted."
+    },
+    {
+      "stage": "stability_endpoint (optional Stability-Binding DDG)",
+      "reason": "Sign-convention conflict for stability-binding-ddg (RT-S11: upstream docs negative=stronger binding vs copied local README opposite) leaves ranking direction unusable.",
+      "owner": "antibody-specialist-v2",
+      "next_action": "MAIN scores the unmodified reference plus one known control variant first, verifies the deployed sign convention, and freezes ranking direction before any candidate stability ranking; until then the endpoint stays optional and unranked."
+    }
+  ],
+  "next_action": "Coordinator forwards BA-004 coverage list and the BA-003/B1 Rosetta verification request to antibody-tool-scout-v2, and this record to MAIN (antibody-specialist-v2) to freeze the next run's matched protocol, endpoint table, re-frozen contact set and reference-calibrated retention gate before execution. Record written to /home/boltzmann10/.sci/cache/scratch/coord2_task001_research/benchmark_analyst_record.json with receipt at /home/boltzmann10/.sci/cache/scratch/coord2_task001_research/benchmark_analyst_receipt.json (record_sha256 in receipt)."
+}

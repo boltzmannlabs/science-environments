@@ -1,0 +1,67 @@
+{
+  "id": "S2_validity_shortlist_v2",
+  "workflow": "wfA_crystal_reference",
+  "operation": "V-01 validity, total CE, dedup, AAR tables, top-5 per scope + native control",
+  "tool": "local python",
+  "version": "stdlib/pandas",
+  "inputs": [
+    {
+      "path": "raw/hcdr3_samples_v2.csv",
+      "from_stage": "S1_generate_hcdr3_v2"
+    },
+    {
+      "path": "raw/hcdr3_aar_v2.json",
+      "from_stage": "S1_generate_hcdr3_v2"
+    },
+    {
+      "path": "raw/hcdr123_samples_v2.csv",
+      "from_stage": "S1_generate_hcdr123_v2"
+    },
+    {
+      "path": "raw/hcdr123_aar_v2.json",
+      "from_stage": "S1_generate_hcdr123_v2"
+    }
+  ],
+  "parameters": {
+    "CE": "sum ce_loss_independent_* per row",
+    "dedup": "exact CDR-string tuple per scope",
+    "top_n": 5,
+    "control": "native reference carried separately"
+  },
+  "seed": null,
+  "depends_on": [
+    "S1_generate_hcdr3_v2",
+    "S1_generate_hcdr123_v2"
+  ],
+  "outputs": [
+    {
+      "path": "tslp_results/candidates_v2.csv"
+    },
+    {
+      "path": "tslp_results/designed_sequences_v2.fasta"
+    },
+    {
+      "path": "tslp_results/shortlist_raw_v2.csv"
+    },
+    {
+      "path": "inputs/selected_fv_sequences_v2.fasta"
+    }
+  ],
+  "required_endpoints": [
+    "validity",
+    "aar",
+    "shortlist"
+  ],
+  "kind": "local",
+  "command": [
+    "/home/boltzmann10/anaconda3/envs/igdesign/bin/python",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/stage_driver.py",
+    "S2_validity_shortlist_v2"
+  ],
+  "cwd": ".",
+  "resources": {
+    "cpu": 4,
+    "ram_mb": 4000,
+    "gpu": false
+  }
+}

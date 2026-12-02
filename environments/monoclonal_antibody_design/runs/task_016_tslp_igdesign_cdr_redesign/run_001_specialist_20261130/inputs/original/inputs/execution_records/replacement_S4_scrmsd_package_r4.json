@@ -1,0 +1,74 @@
+{
+  "command": [
+    "/home/boltzmann10/anaconda3/envs/igdesign/bin/python",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/stage_driver.py",
+    "S4_scrmsd_package"
+  ],
+  "cwd": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z",
+  "depends_on": [
+    "S3_predictor_structures",
+    "S2_validity_shortlist"
+  ],
+  "id": "S4_scrmsd_package_r4",
+  "inputs": [
+    {
+      "from_stage": "S3_predictor_structures",
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/raw/structures_meta.json"
+    },
+    {
+      "from_stage": "S2_validity_shortlist",
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/selected_fv_sequences.fasta"
+    },
+    {
+      "from_stage": "S2_validity_shortlist",
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/tslp_results/shortlist_raw.csv"
+    }
+  ],
+  "kind": "local",
+  "operation": "S-01 scRMSD, benchmark comparison, metrics.json, report.md",
+  "outputs": [
+    {
+      "path": "tslp_results/metrics_r4.json"
+    },
+    {
+      "path": "tslp_results/benchmark_comparison_r4.csv"
+    },
+    {
+      "path": "tslp_results/shortlist_r4.csv"
+    },
+    {
+      "path": "tslp_results/report_r4.md"
+    },
+    {
+      "path": "raw/scrmsd_all_r4.json"
+    }
+  ],
+  "parameters": {
+    "alignment": "Kabsch 230 Fv CA",
+    "driver": "task-owned code/stage_driver.py via compatibility entry point",
+    "driver_revision": "include canonical deliverables as validated evidence artifacts",
+    "ranking": "mean HCDR123 scRMSD ascending",
+    "regions": [
+      "hcdr1",
+      "hcdr2",
+      "hcdr3",
+      "hcdr123",
+      "fv"
+    ],
+    "units": "Angstrom"
+  },
+  "required_endpoints": [
+    "scrmsd",
+    "shortlist",
+    "benchcmp"
+  ],
+  "resources": {
+    "cpu": 4,
+    "gpu": false,
+    "ram_mb": 4000
+  },
+  "seed": null,
+  "tool": "local python",
+  "version": "stdlib/numpy",
+  "workflow": "wfA_crystal_reference"
+}

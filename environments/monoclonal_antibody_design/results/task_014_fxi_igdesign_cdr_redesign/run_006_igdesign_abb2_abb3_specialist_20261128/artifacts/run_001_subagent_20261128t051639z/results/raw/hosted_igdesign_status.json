@@ -1,0 +1,276 @@
+{
+ "schema_version": "2.0",
+ "task_id": "task_014_fxi_igdesign_cdr_redesign",
+ "run_id": "run_001_subagent_20261128T051639Z",
+ "phase": "research",
+ "worker": "antibody-tool-scout-v2",
+ "scientific_execution_performed": false,
+ "policy_order": [
+  "boltzmann",
+  "tooluniverse",
+  "open_source"
+ ],
+ "catalog_snapshot": {
+  "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/tool_catalog.json",
+  "main_session_state": "not_persisted",
+  "entries": 0,
+  "unavailable_sources": [
+   "boltzmann",
+   "tooluniverse"
+  ]
+ },
+ "canonical_boltzmann_catalog": {
+  "path": "/home/boltzmann10/.sci/installs/5e04752af021f2a7/environments/0e455678de25453da64d919392205c35/workspace/plugins/boltzmann/skills/boltzmann-tools/references/tool-contracts.v1.json",
+  "status": "canonical",
+  "schema_version": 2,
+  "policy": "Known request facts; no claim of universal live verification.",
+  "total_tools": 130,
+  "unavailable_entries": 7
+ },
+ "shortlist": [
+  {
+   "finding_id": "SCOUT-001",
+   "operation": "design: reference-backbone-conditioned CDR redesign with declared HCDR3-only/HCDR123 masks, fixed loop lengths",
+   "tool": "IgDesign local inference (open source)",
+   "readiness": "setup-required-to-verified-for-inputs-by-MAIN",
+   "exact_callable": "conda env igdesign; PYTHONPATH=<root>/src:<root> python code/run_igdesign_mmap.py <config.yaml>; source entry: python predict.py --config_name <cfg>. run_inference(cfg=cfg)",
+   "observed_command": "PYTHONPATH=/home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign/src:/home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign python code/run_igdesign_mmap.py inputs/hcdr3_1shot.yaml",
+   "inputs": {
+    "structure_path": "prepared 6hhc_seqres.pdb (VH=B, VL=A, antigen=C)",
+    "lmdesign_checkpoint": "/home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign/ckpts/igdesign_acvr2b_holdout.ckpt (11,506,422,598 bytes)",
+    "pmpnn_checkpoint": "/home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign/ckpts/igmpnn_acvr2b_holdout.ckpt (6,774,680 bytes)",
+    "region_order": "['hcdr3'] or ['hcdr1','hcdr2','hcdr3']",
+    "positions_0based": {
+     "hcdr1": "25-32",
+     "hcdr2": "50-57",
+     "hcdr3": "96-108"
+    },
+    "sampling": "lmdesign_num_decoding_orders x lmdesign_num_pmpnn_seqs x lmdesign_num_lm_seqs; hcdr3_1shot=1x1x1, hcdr123_best100=10x10x1",
+    "flags": "condition_on_light_chain=true, condition_on_antigen=true, predict_light_chain=false, independent_loss=true, temperatures 0.5, random_seed, antigen_chain_id='C', heavy_chain_id='B', light_chain_id='A', epitope_idxs_or_all='all'"
+   },
+   "outputs": "CSV with sampled CDR columns (hcdr1/hcdr2/hcdr3) and cross-entropy loss columns; native CDR sequences retained in evaluator for masked reconstruction",
+   "resources": "README tested A100/H100/Mi300x; prior task-14 run_002 wrapper observes RTX 3090 24GB feasibility via GPU-direct torch.load, fp16 ESM base, fp16 model/autocast and dtype-safe logit masking; peak ~17.5GB GPU during load; host ~10GB free RAM",
+   "license": "repo LICENSE present (not re-read in this pass); preprint DOI 10.1101/2023.12.08.570889",
+   "access": "local open-source install observed at given path; MAIN grant of terminal/execute_code needed; no candidate invoked",
+   "fit": "best fit: explicit per-CDR zero-based masks, fixed loop lengths via position-aligned generation, VH/VL/antigen conditioning and separate 1-shot/100-sample configs"
+  },
+  {
+   "finding_id": "SCOUT-002",
+   "operation": "design: hosted reference-conditioned CDR redesign (alternative)",
+   "tool": "Boltzmann job igdesign",
+   "exact_callable": "boltzmann_submit(job_name='igdesign', experiment_data={'pdb_path': <uploaded PDB>}) + boltzmann_upload(local_path, job_name='igdesign', input_field='pdb_path')",
+   "catalog": {
+    "job_name": "igdesign",
+    "module_id": "protein-toolbox",
+    "status": "active",
+    "execution_blocked": false,
+    "wire_job_name": "igdesign",
+    "payload_field": "experimentData"
+   },
+   "request_schema": {
+    "type": "object",
+    "properties": {
+     "pdb_path": {
+      "description": "Uploaded file: `.pdb`",
+      "type": "string",
+      "x-input-kind": "file"
+     }
+    },
+    "required": [
+     "pdb_path"
+    ],
+    "additionalProperties": true
+   },
+   "public_documentation": {
+    "public_description": "Redesign antibody CDR sequences from an antibody\u2013antigen complex using IgDesign inverse folding. The supported structure layout uses heavy chain B, light chain A and antigen chain C, with fixed CDR position sets.",
+    "public_results": "A CSV of sampled CDR sequences and model scores. Confirm that the fixed position sets correspond to the intended CDRs in the supplied antibody.",
+    "fields": [
+     {
+      "name": "pdb_path",
+      "type": "string",
+      "required": "Required",
+      "input_kind": "file",
+      "description": "Antibody\u2013antigen complex PDB with heavy chain B, light chain A and antigen chain C. Chains must cover the configured CDR positions, which use zero-based residue order. Automatic chain remapping and CDR reannotation are not performed."
+     }
+    ]
+   },
+   "fit": "conditional: fixed CDR position sets and chain layout B=VH/A=VL/C=antigen match task, but public contract exposes only pdb_path; no separate HCDR3-only vs HCDR123 selection or custom mask interface documented; verify module-level contract before use",
+   "availability": "active in canonical catalog; wrapper schemas discovered; not invoked; Boltzmann execution requires owning-profile authorization"
+  },
+  {
+   "finding_id": "SCOUT-003",
+   "operation": "design: fixed-backbone CDR redesign with explicit one-based residue selections (alternative)",
+   "tool": "Boltzmann job AntiBMPNN",
+   "exact_callable": "boltzmann_submit(job_name='AntiBMPNN', experiment_data={'input_path':<uploaded PDB/ZIP>,'chains_to_design':['A'],'residue_positions_to_design':{'A':'97-109'},'generation_count':20})",
+   "catalog": {
+    "job_name": "AntiBMPNN",
+    "module_id": "protein-target-aware-antibody",
+    "status": "active",
+    "execution_blocked": false,
+    "wire_job_name": "AntiBMPNN"
+   },
+   "request_schema": {
+    "type": "object",
+    "properties": {
+     "input_path": {
+      "description": "Uploaded single `.pdb` antibody/complex structure or one `.zip` containing PDB structures. Raw sequences and local paths are invalid.",
+      "type": "string",
+      "x-input-kind": "file"
+     },
+     "chains_to_design": {
+      "description": "Non-empty list of one-character PDB chain IDs, for example `['H', 'L']`. Every chain must exist in every applicable input structure.",
+      "type": "array",
+      "x-input-kind": "value",
+      "items": {
+       "type": "string"
+      }
+     },
+     "residue_positions_to_design": {
+      "description": "Designed-chain IDs mapped to one-based residue selections such as `101-106,115,119-123`. Omit or send `{}` for full-chain design.",
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      },
+      "x-input-kind": "value"
+     },
+     "generation_count": {
+      "description": "Sequences to generate per PDB; accepted range 1\u201310000. Use a small count for validation.",
+      "type": "integer",
+      "x-input-kind": "value"
+     }
+    },
+    "required": [
+     "input_path",
+     "chains_to_design",
+     "generation_count"
+    ],
+    "additionalProperties": true
+   },
+   "observed_prior_payload": {
+    "hcdr3": {
+     "input_path": "users/.../fv_osocimab.pdb",
+     "chains_to_design": [
+      "A"
+     ],
+     "residue_positions_to_design": {
+      "A": "97-109"
+     },
+     "generation_count": 20
+    },
+    "hcdr123": {
+     "input_path": "users/.../fv_osocimab.pdb",
+     "chains_to_design": [
+      "A"
+     ],
+     "residue_positions_to_design": {
+      "A": "26-33,51-58,97-109"
+     },
+     "generation_count": 20
+    }
+   },
+   "fit": "supports both masks via one-based ranges; prior task-14 run produced 20 samples/scope and mask-passing sequences; not masked-native reconstruction and no explicit loop-length guarantee beyond fixed backbone"
+  },
+  {
+   "finding_id": "SCOUT-004",
+   "operation": "evaluation: matched structural consistency scRMSD",
+   "tool": "Boltzmann job Boltz2",
+   "exact_callable": "boltzmann_submit(job_name='Boltz2', experiment_data={'Protein_Sequences':[VH,VL],'DNA_Sequences':[],'RNA_Sequences':[],'SMILES':[]})",
+   "catalog": {
+    "job_name": "Boltz2",
+    "module_id": "protein-structure-prediction",
+    "status": "active",
+    "execution_blocked": false
+   },
+   "request_schema": {
+    "type": "object",
+    "properties": {
+     "Protein_Sequences": {
+      "description": "",
+      "type": "array",
+      "x-input-kind": "value",
+      "items": {
+       "type": "string"
+      }
+     },
+     "DNA_Sequences": {
+      "description": "",
+      "type": "array",
+      "x-input-kind": "value",
+      "items": {
+       "type": "string"
+      }
+     },
+     "RNA_Sequences": {
+      "description": "",
+      "type": "array",
+      "x-input-kind": "value",
+      "items": {
+       "type": "string"
+      }
+     },
+     "SMILES": {
+      "description": "",
+      "type": "array",
+      "x-input-kind": "value",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "required": [],
+    "additionalProperties": true
+   },
+   "observed_protocol": "prior run_002 code/compute_scrmsd.py: one model per [VH,VL] pair; Boltz2 prediction of unmodified Osocimab Fv as reference; CA atoms; Kabsch framework fit on VH non-CDR + all VL (227 residues), single fit no refit; positional correspondence after sequence echo; regions HCDR1 25-32, HCDR2 50-57, HCDR3 96-108, HCDR123 union, Fv all; self-check 0.000 A",
+   "fit": "required predictor for new matched scRMSD; published ABB2/ABB3/ABB3-LM/ESMFold reference values must stay separate"
+  },
+  {
+   "finding_id": "SCOUT-005",
+   "operation": "evaluation: AAR with 1-shot and best-of-100 reported separately",
+   "tool": "no dedicated hosted AAR endpoint found; local analysis script observed",
+   "exact_callable": "prior run_002 code/evaluate_aar.py (read-only observed): per-CDR position-aligned fraction of designed residues matching native; asserts equal CDR lengths; one_shot=first sample; best_of_n=max overall length-weighted recovery; separate runs per scope",
+   "fit": "fully covers task AAR definition; MAIN must run under its own grant; prior task-14 values (0.6923/0.8462 HCDR3, 0.7241/0.7931 HCDR123) are source-reported prior-run results, not new results"
+  },
+  {
+   "finding_id": "SCOUT-006",
+   "operation": "QC: numbering, CDR annotation, mask/pairing/sequence validity",
+   "tool": "Boltzmann job Antibody_Numbering + local verify_mask.py/verify_echo.py",
+   "exact_callable": "boltzmann_submit(job_name='Antibody_Numbering', experiment_data={'dataPath':<uploaded file>,'property_name':'AbNumber','scheme':'Kabat|Chothia|Aho|IMGT'})",
+   "catalog": {
+    "job_name": "Antibody_Numbering",
+    "status": "active",
+    "execution_blocked": false,
+    "module_id": "protein-toolbox"
+   },
+   "fit": "numbering is annotation only, not structure/binding; task uses IgDesign zero-based VH positions; local scripts observed checking VL identity, VH length and protected residues, and Boltz2 sequence echo"
+  },
+  {
+   "finding_id": "SCOUT-007",
+   "operation": "conditional alternatives with different endpoints or weaker fit",
+   "tools": [
+    "CDR_Generator",
+    "Antibody_Backbone_to_Sequence_Generation",
+    "stability-binding-ddg",
+    "Antibody_Prediction",
+    "Protein_Structure_Prediction",
+    "Multimer_Structure_Prediction",
+    "cdr_length property in host catalog"
+   ],
+   "reason": "CDR_Generator is sequence-only EvoDiff, not antigen/backbone conditioned and no custom mask; Antibody_Backbone_to_Sequence_Generation is PiFold/ProDesign on chain A only with no CDR mask or antigen; stability-binding-ddg endpoint is DDG, not task metric; Antibody_Prediction is thermal/solubility/CDR annotation; AlphaFold monomer predictor is not matched to Boltz2 scRMSD definition"
+  },
+  {
+   "finding_id": "SCOUT-008",
+   "operation": "source order: ToolUniverse",
+   "state": "literature-only/unavailable in this session",
+   "evidence": "tool_search found no ToolUniverse connector or deferred ToolUniverse tools; find_spec('tooluniverse')=None; no ToolUniverse env var set; web_extract of listing docs failed because configured web.extract_backend is search-only; web_search confirms 2,700+ tools and a tooluniverse-antibody-engineering skill exist upstream, but no authenticated executable service or current schema was obtained",
+   "conclusion": "cannot be treated as an executable workflow node; Boltzmann and local open-source evidence governs"
+  },
+  {
+   "finding_id": "SCOUT-009",
+   "operation": "grant boundary",
+   "state": "denied-once",
+   "evidence": "skill_view(name='boltzmann:tools') returned 'This skill is not selected for the specialist. Ask the parent to review it.' Direct tool_search/tool_describe for the five Boltzmann deferred wrappers succeeded and canonical tool-contracts.v1.json was read as a local artifact; MAIN catalog snapshot tool_catalog.json has 0 entries because the main session pin was not persisted",
+   "request": "MAIN/parent to review boltzmann:tools skill for full module contracts (modules/protein-toolbox.md, protein-target-aware-antibody.md, protein-structure-prediction.md) before any execution"
+  }
+ ],
+ "check_date": "2026-11-28"
+}

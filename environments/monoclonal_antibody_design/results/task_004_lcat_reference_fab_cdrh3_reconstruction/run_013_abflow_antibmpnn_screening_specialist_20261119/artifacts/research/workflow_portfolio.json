@@ -1,0 +1,647 @@
+{
+  "request_id": "task_004_lcat_reference_fab_cdrh3_reconstruction",
+  "phase": "research_ranking_only",
+  "generated": "2026-11-19",
+  "inputs": [
+    "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_004_lcat_reference_fab_cdrh3_reconstruction.md",
+    "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_004_lcat_reference_fab_cdrh3_reconstruction/reference.md",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/target_dossier.md",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/tool_capability_scan.md"
+  ],
+  "provider_policy": "Boltzmann = ONE execution option within existing grants, NOT a default; ToolUniverse and open-source/local tools are explicitly requested alongside it; an explicit open/other-provider consideration must survive into the ranked portfolio so a Boltzmann preference cannot silently replace it. Portfolio must include both Boltzmann-based and non-Boltzmann (local open-source) lanes.",
+  "workflows": [
+    {
+      "id": "wf1_abflow_local_paratope_centric",
+      "name": "Local AbFlow paratope-centric CDR-H3 reconstruction (benchmark-method lane)",
+      "distinct_approach": "Antigen-surface-enhanced flow matching generates the CDR-H3 sequence and structure jointly inside the Fab-LCAT complex context, which is exactly the operation class the task's reference benchmark measures, executed from the locally present repo, checkpoints and conda env.",
+      "nodes": [
+        {
+          "node_id": "wf1_n1_input_verification_gate",
+          "operation": "Masked-input receipt and identity verification (blocking gate before any generation)",
+          "tool": "sha256sum (receipt); ANARCI/ANARCII 2026.2.13.2 (IMGT numbering + CDR-H3 boundary check); biopython 1.88 (chain/residue reconciliation)",
+          "provider": "local",
+          "inputs": [
+            "evaluator-supplied masked design input (later phase)",
+            "dossier mapping: 5BV7 native chain IDs heavy C / light B / antigen A"
+          ],
+          "outputs": [
+            "masked_input.sha256 receipt",
+            "chain-mapping and IMGT-numbering verification record",
+            "L4F/N5D preservation check record"
+          ],
+          "notes": "Dossier section 4 rule: verify chain IDs/numbering against 5BV7 native identifiers before generation; prepared chain identifiers are not necessarily native PDB identifiers. Confirm the deposited LCAT L4F/N5D construct is preserved and labeled distinctly from WT P04180 (dossier section 2). Native CDR-H3 sequence, loop coordinates and native complex pose must remain inaccessible to the generation step."
+        },
+        {
+          "node_id": "wf1_n2_prior_run_reverification",
+          "operation": "Validity re-verification of the existing prior 5BV7 AbFlow run before any reuse",
+          "tool": "read_file/json inspection of /home/boltzmann10/lcat_task004/run_5bv7_abflow/metrics_summary.json and freeze records",
+          "provider": "local",
+          "inputs": [
+            "/home/boltzmann10/lcat_task004/run_5bv7_abflow/ (prior run, three populations: one_shot seed 2023, abflow_g30 seed 20261114, multi_cdr_1shot seed 2023 - see node notes)"
+          ],
+          "outputs": [
+            "prior-run validity decision record (reuse as-is, reuse with caveats, or discard and resample)"
+          ],
+          "notes": "Scan section 1(c)/section 4 item 7, corrected per review D-1: metrics_summary.json holds THREE populations - one_shot (n=1, seed 2023, paper Table 1 protocol: AAR H3 0.5263, CAAR H3 0.3333, RMSD(CA) aligned 1.1859), abflow_g30 (n=32, seed 20261114, 1-shot mean over pool; pose-blind pmets ranking freeze documented in gen_g30/generation_freeze.json) and multi_cdr_1shot (n=1, seed 2023, paper Table 2 protocol, declared separate track). This reuse gate must re-verify ALL THREE populations (protocol, seed, freeze discipline) plus exclusion of the superseded gen_g30_prev/ pool before any reuse decision; protocol/run-ID linkage and freeze-before-evaluate discipline remain unproven until checked. The reference is public and training-exposed, so even a valid prior run is not blind evidence (dossier section 5)."
+        },
+        {
+          "node_id": "wf1_n3_abflow_generation",
+          "operation": "Antigen-conditioned CDR-H3 sequence+structure generation on the fixed framework",
+          "tool": "AbFlow (paratope_centric_design checkpoint), run from repo root /home/boltzmann10/lcat_task004/AbFlow in conda env abflow_benchmark (torch 2.6.0+cu124)",
+          "provider": "local",
+          "inputs": [
+            "verified masked input from wf1_n1",
+            "checkpoints/*.ckpt (0.3-10 MB, verified present)",
+            "data at /home/boltzmann10/lcat_task004/abflow_data"
+          ],
+          "outputs": [
+            "per-candidate completed Fab PDBs with designed CDR-H3 (sequence+coordinates)",
+            "candidate manifest with hashes"
+          ],
+          "notes": "Memory safeguards: batch-1 candidate sampling, bf16 where supported, one GPU tool at a time under the shared GPU lock, write each candidate PDB to disk immediately (prior run's __cache__ pattern) against the documented ~11GB free RAM / RTX 3090 24GB. 'import abflow' fails in that env; code must be run from the repo root (scan section 1(c)). No sampling-budget numbers are set in this phase; sampling budget is a Phase-2 decision. Multi-CDR and affinity-optimization checkpoints exist but are OUT OF SCOPE: the task forbids six-CDR design without a separate declared track (task spec line 21)."
+        },
+        {
+          "node_id": "wf1_n4_candidate_freeze",
+          "operation": "Freeze candidate sequences and rankings before native-recovery evaluation",
+          "tool": "sha256sum over designed_sequences + ordering files; freeze record JSON",
+          "provider": "local",
+          "inputs": [
+            "candidate manifest from wf1_n3"
+          ],
+          "outputs": [
+            "frozen shortlist with per-candidate hashes and freeze timestamp"
+          ],
+          "notes": "Task spec line 23 and benchmark acceptance boundary: a copied reference is not a new design; freeze-before-evaluate is mandatory and the freeze record is retained with the run."
+        },
+        {
+          "node_id": "wf1_n5_evaluation",
+          "operation": "Compute the six metrics plus constraint compliance against the held-out reference",
+          "tool": "AbFlow cal_metrics.py (AAR/CAAR per masked positions with recorded contact definition); US-align at /home/boltzmann10/agent_sci_boltpro_errors_tools/rf_antibody/include/USalign/USalign (TM-score); AbFlow evaluation/lddt.py (lDDT); vendored DockQ/DockQ.py (DockQ with explicit chain mapping, version recorded); biopython (CDR-H3 RMSD after definition resolution, out-of-mask edit check); optional platform cross-checks tm_align / Mol_Probity / Antibody_Numbering",
+          "provider": "local",
+          "inputs": [
+            "frozen candidates from wf1_n4",
+            "held-out native CDR-H3 and native complex pose released only at this stage"
+          ],
+          "outputs": [
+            "per-candidate metrics records with scope declarations (atoms, correspondence, alignment, evaluated region, contact definition, metric versions)",
+            "constraint-compliance record (no edits outside mask, pairing preserved, geometry valid)"
+          ],
+          "notes": "Resolve the AbFlow paper's RMSD definition discrepancy (section 5.2 vs Appendix C atom selection/alignment) BEFORE claiming reproduction (reference.md line 27, scan section 4 item 10). Never merge Table 1 and Table 2 RMSDs. lDDT is agreement-to-reference, distinct from pLDDT. Evaluation is CPU-side, minutes-level, <2GB RAM per tool; chunk over candidates and stream results to disk rather than holding all candidate PDBs in RAM (scan section 2)."
+        }
+      ],
+      "evaluation_plan": "Per candidate: AAR and CAAR over the masked CDR-H3 positions with the contact definition recorded; CDR-H3 RMSD under the resolved paper definition (atoms/correspondence/alignment declared); TM-score and lDDT with declared evaluated region; DockQ on the held-out native complex with explicit chain mapping and DockQ version; constraint compliance = zero out-of-mask edits, pairing preserved, L4F/N5D preserved, valid geometry (Mol_Probity cross-check optional). Single-case 5BV7 results are reported strictly separately from the 60-case aggregates (AAR 0.4234+/-0.1334, TM 0.9736+/-0.0090, lDDT 0.8522+/-0.0216, CAAR 0.2824+/-0.2037, RMSD 8.25+/-4.55 A, DockQ 0.423+/-0.161; Table 2 multi-CDR H3 1.83 A vs H1 0.63 / H2 0.55; full-atom RMSD 1.102 A, TM/lDDT/DockQ 0.9707/0.8151/0.431), which are context labels only, never forecasts for this case.",
+      "evidence": [
+        "tool_capability_scan.md section 1(c) AbFlow row: full local repo /home/boltzmann10/lcat_task004/AbFlow + checkpoints + abflow_benchmark env + prior run run_5bv7_abflow with metrics_summary.json holding three populations (one_shot n=1 seed 2023: AAR H3 0.5263, CAAR H3 0.3333, RMSD(CA) aligned 1.1859; abflow_g30 n=32 seed 20261114; multi_cdr_1shot n=1 declared separate track; superseded gen_g30_prev/ pool excluded); validity re-verification of all three populations required (review D-1)",
+        "tool_capability_scan.md section 2: VRAM <8GB estimate for one Fab+antigen graph, feasibility demonstrated by the prior run; batch-1 and disk checkpointing pattern",
+        "benchmark reference.md lines 11-27: Table 1/2 aggregate values and the RMSD-definition / no-merge / aggregate-vs-single-case cautions",
+        "target_dossier.md sections 4-6, 8: chain mapping verification rule, reference-exposure statement, aggregate provenance and reporting discipline"
+      ],
+      "resource_estimate": "ESTIMATE: <8 GB VRAM for one Fab+antigen graph (checkpoints 0.3-10 MB verified); CPU evaluation minutes-level, <2 GB RAM per evaluator; fits RTX 3090 24GB with ~11GB free RAM under batch-1 + disk checkpointing. Feasibility already demonstrated on this machine by the prior run (scan section 2). Time: minutes-to-hours per small candidate batch (estimate, no budget set this phase).",
+      "risks": [
+        "Public-reference training overlap: 5BV7 was public before the benchmark, so high recovery may reflect memorization, not blind design capability (dossier section 5)",
+        "Prior run validity unproven until protocol/provenance re-verified across all three populations with gen_g30_prev/ exclusion confirmed (scan section 4 item 7, review D-1); n=1/n=32 prior results cannot anchor aggregates",
+        "RMSD-definition discrepancy (paper section 5.2 vs Appendix C) unresolved until manuscript retrieval",
+        "'import abflow' fails in abflow_benchmark env; must run from repo root",
+        "IMGT (dataset) vs PDB author numbering mismatch would silently shift CDR-H3 boundaries (scan section 3, numbering row)"
+      ],
+      "rank": 1,
+      "rank_rationale": "Strongest task-specific evidence of any lane: it is the benchmark method itself, fully present locally (code, weights, env, prior executed run), matching the exact antigen-conditioned CDR-H3 sequence+structure operation and the exact evaluation stack the reference metrics were computed with. Provider policy favors it independently: a local open-source lane outranks platform lanes on readiness. Ranking finalized 2026-11-19 after independent review (3 minor evidence-description corrections, rank order unchanged); the Phase-2 gates (prior-run re-verification, masked-input verification) still apply."
+    },
+    {
+      "id": "wf2_diffab_local_diffusion",
+      "name": "Local DiffAb antigen-conditioned CDR-H3 diffusion regeneration",
+      "distinct_approach": "An independent generative family from flow matching: E(3)-equivariant diffusion regenerates the CDR-H3 loop sequence and structure on the fixed antibody framework in the antigen context, giving the strongest non-benchmark-method scientific comparison lane.",
+      "nodes": [
+        {
+          "node_id": "wf2_n1_input_verification_gate",
+          "operation": "Masked-input receipt and identity verification (same blocking gate standard as wf1_n1)",
+          "tool": "sha256sum; ANARCI/ANARCII; biopython",
+          "provider": "local",
+          "inputs": [
+            "evaluator-supplied masked design input (later phase)"
+          ],
+          "outputs": [
+            "masked_input.sha256 receipt",
+            "chain-mapping / IMGT verification record",
+            "L4F/N5D preservation check"
+          ],
+          "notes": "Same gate content as wf1_n1; gate artifacts are per-workflow records (no cross-workflow reuse of unhashed state)."
+        },
+        {
+          "node_id": "wf2_n2_env_checkpoint_preflight",
+          "operation": "Conditional readiness gate: verify DiffAb checkpoints exist and torch 1.12.1 runs on RTX 3090 (sm_86)",
+          "tool": "filesystem inspection of /home/boltzmann10/platform_tools/diffab and /home/boltzmann10/platform_tools/models/diffab; conda env diffab (Python 3.8, torch 1.12.1) smoke check",
+          "provider": "local",
+          "inputs": [
+            "/home/boltzmann10/platform_tools/diffab",
+            "/home/boltzmann10/platform_tools/models/diffab"
+          ],
+          "outputs": [
+            "go/no-go readiness record with checkpoint paths and versions"
+          ],
+          "notes": "Scan section 4 item 4, corrected per review E-1: DiffAb checkpoints VERIFIED PRESENT at /home/boltzmann10/platform_tools/models/diffab/ (fixbb.pt 58.1 MB; codesign_single.pt, codesign_multicdrs.pt, structure_pred.pt 61.4 MB each - existence verified by the independent reviewer 2026-11-19; mirrored under platform_tools/diffab/models/diffab/); old-torch/sm_86 compatibility is now the ONLY unverified readiness item in this phase; no execution attempted by design. A failed gate returns 'workflow blocked, missing prerequisite' upstream rather than switching tools. GPU smoke check must respect one-GPU-tool-at-a-time."
+        },
+        {
+          "node_id": "wf2_n3_numbering_adapter",
+          "operation": "Translate the verified IMGT CDR-H3 boundary definition to DiffAb's numbering/CDR convention",
+          "tool": "ANARCI (imgt scheme) + DiffAb's CDR definition utilities in the repo",
+          "provider": "local",
+          "inputs": [
+            "IMGT CDR-H3 boundary record from wf2_n1"
+          ],
+          "outputs": [
+            "explicit IMGT-to-DiffAb residue mapping table, retained with the run"
+          ],
+          "notes": "Numbering-scheme mismatch is a recorded silent failure mode (scan section 3); the mapping is a first-class artifact, not an assumption. Chain-qualified residue IDs with insertion codes preserved per dossier conventions."
+        },
+        {
+          "node_id": "wf2_n4_diffab_generation",
+          "operation": "Complex-conditioned CDR-H3-only regeneration on the fixed framework",
+          "tool": "DiffAb (Luo et al. 2022) from /home/boltzmann10/platform_tools/diffab in conda env diffab",
+          "provider": "local",
+          "inputs": [
+            "verified masked complex (framework + antigen context)",
+            "residue mapping from wf2_n3",
+            "go signal from wf2_n2"
+          ],
+          "outputs": [
+            "per-candidate regenerated CDR-H3 sequence+structure PDBs",
+            "candidate manifest with hashes"
+          ],
+          "notes": "Memory safeguards: bf16 where supported, batch-1/small chunks, per-sample structure dumps to disk, do not co-load with Protenix or any second GPU tool, respect ~11GB free RAM. CDR-H3 ONLY per the fixed-framework constraint; no six-CDR expansion. No sampling-budget numbers set this phase."
+        },
+        {
+          "node_id": "wf2_n5_candidate_freeze",
+          "operation": "Freeze candidate sequences and rankings before native-recovery evaluation",
+          "tool": "sha256sum + freeze record JSON",
+          "provider": "local",
+          "inputs": [
+            "candidate manifest from wf2_n4"
+          ],
+          "outputs": [
+            "frozen shortlist with hashes"
+          ],
+          "notes": "Same freeze discipline as wf1_n4; freeze record is the eligibility boundary for evaluation."
+        },
+        {
+          "node_id": "wf2_n6_evaluation",
+          "operation": "Six metrics + constraint compliance on frozen candidates",
+          "tool": "Same local stack as wf1_n5 (cal_metrics.py definitions, US-align, lddt.py, vendored DockQ, biopython; optional platform cross-checks)",
+          "provider": "local",
+          "inputs": [
+            "frozen candidates from wf2_n5",
+            "held-out native reference released at evaluation"
+          ],
+          "outputs": [
+            "per-candidate metrics with scope declarations",
+            "constraint-compliance record"
+          ],
+          "notes": "Identical metric definitions/versions as wf1_n5 so cross-workflow candidate comparisons are like-for-like; DiffAb paper per-CDR AAR/RMSD benchmarks exist in the literature but were not locally re-verified (scan section 1(c)) and are not cited as forecasts."
+        }
+      ],
+      "evaluation_plan": "Same six-metric, one-definition evaluation stack as wf1 (AAR, CAAR with recorded contact definition, resolved-definition CDR-H3 RMSD, TM-score, lDDT, DockQ with explicit chain mapping, plus out-of-mask/pairing/geometry compliance), applied to DiffAb candidates under the identical frozen protocol so wf1-vs-wf2 differences attribute to the generative method, not the evaluator.",
+      "evidence": [
+        "tool_capability_scan.md section 1(c) DiffAb row: source at /home/boltzmann10/platform_tools/diffab and models/diffab, conda env diffab (Python 3.8, torch 1.12.1); checkpoints VERIFIED PRESENT at models/diffab (review E-1), env compat UNVERIFIED this phase; rated HIGH fit, strongest non-benchmark comparison lane",
+        "tool_capability_scan.md section 2: DiffAb est. 6-10 GB VRAM, fits 24GB; do not co-load with Protenix; per-sample dumps",
+        "tool_capability_scan.md section 3 antigen-conditioned CDR regeneration row: DiffAb is the established first mover of this operation class; CDR-H3 is the hardest loop (AbFlow Table 2 multi-CDR H3 1.83 A vs H1 0.63 / H2 0.55 as the aggregate difficulty marker)"
+      ],
+      "resource_estimate": "ESTIMATE: 6-10 GB VRAM (scan section 2), fits RTX 3090 24GB alone under one-GPU-tool-at-a-time; CPU evaluation as wf1. Readiness conditional on the wf2_n2 gate (sm_86 torch compat unverified; checkpoints verified present per review E-1). Time: hours per small candidate batch on GPU (estimate; no budget set this phase).",
+      "risks": [
+        "Checkpoints VERIFIED PRESENT at /home/boltzmann10/platform_tools/models/diffab/ (fixbb.pt 58.1 MB; codesign_single.pt, codesign_multicdrs.pt, structure_pred.pt 61.4 MB each - existence verified by the independent reviewer 2026-11-19; review E-1), resolving the former absence risk; torch 1.12.1/sm_86 GPU compatibility is now the ONLY open wf2 readiness item - a failed compat check still blocks the lane at wf2_n2 with no silent substitution",
+        "torch 1.12.1 on sm_86 historically works with cu113+ wheels but is unverified here; driver/cuda mismatch would block the lane",
+        "Python 3.8 env may lack dependencies used by newer evaluation side-tools; keep evaluation in conda base per wf1_n5",
+        "Same public-reference training-overlap and numbering-mismatch risks as wf1",
+        "DiffAb conditions on the complex pose; the masked input withholds the native pose, so the conditioning context quality depends on the masked-input format (open question 1)"
+      ],
+      "rank": 2,
+      "rank_rationale": "Same operation class as the benchmark method (antigen-conditioned, fixed-framework, CDR-H3 sequence+structure) from an independent method family - the scientifically most valuable comparator - and present locally, honoring the non-Boltzmann provider requirement. Ranked below wf1 only on readiness: old-torch (torch 1.12.1/sm_86) compatibility is unverified - checkpoints are verified present per review E-1 - so its evidence is one notch weaker than AbFlow's demonstrated prior run. Rank unchanged (reviewer endorsed order)."
+    },
+    {
+      "id": "wf3_antibmpnn_inverse_folding_plus_completion",
+      "name": "AntiBMPNN complex-context masked redesign with IgFold structure completion",
+      "distinct_approach": "Decouples sequence design from backbone generation: an antibody-finetuned inverse-folding model redesigns only the masked CDR-H3 residues conditioned on the full Fab-LCAT complex context, and an independent antibody structure predictor (IgFold) completes candidate structures for the structural metrics - a fundamentally different hypothesis (fixed-context sequence optimization) versus joint generative regeneration.",
+      "nodes": [
+        {
+          "node_id": "wf3_n1_input_verification_gate",
+          "operation": "Masked-input receipt, chain/numbering verification, and masked-format determination",
+          "tool": "sha256sum; ANARCI/ANARCII; biopython",
+          "provider": "local",
+          "inputs": [
+            "evaluator-supplied masked design input (later phase)"
+          ],
+          "outputs": [
+            "masked_input.sha256 receipt",
+            "chain-mapping / IMGT verification record",
+            "masked-format determination: CDR-H3 backbone retained vs removed"
+          ],
+          "notes": "This workflow additionally RESOLVES whether the masked input retains CDR-H3 backbone coordinates (scan notes AntiBMPNN is 'no new backbone'). If backbone is removed, the wf3_n2 completion adapter runs BEFORE inverse folding; if retained, AntiBMPNN redesigns directly on the masked complex. The determination is recorded, not assumed (open question 1)."
+        },
+        {
+          "node_id": "wf3_n2_backbone_completion_adapter",
+          "operation": "Conditional adapter: complete the CDR-H3 backbone on the fixed framework for sequence redesign (only if wf3_n1 finds coordinates removed)",
+          "tool": "IgFold 0.4.0 (conda env rl_igfold, torch 2.1.2) Fv prediction from framework sequence",
+          "provider": "local",
+          "inputs": [
+            "verified masked input",
+            "framework sequences with CDR-H3 ungapped"
+          ],
+          "outputs": [
+            "framework-preserving Fv backbone with placeholder CDR-H3 coordinates",
+            "framework superposition record"
+          ],
+          "notes": "Adapter is explicitly labeled a PROPOSAL: IgFold-built CDR-H3 backbones are the weakest loop class (scan section 1(c) IgFold row: sub-2 A class on CDR-non-H3, H3 weaker), so this lane's structural metrics are confounded by completion quality - stated, not hidden. Memory safeguards: bf16, single-sequence, recycle cap, never co-load with ESM-2 3B; est. 8-12 GB VRAM alone."
+        },
+        {
+          "node_id": "wf3_n3_antibmpnn_redesign",
+          "operation": "Structure-conditioned CDR-H3-only sequence redesign in complex context",
+          "tool": "PRIMARY: Boltzmann platform job AntiBMPNN (upload masked complex PDB; chains_to_design=[heavy]; residue_positions_to_design=CDR-H3 per-chain one-based selection; chunked generation_count). ALTERNATIVE within same graph: local AntiBMPNN weights /home/boltzmann10/agent_sci_boltpro_errors_tools/antibmpnn/antibmpnn_model_weights/ (antibmpnn_010-100.pt) via env abmpnn_gpu and script /home/boltzmann10/finetuned_model/run_antibodympnn_on_backbones.py",
+          "provider": "mixed",
+          "inputs": [
+            "masked complex (with wf3_n2-completed backbone if needed)",
+            "CDR-H3 residue positions from the verified IMGT mapping"
+          ],
+          "outputs": [
+            "per-candidate CDR-H3 sequences on the fixed context",
+            "candidate manifest with hashes"
+          ],
+          "notes": "Platform route is the best-documented masked-region interface (scan section 1(a), fit HIGH for the sequence side); local-weights route is the open-source fallback if platform submission is unavailable - selection between them is a Phase-2 readiness decision, recorded either way. Memory safeguards: sample in small batches, CPU fallback viable for MPNN-class; disk checkpoint each batch. Upload preparation must re-lay-out chain IDs to the job's expected format without altering coordinates; initial uploads must match frozen input bytes."
+        },
+        {
+          "node_id": "wf3_n4_complex_reembedding_adapter",
+          "operation": "Re-embed redesigned Fabs into the LCAT context for interface evaluation",
+          "tool": "biopython superposition of redesigned/completed Fv onto the masked complex framework (framework CA atoms), preserving the antigen pose",
+          "provider": "local",
+          "inputs": [
+            "candidate sequences/structures from wf3_n3 and wf3_n2"
+          ],
+          "outputs": [
+            "candidate Fab-LCAT complex PDBs with explicit chain mapping"
+          ],
+          "notes": "AntiBMPNN outputs sequences (platform) or sequences-on-context (local); DockQ requires a complex pose. Framework-based superposition avoids re-docking; any pose sensitivity is checked against the held-out native pose ONLY at evaluation (never fed back into generation)."
+        },
+        {
+          "node_id": "wf3_n5_candidate_freeze",
+          "operation": "Freeze candidate sequences and rankings before native-recovery evaluation",
+          "tool": "sha256sum + freeze record JSON",
+          "provider": "local",
+          "inputs": [
+            "candidate manifest + complex PDBs from wf3_n4"
+          ],
+          "outputs": [
+            "frozen shortlist with hashes"
+          ],
+          "notes": "Same mandatory freeze discipline as wf1_n4/wf2_n5."
+        },
+        {
+          "node_id": "wf3_n6_evaluation",
+          "operation": "Six metrics + constraint compliance on frozen candidates, with completion-confounder disclosure",
+          "tool": "Same local stack as wf1_n5 (cal_metrics.py, US-align, lddt.py, vendored DockQ, biopython; optional platform tm_align / Mol_Probity / Antibody_Numbering cross-checks)",
+          "provider": "local",
+          "inputs": [
+            "frozen candidates from wf3_n5",
+            "held-out native reference released at evaluation"
+          ],
+          "outputs": [
+            "per-candidate metrics with scope declarations",
+            "constraint-compliance record",
+            "completion-confounder statement in metrics provenance"
+          ],
+          "notes": "Structural metrics for this workflow measure designer+completion jointly; the metrics record must carry that scope statement so cross-workflow comparison is honest."
+        }
+      ],
+      "evaluation_plan": "Identical six-metric frozen protocol as wf1/wf2 (AAR, CAAR, resolved-definition CDR-H3 RMSD, TM-score, lDDT, DockQ with explicit chain mapping; out-of-mask/pairing/L4F/N5D/geometry compliance), with one added provenance requirement: structural metrics are labeled as designer+IgFold-completion joint outcomes because the sequence-only designer needs a structure lane (scan section 1(a) AntiBMPNN row: 'No new backbone - pairs with a structure lane').",
+      "evidence": [
+        "tool_capability_scan.md section 1(a) AntiBMPNN row: platform job takes chains_to_design + residue_positions_to_design (e.g. per-chain one-based '101-106,115') + generation_count 1-10000; fit HIGH for the sequence side, fixed-framework masking is exactly the residue-selection mechanism",
+        "tool_capability_scan.md section 1(c) AntiBMPNN/ProteinMPNN row: local weights antibmpnn_010-100.pt + abmpnn.pt, envs abmpnn_gpu/proteinmpnn, run script present; antibody CDR-H3 recovery is intrinsically low (~30-40% class) vs ProteinMPNN ~52-59% on general proteins (paper figures, not re-verified)",
+        "tool_capability_scan.md section 1(c) IgFold row: env rl_igfold present; Fv benchmarks sub-2 A class on CDR-non-H3, H3 weaker - the confounder declared in wf3_n6",
+        "tool_capability_scan.md section 2: AntiBMPNN VRAM est. 2-4 GB; ESMFold-class completions 8-12 GB bf16, never alongside Protenix"
+      ],
+      "resource_estimate": "ESTIMATE: AntiBMPNN 2-4 GB VRAM (local route) or zero local GPU (platform route - remote consumes no local GPU/RAM per scan section 2); IgFold completion est. 8-12 GB VRAM bf16 alone; CPU evaluation as wf1. All steps sequential under one-GPU-tool-at-a-time; disk checkpointing between batches against ~11GB free RAM. Time: minutes-to-hours per small batch (estimate; no budget set this phase).",
+      "risks": [
+        "Masked-input format ambiguity (backbone retained vs removed) changes the adapter chain; mis-determination would invalidate the lane's premise - resolved at wf3_n1 from actual bytes",
+        "IgFold CDR-H3 completion is the weakest loop class, confounding structural metrics (declared, not hidden)",
+        "Sequence-only output needs framework-superposition re-embedding for DockQ; a wrong antigen pose would corrupt interface metrics - pose never taken from a re-prediction of the native complex",
+        "Platform upload requires re-chain-laid-out PDB preparation without coordinate alteration; submission discipline (single job, poll same ID) applies",
+        "Inverse-folding antigen conditioning is only via complex context pose; plausible-but-non-native paratopes are a recorded failure mode (scan section 3)",
+        "CDR-H3 recovery for inverse folding is intrinsically low (~30-40% class per scan) - expected-lower AAR lane by method class"
+      ],
+      "rank": 3,
+      "rank_rationale": "Well-evidenced, well-documented masked-position interface on both platform and local routes with a genuine scientific contrast (sequence-only optimization vs joint generation), but it needs two adapters (completion, re-embedding) that add confounders the joint lanes avoid, and its method class has intrinsically lower CDR-H3 recovery. Ranked below wf1/wf2 on endpoint coverage of the six-metric suite."
+    },
+    {
+      "id": "wf4_agcdr_diff_platform_regeneration",
+      "name": "Boltzmann agcdr_diff antigen-conditioned CDR regeneration lane",
+      "distinct_approach": "Platform-hosted antigen-conditioned CDR-region regeneration on a pre-positioned antibody-antigen complex, testing the same operation class as wf1/wf2 through a hosted service with different code stewardship, payload contract and epitope-conditioning interface.",
+      "nodes": [
+        {
+          "node_id": "wf4_n1_input_verification_gate",
+          "operation": "Masked-input receipt and identity verification (same blocking gate standard)",
+          "tool": "sha256sum; ANARCI/ANARCII; biopython",
+          "provider": "local",
+          "inputs": [
+            "evaluator-supplied masked design input (later phase)"
+          ],
+          "outputs": [
+            "masked_input.sha256 receipt",
+            "chain-mapping / IMGT verification record",
+            "L4F/N5D preservation check"
+          ],
+          "notes": "Same standard as wf1_n1."
+        },
+        {
+          "node_id": "wf4_n2_input_preparation_adapter",
+          "operation": "Prepare agcdr_diff inputs: split antibody/antigen PDBs in one coordinate frame + epitope residue lists in the file's own numbering",
+          "tool": "biopython (split/superpose); interface-analysis for epitope derivation from the masked complex",
+          "provider": "local",
+          "inputs": [
+            "verified masked complex from wf4_n1"
+          ],
+          "outputs": [
+            "antibody PDB + antigen PDB in shared frame",
+            "epitope residue list (hypothesis, not native paratope) in file numbering"
+          ],
+          "notes": "Assignment context (scan section 1(a)): needs pre-positioned split PDBs and epitope lists in the file's own numbering. The epitope is derived WITHOUT native paratope knowledge (native pose withheld), so it is a documented hypothesis; provenance recorded. Payload traps recorded in workflow-design skill notes: plain chain-qualified epitope strings, integer max_tokens 32-416."
+        },
+        {
+          "node_id": "wf4_n3_platform_submission",
+          "operation": "Submit agcdr_diff CDR-H3 regeneration job",
+          "tool": "Boltzmann platform job agcdr_diff (protein-target-aware-antibody module)",
+          "provider": "boltzmann",
+          "inputs": [
+            "prepared inputs from wf4_n2",
+            "declared candidate count (Phase-2 decision; no budget set now)"
+          ],
+          "outputs": [
+            "job name + document ID receipt",
+            "regenerated CDR-H3 candidates on retrieval"
+          ],
+          "notes": "Submission discipline: submit once, retain and poll the same job ID, never duplicate a pending/ambiguous submission; remote job consumes no local GPU/RAM. Downloaded artifacts verified for count/content before use; Boltzmann = one execution option within grants, not a default (provider policy)."
+        },
+        {
+          "node_id": "wf4_n4_candidate_freeze",
+          "operation": "Freeze retrieved candidate sequences and rankings before native-recovery evaluation",
+          "tool": "sha256sum + freeze record JSON",
+          "provider": "local",
+          "inputs": [
+            "retrieved candidates from wf4_n3"
+          ],
+          "outputs": [
+            "frozen shortlist with hashes"
+          ],
+          "notes": "Same mandatory freeze discipline; downloaded artifacts hashed at freeze."
+        },
+        {
+          "node_id": "wf4_n5_evaluation",
+          "operation": "Six metrics + constraint compliance on frozen candidates",
+          "tool": "Same local stack as wf1_n5 (cal_metrics.py, US-align, lddt.py, vendored DockQ, biopython); optional platform tm_align / Mol_Probity cross-checks",
+          "provider": "local",
+          "inputs": [
+            "frozen candidates from wf4_n4",
+            "held-out native reference released at evaluation"
+          ],
+          "outputs": [
+            "per-candidate metrics with scope declarations",
+            "constraint-compliance record"
+          ],
+          "notes": "Identical frozen metric definitions as wf1/wf2/wf3 for like-for-like cross-lane comparison."
+        }
+      ],
+      "evaluation_plan": "Identical six-metric frozen protocol as the other lanes (AAR, CAAR, resolved-definition CDR-H3 RMSD, TM-score, lDDT, DockQ with explicit chain mapping; out-of-mask/pairing/L4F/N5D/geometry compliance), applied to agcdr_diff candidates; platform evaluation jobs (tm_align, Mol_Probity, Antibody_Numbering) serve as cross-checks of the local stack, not replacements.",
+      "evidence": [
+        "tool_capability_scan.md section 1(a) agcdr_diff row: antigen+antibody complex, pre-positioned split inputs, CDR-region regeneration, epitope lists in file numbering; fit MEDIUM-HIGH; payload traps recorded in workflow-design skill notes (plain chain-qualified epitope strings, integer max_tokens 32-416)",
+        "tool_capability_scan.md section 5: agcdr_diff listed among primary generation lanes as a platform regeneration alternative with recorded operational caveats",
+        "tool_capability_scan.md section 1(a) bottom line: platform task-relevant core is AntiBMPNN + agcdr_diff/epitope_abgen regeneration lanes, evaluated with Boltz2/tm_align/Antibody_Numbering/Mol_Probity"
+      ],
+      "resource_estimate": "ESTIMATE: negligible local compute for generation (platform-hosted; consumes no local GPU/RAM per scan section 2); local CPU only for input preparation and evaluation (minutes-level, <2 GB RAM per evaluator). Cost/grants discipline per provider policy. Time: dominated by remote queue/retrieval (unknown; no budget set this phase).",
+      "risks": [
+        "Known payload-format traps (epitope string form, integer max_tokens bounds) - a malformed payload wastes a submission; contract re-read required at Phase 2",
+        "Epitope definition without native paratope knowledge is a hypothesis; a wrong epitope conditions regeneration toward a non-native interface",
+        "Pre-positioning requirement: the masked input withholds the native pose, so the shared-frame placement must come from the masked context, adding pose uncertainty upstream of regeneration",
+        "Platform execution readiness unverified (catalog presence is not a successful execution test, scan section 4 item 9)",
+        "Retrieval/artifact-count mismatches must be reported as partial results; no automatic top-up resubmission"
+      ],
+      "rank": 4,
+      "rank_rationale": "Operation-class fit is genuine (antigen-conditioned CDR regeneration in complex context) and it is the strongest pure-Boltzmann generation lane, honoring the required Boltzmann presence in the portfolio; ranked below the local lanes because its recorded payload traps, epitope-hypothesis conditioning and unverified execution readiness outweigh the convenience of hosting, and its validation evidence for this exact masked-fixed-framework framing is thinner than AbFlow/DiffAb."
+    },
+    {
+      "id": "wf5_igdesign_platform_service",
+      "name": "IgDesign full-antibody design via platform igdesign job (local env broken)",
+      "distinct_approach": "Full-atom antibody design from a different training lineage and objective (full-atom recovery with complex-aware fine-tuning) delivered as a hosted protein-toolbox service, contingent on confirming that its current contract supports fixed-framework CDR-H3-only masking.",
+      "nodes": [
+        {
+          "node_id": "wf5_n1_input_verification_gate",
+          "operation": "Masked-input receipt and identity verification (same blocking gate standard)",
+          "tool": "sha256sum; ANARCI/ANARCII; biopython",
+          "provider": "local",
+          "inputs": [
+            "evaluator-supplied masked design input (later phase)"
+          ],
+          "outputs": [
+            "masked_input.sha256 receipt",
+            "chain-mapping / IMGT verification record",
+            "L4F/N5D preservation check"
+          ],
+          "notes": "Same standard as wf1_n1."
+        },
+        {
+          "node_id": "wf5_n2_contract_confirmation_gate",
+          "operation": "Conditional gate: confirm the current platform igdesign job contract supports region/masked-position CDR-H3-only design on a supplied complex",
+          "tool": "read_file inspection of the current boltzmann-tools protein-toolbox module docs and tool contracts",
+          "provider": "boltzmann",
+          "inputs": [
+            "current platform module documentation for the igdesign job"
+          ],
+          "outputs": [
+            "contract-fit record: supported input kinds, mask/region parameters, output ports - or a blocked-workflow verdict"
+          ],
+          "notes": "Scan section 4 item 2: fixed-framework CDR-H3 masking support in the current CLI/job is UNCONFIRMED; if the contract cannot preserve the fixed framework and pairing, this workflow is blocked and reported, not silently widened to full-antibody redesign (task forbids undeclared scope expansion). Local env is broken (editable source pruned from scratch), so the platform job is the only current route; reinstall needs explicit authorization not granted in this phase."
+        },
+        {
+          "node_id": "wf5_n3_platform_submission",
+          "operation": "Submit igdesign design job on the verified masked context",
+          "tool": "Boltzmann platform job igdesign (protein-toolbox module)",
+          "provider": "boltzmann",
+          "inputs": [
+            "verified masked input from wf5_n1 (formatted per confirmed contract)",
+            "go signal from wf5_n2"
+          ],
+          "outputs": [
+            "job name + document ID receipt",
+            "designed candidates on retrieval"
+          ],
+          "notes": "Submission discipline as wf4_n3: single submission, poll same ID, verify artifact counts, report partial results honestly."
+        },
+        {
+          "node_id": "wf5_n4_candidate_freeze",
+          "operation": "Freeze retrieved candidate sequences and rankings before native-recovery evaluation",
+          "tool": "sha256sum + freeze record JSON",
+          "provider": "local",
+          "inputs": [
+            "retrieved candidates from wf5_n3"
+          ],
+          "outputs": [
+            "frozen shortlist with hashes"
+          ],
+          "notes": "Same mandatory freeze discipline."
+        },
+        {
+          "node_id": "wf5_n5_evaluation",
+          "operation": "Six metrics + constraint compliance on frozen candidates",
+          "tool": "Same local stack as wf1_n5; optional platform cross-checks (tm_align, Mol_Probity, Antibody_Numbering)",
+          "provider": "local",
+          "inputs": [
+            "frozen candidates from wf5_n4",
+            "held-out native reference released at evaluation"
+          ],
+          "outputs": [
+            "per-candidate metrics with scope declarations",
+            "constraint-compliance record"
+          ],
+          "notes": "Identical frozen metric definitions; any framework edits outside the mask surface here as constraint violations, not silently repaired."
+        }
+      ],
+      "evaluation_plan": "Identical six-metric frozen protocol as the other lanes, with one workflow-specific compliance emphasis: because IgDesign's native mode is full-antibody design, the constraint-compliance check (zero out-of-mask edits, pairing preserved) is the deciding gate for candidate eligibility, and any out-of-mask edit disqualifies the candidate rather than being repaired.",
+      "evidence": [
+        "tool_capability_scan.md section 1(c) IgDesign row: local env igdesign BROKEN (editable install pointed at pruned scratch /home/boltzmann10/.sci/cache/scratch/tslp_igdesign/); working alternative = Boltzmann platform igdesign job (protein-toolbox); paper-reported gains over AntiBMPNN-class baselines on SAbDab/RAbD-style sets NOT independently re-verified",
+        "tool_capability_scan.md section 1(a) protein-toolbox row: igdesign listed among platform tools as the working alternative to the broken local env",
+        "tool_capability_scan.md section 4 item 2: fixed-framework CDR-H3 masking support in current CLI unconfirmed - the wf5_n2 gate"
+      ],
+      "resource_estimate": "ESTIMATE: negligible local compute (platform-hosted generation; evaluation local CPU minutes-level <2 GB RAM per evaluator as wf1). Local reinstall route (if ever authorized) would need weight/code re-download not budgeted here. Time: remote queue/retrieval dominated (unknown; no budget set this phase).",
+      "risks": [
+        "Contract may not support CDR-H3-only masking on a fixed framework - workflow blocked at wf5_n2 and reported upstream",
+        "No local fallback: igdesign conda env broken (scratch pruned); re-download not authorized this phase",
+        "Validation evidence (paper recovery/structure gains) not locally re-verified; no local benchmark files (scan section 1(c))",
+        "Full-antibody-design lineage raises out-of-mask edit risk; compliance gate must be strict",
+        "Platform execution readiness unverified (catalog presence is not an execution test)"
+      ],
+      "rank": 5,
+      "rank_rationale": "Scientifically interesting third method family (full-atom design, complex-aware fine-tune) and the honest route given the broken local env, but it is doubly conditional (unconfirmed masking contract, unverified platform readiness) and its comparative evidence was not locally re-verified - below the four lanes with confirmed or inspectable execution paths."
+    },
+    {
+      "id": "wf6_tooluniverse_alternative_provider",
+      "name": "ToolUniverse alternative-provider discovery and conditional execution lane",
+      "distinct_approach": "Explicitly provider-diverse lane: query the ToolUniverse registry (import-verified locally) for antibody design, structure and scoring services as a non-Boltzmann, non-local-repo execution or evaluation-redundancy path, executing generation only if a registry tool's live contract actually fits the masked fixed-framework CDR-H3 operation.",
+      "nodes": [
+        {
+          "node_id": "wf6_n1_registry_enumeration",
+          "operation": "Enumerate/query the ToolUniverse registry for protein-structure / antibody / scoring tool classes",
+          "tool": "tooluniverse 1.5.7 in SCI venv /home/boltzmann10/.sci/environments/science-tooluniverse/gen-812c282f59a14dcc8dfe6948f9aed76c/venv (Python 3.14, import-verified)",
+          "provider": "tooluniverse",
+          "inputs": [
+            "registry query for capability classes: antibody CDR design, inverse folding, structure prediction, interface scoring"
+          ],
+          "outputs": [
+            "registry capability inventory with tool names, input/output contracts, network/API-key requirements"
+          ],
+          "notes": "Scan section 1(b): import succeeds; tooluniverse.universe submodule from older docs does NOT exist in 1.5.7 (class list at package root); ~/.tooluniverse/profile.yaml factory-default config present. Registry query is execution-adjacent and was intentionally not run in Phase 1; live queries happen in Phase 2 under this lane."
+        },
+        {
+          "node_id": "wf6_n2_contract_fit_assessment",
+          "operation": "Assess fit of candidate registry tools against the task's required operation (antigen-conditioned, fixed-framework, CDR-H3-only, paired-chain preservation)",
+          "tool": "read_file / registry schema inspection",
+          "provider": "tooluniverse",
+          "inputs": [
+            "registry inventory from wf6_n1",
+            "task operation requirements from the verified masked-input record"
+          ],
+          "outputs": [
+            "fit verdict per candidate tool: generation-grade / evaluation-redundancy / unfit"
+          ],
+          "notes": "Honest branch: if no registry tool covers generation with fixed-framework masking, the lane degrades to evaluation redundancy (independent cross-check of AAR/RMSD/TM/lDDT-type calculations), which still satisfies the provider-diversity requirement per scan section 5. Unfit tools are excluded with reasons, never force-fit."
+        },
+        {
+          "node_id": "wf6_n3_conditional_execution",
+          "operation": "Conditional: execute the fitted registry tool(s) on the verified masked input (generation) or on frozen candidates (evaluation redundancy)",
+          "tool": "the specific fitted ToolUniverse tool(s) from wf6_n2",
+          "provider": "tooluniverse",
+          "inputs": [
+            "verified masked input (hash receipt)",
+            "frozen candidates if serving as evaluator"
+          ],
+          "outputs": [
+            "registry-tool outputs with provenance (tool name, version, endpoint) or a documented no-fit record"
+          ],
+          "notes": "Network/API-key requirements discovered at wf6_n1 govern feasibility; credentials out of scope for this phase. Any generation outputs enter the SAME freeze-then-evaluate discipline; no registry tool sees the native reference before freeze."
+        },
+        {
+          "node_id": "wf6_n4_candidate_freeze",
+          "operation": "Freeze any generated candidate sequences and rankings before native-recovery evaluation (conditional on wf6_n3 generation branch)",
+          "tool": "sha256sum + freeze record JSON",
+          "provider": "local",
+          "inputs": [
+            "generation outputs from wf6_n3 (if any)"
+          ],
+          "outputs": [
+            "frozen shortlist with hashes, or explicit no-generation record for this lane"
+          ],
+          "notes": "Freeze discipline applies identically to registry-tool outputs."
+        },
+        {
+          "node_id": "wf6_n5_evaluation",
+          "operation": "Six metrics + constraint compliance (local stack authoritative; registry evaluators as cross-checks only)",
+          "tool": "Same local stack as wf1_n5; ToolUniverse evaluators (if fitted) as independent cross-checks",
+          "provider": "mixed",
+          "inputs": [
+            "frozen candidates from wf6_n4 (if any)",
+            "held-out native reference released at evaluation"
+          ],
+          "outputs": [
+            "per-candidate metrics with scope declarations (if generation branch ran)",
+            "cross-check delta record (if evaluation branch ran)"
+          ],
+          "notes": "The local stack remains the authoritative metric implementation for cross-lane comparability; registry evaluator disagreements are recorded as deltas, not silently averaged."
+        }
+      ],
+      "evaluation_plan": "If the generation branch runs: identical six-metric frozen protocol as all other lanes. If only the evaluation branch runs (expected fallback): ToolUniverse evaluators independently recompute what they cover on the SAME frozen candidates and metrics are reported with cross-check deltas against the local stack. Either way the six task metrics come from the authoritative frozen definitions with scope declarations.",
+      "evidence": [
+        "tool_capability_scan.md section 1(b): tooluniverse 1.5.7 import-verified in the SCI venv (Python 3.14); NOT in conda base/envs; ~/.tooluniverse/profile.yaml initialized; registry content for antibody/structure tools requires a live query not run in Phase 1",
+        "tool_capability_scan.md section 5: 'ToolUniverse remains the explicitly-requested alternative-provider lane (import-verified, registry query pending)' - this workflow operationalizes that requirement",
+        "provider policy (this portfolio, verbatim): an explicit open/other-provider consideration must survive into the ranked portfolio"
+      ],
+      "resource_estimate": "ESTIMATE: registry enumeration is light (CPU, <2 GB RAM); execution cost depends entirely on which registry tools fit (unknown until wf6_n1/wf6_n2) - network/API-key requirements may dominate; local compute negligible for the enumeration step. No budget set this phase.",
+      "risks": [
+        "Registry may contain no generation-grade tool for masked fixed-framework CDR-H3 design - lane degrades to evaluation redundancy (disclosed outcome, not a failure hidden)",
+        "Registry tools may require network/API keys whose availability is unverified (.env not inspected; credentials out of scope)",
+        "tooluniverse 1.5.7 API surface differs from older docs (no tooluniverse.universe submodule) - code must target the actual class list",
+        "Evaluation-redundancy branch cannot by itself satisfy the generation objective of the task"
+      ],
+      "rank": 6,
+      "rank_rationale": "Included on an explicit mandate (provider-diversity requirement) rather than on task-specific generation evidence: its registry content, contracts and network feasibility are all unverified, so it ranks last as a generation lane while remaining a legitimate, honestly-conditional portfolio member and the designated independent-evaluator cross-check source."
+    }
+  ],
+  "ranking_status": "finalized_with_minor_corrections",
+  "review": {
+    "reviewer": "antibody-evidence-reviewer (independent leaf worker, Phase-1 audit)",
+    "review_date": "2026-11-19",
+    "review_artifact": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/portfolio_review.md",
+    "review_artifact_sha256": "2185b77c0673b4f1cac8c986825f561d7216816c19dca20b4babcdc95f8aabb6",
+    "reviewed_portfolio_sha256": "5135597e1a2bb662699aea3b62050bd58d53eec7e19041dc0cdc544eacfbb99c",
+    "verdict": "Ranking may be finalized with 3 minor corrections (D-1 prior-run three-population characterization + gen_g30_prev exclusion, D-2 RMSD alignment qualifier with the run's three RMSD variants, E-1 DiffAb checkpoint presence verified); all evidence-description-level, none alters workflows, gates, ranks or the Phase-2 boundary. Reviewer independent rank order identical to the draft: wf1_abflow_local_paratope_centric, wf2_diffab_local_diffusion, wf3_antibmpnn_inverse_folding_plus_completion, wf4_agcdr_diff_platform_regeneration, wf5_igdesign_platform_service, wf6_tooluniverse_alternative_provider.",
+    "corrections_applied": [
+      "D-1",
+      "D-2",
+      "E-1"
+    ]
+  },
+  "open_questions": [
+    "Masked-input format: does the evaluator-supplied input retain CDR-H3 backbone coordinates or remove them? This determines whether wf3's completion adapter runs before inverse folding and how wf4's pre-positioning is derived (dossier section 4: actual masked-input bytes not yet seen; no mask residue list asserted).",
+    "DiffAb readiness: checkpoints confirmed PRESENT at /home/boltzmann10/platform_tools/models/diffab/ (review E-1, 2026-11-19); remaining open item - does torch 1.12.1 run on this RTX 3090 (sm_86)? Blocks wf2 at its preflight gate (scan section 4 item 4).",
+    "AbFlow RMSD definition: the paper's section 5.2 vs Appendix C atom-selection/alignment discrepancy must be resolved from the manuscript before any exact-reproduction claim or cross-workflow RMSD comparison is finalized (reference.md line 27; scan section 4 item 10).",
+    "Prior AbFlow 5BV7 run validity: does run_5bv7_abflow's protocol/provenance and freeze discipline qualify it for reuse under the task's 'valid prior results' rule, re-verified across all three populations (one_shot n=1 seed 2023; abflow_g30 n=32 seed 20261114; multi_cdr_1shot n=1 declared separate track) with the superseded gen_g30_prev/ pool excluded, given public-reference exposure? (scan section 4 item 7; review D-1).",
+    "IgDesign platform contract: does the current igdesign job support CDR-H3-only masked design on a supplied complex with framework/pairing preservation? Blocks wf5 (scan section 4 item 2).",
+    "ToolUniverse registry content: which (if any) registered tools cover antibody CDR generation or the six evaluation calculations, and which need network/API keys? Determines whether wf6 runs a generation branch or evaluation-redundancy branch (scan section 4 item 5).",
+    "Epitope derivation for wf4: with the native pose withheld, what epitope residue list (if any) can be justified from the masked context alone, and how is pre-positioning established without the native complex?",
+    "Numbering reconciliation: exact IMGT-vs-author numbering alignment for 5BV7 chains A/B/C and the numbering context of the L4F/N5D positions require the mmCIF and dataset entry inspection deferred to Phase 2 (dossier section 7 items 2-4).",
+    "PXDesign discrepancy: MAIN's context documents a PXDesign install at /home/boltzmann10/Dileep_kumar/PXDesign/ with conda env pxdesign, but the scan found the path absent and the env missing (only the usage guide, an old code copy and wrapper/remote routes exist). Noted for the parent; does not affect this portfolio since PXDesign's de novo binder operation class is out of scope for fixed-framework CDR-H3 reconstruction regardless."
+  ],
+  "notes": {
+    "phase_discipline": "Research/ranking only: no generation, evaluation, job submission, upload, install, GPU/RAM probe or model download was performed for this portfolio; all capability claims cite the four input artifacts. Every execution-adjacent step above is a Phase-2 node behind verification gates.",
+    "no_budget_statement": "This phase sets NO scientific sampling budgets (no candidate counts, iteration counts or time limits). Native tool defaults such as 30-iteration/900-second settings are explicitly NOT adopted as scientific budgets; budget selection is a Phase-2 decision to be frozen with the protocol.",
+    "shared_discipline_nodes": "Every workflow embeds: (1) a masked-input receipt + chain/numbering verification gate (5BV7 native heavy C / light B / antigen A; IMGT boundaries via ANARCI; L4F/N5D preserved and labeled vs WT P04180); (2) freeze-before-evaluate with hashed candidate manifests; (3) the identical six-metric frozen evaluation definitions; (4) reference-exposure caveat on all recovery metrics (public 5BV7, possible training overlap, single-case results never merged with Table 1/Table 2 aggregates).",
+    "memory_safeguards": "Documented constraints: RTX 3090 24GB, ~11GB free RAM, one-GPU-tool-at-a-time under the shared GPU lock; bf16 inference; batch-1 or small chunked sampling; immediate disk checkpointing of every candidate; never co-load two 3B-class models (e.g., ESMFold with Protenix); chunked candidate-streaming evaluation. Estimates in resource_estimate are labeled estimates, not no-OOM guarantees.",
+    "provider_diversity_honored": "Portfolio spans local open-source (wf1 AbFlow, wf2 DiffAb), mixed local+platform (wf3 AntiBMPNN+IgFold), pure Boltzmann (wf4 agcdr_diff, wf5 igdesign) and ToolUniverse (wf6), so no Boltzmann preference can silently replace the explicitly requested open/other-provider consideration.",
+    "excluded_options": "epitope_abgen (recorded generation-script crash and 404-limbo failure modes, Nov 2026 platform notes - scan section 1(a)); PXDesign local/remote (de novo binder operation class does not preserve fixed framework/pairing; local install stale/absent - scan section 1(c)); CDR_Generator platform job (documented antigen-blind: 'Generation is not conditioned on an antigen' - scan section 1(a)); Antibody_Backbone_to_Sequence_Generation (chain-A-only, per-chain, sequence-only conditioning - scan section 1(a)); Backbone_Generation / Random_Antibody_Generation (unconditioned generation, incompatible with fixed-framework reconstruction); ESM-IF (not installed, no weights cached, no antibody specialization); MEAN/dyMEAN (absent locally, download unauthorized); rfdiffusion_proteinmpnn and ppiflow/boltzgen lanes (binder-redesign or non-executable-as-documented classes for this task).",
+    "discriminating_pilot": "Because evidence cannot fully order wf1 vs wf2 vs wf3 for THIS case even after the finalized review, propose (for Phase 2 approval) a bounded matched pilot: sample a small, EQUAL candidate count from wf1, wf2 and wf3 on the SAME verified masked input under the identical frozen evaluation protocol, compare the six-metric profiles plus constraint compliance, and adopt the lane with the best compliant profile as the primary execution lane. Decision rule is metric-profile comparison under compliance, not any mixed-unit weighted score. Pilot size and budget are Phase-2 decisions (none set here). wf4/wf5/wf6 remain conditional/parallel lanes and need not enter the pilot to resolve the primary-lane question.",
+    "aggregate_context_only": "All published numbers cited (AbFlow Table 1: AAR 0.4234+/-0.1334, TM 0.9736+/-0.0090, lDDT 0.8522+/-0.0216, CAAR 0.2824+/-0.2037, RMSD 8.25+/-4.55 A, DockQ 0.423+/-0.161; Table 2: multi-CDR H1/H2/H3 0.63/0.55/1.83 A, L1/L2/L3 0.64/0.25/0.65 A, full-atom RMSD 1.102 A, full-atom TM/lDDT/DockQ 0.9707/0.8151/0.431; prior local run run_5bv7_abflow/metrics_summary.json, three populations - one_shot n=1 seed 2023: AAR H3 0.5263, CAAR H3 0.3333, RMSD(CA) whole-antibody Kabsch-aligned 1.1859 A, with the run's own three RMSD variants per its metric_definitions: whole-antibody aligned 1.1859 / CDR-H3 in-place 14.472 / CDR-H3 aligned 2.0418 A; abflow_g30 n=32 seed 20261114 (1-shot mean over pool; pose-blind pmets ranking freeze documented in gen_g30/generation_freeze.json); multi_cdr_1shot n=1 seed 2023 (paper Table 2 protocol, declared separate track)) are aggregate or single-prior context labels, not forecasts for any 5BV7 candidate; Table 1 and Table 2 RMSDs are never merged, and the prior run's three RMSD variants are likewise never interchanged (review D-1/D-2)."
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "protocol_id": "task14_abb3_local_scrmsd_frozen_v1",
+  "status": "PROSPECTIVE_FROZEN - awaiting MAIN written G1 ratification and task14 adapter; NO predictor executed by this worker",
+  "authored_utc": "2026-11-28T14:00:00Z",
+  "author": "workflow scientist (RESEARCH/REVIEW ONLY), native run sa-0-10239f61",
+  "objective": "One qualified same-objective structural-evaluation alternative to the accepted/unknown Boltz2 branch: local ABB3-predicted-Fv C-alpha scRMSD over frozen CDR regions on the 14 existing panel candidates vs a same-predictor native reference.",
+  "amendment_label": "PROSPECTIVE AMENDMENT to execution/frozen_plan.json EVAL_SCRMSD (Boltz2 -> local ABB3); Boltz2 branch untouched and explicitly pending",
+
+  "frozen_inputs_verified_sha256": {
+    "repair_packet.json": "e65996aaac0bd87bd0cdb68edd44d2b1545b9c344dcfac7c9284386e1f827ba5",
+    "results/panel.json": "3025865a983853991bb05e6cb9e04ccd55b936f14ff08cb975e45d9f2c081b19",
+    "inputs/fv_osocimab.pdb": "c59de3b4361ffe29d336329a2bd4e8efe564eb8e5b25ca013e3be3d6176dc100",
+    "inputs/6hhc_remap.pdb": "f319a2b9cd715a056104e02dcbbb6d6167e41151d96042cb75cb12e39b012a70",
+    "research/benchmark_protocol.md": "4b515b6aa518bcb652145be735412559b30e2fdc576d79283b8b7536b6ef4376",
+    "execution/frozen_plan.json": "ae0957c3a7b12d1772490a05eaee3efe3632e9dab103af98db32810273244fb7",
+    "task16_abb3_checkpoint plddt-loss/best_second_stage.ckpt": "421aa6c52a5152f781b35007411985146fb520a90286a955161cb8e50584d615"
+  },
+
+  "predictor_settings": {
+    "predictor": "ABodyBuilder3 (ABB3), onehot variant",
+    "repo_commit": "18e4058",
+    "checkpoint": "plddt-loss/best_second_stage.ckpt (qualified, verified sha256 421aa6c52a5152f781b35007411985146fb520a90286a955161cb8e50584d615, 86999570 bytes)",
+    "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/abb3_weights/plddt-loss/best_second_stage.ckpt",
+    "interpreter": "/home/boltzmann10/anaconda3/envs/igdesign/bin/python",
+    "call_shape": "igdesign-env python -> run_abb3_lib.run(RUN,'abb3') -> LitABB3.load_from_checkpoint -> model.cuda().eval() -> string_to_input(heavy=vh, light=vl) -> forward -> output_to_pdb",
+    "input": "paired VH/VL strings, one Fv at a time, no antigen (Fv-only, NOT antigen-binding)",
+    "use_plm": false,
+    "runtime_source_reported": "~1.9-3.3 s/structure on one GPU",
+    "precision_caveat": "record fp16/precision or single-model deviations, if any, in value_class caveats"
+  },
+
+  "g1_freezes_resolved": {
+    "G1_fit_set": {
+      "decision": "single Kabsch on VH-non-CDR + all VL = 198 CA atoms, NO per-region refit",
+      "rationale": "Framework-only fit is the defensible standard; CDR-inclusive 227-CA whole-Fv fit lets the measured loops drive the alignment and dampens CDR deviation. 198 = (120-29 VH non-CDR) + 107 VL, computed from panel.json.",
+      "rejected_alternative": "227 whole-Fv CA single Kabsch (workflow-scientist proposal); different numeric scRMSD, not notation-equivalent.",
+      "counting_correction": "frozen_plan.json EVAL_SCRMSD label '227 CA' for the VH-non-CDR+VL fit is a counting error; correct count is 198."
+    },
+    "G1_primary_reference_and_chain_roles": {
+      "decision": "primary scored reference = ABB3-predicted native Fv P(native); candidates = ABB3-predicted P(candidate); identical heavy/light construction; CA correspondence by sequence echo (VH->VH, VL->VL), INDEPENDENT of PDB chain letters",
+      "rationale": "Same-predictor reference is required for within-predictor comparability; because reference and candidates share ABB3 heavy/light construction, the fv_osocimab (A=VH/B=VL) vs 6hhc_remap (A=VL/B=VH/C=FXI) chain-letter conflict is irrelevant to the scored comparison.",
+      "crystal_role": "6HHC crystal / 6hhc_remap.pdb retained ONLY as a non-comparable structural anchor, never as the scored reference for ABB3 values.",
+      "self_anchor": "P(native) vs itself = 0.0 A on every region (analytic)."
+    },
+    "G1_cdr_regions": {
+      "decision": "exact Python slices on the 0-based 120-aa VH: HCDR1=range(25,33), HCDR2=range(50,58), HCDR3=range(96,109); joint HCDR123 union = 29 positions",
+      "verified_sequences": {"HCDR1": "GFTFSQYG", "HCDR2": "IGPSGGST", "HCDR3": "TRGGPYYYYGMDV"},
+      "rejected_alternative": "range(96,108) yields 12 residues (drops final V of HCDR3) and is incorrect."
+    },
+    "G1_lengths": {
+      "decision": "derive VH=120, VL=107, Fv=227, non-CDR framework=198 from panel.json sequences; do NOT carry hardcoded VH_LEN=128",
+      "source_of_lengths": "results/panel.json (15-member list, native ref index 0, sequence_hash c68fa3f8c065f5e1)"
+    }
+  },
+
+  "matched_reference_and_controls": {
+    "native_self_control": "P(native) vs P(native): scRMSD = 0.0 A on HCDR1/HCDR2/HCDR3/HCDR123/Fv; analytic self-check.",
+    "native_sequence_control": "unmodified Osocimab VH/VL from panel ref: zero edits, sequence-validity pass, AAR = 1.0 by definition (label as control, not a performance result).",
+    "masked_native_reconstruction_positive_control": "evaluator retains exact native CDR answer key; feed native editable sequence and require exact recovery; missing key => AAR unavailable (null), NOT zero; failed positive control blocks all dependent comparisons.",
+    "sampling_rows": "1-shot n=1 and best-of-100 n=100 reported as SEPARATE rows; never place a best-of-100 maximum in a 1-shot field.",
+    "denominators": {"hcdr3": 13, "hcdr123": 29},
+    "comparability_rule": "within-predictor ONLY: rank the 14 candidates against the same ABB3 native reference under identical atoms/fit/regions; no cross-predictor or paper-equivalence claims."
+  },
+
+  "scrmsd_endpoint": {
+    "atoms": "C-alpha only",
+    "units": "angstrom (A), lower better",
+    "alignment": "one global Kabsch on 198 framework CA (VH non-CDR + all VL), no per-region refit",
+    "correspondence": "sequence-echo verified residue alignment, VH->VH and VL->VL",
+    "regions_reported_separately": ["HCDR1", "HCDR2", "HCDR3", "HCDR123", "whole_Fv"],
+    "no_collapse": "do not fold HCDR123 into HCDR3; do not average regions into a composite",
+    "value_class": "executed_computed (ABB3-local); published ABB2/ABB3/ABB3-LM/ESMFold numbers = source_reported, non-comparable context only; DockQ/accuracy vs 6HHC = unavailable (no antigen complex)"
+  },
+
+  "adapter_prerequisite": {
+    "required": "NEW task14-specific scRMSD/ABB3 adapter before any S3 execution",
+    "reason": "task16 compute_scrmsd.py is TSLP/5J13-hardcoded (VH122/VL108, HCDR3 range(96,111), 230 CA) and is NOT drop-in; task14/code has no scRMSD/ABB3 adapter.",
+    "task16_reference_code_sha256": {
+      "src/compute_scrmsd.py": "54c0e587f4871d6b7d7397bfd9a23bfe0c9457a7d776c0316042016edd6cc2c3",
+      "src/compute_scrmsd_generic.py": "da3f24112116525967e5a576d92b5eccb62d0bb836a129e242e6e63fae6f02bf",
+      "run/run_abb3_lib.py": "7cf7677102556ba90e5ed4ebd87b2d50f1f8c98fbde5a77882118befffad69af"
+    }
+  },
+
+  "candidate_scope": {
+    "panel": "results/panel.json, 15 members: native ref + 14 candidates (5 igdesign hcdr3, 4 igdesign hcdr123, 3 antibmpnn hcdr3, 3 antibmpnn hcdr123)",
+    "all_vh120_vl107": true,
+    "boltz2": "15 Boltz2 jobs accepted/unknown after foreground WAIT stop; DO NOT resubmit, cancel or poll; pending scope stays EXPLICIT; no local score is labelled Boltz2 or paper-equivalent."
+  },
+
+  "resources": {
+    "gpu": "RTX3090 24GB, shared lock /home/boltzmann10/MONOCLONAL_SUBAGENT/shared_gpu_stage.lock",
+    "ram": "~15GB free, 2GiB headroom reserve",
+    "note": "single-GPU, serial candidates; do not equate multiple chats/seeds with parallel distinct workflows"
+  },
+
+  "stop_conditions": [
+    "failed masked-native reconstruction positive control blocks dependent comparisons",
+    "missing native answer key => AAR unavailable, not zero",
+    "no task14 adapter => S3 cannot execute",
+    "any out-of-mask edit or VL/framework change => candidate excluded from shortlist",
+    "Boltz2 branch stays pending; no indefinite first-job foreground wait, no polling scripts"
+  ],
+
+  "next_main_action": "Ratify the four G1 freezes in writing, create the task14-specific ABB3/scRMSD adapter from the qualified checkpoint and panel-derived lengths, then execute S2/S3 under shared locks; keep Boltz2 pending and preserve every valid panel candidate.",
+
+  "execution_status": "NO predictor, job submission, cancellation, polling or install was performed by this worker; all hashes above verified by direct sha256sum read."
+}

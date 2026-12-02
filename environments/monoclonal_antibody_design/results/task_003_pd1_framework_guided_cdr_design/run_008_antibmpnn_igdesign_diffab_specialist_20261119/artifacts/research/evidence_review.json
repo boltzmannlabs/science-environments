@@ -1,0 +1,109 @@
+{
+  "review_id": "task_003_evidence_review_ea7051fa97d04c84a86c4308c2341abb",
+  "reviewer_role": "antibody-evidence-reviewer (leaf worker, coordinator monoclonal-antibody-design sa-0-e3e917db)",
+  "reviewed_on": "2026-11-19 (UTC)",
+  "method": "Direct inspection of raw source files on disk (paper XML, MOESM1 supplement, 8AS0 SEQRES JSON, germline FASTA, 4ZQK.cif via gemmi recomputation, RCSB 5IUS entry/entity JSONs, paper flat text) plus disk/hash verification of tool-evidence readiness essentials. Dossier restatements were not trusted; every consequential claim was re-derived.",
+  "scope": "Antigen dossier consequential claims (a-g) + tool evidence readiness essentials. No edits made to any audited artifact.",
+  "summary": {
+    "total_findings": 10,
+    "verdicts": {"confirmed": 8, "corrected": 2, "unverifiable": 0},
+    "severity": {"blocker": 0, "major": 0, "minor": 4},
+    "fit_for_workflow_composition": true,
+    "fit_statement": "All consequential claims verified against raw sources: Table 1 FR segments verbatim, H965/D12 sequences byte-exact vs MOESM1/8AS0 SEQRES, germline reconstruction arithmetic holds, 4ZQK 26-residue epitope set independently reproduced from coordinates, 5IUS mutant exclusion correct, panel-vs-candidate benchmark separation correctly stated, tool readiness essentials (envs, weights, hashes, resource check) all real. The only defects are two cosmetic length labels (H965 VH '120 aa' -> actual 117; D12 VH 'residues 1-120' -> actual 1-118). Dossier is fit to drive workflow composition once the coordinator notes the label corrections; nothing blocking."
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "claim": "(a) Dossier Table 1 FR segments (8 segments) match the paper fulltext XML / MOESM1 verbatim, character-exact.",
+      "verdict": "confirmed",
+      "evidence_locator": "sources/pmc12815924_fulltext.xml Table 1 region (char offset ~22561, 'FR-H1'): all 8 segments each found exactly once, character-exact (EVQLLESGGGLVQPGGSLRLSCAAS/25, AMSWVRQAPGKGLEWVSAI/19, TYYADSVKGRFTISRDNSKNTLYLQMNSLRAEDTAVYYCAK/41, WGQGTLVTVSS/11, DIQMTQSPSTLSASVGDRVTITC/23, WYQQKPGKAPKLLIY/15, GVPSRFSGSGSGTEFTLTISSLQPDDFATYYC/32, FGQGTKVEIK/10); lengths match Table 1; segments also occur 40x in 41467_2025_67361_MOESM1_ESM.txt (supplementary sequence blocks). Recomputed via python string count on the raw XML.",
+      "severity": "minor",
+      "affected_stage": "Framework freeze (design input preparation)"
+    },
+    {
+      "id": "F2",
+      "claim": "(b) H965 VH/VL sequences match Supplementary Table 6 text in MOESM1.",
+      "verdict": "corrected",
+      "evidence_locator": "sources/41467_2025_67361_MOESM1_ESM.txt p.7 block 'Anti-PD1-H965' to 'Anti-PD1-H303': whitespace-stripped join == 'Anti-PD1-H965'+VH+VL+'81.6' EXACTLY (python equality True). KD 81.6 nM also verbatim in pmc12815924_fulltext.xml main text ('the best PD-1 antibody exhibited a moderate affinity of 81.6 nM'). CORRECTION: dossier labels VH '(120 aa)'; actual length is 117 aa (25+7+19+6+41+8+11, consistent with Table 1 segment arithmetic). VL label (108 aa) is correct. Sequence bytes themselves are exact; only the length label is wrong.",
+      "severity": "minor",
+      "affected_stage": "Comparator definition (H965 = comparator only, never design input)"
+    },
+    {
+      "id": "F3",
+      "claim": "(c) D12 VH/VL match 8AS0 SEQRES records.",
+      "verdict": "corrected",
+      "evidence_locator": "sources/8AS0_seqres.json: entity 2 startswith claimed VH string (True; VH portion = 118 aa, residues 121+ are CH1 'ASTKGPSVFPLAP...'); entity 1 startswith claimed VL string (True; VL portion = 107 aa, residues 109+ are CK 'RTVAAPSVFIFPP...'). CORRECTION: dossier says 'residues 1-120 of VH'; the VH portion is actually residues 1-118 (98 germline V + 9 CDR-H3 SYNHPMFDY + 11 FR-H4). Sequence bytes exact; only the residue-range label is wrong.",
+      "severity": "minor",
+      "affected_stage": "Comparator definition (D12 = sequence comparator only)"
+    },
+    {
+      "id": "F4",
+      "claim": "(d) Germline reconstruction holds: Table 1 FR + IGHV3-23/IGKV1-5 germline CDRs = full V gene (FR-H3 and FR-L1 arithmetic spot-checked).",
+      "verdict": "confirmed",
+      "evidence_locator": "sources/germline_references.fasta, recomputed: FR-H1+GFTFSSY+FR-H2+SGSGGS+FR-H3 = 25+7+19+6+41 = 98 aa == IGHV3-23*01 AIRR protein exactly (python ==). FR-L1+RASQSISSWLA+FR-L2+DASSLES+FR-L3 = 23+11+15+7+32 = 88 aa == IGKV1-5*01[0:88] exactly; germline tail [88:] = QQYNSYSP (CDR-L3, replaced per design). All 6 FR segments are verbatim substrings of their germlines. J segments: IGHJ4*02 nt frame+2 translates to YFDYWGQGTLVTVSS (ends with FR-H4); IGKJ1*01 frame+1 translates to WTFGQGTKVEIK (ends with FR-L4) — standard genetic code, recomputed this review. Claim fully holds.",
+      "severity": "minor",
+      "affected_stage": "Framework freeze / germline identity declaration"
+    },
+    {
+      "id": "F5",
+      "claim": "(e) 26-residue 4ZQK PD-1/PD-L1 interface set is internally consistent (UniProt numbering, within ECD 25-170, includes N74, no 5IUS-specific residues).",
+      "verdict": "confirmed",
+      "evidence_locator": "Independent gemmi recomputation on sources/4ZQK.cif (CA atoms, chain B vs all other chains, dist<10 A): 26/26 residues EXACT match to pd1_interface_residues.json 4ZQK_PD1_vs_PDL1 (F63...E84, G124...I134); N74 = ASN in chain B; range 63-134, all within 25-170; wild-type identities V64/L65/N66/Y68/N74 present and 5IUS-mutant identities (H64/V65/V66/H68/E70/G74/T78) absent. Note (no scientific impact): the asymmetric unit contains chains A,B only; the dossier's 'PD-L1 chains A/C' describes the 2:2 biological assembly — recomputation vs chain A alone reproduces the identical set.",
+      "severity": "minor",
+      "affected_stage": "Epitope mask definition (competition hypothesis, not demonstrated blockade)"
+    },
+    {
+      "id": "F6",
+      "claim": "(f) 5IUS is a PD-1 mutant (not wild-type) and must never be a design antigen.",
+      "verdict": "confirmed",
+      "evidence_locator": "sources/rcsb_5IUS_entry.json: title contains 'high affinity PD-1 mutant' (regex match). sources/rcsb_5IUS_entity1.json: 25 'mutation' annotation hits including V64H (x1) and N74G (x1) verbatim, plus GPGS (x2, expression tag). Dossier exclusion rule (C4) matches the deposited record; N74G in particular confirms the mutant destroys the native glycosite inside the target epitope.",
+      "severity": "minor",
+      "affected_stage": "Structure selection (5IUS excluded as design antigen)"
+    },
+    {
+      "id": "F7",
+      "claim": "(g) Benchmark-scope statements correctly separate published aggregate metrics from candidate-level results (AUROC 0.76 / 0.95, EF1% 7.41, CDR-H3 AAR 0.317 are panel-level, never assignable to H965 or a single candidate).",
+      "verdict": "confirmed",
+      "evidence_locator": "sources/pmc12815924_fulltext_flat.txt: EF1% 7.41 verbatim with panel context 'two out of seven antibodies identified as high-confidence binders are positive samples' (= dossier's 2/7 reading); '745' x2, '0.317' x1, '0.95' x4, '0.76' x5 occurrences. Caveat: the literal acronym 'AUROC' appears 0 times in the flat text (paper uses its own metric naming); the 0.76<->745-panel pairing was not string-verified, though both values are present. The separation RULE itself is correctly stated in antigen_dossier.md C6 + sec 10.5 and tool_evidence.md sec 5 ('candidate-level scores ... never compared head-to-head with these aggregates').",
+      "severity": "minor",
+      "affected_stage": "Benchmark comparison stage"
+    },
+    {
+      "id": "F8",
+      "claim": "Tool evidence readiness: resource_check.txt exists with real nvidia-smi/free output and timestamp.",
+      "verdict": "confirmed",
+      "evidence_locator": "research/resource_check.txt: timestamp 2026-11-19T16:49:15Z; genuine nvidia-smi table (RTX 3090, 9MiB/24576MiB, 0% util, driver 580.159.03, CUDA 13.0, no processes); free -h (21Gi total / 10Gi used / 11Gi available, swap 2.2/8Gi); df -h (379G avail on /). sha256 of file = 32ba6bdb628c75bca26ef8b4bd2ac21b6cdd9ac0c0c95c80f3d77b7c329e1f98, which MATCHES the hash declared in tool_evidence.json source S14 artifact.",
+      "severity": "minor",
+      "affected_stage": "Execution envelope (memory safeguards)"
+    },
+    {
+      "id": "F9",
+      "claim": "Claimed conda envs (igdesign/diffab/proteinmpnn/protenix_fresh/struct-filter) exist under /home/boltzmann10/anaconda3/envs.",
+      "verdict": "confirmed",
+      "evidence_locator": "os.path.isdir probes 2026-11-19: igdesign, diffab, proteinmpnn, protenix_fresh, struct-filter ALL exist (plus abmpnn_gpu, also referenced, exists). pxdesign MISSING — exactly as tool_evidence.md sec 4.1 honestly reports (inherited CLAUDE.md context is wrong for this host; no workflow depends on pxdesign). Assessment claims are pinned only to verified envs.",
+      "severity": "minor",
+      "affected_stage": "Execution readiness (all generation/evaluation lanes)"
+    },
+    {
+      "id": "F10",
+      "claim": "Claimed weight files exist at their stated absolute paths (AntiBMPNN, IgDesign ckpt, DiffAb ckpts, Protenix weights, Boltz2 ckpts).",
+      "verdict": "confirmed",
+      "evidence_locator": "Disk + sha256 verification 2026-11-19: AntiBMPNN 11 files antibmpnn_000..100.pt at /home/boltzmann10/agent_sci_boltpro_errors_tools/antibmpnn/antibmpnn_model_weights/ (~20MB each; sha256(020)=3c1fbfae7d10654fcf536c1edd808291949d7721e6d358c150070e2a74b10b9b, exact match to T2 claim). IgDesign: igdesign_acvr2b_holdout.ckpt EXISTS 11,506,422,598 B (11.5 GB, hash honestly deferred in T1); igmpnn_acvr2b_holdout.ckpt sha256=5ead311d2d9da05ee412fef65cb448d09c1a6629b8c60f8cea80c2bc3177f5d6 exact match (also pmpnn.ckpt same hash). DiffAb: codesign_single.pt=53d1c240..., codesign_multicdrs.pt=692113b6... both exact matches; fixbb.pt and structure_pred.pt also present. Protenix: protenix_base_default_v1.0.0.pt 1,475,950,125 B and protenix-v2.pt 1,859,785,497 B both present (sizes match S14). Boltz2: boltz2_conf.ckpt 2,286,561,469 B and boltz2_aff.ckpt 2,062,139,170 B present (sizes match S14).",
+      "severity": "minor",
+      "affected_stage": "Execution readiness (weights reuse, no downloads needed)"
+    }
+  ],
+  "task_rule_enforcement_check": {
+    "framework_from_table1_not_germline_names": "PASS - sequences verified verbatim from paper Table 1 XML (F1), germline used only as cross-check (F4)",
+    "h965_comparator_only": "PASS - role labels present in dossier sec 3.1, derived_sequences_and_analysis.json, and tool_evidence provider_policy; no artifact treats H965 as parent/input",
+    "d12_sequence_comparator_only": "PASS - role labeled in both artifacts",
+    "5ius_never_design_antigen": "PASS - exclusion documented (C4) and mutant status verified from RCSB record (F6)",
+    "aggregate_scores_never_candidate_level": "PASS - separation stated in dossier C6/sec 10.5 and tool_evidence sec 5 (F7)",
+    "epitope_overlap_is_hypothesis_not_blockade": "PASS - dossier sec 5 explicitly labels competition hypothesis; SPR/cell competition named as the only functional demonstration"
+  },
+  "unresolved_items": [
+    "F7 caveat: literal 'AUROC' acronym and the exact 0.76<->745-panel sentence not string-located in flat text (values present; framing rule correct). Non-blocking.",
+    "IgDesign 11.5 GB checkpoint sha256 not recomputed (declared, read-cost decision; existence + size verified this review). Non-blocking; recomputable on request.",
+    "H965 has no experimental structure (dossier C7) - inherent to the published record, correctly labeled predicted-only."
+  ]
+}

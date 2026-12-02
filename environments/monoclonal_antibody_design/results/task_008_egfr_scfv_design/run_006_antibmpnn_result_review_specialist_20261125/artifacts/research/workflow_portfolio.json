@@ -1,0 +1,99 @@
+{
+  "schema_version": "2.0",
+  "status": "completed",
+  "task_id": "task_008_egfr_scfv_design",
+  "run_id": "resume_research",
+  "phase": "resume_research",
+  "subagent_run_id": "sa-0-a87d789d",
+  "scope": "Portfolio synthesis from the frozen task definition, checkpoint, antigen verification, matched benchmark protocol and tool-catalog review. No scientific execution, job submission, upload or inference was performed.",
+  "frozen_inputs": {
+    "task": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_008_egfr_scfv_design.md",
+    "checkpoint": "/home/boltzmann10/MONOCLONAL_SUBAGENT/discoveryrsi_resume_20261125T050234Z/task8_subagent/checkpoint.json",
+    "antigen_record": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_008_egfr_scfv_design/research/antigen_context_verification.md",
+    "benchmark_protocol": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_008_egfr_scfv_design/research/benchmark_protocol.md",
+    "tool_review": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_008_egfr_scfv_design/research/scout_tool_review.json",
+    "published_reference": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_008_egfr_scfv_design/reference.md",
+    "comparison": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_008_egfr_scfv_design/comparison.md"
+  },
+  "completed_not_repeated": {
+    "run_001_antibmpnn_matched": {
+      "artifact_root": "src/task_008_egfr_scfv_design/run_001_antibmpnn_matched",
+      "reuse": ["20 CDR-restricted AntiBMPNN samples", "candidate panel cet_008_r1_s02/s06/s08/s14/s15/s18", "matched reference and six candidate Boltz2 EGFR complex predictions/structures", "matched complex metrics already available in raw outputs"],
+      "do_not_repeat": ["AntiBMPNN sampling", "run_001 matched Boltz2 complex prediction", "accepted run_001 jobs"]
+    },
+    "run_002_esmfold_proteinmpnn_evaluation": {
+      "artifact_root": "src/task_008_egfr_scfv_design/run_002_esmfold_proteinmpnn_evaluation",
+      "reuse": ["matched ESMFold single-chain predictions for the same seven sequences", "own-backbone ProteinMPNN likelihood outputs for those seven sequences", "raw per-residue and score arrays"],
+      "do_not_repeat": ["run_002 ESMFold/ProteinMPNN calculations", "accepted run_002 jobs"]
+    },
+    "research": {
+      "reuse": ["antigen identity, frozen construct and CDR map", "matched endpoint protocol", "tool-coverage findings"],
+      "do_not_repeat": ["the completed read-only research assignments"]
+    }
+  },
+  "shared_preparation": {
+    "workflow_id": "WF-A-01",
+    "stage_ids": ["prep_frozen_inputs", "audit_reference_integrity"],
+    "inputs": [
+      "run_001 frozen 613-residue EGFR input/chain map",
+      "run_001 cetuximab vast-bear-marble prepared VH/linker/VL sequence and 1YY9-derived map",
+      "run_001/run_002 configuration files, versions, masks and raw outputs",
+      "checkpoint and task definition"
+    ],
+    "operations": [
+      "verify seven-sequence pairing, VH 1-119, 15-residue (G4S)3 linker, VL 1-107, required disulfides, order and no out-of-scope CDR changes",
+      "freeze exact EGFR construct, antibody maps, CDR ranges, model versions and metric definitions",
+      "verify hashes/versions before any derived table is written",
+      "confirm each candidate and reference has valid run_001 and run_002 raw outputs; classify missing evidence as unavailable"
+    ],
+    "outputs": ["frozen_manifest.json", "candidate_reference_audit.csv"],
+    "controls": ["matched cetuximab comparator evaluated under identical settings", "exclusion table for every out-of-scope candidate"],
+    "readiness_gate": "All seven sequences pass identity/pairing audit and all required raw archives/versions are present or explicitly unavailable; a changed construct or map blocks every downstream comparison."
+  },
+  "workflows": [
+    {
+      "workflow_id": "WF-A",
+      "scientific_question": "Which of the already-generated CDR-restricted candidates best improves sequence-structure compatibility and predicted EGFR interface quality versus matched cetuximab without changing the prepared scFv construct?",
+      "method_family": "Reference-guided CDR inverse-folding panel using the completed AntiBMPNN samples.",
+      "stages": [
+        {"id": "WF-A-02", "name": "assemble_matched_metrics", "inputs": ["shared prep outputs", "run_001 Boltz2 raw outputs", "run_002 ESMFold/ProteinMPNN raw outputs"], "outputs": ["raw_metric_index.csv", "metric_extraction_manifest.json"], "tool": "task-local deterministic extraction only; no scientific inference", "contract": "preserve endpoint E01-E13 definitions and native scales; never mix original-backbone, candidate-on-reference-backbone or catalog redesign scores"},
+        {"id": "WF-A-03", "name": "developability_screen", "inputs": ["eligible paired sequences", "matched comparator"], "outputs": ["E12 developability values or unavailable marker"], "tool": "Stability-Binding DDG if the approved tool contract and source policy permit it; otherwise explicit unavailable", "contract": "same scFv preparation/version/settings for comparator and all candidates; separate DDG prediction from affinity", "conditional": "optional; cannot be substituted by inference or catalog values", "same_operation_alternative": "any other explicitly approved, version-controlled developability evaluator with compatible scFv input; requires MAIN tool-contract approval"},
+        {"id": "WF-A-04", "name": "rank_and_report", "inputs": ["all applicable endpoint values", "exclusion table"], "outputs": ["egfr_results/designed_sequences.fasta", "egfr_results/shortlist.csv", "egfr_results/metrics.json", "egfr_results/benchmark_comparison.csv", "egfr_results/reference_comparison.csv", "egfr_results/report.md", "raw archive and per-residue indices"], "tool": "deterministic reporting; evaluation/selection rules frozen before outcome inspection", "contract": "primary comparison is candidate versus recomputed matched reference; preserve disagreement and missing values; no experimental affinity or inhibition claim"}
+      ],
+      "dependencies": ["shared prep -> metric assembly -> optional developability -> report"],
+      "controls": ["matched reference control", "paired VH/VL and protected framework/linker audit", "no composite of incompatible scales"],
+      "resources": "local CPU/RAM for extraction/reporting; GPU only if MAIN reruns a failed required calculation, which it must not do for accepted complete runs",
+      "stop_conditions": ["any changed frozen input", "reference fails a required matched calculation", "candidate changes outside six declared CDR ranges"],
+      "expected_validation": ["endpoint-level tables with native units", "raw output linkage", "matched differences from reference", "independent review of six-file bundle"]
+    },
+    {
+      "workflow_id": "WF-B",
+      "scientific_question": "If the frozen seven-sequence panel cannot distinguish a candidate, does a separate interface-directed optimization hypothesis improve predicted EGFR contact and geometry while preserving the same construct and reference control?",
+      "method_family": "Interface/contact-directed antibody optimization as a distinct design hypothesis, only after WF-A evidence is complete.",
+      "stages": [
+        {"id": "WF-B-01", "name": "interface_hypothesis_pilot", "inputs": ["frozen EGFR and cetuximab scFv maps", "run_001/run_002 endpoint comparison", "declared 1YY9 epitope"], "outputs": ["approved candidate panel and exact parent/edit map"], "tool": "one explicitly selected approved tool family; AntiBMPNN cannot be rerun as a duplicate of run_001, so an alternative must be a genuinely different interface-directed operation", "contract": "only edits within VH 26-32/52-56/98-108 and VL 24-34/50-56/89-97; preserve pairing, order, disulfides, linker and construct", "conditional": "launch only if WF-A shows a specific unresolved interface/contact/geometry question and no out-of-scope fallback is acceptable; if no qualified tool can meet the catalog/output contract, stop and report unavailable"},
+        {"id": "WF-B-02", "name": "matched_complex_and_folding_evaluation", "inputs": ["approved pilot panel and frozen shared preparation"], "outputs": ["matched Boltz2 complex values", "matched ESMFold whole/VH/VL/linker values", "matched ProteinMPNN own-backbone values"], "tool": "the same exact evaluator versions and settings used for run_001/run_002 and the matched reference; execution by MAIN only", "contract": "reference is recomputed/evaluated under the same conditions as every new candidate; retain raw outputs", "same_operation_alternative": "if a required endpoint's tool contract is unavailable, mark that endpoint unavailable rather than switching predictor scales; do not replace the matched construct"},
+        {"id": "WF-B-03", "name": "cross_hypothesis_report", "inputs": ["WF-A and WF-B raw metrics"], "outputs": ["updated egfr_results six-file bundle", "comparison by method family"], "tool": "deterministic aggregation/report", "contract": "preserve predictor disagreement and single-sample uncertainty; rank on matched evidence, not a single favorable metric"}
+      ],
+      "dependencies": ["shared prep -> WF-A result -> hypothesis pilot -> matched evaluation -> report"],
+      "controls": ["matched cetuximab reference", "fixed CDR mask and parent attribution", "same target and settings across families"],
+      "resources": "GPU/service use governed by MAIN for new predictions only; local CPU/RAM for comparison",
+      "stop_conditions": ["WF-A already yields a defensible matched distinction", "pilot produces no valid paired candidate", "required tool cannot reproduce endpoint definitions", "matched reference control fails"],
+      "expected_validation": ["new candidates attributable to parents and allowed edits", "endpoint tables separate from WF-A", "raw archives and review-ready report"]
+    }
+  ],
+  "portfolio_priority": [
+    "WF-A first: it completes the required six-file bundle, matched comparison and review using already accepted computations, with the lowest cost and no repeated science.",
+    "WF-B is conditional and distinct only in design hypothesis/method family; it is not required to reach completion and must not become a second seed run of run_001."
+  ],
+  "missing_tool_resolution": {
+    "finding_id": "scout-v2:mpnn-native-missing",
+    "portfolio_decision": "No new plain ProteinMPNN run is planned. The matched own-backbone endpoint is complete for the frozen seven sequences in run_002. If any new candidate enters WF-B, MAIN must first confirm a tool whose output contract reproduces the frozen E02 definition; otherwise E02 for that candidate is unavailable rather than substituting a differently defined catalog score."
+  },
+  "findings": [
+    {"finding_id": "wfs-001-portfolio-complete-workflow", "claim": "WF-A is the required minimal completion workflow: prepare/verify frozen inputs, assemble matched metrics from accepted run_001/run_002 raw outputs, optionally screen identical-construct developability only if a qualified tool is approved, then produce and review the six-file egfr_results bundle.", "evidence_basis": "three prior research records and task definition", "sources": ["antigen_context_verification.md", "benchmark_protocol.md", "scout_tool_review.json", "task_008_egfr_scfv_design.md"], "affected_stages": ["input_validation", "benchmark_comparison", "developability", "report"], "owner": "MAIN", "readiness": "ready", "uncertainty": "E12 remains conditional because no approved developability tool contract was verified in the scout record."},
+    {"finding_id": "wfs-002-distinct-interface-workflow", "claim": "WF-B is the only scientifically distinct alternative because it changes the optimization hypothesis from reuse of the existing AntiBMPNN panel to interface-directed design; changing seeds or renaming sequences is insufficient distinction.", "evidence_basis": "portfolio rule plus prior tool review", "sources": ["benchmark_protocol.md", "scout_tool_review.json"], "affected_stages": ["design", "structure_prediction", "interface_assessment", "benchmark_comparison"], "owner": "antibody-workflow-scientist-v2", "readiness": "conditional", "uncertainty": "A replacement design tool must satisfy the frozen CDR mask, pairing and matched evaluator contracts; the prior MPNN catalog gap does not authorize an unverified substitute."},
+    {"finding_id": "wfs-003-controls-and-readiness", "claim": "All branches preserve exact EGFR/scFv preparation, paired VH/VL order, required disulfides, 15-residue linker, six Chothia CDR ranges, matched cetuximab comparator, and raw evidence linkage; any mismatch stops that endpoint or branch.", "evidence_basis": "frozen benchmark protocol and antigen verification", "sources": ["benchmark_protocol.md", "antigen_context_verification.md"], "affected_stages": ["input_validation", "evaluation", "review"], "owner": "MAIN", "readiness": "ready", "uncertainty": "Missing structural values are unavailable, not zeros."}
+  ],
+  "next_action": "MAIN should import WF-A as the primary graph, reuse run_001/run_002 artifacts, freeze evaluation rules, produce the six-file egfr_results bundle and then dispatch independent result review. WF-B remains conditional and should not be launched unless WF-A leaves a genuinely unresolved interface hypothesis and an approved tool contract."
+}

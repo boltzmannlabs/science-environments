@@ -1,0 +1,88 @@
+{
+ "task_id": "task_007_huj3_gp120_fixed_framework_design",
+ "run_id": "run_001_huj3_cdr_fixed_framework_design",
+ "workflow_id": "cdr_fixed_framework_three_graph",
+ "preparation": {
+  "parent_sha256": "ce830e00d9e6a76c1cffa87f4b1665ee8e654672d23029f604edc132044b5797",
+  "frozen_model_sha256": "bab44d652eaab7ba4faf1a5b5ec7daef5e324ace065a321e80f89745088063b1",
+  "engine": "Boltz-2 2.2.1 de novo monomer, empty MSA, 3 recycle"
+ },
+ "stages": [
+  {
+   "id": "P0_prepare",
+   "tool": "boltz-2",
+   "version": "2.2.1",
+   "outputs": [
+    "01_preparation/frozen_parent_model.pdb",
+    "01_preparation/predeclaration.json"
+   ]
+  },
+  {
+   "id": "G_generate",
+   "tool": [
+    "AntiBMPNN antibmpnn_020",
+    "vanilla ProteinMPNN v_48_020"
+   ],
+   "version": "local checkpoints",
+   "parameters": {
+    "num_seq_per_target": 1000,
+    "batch_size": 10,
+    "sampling_temp": 0.1,
+    "backbone_noise": 0.0,
+    "seed": 37
+   },
+   "outputs": [
+    "02_generation/g1_cdr1_antibmpnn/seqs/",
+    "02_generation/g2_cdr3_pmpnn/seqs/",
+    "02_generation/g3_cdr3_antibmpnn/seqs/"
+   ]
+  },
+  {
+   "id": "V_validity",
+   "tool": "compute_properties.py",
+   "outputs": [
+    "03_validity/validity_report.json"
+   ]
+  },
+  {
+   "id": "E_properties",
+   "tool": "peptides",
+   "version": "0.5.0",
+   "parameters": {
+    "pH": 7.4,
+    "pKscale": "Lehninger",
+    "termini": "charged"
+   },
+   "outputs": [
+    "04_properties/property_predictions.csv",
+    "04_properties/raw/"
+   ]
+  },
+  {
+   "id": "S_select",
+   "tool": "compute_properties.py",
+   "outputs": [
+    "shortlist.csv"
+   ]
+  },
+  {
+   "id": "R_report",
+   "tool": "markdown",
+   "outputs": [
+    "report.md",
+    "benchmark_comparison.csv",
+    "metrics.json",
+    "designed_sequences.fasta"
+   ]
+  }
+ ],
+ "outcome": "three requested descriptor endpoints computed for parent and all unique valid candidates; benchmark values juxtaposed only",
+ "artifacts": {
+  "designed_sequences": "designed_sequences.fasta",
+  "property_predictions": "property_predictions.csv",
+  "metrics": "metrics.json",
+  "shortlist": "shortlist.csv",
+  "report": "report.md",
+  "benchmark_comparison": "benchmark_comparison.csv"
+ }
+}

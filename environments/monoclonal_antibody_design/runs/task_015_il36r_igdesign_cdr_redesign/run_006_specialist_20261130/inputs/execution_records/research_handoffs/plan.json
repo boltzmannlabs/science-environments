@@ -1,0 +1,358 @@
+{
+  "workflows": [
+    {
+      "id": "A_RESELECT",
+      "objective": "Honest reselection from existing pools with corrected likelihood direction + diversity"
+    },
+    {
+      "id": "B_NEWDESIGN",
+      "objective": "New IL-36R interface-conditioned IgDesign inverse folding with changed sampling hypothesis"
+    },
+    {
+      "id": "C_CONSERVATIVE",
+      "objective": "Labelled conservative restricted-mutation optimization preserving native loop geometry"
+    },
+    {
+      "id": "EVAL_LOCAL",
+      "objective": "Matched experimental-reference structural evaluation (ABB2 + ABB3 attempted)"
+    }
+  ],
+  "endpoints": [
+    {
+      "id": "E1_validity",
+      "required": true,
+      "definition": {
+        "metric": "mask/VL/framework protection",
+        "region": "declared VH CDRs",
+        "protocol": "no outside-mask edit, native VL byte-identical"
+      },
+      "control_id": "native_reference"
+    },
+    {
+      "id": "E2_recovery",
+      "required": true,
+      "definition": {
+        "metric": "per-CDR AAR 0-1 higher",
+        "region": "declared editable CDRs with native in evaluator",
+        "protocol": "1-shot vs best-of-100 separate; native not a designed hit"
+      },
+      "control_id": "native_reference"
+    },
+    {
+      "id": "E3_consistency",
+      "required": true,
+      "definition": {
+        "metric": "backbone N/CA/C/O regional scRMSD angstrom lower",
+        "region": "HCDR1/2/3/HCDR123/Fv",
+        "protocol": "experimental 6U6U Fv VH119/VL108; one framework Kabsch excluding VH CDRs + VL 24-34/50-56/89-97; no regional refit; native control first"
+      },
+      "control_id": "native_reference"
+    },
+    {
+      "id": "E4_selection",
+      "required": true,
+      "definition": {
+        "metric": "ranked distinct eligible pairs",
+        "region": "VH CDR edits; native VL; preserved framework",
+        "protocol": "prospective CE/NLL lower-better + diversity; no evaluator-native recovery oracle"
+      },
+      "control_id": "native_reference"
+    }
+  ],
+  "stages": [
+    {
+      "id": "ALT_PREP",
+      "workflow": "A_RESELECT",
+      "operation": "prepare_and_verify",
+      "tool": "verified local code",
+      "version": "phase-v1",
+      "inputs": [
+        {
+          "path": "configs/frozen_settings.json",
+          "sha256": "2710137003a347c830a766eb2af5f34548d754e1bee6a062391961d72e2149e7"
+        },
+        {
+          "path": "research/calculator_checks.json",
+          "sha256": "39bfe7e61a74b270f52dd0b824ea798ae55e50efca0ac9ed60d28f8100fbb17b"
+        }
+      ],
+      "parameters": {
+        "checks": "calculator_checks PASS"
+      },
+      "seed": null,
+      "depends_on": [],
+      "outputs": [
+        {
+          "path": "configs/frozen_settings.json"
+        }
+      ],
+      "required_endpoints": [],
+      "kind": "manual"
+    },
+    {
+      "id": "DESIGN_A",
+      "workflow": "A_RESELECT",
+      "operation": "reselect_pool",
+      "tool": "verified local code",
+      "version": "phase-v1",
+      "inputs": [
+        {
+          "path": "configs/frozen_settings.json",
+          "sha256": "2710137003a347c830a766eb2af5f34548d754e1bee6a062391961d72e2149e7"
+        },
+        {
+          "path": "research/calculator_checks.json",
+          "sha256": "39bfe7e61a74b270f52dd0b824ea798ae55e50efca0ac9ed60d28f8100fbb17b"
+        }
+      ],
+      "parameters": {
+        "direction": "CE/NLL ascending",
+        "diversity": "per-CDR max-min",
+        "new_draws": 0
+      },
+      "seed": null,
+      "depends_on": [
+        "ALT_PREP"
+      ],
+      "outputs": [
+        {
+          "path": "results/il36r_results/raw/design_a_selected.json"
+        }
+      ],
+      "required_endpoints": [
+        "E2_recovery",
+        "E4_selection"
+      ],
+      "kind": "manual"
+    },
+    {
+      "id": "DESIGN_B",
+      "workflow": "B_NEWDESIGN",
+      "operation": "new_igdesign_inverse_fold",
+      "tool": "IgDesign local",
+      "version": "70431eef",
+      "inputs": [
+        {
+          "path": "configs/frozen_settings.json",
+          "sha256": "2710137003a347c830a766eb2af5f34548d754e1bee6a062391961d72e2149e7"
+        },
+        {
+          "path": "research/calculator_checks.json",
+          "sha256": "39bfe7e61a74b270f52dd0b824ea798ae55e50efca0ac9ed60d28f8100fbb17b"
+        }
+      ],
+      "parameters": {
+        "seed": 101,
+        "orders": 4,
+        "pmpnn": 6,
+        "lm": 1,
+        "temperature": 0.8,
+        "epitope": "IL-36R interface",
+        "region": "hcdr3"
+      },
+      "seed": null,
+      "depends_on": [
+        "ALT_PREP"
+      ],
+      "outputs": [
+        {
+          "path": "results/il36r_results/raw/design_b_samples.csv"
+        }
+      ],
+      "required_endpoints": [
+        "E1_validity",
+        "E2_recovery"
+      ],
+      "kind": "manual"
+    },
+    {
+      "id": "DESIGN_C",
+      "workflow": "C_CONSERVATIVE",
+      "operation": "restricted_mutation_optimization",
+      "tool": "verified local code",
+      "version": "phase-v1",
+      "inputs": [
+        {
+          "path": "configs/frozen_settings.json",
+          "sha256": "2710137003a347c830a766eb2af5f34548d754e1bee6a062391961d72e2149e7"
+        },
+        {
+          "path": "research/calculator_checks.json",
+          "sha256": "39bfe7e61a74b270f52dd0b824ea798ae55e50efca0ac9ed60d28f8100fbb17b"
+        }
+      ],
+      "parameters": {
+        "scope": "single-CDR minimal substitutions",
+        "label": "optimization_not_denovo"
+      },
+      "seed": null,
+      "depends_on": [
+        "ALT_PREP"
+      ],
+      "outputs": [
+        {
+          "path": "results/il36r_results/raw/design_c_variants.csv"
+        }
+      ],
+      "required_endpoints": [
+        "E1_validity",
+        "E4_selection"
+      ],
+      "kind": "manual"
+    },
+    {
+      "id": "PANEL_ALT",
+      "workflow": "EVAL_LOCAL",
+      "operation": "build_distinct_panel",
+      "tool": "verified local code",
+      "version": "phase-v1",
+      "inputs": [
+        {
+          "path": "configs/frozen_settings.json",
+          "sha256": "2710137003a347c830a766eb2af5f34548d754e1bee6a062391961d72e2149e7"
+        },
+        {
+          "path": "research/calculator_checks.json",
+          "sha256": "39bfe7e61a74b270f52dd0b824ea798ae55e50efca0ac9ed60d28f8100fbb17b"
+        }
+      ],
+      "parameters": {
+        "ceiling": 24,
+        "native": 1,
+        "dedup": true
+      },
+      "seed": null,
+      "depends_on": [
+        "DESIGN_A",
+        "DESIGN_B",
+        "DESIGN_C"
+      ],
+      "outputs": [
+        {
+          "path": "results/il36r_results/raw/alt_panel.json"
+        }
+      ],
+      "required_endpoints": [
+        "E4_selection"
+      ],
+      "kind": "manual"
+    },
+    {
+      "id": "EVAL_ABB2",
+      "workflow": "EVAL_LOCAL",
+      "operation": "abb2_native_first",
+      "tool": "ABB2 local",
+      "version": "rl_structure",
+      "inputs": [
+        {
+          "path": "configs/frozen_settings.json",
+          "sha256": "2710137003a347c830a766eb2af5f34548d754e1bee6a062391961d72e2149e7"
+        },
+        {
+          "path": "research/calculator_checks.json",
+          "sha256": "39bfe7e61a74b270f52dd0b824ea798ae55e50efca0ac9ed60d28f8100fbb17b"
+        }
+      ],
+      "parameters": {
+        "native_first": true,
+        "band": {
+          "perCDR": 0.5,
+          "Fv": 0.3
+        }
+      },
+      "seed": null,
+      "depends_on": [
+        "PANEL_ALT"
+      ],
+      "outputs": [
+        {
+          "path": "results/il36r_results/raw/abb2_alt_scrmsd.json"
+        }
+      ],
+      "required_endpoints": [
+        "E3_consistency"
+      ],
+      "kind": "manual"
+    },
+    {
+      "id": "EVAL_ABB3",
+      "workflow": "EVAL_LOCAL",
+      "operation": "abb3_native_first",
+      "tool": "ABB3 local",
+      "version": "igdesign",
+      "inputs": [
+        {
+          "path": "configs/frozen_settings.json",
+          "sha256": "2710137003a347c830a766eb2af5f34548d754e1bee6a062391961d72e2149e7"
+        },
+        {
+          "path": "research/calculator_checks.json",
+          "sha256": "39bfe7e61a74b270f52dd0b824ea798ae55e50efca0ac9ed60d28f8100fbb17b"
+        }
+      ],
+      "parameters": {
+        "native_first": true,
+        "status": "qualified_or_blocked"
+      },
+      "seed": null,
+      "depends_on": [
+        "PANEL_ALT"
+      ],
+      "outputs": [
+        {
+          "path": "results/il36r_results/raw/abb3_alt_scrmsd.json"
+        }
+      ],
+      "required_endpoints": [
+        "E3_consistency"
+      ],
+      "kind": "manual"
+    },
+    {
+      "id": "PACKAGE_ALT",
+      "workflow": "EVAL_LOCAL",
+      "operation": "package_new_bundle",
+      "tool": "verified local code",
+      "version": "phase-v1",
+      "inputs": [
+        {
+          "path": "configs/frozen_settings.json",
+          "sha256": "2710137003a347c830a766eb2af5f34548d754e1bee6a062391961d72e2149e7"
+        },
+        {
+          "path": "research/calculator_checks.json",
+          "sha256": "39bfe7e61a74b270f52dd0b824ea798ae55e50efca0ac9ed60d28f8100fbb17b"
+        }
+      ],
+      "parameters": {
+        "lineage": "prior bundle preserved"
+      },
+      "seed": null,
+      "depends_on": [
+        "EVAL_ABB2",
+        "EVAL_ABB3"
+      ],
+      "outputs": [
+        {
+          "path": "results/il36r_results/designed_sequences.fasta"
+        },
+        {
+          "path": "results/il36r_results/shortlist.csv"
+        },
+        {
+          "path": "results/il36r_results/metrics.json"
+        },
+        {
+          "path": "results/il36r_results/benchmark_comparison.csv"
+        },
+        {
+          "path": "results/il36r_results/report.md"
+        }
+      ],
+      "required_endpoints": [
+        "E4_selection"
+      ],
+      "kind": "manual"
+    }
+  ]
+}

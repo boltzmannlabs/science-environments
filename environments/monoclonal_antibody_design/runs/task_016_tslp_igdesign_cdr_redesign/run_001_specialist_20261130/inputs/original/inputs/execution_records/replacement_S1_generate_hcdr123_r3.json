@@ -1,0 +1,65 @@
+{
+  "id": "S1_generate_hcdr123_r3",
+  "workflow": "wfA_crystal_reference",
+  "operation": "IgDesign masked native reconstruction HCDR123 scope",
+  "tool": "local igdesign predict.py",
+  "version": "igdesign @70431eef; conda igdesign torch 2.15",
+  "inputs": [
+    {
+      "path": "inputs/execution_records/stage_manifest.json",
+      "sha256": "fbc325aea59c0905444f1db3f50f6564879f18b0c04b0556f0081645745bc4c3"
+    },
+    {
+      "path": "inputs/5J13.pdb",
+      "sha256": "6dbdb53362106b3f31cbeeca12848a1f7295270f31afb99d123d3e12e36a02f3"
+    }
+  ],
+  "parameters": {
+    "tool": "IgDesign @70431eef LMDesign+IgMPNN ACVR2B ckpts",
+    "budget": "10x10x1=100 samples/scope",
+    "temperatures": [
+      0.5,
+      0.5
+    ],
+    "independent_loss": true,
+    "condition_on_light_chain": true,
+    "condition_on_antigen": true,
+    "predict_light_chain": false,
+    "epitope": "all",
+    "memory_safe": "fp16 patch recipe run_igdesign_mmap.py",
+    "scopes": [
+      "HCDR3",
+      "HCDR123"
+    ],
+    "driver": "task-owned code/stage_driver.py via compatibility entry point",
+    "driver_revision": "torch weights_only=False for trusted benchmark checkpoint"
+  },
+  "seed": 0,
+  "depends_on": [
+    "S0_identity_freeze"
+  ],
+  "outputs": [
+    {
+      "path": "raw/hcdr123_samples_r3.csv"
+    },
+    {
+      "path": "raw/hcdr123_aar_r3.json"
+    }
+  ],
+  "required_endpoints": [
+    "aar"
+  ],
+  "kind": "local",
+  "command": [
+    "/home/boltzmann10/anaconda3/envs/igdesign/bin/python",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/stage_driver.py",
+    "S1_generate_hcdr123"
+  ],
+  "cwd": ".",
+  "resources": {
+    "cpu": 4,
+    "ram_mb": 6000,
+    "gpu": true,
+    "gpu_mb": 20000
+  }
+}

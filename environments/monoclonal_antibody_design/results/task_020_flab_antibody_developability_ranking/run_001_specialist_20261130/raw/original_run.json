@@ -1,0 +1,380 @@
+{
+  "task_id": "task_020_flab_antibody_developability_ranking",
+  "run_id": "run_001_subagent_20261129T105945Z",
+  "workflow_id": "G1_progen2_small+G2_esm2_150m",
+  "created_utc": "2026-11-29T13:55:59.980042+00:00",
+  "state": "scientific_complete_pending_independent_review",
+  "paths": {
+    "src": "src/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z",
+    "results": "results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z"
+  },
+  "inputs": {
+    "task_file": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_020_flab_antibody_developability_ranking.md",
+    "task_sha256": "395545bc04384817d8bf8e719d96443e31e5fd3bfe7ba12af691b79b7691b517",
+    "benchmark_file": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_020_flab_antibody_developability_ranking/reference.md",
+    "benchmark_sha256": "669070085bf802bc88cd3e3b859bcf0de6e6e1816a2dbd7684eb5f6522cbd7b2",
+    "source_csv_sha256": "7ec320e663f01f1bfeee9c62eb2520d602a11e3cf12d8ca93a714e89ccb48e4b",
+    "scoring_panel_sha256": "9fc30db0c1b3a6db17241599e45c6ec273a9823eb563d8867b3638952822ac46",
+    "evaluation_labels_sha256": "7e8ccc92391a0c23e867e1385dd1ed20064b1420ec37d80d317487d1276a7146"
+  },
+  "preparation": {
+    "rows": 4275,
+    "complete_pairs": 4275,
+    "unique_pairs": 4275,
+    "metadata_discrepancy": "source metadata 4276 vs verified actual 4275",
+    "label_policy": "evaluator-only; joined once after frozen rankings; exposure disclosed in report.md",
+    "freeze_utc": "2026-11-29T13:51:22.831763+00:00"
+  },
+  "records": [
+    {
+      "id": "C01",
+      "tool": "score_panel.py",
+      "source": "open-source FLAb pinned protocol; public HF weights",
+      "inputs": {
+        "panel": "src/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/inputs/scoring_panel/panel_unlabeled.csv",
+        "weights_G1": "weights/progen2-small/model.safetensors",
+        "weights_G2": "weights/esm2_t30_150M_UR50D/model.safetensors"
+      },
+      "parameters": {
+        "methods": [
+          "G1_progen2_small",
+          "G2_esm2_150m"
+        ],
+        "shards": 9,
+        "seed": 42,
+        "chain": "separate_average"
+      },
+      "outputs": {
+        "shards": "results/.../raw/scores_*.csv"
+      }
+    },
+    {
+      "id": "C02",
+      "tool": "freeze_ranks.py",
+      "source": "MAIN code",
+      "inputs": {
+        "scores": "@raw/scores_*.csv"
+      },
+      "parameters": {
+        "rule": "20 lowest mean_ppl, tie by source_row"
+      },
+      "outputs": {
+        "manifest": "@raw/ranking_freeze_manifest.json"
+      }
+    },
+    {
+      "id": "C03",
+      "tool": "evaluate.py",
+      "source": "MAIN scipy.stats calculator",
+      "inputs": {
+        "labels": "@src/inputs/evaluation_labels/labels_restricted.csv",
+        "frozen": "@raw/ranking_freeze_manifest.json"
+      },
+      "parameters": {
+        "pearson": "pearsonr",
+        "spearman": "spearmanr",
+        "kendall": "kendalltau(variant=b)"
+      },
+      "outputs": {
+        "native": "@raw/evaluation_native.json"
+      }
+    }
+  ],
+  "by_record": {
+    "C01": {
+      "G1_weights_sha256": "12b6d31fa3127e4c68ca488a322980e39cb3e1d406d6362d2d8fe273725bff79",
+      "G2_weights_sha256": "c3f1da8aea53bddd32c246c86168c23b9fd72341fb9db9a94436f855f5053566"
+    }
+  },
+  "stages": [
+    {
+      "id": "RESEARCH",
+      "result": "antibody-specialist-v2 -> coordinator -> 5 leaves; 50 findings dispositioned"
+    },
+    {
+      "id": "SCORE_G1",
+      "result": "4275/4275 scored, 0 failed",
+      "evidence": {
+        "shards": [
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/raw/scores_G1_progen2_small_0000_0500.csv",
+            "sha256": "497c560cf1f680139a46c700cb4d020fecbb048353661014c0658a82a682046d"
+          },
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/raw/scores_G1_progen2_small_0500_1000.csv",
+            "sha256": "4bfd73a09312ef38b2da63366f0d7b69df33a56f8060d4a90ae2b029043a35f1"
+          },
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/raw/scores_G1_progen2_small_1000_1500.csv",
+            "sha256": "c07e647c53b8f52d2a77ebeb3ef4cd7efd2574c85a36c98438b791bbfbd781b5"
+          },
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/raw/scores_G1_progen2_small_1500_2000.csv",
+            "sha256": "a19a05bbd675eeaccb0b8f176851d0f8f284d7ccaf81afb31807f33e75109266"
+          },
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/raw/scores_G1_progen2_small_2000_2500.csv",
+            "sha256": "e0fb7af0efe87089397b41117a69a4bc0ef05c0808221688c3894a59f4241dd4"
+          },
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/raw/scores_G1_progen2_small_2500_3000.csv",
+            "sha256": "6d68f0a6bd710087a63ae8b9e5927dbd88b59e0d57321e28781adeffece39730"
+          },
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/raw/scores_G1_progen2_small_3000_3500.csv",
+            "sha256": "86c27bfef50f13266b2abb6b362aade0c80211f10f497dfabaa3b23e437a67f7"
+          },
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/raw/scores_G1_progen2_small_3500_4000.csv",
+            "sha256": "6d1080e3402092df3daa0c5dd3c2c4da2e8fd4ae0d354bde049b387edf420cdb"
+          },
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/raw/scores_G1_progen2_small_4000_4275.csv",
+            "sha256": "1562459f18ee6591ff72b379400faffb6b0e32162a3f937074c08a58fddbafee"
+          }
+        ],
+        "scored": 4275,
+        "failed": 0,
+        "failed_rows": [],
+        "pred_sha256": "53c7627dc9dd10ccecbba08027aeccf4731729e8d42d6679fa57c8b65a62fd25",
+        "top20_sha256": "e2e41e176ac4e31d1a688e4da87db46f0bc99dffb3a7841d8fa283f23b21eb1d",
+        "top20_row_ids": [
+          "row_00519",
+          "row_01063",
+          "row_01062",
+          "row_03242",
+          "row_03247",
+          "row_02297",
+          "row_03246",
+          "row_02296",
+          "row_01849",
+          "row_03245",
+          "row_03285",
+          "row_02851",
+          "row_03283",
+          "row_03270",
+          "row_03273",
+          "row_02850",
+          "row_00609",
+          "row_03286",
+          "row_00596",
+          "row_01847"
+        ]
+      }
+    },
+    {
+      "id": "SCORE_G2",
+      "result": "4275/4275 scored, 0 failed",
+      "evidence": {
+        "shards": [
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/raw/scores_G2_esm2_150m_0000_0500.csv",
+            "sha256": "d448c96b690c0ea9a78efdca1fc055d09a463e1a99ec19a12c1ade48685fbb11"
+          },
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/raw/scores_G2_esm2_150m_0500_1000.csv",
+            "sha256": "07ff834109fdddb17550a6de9f49d8dc5054861f958a8ca83a639072ee4ea7c3"
+          },
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/raw/scores_G2_esm2_150m_1000_1500.csv",
+            "sha256": "87bc823ac2f86c25cc34125e32ed0a735dbad3ddd96d90e6900b7c0e571f8b48"
+          },
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/raw/scores_G2_esm2_150m_1500_2000.csv",
+            "sha256": "284f688cb95d58dd84cdf2f88bd24d289a5896211b9d8b00e10772709b0343b8"
+          },
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/raw/scores_G2_esm2_150m_2000_2500.csv",
+            "sha256": "3b07ff7c1bef7c66160775805a56de9352e5b7184a66b348501c76b3f6723de5"
+          },
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/raw/scores_G2_esm2_150m_2500_3000.csv",
+            "sha256": "a03b276601088864dde36ebf0cb594f6c824907803eb21c9ba3f1a83b6cb2783"
+          },
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/raw/scores_G2_esm2_150m_3000_3500.csv",
+            "sha256": "0bc8b88b6750ad985c5a9cb4e453497f72b09ca3a87051d43a395b33d74fe769"
+          },
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/raw/scores_G2_esm2_150m_3500_4000.csv",
+            "sha256": "3dbe36c3df813ebcfa57943f116b092dee29c007371d158284a388b68eefe41a"
+          },
+          {
+            "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/raw/scores_G2_esm2_150m_4000_4275.csv",
+            "sha256": "82f5f7592b14fcb641d060c06c4e96b5afcd952a27dc7b4ea7a57c7de22aa5f3"
+          }
+        ],
+        "scored": 4275,
+        "failed": 0,
+        "failed_rows": [],
+        "pred_sha256": "17b1da8bb44c6c604065e11bc565405d9eb7c423aebb972211c029747330c4ec",
+        "top20_sha256": "1d159283992ccef68cb0abfe7fdf4839b177644646b8743085e7966b9bc2edd5",
+        "top20_row_ids": [
+          "row_03805",
+          "row_01339",
+          "row_03802",
+          "row_03285",
+          "row_03816",
+          "row_01345",
+          "row_03270",
+          "row_03246",
+          "row_03272",
+          "row_03035",
+          "row_02310",
+          "row_03817",
+          "row_03026",
+          "row_03273",
+          "row_03037",
+          "row_03275",
+          "row_02772",
+          "row_03281",
+          "row_03818",
+          "row_00075"
+        ]
+      }
+    },
+    {
+      "id": "FREEZE_RANK",
+      "result": "frozen before label join; top20 overlap 4",
+      "evidence": {
+        "sha256": "8292d4a16f84990d03d0c1d3eba8bd3a0f8b2661863c01de3e5d37f958a6475d"
+      }
+    },
+    {
+      "id": "EVAL_LABELS",
+      "result": "signed correlations with CIs; published comparator recorded",
+      "evidence": {
+        "sha256": "1334b2ecf1a6c097bc4cb38720e46ecc6a17195aa3b43637e75747ca56cee0df",
+        "metrics": [
+          {
+            "method": "G1_progen2_small",
+            "metric": "pearson_r",
+            "value": "-0.3180361462300075"
+          },
+          {
+            "method": "G1_progen2_small",
+            "metric": "spearman_rho",
+            "value": "-0.3863376026690142"
+          },
+          {
+            "method": "G1_progen2_small",
+            "metric": "kendall_tau_b",
+            "value": "-0.2637635125231996"
+          },
+          {
+            "method": "G1_progen2_small",
+            "metric": "scored_count",
+            "value": "4275"
+          },
+          {
+            "method": "G1_progen2_small",
+            "metric": "failed_count",
+            "value": "0"
+          },
+          {
+            "method": "G1_progen2_small",
+            "metric": "matched_count",
+            "value": "4275"
+          },
+          {
+            "method": "G2_esm2_150m",
+            "metric": "pearson_r",
+            "value": "-0.4646938400185276"
+          },
+          {
+            "method": "G2_esm2_150m",
+            "metric": "spearman_rho",
+            "value": "-0.44201811761428306"
+          },
+          {
+            "method": "G2_esm2_150m",
+            "metric": "kendall_tau_b",
+            "value": "-0.3003069091074265"
+          },
+          {
+            "method": "G2_esm2_150m",
+            "metric": "scored_count",
+            "value": "4275"
+          },
+          {
+            "method": "G2_esm2_150m",
+            "metric": "failed_count",
+            "value": "0"
+          },
+          {
+            "method": "G2_esm2_150m",
+            "metric": "matched_count",
+            "value": "4275"
+          }
+        ]
+      }
+    }
+  ],
+  "outcome": {
+    "primary_G1_favorable_orientation": {
+      "pearson": 0.3180361462300075,
+      "spearman": 0.3863376026690142,
+      "kendall": 0.2637635125231996
+    },
+    "published_reference": {
+      "pearson": 0.5616031881352544,
+      "spearman": 0.44928031569009264,
+      "kendall": 0.30744769422800594
+    },
+    "interpretation": "real shortfall vs published ProGen2-Small; G2 independent arm has no published Koenig G6 reference"
+  },
+  "artifacts": {
+    "report.md": {
+      "path": "results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/report.md",
+      "sha256": "efe199576f550e1912b9d85cbb4ccd9f5a0b51cf945d9c0791f7f14f056a65bb"
+    },
+    "candidates.csv": {
+      "path": "results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/candidates.csv",
+      "sha256": "db6872cfbc8cd16797e1e62557f1dc9e11e52e47042995200ebd941409c06a63"
+    },
+    "shortlist.csv": {
+      "path": "results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/shortlist.csv",
+      "sha256": "fadf68f09022c8b9c1baea79317c1dfa821a37974d0d775ce9aff729f11e0a71"
+    },
+    "sequences.fasta": {
+      "path": "results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/sequences.fasta",
+      "sha256": "5c1d6342c414398150e72bb51c37aa7004d5176135c860b9c7825c577480725c"
+    },
+    "metrics.csv": {
+      "path": "results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/metrics.csv",
+      "sha256": "72693468f81090c82dce226e5643dc94012d7371a17a17421c96e6709cef1452"
+    },
+    "benchmark_comparison.csv": {
+      "path": "results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/benchmark_comparison.csv",
+      "sha256": "ecdb7229b9bfb5853f80c8de76c7c1bf672f0c9945996d1b30ea402dc7da2c15"
+    },
+    "ranking_freeze_manifest.json": {
+      "path": "results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/raw/ranking_freeze_manifest.json",
+      "sha256": "8292d4a16f84990d03d0c1d3eba8bd3a0f8b2661863c01de3e5d37f958a6475d"
+    },
+    "evaluation_native.json": {
+      "path": "results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/raw/evaluation_native.json",
+      "sha256": "1334b2ecf1a6c097bc4cb38720e46ecc6a17195aa3b43637e75747ca56cee0df"
+    },
+    "method_freeze.json": {
+      "path": "src/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/code/method_freeze.json",
+      "sha256": "605d986b4395573024a0a906fe0f0d32d415d26d342e358a88bc9fc22e94fe24"
+    },
+    "score_panel.py": {
+      "path": "src/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/code/score_panel.py",
+      "sha256": "c8832bca1905c18614b01b410f73ae476e08d7a0dac60da7cfc6b2305085b605"
+    },
+    "panel_unlabeled.csv": {
+      "path": "src/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/inputs/scoring_panel/panel_unlabeled.csv",
+      "sha256": "9fc30db0c1b3a6db17241599e45c6ec273a9823eb563d8867b3638952822ac46"
+    },
+    "labels_restricted.csv": {
+      "path": "src/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/inputs/evaluation_labels/labels_restricted.csv",
+      "sha256": "7e8ccc92391a0c23e867e1385dd1ed20064b1420ec37d80d317487d1276a7146"
+    }
+  },
+  "deviations": [
+    "Public HF checkpoint replaces unavailable FLAb-documented local checkpoint path; chain/perplexity protocol matched.",
+    "Pinned upstream ProGen2 adapter syntax defect and transformers runtime incompatibility required MAIN-local compatibility fixes; failed attempts retained."
+  ]
+}

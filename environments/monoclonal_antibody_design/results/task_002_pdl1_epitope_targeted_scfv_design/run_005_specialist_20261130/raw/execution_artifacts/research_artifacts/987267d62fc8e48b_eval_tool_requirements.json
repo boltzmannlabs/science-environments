@@ -1,0 +1,150 @@
+{
+  "schema_version": "eval-tool-requirements-v1",
+  "task_id": "task_002_pdl1_epitope_targeted_scfv_design",
+  "run_id": "task2_subagent_research_20261123",
+  "phase": "research",
+  "worker": "monoclonal-benchmark-analyst",
+  "scientific_execution_performed": false,
+  "forward_to": "antibody-tool-scout (via monoclonal-research-coordinator)",
+  "instructions_for_scout": "Research and shortlist MAIN-accessible tools for each capability below. Do NOT execute, submit, poll, upload or download any candidate data. Cite tool names from the environment's recorded tool status/catalog; mark coverage as fully/partially/not covered only for what you can verify. Catalog entries in research/tool_catalog.boltzmann.json are an 'installed_catalog_only' scaffold (status=scaffold, all entries contract_status=needs_audit, output unverified); they are NOT evidence of a live working tool. Priority order: task-compatible Boltzmann tools, then ToolUniverse, then open source.",
+  "catalog_state_observed": {
+    "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task2_subagent/research/tool_catalog.boltzmann.json",
+    "catalog_status": "scaffold",
+    "catalog_status_note": "description: 'Machine-contract scaffold. Entries are intentionally incomplete until source-backed audit is performed'",
+    "state": "installed_catalog_only",
+    "tools_total": 116,
+    "evaluation_tools_present_with_status": {
+      "Boltz2": {"status": "active", "contract_status": "needs_audit", "output_verification": "unverified", "module": "protein-structure-prediction"},
+      "ipsae-protein": {"status": "active", "contract_status": "needs_audit", "output_verification": "unverified", "module": "protein-structure-prediction", "note": "required_fields=[], payload_shape={}, polling statuses empty; no documented contract"},
+      "Prodigy": {"status": "active", "contract_status": "needs_audit", "output_verification": "unverified", "module": "protein-toolbox"},
+      "tm_align": {"status": "active", "contract_status": "needs_audit", "output_verification": "unverified", "module": "protein-toolbox"},
+      "Antibody_Numbering": {"status": "active", "contract_status": "needs_audit", "output_verification": "unverified", "module": "protein-toolbox"},
+      "Antibody_Prediction": {"status": "active", "contract_status": "needs_audit", "output_verification": "unverified", "module": "protein-property-prediction"}
+    },
+    "absent_from_catalog": ["interface similarity (IS)", "DockQ", "DockQ-style interface accuracy", "stability/binding ddg", "glycosylation-aware interface assessment", "sequence liability/developability scan beyond Antibody_Prediction", "Kabsch RMSD / per-CDR RMSD calculator (only local scripts exist)"]
+  },
+  "required_capabilities": [
+    {
+      "capability_id": "ET-01",
+      "priority": "REQUIRED",
+      "criterion": "a) Paired-domain integrity",
+      "measurement": "Framework edit check: residue-by-residue identity outside declared CDR boundaries; VH-linker-VL order; linker byte-exact AGGGGSGGGGSGGGS (15 aa); CDR lengths [8,8,13,6,6,9] under chain-local 1-based numbering (VH 1-120, VL 1-107 after linker removal); declared boundaries H1 26-33, H2 51-58, H3 97-109, L1 24-29, L2 50-55, L3 89-97 (prep_record.json) — OR the IMGT-mapped boundaries MAIN freezes before design; one definition must be frozen and used for every candidate, the H5 control and every calculator.",
+      "required_inputs": "Candidate full scFv sequence(s); declared framework sequence (study trastuzumab scFv, germinal_scfv_framework.pdb, Germinal commit 1e1c1a5b…); frozen CDR boundary map; linker literal.",
+      "required_outputs": "Per candidate: n_framework_edits (count), edit positions, VH/linker/VL boundary offsets, linker_match (bool), CDR length vector, pass/fail vs declared constraints. Machine-readable (CSV/JSON).",
+      "currently_known_providing_tool": "None in the recorded Boltzmann/ToolUniverse catalog. Local: Antibody_Numbering (Boltzmann, needs_audit) can supply a numbering scheme; the constraint check itself is a sequence comparison (deterministic, CPU-only). Prior campaigns used ad-hoc Python (e.g. /home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_002_pdl1_epitope_targeted_scfv_design/generation/wc_postprocess.py, historical evidence only).",
+      "coverage_status": "not_covered_by_recorded_tool",
+      "notes": "Local geometry of the VH/VL arrangement (e.g. elbow, packing) is only obtainable from a predicted structure; if MAIN wants it, it derives from ET-04 outputs with a declared definition — no tool in the catalog provides a 'VH/VL arrangement quality' score."
+    },
+    {
+      "capability_id": "ET-02",
+      "priority": "REQUIRED",
+      "criterion": "b) Interface confidence",
+      "measurement": "ipTM (unitless, 0-1, higher better), complex pLDDT (0-1), interface PAE (Angstrom, lower better) and chain/CDR-resolved pLDDT for the scFv x PD-L1 complex. Same predictor, same construct convention (entity split), same seed policy, same MSA policy for ALL candidates AND the H5 control arm.",
+      "required_inputs": "Protein sequences: PD-L1 (114 aa V-like domain) + VH + VL as separate entities, OR intact scFv — one convention frozen; prior evidence shows split vs intact flips epitope-engagement conclusions (ipTM 0.701 intact vs 0.890 split, Nov 20 scope audit) so the convention must be frozen and recorded.",
+      "required_outputs": "Per complex: ipTM, pTM, complex pLDDT, per-residue pLDDT (npz/csv), PAE matrix (npz), PDB/CIF model(s), seed, model version, MSA setting. Raw archives retained so PAE-derived metrics can be recomputed.",
+      "currently_known_providing_tool": "Boltz2 (Boltzmann, protein-structure-prediction, needs_audit/unverified in catalog) — historically executed via Boltzmann in run_001/run_003 (hosted) and locally (Boltz2 2.2.1) in Nov 19/Nov 20 campaigns. Alternative predictor: local Protenix 2.0.0 (/home/boltzmann10/Protenix_fresh_official) used for second-predictor agreement in Nov 20 campaign (P-B), not a Boltzmann tool.",
+      "coverage_status": "partially_covered",
+      "notes": "Coverage is 'partial' because the catalog contract is unaudited and per-CDR-resolved pLDDT requires a residue-index mapping step after prediction. ipTM/PAE are model confidence, NOT experimental affinity."
+    },
+    {
+      "capability_id": "ET-03",
+      "priority": "REQUIRED",
+      "criterion": "c) Epitope engagement",
+      "measurement": "Mapped contacts (heavy atoms within a declared cutoff), interface area dSASA (Angstrom^2; SASA(complex) - sum SASA(isolated chains)), H-bonds (declared donor-acceptor distance/angle rule), clashes (declared vdW overlap threshold), hotspot recovery against declared hotspot set, epitope coverage against the declared epitope set. Definitions to freeze (adopt Nov 20 frozen P-A definitions or declare alternatives): contacts <=4.5 A heavy-atom; H-bond = donor-acceptor <=3.5 A with angle >=90 deg heavy-atom proxy; clash = inter-chain vdW overlap >=1.0 A; dSASA via freesasa + Biopython 1.84. Epitope set MUST be declared in one numbering scheme: 5 hotspots A37/A39/A41/A96/A98 (+ A40 constraint residue) in Germinal numbering = saved runs' 28-residue 4.5 A shell list; Nov 20 used a 6-residue set incl. A40.",
+      "required_inputs": "Predicted complex structure(s) (from ET-02) with explicit chain labels and residue numbering; declared epitope/hotspot list; target construct with FULL context (chain B VHH-like seed handling declared); glycosylation context stated (N35 glycosite = A18 Germinal numbering, not occluding).",
+      "required_outputs": "Per complex: n contacts, contacting residue pairs (chain:res), dSASA per chain and total, n H-bonds with donor/acceptor, n clash pairs + max overlap, hotspot hits (list), epitope coverage fraction with denominator and cutoff. Machine-readable.",
+      "currently_known_providing_tool": "Prodigy (Boltzmann protein-toolbox, needs_audit) returns interface residues (+ affinity, which is out of scope and must not be reported as binding evidence). Local frozen calculators exist from Nov 20 (freesasa + Biopython NeighborSearch, /home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_002_pdl1_epitope_targeted_scfv_design/continuation_20261120/pa_interface_analysis.py; heavy-atom contact scorer code/score_candidates_v2.py in saved runs). No Boltzmann/ToolUniverse tool provides dSASA/H-bond/clash in the catalog.",
+      "coverage_status": "partially_covered",
+      "notes": "PDBePISA_get_interfaces / PDBe_KB_get_interface_residues (ToolUniverse) apply only to deposited PDB entries — reference use (35TL), not arbitrary models. Accessibility must be assessed on the full target context; a cropped antigen changes the answer."
+    },
+    {
+      "capability_id": "ET-04",
+      "priority": "REQUIRED",
+      "criterion": "d) Structural agreement — H5 RECONSTRUCTION ARM ONLY",
+      "measurement": "Global C-alpha RMSD (Angstrom, lower better) of a predictor's H5+PD-L1 complex model versus independent experimental 35TL coordinates, plus per-CDR C-alpha RMSD (H1/H2/H3/L1/L2/L3) and PD-L1 interface-residue recovery, under ONE frozen alignment/matching protocol. Two protocols exist in prior evidence and are NOT interchangeable: (P1) global single Kabsch superposition over all observed residues, sequence-anchored mapping, 334 residues (saved run_001 H5 control: 2.05 A); (P2) Kabsch on PD-L1 chain A then position-matched antibody RMSD (local Boltz2 2.2.1: 14.942 A antibody, 12.716 A whole complex). The published AF3 1.25 A alignment protocol is UNVERIFIED (paper methods/SI not yet obtained). MAIN must freeze ONE protocol and report the other, if computed, under its own metric name.",
+      "required_inputs": "H5 VH/VL/PD-L1 sequences (evaluation-only input; task002_h5_pdl1.fasta or h5_sequences.json), experimental 35TL coordinates (evaluation-only: eval_35TL_experimental.pdb sha cffc4623…), explicit residue correspondence map (35TL chains B/C include CH1/CL; predicted constructs are V-domain only), CDR boundary map.",
+      "required_outputs": "global_ca_rmsd (A), per_cdr_ca_rmsd (A) x6, n residues matched, PD-L1 interface recovery (n/N, fraction), ipTM/pLDDT of the reconstruction model, predictor + version + seed, alignment protocol identifier, residue map file.",
+      "currently_known_providing_tool": "tm_align (Boltzmann protein-toolbox, needs_audit) — limitation: first chain of each structure only, so complex-level and per-CDR RMSD require per-chain prepared inputs or a local Kabsch calculator. Local verified calculators: /home/boltzmann10/shared_metric_tools/metrics.py (Kabsch rmsd/tm/lddt) and the saved script src/task_002…/run_001_antibmpnn_sequence_only/code/historical_shared/h5_reconstruction_control_v3.py (protocol P1).",
+      "coverage_status": "partially_covered",
+      "notes": "NOT APPLICABLE to new candidate sequences: no independent experimental structure exists for them; candidate-vs-H5 structural distance is a different measurement (model agreement / relative placement), must be labelled as such, never as 'accuracy'. DockQ requires native + valid chain map: available for the H5 arm only; no DockQ tool in catalog (open-source wallnerlab/DockQ if MAIN wants it; label version)."
+    },
+    {
+      "capability_id": "ET-05",
+      "priority": "REQUIRED",
+      "criterion": "e) Novelty — CDR identity (new measurement, declared comparator and scope)",
+      "measurement": "Per-candidate strict residue identity (fraction, 0-1) over all six CDRs (Germinal lengths [8,8,13,6,6,9]) vs a DECLARED comparator: (i) H5 (single published antibody) and/or (ii) a named sequence database with version and search scope (e.g. SAbDab release). The paper's ~40% / <52% is a cohort aggregate to 'known sequences' across the PD-L1/IL3 context and is CONTEXT ONLY — never a threshold, never an eligibility band (scope_error_audit.md: a prior [0.40,0.52) band was ruled a PROTOCOL SCOPE ERROR).",
+      "required_inputs": "Candidate scFv sequences; comparator sequences (H5 VH/VL; database); frozen CDR definition and numbering scheme.",
+      "required_outputs": "Per candidate: identity_vs_h5_all6 (fraction), per-CDR identity, database-search max identity with database name/version/date and search scope; novelty label 'reporting only'.",
+      "currently_known_providing_tool": "Local: /home/boltzmann10/shared_metric_tools/id35tl.py (CDR identity vs H5; verified on disk in prior campaigns); Antibody_Numbering (Boltzmann, needs_audit) for numbering maps. Database search: ToolUniverse SAbDab/TheraSAbDab lookups exist as metadata (reference retrieval); no CDR-database alignment tool is recorded — likely needs open source (ANARCI + SAbDab dump) which is NOT in the catalog.",
+      "coverage_status": "partially_covered",
+      "notes": "Novelty alone does not prove binding (task file)."
+    },
+    {
+      "capability_id": "ET-06",
+      "priority": "REQUIRED",
+      "criterion": "e) Novelty — interface similarity IS",
+      "measurement": "Interface similarity (IS) to known complexes under the Germinal paper's IS definition and known-complex database. Published 'IS <= 0.2' is a novelty filter boundary in the paper; it is applicable to new candidates ONLY with the study's calculator + database version (or a reimplementation explicitly labelled and validated).",
+      "required_inputs": "Candidate complex model; study IS calculator identity + database version (currently UNKNOWN).",
+      "required_outputs": "IS score per candidate with calculator identity/version and database version, OR an explicit 'unavailable' row.",
+      "currently_known_providing_tool": null,
+      "coverage_status": "not_covered",
+      "notes": "No IS tool in Boltzmann/ToolUniverse catalog (confirmed: run_001/002/003 comparison CSV states 'IS metric implementation unavailable in Boltzmann/ToolUniverse set'). ipSAE (ipsae-protein) is an interface-CONFIDENCE score, not IS — do NOT substitute (U1 in w_tool_discovery.md). Scout: identify the study's IS implementation (Germinal repo / SI, PMC13366713); if not obtainable, IS stays 'unavailable'."
+    },
+    {
+      "capability_id": "ET-07",
+      "priority": "REQUIRED",
+      "criterion": "e) Sequence liabilities",
+      "measurement": "Sequence liability flags: deamidation (NG/NS), isomerization (DG/DS), oxidation (Met, exposed Trp), N-glycosylation sequons (NXT/NXS) in CDRs, free cysteine, unpaired Cys, N-terminal glutamine, hydrophobic patches in CDRs, and CDR lengths vs germline; humanness/germline-origin assignment if MAIN chooses (reporting only). Definitions and rule list must be declared.",
+      "required_inputs": "Candidate scFv sequences (full, with VH/linker/VL boundaries).",
+      "required_outputs": "Per candidate: liability list (type, position, chain, residue), count, pass/fail vs MAIN's declared hard rules (if any), germline/humanness annotations if computed.",
+      "currently_known_providing_tool": "Partially: Antibody_Prediction (Boltzmann protein-property-prediction, needs_audit) covers thermal stability/solubility/CDR property predictions (developability estimates, not liability rules). No sequence-liability scanner in catalog. Open-source: BioPhi / abYsis-style rules / ANARCI germline assignment — not recorded.",
+      "coverage_status": "partially_covered",
+      "notes": "Developability estimates are predictions, not experimental liabilities."
+    },
+    {
+      "capability_id": "ET-08",
+      "priority": "NICE-TO-HAVE",
+      "criterion": "b) Interface confidence (complementary)",
+      "measurement": "ipSAE (standard, cutoffs 10/15 A) per chain pair (AB, AC) from Boltz2 PAE — interface confidence, distinct scale from ipTM and from IS; and/or Prodigy interface residue list. Reported on its own scale, never converted to IS or to affinity.",
+      "required_inputs": "Boltz2 output archive (PDB/CIF + PAE npz + pLDDT npz) — a lone PDB is insufficient.",
+      "required_outputs": "ipSAE per chain pair and aggregate, cutoffs, model_type=boltz2, version.",
+      "currently_known_providing_tool": "ipsae-protein (Boltzmann; catalog contract EMPTY: needs_audit, no payload/polling/output documented) — scout must obtain the real contract from references/modules/protein-structure-prediction.md before MAIN relies on it; Prodigy (needs_audit). Local open-source ipsae.py was used in Nov 20 campaign (ipsae-protein biorxiv 2025.02.10.637595).",
+      "coverage_status": "partially_covered",
+      "notes": "Not a substitute for ET-06."
+    },
+    {
+      "capability_id": "ET-09",
+      "priority": "NICE-TO-HAVE",
+      "criterion": "d) Structural agreement (complementary)",
+      "measurement": "Second-predictor agreement (Protenix 2.0.0 vs Boltz2) on ipTM/ipSAE/coverage ordering; TM-score/lDDT for the H5 arm; optional DockQ for the H5 arm. Label all of these as model agreement (not accuracy).",
+      "required_inputs": "Same sequences/construct convention as primary predictor; for DockQ: 35TL native + chain/residue map.",
+      "required_outputs": "Per candidate second-predictor ipTM/pLDDT/ipSAE/coverage with seed; Spearman across candidates (reported as-is, never averaged across predictors); DockQ for H5 arm with version.",
+      "currently_known_providing_tool": "Local Protenix 2.0.0 (/home/boltzmann10/Protenix_fresh_official; used Nov 20 P-B with seed 37); tm_align (needs_audit); DockQ: open-source only.",
+      "coverage_status": "partially_covered",
+      "notes": "Nov 20 evidence: ordinal Spearman across 5 complexes = -0.5 between Protenix and Boltz2 rankings — discordance is expected; preserve discordant predictors rather than picking a favourable one."
+    },
+    {
+      "capability_id": "ET-10",
+      "priority": "NICE-TO-HAVE",
+      "criterion": "Reference/comparator retrieval",
+      "measurement": "Retrieve H5/35TL reference structures and PD-L1 binder comparator structures (e.g. 5X8M durvalumab pose donor), UniProt Q9NZQ7 glycosylation annotations, for identity records.",
+      "required_inputs": "Accessions: PDB 35TL, EMDB EMD-77181, 5X8M, UniProt Q9NZQ7.",
+      "required_outputs": "Entry JSON/metadata with accession and retrieval date.",
+      "currently_known_providing_tool": "ToolUniverse RCSB/PDBe/UniProt REST tools (metadata present in installed catalog: 3028 entries; installed_metadata_only), or RCSB web. Not scientific execution.",
+      "coverage_status": "covered_metadata_only"
+    }
+  ],
+  "coverage_summary": {
+    "REQUIRED_capabilities": 7,
+    "fully_covered_by_recorded_tool": 0,
+    "partially_covered": 5,
+    "not_covered_by_any_recorded_tool": 2,
+    "key_gaps": [
+      "ET-06 interface similarity IS: no tool; study calculator/database unidentified",
+      "ET-01 paired-domain integrity checker: no recorded tool; deterministic sequence check (local script needed)",
+      "All Boltzmann catalog entries are unaudited scaffolds (needs_audit); live qualification by MAIN is required before any tool is treated as available",
+      "No per-CDR-RMSD / Kabsch complex RMSD tool in catalog; only local scripts (shared_metric_tools/metrics.py, historical h5_reconstruction_control_v3.py)",
+      "No DockQ, no DDG/stability-binding tool in the saved catalog"
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+from abnumber import Chain
+c=Chain('EVQLVESGGGLVQPGGSLRLSCAASGFDISLGYIHWVRQAPGKGLEWVARIYAGFSGYTRYADSVKGRFTISADTSKNTAYLQMNSLRAEDTAVYYQAYSSIASAGGGFYAMDYWGQGTL',scheme='imgt')
+for p,a in c:
+ if p.number in [26,27,28,29,30,31,32,33,34,35,36]: print(p,a,p.get_region(),p.is_in_cdr)

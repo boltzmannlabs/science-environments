@@ -1,0 +1,169 @@
+{
+ "schema_version": "2.0",
+ "task_id": "task_002_pdl1_epitope_targeted_scfv_design",
+ "run_id": "task2_subagent_research_20261123",
+ "phase": "research",
+ "worker": "antibody-tool-scout-v2",
+ "status": "completed",
+ "scientific_execution_performed": false,
+ "native_run_id": "sa-2-d1ae6ee6",
+ "parent_native_run_id": "sa-0-57d979da",
+ "next_action": "Coordinator: forward this record and tool_shortlist.json (sha256 db593894982d9161c8555b9a419708df5518823798da985b315bb695838fcc0d) to MAIN; consolidate the benchmark analyst's eval_tool_requirements.json against shortlist section B (provisional:true entries) before evaluation-route selection; escalate the boltzmann:tools skill_view denial once if MAIN wants the skill route documented; MAIN chooses generation route A2/A4/A5 combination (A1 blocked by unresolved doc 6aff4f14ed8fe7fa991f8ad9) and owns all scientific execution.",
+ "findings": [
+  {
+   "finding_id": "TS-01",
+   "claim": "Catalog retry succeeded: MAIN's tool_catalog.json (sha256 28498e8098b3d83df0a77d729eefe15b046dfe2daf2ab6fda1f9c92583c6cc86, 1074 B), tool_catalog.boltzmann.json (sha256 340c00bca1817d063aa4b8be03ba0d3252bb7cd679fe9602ca4b684ba7e7c5df, 263062 B, 116 entries) and tool_catalog.main_session.json (sha256 c30a155cb8e536b022752b1c82ad13ebfdb88d627157076ca7384aed18bd556c, 176 B, state not_persisted, 0 entries, session 20261123_115030_1fa275) were all read under this scout's native grants; the entry-specialist denial did not reproduce.",
+   "basis": "artifact_observed",
+   "sources": ["/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task2_subagent/research/tool_catalog.json", "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task2_subagent/research/tool_catalog.boltzmann.json", "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task2_subagent/research/tool_catalog.main_session.json"],
+   "uncertainty": "main_session export remains not_persisted (0 entries) until MAIN's turn ends - MAIN's live grant set is still unverified from this position; no inference made about MAIN's actual tools.",
+   "affected_stages": ["research:catalog_cross_check"],
+   "owner": "antibody-tool-scout-v2",
+   "severity": "info"
+  },
+  {
+   "finding_id": "TS-02",
+   "claim": "MAIN's boltzmann sidecar is the legacy-v1 scaffold (116 entries, all contract_status=needs_audit, empty payload shapes, source sha256 9a7f28422b05d63ca9b1256d5da7ba63aa51297b72dcfa7521557653d39bb90a); the canonical v2 contract at plugins/boltzmann/skills/boltzmann-tools/references/tool-contracts.v1.json (sha256 06987e8c39fe17fea73288e548263d904a5566e2ceaed24e42563a4f4121db68) has 130 entries (status canonical) and additionally includes igdesign, Mol_Probity, stability-binding-ddg, ppiflownanobody, ppiflowprotein, Evobind, pxdesignpipeline, Enzyme_RFD3, Catalytic_Geometry, deepallo, enzycontrol, global_agriculture_properties, global_binding_affinity, ligand_pharmacophore, Geometry_Optimization.",
+   "basis": "artifact_observed",
+   "sources": ["/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task2_subagent/research/tool_catalog.boltzmann.json", "/home/boltzmann10/Agent-Scientist/plugins/boltzmann/skills/boltzmann-tools/references/tool-contracts.v1.json", "/home/boltzmann10/Agent-Scientist/plugins/boltzmann/contract_sources/legacy-v1/tool-contracts.v1.json"],
+   "uncertainty": "Neither file proves live service availability; both are installed-catalog snapshots. Catalog entries are not authenticated/execution-tested jobs per the sidecar's own limitation note.",
+   "affected_stages": ["research:catalog_cross_check", "generation:route_selection", "evaluation:route_selection"],
+   "owner": "antibody-tool-scout-v2",
+   "severity": "warning",
+   "next_action": "MAIN: treat canonical v2 (130 entries) as the authoritative installed-catalog superset when qualifying hosted jobs, especially igdesign/Mol_Probity/stability-binding-ddg which are absent from the legacy sidecar."
+  },
+  {
+   "finding_id": "TS-03",
+   "claim": "Generation shortlist (A, 6 candidates with full contracts recorded in tool_shortlist.json): epitope_abgen (best epitope-fit but blocked), ppiflowantibody (hotspot-conditioned, needs IMGT framework surgery), rfdiffusion_proteinmpnn (recorded VH-only incompatibility), agcdr_diff (recorded positive route), AntiBMPNN (hosted + verified local runner), igdesign (hosted, canonical-v2-only, strict B/A/C chain layout). Every entry carries an alternative_same_objective.",
+   "basis": "artifact_observed",
+   "sources": ["/home/boltzmann10/Agent-Scientist/plugins/boltzmann/skills/boltzmann-tools/references/modules/protein-target-aware-antibody.md", "/home/boltzmann10/Agent-Scientist/plugins/boltzmann/skills/boltzmann-tools/references/modules/protein-antibody-generation.md", "/home/boltzmann10/Agent-Scientist/plugins/boltzmann/skills/boltzmann-tools/references/modules/protein-generative-design.md", "/home/boltzmann10/Agent-Scientist/plugins/boltzmann/skills/boltzmann-tools/references/modules/protein-toolbox.md"],
+   "uncertainty": "All hosted tools are available-unverified (contract source_documented only); model-weight revisions are not stated in any contract; only actual MAIN input qualification establishes execution state.",
+   "affected_stages": ["generation:route_selection"],
+   "owner": "antibody-tool-scout-v2",
+   "severity": "info"
+  },
+  {
+   "finding_id": "TS-04",
+   "claim": "Evaluation shortlist (B, 12 candidates, ALL marked provisional:true pending the benchmark analyst's eval_tool_requirements.json): Boltz2, Multimer_Structure_Prediction, ipsae-protein, local Protenix-v2, Prodigy, tm_align, Mol_Probity, stability-binding-ddg, Antibody_Prediction, Antibody_Numbering, local shared_metric_tools, MegaDock (low priority). Four unfilled capabilities recorded: IS<=0.2 interface-similarity database search, novelty/liability search beyond H5 CDR identity, glycosylation-aware accessibility check, per-CDR pLDDT one-step extraction.",
+   "basis": "artifact_observed",
+   "sources": ["/home/boltzmann10/Agent-Scientist/plugins/boltzmann/skills/boltzmann-tools/references/modules/protein-structure-prediction.md", "/home/boltzmann10/Agent-Scientist/plugins/boltzmann/skills/boltzmann-tools/references/modules/protein-docking.md", "/home/boltzmann10/Agent-Scientist/plugins/boltzmann/skills/boltzmann-tools/references/modules/protein-optimization.md", "/home/boltzmann10/Agent-Scientist/plugins/boltzmann/skills/boltzmann-tools/references/modules/protein-property-prediction.md", "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_002_pdl1_epitope_targeted_scfv_design/reference.md"],
+   "uncertainty": "ipSAE is an interface-confidence score, not the benchmark IS<=0.2 scale - mapping must be decided by MAIN/benchmark review, not silently equated. Protenix VRAM <=16GB is an estimate. Cross-predictor RMSD comparisons (published AF3 1.25 A vs Boltz2 2.05 A recorded) must always state predictor identity.",
+   "affected_stages": ["evaluation:route_selection", "evaluation:novelty_is_metric"],
+   "owner": "antibody-tool-scout-v2",
+   "severity": "info",
+   "next_action": "Coordinator forwards analyst's eval_tool_requirements.json; scout reconciles section B against it on request before MAIN freezes the evaluation route."
+  },
+  {
+   "finding_id": "TS-05",
+   "claim": "UNRESOLVED JOB CONSTRAINT confirmed from the receipt artifact: Boltzmann doc 6aff4f14ed8fe7fa991f8ad9 (job epitope_abgen, experiment '20261119-193338Z - 93caa8', submitted 2026-11-19T19:33:38Z) was accepted, then boltzmann_status returned 'No Output Found'/status unknown with safe_to_retry=false; two rechecks (19:34, 20:10 UTC) stayed unknown. It must never be resubmitted or duplicated; any epitope_abgen-relying workflow must pick a different route until MAIN reconciles it via an explicit user-requested status check of the same doc_id.",
+   "basis": "artifact_observed",
+   "sources": ["/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/w2_platform/submission_receipt.json", "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/w2_platform/w2_request.json"],
+   "uncertainty": "Outcome (completed artifacts vs lost job) remains genuinely unknown; per receipt note, recheck of the same doc_id only on explicit request or service fix.",
+   "affected_stages": ["generation:epitope_abgen_route"],
+   "owner": "MAIN",
+   "severity": "blocking",
+   "next_action": "MAIN: do not resubmit; if the epitope-conditioned route is required, run an explicit boltzmann_status check on doc_id 6aff4f14ed8fe7fa991f8ad9 first or select route A2 (ppiflowantibody) instead."
+  },
+  {
+   "finding_id": "TS-06",
+   "claim": "Recorded run provenance verified from run.json artifacts: run_001_antibmpnn_sequence_only = hosted AntiBMPNN sequence-only route (CDR positions H:26-33,51-58,97-109 / L:24-29,50-55,89-97; 5 evaluated, ipTM 0.2809-0.4559, 0/5 hotspot-positive); run_002_rf_antibody = hosted rfdiffusion_proteinmpnn (16 VH-only returns, 0 paired-eligible, excluded); run_003_agcdr_antibmpnn = hosted agcdr_diff (num_samples 8, num_steps 10) + AntiBMPNN + Boltz2 (8 evaluated, ipTM 0.3669-0.8383, 5/8 hotspot-positive, best t002r1_agcdr1_c5 at 0.8383).",
+   "basis": "artifact_observed",
+   "sources": ["/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_002_pdl1_epitope_targeted_scfv_design/run_001_antibmpnn_sequence_only/run.json", "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_002_pdl1_epitope_targeted_scfv_design/run_002_rf_antibody/run.json", "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_002_pdl1_epitope_targeted_scfv_design/run_003_agcdr_antibmpnn/run.json", "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_002_pdl1_epitope_targeted_scfv_design/comparison.md"],
+   "uncertainty": "Recorded metrics describe those completed runs only; they do not predict new-candidate performance and are not eligibility thresholds.",
+   "affected_stages": ["generation:route_selection", "evaluation:benchmark_comparison"],
+   "owner": "antibody-tool-scout-v2",
+   "severity": "info"
+  },
+  {
+   "finding_id": "TS-07",
+   "claim": "Local tool state verified by direct inspection: AntiBMPNN runner Running_AntiBMPNN_run.py with weights antibmpnn_000..100.pt (recorded local runs used antibmpnn_020, sha256 3c1fbfae7d10654fcf536c1edd808291949d7721e6d358c150070e2a74b10b9b) in conda env abmpnn_gpu on RTX 3090; pdb_path_chains is SPACE-separated (recorded 'B C') and --model_name is required (recorded antibmpnn_020); Protenix_fresh_official with checkpoint protenix-v2.pt (464M, v2, bf16) has recorded task executions (w3_protenix, continuation pb stage) with protocol strings; shared_metric_tools metrics.py/id35tl.py and task002_h5_rmsd.json exist; igdesign repo exists but prior discovery recorded its local import broken (unavailable locally).",
+   "basis": "artifact_observed",
+   "sources": ["/home/boltzmann10/agent_sci_boltpro_errors_tools/antibmpnn/Running_AntiBMPNN_run.py", "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_002_pdl1_epitope_targeted_scfv_design/generation/pc_run_antibmpnn.sh", "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/w3_protenix/interface_metrics.json", "/home/boltzmann10/shared_metric_tools/metrics.py", "/home/boltzmann10/shared_metric_tools/id35tl.py", "/home/boltzmann10/shared_metric_tools/results/task002_h5_rmsd.json", "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_002_pdl1_epitope_targeted_scfv_design/research/w_tool_discovery.md"],
+   "uncertainty": "Weight files' provenance/epochs are not independently documented beyond filenames; local igdesign unavailability is carried from the prior campaign's discovery (not re-tested this session - re-testing would be a scientific execution probe).",
+   "affected_stages": ["generation:local_antibmpnn_fallback", "evaluation:local_protenix_metrics"],
+   "owner": "antibody-tool-scout-v2",
+   "severity": "info"
+  },
+  {
+   "finding_id": "TS-08",
+   "claim": "Environment integration status: status.md and README record 15 completed run packages for tasks 8/9/13/14/15 only; task_002 has 3 completed run packages (run_001/002/003). MODELS_AND_TOOLS.md states tool integrations and executable workflows are 'planned additions' - no environment-level tool-execution integration exists to discover beyond the Boltzmann plugin catalog and local installations.",
+   "basis": "artifact_observed",
+   "sources": ["/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/status.md", "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/README.md", "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/MODELS_AND_TOOLS.md"],
+   "uncertainty": "None material; environment docs describe conventions and completed-run inventory, not live services.",
+   "affected_stages": ["research:environment_integration_status"],
+   "owner": "antibody-tool-scout-v2",
+   "severity": "info"
+  },
+  {
+   "finding_id": "TS-09",
+   "claim": "ToolUniverse is unavailable in this session: tool_search returned zero matches for ToolUniverse discovery queries, and MAIN's catalog index lists unavailable_sources ['tooluniverse']. The prior campaign had an installed ToolUniverse metadata export (3028 entries) whose antibody-adjacent entries were data lookups (SAbDab/TheraSAbDab, AntibodyRegistry) with no antibody-CDR design tool; those remain conditional-only alternatives (useful for comparator/novelty database context, not execution).",
+   "basis": "artifact_observed",
+   "sources": ["native tool_search queries 'tooluniverse tool discovery metadata'/'tooluniverse package specification search' (0 matches)", "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task2_subagent/research/tool_catalog.json", "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_002_pdl1_epitope_targeted_scfv_design/research/w_tool_discovery.md"],
+   "uncertainty": "Prior-campaign ToolUniverse findings are historical evidence from a different session's export, not a current service check.",
+   "affected_stages": ["research:source_order_coverage", "evaluation:novelty_is_metric"],
+   "owner": "antibody-tool-scout-v2",
+   "severity": "warning",
+   "next_action": "MAIN: if the IS<=0.2 interface-similarity endpoint is required, decide the comparator database and similarity definition explicitly (open-source SAbDab-derived search or documented equivalent); no connector is available this session."
+  },
+  {
+   "finding_id": "TS-10",
+   "claim": "Access denials this session (exact, once): skill_view(name='boltzmann:tools'), skill_view(name='antibmpnn-smoke-tests'), skill_view(name='protenix-mab-design') and skill_view(name='sci-plugin-file-lookup') each returned 'This skill is not selected for the specialist. Ask the parent to review it.' Coverage was recovered without bypassing: canonical module/contract references were read directly under research file-read grants, and local-tool constraints were recovered from recorded run scripts/logs. Deferred boltzmann connectors (boltzmann_submit/status/upload/download/fetch_tool_log) were described via tool_search/tool_describe only; none invoked.",
+   "basis": "artifact_observed",
+   "sources": ["native skill_view denials (4x) recorded in tool_shortlist.json constraints_and_provenance.denied_lookups_this_session", "native tool_describe on boltzmann_submit/status/upload/download/fetch_tool_log (metadata only)"],
+   "uncertainty": "The specialist-level skill selection policy is a parent/MAIN configuration matter; no bypass attempted or needed for this discovery scope.",
+   "affected_stages": ["research:skill_route_denials"],
+   "owner": "parent (monoclonal-research-coordinator)",
+   "severity": "warning",
+   "next_action": "Escalate once to MAIN if the boltzmann:tools skill route should be available to the scout; otherwise no action needed (file-read route provided full contract coverage)."
+  }
+ ],
+ "artifacts": [
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task2_subagent/research/tool_scout/tool_shortlist.json", "sha256": "db593894982d9161c8555b9a419708df5518823798da985b315bb695838fcc0d"},
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task2_subagent/research/tool_catalog.json", "sha256": "28498e8098b3d83df0a77d729eefe15b046dfe2daf2ab6fda1f9c92583c6cc86"},
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task2_subagent/research/tool_catalog.boltzmann.json", "sha256": "340c00bca1817d063aa4b8be03ba0d3252bb7cd679fe9602ca4b684ba7e7c5df"},
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task2_subagent/research/tool_catalog.main_session.json", "sha256": "c30a155cb8e536b022752b1c82ad13ebfdb88d627157076ca7384aed18bd556c"},
+  {"path": "/home/boltzmann10/Agent-Scientist/plugins/boltzmann/skills/boltzmann-tools/references/tool-contracts.v1.json", "sha256": "06987e8c39fe17fea73288e548263d904a5566e2ceaed24e42563a4f4121db68"},
+  {"path": "/home/boltzmann10/Agent-Scientist/plugins/boltzmann/contract_sources/legacy-v1/tool-contracts.v1.json", "sha256": "9a7f28422b05d63ca9b1256d5da7ba63aa51297b72dcfa7521557653d39bb90a"},
+  {"path": "/home/boltzmann10/Agent-Scientist/plugins/boltzmann/skills/boltzmann-tools/references/modules/protein-target-aware-antibody.md", "sha256": "753ca5a4deb0ec34a475b1680b0189c72acde3882bf6d3e843c74d5d0e7718af"},
+  {"path": "/home/boltzmann10/Agent-Scientist/plugins/boltzmann/skills/boltzmann-tools/references/modules/protein-antibody-generation.md", "sha256": "1c275b19c7b55c6c260f535c87b84dfb2dd0a29979f3c7b278f451802040aa6c"},
+  {"path": "/home/boltzmann10/Agent-Scientist/plugins/boltzmann/skills/boltzmann-tools/references/modules/protein-structure-prediction.md", "sha256": "3650dbc5e3a66d9347473090349c4dd565330fa4b0be8e4213eb3d8b8627bef4"},
+  {"path": "/home/boltzmann10/Agent-Scientist/plugins/boltzmann/skills/boltzmann-tools/references/modules/protein-docking.md", "sha256": "a6b29946b92e74b3a64caaea668c9d4e27a5b69bfbc317f731674f22bdae467c"},
+  {"path": "/home/boltzmann10/Agent-Scientist/plugins/boltzmann/skills/boltzmann-tools/references/modules/protein-toolbox.md", "sha256": "02bfb80c710949d6ef6147839fdff80b98a37dc8a3c455b1002f460ce45965f7"},
+  {"path": "/home/boltzmann10/Agent-Scientist/plugins/boltzmann/skills/boltzmann-tools/references/modules/protein-property-prediction.md", "sha256": "269d487ab5f1f49b8ed3bf72b37fe400595cd507ab9d7eb035e0701dab3d6f16"},
+  {"path": "/home/boltzmann10/Agent-Scientist/plugins/boltzmann/skills/boltzmann-tools/references/modules/protein-generative-design.md", "sha256": "8f40a194d6c179dc0ce4e19a07b489a9d3c713894ae8c3e1c5eb17c34ff22b63"},
+  {"path": "/home/boltzmann10/Agent-Scientist/plugins/boltzmann/skills/boltzmann-tools/references/modules/protein-optimization.md", "sha256": "58eb8b16fb8a3a2fa5c647d4c85a2ad0df24bd898ad0f8defdb4adc8c55cc4aa"},
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/w2_platform/submission_receipt.json", "sha256": "1bf93fca7d1d9836a10c87a4f88e5f1e42f18e02a6310e3ee079e1a723c4eabf"},
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/w2_platform/w2_request.json", "sha256": "b986212033f9fbb61a6d92cba3509247ed7427df7dcb6cb294ee7f27b70a8641"},
+  {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_002_pdl1_epitope_targeted_scfv_design/run_001_antibmpnn_sequence_only/run.json", "sha256": "6201ac05f05e9bf21ed21671c8f865b0b42a0ccdb1a65601aeb2e6d3cc962c68"},
+  {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_002_pdl1_epitope_targeted_scfv_design/run_002_rf_antibody/run.json", "sha256": "816528406537713c7f3a2f7323a5cff2240a11a7d857a10364f44fa3be1e2792"},
+  {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_002_pdl1_epitope_targeted_scfv_design/run_003_agcdr_antibmpnn/run.json", "sha256": "6f3ee34487b1fc2e873c0d30b061f9721b1fbb38af8c5997a725c6ca55c7df4b"},
+  {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_002_pdl1_epitope_targeted_scfv_design/comparison.md", "sha256": "aad104a52f08ad65eae007cd106756f8e32b110c47844f36d2f0fd6b0ae7fbbd"},
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_002_pdl1_epitope_targeted_scfv_design/research/w_tool_discovery.md", "sha256": "5a2f032ae331f6022cae5ff70b1f77b9187ccbccf6f0a77c7a909b946d74a908"},
+  {"path": "/home/boltzmann10/shared_metric_tools/metrics.py", "sha256": "dc2b541f8ee1465584b72919e013e13616c409817ece6219fef3481599ab22d9"},
+  {"path": "/home/boltzmann10/shared_metric_tools/id35tl.py", "sha256": "35226d59ca6f395cc8a9c2f99c1f90aa2c1f0bc258b98d66826347ebd8bc7195"},
+  {"path": "/home/boltzmann10/shared_metric_tools/results/task002_h5_rmsd.json", "sha256": "29361f5cd0e72bacf849e930fc1f00d1ae4e94569f0fd0d805c9bccd029cec9f"},
+  {"path": "/home/boltzmann10/agent_sci_boltpro_errors_tools/antibmpnn/Running_AntiBMPNN_run.py", "sha256": "03f5901c9e452fc4a0733b6998e0131a98c112c3d43d2e60ff1ba82f4d632422"},
+  {"path": "/home/boltzmann10/agent_sci_boltpro_errors_tools/antibmpnn/antibmpnn_model_weights/antibmpnn_020.pt", "sha256": "3c1fbfae7d10654fcf536c1edd808291949d7721e6d358c150070e2a74b10b9b"},
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_002_pdl1_epitope_targeted_scfv_design/generation/pc_run_antibmpnn.sh", "sha256": "3cd80dbcc94b7ac94170b779aeb41443616eabd13dd0ede583f2d3e12f5e4436"},
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_002_pdl1_epitope_targeted_scfv_design/w3_protenix/interface_metrics.json", "sha256": "d1427d0ec232ce379679993e6d7b00008a2527f12d402b7c89298aa9726cff3d"}
+ ],
+ "blockers": [
+  {
+   "stage": "generation:epitope_abgen_route",
+   "reason": "Remote Boltzmann job epitope_abgen doc_id 6aff4f14ed8fe7fa991f8ad9 has UNKNOWN outcome ('No Output Found', safe_to_retry=false); resubmission/duplication forbidden; the best epitope-residue-conditioned generation route is blocked pending reconciliation.",
+   "owner": "MAIN",
+   "next_action": "Either run an explicit user-requested boltzmann_status(job_name='epitope_abgen', doc_id='6aff4f14ed8fe7fa991f8ad9') check, or select route A2 ppiflowantibody (hotspot-conditioned) / A4 agcdr_diff (recorded positive route) instead; never resubmit epitope_abgen for this task."
+  },
+  {
+   "stage": "evaluation:route_selection",
+   "reason": "Benchmark analyst's eval_tool_requirements.json has not been forwarded; all evaluation shortlist entries remain provisional:true by assignment design.",
+   "owner": "monoclonal-research-coordinator",
+   "next_action": "Forward eval_tool_requirements.json to the scout for reconciliation against shortlist section B before MAIN freezes the evaluation route; unfilled IS<=0.2 capability needs a MAIN database decision either way."
+  },
+  {
+   "stage": "research:main_session_grants",
+   "reason": "MAIN's live session tool export is not_persisted (0 entries) until its turn ends, so MAIN's actual grant set could not be cross-checked from this scout position (KNOWN LIMITATION accepted as fact).",
+   "owner": "MAIN",
+   "next_action": "MAIN inspects its own current tools directly when qualifying hosted routes; no scout action possible."
+  }
+ ]
+}

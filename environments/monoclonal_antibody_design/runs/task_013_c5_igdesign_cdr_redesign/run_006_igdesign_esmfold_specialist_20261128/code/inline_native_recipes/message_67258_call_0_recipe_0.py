@@ -1,0 +1,2 @@
+from sci_tools import terminal
+print(terminal("""/home/boltzmann10/anaconda3/bin/python -c "import esm,inspect; print(esm.__version__); import esm.pretrained as p; print([x for x in dir(p) if 'esmfold' in x.lower()])" 2>&1 | head -20; echo '--- prior esmfold pdb head ---'; head -3 /home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_013_c5_igdesign_cdr_redesign/run_001_antibmpnn_matched/structures/esmfold/esmfold_native.pdb")["output"])

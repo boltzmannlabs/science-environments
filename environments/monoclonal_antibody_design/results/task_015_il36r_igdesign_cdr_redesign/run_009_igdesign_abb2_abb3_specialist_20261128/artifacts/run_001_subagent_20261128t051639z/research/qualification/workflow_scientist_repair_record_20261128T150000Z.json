@@ -1,0 +1,189 @@
+{
+  "schema_version": "2.0",
+  "task_id": "15",
+  "run_id": "sa-0-3ac27459",
+  "parent_native_run_id": "sa-0-3ac27459",
+  "native_run_id": "sa-0-6feec16d",
+  "phase": "research",
+  "worker": "antibody-workflow-scientist-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "wf.1",
+      "affected_stages": ["E3_structural_consistency", "E3b_predictor_native_control", "W5_PANEL"],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "Graph A (recommended): shared prep Q0 + Task15 evaluator QEVAL, then ABB2 native control -> gate -> 13-member panel -> QEVAL per-region scRMSD. ABB2 env /home/boltzmann10/anaconda3/envs/rl_structure/bin/python (Py 3.10.20, torch 2.10.0+cu128, CUDA 12.8); run_abb2_lib.py sha 969ccde79e425170f91555d5b1c6e9df8b1f6d926682e0ffdcce8ff25a45d5e9; four ImmuneBuilder checkpoints ecefff60.../91dd9f5e.../33085a72.../e2d666a2.... Chosen for lowest protocol/VRAM risk and a published native row for the gate, NOT for scientific superiority. Adapter gap: Task16 wrapper reads raw/selected_sequences_r1.json and writes raw/structures/abb2/ - MAIN stages Task15 pairs or records a wrapper diff. ABB2 is sequence-only; receptor chain R stays an evaluator/reference property.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/workflow_portfolio_task15_repair.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/tool_scout_runtime_qualification_detail_task15.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/tool_scout_followup_record_20261128T143000Z.json"
+      ],
+      "uncertainty": "No ABB2 run was performed; VRAM/RAM under the 2 GiB reserve unmeasured. Native-control tolerance still unfrozen. Compatibility with Task16 wrappers is a lead, not an assumption.",
+      "next_action": "Freeze amendment, author QEVAL, stage Task15 inputs, then run ABB2 native control before any candidate scoring under the shared GPU lock."
+    },
+    {
+      "finding_id": "wf.2",
+      "affected_stages": ["E3_structural_consistency", "E3b_predictor_native_control"],
+      "owner": "MAIN/benchmark-analyst",
+      "severity": "info",
+      "claim": "Graph B (diagnostic discriminator): reconstruct the upstream IgDesign masked_align_structures evaluation path (ANARCI IMGT regions, 4 backbone atoms, upstream aggregator) and score the same ABB2 native structure to test whether the released native row is reproducible only under the source evaluation definition. This targets the largest uncertainty Graph A cannot settle locally. A failed equivalence is a valid negative result, not a tool failure requiring a favorable replacement.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/workflow_portfolio_task15_repair.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/tool_scout_runtime_qualification_detail_task15.json"
+      ],
+      "uncertainty": "Full upstream aggregator not fully retrieved and ANARCI executable not confirmed in supplied evidence; implementation must be labelled a reimplementation until byte-level agreement is shown.",
+      "next_action": "Retrieve/pin the upstream evaluator definition and ANARCI, record the deviation list, then run the ABB2 native equivalence check."
+    },
+    {
+      "finding_id": "wf.3",
+      "affected_stages": ["E3_structural_consistency", "W5_PANEL"],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "Graph C (conditional triangulation): per-predictor native control -> gate -> same 13-member panel -> same QEVAL, in priority ABB3 then ABB3-LM then ESMFold, each with its own published row (ABB3 Fv 0.5498; ABB3-LM 0.6509; ESMFold 1.1768). ABB3/ABB3-LM in igdesign (Py 3.11.18, torch 2.15.0+cu132, repo commit 18e4058015a39c5405c08a0d5629cf302627b253, ckpts sha 421aa6c5.../16be44c6...); ESMFold ckpt sha 03ed22c01f272e2f762ceddfedd24d1e1404ab175ffb5d7a77f0e641486f0f3e. Keep per-predictor tables; do not average across predictors or infer affinity. ESMFold needs 25xG linker drop and ~15-20 GB peak, likely blocked under the 2 GiB reserve; ABB3-LM needs offline ProtT5 cache with unmeasured VRAM.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/workflow_portfolio_task15_repair.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/tool_scout_followup_record_20261128T143000Z.json"
+      ],
+      "uncertainty": "No predictor run performed; VRAM peaks, offline ProtT5 behaviour and safe-globals handling unverified at execution level.",
+      "next_action": "Activate only after Graph A and the evaluator/gate are qualified; report an ESMFold VRAM block plainly rather than forcing a launch."
+    },
+    {
+      "finding_id": "wf.4",
+      "affected_stages": ["E3_structural_consistency", "preflight_review"],
+      "owner": "MAIN/benchmark-analyst",
+      "severity": "blocking",
+      "claim": "Genuine prerequisite/gap: no Task15-specific scRMSD evaluator exists on this host. The only evaluator (Task16 compute_scrmsd.py sha 58431038a1d8b76b83be2d341f9791ea03c1ef30196713d2955417a3c55d36b5) is 5J13 / CA-only / VH122-VL108 / HCDR3[96,111) and is non-transferable. Shared prep Q0/QEVAL must re-verify pinned inputs, freeze the VH119/VL108-to-6u6u map, author an N/CA/C/O evaluator with framework-only Kabsch (exclude VH CDRs and VL 24-34/50-56/89-97), no per-region refit, bounds 0-based 25-32/50-57/96-107, sequence-equality assertion, and self-test it. Self-tests are not candidate scores. No graph can score candidates before QEVAL passes.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/tool_scout_followup_record_20261128T143000Z.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/bench_protocol_task15.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/workflow_portfolio_task15_repair.md"
+      ],
+      "uncertainty": "Presence/absence was established within the two authorized task roots; no exhaustive filesystem scan beyond them. Evaluator correctness must be proven by MAIN self-tests.",
+      "next_action": "Author and self-test the Task15 evaluator before any structure generation or scoring."
+    },
+    {
+      "finding_id": "wf.5",
+      "affected_stages": ["E3b_predictor_native_control", "W5_PANEL"],
+      "owner": "MAIN/benchmark-analyst",
+      "severity": "blocking",
+      "claim": "Native-control gate, identical across graphs: score unmodified Spesolimab VH119/VL108 under exact candidate settings before any candidate scoring. PASS only if it reproduces that predictor's source-reported published row within a tolerance frozen in advance; released rows (angstrom, lower) ABB2 0.6209/0.3009/0.6636/0.5699/0.3777, ABB3 0.6263/0.3967/1.1363/0.8428/0.5498, ABB3-LM 1.1884/0.7102/1.2133/1.0856/0.6509, ESMFold 1.0185/0.6513/3.3469/2.2844/1.1768 for HCDR1/2/3/123/Fv. FAIL or non-reproducible geometry blocks paper-comparable comparison; report within-run candidate-vs-local-control, predictor-specific, and do not select a favorable predictor.",
+      "basis": "source_reported",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/frozen_refs/benchmark_reference.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/tool_scout_followup_record_20261128T143000Z.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/bench_analyst_record_20261128T140000Z.json"
+      ],
+      "uncertainty": "No numeric tolerance is documented in supplied evidence; MAIN must derive it from the source evaluator definition, not invent one from an observed run. Task16 local controls did not reproduce their published rows, so paper-equivalence is not automatic. These rows are source-reported context, not Task15-repair measurements.",
+      "next_action": "Freeze the tolerance, run the native control, retain its receipt, and only then score candidates."
+    },
+    {
+      "finding_id": "wf.6",
+      "affected_stages": ["E3_structural_consistency", "E3b_predictor_native_control", "E4_candidate_selection", "PACKAGE"],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "Prospective FROZEN AMENDMENT proposal delivered as requirements, not measurements (frozen_amendment_proposal_task15.json): evaluation settings (6U6U H/L/R, native VH119/VL108, N/CA/C/O, framework-only Kabsch, no refit, Å lower, sequence assertion, missing=not-applicable); matched native control with freeze-in-advance tolerance; sampling = fixed 13-member panel, no new generation, predictor seeds/models/aggregation to be declared by MAIN, AntiBMPNN descending-generation-score labels preserved (score is negative log-likelihood, do not invert); ranking = frozen E4 rules (top-3 distinct per route, IgDesign ascending CE, AntiBMPNN descending score, 1-shot/best-of-100 separate) with structural scores diagnostic only unless separately amended; outputs with source-reported/computed/predicted/unavailable scope columns and no affinity/composite claim; PACKAGE flips only on five verified deliverables + receipts + authentic post-validation review.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/frozen_amendment_proposal_task15.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/bench_protocol_task15.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/bench_analyst_record_20261128T140000Z.json"
+      ],
+      "uncertainty": "All entries are proposals; tolerance, predictor seeds and aggregation remain explicitly unfrozen by this worker. No science was executed.",
+      "next_action": "MAIN freezes the amendment before any execution and does not relax masks, alignment, caps or selection rules."
+    },
+    {
+      "finding_id": "wf.7",
+      "affected_stages": ["W5_PANEL", "task_ledger"],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "Conditional priority A > B > C is a readiness/risk ordering, not a winner claim. The graphs vary a consequential method axis (evaluator definition; predictor family) rather than seed, label or sample count, and are not head-to-head comparable under a common protocol. Released source-reported rows cannot rank method families. The fixed panel has exactly 13 members (1 reference + 3 each W1/W2/W3/W4, i.e. 12 candidates of which 6 AntiBMPNN) from boltz2_panel.json; no candidate count is invented. Do not add re-seeded runs as extra workflows.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/workflow_portfolio_task15_repair.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/il36r_results/raw/boltz2_panel.json"
+      ],
+      "uncertainty": "Priorities reflect adapter maturity and published-control availability, not predicted scientific superiority.",
+      "next_action": "Import A/B/C as stable stage IDs with dependencies; do not impose a universal count or winner."
+    },
+    {
+      "finding_id": "wf.8",
+      "affected_stages": ["W5_PANEL", "PACKAGE"],
+      "owner": "MAIN",
+      "severity": "blocking",
+      "claim": "Boltz2 branch preserved: 13 jobs accepted/unknown after >7 h service-pending with no downloaded metrics (boltz2_job_map.json sha 6d0adf50cd54f104ef2e4f340e930de69e8346ec5bd7084df8021cd4e74a8445); no resubmit, cancel, new indefinite foreground wait or poll script. W5 and PACKAGE remain partial/planned: panel + 13 jobs are real but metrics absent; none of the five deliverables exist. W3/W4 must be reconciled to completed from real receipts without re-run or schedule. Local predictor scores are independent-method, never called Boltz2 or paper-equivalent without gate PASS. Valid negative outcomes and partial/blocked states remain explicit.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/inputs/submitted_requests/boltz2_job_map.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/bench_analyst_record_20261128T140000Z.json",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/repair_20261128T134526Z/task15/repair_packet.json"
+      ],
+      "uncertainty": "Remote job outcomes unknown; no result files to inspect. A worker timeout or empty summary is not evidence that external work did not happen.",
+      "next_action": "Keep Boltz2 partial/blocked; reconcile W3/W4 ledger from real receipts; package only on genuine deliverables."
+    },
+    {
+      "finding_id": "wf.9",
+      "affected_stages": ["preflight_review", "E3_structural_consistency", "report_generation"],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "Resource/lock behaviour: 2048 MiB RAM and VRAM reserve, heavy_gpu_concurrency 1, cooperative locks /home/boltzmann10/MONOCLONAL_SUBAGENT/shared_{gpu,ram}_stage.lock, recheck live headroom before each heavy launch, no eviction of unrelated work. All predictor generations serialize; multiple chats, seeds or outstanding service records are not parallel distinct workflows. Preceding peer findings were linked to stages: bench.1/2 (QEVAL + protocol separation), bench.3/scoutf.5 (gate), bench.4/5 (ledger and partial states), bench.6/scoutf.2/3 (evaluator gap), bench.7 (seeds/ranking), scoutf.1 (authoritative bench hash 8209f516..., stale e21e7199... not reused), scoutf.4 (staging gap), scoutf.6/7 (Graph C), ANTIGEN-R03/04/05/07/08/12/13 (residue map, masks, receptor +1 offset, context limits), ANTIGEN-R10 (source-reported gate rows), WORKFLOW-R07/08/11/13 (distinctness, endpoints, locks, value classes).",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/workflow_portfolio_task15_repair.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/tool_scout_followup_record_20261128T143000Z.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/workflow_scientist_record.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/antigen_researcher_record.json"
+      ],
+      "uncertainty": "Headroom values are from prior-session measurement; live values must be rechecked at execution time. Denied boltzmann:tools grant was not bypassed; live grant decision belongs to MAIN.",
+      "next_action": "Acquire locks per stage, recheck headroom, and preserve the peer-finding-to-stage trace in the task ledger."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/workflow_portfolio_task15_repair.md",
+      "sha256": "7003c78cf69bddd82f2ce9f80b24dcf230a6493e4d7cca14d5eef52d856243bb"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/frozen_amendment_proposal_task15.json",
+      "sha256": "b2aa6f9c01a19e1afd625a98f4c29a47197c976b6bc3af553fbc6742372212f9"
+    }
+  ],
+  "blockers": [
+    {
+      "stage": "E3_structural_consistency (all graphs)",
+      "reason": "No Task15-specific scRMSD evaluator exists; only the non-transferable Task16 CA-only 5J13 script is present. MAIN must author and self-test a 6U6U Fv N/CA/C/O evaluator with framework-only Kabsch and 0-based 25-32/50-57/96-107 bounds.",
+      "owner": "MAIN/benchmark-analyst",
+      "next_action": "Author and self-test the evaluator before any candidate scoring."
+    },
+    {
+      "stage": "E3b_predictor_native_control",
+      "reason": "Native-control tolerance is unfrozen and Task16 did not reproduce published rows; numeric tolerance cannot be invented from an observed run.",
+      "owner": "MAIN/benchmark-analyst",
+      "next_action": "Derive tolerance from the source evaluator definition, freeze it, and run the native control first."
+    },
+    {
+      "stage": "W5_PANEL / PACKAGE (Boltz2 branch)",
+      "reason": "13 Boltz2 jobs accepted/unknown after >7 h service-pending, no downloaded metrics; five required deliverables absent. No resubmit or cancel authorized.",
+      "owner": "MAIN",
+      "next_action": "Keep branch partial/blocked; prepare qualified independent evaluation; package only on genuine artifacts."
+    },
+    {
+      "stage": "W3_ANTIBMPNN / W4_ANTIBMPNN ledger",
+      "reason": "Rows remain planned with empty evidence despite genuine executed results; ledger flip is a MAIN-owned DB write.",
+      "owner": "MAIN",
+      "next_action": "Reconcile to completed from the real receipts; do not re-run AntiBMPNN or invoke schedule."
+    },
+    {
+      "stage": "Graph C (ABB3-LM / ESMFold)",
+      "reason": "Offline ProtT5 cache and ESMFold 25xG linker handling unverified; ~15-20 GB peak not qualified under 2 GiB reserve; VRAM/RAM unmeasured.",
+      "owner": "MAIN",
+      "next_action": "Activate conditionally after Graph A; report a VRAM/lock block plainly rather than forcing a launch."
+    }
+  ],
+  "next_action": "MAIN: adopt the A > B > C conditional portfolio with the shared Q0/QEVAL prep layer; freeze the prospective amendment (tolerance, predictor seeds/aggregation) before execution; author and self-test the Task15 evaluator; run the ABB2 native control under the GPU lock before scoring the fixed 13-member panel; reconcile W3/W4 from real receipts; keep Boltz2 partial/blocked with no resubmit or re-wait; package and review only on genuine artifacts. Research phase complete; no scientific execution was performed by this worker."
+}

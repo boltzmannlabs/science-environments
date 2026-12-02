@@ -1,0 +1,51 @@
+{
+  "id": "S5_wfb_diagnostic_r1",
+  "workflow": "wfB_self_reference",
+  "operation": "S-01 self-reference diagnostic: each predictor prediction of native as its own target; labelled non-comparable",
+  "tool": "local python",
+  "version": "stdlib/numpy",
+  "inputs": [
+    {
+      "path": "raw/structures_meta_r1.json",
+      "from_stage": "S3_predictor_structures"
+    },
+    {
+      "path": "inputs/selected_fv_sequences_r1.fasta",
+      "from_stage": "S2_validity_shortlist"
+    }
+  ],
+  "parameters": {
+    "reference": "per-predictor own native prediction",
+    "comparability": "non-comparable to released crystal values",
+    "purpose": "cancel systematic predictor bias; sensitivity check",
+    "driver": "task-owned code/stage_driver.py via compatibility entry point"
+  },
+  "seed": null,
+  "depends_on": [
+    "S3_predictor_structures",
+    "S2_validity_shortlist"
+  ],
+  "outputs": [
+    {
+      "path": "raw/wfb_self_reference_metrics_r1.json"
+    },
+    {
+      "path": "tslp_results/wfb_comparison_r1.csv"
+    }
+  ],
+  "required_endpoints": [
+    "scrmsd"
+  ],
+  "kind": "local",
+  "command": [
+    "/home/boltzmann10/anaconda3/envs/igdesign/bin/python",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/stage_driver.py",
+    "S5_wfb_diagnostic"
+  ],
+  "cwd": ".",
+  "resources": {
+    "cpu": 4,
+    "ram_mb": 4000,
+    "gpu": false
+  }
+}

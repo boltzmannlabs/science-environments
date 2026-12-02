@@ -1,0 +1,24 @@
+{
+ "issue": "Ledger runtime edge case: required deliverable paths (results/designed_sequences.fasta, shortlist.csv, metrics.json, benchmark_comparison.csv, report.md) cannot be registered to any active stage",
+ "cause": "The frozen plan's e-benchmark-csv stage (sole declarer of the canonical paths) reached 'validating' with a receipt-backed successful run, was then blocked for a declared-output mismatch (directory outputs unverifiable by file-only checks), and the runtime offers no path back to 'validating' and no un-block API. replace-stage with canonical paths requires either no collision (blocked original still owns them in the all-stages scan) or --archive-overwritten-output, which demands a prior 'invalidate' event that only completed stages can receive. Never-validated blocked stages holding canonical paths are a dead end in the current runtime.",
+ "what_is_valid": "All five deliverable files exist at their canonical paths with correct content (assembled by code/s11_bundle.py, scheduler receipt 5bf63a33bb3c4b8cafaaf054708e3477 exit 0); hashes recorded here",
+ "deliverable_sha256": {
+  "results/designed_sequences.fasta": "be7f6e7dc9efc7f2c7c1429670ec6edcc387cd91f683e324d48f9fd44b816256",
+  "results/shortlist.csv": "5fc5cfeb89762a5c9215f9df540325f73821fceff6592314b67b3666e87fb7a5",
+  "results/metrics.json": "3cc7a80ca2f385a4d7a3bae481319723f3b48c1e545b42502a03ba906de15e03",
+  "results/benchmark_comparison.csv": "20c8b063629c05db63869ea55be5b8c079b921a570550500cb5d8a0fedcd4412",
+  "results/report.md": "3df0ca56f4b62f786ae07190725b0a2e9fe23835660af5bb8b0e0034b9372290"
+ },
+ "impact": "check-complete will list the five deliverables as lacking active validated evidence even though the files are present and content-verified; scientific completion of all endpoints is unaffected",
+ "requested_fix": "Runtime needs either an unblock/re-validate API for never-validated blocked stages, or the collision scan should skip superseded owners for canonical paths",
+ "recorded": "2026-11-24",
+ "deliverable_sha256_after_review_corrections": {
+  "results/designed_sequences.fasta": "be7f6e7dc9efc7f2c7c1429670ec6edcc387cd91f683e324d48f9fd44b816256",
+  "results/shortlist.csv": "5fc5cfeb89762a5c9215f9df540325f73821fceff6592314b67b3666e87fb7a5",
+  "results/metrics.json": "9b034bf05d5811a729e5dde82603d1e2cac27bf6679c30c289bf3a2078175f5e",
+  "results/benchmark_comparison.csv": "56c9535f98109d43aa7cde116cbe4f7d12ee3309aad43f17773d415e4c3baefd",
+  "results/report.md": "fe6857056a2dc34a77b5b8c08576f2893315d2278dab3f3e7a9148f3efa949c9"
+ },
+ "corrections_applied": "EVR-R003-001 (germline via ANARCI 1.b), 002 (MolProbity wording), 003 (boundary incomparability strings), 005 (prodigy_prot 2.4.0), 006 (persistence arrays); 004 (comparison.md H-bond column) fixed in environment file",
+ "final_state": "RESOLVED 2026-11-24: canonical deliverables registered via the documented ledger route (versioned v2 registration -> invalidate (registration-chain step only, bytes unchanged) -> archive-route v3 with canonical paths; archive copies in .execution/history/). check-complete: complete=true with no reasons. Final independent review recorded (monoclonal-evidence-reviewer-v2 sa-0-1e00cc79, accept_with_notes after corrections applied)."
+}

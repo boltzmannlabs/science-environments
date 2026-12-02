@@ -1,0 +1,323 @@
+{
+  "schema_version": "1.0",
+  "task_id": "task_013_c5_igdesign_cdr_redesign",
+  "run_id": "run_001_subagent_20261128T051639Z",
+  "workflow_id": "wf_igdesign_reference_backbone_reconstruction",
+  "status": "completed",
+  "scientific_execution_performed": true,
+  "paths": {
+    "src": "src/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z",
+    "results": "results/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z"
+  },
+  "preparation": {
+    "inputs": {
+      "pdb": {
+        "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/5i5k_HLB.pdb",
+        "sha256": "4544039c09cb7b92ff75c12aaf6a74002fd0e5f7656e5b3b0bd3418a2333372d"
+      },
+      "csv": {
+        "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/Eculizumab-C5.csv",
+        "sha256": "787d440681730f7b50cd4885324bc2ea3e0b14bddafbf67b4354d8e535b065ad"
+      },
+      "masks": {
+        "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/masks.json",
+        "sha256": "1c743f3a6fe332632e2dece26823b16ed8b3f2f6a21caa38845d512e4b758d0e"
+      },
+      "ag_crop": {
+        "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/ag_crop.json",
+        "sha256": "63d299e881275d2dff8a3223a258292fd443485f123b4863caa06b642fff0ba0"
+      }
+    },
+    "verified_domains": {
+      "vh": "4544039c09cb",
+      "vh_len": 122,
+      "vl_len": 107
+    }
+  },
+  "stages": [
+    {
+      "purpose": "pilot + 4 frozen generation executions",
+      "tools": [
+        {
+          "name": "IgDesign local fp16"
+        }
+      ],
+      "depends_on": [],
+      "execution_records": [
+        {
+          "stage": "hcdr3_1shot",
+          "tool": "IgDesign fp16",
+          "samples": 1,
+          "output_sha256": "60b6d995a904645d758803701d7a8f613980c6e3cea220ba8f46773ce312170d"
+        },
+        {
+          "stage": "hcdr3_pool",
+          "tool": "IgDesign fp16",
+          "samples": 100,
+          "output_sha256": "6ba4aff02d1b5d33a52abd1e60da90ba5dbc84fbdf37ee797bd15e36f06590de"
+        },
+        {
+          "stage": "hcdr123_1shot",
+          "tool": "IgDesign fp16",
+          "samples": 1,
+          "output_sha256": "461913dead5c3d9fbf8531c487c6075cb98c4cd7c5c8f0faa4bc858714c69760"
+        },
+        {
+          "stage": "hcdr123_pool",
+          "tool": "IgDesign fp16",
+          "samples": 100,
+          "output_sha256": "8c74a574f2ed9d9e12ab0f077699f85e8e0276c2fd014e67f21d5f2ae2cab246"
+        }
+      ]
+    },
+    {
+      "purpose": "matched ESMFold prediction + scRMSD",
+      "tools": [
+        {
+          "name": "ESMFold esmfold_v1"
+        }
+      ],
+      "depends_on": [
+        "generation"
+      ]
+    }
+  ],
+  "outcome": {
+    "total_samples": 202,
+    "candidates": 4,
+    "native_hcdr3_aar_1shot": 0.4667,
+    "hcdr3_pool_max_aar": 0.6667,
+    "best_candidate": "ig123_s084",
+    "best_candidate_fv_scrmsd_A": 0.263,
+    "self_check_scrmsd_A": 0.0
+  },
+  "evidence": {
+    "aar": {
+      "definition": "length mismatch = 0; else identical-position fraction; native in evaluator",
+      "regions": {
+        "HCDR1": "VH 26-33",
+        "HCDR2": "VH 51-58",
+        "HCDR3": "VH 97-111"
+      },
+      "one_shot_and_best_of_100_are_separate_executions": true,
+      "per_cdr_maxima_may_belong_to_different_sequences": true,
+      "pools": {
+        "hcdr3_1shot": {
+          "pool": "igdesign_hcdr3_1shot",
+          "n": 1,
+          "source_sha256": "60b6d995a904645d758803701d7a8f613980c6e3cea220ba8f46773ce312170d",
+          "HCDR3": {
+            "mean_aar": 0.4667,
+            "max_aar": 0.4667,
+            "max_seed": 1,
+            "full_recovery_count": 0,
+            "allowed_length_count": 1,
+            "n_at_max": 1,
+            "unique_sequences": 1
+          }
+        },
+        "hcdr3_100": {
+          "pool": "igdesign_hcdr3_100",
+          "n": 100,
+          "source_sha256": "6ba4aff02d1b5d33a52abd1e60da90ba5dbc84fbdf37ee797bd15e36f06590de",
+          "HCDR3": {
+            "mean_aar": 0.5073,
+            "max_aar": 0.6667,
+            "max_seed": 82,
+            "full_recovery_count": 0,
+            "allowed_length_count": 100,
+            "n_at_max": 2,
+            "unique_sequences": 99
+          }
+        },
+        "hcdr123_1shot": {
+          "pool": "igdesign_hcdr123_1shot",
+          "n": 1,
+          "source_sha256": "461913dead5c3d9fbf8531c487c6075cb98c4cd7c5c8f0faa4bc858714c69760",
+          "HCDR1": {
+            "mean_aar": 0.625,
+            "max_aar": 0.625,
+            "max_seed": 1,
+            "full_recovery_count": 0,
+            "allowed_length_count": 1,
+            "n_at_max": 1,
+            "unique_sequences": 1
+          },
+          "HCDR2": {
+            "mean_aar": 0.625,
+            "max_aar": 0.625,
+            "max_seed": 1,
+            "full_recovery_count": 0,
+            "allowed_length_count": 1,
+            "n_at_max": 1,
+            "unique_sequences": 1
+          },
+          "HCDR3": {
+            "mean_aar": 0.4667,
+            "max_aar": 0.4667,
+            "max_seed": 1,
+            "full_recovery_count": 0,
+            "allowed_length_count": 1,
+            "n_at_max": 1,
+            "unique_sequences": 1
+          },
+          "joint_hcdr123_aar": {
+            "mean": 0.5484,
+            "max": 0.5484,
+            "max_seed": 1
+          }
+        },
+        "hcdr123_100": {
+          "pool": "igdesign_hcdr123_100",
+          "n": 100,
+          "source_sha256": "8c74a574f2ed9d9e12ab0f077699f85e8e0276c2fd014e67f21d5f2ae2cab246",
+          "HCDR1": {
+            "mean_aar": 0.6388,
+            "max_aar": 0.75,
+            "max_seed": 5,
+            "full_recovery_count": 0,
+            "allowed_length_count": 100,
+            "n_at_max": 11,
+            "unique_sequences": 8
+          },
+          "HCDR2": {
+            "mean_aar": 0.7525,
+            "max_aar": 0.875,
+            "max_seed": 3,
+            "full_recovery_count": 0,
+            "allowed_length_count": 100,
+            "n_at_max": 31,
+            "unique_sequences": 45
+          },
+          "HCDR3": {
+            "mean_aar": 0.516,
+            "max_aar": 0.7333,
+            "max_seed": 84,
+            "full_recovery_count": 0,
+            "allowed_length_count": 100,
+            "n_at_max": 1,
+            "unique_sequences": 100
+          },
+          "joint_hcdr123_aar": {
+            "mean": 0.6087,
+            "max": 0.7419,
+            "max_seed": 84
+          }
+        }
+      }
+    },
+    "structural": {
+      "predictor": "ESMFold (local esm 2.0.0 esmfold_v1, fp32)",
+      "comparator": "same-predictor native scFv model",
+      "fit": "single Kabsch on CA framework = VH non-CDR + all VL; no per-region realignment",
+      "atoms": "CA",
+      "regions": {
+        "HCDR1": "VH 26-33",
+        "HCDR2": "VH 51-58",
+        "HCDR3": "VH 97-111",
+        "Fv": "VH+VL"
+      },
+      "linker": "VH-linker-VL 15-mer excluded from Fv measurement",
+      "units": "Angstrom",
+      "self_check_native_scrmsd": 0.0,
+      "models": [
+        {
+          "candidate_id": "native",
+          "scope": "reference",
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/c5_results/structures/esmfold/esmfold_native.pdb",
+          "length": 244,
+          "mean_plddt": 84.58,
+          "scfv_sha256": "d66b0cf7776202143580c6f51f5d578c88526f0c2cba8b92fc06228af2acf155"
+        },
+        {
+          "candidate_id": "ig3_s082",
+          "scope": "hcdr3_100",
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/c5_results/structures/esmfold/esmfold_ig3_s082.pdb",
+          "length": 244,
+          "mean_plddt": 84.39,
+          "scfv_sha256": "079d4a16faf040298695c54bd692c4586fb6629452fd130f251d91031a820dac"
+        },
+        {
+          "candidate_id": "ig3_s096",
+          "scope": "hcdr3_100",
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/c5_results/structures/esmfold/esmfold_ig3_s096.pdb",
+          "length": 244,
+          "mean_plddt": 84.17,
+          "scfv_sha256": "679613b712d33212f68025a4ca1dc2991261014b1724e5bb9d7fdc127ec11a3d"
+        },
+        {
+          "candidate_id": "ig123_s084",
+          "scope": "hcdr123_100",
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/c5_results/structures/esmfold/esmfold_ig123_s084.pdb",
+          "length": 244,
+          "mean_plddt": 84.73,
+          "scfv_sha256": "763a874e1a1d591ed88b895e557bf248f584f9b977b95568cb81f4625c63375f"
+        },
+        {
+          "candidate_id": "ig123_s005",
+          "scope": "hcdr123_100",
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/c5_results/structures/esmfold/esmfold_ig123_s005.pdb",
+          "length": 244,
+          "mean_plddt": 84.28,
+          "scfv_sha256": "95ec71e571b019de3f40a15c0b27ee754be673f5b157fdc726ec4b8c79974fdf"
+        }
+      ],
+      "values": {
+        "esmfold:native": {
+          "fv_scrmsd": 0.0,
+          "mean_plddt": 87.8,
+          "hcdr1_scrmsd": 0.0,
+          "hcdr2_scrmsd": 0.0,
+          "hcdr3_scrmsd": 0.0,
+          "hcdr123_scrmsd": 0.0
+        },
+        "esmfold:ig3_s082": {
+          "fv_scrmsd": 0.386,
+          "mean_plddt": 87.61,
+          "hcdr1_scrmsd": 0.24,
+          "hcdr2_scrmsd": 0.205,
+          "hcdr3_scrmsd": 1.441,
+          "hcdr123_scrmsd": 1.015
+        },
+        "esmfold:ig3_s096": {
+          "fv_scrmsd": 0.459,
+          "mean_plddt": 87.41,
+          "hcdr1_scrmsd": 0.193,
+          "hcdr2_scrmsd": 0.151,
+          "hcdr3_scrmsd": 1.738,
+          "hcdr123_scrmsd": 1.216
+        },
+        "esmfold:ig123_s084": {
+          "fv_scrmsd": 0.263,
+          "mean_plddt": 87.99,
+          "hcdr1_scrmsd": 0.208,
+          "hcdr2_scrmsd": 0.373,
+          "hcdr3_scrmsd": 0.924,
+          "hcdr123_scrmsd": 0.678
+        },
+        "esmfold:ig123_s005": {
+          "fv_scrmsd": 0.5,
+          "mean_plddt": 87.55,
+          "hcdr1_scrmsd": 0.347,
+          "hcdr2_scrmsd": 1.875,
+          "hcdr3_scrmsd": 1.272,
+          "hcdr123_scrmsd": 1.312
+        }
+      }
+    }
+  },
+  "artifact_links": {
+    "report": "@results/report.md",
+    "shortlist": "@results/shortlist.csv",
+    "metrics": "@results/metrics.json",
+    "benchmark_comparison": "@results/benchmark_comparison.csv",
+    "sequences": "@results/designed_sequences.fasta"
+  },
+  "lineage": "independent campaign run; prior run_001_antibmpnn_matched and run_002_igdesign_reconstruction preserved",
+  "environment_id": "monoclonal_antibody_design",
+  "migration": {
+    "environment_path_before": "environments/antibody_design",
+    "environment_path_after": "environments/monoclonal_antibody_design",
+    "scientific_data_recomputed": false
+  }
+}

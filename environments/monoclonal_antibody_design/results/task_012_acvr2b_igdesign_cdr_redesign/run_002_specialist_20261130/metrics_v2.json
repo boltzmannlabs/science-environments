@@ -1,0 +1,1257 @@
+{
+ "task_id": "task_012_acvr2b_igdesign_cdr_redesign",
+ "run_id": "run_001",
+ "measurement_classes": {
+  "computed": "this run",
+  "source_reported": "released CSV/benchmark transcription",
+  "unavailable": "not produced",
+  "not_applicable": "outside scope"
+ },
+ "frozen_inputs": {
+  "reference_structure": "inputs/5ngv.pdb sha256 c3ad6c80916e99679a8db17b7a15b26278af7eafa316b70a044360b1899dfa67",
+  "released_csv": "inputs/Bimagrumab-ACVR2B.csv sha256 5775fdfa2b23802aa4a295e7b98d3bbd52f4bd83440e33a3c9a0fca723dfcae9 (== benchmark-declared hash)",
+  "masks_0based_vh": {
+   "hcdr1": [
+    24,
+    31
+   ],
+   "hcdr2": [
+    49,
+    56
+   ],
+   "hcdr3": [
+    95,
+    102
+   ]
+  },
+  "native_cdrs": {
+   "hcdr1": "GYTFTSSY",
+   "hcdr2": "INPVSGST",
+   "hcdr3": "ARGGWFDY"
+  },
+  "antibmpnn_mask_encoding": {
+   "hcdr3_0based": [
+    95,
+    102
+   ],
+   "hcdr3_1based_seqindex": "96-103",
+   "hcdr1_0based": [
+    24,
+    31
+   ],
+   "hcdr1_1based_seqindex": "25-32",
+   "hcdr2_0based": [
+    49,
+    56
+   ],
+   "hcdr2_1based_seqindex": "50-57",
+   "hcdr123_1based_seqindex": "25-32,50-57,96-103"
+  }
+ },
+ "tools": {
+  "IgDesign": {
+   "repo": "/home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign",
+   "revision": "70431eef0afaf0496d7d84e22dfdc1980ec9e70e",
+   "checkpoints": {
+    "igdesign_acvr2b_holdout.ckpt": "7aa8977851f6e184628a10b18417b5f53cd98be0b124c57745acc6b282c1a163",
+    "igmpnn_acvr2b_holdout.ckpt": "5ead311d2d9da05ee412fef65cb448d09c1a6629b8c60f8cea80c2bc3177f5d6"
+   },
+   "sampling_knobs_100": {
+    "lmdesign_num_decoding_orders": 10,
+    "lmdesign_num_pmpnn_seqs": 10,
+    "lmdesign_num_lm_seqs": 1
+   },
+   "seed": 0,
+   "precision": "fp16 recipe (RTX3090 24GB)"
+  },
+  "AntiBMPNN": {
+   "provider": "Boltzmann platform",
+   "model": "antibmpnn_020",
+   "backend_fixed": {
+    "seed": 37,
+    "sampling_temperature": 0.1,
+    "backbone_noise": 0.0
+   },
+   "jobs": {
+    "hcdr3_1": "6b05b6586a16f64f7a9425e5",
+    "hcdr3_100": "6b05b668b5e9e7e2abe1d52d",
+    "hcdr123_1": "6b05b67a1715676d034060ae",
+    "hcdr123_100": "6b05b68f6a16f64f7a942605"
+   }
+  },
+  "Boltz2": {
+   "provider": "Boltzmann platform",
+   "construct": "Fv-only VH+VL, no antigen/template",
+   "replicates": 3,
+   "native_control_jobs": [
+    {
+     "doc_id": "6b05b743b5e9e7e2abe1d586",
+     "name": "Boltz-2 - 20261124-161145Z - ac2be4"
+    },
+    {
+     "doc_id": "6b05b8827fb17f3eac9cbc3b",
+     "name": "Boltz-2 - 20261124-161705Z - adaaac"
+    },
+    {
+     "doc_id": "6b05b9978b9d410520f9a6ee",
+     "name": "Boltz-2 - 20261124-162141Z - d98e52"
+    }
+   ]
+  }
+ },
+ "endpoint_definitions": {
+  "per_cdr_aar": "index-wise matches / 8 within mask; native in evaluator (masked native reconstruction)",
+  "1shot": "sample index 0 of seeded stream",
+  "bo100_oracle": "max AAR over the same n=100",
+  "bo100_score": "AAR of generator-score-selected sample (IgDesign min summed ce_loss; AntiBMPNN max score)",
+  "scrmsd": "backbone N/CA/C/O RMSD (A) after Kabsch fit on framework (VH+VL outside HCDR123 union) vs raw 5NGV chains H+L"
+ },
+ "cells": [
+  {
+   "generator": "IgDesign",
+   "scope": "hcdr3_only",
+   "sampling": "1shot",
+   "n": 1,
+   "n_pass": 1,
+   "n_rejected": 0,
+   "agg_mean": 0.875,
+   "agg_sd": 0.0,
+   "agg_max": 0.875,
+   "hcdr1_mean": 1.0,
+   "hcdr1_max": 1.0,
+   "hcdr2_mean": 1.0,
+   "hcdr2_max": 1.0,
+   "hcdr3_mean": 0.875,
+   "hcdr3_max": 0.875,
+   "distinct_cdr_tuples": 1
+  },
+  {
+   "generator": "IgDesign",
+   "scope": "hcdr3_only",
+   "sampling": "100",
+   "n": 100,
+   "n_pass": 100,
+   "n_rejected": 0,
+   "agg_mean": 0.75,
+   "agg_sd": 0.08660254037844387,
+   "agg_max": 0.875,
+   "hcdr1_mean": 1.0,
+   "hcdr1_max": 1.0,
+   "hcdr2_mean": 1.0,
+   "hcdr2_max": 1.0,
+   "hcdr3_mean": 0.75,
+   "hcdr3_max": 0.875,
+   "distinct_cdr_tuples": 44
+  },
+  {
+   "generator": "IgDesign",
+   "scope": "hcdr123",
+   "sampling": "1shot",
+   "n": 1,
+   "n_pass": 1,
+   "n_rejected": 0,
+   "agg_mean": 0.7916666666666666,
+   "agg_sd": 0.0,
+   "agg_max": 0.7916666666666666,
+   "hcdr1_mean": 0.875,
+   "hcdr1_max": 0.875,
+   "hcdr2_mean": 0.625,
+   "hcdr2_max": 0.625,
+   "hcdr3_mean": 0.875,
+   "hcdr3_max": 0.875,
+   "distinct_cdr_tuples": 1
+  },
+  {
+   "generator": "IgDesign",
+   "scope": "hcdr123",
+   "sampling": "100",
+   "n": 100,
+   "n_pass": 100,
+   "n_rejected": 0,
+   "agg_mean": 0.7833333333333333,
+   "agg_sd": 0.03952847075210474,
+   "agg_max": 0.875,
+   "hcdr1_mean": 0.90875,
+   "hcdr1_max": 1.0,
+   "hcdr2_mean": 0.69875,
+   "hcdr2_max": 0.75,
+   "hcdr3_mean": 0.7425,
+   "hcdr3_max": 0.875,
+   "distinct_cdr_tuples": 88
+  },
+  {
+   "generator": "AntiBMPNN",
+   "scope": "hcdr3_only",
+   "sampling": "1shot",
+   "n": 1,
+   "n_pass": 1,
+   "n_rejected": 0,
+   "agg_mean": 0.75,
+   "agg_sd": 0.0,
+   "agg_max": 0.75,
+   "hcdr1_mean": 1.0,
+   "hcdr1_max": 1.0,
+   "hcdr2_mean": 1.0,
+   "hcdr2_max": 1.0,
+   "hcdr3_mean": 0.75,
+   "hcdr3_max": 0.75,
+   "distinct_cdr_tuples": 1
+  },
+  {
+   "generator": "AntiBMPNN",
+   "scope": "hcdr3_only",
+   "sampling": "100",
+   "n": 100,
+   "n_pass": 100,
+   "n_rejected": 0,
+   "agg_mean": 0.69625,
+   "agg_sd": 0.06435982830928001,
+   "agg_max": 0.875,
+   "hcdr1_mean": 1.0,
+   "hcdr1_max": 1.0,
+   "hcdr2_mean": 1.0,
+   "hcdr2_max": 1.0,
+   "hcdr3_mean": 0.69625,
+   "hcdr3_max": 0.875,
+   "distinct_cdr_tuples": 6
+  },
+  {
+   "generator": "AntiBMPNN",
+   "scope": "hcdr123",
+   "sampling": "1shot",
+   "n": 1,
+   "n_pass": 1,
+   "n_rejected": 0,
+   "agg_mean": 0.7916666666666666,
+   "agg_sd": 0.0,
+   "agg_max": 0.7916666666666666,
+   "hcdr1_mean": 0.875,
+   "hcdr1_max": 0.875,
+   "hcdr2_mean": 0.75,
+   "hcdr2_max": 0.75,
+   "hcdr3_mean": 0.75,
+   "hcdr3_max": 0.75,
+   "distinct_cdr_tuples": 1
+  },
+  {
+   "generator": "AntiBMPNN",
+   "scope": "hcdr123",
+   "sampling": "100",
+   "n": 100,
+   "n_pass": 100,
+   "n_rejected": 0,
+   "agg_mean": 0.7470833333333333,
+   "agg_sd": 0.03241173912849066,
+   "agg_max": 0.7916666666666666,
+   "hcdr1_mean": 0.80875,
+   "hcdr1_max": 0.875,
+   "hcdr2_mean": 0.7375,
+   "hcdr2_max": 0.75,
+   "hcdr3_mean": 0.695,
+   "hcdr3_max": 0.875,
+   "distinct_cdr_tuples": 37
+  }
+ ],
+ "endpoints": [
+  {
+   "cell": {
+    "generator": "IgDesign",
+    "scope": "hcdr3_only",
+    "sampling": "1shot",
+    "n": 1,
+    "n_pass": 1,
+    "n_rejected": 0,
+    "agg_mean": 0.875,
+    "agg_sd": 0.0,
+    "agg_max": 0.875,
+    "hcdr1_mean": 1.0,
+    "hcdr1_max": 1.0,
+    "hcdr2_mean": 1.0,
+    "hcdr2_max": 1.0,
+    "hcdr3_mean": 0.875,
+    "hcdr3_max": 0.875,
+    "distinct_cdr_tuples": 1
+   },
+   "endpoint": "EP-AAR-1SHOT",
+   "sample_id": 0,
+   "per_cdr": {
+    "hcdr1": 1.0,
+    "hcdr2": 1.0,
+    "hcdr3": 0.875
+   },
+   "aggregate": 0.875
+  },
+  {
+   "cell": {
+    "generator": "IgDesign",
+    "scope": "hcdr3_only",
+    "sampling": "100",
+    "n": 100,
+    "n_pass": 100,
+    "n_rejected": 0,
+    "agg_mean": 0.75,
+    "agg_sd": 0.08660254037844387,
+    "agg_max": 0.875,
+    "hcdr1_mean": 1.0,
+    "hcdr1_max": 1.0,
+    "hcdr2_mean": 1.0,
+    "hcdr2_max": 1.0,
+    "hcdr3_mean": 0.75,
+    "hcdr3_max": 0.875,
+    "distinct_cdr_tuples": 44
+   },
+   "endpoint": "EP-AAR-BO100-ORACLE",
+   "sample_id": 0,
+   "per_cdr": {
+    "hcdr1": 1.0,
+    "hcdr2": 1.0,
+    "hcdr3": 0.875
+   },
+   "aggregate": 0.875
+  },
+  {
+   "cell": {
+    "generator": "IgDesign",
+    "scope": "hcdr3_only",
+    "sampling": "100",
+    "n": 100,
+    "n_pass": 100,
+    "n_rejected": 0,
+    "agg_mean": 0.75,
+    "agg_sd": 0.08660254037844387,
+    "agg_max": 0.875,
+    "hcdr1_mean": 1.0,
+    "hcdr1_max": 1.0,
+    "hcdr2_mean": 1.0,
+    "hcdr2_max": 1.0,
+    "hcdr3_mean": 0.75,
+    "hcdr3_max": 0.875,
+    "distinct_cdr_tuples": 44
+   },
+   "endpoint": "EP-AAR-BO100-SCORE",
+   "sample_id": 3,
+   "per_cdr": {
+    "hcdr1": 1.0,
+    "hcdr2": 1.0,
+    "hcdr3": 0.75
+   },
+   "aggregate": 0.75,
+   "selection_score": 0.4797
+  },
+  {
+   "cell": {
+    "generator": "IgDesign",
+    "scope": "hcdr123",
+    "sampling": "1shot",
+    "n": 1,
+    "n_pass": 1,
+    "n_rejected": 0,
+    "agg_mean": 0.7916666666666666,
+    "agg_sd": 0.0,
+    "agg_max": 0.7916666666666666,
+    "hcdr1_mean": 0.875,
+    "hcdr1_max": 0.875,
+    "hcdr2_mean": 0.625,
+    "hcdr2_max": 0.625,
+    "hcdr3_mean": 0.875,
+    "hcdr3_max": 0.875,
+    "distinct_cdr_tuples": 1
+   },
+   "endpoint": "EP-AAR-1SHOT",
+   "sample_id": 0,
+   "per_cdr": {
+    "hcdr1": 0.875,
+    "hcdr2": 0.625,
+    "hcdr3": 0.875
+   },
+   "aggregate": 0.7916666666666666
+  },
+  {
+   "cell": {
+    "generator": "IgDesign",
+    "scope": "hcdr123",
+    "sampling": "100",
+    "n": 100,
+    "n_pass": 100,
+    "n_rejected": 0,
+    "agg_mean": 0.7833333333333333,
+    "agg_sd": 0.03952847075210474,
+    "agg_max": 0.875,
+    "hcdr1_mean": 0.90875,
+    "hcdr1_max": 1.0,
+    "hcdr2_mean": 0.69875,
+    "hcdr2_max": 0.75,
+    "hcdr3_mean": 0.7425,
+    "hcdr3_max": 0.875,
+    "distinct_cdr_tuples": 88
+   },
+   "endpoint": "EP-AAR-BO100-ORACLE",
+   "sample_id": 1,
+   "per_cdr": {
+    "hcdr1": 1.0,
+    "hcdr2": 0.75,
+    "hcdr3": 0.875
+   },
+   "aggregate": 0.875
+  },
+  {
+   "cell": {
+    "generator": "IgDesign",
+    "scope": "hcdr123",
+    "sampling": "100",
+    "n": 100,
+    "n_pass": 100,
+    "n_rejected": 0,
+    "agg_mean": 0.7833333333333333,
+    "agg_sd": 0.03952847075210474,
+    "agg_max": 0.875,
+    "hcdr1_mean": 0.90875,
+    "hcdr1_max": 1.0,
+    "hcdr2_mean": 0.69875,
+    "hcdr2_max": 0.75,
+    "hcdr3_mean": 0.7425,
+    "hcdr3_max": 0.875,
+    "distinct_cdr_tuples": 88
+   },
+   "endpoint": "EP-AAR-BO100-SCORE",
+   "sample_id": 3,
+   "per_cdr": {
+    "hcdr1": 0.875,
+    "hcdr2": 0.75,
+    "hcdr3": 0.75
+   },
+   "aggregate": 0.7916666666666666,
+   "selection_score": 0.9100999999999999
+  },
+  {
+   "cell": {
+    "generator": "AntiBMPNN",
+    "scope": "hcdr3_only",
+    "sampling": "1shot",
+    "n": 1,
+    "n_pass": 1,
+    "n_rejected": 0,
+    "agg_mean": 0.75,
+    "agg_sd": 0.0,
+    "agg_max": 0.75,
+    "hcdr1_mean": 1.0,
+    "hcdr1_max": 1.0,
+    "hcdr2_mean": 1.0,
+    "hcdr2_max": 1.0,
+    "hcdr3_mean": 0.75,
+    "hcdr3_max": 0.75,
+    "distinct_cdr_tuples": 1
+   },
+   "endpoint": "EP-AAR-1SHOT",
+   "sample_id": 0,
+   "per_cdr": {
+    "hcdr1": 1.0,
+    "hcdr2": 1.0,
+    "hcdr3": 0.75
+   },
+   "aggregate": 0.75
+  },
+  {
+   "cell": {
+    "generator": "AntiBMPNN",
+    "scope": "hcdr3_only",
+    "sampling": "1shot"
+   },
+   "endpoint": "EP-INTEGRITY-VL",
+   "status": "pass_by_backend_receipt",
+   "evidence": "chain L fixed (all 111 positions in fixed_pdbs); CSV light_chain column truncated by backend parser (terminal W), not a design edit; FASTA sequences are chain-H only (113 aa)"
+  },
+  {
+   "cell": {
+    "generator": "AntiBMPNN",
+    "scope": "hcdr3_only",
+    "sampling": "100",
+    "n": 100,
+    "n_pass": 100,
+    "n_rejected": 0,
+    "agg_mean": 0.69625,
+    "agg_sd": 0.06435982830928001,
+    "agg_max": 0.875,
+    "hcdr1_mean": 1.0,
+    "hcdr1_max": 1.0,
+    "hcdr2_mean": 1.0,
+    "hcdr2_max": 1.0,
+    "hcdr3_mean": 0.69625,
+    "hcdr3_max": 0.875,
+    "distinct_cdr_tuples": 6
+   },
+   "endpoint": "EP-AAR-BO100-ORACLE",
+   "sample_id": 90,
+   "per_cdr": {
+    "hcdr1": 1.0,
+    "hcdr2": 1.0,
+    "hcdr3": 0.875
+   },
+   "aggregate": 0.875
+  },
+  {
+   "cell": {
+    "generator": "AntiBMPNN",
+    "scope": "hcdr3_only",
+    "sampling": "100",
+    "n": 100,
+    "n_pass": 100,
+    "n_rejected": 0,
+    "agg_mean": 0.69625,
+    "agg_sd": 0.06435982830928001,
+    "agg_max": 0.875,
+    "hcdr1_mean": 1.0,
+    "hcdr1_max": 1.0,
+    "hcdr2_mean": 1.0,
+    "hcdr2_max": 1.0,
+    "hcdr3_mean": 0.69625,
+    "hcdr3_max": 0.875,
+    "distinct_cdr_tuples": 6
+   },
+   "endpoint": "EP-AAR-BO100-SCORE",
+   "sample_id": 36,
+   "per_cdr": {
+    "hcdr1": 1.0,
+    "hcdr2": 1.0,
+    "hcdr3": 0.75
+   },
+   "aggregate": 0.75,
+   "selection_score": 0.4623
+  },
+  {
+   "cell": {
+    "generator": "AntiBMPNN",
+    "scope": "hcdr3_only",
+    "sampling": "100"
+   },
+   "endpoint": "EP-INTEGRITY-VL",
+   "status": "pass_by_backend_receipt",
+   "evidence": "chain L fixed (all 111 positions in fixed_pdbs); CSV light_chain column truncated by backend parser (terminal W), not a design edit; FASTA sequences are chain-H only (113 aa)"
+  },
+  {
+   "cell": {
+    "generator": "AntiBMPNN",
+    "scope": "hcdr123",
+    "sampling": "1shot",
+    "n": 1,
+    "n_pass": 1,
+    "n_rejected": 0,
+    "agg_mean": 0.7916666666666666,
+    "agg_sd": 0.0,
+    "agg_max": 0.7916666666666666,
+    "hcdr1_mean": 0.875,
+    "hcdr1_max": 0.875,
+    "hcdr2_mean": 0.75,
+    "hcdr2_max": 0.75,
+    "hcdr3_mean": 0.75,
+    "hcdr3_max": 0.75,
+    "distinct_cdr_tuples": 1
+   },
+   "endpoint": "EP-AAR-1SHOT",
+   "sample_id": 0,
+   "per_cdr": {
+    "hcdr1": 0.875,
+    "hcdr2": 0.75,
+    "hcdr3": 0.75
+   },
+   "aggregate": 0.7916666666666666
+  },
+  {
+   "cell": {
+    "generator": "AntiBMPNN",
+    "scope": "hcdr123",
+    "sampling": "1shot"
+   },
+   "endpoint": "EP-INTEGRITY-VL",
+   "status": "pass_by_backend_receipt",
+   "evidence": "chain L fixed (all 111 positions in fixed_pdbs); CSV light_chain column truncated by backend parser (terminal W), not a design edit; FASTA sequences are chain-H only (113 aa)"
+  },
+  {
+   "cell": {
+    "generator": "AntiBMPNN",
+    "scope": "hcdr123",
+    "sampling": "100",
+    "n": 100,
+    "n_pass": 100,
+    "n_rejected": 0,
+    "agg_mean": 0.7470833333333333,
+    "agg_sd": 0.03241173912849066,
+    "agg_max": 0.7916666666666666,
+    "hcdr1_mean": 0.80875,
+    "hcdr1_max": 0.875,
+    "hcdr2_mean": 0.7375,
+    "hcdr2_max": 0.75,
+    "hcdr3_mean": 0.695,
+    "hcdr3_max": 0.875,
+    "distinct_cdr_tuples": 37
+   },
+   "endpoint": "EP-AAR-BO100-ORACLE",
+   "sample_id": 0,
+   "per_cdr": {
+    "hcdr1": 0.875,
+    "hcdr2": 0.75,
+    "hcdr3": 0.75
+   },
+   "aggregate": 0.7916666666666666
+  },
+  {
+   "cell": {
+    "generator": "AntiBMPNN",
+    "scope": "hcdr123",
+    "sampling": "100",
+    "n": 100,
+    "n_pass": 100,
+    "n_rejected": 0,
+    "agg_mean": 0.7470833333333333,
+    "agg_sd": 0.03241173912849066,
+    "agg_max": 0.7916666666666666,
+    "hcdr1_mean": 0.80875,
+    "hcdr1_max": 0.875,
+    "hcdr2_mean": 0.7375,
+    "hcdr2_max": 0.75,
+    "hcdr3_mean": 0.695,
+    "hcdr3_max": 0.875,
+    "distinct_cdr_tuples": 37
+   },
+   "endpoint": "EP-AAR-BO100-SCORE",
+   "sample_id": 90,
+   "per_cdr": {
+    "hcdr1": 0.75,
+    "hcdr2": 0.625,
+    "hcdr3": 0.75
+   },
+   "aggregate": 0.7083333333333334,
+   "selection_score": 0.4744
+  },
+  {
+   "cell": {
+    "generator": "AntiBMPNN",
+    "scope": "hcdr123",
+    "sampling": "100"
+   },
+   "endpoint": "EP-INTEGRITY-VL",
+   "status": "pass_by_backend_receipt",
+   "evidence": "chain L fixed (all 111 positions in fixed_pdbs); CSV light_chain column truncated by backend parser (terminal W), not a design edit; FASTA sequences are chain-H only (113 aa)"
+  }
+ ],
+ "structural": {
+  "native_control": {
+   "fv_mean_A": 0.26442741144048804,
+   "fv_sd_A": 0.00742770836259585,
+   "tripwire_A": 2.25,
+   "tripwire_pass": true,
+   "per_replicate": {
+    "rep1": 0.2558968937294687,
+    "rep2": 0.2740010578069236,
+    "rep3": 0.26338428278507187
+   }
+  },
+  "candidates": {
+   "AntiBMPNN_hcdr123_085": {
+    "hcdr1": {
+     "reps": [
+      0.264075414558884,
+      0.39567318191269896,
+      0.29408198603160807
+     ],
+     "mean": 0.3179,
+     "sd": 0.0563
+    },
+    "hcdr2": {
+     "reps": [
+      0.4711384917920729,
+      0.3986975746199187,
+      0.35120401060016015
+     ],
+     "mean": 0.407,
+     "sd": 0.0493
+    },
+    "hcdr3": {
+     "reps": [
+      0.3092939487305826,
+      0.38988484543446705,
+      0.30204753139878565
+     ],
+     "mean": 0.3337,
+     "sd": 0.0398
+    },
+    "hcdr123": {
+     "reps": [
+      0.35933737617263983,
+      0.39476879967570205,
+      0.3167865647372232
+     ],
+     "mean": 0.357,
+     "sd": 0.0319
+    },
+    "fv": {
+     "reps": [
+      0.6555643302508762,
+      0.41577441508098517,
+      0.45178695383376133
+     ],
+     "mean": 0.5077,
+     "sd": 0.1056
+    }
+   },
+   "AntiBMPNN_hcdr123_086": {
+    "hcdr1": {
+     "reps": [
+      0.23146108460410936,
+      0.2297368767823919,
+      0.24200292942595358
+     ],
+     "mean": 0.2344,
+     "sd": 0.0054
+    },
+    "hcdr2": {
+     "reps": [
+      0.4417956680987027,
+      0.44606812643256194,
+      0.5219215542139937
+     ],
+     "mean": 0.4699,
+     "sd": 0.0368
+    },
+    "hcdr3": {
+     "reps": [
+      0.2211389346388851,
+      0.21079113092442017,
+      0.20178332231575472
+     ],
+     "mean": 0.2112,
+     "sd": 0.0079
+    },
+    "hcdr123": {
+     "reps": [
+      0.3149921027846629,
+      0.3142126174260459,
+      0.3519867591111336
+     ],
+     "mean": 0.3271,
+     "sd": 0.0176
+    },
+    "fv": {
+     "reps": [
+      0.416733796207368,
+      0.274244677020881,
+      0.4481699887764012
+     ],
+     "mean": 0.3797,
+     "sd": 0.0757
+    }
+   },
+   "AntiBMPNN_hcdr123_087": {
+    "hcdr1": {
+     "reps": [
+      0.25402660293147217,
+      0.2876680057816959,
+      0.20373630753665242
+     ],
+     "mean": 0.2485,
+     "sd": 0.0345
+    },
+    "hcdr2": {
+     "reps": [
+      0.5297092206645744,
+      0.6310268166201473,
+      0.5213345815482703
+     ],
+     "mean": 0.5607,
+     "sd": 0.0499
+    },
+    "hcdr3": {
+     "reps": [
+      0.22865821052655322,
+      0.12466581384602958,
+      0.14980574861990034
+     ],
+     "mean": 0.1677,
+     "sd": 0.0443
+    },
+    "hcdr123": {
+     "reps": [
+      0.36396242969807574,
+      0.40681252438359844,
+      0.334534498094665
+     ],
+     "mean": 0.3684,
+     "sd": 0.0297
+    },
+    "fv": {
+     "reps": [
+      0.2846405284702126,
+      0.309929959800457,
+      0.264434224262103
+     ],
+     "mean": 0.2863,
+     "sd": 0.0186
+    }
+   },
+   "AntiBMPNN_hcdr3_only_048": {
+    "hcdr1": {
+     "reps": [
+      0.21757711913167954,
+      0.2838215553791097,
+      0.22829377036174106
+     ],
+     "mean": 0.2432,
+     "sd": 0.029
+    },
+    "hcdr2": {
+     "reps": [
+      0.30423262073566876,
+      0.3615343529534691,
+      0.44387576274488205
+     ],
+     "mean": 0.3699,
+     "sd": 0.0573
+    },
+    "hcdr3": {
+     "reps": [
+      0.197130297622137,
+      0.18132506382502,
+      0.15402867786207697
+     ],
+     "mean": 0.1775,
+     "sd": 0.0178
+    },
+    "hcdr123": {
+     "reps": [
+      0.24410219480778036,
+      0.28527211712938705,
+      0.3015894405436358
+     ],
+     "mean": 0.277,
+     "sd": 0.0242
+    },
+    "fv": {
+     "reps": [
+      0.25625880103512216,
+      0.26568887869034474,
+      0.34817539970713945
+     ],
+     "mean": 0.29,
+     "sd": 0.0413
+    }
+   },
+   "AntiBMPNN_hcdr3_only_049": {
+    "hcdr1": {
+     "reps": [
+      0.36026508234428917,
+      0.3389119255722258,
+      0.3631363129821341
+     ],
+     "mean": 0.3541,
+     "sd": 0.0108
+    },
+    "hcdr2": {
+     "reps": [
+      0.492129211130535,
+      0.39501489354028463,
+      0.5034725542519639
+     ],
+     "mean": 0.4635,
+     "sd": 0.0487
+    },
+    "hcdr3": {
+     "reps": [
+      0.20778985579486045,
+      0.16826152824243168,
+      0.17408243751913993
+     ],
+     "mean": 0.1834,
+     "sd": 0.0174
+    },
+    "hcdr123": {
+     "reps": [
+      0.37200300813109427,
+      0.3158111256749277,
+      0.3722263154515276
+     ],
+     "mean": 0.3533,
+     "sd": 0.0265
+    },
+    "fv": {
+     "reps": [
+      0.4039931739101792,
+      0.28732007023669426,
+      0.30324403218871904
+     ],
+     "mean": 0.3315,
+     "sd": 0.0517
+    }
+   },
+   "AntiBMPNN_hcdr3_only_050": {
+    "hcdr1": {
+     "reps": [
+      0.1569474689436775,
+      0.24127428905359433,
+      0.33245208505682894
+     ],
+     "mean": 0.2436,
+     "sd": 0.0717
+    },
+    "hcdr2": {
+     "reps": [
+      0.2341033027226398,
+      0.33373481733224203,
+      0.22967079251873748
+     ],
+     "mean": 0.2658,
+     "sd": 0.048
+    },
+    "hcdr3": {
+     "reps": [
+      0.2360387851302914,
+      0.24115987225816615,
+      0.2657919164325272
+     ],
+     "mean": 0.2477,
+     "sd": 0.013
+    },
+    "hcdr123": {
+     "reps": [
+      0.21225077340986567,
+      0.2755299710531671,
+      0.27923610358481793
+     ],
+     "mean": 0.2557,
+     "sd": 0.0307
+    },
+    "fv": {
+     "reps": [
+      0.2672225790255717,
+      0.31521807897569953,
+      0.2874457411580862
+     ],
+     "mean": 0.29,
+     "sd": 0.0197
+    }
+   },
+   "IgDesign_hcdr3_only_001": {
+    "hcdr1": {
+     "reps": [
+      0.31751941176289267,
+      0.20022216898552125,
+      0.19473595973352695
+     ],
+     "mean": 0.2375,
+     "sd": 0.0566
+    },
+    "hcdr2": {
+     "reps": [
+      0.39442420214933754,
+      0.32745382933468803,
+      0.28292864826374414
+     ],
+     "mean": 0.3349,
+     "sd": 0.0458
+    },
+    "hcdr3": {
+     "reps": [
+      0.1781671987908946,
+      0.2308757470300668,
+      0.1971258250041988
+     ],
+     "mean": 0.2021,
+     "sd": 0.0218
+    },
+    "hcdr123": {
+     "reps": [
+      0.30990997553719213,
+      0.2585978459989623,
+      0.22864040537145755
+     ],
+     "mean": 0.2657,
+     "sd": 0.0336
+    },
+    "fv": {
+     "reps": [
+      0.32682671442932115,
+      0.3942583068896976,
+      0.2578696769814961
+     ],
+     "mean": 0.3263,
+     "sd": 0.0557
+    }
+   },
+   "IgDesign_hcdr3_only_002": {
+    "hcdr1": {
+     "reps": [
+      0.1931999066603692,
+      0.1943826592988278,
+      0.18586275356323304
+     ],
+     "mean": 0.1911,
+     "sd": 0.0038
+    },
+    "hcdr2": {
+     "reps": [
+      0.1763147007984529,
+      0.1339239883716959,
+      0.13678202001117645
+     ],
+     "mean": 0.149,
+     "sd": 0.0193
+    },
+    "hcdr3": {
+     "reps": [
+      0.14345639552499237,
+      0.15990489777047281,
+      0.17163515363560425
+     ],
+     "mean": 0.1583,
+     "sd": 0.0116
+    },
+    "hcdr123": {
+     "reps": [
+      0.17223318986018774,
+      0.16461047883660754,
+      0.1660450843636174
+     ],
+     "mean": 0.1676,
+     "sd": 0.0033
+    },
+    "fv": {
+     "reps": [
+      0.23067176019416258,
+      0.2668818224734715,
+      0.1953793497735579
+     ],
+     "mean": 0.231,
+     "sd": 0.0292
+    }
+   },
+   "IgDesign_hcdr3_only_003": {
+    "hcdr1": {
+     "reps": [
+      0.3090655008401791,
+      0.36520942999341277,
+      0.2138267148736788
+     ],
+     "mean": 0.296,
+     "sd": 0.0625
+    },
+    "hcdr2": {
+     "reps": [
+      0.13457831234644932,
+      0.2531315332652438,
+      0.3159725789890989
+     ],
+     "mean": 0.2346,
+     "sd": 0.0752
+    },
+    "hcdr3": {
+     "reps": [
+      0.27970678337434296,
+      0.3200856418311092,
+      0.24072531599256317
+     ],
+     "mean": 0.2802,
+     "sd": 0.0324
+    },
+    "hcdr123": {
+     "reps": [
+      0.252895690374003,
+      0.31617944219264676,
+      0.2604542265776025
+     ],
+     "mean": 0.2765,
+     "sd": 0.0282
+    },
+    "fv": {
+     "reps": [
+      0.2763846034729126,
+      0.28125618778035033,
+      0.3091142192009032
+     ],
+     "mean": 0.2889,
+     "sd": 0.0144
+    }
+   }
+  },
+  "comparability": "within-Boltz2 deltas valid; cross-predictor vs released ABB2/ABB3/ABB3-LM/ESMFold is context-only"
+ },
+ "candidate_hashes": {
+  "IgDesign_hcdr3_only_001": "55972e4d34e1124747fe0390de99f73dca68c21f5e20e6a371a35dfc903d1b55",
+  "IgDesign_hcdr3_only_002": "ef321adcbc927379de4d6bfc63ba9a69a885ecdbfccff54c45af892450427ddd",
+  "IgDesign_hcdr3_only_003": "e736ab5a89b61af26a367e7f02c58e36d601d5d6a75ba1af8f861da7f215bbe9",
+  "IgDesign_hcdr3_only_004": "0c42be738884f4b7c61b38b22f82f53c50403555ed80a9c79b484c4ee0befef2",
+  "IgDesign_hcdr3_only_005": "59cc448ab88f940c2c374cfef56a14b73e4e0cb3cbb152b5f6d0e279cc1ce9c9",
+  "IgDesign_hcdr3_only_006": "b80bddac99daa2d272b268dc86e222ef52eb6f44a5b868fe2e2dd865cf67692e",
+  "IgDesign_hcdr3_only_007": "4b49aca4a5e10fc3c91af7d672ae78df50cb34b64ce56fb822c37f28bdc66c92",
+  "IgDesign_hcdr3_only_008": "71cfc9bc175d729c670f31305b5a6f8138a4a3575d2c830f9f8290031b3ef5c6",
+  "IgDesign_hcdr3_only_009": "118be6c9d920109bdc5a60a2eeb5308f3abf7a6937c4111b6df7bfe295c02b1c",
+  "IgDesign_hcdr3_only_010": "a9a47bf4d6b7e8f47e060a5c77571c124b30326863c92abda22a668d6015de83",
+  "IgDesign_hcdr3_only_011": "636e1834cab2b216f5608711fd555cceae1bc70a7d6997a4507f92294c4cc67d",
+  "IgDesign_hcdr3_only_012": "4702e81908d0f5526012883b9e66402664eba879224c42c078fb7db1d5403f42",
+  "IgDesign_hcdr3_only_013": "7d5d35d72a4921439136c86497ed27b7359578a46491e00bd63e7285db8ad3df",
+  "IgDesign_hcdr3_only_014": "213290fcedac56da7a33d9501becbd0a3b44b0e4c9a7fdc888b903c0b17b2d7c",
+  "IgDesign_hcdr3_only_015": "84db8876bb54be8a9d98ea033220dc1fb3614e3b6465d96ccb481757ffafc990",
+  "IgDesign_hcdr3_only_016": "cb8bacff997462acab18db6085ce337d2b9d6bda14e967adafd16fcbbe597891",
+  "IgDesign_hcdr3_only_017": "2ca27d06c0a9e2ff2240f03178cbd51620744c5ac11eb30127c5ec240bcfd7f8",
+  "IgDesign_hcdr3_only_018": "6966f01cb2d52a8709ab18eb440542af167f3626fd860337dc76d30560783dd9",
+  "IgDesign_hcdr3_only_019": "63490c7cc8f463aa04f3db3d15e59896d4eb46911419d145dcecdc21cf09540f",
+  "IgDesign_hcdr3_only_020": "207f85f2aac5b71118269e0af88a3f70aa4953ecd6fb067f03cd919536d26326",
+  "IgDesign_hcdr3_only_021": "aaf1b35c9137615bb602a1f40b8eb5a59b53c5be1c1fa3ae58ed6064207c0f86",
+  "IgDesign_hcdr3_only_022": "0d76df7deed6807cd0f94a6811b303e1a1374691bd09a2b1641a54d25c63f7ba",
+  "IgDesign_hcdr3_only_023": "b8991a90d1b4d74a309d1d1efb389b2f1d2f75871cdc361e256c15eeadddeaf9",
+  "IgDesign_hcdr3_only_024": "cd0e82238444b308fccf693866fffd7f31b302a1de89f0b8ac1ee0fcfdfc4299",
+  "IgDesign_hcdr3_only_025": "c74ccca66f5550b545831d9204745b70ea02e33ddedf30dc2cd0117067c301ab",
+  "IgDesign_hcdr3_only_026": "8217fef9cc6b36e14a2a8cb5f305dec352365b15d288723a137c191b409a3fdf",
+  "IgDesign_hcdr3_only_027": "7c03e98e331a4392d980e58b2f64f6e3ffa54b776b13909f793010039ad47bac",
+  "IgDesign_hcdr3_only_028": "fde31a4e1ddfe8a265dbc27cb0c961a5b7f9d8d0d5b65b6852be4bb57af806b7",
+  "IgDesign_hcdr3_only_029": "95d9119ae0d05d0c746aed08fb817988372deac70907f4234a87ef158c6b0b58",
+  "IgDesign_hcdr3_only_030": "6605cdac7d9b317be21b81e06f1949f1aa9dc95edbe66c46a117977c03d9347c",
+  "IgDesign_hcdr3_only_031": "0228d2505211b7b83b315d5ecb1f6783df1768b60dbe6d1c75c4ff9bcce80d4d",
+  "IgDesign_hcdr3_only_032": "9ea649e761a3a00ba715e96d3d27ee9a216a2e18eebf44a28b829140c5a3a8e7",
+  "IgDesign_hcdr3_only_033": "86ddf8cee25bea69e8c114360e662d857081b2d4548357674018854c560c80d5",
+  "IgDesign_hcdr3_only_034": "ccc891fad01799b4f42a89243d4a666b1be93ac745136bbcf1c02cf5e10a0ac2",
+  "IgDesign_hcdr3_only_035": "bd36995ae1d5108bdb4bf02682c5903243f9f4cd1e6c98ce4f3808cd54077b68",
+  "IgDesign_hcdr3_only_036": "23d1768506facc22810e9b48f6ed99ddc40d6351bb20bb41e5262fdcd5ecd3b3",
+  "IgDesign_hcdr3_only_037": "2ddf98d11613f670f4ae495b15ac8a42b948d768a067422980c9da0f3e05bb43",
+  "IgDesign_hcdr3_only_038": "bd2de642a1d3cf687b02ec743c32d7506d5e96d6b72c0b4ca40b0924031cd0cb",
+  "IgDesign_hcdr3_only_039": "ce821425ab5e3854c7aaa7191ba0c38b33061dad904a323045966cb7e6b31c01",
+  "IgDesign_hcdr3_only_040": "1b250ebe93b63ea814e851e13f89914a0fd3c6ddc4796808d6b323962afd1c31",
+  "IgDesign_hcdr3_only_041": "3c9504e742e74c857ed1b80c5802acff1c3884793643fc1ea691ae8aac2a7c93",
+  "IgDesign_hcdr3_only_042": "e3de8a2a8d082f247473a2682d188408479c2aeee47ec22e77dedd3e77684575",
+  "IgDesign_hcdr3_only_043": "291d144f3db05f6d4c36ba88851c8f6083302a1f19e498fb423f1df17cc5ad5a",
+  "IgDesign_hcdr3_only_044": "2db930609f0a25f1959a91668b3531e216c8eb2d16ef86aaed900982db31642d",
+  "IgDesign_hcdr123_045": "960ab31c46088af95ac8fe9c93e39d644caf7b715595c2cb0491d68202b8f7b9",
+  "IgDesign_hcdr123_046": "428e27fefd5af48129fb6ed444fdf55631cef94f129f4a8a1171d6034999d8b7",
+  "IgDesign_hcdr123_047": "45824cde9421cc6c499991bf3cdaa1a95709910e9b9c6dffb0483f9104daf2a8",
+  "IgDesign_hcdr123_048": "fc16703816124b45e99cf69bc95e1bd2849165301defd360789428b8c2358e1e",
+  "IgDesign_hcdr123_049": "c294422d54e2b105f3ae6f29cf2351147c2bf48df7711a9eedd548147fbb39f1",
+  "IgDesign_hcdr123_050": "3855b224141093cd3d58abce7109d5454af8292ef269d88e0b0bb674f45162a8",
+  "IgDesign_hcdr123_051": "58fa94c458ec06db5d65f43c788f29a948ce94d9944b48984dd534b01eb02435",
+  "IgDesign_hcdr123_052": "f2e3cf939011ab6a5e888684ce4e3dcc40e2cadc3ee7fa8b8ce23572512f8097",
+  "IgDesign_hcdr123_053": "9c7df98c907eae2aa2e653a72803b94cf7334b8c2045ffac0afba21606390fe4",
+  "IgDesign_hcdr123_054": "8dd87981b7feb89f1071783bae51a6c93b2f5f628e388201d8a73c1313774bc0",
+  "IgDesign_hcdr123_055": "5a10947de9adecd0bf1ac6a580c4087000a5f5f491bdf25eb17fe36bb5f3244d",
+  "IgDesign_hcdr123_056": "63357d73228e4e9611cbbdaf9f1aa44d64cbc219558fc053209009fb4e60ddba",
+  "IgDesign_hcdr123_057": "d8045572885370d27aeaeb3b7fdfca6ad86445e3f5d25fe03efc364b1f7d133d",
+  "IgDesign_hcdr123_058": "b174de0e733323166b516c731146c1e49f4cb94be7b8250fe085dd9ce06c9757",
+  "IgDesign_hcdr123_059": "427908a678a147a868adb166a6ffbc6ca7fdb0ba0785969710eb2b792bca70f1",
+  "IgDesign_hcdr123_060": "3e398d5783e946bbdd8b8ed7698d9795c6f0fe6d0eb5fb02cb742399fd31ed2d",
+  "IgDesign_hcdr123_061": "1953d4af7b669612746aabb9a7f8d7c6020d94eee5d615d97679e5b6509c5a0f",
+  "IgDesign_hcdr123_062": "7425d874a9d9daee0d88c6cc7c3d4cc61c21110bf9d5aeb72af84e67597553cd",
+  "IgDesign_hcdr123_063": "3de4201f10ebd167144142cfb5d12e4dc24e76b67793d40373751e5747ea7c63",
+  "IgDesign_hcdr123_064": "b164cf3b37203fa59af841868889db9e9ec61224728fcc0cbe70338650b613f7",
+  "IgDesign_hcdr123_065": "2ef27535f99b8aa54f0d25766025bc35b677e04a37b92afe8ba32c3f450df8db",
+  "IgDesign_hcdr123_066": "21c76fb82528eb677d08e814cceae4a62d23356c729565ccfe104f9b580f8c7f",
+  "IgDesign_hcdr123_067": "15f7086662a4bb081b807699854e8d36119a1e85f061f63eee28f4fb66664130",
+  "IgDesign_hcdr123_068": "d4e420a7b81ef6f665afa56d8f0006553b0595d9d6c273e4e8b0663341fd3215",
+  "IgDesign_hcdr123_069": "c38c9740976ce4ec9bbe0b1b2ea4e96391cc5be59548899bf9fb136c2dd2bb37",
+  "IgDesign_hcdr123_070": "66448deca0cbcb788265250c81bfd60daa3a5c2570a7e859af570d319e8e6376",
+  "IgDesign_hcdr123_071": "0332bc61ba576df0583a206bde7c6fa6820c1c55691044e6c91d44d5466cfc69",
+  "IgDesign_hcdr123_072": "3a236af39b03445a224e228cce4a0ae4d15dc13dbd7d3ff1aa134ece84e62db0",
+  "IgDesign_hcdr123_073": "daa4d562f1f234d15e8e40378892baa1c53d485926b65568ee23c5542e3a3672",
+  "IgDesign_hcdr123_074": "3cd686ad72c22394fc285953a214ce7ba42a385eded18fadbf6119a38ef1882d",
+  "IgDesign_hcdr123_075": "d965e37207255e17534e082d6317e42695da3ea6284d3827d38c32435ca2ccc5",
+  "IgDesign_hcdr123_076": "6178e8840d2d8b3ec0e2948d8c17c621b4e0a5ad67a7ed22c3aae6066fdd2c0b",
+  "IgDesign_hcdr123_077": "0a9138d4bf62f1387aecdefa67f8e39f0a341cea0f4eeedd15e913ae9fe04683",
+  "IgDesign_hcdr123_078": "b5ae31e39f20125e839813c06f0b785c94c3f4c3b83dc320c0510e18a45f54d1",
+  "IgDesign_hcdr123_079": "3e8470170eee8f9515b145e065117a67310c8b15c159c51142ddf1f2c3f6dc07",
+  "IgDesign_hcdr123_080": "f199601a256bee947afa0720f589eb2b4fe17f0d0b029dc03f863f34b6163a7c",
+  "IgDesign_hcdr123_081": "b38d9594ea84045981ab9559e1699804a4f4df118f29357334a67e303cf2ce3a",
+  "IgDesign_hcdr123_082": "21a8b50d965a20d5bee64841388966fda3574d23c400b767dc444c1dbb1d2aba",
+  "IgDesign_hcdr123_083": "f21fe182b8b0a2b9b9d725f46c7ea00360e079ef22d8afe6cf13fc1b0b1f96a0",
+  "IgDesign_hcdr123_084": "4f734d736c8f223577b0f88faa6c80a5824b85b22b7abdda124a309b133a3607",
+  "IgDesign_hcdr123_085": "0fd1c14ce6dd5d2b38c07693b235c816063ea49698142a466562f804323daf8c",
+  "IgDesign_hcdr123_086": "ab078e79e725bbafeea64272997c5df1876a6d8d949f5f8ac055ad709c8c8bc3",
+  "IgDesign_hcdr123_087": "f44f5aa518e8e791f13c1a0f282bb0482976f282040943182c50c5d1db730868",
+  "IgDesign_hcdr123_088": "2051a34674ad5db22c483f1d37245090b9c0867693c3df874a9e84b1067e04af",
+  "IgDesign_hcdr123_089": "f3a26a2a97208f689c48ddc6b6028d674408b05ffbd2fa838a73b44698a8c3c3",
+  "IgDesign_hcdr123_090": "9a269c87441dbb4508affef237d21106c608137ca7bf28fe648df4c19022efb3",
+  "IgDesign_hcdr123_091": "b95018fba5f844f2605f38b770fc89f6485e65d40285e35fe250d0313824093d",
+  "IgDesign_hcdr123_092": "7ce06888830fed969bb8f4a9be7e2f2fa279738847afdb14353af08f28df7ae0",
+  "IgDesign_hcdr123_093": "ab17f406587453c227f5e18693665e3b5c4e4318f43e1525a943f9054aeb9098",
+  "IgDesign_hcdr123_094": "6db930bfde496e8feb2ae5d5e153bd91213ba4cd46ec0dc4ad8dbb69e67a1246",
+  "IgDesign_hcdr123_095": "f77521fcdd0ed0584c0e7595b70518b8a22c1e34bd34e7dd43eab64ceb854c0c",
+  "IgDesign_hcdr123_096": "f4bb9b3c1d7789a0f95f4aa838d01e2f94bc45b2dc41e0b72abee75863f98646",
+  "IgDesign_hcdr123_097": "0eace0e5d44f2da4146ef6eb06bb935434f55b20704198c7799832511227f704",
+  "IgDesign_hcdr123_098": "c9024a48489b4536d97837f65fd3ae5439f16685fdb7ce5d6916cb27463f8f3e",
+  "IgDesign_hcdr123_099": "5cb515561ab44194012a79a91afa40c45ebf0f7ae1a277c65e27740e90ad455d",
+  "IgDesign_hcdr123_100": "0a93641065fdc1c29be65fda39882179773d431bd3fc88246e959b765cee48c6",
+  "IgDesign_hcdr123_101": "b3b3058b05715d8e7378e2dd00704c08073e03acfc144693df8c049a3c7b0293",
+  "IgDesign_hcdr123_102": "2f979aea6889eb4bc0f4ac00fa3526320df7ce35324797f4f26d43aaa99e003b",
+  "IgDesign_hcdr123_103": "c73977271214bcb9e677d1d7889f2040d6cf60631bcffd6a5565903548aefb20",
+  "IgDesign_hcdr123_104": "95f9853253eec36e919fb8dfcef4fc795e7dc810753cd970014e20ad58e136e7",
+  "IgDesign_hcdr123_105": "155968412ac87dae2098d1d09cac5609da21cc330b285c8ec3339bec85723f42",
+  "IgDesign_hcdr123_106": "348d79520b96f57f93043a120221fc78756171b18c20f192e56f16a2a8969834",
+  "IgDesign_hcdr123_107": "f5490e54e183a2c0a5821b10119cb08e2704ad2bf217ddc36aa64595eea7f342",
+  "IgDesign_hcdr123_108": "18fd8499fccd466cf05b21623107400fed98a4b9993b600644f7aa3dacad68d0",
+  "IgDesign_hcdr123_109": "85582277e488f7206c95b69a9d071f32c576cef59306405b133eb4a2bdd02045",
+  "IgDesign_hcdr123_110": "23839700254bdac9dad9826e307c01f91d8aa5524b583f492d60c309bc45cffd",
+  "IgDesign_hcdr123_111": "06d4780ceab8a5937070f82c63ff390cb045b3d6ece7e6c7697da1997a7c770b",
+  "IgDesign_hcdr123_112": "a951ce0768af4fa07c9a166a159ff8a097ffaff562aeb618e733eee0261ac16d",
+  "IgDesign_hcdr123_113": "44540b81ea74259fbd7416f9326353ddf72ac5e3520d24385798c42bfd257771",
+  "IgDesign_hcdr123_114": "54b37fa992280881993e863d2b97cdc3e95cf58ec74d5db8050dd129da60cc08",
+  "IgDesign_hcdr123_115": "966bbf9926e36d9ff94397e9f6cbad29c4b3b4b9b6b86500f6befaccdff0d873",
+  "IgDesign_hcdr123_116": "9249dde8d42b1b6f2ec56a48a7d4684ccb9d964d391c969e2c1b6e5e4e0e63fd",
+  "IgDesign_hcdr123_117": "7fb973bb708390b016c830825cb3b3c7fab5c60fc036e81297bc72d3265c16df",
+  "IgDesign_hcdr123_118": "f942dce2a5c6aa60936ffc04de0951186f1baaeaf70eb6b26f40ad1c3623f0bd",
+  "IgDesign_hcdr123_119": "5c9678bb5c88385d9897fa92b29a8366f883c90af5c6771834009345a7938b23",
+  "IgDesign_hcdr123_120": "2efdac4779634aea397e00805e77fb2dbff9066388fec0ea3ccdcfa08602fe29",
+  "IgDesign_hcdr123_121": "71f2677b4378a81066e81ecb672f1e7539714f296c3e1f4c3fc58b10160e594c",
+  "IgDesign_hcdr123_122": "124bff15827fbeef3621fd9204d3fd7647e4a4b46b4755027a2a3fafcbbe3de1",
+  "IgDesign_hcdr123_123": "56e553c6b4d893ee3df9c318b451a47be27b45f2a9671630776c383d10fb6f6e",
+  "IgDesign_hcdr123_124": "c6e387394a482cc51444f6236e42cc7d4b2210786b07590171de17f7e0ab696c",
+  "IgDesign_hcdr123_125": "ceff7604574b587f82429705600b45e167daa5d93e64bad4731f057a33575b6f",
+  "IgDesign_hcdr123_126": "17218490c3ea33501360f2e0cfc8f7c82fdbfd48790ff1c14f87dc1e77d1f824",
+  "IgDesign_hcdr123_127": "022e0625f5a3c632b7e793cf50abd5a737ef7a25522983f8e747c70bd050c9bb",
+  "IgDesign_hcdr123_128": "572b719977a5106811ba38442f30ce69a112358c4822e357dd33f1e970b89470",
+  "IgDesign_hcdr123_129": "53d2268affc68d2bd80af5a9f3277c5d544e82c29ca2a090e26bc868b92f3138",
+  "IgDesign_hcdr123_130": "4295aaaa1cdf61ea723c9929bca3cfb8f53b562f9ddfc6595aac544b9e8022a2",
+  "IgDesign_hcdr123_131": "1dc959260d73065802bc95f9473a0415e17d7d4f9cfff966cadfd989336d63a7",
+  "IgDesign_hcdr123_132": "0fff3e5f47272a9c5d0f6a656a2f9754245adbd73c97b2c0ec923c48b6ffd530",
+  "AntiBMPNN_hcdr3_only_133": "3e046ac5fdb16109e3885b36800aadb3d2528ff5f0d5d62345ca7c0aacffbcb9",
+  "AntiBMPNN_hcdr3_only_134": "aaf1b35c9137615bb602a1f40b8eb5a59b53c5be1c1fa3ae58ed6064207c0f86",
+  "AntiBMPNN_hcdr3_only_135": "5e597fc1d8cd0e4784d37afc8a39ea2bb595c90c4004018f369f66ac9a11d88b",
+  "AntiBMPNN_hcdr3_only_136": "b86ac1b24d19d26eee5a752e93100bddb8cb20ee0bbe5e6833481c38d0151fee",
+  "AntiBMPNN_hcdr3_only_137": "1199d06b48fe8895ddfad5291de3a78cb5fc7cba6222474de0cc4f79488621c9",
+  "AntiBMPNN_hcdr3_only_138": "384e53becfe3b339af367632a8780748fd00806106c5819418a8722f15808396",
+  "AntiBMPNN_hcdr123_139": "ae806fefb265162526dffc5b7e4f7439ab5ab6b3b7c426179dd8d5e3dfe1cd94",
+  "AntiBMPNN_hcdr123_140": "5da1bfb453efd36a30585862c91b36aa900d9b0c8530a025c8843a6e25bd8411",
+  "AntiBMPNN_hcdr123_141": "3c3c6d35fa56f0a6be221ab451355e4919da0524d12382cc275574ed3b18f044",
+  "AntiBMPNN_hcdr123_142": "bc96ddc736c2e154ff792d8cc55d140010a278e836be980f9105d142e12d89a6",
+  "AntiBMPNN_hcdr123_143": "3413ede879b73972242d94b915a5677d2cbe5e5cd689616229f862ec860afc42",
+  "AntiBMPNN_hcdr123_144": "df1475c5860b15b03b73eefe36be6a7f76488db5d95cc545371f2e0e8f425e2f",
+  "AntiBMPNN_hcdr123_145": "9bd95ddbc5b8cde715fbd729be5376e7e33c1eaeac7da5cc19c5f332d45bc744",
+  "AntiBMPNN_hcdr123_146": "eb5a9d34f281a9c09fd296b2f9fd66911c27eaf68341b0edb58fd5fcf24cbd97",
+  "AntiBMPNN_hcdr123_147": "af70659d6bcba3a11009da559770ddc75e2a18ab41dba7a896fe640d778a5172",
+  "AntiBMPNN_hcdr123_148": "f3bec6abe58756b8edd811df55454b9fcee2b0509bf7106362a7232756372b47",
+  "AntiBMPNN_hcdr123_149": "09c8cafac5c76c6b661ee1463fd507c60ffa64c4dd71da5199c41974f110c590",
+  "AntiBMPNN_hcdr123_150": "7de24bb6ce23c7a6f27881cf6c1e5b8717f7f5a7469e5b87bb1d4b108e6031e5",
+  "AntiBMPNN_hcdr123_151": "2b65a6ec5d9ba28ca9f5f0250a11f097013290298efb89b9caa18a2e68e9b657",
+  "AntiBMPNN_hcdr123_152": "e64eb04f3e243318167fcf696f046e55e4b4235aef171e1ddbcbfa351f5b5a5b",
+  "AntiBMPNN_hcdr123_153": "3d7a0c14f7bff10deae23ba475706703db3291861c21e7ab5029dd2c6360dc0b",
+  "AntiBMPNN_hcdr123_154": "e0848e3a956c3288beb4ed418bfbb2343cd4fc9c3959226d6f8bdc59ec7a5717",
+  "AntiBMPNN_hcdr123_155": "7826210621d469f831fe1c47b709e9977d6f0e88a987d3e98390197527ef8c07",
+  "AntiBMPNN_hcdr123_156": "6c346ddc963da07089934a5981a4791b22dbf14bd08788078e8e21d0e1eadbbc",
+  "AntiBMPNN_hcdr123_157": "fba661d4b262502f0c79efc850bbf912d80c05000776c7aa29eec474cef4c18a",
+  "AntiBMPNN_hcdr123_158": "2c184a2a2cd06cd0c7bfe046ebe811a5628cd8184d30d43c67a1dc39f70bc548",
+  "AntiBMPNN_hcdr123_159": "fe052076d067942417cbcd902e4c20913dfb998426a9d484ab2e12061c0754ee",
+  "AntiBMPNN_hcdr123_160": "ab01f4232cebcdb4cc8d201c012d9c5a12df1c260bfd028fa9e63add35befe12",
+  "AntiBMPNN_hcdr123_161": "8856143451e479928a22ed2b3560eafd44bfe4aae65b7d4c3eb6500a56a00570",
+  "AntiBMPNN_hcdr123_162": "d9806d2ee325815f9a1d79b20a53d3423f77459ca115d475474549585c1569d6",
+  "AntiBMPNN_hcdr123_163": "4a94a3135dff37e664e4881d0741325d20eff336258257511a5920ad8a59d827",
+  "AntiBMPNN_hcdr123_164": "3e5e3c65e1c9c6ffcbf5d9f85d00bb688306aa9331984fffe18092729a398112",
+  "AntiBMPNN_hcdr123_165": "e598c60ffc8240bd38760c0e6f2d297c761804b80a61f62ffd31fe2aa01e3c0d",
+  "AntiBMPNN_hcdr123_166": "9a22edd60a031da1f1903cd65ebb6dd643a9351186aa93578c5c1369b2ca2627",
+  "AntiBMPNN_hcdr123_167": "89c1311c3a75da9cd97c906f9730043863f02867e665cd9e2acd675ff7119f3b",
+  "AntiBMPNN_hcdr123_168": "85dbfca25b89493fa371993fb89d015d9f254b3f905a35adc1a51a43b6dc396c",
+  "AntiBMPNN_hcdr123_169": "a94200fbbf618015f7a7dda3e1f5f5c87c57370f8dd8bf3f88f6e8b8bcea18fb",
+  "AntiBMPNN_hcdr123_170": "f4f5903f34a54f52b6e0f6c49bd45cdd0e7ea5946bf40c08bc628d501a1dc955",
+  "AntiBMPNN_hcdr123_171": "45b9ddac23ed0e18ae1859a0be3d78a8d3c09cc15eeaff5e1774feaf63914c4e",
+  "AntiBMPNN_hcdr123_172": "def6a406f0475ab9eaf5ec7dc5e114f3df0ef6d455abc01a30e49a1a7507091e",
+  "AntiBMPNN_hcdr123_173": "f3c630b76c01812443ab5108a06bf831ade80f2ae48a99025e57b56ad863df84",
+  "AntiBMPNN_hcdr123_174": "d5889fae7cf801f0089d0fa716378ae0ce60effe390c860b138ca6a7e8dd8abb",
+  "AntiBMPNN_hcdr123_175": "21bc8351dbf391ab8fe4cdb878d3354c24ed6f904e2829732d269f8b656b0e00"
+ },
+ "provenance": {
+  "generator": "MAIN via antibody-specialist-v2 research hierarchy + Boltzmann plugin + local IgDesign",
+  "date": "2026-11-24"
+ }
+}

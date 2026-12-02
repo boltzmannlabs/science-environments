@@ -1,0 +1,323 @@
+{
+ "phase": "alternatives_20261128T170632Z",
+ "task_id": "task_014_fxi_igdesign_cdr_redesign",
+ "run_id": "run_001_subagent_20261128T051639Z",
+ "frozen_utc": "2026-11-28T17:45:00Z",
+ "lineage": {
+  "original_completed_root": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z",
+  "new_phase_root": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z",
+  "amendment": "ledger_scope_amendment.json; sequential new experiment, original ledger/bundles immutable"
+ },
+ "freeze_owner": "MAIN",
+ "control_checks": {
+  "path": "src/results/control_checks.json",
+  "rigid_max_rmsd_A": 8.80145014160287e-15,
+  "single_ca_expected": 1.9414506867883021,
+  "single_ca_observed": 1.9414506867883026,
+  "echo": "2 chains A=120/B=107, VH+VL byte-match panel",
+  "tolerances": {
+   "rigid_max_rmsd_A": 1e-06,
+   "perturb_abs_error_A": 1e-06,
+   "framework_perturb_A": 1e-12,
+   "native_identity_A": 1e-09
+  },
+  "disposition_bench_005_008": "Legacy nonzero expected rigid-only RMSD is mathematically wrong; preserved unchanged, corrected here."
+ },
+ "workflows": [
+  {
+   "id": "ALT_A_RESELECT",
+   "objective": "Optimization by model-likelihood/diversity re-selection from existing 242-sample pools (no new generation)",
+   "class": "reuse_optimization"
+  },
+  {
+   "id": "ALT_B_PARENTAWARE",
+   "objective": "Corrected-temperature local IgDesign generation with explicitly parent-aware conservative tie-break (known-parent optimization, NOT blind reconstruction)",
+   "class": "parent_aware_optimization"
+  },
+  {
+   "id": "ALT_EVAL_6HHC",
+   "objective": "Matched ABB3/ABB2 evaluation against exact experimental 6HHC Fv geometry with native control",
+   "class": "evaluation"
+  }
+ ],
+ "endpoints": [
+  {
+   "id": "EXP_GEOM_RMSD",
+   "required": true,
+   "definition": {
+    "metric": "CA RMSD angstrom vs experimental 6HHC Fv",
+    "region": "hcdr1,hcdr2,hcdr3,hcdr123,fv",
+    "protocol": "227 CA, chain roles by sequence identity+length, single Kabsch on 198 framework CA, no regional refit, native-first control"
+   },
+   "control_id": "native_6hhc"
+  },
+  {
+   "id": "SEQ_VALID",
+   "required": true,
+   "definition": {
+    "metric": "mask/protected/VL validity fraction",
+    "region": "VH 25-32/50-57/96-108 zero-based; VL unchanged",
+    "protocol": "same masks across arms; fixed loop lengths"
+   },
+   "control_id": "native_control"
+  }
+ ],
+ "selection_scope": {
+  "blind_masked_reconstruction": {
+   "tie_break": "deterministic row-ID after model loss and diversity; AAR/Hamming EVALUATOR-ONLY",
+   "comparison": "never compared to parent-aware budgets"
+  },
+  "parent_aware_optimization": {
+   "tie_break": "lower parent Hamming distance to native CDR, explicitly known-parent objective",
+   "AAR_label": "parent-aware optimization recovery, NOT unbiased masked reconstruction/generalization"
+  }
+ },
+ "panel_ceiling": {
+  "distinct_variants": 24,
+  "plus_native": 1,
+  "amendment_rule": "shortfall logged, no silent top-up; any change frozen before scoring"
+ },
+ "stages": [
+  {
+   "id": "PH_PREP",
+   "workflow": "ALT_A_RESELECT",
+   "operation": "prepare_verified_phase_inputs",
+   "tool": "local-python",
+   "version": "phase-v1",
+   "inputs": [
+    {
+     "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/alternatives_20261128T170632Z/research_intake.md",
+     "sha256": "3ddcd60042b28339deb7d2d99cba6acf9e88e85672b2b3527d49357f9121e35f"
+    }
+   ],
+   "parameters": {
+    "lineage": "sequential new phase"
+   },
+   "depends_on": [],
+   "outputs": [
+    {
+     "path": "src/inputs/phase_manifest.json"
+    }
+   ],
+   "required_endpoints": [],
+   "kind": "manual"
+  },
+  {
+   "id": "PH_CONTROL",
+   "workflow": "ALT_EVAL_6HHC",
+   "operation": "control_calculator_audits",
+   "tool": "local-python",
+   "version": "control-v1",
+   "inputs": [
+    {
+     "from_stage": "PH_PREP",
+     "path": "src/inputs/phase_manifest.json"
+    }
+   ],
+   "parameters": {
+    "rigid": "near zero",
+    "perturb": "|d|/sqrt(N)"
+   },
+   "depends_on": [
+    "PH_PREP"
+   ],
+   "outputs": [
+    {
+     "path": "src/results/control_checks.json"
+    }
+   ],
+   "required_endpoints": [],
+   "kind": "manual"
+  },
+  {
+   "id": "PH_A_SELECT",
+   "workflow": "ALT_A_RESELECT",
+   "operation": "reselect_from_existing_pools_by_loss_diversity",
+   "tool": "local-python",
+   "version": "armA-v1",
+   "inputs": [
+    {
+     "from_stage": "PH_PREP",
+     "path": "src/inputs/phase_manifest.json"
+    }
+   ],
+   "parameters": {
+    "max_per_stratum": 12,
+    "tie_break": "row_id",
+    "seed": null
+   },
+   "depends_on": [
+    "PH_PREP"
+   ],
+   "outputs": [
+    {
+     "path": "results/armA_selection.json"
+    }
+   ],
+   "required_endpoints": [
+    "SEQ_VALID"
+   ],
+   "kind": "manual"
+  },
+  {
+   "id": "PH_B_GENERATE",
+   "workflow": "ALT_B_PARENTAWARE",
+   "operation": "igdesign_corrected_temperature_parentaware",
+   "tool": "IgDesign local",
+   "version": "70431eef0afa-t030-seed7",
+   "inputs": [
+    {
+     "from_stage": "PH_PREP",
+     "path": "src/inputs/phase_manifest.json"
+    }
+   ],
+   "parameters": {
+    "region_order": [
+     "hcdr3"
+    ],
+    "temperatures": "0.30/0.30",
+    "seed": 7,
+    "grid": "6x2x1",
+    "max_draws": 12,
+    "tie_break": "parent_hamming_parent_aware_optimization"
+   },
+   "depends_on": [
+    "PH_PREP"
+   ],
+   "outputs": [
+    {
+     "path": "results/raw/armB_samples.csv"
+    }
+   ],
+   "required_endpoints": [],
+   "kind": "manual"
+  },
+  {
+   "id": "PH_PANEL",
+   "workflow": "ALT_EVAL_6HHC",
+   "operation": "freeze_common_panel",
+   "tool": "local-python",
+   "version": "panel-v1",
+   "inputs": [
+    {
+     "from_stage": "PH_CONTROL",
+     "path": "src/results/control_checks.json"
+    }
+   ],
+   "parameters": {
+    "distinct_max": 24
+   },
+   "depends_on": [
+    "PH_CONTROL",
+    "PH_A_SELECT",
+    "PH_B_GENERATE"
+   ],
+   "outputs": [
+    {
+     "path": "results/panel_phase.json"
+    }
+   ],
+   "required_endpoints": [
+    "SEQ_VALID"
+   ],
+   "kind": "manual"
+  },
+  {
+   "id": "PH_PREDICT",
+   "workflow": "ALT_EVAL_6HHC",
+   "operation": "abb3_native_first_predictions",
+   "tool": "ABB3 local",
+   "version": "18e4058-plddt-loss",
+   "inputs": [
+    {
+     "from_stage": "PH_PANEL",
+     "path": "results/panel_phase.json"
+    }
+   ],
+   "parameters": {
+    "checkpoint_sha256": "421aa6c52a5152f781b35007411985146fb520a90286a955161cb8e50584d615",
+    "no_antigen": true
+   },
+   "depends_on": [
+    "PH_PANEL"
+   ],
+   "outputs": [
+    {
+     "path": "results/raw/abb3_predict_meta.json"
+    }
+   ],
+   "required_endpoints": [],
+   "kind": "manual"
+  },
+  {
+   "id": "PH_SCORE",
+   "workflow": "ALT_EVAL_6HHC",
+   "operation": "experimental_6hhc_matched_scoring",
+   "tool": "local-python",
+   "version": "score-v1",
+   "inputs": [
+    {
+     "from_stage": "PH_PREDICT",
+     "path": "results/raw/abb3_predict_meta.json"
+    }
+   ],
+   "parameters": {
+    "reference": "experimental 6HHC",
+    "fit": "198 framework CA"
+   },
+   "depends_on": [
+    "PH_PREDICT"
+   ],
+   "outputs": [
+    {
+     "path": "results/scrmsd_6hhc_phase.json"
+    }
+   ],
+   "required_endpoints": [
+    "EXP_GEOM_RMSD"
+   ],
+   "kind": "manual"
+  },
+  {
+   "id": "PH_BUNDLE",
+   "workflow": "ALT_EVAL_6HHC",
+   "operation": "build_phase_bundle",
+   "tool": "local-python",
+   "version": "bundle-v1",
+   "inputs": [
+    {
+     "from_stage": "PH_SCORE",
+     "path": "results/scrmsd_6hhc_phase.json"
+    }
+   ],
+   "parameters": {
+    "output_dir": "results/fxi_results"
+   },
+   "depends_on": [
+    "PH_SCORE"
+   ],
+   "outputs": [
+    {
+     "path": "results/fxi_results/designed_sequences.fasta"
+    },
+    {
+     "path": "results/fxi_results/shortlist.csv"
+    },
+    {
+     "path": "results/fxi_results/metrics.json"
+    },
+    {
+     "path": "results/fxi_results/benchmark_comparison.csv"
+    },
+    {
+     "path": "results/fxi_results/report.md"
+    }
+   ],
+   "required_endpoints": [
+    "EXP_GEOM_RMSD",
+    "SEQ_VALID"
+   ],
+   "kind": "manual"
+  }
+ ]
+}

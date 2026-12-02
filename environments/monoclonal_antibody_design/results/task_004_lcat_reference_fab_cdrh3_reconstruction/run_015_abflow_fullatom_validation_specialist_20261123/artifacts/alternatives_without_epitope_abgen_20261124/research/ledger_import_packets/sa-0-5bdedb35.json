@@ -1,0 +1,232 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_004_lcat_reference_fab_cdrh3_reconstruction",
+  "run_id": "research_update_20261124",
+  "phase": "research",
+  "worker": "antibody-tool-scout-v2",
+  "native_run_id": "sa-0-5bdedb35",
+  "parent_native_run_id": "sa-0-ed1beb00",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "child_returns": [],
+  "findings": [
+    {
+      "finding_id": "scout/d1-20261124-agcdr-contract",
+      "claim": "agcdr_diff exact contract verified against the pinned module and canonical tool-contracts.v1.json (sha256 06987e8c39fe17fea73288e548263d904a5566e2ceaed24e42563a4f4121db68): wire job_name 'agcdr_diff', submission payload field 'experimentData', experiment_name optional/generated; request schema is an object requiring antibody_pdb_path (x-input-kind file), antigen_pdb_path (file), num_samples (number), num_steps (number), additionalProperties true. Documented bounds num_samples integer 1-100 and num_steps integer 2-100 (50 standard) exist only in product-interface documentation, not as schema minimum/maximum; file checks list formats [] with header_case_sensitive true. Catalog entry status 'active', execution_blocked false; its diagnostic collection mapping is source_documented historical evidence, not a current service check.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/.sci/installs/5e04752af021f2a7/environments/0e455678de25453da64d919392205c35/workspace/plugins/boltzmann/skills/boltzmann-tools/references/modules/protein-target-aware-antibody.md",
+        "/home/boltzmann10/.sci/installs/5e04752af021f2a7/environments/0e455678de25453da64d919392205c35/workspace/plugins/boltzmann/skills/boltzmann-tools/references/tool-contracts.v1.json"
+      ],
+      "uncertainty": "Bounds and file handling are documentation-level; no schema-level enforcement and no live service check was performed (scout scope; execution reserved to MAIN).",
+      "affected_stages": [
+        "WF-B qualification",
+        "generation"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN constructs the WF-B submission envelope from this exact schema if the pilot is approved."
+    },
+    {
+      "finding_id": "scout/d1-20261124-agcdr-gap-undocumented",
+      "claim": "The only numbering-related input requirement is antibody_pdb_path: 'Antibody PDB containing a numberable heavy chain and, for a paired antibody, a light chain'. Neither the pinned module nor the canonical contracts document missing-residue or internal-gap handling in any form: no gap policy, no residue-completeness check, and no CDR-region selector field exists in the request schema (which CDRs are resampled is implicit). The task's 19-residue internal H3 gap is therefore contractually UNDOCUMENTED, neither accepted nor rejected. Verified: runs/s0_masked_input/masked_5bv7_cdrh3_masked.pdb carries chains A/B/C with 3036/820/830 ATOM rows and heavy-chain C residue numbers jump 104 -> 118 across the mask (anchors C104/C118 present). Precedent: the 2026-11-20 agcdr_diff run on the UNMASKED native input was vacuous (AAR 1.0 passthrough, H3 RMSD 31.92 A, doc_id 6b00221d4eb6cc87f0e21dff), showing the backend accepts a complete native antibody without regenerating; a gapped input may likewise pass through, error, or be renumbered by the service's numbering step.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/.sci/installs/5e04752af021f2a7/environments/0e455678de25453da64d919392205c35/workspace/plugins/boltzmann/skills/boltzmann-tools/references/modules/protein-target-aware-antibody.md",
+        "/home/boltzmann10/.sci/installs/5e04752af021f2a7/environments/0e455678de25453da64d919392205c35/workspace/plugins/boltzmann/skills/boltzmann-tools/references/tool-contracts.v1.json",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/s0_masked_input/masked_5bv7_cdrh3_masked.pdb",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/s0_masked_input/s0_gate.json"
+      ],
+      "uncertainty": "Service-side numbering/gap behavior cannot be verified without a submission; upstream AgCDR-Diff repository documentation was not retrievable in this session (browser tools unavailable; web_search returned only adjacent literature), so 'undocumented' is scoped to the pinned plugin contract plus local evidence.",
+      "affected_stages": [
+        "WF-B qualification",
+        "generation",
+        "benchmark"
+      ],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "MAIN runs one cheap bounded agcdr_diff pilot on the frozen masked input, then inspects returned structures and numbering (passthrough/renumber/error) before scaling; apply the negative-control precedent when interpreting AAR/RMSD."
+    },
+    {
+      "finding_id": "scout/d1-20261124-abflow-checkpoints-verified",
+      "claim": "Both pinned AbFlow checkpoints still hash to their pinned values at /home/boltzmann10/lcat_task004/AbFlow/checkpoints: complex_structure_prediction.ckpt sha256 e079d3cf0a6222eb9e7eb3e7cc396b8eb2916c7cf7f0a76988dbef61a448c2fb and ddg_predictor.ckpt sha256 71f0992000344d79d8bf6774d44adb0e504a8fd77f00404a95f558ac8b4f823f (recomputed this session). Repo is at git commit df39b478800e5117d4e58cd08b714755ec3d6ad2 branch main; working tree shows deleted submodule path 'all_data' and untracked checkpoints.zip plus msms/ containing precomputed surfaces only for 6tou and d12a.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/lcat_task004/AbFlow/checkpoints/complex_structure_prediction.ckpt",
+        "/home/boltzmann10/lcat_task004/AbFlow/checkpoints/ddg_predictor.ckpt",
+        "/home/boltzmann10/lcat_task004/AbFlow (git status @ df39b478800e5117d4e58cd08b714755ec3d6ad2)"
+      ],
+      "uncertainty": "Hash verification proves file identity, not inference fitness; checkpoints are full pickled torch models (torch.load weights_only=False) so class-code compatibility is bound to this repo commit.",
+      "affected_stages": [
+        "WF-C preflight"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN pins repo commit df39b478800e5117d4e58cd08b714755ec3d6ad2 and these hashes in the run_006/run_007 provenance."
+    },
+    {
+      "finding_id": "scout/d1-20261124-abflow-entrypoints-defects",
+      "claim": "Verifiable local inference entry points (code/config read only, nothing executed): (i) scripts/test/test.sh <ckpt> <test_set> [save_dir] [task] [surf_file] dispatches generate.py for task=rabd, struct_generate.py for task=igfold, then cal_metrics.py; for any other task value SCRIPT stays unset, so test.sh cannot drive a custom 5BV7 set as-is and generate.py/struct_generate.py must be called directly (--ckpt --test_set --save_dir --batch_size --gpu, optional --pep_file --surf_file; both load the model with torch.load, take cdr_type from the checkpoint, and write per-complex PDBs plus summary.json). (ii) api/design.py and its wrapper api/structure_prediction.py are NON-FUNCTIONAL as shipped at this commit: debug leftovers 'print(batch['X']); sys.exit()' at api/design.py:241 and a bare 'sys.exit()' at :266 abort the loop before any output write. (iii) Naming drift: the README model table lists checkpoints/structure_prediction.ckpt and __main__ examples reference ./checkpoints/struct_prediction.ckpt and ./checkpoints/cdrh3_design.ckpt, none of which exist locally; the real files are complex_structure_prediction.ckpt, paratope_centric_design.ckpt, multi_cdr_design.ckpt, affinity_optimization.ckpt, ddg_predictor.ckpt.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/lcat_task004/AbFlow/scripts/test/test.sh",
+        "/home/boltzmann10/lcat_task004/AbFlow/generate.py",
+        "/home/boltzmann10/lcat_task004/AbFlow/struct_generate.py",
+        "/home/boltzmann10/lcat_task004/AbFlow/api/design.py",
+        "/home/boltzmann10/lcat_task004/AbFlow/api/structure_prediction.py",
+        "/home/boltzmann10/lcat_task004/AbFlow/README.md"
+      ],
+      "uncertainty": "Runtime behavior (CUDA memory, speed) untested by design; CLI argument list verified by source read only.",
+      "affected_stages": [
+        "WF-C preflight",
+        "WF-C generation",
+        "WF-C independent assessment"
+      ],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "MAIN uses the direct CLI route in the abflow_benchmark env; treat api/ as unusable without an approved local patch (no commits/pushes allowed, so any patch needs explicit MAIN provenance)."
+    },
+    {
+      "finding_id": "scout/d1-20261124-abflow-ddg-dualpath",
+      "claim": "AbFlow ddG scoring has two distinct artifacts. The pinned checkpoints/ddg_predictor.ckpt is consumed only as --predictor_ckpt by opt_generate.py (differentiable predictor inside the gradient-search loop, paired with affinity_optimization.ckpt as --ckpt; CLI --summary_json expects SKEMPI-style JSON lines with pdb_data_path/heavy_chain/light_chain/antigen_chains and the reference cdrh3_seq). The standalone helper evaluation/pred_ddg.py::pred_ddg(wt_pdb, mut_pdb) instead torch-loads a hardcoded evaluation/ddg/data/model.pt (sha256 a5550dd141cde1362e02ff541ad14d6d587e6b2e2aece5cd5b6db7a6a824c5d7), builds a DDGPredictor from its embedded config, and scores chain-agnostic parse_pdb WT/MUT pairs with 128-residue kNN cropping around the mutation mask, DEVICE hardcoded cuda:0 - suitable for full 3-chain ~612-residue complex WT-vs-candidate scoring without antibody-specific preprocessing. FoldX helpers (foldx_ddg/foldx_dg/foldx_minimize_energy) are non-functional because configs.py FOLDX_BIN './foldx5/foldx_20231231' points to a directory that does not exist.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/lcat_task004/AbFlow/opt_generate.py",
+        "/home/boltzmann10/lcat_task004/AbFlow/evaluation/pred_ddg.py",
+        "/home/boltzmann10/lcat_task004/AbFlow/evaluation/ddg/utils/data.py",
+        "/home/boltzmann10/lcat_task004/AbFlow/configs.py",
+        "/home/boltzmann10/lcat_task004/AbFlow/evaluation/ddg/data/model.pt"
+      ],
+      "uncertainty": "pred_ddg scoring domain is SKEMPI-trained; applicability to a 19-residue loop rebuild (vs point mutations) is a benchmark-validity question for the analyst/reviewer, not established by this code read.",
+      "affected_stages": [
+        "WF-C independent assessment"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN wires WF-C independent selection through opt_generate.py+ddg_predictor.ckpt and/or standalone pred_ddg on frozen candidate vs masked-input complexes; record which of the two ddG artifacts produced each score."
+    },
+    {
+      "finding_id": "scout/d1-20261124-abflow-env-toolchain",
+      "claim": "Conda env abflow_benchmark exists with python 3.10.14, torch 2.6.0+cu124, torch_scatter 2.1.2+pt26cu124, openmm 8.0, pdbfixer 1.9, freesasa 2.2.1, lddt 2.2 binary, anarci+hmmer+mmseqs2 and biopython (created 2026-11-11; matches README prerequisites except schrodinger::pymol, which no repo .py file imports). MSMS is ABSENT from PATH, anaconda base, abflow_benchmark and /usr/local/bin; data/surface.py get_epi_surf shells out to 'pdb_to_xyzr' and 'msms', so fresh 5BV7 surface-feature computation is blocked without an install. Reusable alternates: run_001_abflow_h3_reconstruction/inputs/toolchain_provenance.json pins released RAbD test pkl/surf caches, and E2EDataset accepts --surf_file. Env list also confirms diffab and abmpnn_gpu envs exist.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/anaconda3/envs/abflow_benchmark (conda-meta/history, site-packages, bin)",
+        "/home/boltzmann10/lcat_task004/AbFlow/data/surface.py",
+        "/home/boltzmann10/lcat_task004/AbFlow/environment.yaml",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_004_lcat_reference_fab_cdrh3_reconstruction/run_001_abflow_h3_reconstruction/inputs/toolchain_provenance.json"
+      ],
+      "uncertainty": "Whether E2EDataset tolerates a missing surf_file for the structure-prediction checkpoint was not verified by execution; prior run_001/run_004 outputs demonstrate the local pipeline ran on 5bv7 with the released caches.",
+      "affected_stages": [
+        "WF-C preflight"
+      ],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "MAIN reuses verified run_001 surface caches for the pilot; install msms only with user approval if fresh surfaces are required."
+    },
+    {
+      "finding_id": "scout/d1-20261124-abflow-input-format",
+      "claim": "Documented 3-chain complex input route (README custom-dataset pipeline): prot_ids.txt + fasta (>H, >L, optional >A, multiple antigen chains supported) + raw PDB dir -> create_summary.py -> data/download.py --summary --fout --type sabdab --pdb_dir --numbering imgt --pre_numbered -> data.surface.generate_surf_pkl; generate/struct_generate consume JSON-lines test sets with optional pep/surf caches. Alignment with the task: configs.py IMGT.H3 = (105, 117) exactly matches the frozen mask span, and CONTACT_DIST = 6.6 A equals the frozen CAAR cutoff in runs/s3_evalcontract/evalcontract_freeze.json (decision 1, 'paper-matched AbFlow App C CONTACT_DIST'). api/design.py framework sequences use '-' to mark designed CDR residues with surrounding sequence kept as context; anchors C104/C118 lie in preserved IMGT framework ranges HFR3 (66-104) / HFR4 (118-129).",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/lcat_task004/AbFlow/README.md",
+        "/home/boltzmann10/lcat_task004/AbFlow/configs.py",
+        "/home/boltzmann10/lcat_task004/AbFlow/api/design.py",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/s3_evalcontract/evalcontract_freeze.json"
+      ],
+      "uncertainty": "None material; the eval-contract cross-check is definitional, not an accuracy claim.",
+      "affected_stages": [
+        "WF-C preflight",
+        "WF-C generation"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN builds the run_006 test-set entry from the frozen masked 5BV7 input through this documented route, reusing run_001 preprocessing where hashes match."
+    },
+    {
+      "finding_id": "scout/d1-20261124-remote-alternatives",
+      "claim": "Non-excluded Boltzmann catalog options beyond agcdr_diff (canonical contracts metadata only; discovery access verified, no live service check): rfdiffusion_proteinmpnn (RF-Antibody: antibody framework PDB + antigen PDB + num_sequences + antibody_type enum antibody/nanobody -> ProteinMPNN-stage ZIP) - conditional same-objective alternative with framework conditioning, but no H3-only residue mask field, so out-of-scope-edit risk requires an adapter plus benchmark review before use; AntiBMPNN (structure-conditioned sequence design, residue_positions_to_design supports per-chain ranges) - sequence stage only, cannot create the 19 missing residues' structure, already exercised in run_003/run_005 usage; Boltz2 (sequence-only structure/complex prediction) - viable independent structural assessment of frozen candidates that cannot leak native H3 coordinates into design; evaluation-side entries tm_align (reference-based structural comparison), Prodigy (affinity), ipsae-protein (interface PAE scoring), Mol_Probity, stability-binding-ddg cover independent-assessment endpoints. epitope_abgen and its backend aliases remain EXCLUDED per the 2026-11-24 user instruction. PPI_Flow (ppiflowantibody) and CDR_Generator (antigen-naive, sequence-only, H-only) are rejected as primary Track-H3 reconstruction methods.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/.sci/installs/5e04752af021f2a7/environments/0e455678de25453da64d919392205c35/workspace/plugins/boltzmann/skills/boltzmann-tools/references/tool-contracts.v1.json",
+        "/home/boltzmann10/.sci/installs/5e04752af021f2a7/environments/0e455678de25453da64d919392205c35/workspace/plugins/boltzmann/skills/boltzmann-tools/references/modules/protein-target-aware-antibody.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/USER_REQUEST.md"
+      ],
+      "uncertainty": "Catalog metadata is not live-service proof; rfdiffusion_proteinmpnn/Boltz2 service acceptance and runtime are unverified. Alternatives with different scoring definitions require benchmark review and new matched controls before comparison.",
+      "affected_stages": [
+        "selection",
+        "independent assessment"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN treats rfdiffusion_proteinmpnn and Boltz2 as conditional alternatives only if WF-B/WF-C pilots fail; keep evaluation-side catalog tools as cross-checks subject to the frozen EP1-EP9 contract."
+    },
+    {
+      "finding_id": "scout/d1-20261124-local-alternatives",
+      "claim": "Local non-excluded same-objective capacity already qualified in this campaign: DiffAb at /home/boltzmann10/platform_tools/diffab (repo carries TOOL_INPUT_REFERENCE.md, PARAMETER_AUDIT.md/json, input.example.json; conda env diffab exists) with completed prior run run_002_diffab_local and grafted-candidate tooling under lcat_task004/run_5bv7_diffab; AbFlow local generation already exercised by run_001_abflow_h3_reconstruction and run_004_abflow_multi_cdr. Environment run-ID state re-listed: src/task_004_lcat_reference_fab_cdrh3_reconstruction contains run_001..run_004 with run_005 reserved by the excluded WF-A, so run_006/run_007 are the next usable IDs.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/platform_tools/diffab",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_004_lcat_reference_fab_cdrh3_reconstruction (directory listing)",
+        "/home/boltzmann10/lcat_task004/run_5bv7_diffab"
+      ],
+      "uncertainty": "DiffAb re-use must remain scientifically distinct from run_002 (no renamed duplicate runs, no seed-only changes) per USER_REQUEST.md; whether a new DiffAb variant adds value is MAIN/benchmark-analyst scope.",
+      "affected_stages": [
+        "selection",
+        "generation"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN allocates run_006 (WF-B pilot/execution) and run_007 (WF-C) and only reuses DiffAb outputs with provenance if a distinct objective is defined."
+    },
+    {
+      "finding_id": "scout/d1-20261124-missing-grants",
+      "claim": "Missing-grant list (exact denied/unavailable items needed for fuller verification): (1) no ToolUniverse connector or tool grant is discoverable in this session - tool_search over the catalog returns only boltzmann/computer_use/session_search/terminal/todo sources, so the ToolUniverse cross-check tier is unavailable (consistent with prior scout records; Boltzmann-first policy unaffected); (2) live verification of agcdr_diff gapped-input acceptance requires the submission/polling grant reserved to MAIN - an ownership boundary, not a denial, and no native lookup was denied; (3) local binaries absent and install-blocked without user approval: msms + pdb_to_xyzr (surface features) and foldx5 (FoldX ddG); (4) browser tools are unavailable in this conversation, so upstream AgCDR-Diff repository documentation could not be fetched and the gap-handling 'undocumented' conclusion is scoped to the pinned plugin contract plus local evidence; (5) web_search backend reported an openai-native configuration failure and served a keyless fallback - results were treated as data only.",
+      "basis": "artifact_observed",
+      "sources": [
+        "tool_search results (this session)",
+        "/home/boltzmann10/.sci/installs/5e04752af021f2a7/environments/0e455678de25453da64d919392205c35/workspace/plugins/boltzmann/skills/boltzmann-tools/references/tool-contracts.v1.json",
+        "/home/boltzmann10/anaconda3/envs (env listing)",
+        "session tool availability notice"
+      ],
+      "uncertainty": "Items 1 and 4 are session-scope limitations; they bound evidence completeness, not the validity of the contract and code findings above.",
+      "affected_stages": [
+        "verification",
+        "selection"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN returns item 2 to the user only if the WF-B pilot is declined; otherwise no additional grant is required for the current assignment."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "research/antibody_tool_scout_v2.research_update_20261124.json",
+      "sha256": "f5f6f8a24c7642c48f8e8bce7fc29cdfbc07ce7bd01248099b18d7e59b08d20a"
+    },
+    {
+      "path": "research/ledger_import_packets/sa-0-5bdedb35.audit.json",
+      "sha256": "d899b9fd9dfa5814db82213dbc06c6e8203a38b9d8af483a35077a6477af5034"
+    }
+  ],
+  "blockers": [
+    {
+      "stage": "WF-B agcdr_diff qualification",
+      "reason": "Acceptance of the 19-residue internal H3 gap (numbering jump 104->118) is undocumented in the pinned agcdr_diff contract and cannot be verified without a submission; prior unmasked-input run was a vacuous passthrough (negative control on record).",
+      "owner": "MAIN",
+      "next_action": "Run one cheap bounded agcdr_diff pilot on the frozen masked input, inspect returned structures/numbering, and only then scale; interpret AAR/RMSD against the negative-control precedent."
+    },
+    {
+      "stage": "WF-C surface preflight",
+      "reason": "msms and pdb_to_xyzr are absent from PATH and every conda env (incl. abflow_benchmark); data/surface.py cannot compute fresh 5BV7 surface features without an install.",
+      "owner": "MAIN",
+      "next_action": "Reuse the verified run_001 released surface/pep caches via --surf_file/--pep_file for the pilot; request user approval to install bioconda msms only if fresh surfaces prove necessary."
+    },
+    {
+      "stage": "WF-C optional FoldX cross-check",
+      "reason": "configs.py FOLDX_BIN points to ./foldx5/foldx_20231231 which does not exist locally, so foldx_ddg/foldx_dg helpers are non-functional.",
+      "owner": "MAIN",
+      "next_action": "Use the learned ddG route (ddg_predictor.ckpt via opt_generate.py, or evaluation/ddg/data/model.pt via pred_ddg); request FoldX install only if an experimental-physics cross-check becomes a requirement."
+    }
+  ],
+  "next_action": "MAIN: (1) qualify WF-B with a single bounded agcdr_diff pilot on the frozen masked input per the exact documented schema (num_samples 1-100, num_steps 2-100), inspecting numbering/geometry before scaling; (2) execute WF-C through direct struct_generate.py / opt_generate.py CLI routes in abflow_benchmark at repo df39b478 with the hash-verified checkpoints, reusing run_001 caches; (3) allocate run_006/run_007; keep epitope_abgen excluded; hold rfdiffusion_proteinmpnn/Boltz2 as conditional alternatives requiring benchmark review."
+}

@@ -1,0 +1,156 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_015_il36r_igdesign_cdr_redesign",
+  "run_id": "run_001_subagent_20261128T051639Z",
+  "phase": "research",
+  "worker": "monoclonal-benchmark-analyst",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "BENCH-R01",
+      "affected_stages": [
+        "preflight_review",
+        "result_analysis",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "Four benchmark input files were read at the exact supplied paths; the frozen task definition (sha256 0685a447f7aa37abec6739cf8302710f51ee1796c5ea2fa7a59221d0b67ed781) and benchmark reference.md (sha256 ac4f1a88d84f4a5c16e413fc9f14b8dd71e76b483ab351835d61daa3687ca743) match the pinned hashes with no drift. comparison.md sha256 0648d4e44468b3c29ff670279cd83dd1ba70b09d14446967f7d7660da281fa75 and authoritative brief sha256 17adfe4f3b883cafed5c0cd2d10e1303de6f1ee25d2077fccbd20b98449634e5. No read was denied to this worker role; all four paths were readable.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_015_il36r_igdesign_cdr_redesign/reference.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_015_il36r_igdesign_cdr_redesign/comparison.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/task_brief.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_015_il36r_igdesign_cdr_redesign.md"
+      ],
+      "uncertainty": "Hashes were computed from the files as read this phase; comparison.md and task_brief.md hashes are recorded but not independently pinned by input_pins.json in the supplied contract, so a later parent drift check should confirm them against the pin file.",
+      "next_action": "MAIN should carry these exact paths/hashes as frozen inputs and re-verify before any dependent execution."
+    },
+    {
+      "finding_id": "BENCH-R02",
+      "affected_stages": [
+        "preflight_review",
+        "result_analysis"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "Endpoint table (completion contract). E1 sequence validity: reject any edit outside the declared mask; unit=pass/fail per sequence; required data=designed sequences plus declared mask and native VH/VL; applicability=HCDR3-only (editable full-chain H 1-based 26-33/97-108 protected elsewhere; 0-based VH 25-32/96-107 when variable-domain numbering is used) and HCDR123 (0-based VH 25-32, 50-57, 96-107; full-chain 1-based 26-33, 51-58, 97-108). Control=unmodified native VH/VL pair (VH 119 aa QVQLVQSGAEVKKPGASVKVSCKASGYSFTSSWIHWVKQAPGQGLEWMGEINPGNVRTNYNENFRNKVTMTVDTSISTAYMELSRLRSDDTAVYYCTVVFYGEPYFPYWGQGTLVTVSS; VL 108 aa QIVLTQSPGTLSLSPGERATMTCTASSSVSSSYFHWYQQKPGQAPRLWIYRTSRLASGVPDRFSGSGSGTDFTLTISRLEPEDAATYYCHQFHRSPLTFGAGTKLEIK). E2 native recovery (AAR): fraction of position-aligned designed residues matching native, 0-1 higher; native HCDR1 GYSFTSSW, HCDR2 INPGNVRT, HCDR3 TVVFYGEPYFPY; evaluated positions = editable mask only; denominator excludes protected framework and all VL; 1-shot (1 sample) and best-of-100 (max over a separately specified 100-sample pool) reported separately; per-CDR maxima and joint length-weighted recovery over one sequence are distinct quantities. E3 structural consistency: predictor-specific HCDR1/HCDR2/HCDR3/HCDR123 and Fv scRMSD in angstrom lower; comparator = prepared experimental 6U6U Fv (VH 119, VL 108), backbone N/CA/C/O, one Kabsch fit on VH+VL framework excluding VH CDRs and VL 24-34/50-56/89-97, each region measured in the common frame without refitting; requires identical predictor, reference geometry, atom selection, residue mapping and alignment; control = unmodified reference scored under the identical protocol. E4 candidate selection: ranked distinct eligible pairs preserving native VL and full VH framework and the declared mask; selection rule frozen before generation (IgDesign by ascending CE loss, AntiBMPNN by descending reported generation score, distinct sequences); output shortlist with identifiers and provenance. Optional/inapplicable: experimental affinity/function (no assay in task; not-applicable and must stay missing, not zero), DockQ (no target-bound design complex/reference chain map in this endpoint set; unavailable), humanness/developability composites and predicted KD (no calibrated task-valid method; not required).",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_015_il36r_igdesign_cdr_redesign/reference.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_015_il36r_igdesign_cdr_redesign/comparison.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/task_brief.md"
+      ],
+      "uncertainty": "Numbering conventions differ (0-based variable-domain offsets vs 1-based full-chain H numbering); MAIN must record which indexing each metric file uses and map before comparison. Publication scRMSD values are source-reported under ABB2/ABB3/ABB3-LM/ESMFold evaluators, not this Boltz2 backbone protocol.",
+      "next_action": "MAIN should adopt E1-E4 as the completion contract; report files alone cannot satisfy a missing calculation (e.g. no AAR or no scRMSD = unavailable)."
+    },
+    {
+      "finding_id": "BENCH-R03",
+      "affected_stages": [
+        "preflight_review",
+        "result_analysis"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "Valid matched comparisons require: (a) identical structural preparation of reference and candidates (same reference construct 6U6U Fv, same receptor context, same VH/VL pairing, same CDR numbering and residue map); (b) identical predictor and version, reference geometry, atom selection (backbone N/CA/C/O), fit atoms (VH+VL framework excluding VH CDRs and VL 24-34/50-56/89-97) and alignment (single Kabsch fit, regions measured in common frame, no per-region refit); (c) native editable sequence retained in the evaluator for masked reconstruction (the held-in native CDR, not a design or a gap, is what reconstruction predicts); (d) identical sampling budget, seed and selection rule for 1-shot vs best-of-100; (e) same declared mask per AAR row and per-CDR native sequence/evaluated positions/sample count reported beside each value; (f) unmodified reference control scored under the exact same protocol as candidates. Only the matched native control is a valid structural baseline; published predictor scores are reference context, not a head-to-head baseline unless predictor/geometry/atoms/alignment all agree.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_015_il36r_igdesign_cdr_redesign/reference.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_015_il36r_igdesign_cdr_redesign/comparison.md"
+      ],
+      "uncertainty": "Comparability across predictors is conditional: a newly computed ABB2/ABB3/ESMFold scRMSD is comparable to released values only if predictor revision, reference structure, atom selection and alignment match; otherwise label as model agreement or non-comparable.",
+      "next_action": "MAIN should freeze and record protocol settings before generation/reference scoring and emit them in metrics.json/report.md."
+    },
+    {
+      "finding_id": "BENCH-R04",
+      "affected_stages": [
+        "result_analysis",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "severity": "warning",
+      "claim": "Invalid comparisons to exclude: comparing a candidate scRMSD from Boltz2 backbone protocol to a published ABB2/ABB3/ABB3-LM/ESMFold native-control value as if head-to-head; comparing scores with different fit atoms, alignment, atom selection, reference geometry or chain/residue mapping; comparing 1-shot AAR to best-of-100 AAR or mixing per-CDR maxima from different sequences into a joint claim; assigning a panel aggregate, a source-reported control or a dataset aggregate to a new molecule; treating confidence (pLDDT), sequence likelihood, interface/contact scores or humanness as experimental affinity/function/immunogenicity; counting a failed positive control as a neutral or favorable result; treating a missing metric as zero or as a favorable absence of failures; comparing across different masks, formats or construct contexts (HCDR3-only vs HCDR123, fragment vs full antibody) without relabelling; using AntiBMPNN fixed-panel labels (top1/top2/top3 by recorded panel order, selected by descending reported score which is a negative log likelihood) as if they were the best-likelihood sequences from the generation pool.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_015_il36r_igdesign_cdr_redesign/reference.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_015_il36r_igdesign_cdr_redesign/comparison.md"
+      ],
+      "uncertainty": "These exclusions are protocol-level; whether a specific future report violates them can only be judged when its exact outputs and settings are available.",
+      "next_action": "Result-review worker should apply this exclusion list to actual MAIN outputs; MAIN should preserve discordant predictors and report per-sample variability and missingness."
+    },
+    {
+      "finding_id": "BENCH-R05",
+      "affected_stages": [
+        "result_analysis",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "Scope separation for the two published evidence classes: IgDesign preprint (doi 10.1101/2023.12.08.570889) and ICLR GEM paper (openreview.net/pdf?id=awGfgUJdQY) plus released Spesolimab-IL36R.csv (data rev 70431eef0afa) supply source-reported native-control scRMSD and AAR definitions. The released table reproduces the unmodified Spesolimab positive-control row; its HCDR1/2/3/123/Fv scRMSD values (ABB2 0.6209/0.3009/0.6636/0.5699/0.3777; ABB3 0.6263/0.3967/1.1363/0.8428/0.5498; ABB3-LM 1.1884/0.7102/1.2133/1.0856/0.6509; ESMFold 1.0185/0.6513/3.3469/2.2844/1.1768) are reference context for the unmodified antibody, never candidate scores and never universal thresholds. Recomputed metrics from this task are computed/predicted values; no measured-experimental affinity or function exists in this task.",
+      "basis": "source_reported",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_015_il36r_igdesign_cdr_redesign/reference.md",
+        "https://doi.org/10.1101/2023.12.08.570889",
+        "https://openreview.net/pdf?id=awGfgUJdQY",
+        "https://raw.githubusercontent.com/AbSciBio/igdesign/70431eef0afaf0496d7d84e22dfdc1980ec9e70e/data/Spesolimab-IL36R.csv"
+      ],
+      "uncertainty": "Publication source locators and data revision are recorded from reference.md; primary PDFs/CSV were not re-fetched in this research/readiness phase, so primary-text verification remains outstanding and should not be claimed as done here.",
+      "next_action": "If primary-value verification is required, MAIN or an authorized researcher should fetch the primary PDFs/CSV and confirm hashes; keep that evidence separate from new predictions."
+    },
+    {
+      "finding_id": "BENCH-R06",
+      "affected_stages": [
+        "result_analysis",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "When actual MAIN outputs arrive, a valid interpretation requires checking identity, pairing and construct (VH 119 aa / VL 108 aa Fv, native VL preserved, native VH framework preserved), declared mask and protected-region integrity via E1, chain roles and 0-based/1-based residue maps, units (angstrom for scRMSD, 0-1 for AAR, 0-100 for pLDDT), and sample counts/seeds. Supported conclusions must be limited to: distinct eligible ranked pairs, valid matched structural differences against the same-protocol native control, per-sample variability and missingness. Zero qualifying designs requires actual applicable evaluation (not an inference from absent files). Unknown or failed controls block their associated comparison. Predicted recovery/scRMSD/pLDDT do not establish experimental affinity or function; any such claim should be marked not-applicable in this task.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/task_brief.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_015_il36r_igdesign_cdr_redesign/comparison.md"
+      ],
+      "uncertainty": "No MAIN outputs exist in this phase; this is a forward protocol, not an interpretation of measured results.",
+      "next_action": "Result-analysis worker should apply this checklist to exact native outputs/manifests and supply missing calculations to MAIN rather than inferring them."
+    },
+    {
+      "finding_id": "BENCH-R07",
+      "affected_stages": [
+        "preflight_review",
+        "result_analysis"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "Evaluation-tool requirements for the scout: (1) masked-native reconstruction evaluator that keeps the native editable sequence in the evaluator and enforces the declared HCDR3-only or HCDR123 mask with rejection of out-of-mask edits; (2) AAR calculator with position-aligned native sequences, explicit evaluated positions and sample counts, separate 1-shot and best-of-100 aggregation and joint length-weighted option; (3) structural consistency calculator/version producing predictor-specific HCDR1/HCDR2/HCDR3/HCDR123/Fv scRMSD with configurable atom selection (N/CA/C/O), single framework Kabsch fit with specified excluded residues, per-region no-refit measurement, and identical settings for reference and candidates; (4) shortlist/ranking tool preserving distinct eligible sequences and native VL/framework; (5) manifest/receipt capture of settings, seeds, versions and hashes. DockQ requires a design-target complex plus valid chain/residue maps and is not part of the supported endpoint set here.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_015_il36r_igdesign_cdr_redesign/reference.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/task_brief.md"
+      ],
+      "uncertainty": "Tool-version specifics (e.g. Boltz2 revision, IgDesign checkpoint revision,released ABB/ESMFold evaluator revision) must be recorded at run time; no accuracy claim follows from a tool being available.",
+      "next_action": "Forward these requirements to antibody-tool-scout-v2 and freeze the chosen calculators before generation."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_015_il36r_igdesign_cdr_redesign/reference.md",
+      "sha256": "ac4f1a88d84f4a5c16e413fc9f14b8dd71e76b483ab351835d61daa3687ca743"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_015_il36r_igdesign_cdr_redesign/comparison.md",
+      "sha256": "0648d4e44468b3c29ff670279cd83dd1ba70b09d14446967f7d7660da281fa75"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/task_brief.md",
+      "sha256": "17adfe4f3b883cafed5c0cd2d10e1303de6f1ee25d2077fccbd20b98449634e5"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_015_il36r_igdesign_cdr_redesign.md",
+      "sha256": "0685a447f7aa37abec6739cf8302710f51ee1796c5ea2fa7a59221d0b67ed781"
+    }
+  ],
+  "blockers": [],
+  "next_action": "MAIN should adopt findings BENCH-R02/R03/R07 as the frozen benchmark/endpoint contract (E1 sequence validity, E2 AAR with separate 1-shot and best-of-100, E3 predictor-specific scRMSD under matched preparation/atoms/alignment, E4 ranked distinct eligible pairs), freeze settings/seeds/calculators before generation, and apply BENCH-R04 exclusion rules when interpreting actual outputs. All source-reported values remain separate scope; no experimental affinity claim is supported. No scientific execution was performed by this worker."
+}

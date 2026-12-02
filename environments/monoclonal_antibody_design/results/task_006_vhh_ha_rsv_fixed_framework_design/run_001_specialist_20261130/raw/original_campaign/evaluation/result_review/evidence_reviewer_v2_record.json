@@ -1,0 +1,143 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_006_vhh_ha_rsv_fixed_framework_design",
+  "run_id": "run_001_ppiflow_antibmpnn_boltz2",
+  "phase": "result_review",
+  "worker": "monoclonal-evidence-reviewer-v2",
+  "native_run_id": "sa-0-ea07211d",
+  "parent_native_run_id": "sa-0-b3311c3b",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "evidence_reviewer_v2.F1",
+      "claim": "The predeclared shortlist is exactly reproducible from the executed algorithm in evaluation/assemble_bundle.py (ordinal per-property ranks with alphabetical candidate_id tie-break + final-score tie_break by specificity D then interface dG), and every per-property rank and mean-rank score in bundle/shortlist.csv matches native data under that algorithm. However, the frozen evaluation/selection_rule.json says 'percentile rank (1 = best)' without specifying how per-property ties are handled; OASis Identity, PRODIGY dG and specificity D tie values are pervasive across the panel. Under the equally defensible 'average percentile rank' interpretation of ties, the RSV top-5 changes membership (antibmpnn_09 enters, antibmpnn_08 drops out); HA membership is unchanged but ordering shifts. This is a specification ambiguity, not a fabricated number: all quoted values are real and reproducible under the executed convention.",
+      "basis": "interpretation",
+      "sources": [
+        "evaluation/selection_rule.json",
+        "evaluation/assemble_bundle.py",
+        "bundle/shortlist.csv",
+        "evaluation/native/humanness/humanness_results.csv",
+        "evaluation/native/prodigy_results.csv",
+        "bundle/specificity_predictions.csv"
+      ],
+      "uncertainty": "High confidence in the fact that the executed algorithm reproduces the shortlist exactly (independent reimplementation matched all 10 rank tuples and scores). The claim that an alternative tie convention changes RSV membership is reproducible but rests on interpreting 'percentile rank' as average-rank; the frozen rule does not define tie handling. The task labels these as computational shortlists only, with no calibrated affinity claim.",
+      "affected_stages": ["result_review", "selection"],
+      "owner": "MAIN / coordinator (frozen-rule clarification)",
+      "severity": "warning",
+      "next_action": "Record which per-property tie convention the frozen rule intended (ordinal+alphabetical as executed, or average percentile rank). If average percentile rank was intended, MAIN should regenerate shortlist.csv; otherwise document the executed candidate_id tie-break as part of the frozen rule. No re-running of scientific tools is needed."
+    },
+    {
+      "finding_id": "evidence_reviewer_v2.F2",
+      "claim": "All six bundle file hashes in evaluation/review_manifest.json match the actual files (designed_sequences.fasta 9f05e06f..., metrics.json ebbd23d9..., property_predictions.csv aa3b013d..., report.md 0513b14d..., shortlist.csv c55202eb..., specificity_predictions.csv 40dd3da8...). Recomputing SAP means from every native A3D CSV (37/37), PRODIGY affinities from all 108 native stdout files (100 ok + 8 no_contacts), OASis identity from humanness_results.csv, and KD surface/sequence means from aggregation_results.csv produced zero mismatches against the bundle tables (52 property rows, 52 specificity rows).",
+      "basis": "artifact_observed",
+      "sources": [
+        "evaluation/review_manifest.json",
+        "bundle/property_predictions.csv",
+        "bundle/specificity_predictions.csv",
+        "evaluation/native/aggregation_results.csv",
+        "evaluation/native/aggrescan3d/",
+        "evaluation/native/prodigy_results.csv",
+        "evaluation/native/prodigy/",
+        "evaluation/native/humanness/humanness_results.csv"
+      ],
+      "uncertainty": "Direct byte-level hash checks and full-population recomputation; no sampling. Native PRODIGY stdout spot-checks (parent HA on_target -17.1, parent HA decoy -15.9, rsva_6 decoy -45.3, ha_1 decoy -46.2, antibmpnn_11 RSV on_target -15.2) each matched the summary tables.",
+      "affected_stages": ["result_review"],
+      "owner": "evidence-reviewer (completed)",
+      "severity": "info",
+      "next_action": "No correction needed; retain as verified evidence."
+    },
+    {
+      "finding_id": "evidence_reviewer_v2.F3",
+      "claim": "Distributions in bundle/metrics.json were independently recomputed from native data and match exactly for both campaigns (HA and RSV kept separate, n=26 each: SAP mean -0.393/-0.3951; OASis 0.6663/0.6668; on-target dG -12.5538/-12.3269 kcal/mol; specificity D n=23/-3.8217 and n=21/-7.8). Parent control values (SAP -0.5044417, KD -0.2168067, OASis 0.6134454, HA dG -17.1, RSV dG -15.9) match the native control files.",
+      "basis": "artifact_observed",
+      "sources": [
+        "bundle/metrics.json",
+        "evaluation/native/aggregation_results.csv",
+        "evaluation/native/humanness/humanness_results.csv",
+        "evaluation/native/prodigy_results.csv",
+        "evaluation/native/prodigy/parent_3eakA__HA__on_target.stdout.txt",
+        "evaluation/native/prodigy/parent_3eakA__RSV__on_target.stdout.txt"
+      ],
+      "uncertainty": "Exact arithmetic reproduction (mean/median/min/max rounded to 4 decimals) from native per-candidate values; no discrepancy found.",
+      "affected_stages": ["result_review"],
+      "owner": "evidence-reviewer (completed)",
+      "severity": "info",
+      "next_action": "No correction needed."
+    },
+    {
+      "finding_id": "evidence_reviewer_v2.F4",
+      "claim": "Framework preservation and CDR-only editing verified independently: parent is 127 aa with 95 framework positions; CDR-aware block mapping of all 36 designs (excluding parent) found zero framework mismatches; wfA/generation_inputs/framework_3eakA_nocdr.pdb contains exactly 95 residues and no CDR positions, while shared/prep/scaffold_3eakA.pdb (sha256 81f5e01f...) contains all 127 with the declared CDR spans. The 'backbone-only CDR assessment model' limitation is structurally confirmed: canonical AntiBMPNN PDBs retain only N/CA/C/O/CB at every CDR position (no side-chain atoms beyond CB), with framework side chains preserved from the parent pose. All 20 PPIFlow CDR3 lengths fall in the declared 5-13 range.",
+      "basis": "artifact_observed",
+      "sources": [
+        "shared/prep/position_map.json",
+        "shared/prep/scaffold_3eakA.pdb",
+        "wfA/generation_inputs/framework_3eakA_nocdr.pdb",
+        "evaluation/candidates/candidate_table.json",
+        "evaluation/structures/canonical/antibmpnn_00_canonical.pdb",
+        "evaluation/structures/canonical/antibmpnn_11_canonical.pdb",
+        "evaluation/structures/canonical/antibmpnn_15_canonical.pdb"
+      ],
+      "uncertainty": "Full-population sequence check for all 36 designs and direct PDB atom enumeration for three sampled AntiBMPNN canonicals; scaffold/nocdr residue counts are exact. Structural check was sampled (3 of 16 AntiBMPNN canonicals), declared preparation is uniform across the branch.",
+      "affected_stages": ["result_review", "validity"],
+      "owner": "evidence-reviewer (completed)",
+      "severity": "info",
+      "next_action": "No correction needed."
+    },
+    {
+      "finding_id": "evidence_reviewer_v2.F5",
+      "claim": "All 8 no-contact decoys are handled as undefined, not zero: bundle/specificity_predictions.csv leaves decoy_dg and specificity_D blank with decoy_status 'no_decoy_contact' for nanobody_ha_3/7/9 and nanobody_rsva_0/2/3/7/8; the corresponding native PRODIGY stdout files contain no 'Predicted binding affinity' line (and no 'intermolecular contacts' count). For the 44 measured decoys, D = dG(decoy) - dG(intended) recomputed exactly from native stdout affinities.",
+      "basis": "artifact_observed",
+      "sources": [
+        "bundle/specificity_predictions.csv",
+        "evaluation/native/prodigy/nanobody_ha_3__HA__decoy.stdout.txt",
+        "evaluation/native/prodigy/nanobody_ha_7__HA__decoy.stdout.txt",
+        "evaluation/native/prodigy/nanobody_ha_9__HA__decoy.stdout.txt",
+        "evaluation/native/prodigy_results.csv"
+      ],
+      "uncertainty": "Checked all 108 PRODIGY rows and all 52 specificity rows; no case of a fabricated zero D was found.",
+      "affected_stages": ["result_review", "specificity"],
+      "owner": "evidence-reviewer (completed)",
+      "severity": "info",
+      "next_action": "No correction needed."
+    },
+    {
+      "finding_id": "evidence_reviewer_v2.F6",
+      "claim": "All five declared limitations are present in bundle/report.md section 6: one-protomer-per-run PPIFlow RSV conditioning; backbone-only AntiBMPNN assessment models; PRODIGY is not Rosetta ddG; published OASis RF2/AF3 population values not reproduced; 8 undefined no-contact decoys. Units/scales are consistently described (A3D native SAP, exposure KD on relative SASA>0.3, OASis 0-1, PRODIGY kcal/mol, D kcal/mol). Scope statements (computational reproduction, not experimental validation; no calibrated affinity) are stated.",
+      "basis": "artifact_observed",
+      "sources": ["bundle/report.md", "bundle/metrics.json", "evaluation/selection_rule.json"],
+      "uncertainty": "Text-level verification against the supplied limitation list and the native method definitions; no additional scientific claim was re-derived.",
+      "affected_stages": ["result_review"],
+      "owner": "evidence-reviewer (completed)",
+      "severity": "info",
+      "next_action": "No correction needed."
+    },
+    {
+      "finding_id": "evidence_reviewer_v2.F7",
+      "claim": "The review_manifest plan_sha256 (94f188ac...) and results_sha256 (a6bf0fbe...) are provenance declarations whose source files are not present inside the authorized run directory; they could not be independently recomputed without reading outside the granted scope, which was not done. Every hash that IS backed by a file in the run directory (all 6 bundle entries) verified exactly.",
+      "basis": "artifact_observed",
+      "sources": ["evaluation/review_manifest.json"],
+      "uncertainty": "Scope-limited: no external directory was searched and no denied grant was bypassed. This is a verification limitation only, not a defect in the run artifacts.",
+      "affected_stages": ["result_review"],
+      "owner": "MAIN (provenance custody)",
+      "severity": "info",
+      "next_action": "If MAIN requires those two provenance hashes re-verified, supply the exact source files as assignment inputs; otherwise accept as declared."
+    }
+  ],
+  "artifacts": [
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_006_vhh_ha_rsv_fixed_framework_design/run_001_ppiflow_antibmpnn_boltz2/evaluation/review_manifest.json", "sha256": "252731e47e8ebf6f265666b15ab5b758e853d78142765337d2952e08dde02e9c"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_006_vhh_ha_rsv_fixed_framework_design/run_001_ppiflow_antibmpnn_boltz2/bundle/metrics.json", "sha256": "ebbd23d9a2804d63c02a5eb8823c028c9836c186a9f3188bb9d9ed4f9bba8bea"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_006_vhh_ha_rsv_fixed_framework_design/run_001_ppiflow_antibmpnn_boltz2/bundle/property_predictions.csv", "sha256": "aa3b013dddc95ff30ae4f7ee23565f4581587711c80fd1e9dcb20f5b2177f8d6"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_006_vhh_ha_rsv_fixed_framework_design/run_001_ppiflow_antibmpnn_boltz2/bundle/specificity_predictions.csv", "sha256": "40dd3da832b041f8febad76fcc21740789acff18495d22bc61662ef37d66756a"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_006_vhh_ha_rsv_fixed_framework_design/run_001_ppiflow_antibmpnn_boltz2/bundle/shortlist.csv", "sha256": "c55202ebbf16f09b2933d58f4e7629abee4cbe9c97d3e965d4379626d3747b01"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_006_vhh_ha_rsv_fixed_framework_design/run_001_ppiflow_antibmpnn_boltz2/bundle/report.md", "sha256": "0513b14dfbfa075d447bb963eb74612446ff2bb3e435c25fcb9783ea5466e140"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_006_vhh_ha_rsv_fixed_framework_design/run_001_ppiflow_antibmpnn_boltz2/evaluation/selection_rule.json", "sha256": "b9bfcc10017611ecf31fc34b6964a187241f16c744609a4abb935acc533c50b3"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_006_vhh_ha_rsv_fixed_framework_design/run_001_ppiflow_antibmpnn_boltz2/evaluation/native/aggregation_results.csv", "sha256": "d3d96f2aef6135e5c97d4252d7299749cd79fc269a246d3cf88dd6a0d9795e3a"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_006_vhh_ha_rsv_fixed_framework_design/run_001_ppiflow_antibmpnn_boltz2/evaluation/native/prodigy_results.csv", "sha256": "a806498bc3baa5f998e5163dfe31d92cf9538843e624e795203b4087194c7fac"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_006_vhh_ha_rsv_fixed_framework_design/run_001_ppiflow_antibmpnn_boltz2/evaluation/native/humanness/humanness_results.csv", "sha256": "87851af8138bf44556481c242613018cc38d49cb9ba48e9e07ef464333be7ff1"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_006_vhh_ha_rsv_fixed_framework_design/run_001_ppiflow_antibmpnn_boltz2/evaluation/candidates/candidate_table.json", "sha256": "cef1330b25814f81ac116144d024fc8a95e99dcfa34562f2818ee7ae16a57c04"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_006_vhh_ha_rsv_fixed_framework_design/run_001_ppiflow_antibmpnn_boltz2/shared/prep/position_map.json", "sha256": "e638becf61e21c012d4120aef5bd76e3b3f6f561717b95ac2992fb19ac775128"}
+  ],
+  "blockers": [],
+  "next_action": "Deliver this independent result review through coordinator -> antibody specialist -> MAIN. One warning (evidence_reviewer_v2.F1): shortlist per-property tie handling is undocumented in the frozen rule and affects RSV top-5 membership under an alternative average-rank reading; MAIN should clarify the intended convention. All other checks verified with zero discrepancies. No scientific re-execution performed or requested."
+}

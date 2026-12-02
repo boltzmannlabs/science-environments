@@ -1,0 +1,165 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_018_iggm_paired_cdr_sequence_structure_codesign",
+  "run_id": "run_001_subagent_20261128T051639Z",
+  "phase": "research",
+  "worker": "antigen-researcher-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "native_run_id": "sa-0-4d58268f",
+  "findings": [
+    {
+      "finding_id": "antigen.entry_identity",
+      "claim": "8TBQ is an X-ray structure (2.593 A, Rfree 0.291) titled 'The crystal structure of human VISTA extra cellular domain in complex with Fab fragment of pH-selective anti-VISTA antibody' (space group C 1 2 1). Primary citation: Thisted et al., Nat Commun 15:2917 (2024), DOI 10.1038/s41467-024-47256-x, PubMed 38575562. Deposited 2023-06-29; initial release 2024-03-20; revision 2024-10-16. Two crystallographically independent copies in the asymmetric unit.",
+      "basis": "source_reported",
+      "sources": [
+        "https://data.rcsb.org/rest/v1/core/entry/8TBQ",
+        "https://www.nature.com/articles/s41467-024-47256-x",
+        "file:///home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task18_subagent/research_records/run_001_subagent_20261128T051639Z/rcsb_8tbq_entry.json",
+        "file:///home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task18_subagent/research_records/run_001_subagent_20261128T051639Z/rcsb_8tbq.pdb"
+      ],
+      "uncertainty": "Direct RCSB REST metadata and deposited coordinates; no uncertainty on release dates. Rfree is high relative to typical 2.6 A structures but is source-reported.",
+      "affected_stages": ["input_preparation", "epitope_definition", "evaluation"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Use 8TBQ author chains H/L/P (copy 1) as the reference complex for all native calculations; keep A/B/Q copy separate."
+    },
+    {
+      "finding_id": "antigen.chain_mapping",
+      "claim": "Author chains map to label_asym and entities as: H -> A (entity 1, SNS-101 Fab heavy chain, 223 residues author 1-223, Homo sapiens/CHO), L -> B (entity 2, SNS-101 Fab light chain, 214 residues author 1-214), P -> C (entity 3, VISTA ECD, UniProt Q9H7M9, 152 modeled residues author 33-184 of DBREF 33-191); second copy A -> D, B -> E, Q -> F. Author-determined biological unit is trimeric H+L+P (and A+B+Q). Source-level DBREF and COMPND confirm the task's chain assignment H=heavy, L=light, P=VISTA.",
+      "basis": "artifact_observed",
+      "sources": [
+        "file:///home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task18_subagent/research_records/run_001_subagent_20261128T051639Z/rcsb_8tbq.pdb",
+        "file:///home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task18_subagent/research_records/run_001_subagent_20261128T051639Z/pdbx_8tbq.cif",
+        "https://www.rcsb.org/structure/8TBQ"
+      ],
+      "uncertainty": "Author numbering of VISTA is UniProt-matched (offset 0). The light chain has an extra N-terminal residue relative to some numbering schemes only if alternative schemes are used; IMGT mapping is handled explicitly in antigen.imgt_cdrs.",
+      "affected_stages": ["input_preparation", "numbering", "evaluation"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Use author-to-label map H->A/L->B/P->C for any label-based parsers; do not mix copies H/L/P with A/B/Q."
+    },
+    {
+      "finding_id": "antigen.vista_construct_substitutions_glycans",
+      "claim": "VISTA is an IgV-type extracellular domain (ECD) construct. SEQADV records engineered substitutions N91Q, N108Q, N190Q on both P and Q relative to UniProt Q9H7M9, matching the paper's triple Asn->Gln variant used to reduce glycosylation; the protein was Endo Hf-deglycosylated before crystallization. Yet the deposited model retains NAG glycans: NAG P201 attached to Asn49 P, and NAG Q201/Q202 attached to Asn49/Asn135 Q (struct_conn covale). EDO (1,2-ethanediol) and water are also modeled. 'Glycans absent' would be an incorrect assumption; clash evaluation should retain the deposited glycans because the task requires extracellular-domain context retained for clash evaluation.",
+      "basis": "source_reported",
+      "sources": [
+        "https://www.nature.com/articles/s41467-024-47256-x",
+        "file:///home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task18_subagent/research_records/run_001_subagent_20261128T051639Z/rcsb_8tbq.pdb",
+        "file:///home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task18_subagent/research_records/run_001_subagent_20261128T051639Z/pdbx_8tbq.cif"
+      ],
+      "uncertainty": "Only NAG single/dual sugars are modeled at the listed sequons; absence of larger glycan trees in the coordinates is not evidence of their biological absence. Missing NAG at other sequons is likewise not evidence of absence.",
+      "affected_stages": ["input_preparation", "clash_evaluation", "epitope_definition"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "Keep author-chain P/Q NAG residues in clash calculations; declare whether clash cutoff includes glycan heavy atoms in the benchmark implementation."
+    },
+    {
+      "finding_id": "antigen.local_reference_identity",
+      "claim": "The granted local 8TBQ reference /home/boltzmann10/.../cleaned_complexes/8tbq_H_L_P.pdb (chains H 223, L 214, P 152 residues 33-184) is sequence-identical to the deposited 8TBQ author-chain H/L/P polymers (H 223, L 214, P 152; all one-letter sequences match). It is a suitable reference for CDR masks and epitope calculations; its file sha256 is ae332e7e7173efb60e41e005923837615b872e85a2bc557207d7315caae00c2e.",
+      "basis": "artifact_observed",
+      "sources": [
+        "file:///home/boltzmann10/Recursive_self_improvement/abscidiff_protenixv2_training_transfer_bundle_20260527/data/interim/cleaned_complexes/8tbq_H_L_P.pdb",
+        "file:///home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task18_subagent/research_records/run_001_subagent_20261128T051639Z/computed_cdr_epitope.txt"
+      ],
+      "uncertainty": "Sequence identity verified; per-atom coordinate identity was not required by the assignment and was not separately tested. The local file contains only polymer ATOM records (no HETATM glycans), so glycan handling must use the deposited PDB/CIF.",
+      "affected_stages": ["input_preparation", "evaluation"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Use deposited PDB/CIF for clash evaluation that includes glycans; local file is acceptable for framework/CDR sequence masks."
+    },
+    {
+      "finding_id": "antigen.epitope_45A_definition",
+      "claim": "Computed epitope from deposited 8TBQ author chains H/L/P: VISTA chain P residues with any heavy atom within 4.5 A of any native CDR heavy atom (446 heavy atoms across H1/H2/H3/L1/L2/L3) are 14 residues: 86, 87, 88, 93, 94, 95, 96, 98, 110, 116, 155, 156, 157, 159. Minimum distances (A): 86 3.75, 87 4.16, 88 3.30, 93 3.91, 94 4.45, 95 3.32, 96 3.34, 98 3.54, 110 3.19, 116 3.73, 155 4.34, 156 3.55, 157 3.88, 159 2.89. Per-CDR contributions: H2 -> 95,96,98,110,116; H3 -> 86,87,88,93,94; L1 -> 155,156,157,159; H1, L2, L3 -> none within 4.5 A of VISTA in this reference. This is a computed geometry-derived definition distinct from the paper's 4 A all-Fab-surface epitope and 6 A retail depiction.",
+      "basis": "artifact_observed",
+      "sources": [
+        "file:///home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task18_subagent/research_records/run_001_subagent_20261128T051639Z/computed_cdr_epitope.txt",
+        "file:///home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task18_subagent/research_records/run_001_subagent_20261128T051639Z/rcsb_8tbq.pdb",
+        "https://www.nature.com/articles/s41467-024-47256-x"
+      ],
+      "uncertainty": "Computed locally with Bio.PDB + NumPy; cutoff is any-atom < =4.5 A, VISTA chain P only, native CDR heavy atoms only. H1/L2/L3 'no contact' is a geometric result for this 4.5 A cutoff, not proof they do not contribute to binding. If MAIN defines CDRs from a different numbering source or includes framework atoms, the residue list can shift (e.g. residue 94 sits at 4.45 A, close to the cutoff).",
+      "affected_stages": ["epitope_definition", "input_preparation", "evaluation"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Freeze this 14-residue epitope list with explicit cutoff and atom-set definition in the task inputs; document the paper's different 4 A/6 A conventions as source-reported context only."
+    },
+    {
+      "finding_id": "antigen.imgt_cdrs",
+      "claim": "ANARCI IMGT numbering (human H and kappa L, e-values 4e-60 and 2.1e-58) on deposited author chains gives six CDRs with these native sequences and lengths: H1 IMGT 26-35 = SGFTFD (6 modeled residues, gaps 31-34; author 25-30); H2 IMGT 51-65 = EWVSYISSDADTI (13 residues, gaps 60-61; author 46-58); H3 IMGT 104-118 with insertions 111A and 112A = CAREAGGVLGRVDFQHW (17 residues; author 96-112); L1 IMGT 26-32 = SQDI (4 residues, gaps 30-35; author 26-29); L2 IMGT 50-56 = PKLLIYD (7 residues; author 44-50); L3 IMGT 89-97 = FTISSLQPE (9 residues; author 73-81). Native CDR lengths to preserve: H1 6, H2 13, H3 17, L1 4, L2 7, L3 9 (counting non-gap residues; IMGT region windows have internal unobserved positions).",
+      "basis": "artifact_observed",
+      "sources": [
+        "file:///home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task18_subagent/research_records/run_001_subagent_20261128T051639Z/computed_cdr_epitope.txt",
+        "file:///home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task18_subagent/research_records/run_001_subagent_20261128T051639Z/rcsb_8tbq.pdb",
+        "https://www.rcsb.org/structure/8TBQ"
+      ],
+      "uncertainty": "ANARCI IMGT assigns insertion codes in H3 (111A, 112A); the 'native length' is the number of observed residues, while strict IMGT interval 104-118 spans 15 positions plus 2 insertions. MAIN must declare whether masked positions include insertion slots and whether H3 length 17 is enforced as observed residue count.",
+      "affected_stages": ["input_preparation", "numbering", "constraint_gate", "evaluation"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "Use these exact IMGT windows and residue counts as the frozen edit masks; record insertion-code handling for H3 explicitly before generation."
+    },
+    {
+      "finding_id": "antigen.training_exposure_window",
+      "claim": "Held-out exposure assessment: IgGM (ICLR 2025) built its training/validation/test splits from SAbDab using a temporal split; its test sets are SAb-23H2-Ab (60 antibodies) and SAb-23H2-Nano (27 nanobodies) drawn from the second half of 2023 with high-sequence-similarity antibodies removed. 8TBQ was deposited 2023-06-29 but first released 2024-03-20, outside the 2023H2 test window, so no source evidence places 8TBQ itself inside the paper's SAb-23H2-Ab test population. The public IgGM example PDB set contains 8hpu, 8iv5, 8q94, 8q95, 8ucd -- 8TBQ is not among the documented examples. The benchmark analyst's separate finding notes the training set used structures published up to 2022-12-31 and that the SNS-101 sequence appears in patent US20230272082A1, so construct-level prior exposure cannot be excluded even if the 8TBQ coordinates are post-cutoff.",
+      "basis": "source_reported",
+      "sources": [
+        "https://proceedings.iclr.cc/paper_files/paper/2025/file/fa5b423e24b442180bcd4e13ae75a27f-Paper-Conference.pdf",
+        "https://www.biorxiv.org/content/10.1101/2024.09.19.613838v2.full.pdf",
+        "https://api.github.com/repos/TencentAI4S/IgGM/contents/examples/pdb.files.native",
+        "https://github.com/TencentAI4S/IgGM",
+        "file:///home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task18_subagent/research_records/run_001_subagent_20261128T051639Z/iggm_iclr2025.pdf",
+        "file:///home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task18_subagent/research_records/run_001_subagent_20261128T051639Z/benchmark_analyst.json"
+      ],
+      "uncertainty": "Temporal-split membership for a specific PDB is inference from release dates and the paper's stated window; the authors' exact training accession list was not retrieved. Repository examples are documentation, not proof of training membership or exclusion. No claim that SNS-101/8TBQ was or was not in training is established beyond the dated-publication argument.",
+      "affected_stages": ["benchmarking", "claim_scoping", "result_review"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "State held-out status as '8TBQ released after the SAb-23H2 test window; exact training membership unverified; SNS-101 sequence publicly disclosed before the release' and avoid stronger claims."
+    },
+    {
+      "finding_id": "antigen.table2_population_scope",
+      "claim": "IgGM paper Table 2 values (plain IgGM AAR L1 0.750, L2 0.743, L3 0.635, H1 0.740, H2 0.644, H3 0.360; RMSD L1 0.589, L2 0.378, L3 0.847, H1 0.555, H2 0.486, H3 2.131; DockQ 0.246, iRMS 6.579, LRMS 19.678, SR 0.433) are population averages over the 60-antibody SAb-2023H2-Ab test set, NOT measurements on 8TBQ or SNS-101. New 8TBQ calculations must be reported separately from these 2023H2 paper averages; no 8TBQ per-CDR values exist in the paper.",
+      "basis": "source_reported",
+      "sources": [
+        "https://proceedings.iclr.cc/paper_files/paper/2025/file/fa5b423e24b442180bcd4e13ae75a27f-Paper-Conference.pdf",
+        "https://iggm.rubo.wang/",
+        "file:///home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task18_subagent/research_records/run_001_subagent_20261128T051639Z/benchmark_analyst.json"
+      ],
+      "uncertainty": "Values transcribed from paper proceedings/author page and cross-checked with the sibling benchmark record; table values themselves are source-reported, not computed here.",
+      "affected_stages": ["benchmarking", "result_review", "reporting"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "Keep a strict table separation: computed 8TBQ per-sample E1-E5 vs source-reported SAb-2023H2-Ab aggregates; never average them together."
+    },
+    {
+      "finding_id": "antigen.reconstruction_vs_function_claim",
+      "claim": "Reconstructing six CDR sequences and the antibody-bound conformation of SNS-101 from 8TBQ is a structural/native-recovery task. It does NOT establish pH-selective binding. The pH dependence is a measured SPR property reported by Thisted et al. (KD 0.35 nM at pH 5.8 to 353 nM at pH 7.4; His98/His100/His117/Arg159/Phe94/Arg86 contributions), which cannot be inferred from sequence recovery, backbone RMSD or epitope-contact metrics alone.",
+      "basis": "interpretation",
+      "sources": [
+        "https://www.nature.com/articles/s41467-024-47256-x",
+        "file:///home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task18_subagent/research_records/run_001_subagent_20261128T051639Z/rcsb_8tbq_entry.json"
+      ],
+      "uncertainty": "Interpretive scope boundary; pH-selectivity claims require experimental SPR or equivalent functional assay not present in this research-only phase.",
+      "affected_stages": ["result_review", "reporting", "claim_scoping"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "Limit conclusions to structural recovery metrics; cite the paper separately for pH-selectivity and label it source-reported experimental evidence."
+    }
+  ],
+  "artifacts": [
+    {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task18_subagent/research_records/run_001_subagent_20261128T051639Z/rcsb_8tbq_entry.json", "sha256": "8db8c70cb7a6e5a60c8104e64bf12f8f11f2d3a8fb03efa44f2d94acae0a67ac"},
+    {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task18_subagent/research_records/run_001_subagent_20261128T051639Z/rcsb_8tbq.pdb", "sha256": "bcc7a6d0f3ca2f2326de921ca2acc24e7fd595b0be5563fc487191f5eaa6bbef"},
+    {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task18_subagent/research_records/run_001_subagent_20261128T051639Z/pdbx_8tbq.cif", "sha256": "30ef467ca6774791f3baf486f889b50a426a1e907e2e9df35741b01c2f300e81"},
+    {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task18_subagent/research_records/run_001_subagent_20261128T051639Z/computed_cdr_epitope.txt", "sha256": "035ec5f3e03925392722879ef73d17b74506ca2719dd29b62cfe8a6d0c0c71ea"},
+    {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task18_subagent/research_records/run_001_subagent_20261128T051639Z/iggm_iclr2025.pdf", "sha256": "6413c2606c21751170cbcfd75b4be2e07ba693588bea286f6dc2bb0e98493d75"}
+  ],
+  "blockers": [
+    {
+      "stage": "research_retrieval",
+      "reason": "In lead context input_pins.json, resource_policy.json and ENVIRONMENT_SPEC.md were denied and were not re-read here; RCSB REST /polymer_entity and /nonpolymer_entity sub-endpoints returned error envelopes, and pdftotext/pypdf were unavailable for local PDF text extraction. These were worked around with deposited PDB/mmCIF records, web search snippets and sibling benchmark record; none blocks the research deliverable.",
+      "owner": "MAIN",
+      "next_action": "If chain-level REST metadata becomes required, repair the earlier read grant or rely on the already-downloaded authoritative coordinate files."
+    }
+  ],
+  "next_action": "Freeze the 14-residue 4.5 A epitope list and the six IMGT CDR masks with H3 insertion handling, retain deposited NAG glycans in clash evaluation, keep 8TBQ computed metrics strictly separate from SAb-2023H2-Ab paper averages, and describe training exposure as release-date-supported but exact membership unverified."
+}

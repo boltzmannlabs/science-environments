@@ -1,0 +1,202 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_015_il36r_igdesign_cdr_redesign",
+  "run_id": "20261128_051909_472466",
+  "phase": "research",
+  "worker": "antibody-tool-scout-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "native_run_id": "sa-0-50122470",
+  "parent_native_run_id": "sa-0-63fc2ba3",
+  "checked_at": "2026-11-28T17:40:00Z",
+  "discovery_scope": "Discovery/qualification ONLY. No design/prediction/property/benchmark tool was run; no job submitted, uploaded, polled, downloaded; no install or profile/provider/grant change. 28 accepted jobs and all prior bundle bytes preserved.",
+  "originating_main_session": "20261128_051909_472466",
+
+  "tool_access_review": {
+    "main_catalog_path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/tool_catalog.main_session.json",
+    "main_catalog_sha256": "4f23259f47e9c8e40e5672cf83a805fb92592d6d6f274ea1d461dea21b5131fb",
+    "main_catalog_entries": 26,
+    "main_catalog_state": "captured_session_snapshot; visible schemas and deferred manifests only, no live execution/credential probe",
+    "direct_grants_observed": ["browser_exec", "execute_code", "terminal", "read_file", "write_file", "search_files", "patch", "web_search", "web_extract", "tool_search", "tool_describe", "tool_call", "skill_view", "skills_list", "vision_analyze", "text_to_speech"],
+    "deferred_manifest_observed": ["boltzmann_submit", "boltzmann_status", "boltzmann_download", "boltzmann_upload", "boltzmann_fetch_tool_log", "process_manage", "computer_use", "session_search", "todo_list"],
+    "cross_check": "MAIN's 26-tool snapshot equals this scout's direct grants; deferred boltzmann_* and process_manage appear in both MAIN manifest and live tool_search. No grant denial occurred; no escalation needed.",
+    "user_source_order": "Boltzmann -> ToolUniverse -> open source (discovery preference, NOT accuracy ranking). No source was executed; local envs/weights/repos were qualified read-only.",
+    "boltzmann_state": "deferred and discoverable; canonical catalog shows AntiBMPNN active (job_name 'AntiBMPNN', module protein-target-aware-antibody). NOT invoked — discovery-only and must preserve 28 accepted jobs. job_name is a catalog identifier, not a native callable.",
+    "tooluniverse_state": "unconfigured/absent in this session (no connector or grant in MAIN's 26-tool export); recorded unavailable discovery source, not a denial.",
+    "canonical_catalog_path": "/home/boltzmann10/.sci/installs/2f6cfbb8b5ec21d0/environments/b4d669922af44136b311cf4fe0e34aa7/workspace/plugins/boltzmann/skills/boltzmann-tools/references/tool-contracts.v1.json",
+    "canonical_catalog_sha256": "3d2caddbbcd9bbfc8b6586c2ad574b4852c439a330b90ad7d8495efc398d6f38"
+  },
+
+  "design_approaches": [
+    {
+      "id": "DESIGN-A",
+      "name": "Corrected model-likelihood + diversity selection from EXISTING pools (honest reuse, no new generation)",
+      "readiness": "verified-for-inputs",
+      "distinct_hypothesis": "Changes the selection objective from the prior single-metric ranking (IgDesign ascending CE / AntiBMPNN descending score) to a joint corrected-likelihood + per-CDR diversity objective over already-generated pools. No new model draws; explicitly reuse-labelled, never new generation. This is a different selection hypothesis, not a relabelled seed/sample.",
+      "inputs": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/il36r_results/raw/hcdr3_100.csv (100 rows)",
+        ".../raw/hcdr123_100.csv (100 rows)",
+        ".../raw/hcdr3_1shot.csv (1), hcdr123_1shot.csv (1)",
+        ".../raw/antibmpnn_hcdr3_results.csv (40 rows)",
+        ".../raw/antibmpnn_hcdr123_results.csv (40 rows)"
+      ],
+      "corrected_score_direction": {
+        "igdesign_ce": "LOWER cross-entropy is better (column ce_loss_independent_*; README; benchmark analyst E4 froze ascending CE). Source /home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign/README.md sha 4fe1c541...8b9c4",
+        "antibmpnn_score": "CSV 'score' = ProteinMPNN _scores = masked NLL / negative log probability (protein_mpnn_utils.py loss_nll/_scores; observed range 0.51-0.84). LOWER NLL = higher likelihood = better. PRIOR ranking used DESCENDING score, the WRONG direction for likelihood; corrected selection uses ASCENDING score. Source /home/boltzmann10/Pxdesign_launch/boltpro/backbone_to_sequence/ProteinMPNN/protein_mpnn_utils.py sha 74c8f9b7...071e1b",
+        "caveat": "MAIN should confirm direction against one downloaded AntiBMPNN job artifact before locking; the platform wrapper may post-process."
+      },
+      "diversity_criterion": "Within editable VH positions (0-based 25-32/50-57/96-107), keep likelihood-best quartile then greedy max-min Hamming diversity across CDR tuples; deduplicate exact tuples and across arms; count draws/unique/eligible/selected/evaluated separately.",
+      "command_skeleton": "MAIN runs a NEW deterministic local script under <phase>/src reading those CSVs, writing <phase>/results/il36r_results/raw/designA_selection.json + FASTA/CSV. No GPU, no model call.",
+      "budget_seed": "Zero new draws, zero GPU; bounded by pool size (<=282 rows total). No seed changes. Respect 24 distinct + native ceiling (intake); justify amendment before scoring.",
+      "access": "Fully MAIN-accessible via terminal/execute_code on exact pool paths already read here; no new grant."
+    },
+    {
+      "id": "DESIGN-B",
+      "name": "New antigen/backbone-conditioned local IgDesign inverse folding with a CHANGED sampling hypothesis",
+      "readiness": "verified-for-inputs",
+      "distinct_hypothesis": "Prior arm: independent_loss=true, condition_on_light_chain=true, condition_on_antigen=true, predict_light_chain=false, 10 decoding orders x 10 PMpNN x 1 LM, temp 0.5, seed 0, epitope_idxs_or_all='all'. Changed hypothesis: restrict antigen conditioning to an explicit IL-36R D1D2 interface residue set (derive from 6U6U H/R contacts) instead of 'all', and change the LM/PMpNN budget mix and output_logit_temperature with a new seed. Tests local interface-conditioned LM-driven sampling — genuinely different conditioning+sampling, not a relabel of seed-0 samples.",
+      "env": "/home/boltzmann10/anaconda3/envs/igdesign/bin/python (Py3.11, torch 2.15.0+cu132)",
+      "runner": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/code/run_igdesign.py sha be5c23c82ad6681fae8b8d66992c9713126c558fd803cc84277ddf206d7f8c95",
+      "repo": "/home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign (pinned revision 70431eef...)",
+      "weights": {
+        "lmdesign_checkpoint": "/home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign/ckpts/igdesign_acvr2b_holdout.ckpt (11506422598 bytes, PRESENT)",
+        "pmpnn_checkpoint": "/home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign/ckpts/igmpnn_acvr2b_holdout.ckpt (6774680 bytes, PRESENT)"
+      },
+      "structure_path": ".../src/inputs/6u6u.pdb (sha 0394e403...d5b); trimmed complex_hlr_6u6u.pdb (sha 0c41871e...a0)",
+      "region_masks": "Editable VH 0-based 25-32/50-57/96-107 (author 26-33/51-58/97-108); whole VL, framework, antigen protected; predict_light_chain=false so VL not regenerated.",
+      "conditioning_inputs": "condition_on_light_chain=true, condition_on_antigen=true, heavy=H, light=L, antigen=R; changed bit = explicit epitope_idxs_or_all interface list OR light-independent hypothesis (runner check() forbids condition_on_light_chain AND predict_light_chain both true).",
+      "sampling_params_to_freeze": "lmdesign_num_decoding_orders, lmdesign_num_pmpnn_seqs, lmdesign_num_lm_seqs, lmdesign_pmpnn_logit_temperature, lmdesign_output_logit_temperature, random_seed — set in a NEW <phase>/configs/igdesign_alt_*.yaml based on src/code/hcdr3_100.yaml / hcdr123_100.yaml.",
+      "command_skeleton": "env -u PYTHONPATH -u PYTHONHOME -u VIRTUAL_ENV /home/boltzmann10/anaconda3/envs/igdesign/bin/python <phase>/src/code/run_igdesign.py --config <phase>/configs/igdesign_alt_hypothesis.yaml  (clear inherited env to avoid numpy ABI pollution; MAIN remeasures GPU/RAM at launch under shared locks, 2 GiB reserve, one heavy GPU job).",
+      "resources": "~11.5 GB checkpoint + ~5.5 GB ESM2 fp16 fits 24 GB RTX 3090 (verified prior run).",
+      "budget_seed": "Bounded draws (<=100/mask), one new seed, dedup vs pools; cap 24 distinct + native.",
+      "access": "MAIN-accessible via terminal/execute_code; env+weights confirmed present by read-only inspection; no install/download.",
+      "alternative": "If local IgDesign is infeasible under locks: a SINGLE new AntiBMPNN generation via deferred boltzmann_submit with changed mask/temperature/seed (MAIN-owned; never resubmit the two accepted AntiBMPNN jobs). ABB3-LM is an evaluator, not a generator."
+    },
+    {
+      "id": "DESIGN-C",
+      "name": "Separately labelled conservative restricted-mutation design preserving native-loop geometry",
+      "readiness": "setup-required",
+      "hypothesis": "Minimal single/double conservative substitutions at editable CDR positions chosen by BLOSUM62/conservation, all other CDR coordinates/sequence identical to native. Tests small chemistry-preserving edits under native loop geometry; declared local OPTIMIZATION, not de-novo recovery.",
+      "implementation_if_supported": "Deterministic local script: from native VH119, substitute allowed sets at editable positions with BLOSUM62>=0; keep VL/framework fixed; cap budget; dedup vs DESIGN-A/B. No dedicated restricted-mutation antibody tool with exposed local API was confirmed qualified — this is a defined rule-based generator, not an external qualified model tool.",
+      "alternative": "IgDesign with a single-CDR restricted position list + low temperature is the closest model-based surrogate (DESIGN-B path with restricted mask).",
+      "access": "MAIN-accessible (pure local computation); no new grant."
+    }
+  ],
+
+  "evaluation_plan": {
+    "common_requirement": "Matched local ABB2 AND ABB3 evaluation of a common selected panel + native against the SAME EXPERIMENTAL 6U6U reference, residue map, backbone atoms, framework fit, region masks. No predictor averaging; consensus/Pareto may retain each value separately. Native FIRST with identity + non-trivial Kabsch tests; no threshold retuning after values. Fv predictors do NOT evaluate antigen binding.",
+    "ABB2": {
+      "readiness": "verified-for-inputs",
+      "env": "/home/boltzmann10/anaconda3/envs/rl_structure/bin/python (Py3.10.20 torch 2.10.0+cu128)",
+      "ImmuneBuilder_confirmed": "/home/boltzmann10/anaconda3/envs/rl_structure/lib/python3.10/site-packages/ImmuneBuilder (ABB2 import OK)",
+      "predictor_code": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/code/run_abb2_lib.py",
+      "predictor": "ABodyBuilder2 rank-0 UNREFINED model: best=ab.ranking[0]; save_single_unrefined(index=best). Deterministic, no exposed RNG seed, no aggregation.",
+      "evaluator": "src/code/eval_abb2_scrmsd.py sha 153874c2589353aec30420b750197f2cbaff86b57c8149805d4a2a21f74a811a",
+      "protocol": "EXPERIMENTAL 6u6u.pdb; VH=first 119 H residues, VL=first 108 L residues; atoms N/CA/C/O; single Kabsch on VH+VL framework excluding VH CDRs (0-based 25-32/50-57/96-107) and VL 24-34/50-56/89-97 (1-based); regions HCDR1[25:33]/HCDR2[50:58]/HCDR3[96:108], union HCDR123, whole Fv; no per-region refit; Angstrom; lower=closer; helper structural_metrics.superpose_all/regional_rmsds sha b0ca3bec74b1866b0b9df4ac9fa380b911c7e784b47801dc1c12aad9f2ca9751",
+      "sequence_echo": "assert predicted VH/VL residue sequence equals submitted member before scoring (score_member)",
+      "native_gate": "amendment_E3_frozen.json sha c0a4836b4fe79d1adb87f775ebb01a089a0b4ddbab1127e230a83e027849801d froze published ABB2 native row HCDR1 .6209/HCDR2 .3009/HCDR3 .6636/HCDR123 .5699/Fv .3777, tolerance 0.50/0.30 A. Prior LOCAL native gate PASS (deviations 0.327/0.262/0.093/0.200/0.083; Fv 0.4611 A).",
+      "prior_structures": ".../raw/structures/abb2/",
+      "command_skeleton": "env -u PYTHONPATH -u PYTHONHOME -u VIRTUAL_ENV /home/boltzmann10/anaconda3/envs/rl_structure/bin/python <phase>/src/code/eval_abb2_scrmsd.py (native FIRST then candidates; writes <phase>/results/il36r_results/raw/abb2_scrmsd.json). For NEW predictions, run run_abb2_lib.py on the NEW panel first (GPU, MAIN-owned, shared locks)."
+    },
+    "ABB3": {
+      "readiness": "verified-for-inputs",
+      "env": "/home/boltzmann10/anaconda3/envs/igdesign/bin/python (Py3.11 torch 2.15.0+cu132) — ONLY env where abodybuilder3 imports cleanly with lightning; verified by read-only import test",
+      "predictor_code": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/run_abb3_lib.py sha 7cf7677102556ba90e5ed4ebd87b2d50f1f8c98fbde5a77882118befffad69af and code/run_abb3lm_only.py",
+      "repo": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/abb3_repo (Exscientia/ABodyBuilder3)",
+      "weights": {
+        "onehot_plddt": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/abb3_weights/plddt-loss/best_second_stage.ckpt (86999570 bytes)",
+        "language": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/abb3_weights/language-loss/best_second_stage.ckpt (88536402 bytes)",
+        "note": "Zenodo 11354577 cached locally. variant='abb3' (onehot/plddt route) and 'abb3lm' (ProtT5 language route) are SEPARATE predictor/protocol endpoints; keep values separate."
+      },
+      "prior_task16_result_evidence": "Task16 logs show local ABB3 predictions succeeded (~1.6-8.9 s/Fv); those are TASK16/5J13 numbers and MUST NOT be imported as Task15 values.",
+      "task15_evaluator_requirement": "Write a NEW Task15 scRMSD evaluator mirroring eval_abb2_scrmsd.py geometry (EXPERIMENTAL 6u6u.pdb VH119/VL108, N/CA/C/O, framework Kabsch with VH/VL CDR exclusions, sequence echo, HCDR1/2/3/union/Fv, Angstrom, native-first gate). Do NOT use Task16 code/compute_scrmsd.py sha 58431038a1d8b76b83be2d341f9791ea03c1ef30196713d2955417a3c55d36b5 — 5J13/CA-only/VH122, NON-TRANSFERABLE.",
+      "uncertainty_endpoints": "ABB3 onehot route uses plddt-loss checkpoint; expose model pLDDT if available. utils.py b-factor is placeholder zeros — do NOT treat PDB b-factor as pLDDT. ABB2 rank-0 only; ensemble uncertainty would need multiple ab.ranking models, not used.",
+      "command_skeleton": "For NEW predictions: env -u PYTHONPATH -u PYTHONHOME -u VIRTUAL_ENV /home/boltzmann10/anaconda3/envs/igdesign/bin/python <phase>/src/code/run_abb3_lib.py (staged NEW panel + NEW weights paths, variant abb3 and/or abb3lm); then NEW Task15-matched scRMSD script under <phase>/src. MAIN-owned, shared locks.",
+      "access": "MAIN-accessible via terminal/execute_code; env+weights+repo confirmed present; no download/install."
+    }
+  },
+
+  "alternatives_coverage": "DESIGN-A (reuse) <-> DESIGN-B (new generation); local IgDesign <-> AntiBMPNN platform generate (deferred, MAIN); DESIGN-C rule-based <-> IgDesign restricted-mask surrogate; ABB2 <-> ABB3/ABB3-LM as independent predictor endpoints (not averaged).",
+
+  "uncertainties": [
+    "No shortlisted tool was executed; readiness = verified-for-inputs (files/env/weights present) not verified-by-run in this phase.",
+    "AntiBMPNN score direction resolved from local ProteinMPNN source (_scores = masked NLL) and prior benchmark analyst; MAIN should confirm against one downloaded artifact before locking.",
+    "ABB3 Task15-matched scRMSD evaluator does not yet exist; Task16 script is non-transferable.",
+    "ABB3 pLDDT is a model output; PDB b-factor placeholder zeros are not pLDDT.",
+    "GPU/RAM values are snapshot only; remeasure at launch under shared exclusive locks with 2 GiB reserve."
+  ],
+
+  "findings": [
+    {
+      "finding_id": "scout.01",
+      "affected_stages": ["design", "candidate_selection"],
+      "owner": "MAIN",
+      "basis": "artifact_observed",
+      "claim": "Three genuinely distinct, MAIN-accessible design approaches qualified: (A) honest reuse+reselect from existing pools with CORRECTED direction (IgDesign CE ascending; AntiBMPNN score is masked NLL so ascending — prior descending was wrong) + per-CDR max-min diversity; (B) NEW local IgDesign inverse folding with a changed conditioning/sampling hypothesis (explicit antigen-interface epitope set + changed LM/PMpNN budget & temperature, new seed) in igdesign env with confirmed ckpts (11.5 GB IgDesign, 6.8 MB IgMPNN); (C) separately labelled conservative restricted-mutation rule-based design preserving native loop geometry. None executed by this scout.",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/alternatives_brief.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/tool_catalog.main_session.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/code/run_igdesign.py",
+        "/home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign/README.md",
+        "/home/boltzmann10/Pxdesign_launch/boltpro/backbone_to_sequence/ProteinMPNN/protein_mpnn_utils.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/il36r_results/raw/antibmpnn_hcdr3_results.csv"
+      ],
+      "uncertainty": "verified-for-inputs (env, weights, pools inspected); no new sampling run in this phase; AntiBMPNN NLL direction should be confirmed against one downloaded artifact before locking.",
+      "severity": "info",
+      "next_action": "MAIN freeze one changed-conditioning hypothesis + seeds/budget in a NEW <phase>/configs YAML and run DESIGN-A reselection (deterministic) plus at most one GPU-backed DESIGN-B arm; label DESIGN-C explicitly as optimization, dedup all arms against pools, cap 24 distinct + native."
+    },
+    {
+      "finding_id": "scout.02",
+      "affected_stages": ["structural_evaluation", "benchmark_comparison"],
+      "owner": "MAIN",
+      "basis": "artifact_observed",
+      "claim": "Matched local ABB2+ABB3 evaluation is feasible: ABB2 verified in rl_structure env with self-tested evaluator using EXPERIMENTAL 6U6U VH119/VL108, N/CA/C/O single framework Kabsch (VH 0-based 25-32/50-57/96-107, VL 24-34/50-56/89-97 1-based), HCDR1/2/3/union/Fv, sequence echo, native-first gate (prior local gate PASS, Fv 0.4611 A). ABB3 onehot(plddt-loss ckpt 87.0 MB)+language(88.5 MB) predictors work in igdesign env (torch 2.15+cu132) with cached weights/repo at Task16 inputs; a NEW Task15-matched scRMSD evaluator is required because Task16 compute_scrmsd.py is 5J13/CA-only/VH122 and non-transferable. Keep predictors separate, no averaging, no affinity claim.",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/amendment_E3_frozen.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/code/eval_abb2_scrmsd.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/il36r_results/raw/abb2_scrmsd.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/run_abb3_lib.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/compute_scrmsd.py",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/main_execution_architecture/scientific_validation/structural_metrics.py"
+      ],
+      "uncertainty": "ABB3 Task15 scRMSD script does not yet exist; pLDDT is a model output (PDB b-factor placeholder zeros); both predictors are Fv-only (no antigen-binding readout).",
+      "severity": "info",
+      "next_action": "MAIN write a Task15-matched ABB3 scRMSD evaluator (mirror ABB2 geometry), run native FIRST under both predictors with identity+non-trivial-Kabsch tests, then score the common panel; retain each predictor's values separately and freeze tolerances before observing values."
+    },
+    {
+      "finding_id": "scout.03",
+      "affected_stages": ["design", "structural_evaluation", "result_analysis"],
+      "owner": "MAIN",
+      "basis": "interpretation",
+      "claim": "MAIN's exported 26 tools equal this scout's direct grants; deferred boltzmann_* (submit/status/download/upload/fetch_log) and process_manage are discoverable in both catalogs but NOT invoked (discovery-only; preserve 28 accepted jobs; no resubmit/poll/download). ToolUniverse is unconfigured in this session (unavailable discovery source, not a denial). Boltzmann canonical job 'AntiBMPNN' is a job_name, not a native callable; if a local arm becomes infeasible, the same-objective alternative is ONE new AntiBMPNN generation with changed mask/temperature/seed via deferred boltzmann_submit by MAIN — never a resubmission of the two accepted AntiBMPNN jobs.",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/tool_catalog.main_session.json",
+        "/home/boltzmann10/.sci/installs/2f6cfbb8b5ec21d0/environments/b4d669922af44136b311cf4fe0e34aa7/workspace/plugins/boltzmann/skills/boltzmann-tools/references/tool-contracts.v1.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/tool_catalog.json"
+      ],
+      "uncertainty": "No grant denial occurred, so no escalation required; availability of a deferred scientific job is unverified and belongs to MAIN.",
+      "severity": "info",
+      "next_action": "MAIN proceed with local qualified arms under shared GPU/RAM locks; use deferred Boltzmann only if explicitly authorizing a NEW submission, preserving all 28 accepted job IDs."
+    }
+  ],
+
+  "artifacts": [
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/tool_catalog.main_session.json", "sha256": "4f23259f47e9c8e40e5672cf83a805fb92592d6d6f274ea1d461dea21b5131fb"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/code/eval_abb2_scrmsd.py", "sha256": "153874c2589353aec30420b750197f2cbaff86b57c8149805d4a2a21f74a811a"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/amendment_E3_frozen.json", "sha256": "c0a4836b4fe79d1adb87f775ebb01a089a0b4ddbab1127e230a83e027849801d"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/code/run_igdesign.py", "sha256": "be5c23c82ad6681fae8b8d66992c9713126c558fd803cc84277ddf206d7f8c95"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/il36r_results/raw/antibmpnn_hcdr3_results.csv", "sha256": "bab3cf42e74e602eea511b0273f9c9d5b497a6a648f8178010276082847fcc72"},
+    {"path": "/home/boltzmann10/Pxdesign_launch/boltpro/backbone_to_sequence/ProteinMPNN/protein_mpnn_utils.py", "sha256": "74c8f9b7553422a7a0bbd705874844ee103c8926c2c96f154a87e0b824071e1b"}
+  ],
+
+  "blockers": [
+    {
+      "stage": "structural_evaluation",
+      "reason": "No Task15-matched ABB3 scRMSD evaluator exists locally; the only available scRMSD script (Task16 compute_scrmsd.py) targets 5J13, CA-only, VH122/VL108 and is non-transferable. A new evaluator must be written by MAIN before ABB3 can score the Task15 panel.",
+      "owner": "MAIN",
+      "next_action": "Author <phase>/src/code/eval_abb3_scrmsd.py mirroring eval_abb2_scrmsd.py geometry (6U6U VH119/VL108, N/CA/C/O framework Kabsch, VH/VL CDR exclusions, sequence echo, native-first gate) and self-test before scoring candidates."
+    }
+  ],
+
+  "next_action": "MAIN: run DESIGN-A deterministic reselect (corrected likelihood direction + diversity) from preserved pools; then at most one changed-hypothesis local IgDesign arm (igdesign env, confirmed ckpts, explicit antigen-interface conditioning, new seed) under shared locks; optionally the labelled conservative restricted-mutation arm. Evaluate the common panel + native with existing matched ABB2 evaluator FIRST (native gate) and a NEW Task15-matched ABB3 evaluator; keep predictors separate, no averaging, no affinity claim. Preserve 28 accepted jobs and all prior bundle bytes; do not resubmit."
+}

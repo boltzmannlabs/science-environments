@@ -1,0 +1,81 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_015_il36r_igdesign_cdr_redesign_alternatives_20261128T170632Z",
+  "run_id": "alternatives_20261128T170632Z",
+  "native_run_id": "sa-1-8561210a",
+  "phase": "research",
+  "worker": "monoclonal-benchmark-analyst",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "bench.01",
+      "affected_stages": [
+        "preflight_review",
+        "result_analysis",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "basis": "source_reported",
+      "claim": "Score directions from source: (1) IgDesign score is cross-entropy: inference_utils.py:35-44 score_single_sequence calls torch.nn.functional.cross_entropy(logits, seq, reduction='none').mean(dim=1); used at lines 151-163 (independent loss) and 255-264 (sample/docstring). Lower CE = higher model likelihood, so prior ascending-CE panel selection (igdesign_hcdr3_top1 CE 0.5703; igdesign_hcdr123_top1 summed CE 0.7038) is the CORRECT direction. (2) AntiBMPNN 'score' is negative log-likelihood (NLL) with seq_recovery = native-sequence recovery: platform convention confirmed at bindcraft2/upstream/bindcraft/proteinmpnn.py:104-105 (score = sequence_negative_log_likelihood = -mean log p of designed residues) and lcat_task004/build_records_run23.py:326 ('lower score = higher model confidence; ProteinMPNN convention: negative log-prob related'); output CSV columns score/global_score/seq_recovery/model_name match this. THEREFORE LOWER AntiBMPNN score IS BETTER. The prior panel was ranked by DESCENDING score, i.e. it selected the WORST-likelihood samples: HCDR3 rank1/2/3 = samples 4/14/1 with NLL 0.8448/0.8260/0.8252 (pool minimum NLL 0.5813 at sample 10); HCDR123 rank1/2/3 = samples 17/30/29 with NLL 0.7115/0.6471/0.6362 (pool minimum 0.5093 at sample 39). Corrected best-likelihood top3 (lowest NLL) would be HCDR3 samples 10 (0.5813), 11 (0.5820), 18 (0.5855) and HCDR123 samples 39 (0.5093), 2 (0.5125), 15 (0.5294). Prior labels 'top1/top2/top3' for AntiBMPNN identify only which samples were structurally evaluated, not best-model-likelihood winners. Neither CE nor NLL is affinity/binding evidence.",
+      "severity": "warning",
+      "sources": [
+        "/home/boltzmann10/git/boltpro/Toolbox/igdesign/src/igdesign/inference_utils.py (sha256 b35fd5f48dc43b500e9f9af3f6d0724e4f801d869ee17d73f29352390051469d; local checkout HEAD 10e9b2fd74276208730bd946c9263e881d8ef133)",
+        "/home/boltzmann10/platform_tools/nfs_tool_bundle/bindcraft2/upstream/bindcraft/proteinmpnn.py:104-105,144",
+        "/home/boltzmann10/lcat_task004/build_records_run23.py:326",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/il36r_results/raw/antibmpnn_hcdr3_results.csv (sha256 bab3cf42e74e602eea511b0273f9c9d5b497a6a648f8178010276082847fcc72)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/il36r_results/raw/antibmpnn_hcdr123_results.csv (sha256 bad1e93c150bc3964de0fb7a6618c2374678390c914bf152e0c05095d48b8b89)",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/alternatives_20261128T170632Z/research_intake.md:7,11"
+      ],
+      "uncertainty": "Pinned IgDesign commit 70431eef0afaf0496d7d84e22dfdc1980ec9e70e is not present in local clones (local HEAD 10e9b2fd); the CE definition was read at that local checkout, and the pinned-commit README could not be fetched because the session web-extract backend is search-only. Direction is unambiguous from the source code itself. AntiBMPNN score direction is inferred from the ProteinMPNN-family local implementation and prior task records; the hosted AntiBMPNN service's own score line is not in the local tree. NLL differences across scopes/pools are not cross-comparable.",
+      "next_action": "MAIN must record lower-is-better for BOTH scores in new configs and, if any arm reuses prior AntiBMPNN pools under a corrected-likelihood hypothesis, label it explicitly as reselection from existing pools (not new generation), dedup, and keep the original negative panel intact."
+    },
+    {
+      "finding_id": "bench.02",
+      "affected_stages": [
+        "preflight_review",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "basis": "artifact_observed",
+      "claim": "Ranking inconsistency reproduces exactly as follows. shortlist.csv abb2_fv_scrmsd_A is STRICTLY INCREASING across the 12 candidates (0.5210, 0.5226, 0.5479, 0.5486, 0.5501, 0.5597, 0.6667, 0.7119, 0.7149, 0.7362, 0.8336, 0.8729) and equals ascending sort; no CSV defect. The inconsistency flagged in research_intake.md:7 is confined to report.md section 5 prose table ordering, which has exactly three adjacent inversions relative to ascending Fv: (a) igdesign_hcdr3_top1 0.5226 listed before igdesign_hcdr123_top2 0.5210; (b) igdesign_hcdr123_top1 0.5501 before igdesign_hcdr123_top3 0.5479; (c) antibmpnn_hcdr3_top1 0.7149 before antibmpnn_hcdr123_top1 0.7119. Corrected interpretation: order strictly by ascending whole-Fv backbone RMSD (lower is closer to experimental native), i.e. swap each inverted adjacent pair. Best candidate is unchanged (igdesign_hcdr123_top2, Fv 0.5210 A); all 12 candidates remain worse than the native control (Fv 0.4611 A), so the valid negative outcome is robust and must be retained. Record this audit in NEW artifacts only; frozen prior file hashes re-verified identical to the manifest (shortlist.csv 5617bac2..., report.md d5ac8669...).",
+      "severity": "warning",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/il36r_results/shortlist.csv (sha256 5617bac2fadf45a0dcb012e34ce6e7406a5c873d6b91dfc77ad0ef2cead4886d)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/il36r_results/report.md section 5 (sha256 d5ac8669151019e045cd0cb81f6a8d25b6b57b1bb950ec469a56db093675e970)",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/alternatives_20261128T170632Z/task15/prior-bundle-manifest.json (sha256 e4df056572b61a436667b7d2e29fec27ff08b9764bca6778b5a4d3ee931d7cdd)",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/alternatives_20261128T170632Z/research_intake.md:7"
+      ],
+      "uncertainty": "The three inversions are <=0.0030 A and are within the predictor's per-CDR replication band; they change prose rank labels, not the scientific conclusion. No CSV or byte edit is authorized or performed.",
+      "next_action": "MAIN should emit the corrected ascending-Fv order in the NEW benchmark_comparison.csv/report.md, cite this audit record, and leave prior bundle bytes untouched."
+    },
+    {
+      "finding_id": "bench.03",
+      "affected_stages": [
+        "preflight_review",
+        "result_analysis",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "basis": "interpretation",
+      "claim": "Endpoint and matching contract for the NEW prospective comparison (frozen before new measurement). E1 native reproduction control: score the unmodified Spesolimab VH119/VL108 against EXPERIMENTAL 6U6U with each predictor (ABB2 and ABB3 as separate endpoints), NATIVE FIRST; gate the local native result against the published native row using a pre-frozen tolerance (reuse ABB2 0.50 A per CDR / 0.30 A Fv band from amendment_E3_frozen.json; declare the ABB3 band before measurement). Never use a PREDICTED native as reference (that yields native self-RMSD 0 and is only model agreement). E2 per-arm whole-Fv backbone RMSD to experimental 6U6U: backbone N/CA/C/O, angstrom, lower-is-closer, single Kabsch framework fit, per-CDR HCDR1/HCDR2/HCDR3/HCDR123 as secondary values in the same frame without refit (Fv measured first, region values reported alongside). E3 old-vs-new-vs-native honest three-way: prior evaluated candidates (old), NEW designs (new) and the native control compared under the SAME predictor/protocol; native is a separate baseline, not an eligible designed winner; report matched differences, per-sample variability and missingness; keep every predictor value separate (no averaged/calibrated composite; Pareto or consensus display may retain each value separately). E4 no native self-zero improvement endpoint: native-vs-experimental is nonzero (ABB2 Fv 0.4611 A), so any improvement is native_control_rmsd minus candidate_rmsd within the SAME predictor; a missing value is neither failure nor a favorable zero; no threshold retuning after observing values. MATCHING for both ABB2 and ABB3: same experimental reference 6u6u.pdb (sha 0394e403b0bea88fb6b38f96b489214a39446a99ca4e0b5060ed1643464b0d5b), H = first 119 resolved VH residues, L = first 108 resolved VL residues, receptor chain R = interface context only; author/positional residue mapping H 1-based 26-33/51-58/97-108 = VH 0-based 25-32/50-57/96-107, VL positions 1..108, with exact two-chain sequence echo before scoring; atoms backbone N/CA/C/O only; alignment = ONE Kabsch fit on VH+VL framework excluding VH CDRs (0-based 25-32/50-57/96-107) and VL CDRs (1-based 24-34/50-56/89-97) via structural_metrics.superpose_all + regional_rmsds; no per-region refit; units angstrom; VL protected (native VL in every candidate), VH framework preserved, edits only inside declared masks; single deterministic rank-0 prediction for ABB2 and an explicitly declared ABB3 route (onehot vs LM are separate endpoints), with model/env/checkpoint/command fingerprint recorded. Published ABB2/ABB3/ABB3-LM/ESMFold/Boltz2 numbers are source-reported context only, never candidate measurements or universal thresholds. Count draws, unique sequences, eligible designs, selected candidates and structurally evaluated members separately; dedup across arms; retain the frozen 24-distinct + native ceiling unless an amendment is justified before scoring. Fv predictors do not assess antigen affinity/function; optional native-frame antigen clash/contact values are geometry proxies only.",
+      "severity": "info",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/amendment_E3_frozen.json (sha256 c0a4836b4fe79d1adb87f775ebb01a089a0b4ddbab1127e230a83e027849801d)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/code/eval_abb2_scrmsd.py (sha256 153874c2589353aec30420b750197f2cbaff86b57c8149805d4a2a21f74a811a)",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/alternatives_20261128T170632Z/research_intake.md:15-21",
+        "/home/boltzmann10/.sci/skills/monoclonal-benchmark-analysis/references/comparison-guidance.md"
+      ],
+      "uncertainty": "ABB3 availability (exact env, checkpoint hashes, onehot vs LM route and command) is not established by this audit and must be supplied by antibody-tool-scout-v2 before MAIN executes; if ABB3 is unavailable, record exact coverage and execute the feasible matched alternative rather than substituting values. A failed native gate blocks that predictor's comparison; preserve discordant predictors instead of choosing a favorable one. Zero qualifying designs requires actual applicable evaluation.",
+      "next_action": "MAIN: freeze E1-E4 with the above matching before any new measurement; direct the scout to supply ABB3 route/weights; then execute native-first for both predictors and report old/new/native with separate predictor columns and separate draw/unique/eligible/selected/evaluated counts."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "research/benchmark_audit_record.json",
+      "sha256": "8ba2eaae3547f25f6985b60c9190cc5d037a16e310aa4cb446c0834622abad52"
+    }
+  ],
+  "blockers": [],
+  "next_action": "MAIN: adopt the corrected lower-is-better direction for both IgDesign CE and AntiBMPNN NLL; emit the corrected ascending-Fv ordering from bench.02 in NEW artifacts only; freeze E1-E4 and the matched ABB2/ABB3 protocol from bench.03 before measurement, obtain ABB3 route/weights from the scout, execute native-first, and report honest old/new/native differences with per-predictor columns and separated counts. Frozen prior bundle remains byte-identical."
+}

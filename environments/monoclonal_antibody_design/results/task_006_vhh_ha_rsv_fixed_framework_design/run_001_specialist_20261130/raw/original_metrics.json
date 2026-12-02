@@ -1,0 +1,146 @@
+{
+  "task": "task_006_vhh_ha_rsv_fixed_framework_design",
+  "run_id": "run_001_ppiflow_antibmpnn_boltz2",
+  "selection_rule_sha256": "b9bfcc10017611ecf31fc34b6964a187241f16c744609a4abb935acc533c50b3",
+  "inputs": {
+    "scaffold": "3EAK chain A residues 1-127, sha256 81f5e01f460475b1292f11d7a3a29581d2ee45abeb942a94a739a422994482e5",
+    "HA_antigen": "5VLI chains A+B, sha256 4e123747611ab0befdb4ee8e5888a8d91d3b1f29a64f36c34970e452219d3ffc",
+    "RSV_antigen": "7LUC chains A+B+C, sha256 b4c42cf93b5197b0a17e8e13653b1f75b552e76858d6482e3adc6871a7f9237d",
+    "framework_residues_preserved": "95/95",
+    "cdr_spans_one_based": {
+      "CDR1": [
+        26,
+        35
+      ],
+      "CDR2": [
+        55,
+        60
+      ],
+      "CDR3": [
+        102,
+        117
+      ]
+    }
+  },
+  "validity": {
+    "total_candidates": 36,
+    "valid": 36,
+    "exclusions": [],
+    "generation_framework_tolerance_A": 0.5,
+    "PPIFlow_framework_RMSD_reported_in_generation_metrics": "see wfA/generation/HA/sample_metrics.csv rmsd_framework column",
+    "RSV_B_generation": "PPIFlow chain B (B456) run failed at inference; native log preserved; no candidates from that cell (valid negative)."
+  },
+  "methods": {
+    "aggregation": {
+      "tool": "Aggrescan3D 2.0 standalone",
+      "env": "aggrescan3d_py27",
+      "definition": "Primary: Aggrescan3D 2.0 standalone folded-state per-residue SAP mean (A3D native scale, lower better within scale). Secondary reported separately: exposure-filtered Kyte-Doolittle mean over Shrake-Rupley relative SASA > 0.3; sequence-only KD mean kept distinct. No cross-method pass cutoff is assigned.",
+      "secondary": "Biopython 1.84 ShrakeRupley + Kyte-Doolittle"
+    },
+    "humanness": {
+      "tool": "BioPhi 1.0.11 OASis",
+      "definition": "BioPhi 1.0.11 OASis Identity under Kabat numbering, relaxed peptide prevalence >= 10% of OAS subjects, OASis_9mers_v1.db (552,687,366 peptide rows, 231 subjects, gzip md5 28fa18135b3ef1710970f72b5953cbc5). Higher = more human-like. Whole-chain scope; CDR-specific germline content retained in native report.",
+      "snapshot": "OASis_9mers_v1.db (552,687,366 rows, 231 subjects, md5 28fa18135b3ef1710970f72b5953cbc5)"
+    },
+    "interface_energy": {
+      "tool": "PRODIGY 2.2.4 prodigy_prot (struct-filter env)",
+      "definition": "PRODIGY 2.2.4 predicted binding affinity (kcal/mol), partner selection A/B (HA) or A/T (RSV), more negative = favorable; identical protocol across the panel. Bound-minus-separated energy definition per benchmark; component/contact details retained in native stdout."
+    },
+    "specificity": {
+      "definition": "Two-point contrast D = dG(decoy) - dG(intended), kcal/mol; positive favors intended target. Minimum panel both directions: HA campaign decoy = RSV (7LUC A+B+C), RSV campaign decoy = HA (5VLI A+B). PRODIGY no-contact on decoy is recorded as 'undefined_no_decoy_contact' (a valid negative interaction observation, not zero), not used as a fabricated numeric value."
+    }
+  },
+  "distributions": {
+    "HA": {
+      "sap": {
+        "n": 26,
+        "mean": -0.393,
+        "median": -0.4564,
+        "min": -0.5844,
+        "max": -0.2079
+      },
+      "kd_surface": {
+        "n": 26,
+        "mean": -0.0641,
+        "median": -0.269,
+        "min": -0.4025,
+        "max": 0.3744
+      },
+      "oasis_identity": {
+        "n": 26,
+        "mean": 0.6663,
+        "median": 0.6723,
+        "min": 0.6283,
+        "max": 0.7143
+      },
+      "on_target_dg": {
+        "n": 26,
+        "mean": -12.5538,
+        "median": -15.8,
+        "min": -18.9,
+        "max": -5.0
+      },
+      "specificity_D": {
+        "n": 23,
+        "mean": -3.8217,
+        "median": 1.1,
+        "min": -39.7,
+        "max": 3.7
+      }
+    },
+    "RSV": {
+      "sap": {
+        "n": 26,
+        "mean": -0.3951,
+        "median": -0.4564,
+        "min": -0.5844,
+        "max": -0.2095
+      },
+      "kd_surface": {
+        "n": 26,
+        "mean": -0.0651,
+        "median": -0.269,
+        "min": -0.4025,
+        "max": 0.3744
+      },
+      "oasis_identity": {
+        "n": 26,
+        "mean": 0.6668,
+        "median": 0.6723,
+        "min": 0.6283,
+        "max": 0.7143
+      },
+      "on_target_dg": {
+        "n": 26,
+        "mean": -12.3269,
+        "median": -14.7,
+        "min": -16.1,
+        "max": -6.0
+      },
+      "specificity_D": {
+        "n": 21,
+        "mean": -7.8,
+        "median": -1.4,
+        "min": -47.1,
+        "max": 3.4
+      }
+    }
+  },
+  "comparisons": {},
+  "controls": {
+    "parent_3eakA": {
+      "sap": "-0.5044417322834646",
+      "kd_surface": "-0.21680672268907566",
+      "oasis_identity": "0.6134453781512605",
+      "HA_dg": "-17.1",
+      "RSV_dg": "-15.9"
+    }
+  },
+  "limitations": [
+    "PPIFlow RSV conditioning used one protomer per run (7LUC A305 and B456 separately); the interprotomer face is approximated by union of two families.",
+    "AntiBMPNN candidates are backbone-only CDR assessment models;-side-chain conformations were not generated by the sequence-only method.",
+    "PRODIGY contact-based affinity is not Rosetta ddG; no cross-method grading is applied.",
+    "Published OASis uses RF2/AF3 joint structure filters and population summaries; those population values are not reproduced here.",
+    "8 decoy complexes had no PRODIGY contacts; D is undefined for those and they are flagged rather than assigned zero."
+  ]
+}

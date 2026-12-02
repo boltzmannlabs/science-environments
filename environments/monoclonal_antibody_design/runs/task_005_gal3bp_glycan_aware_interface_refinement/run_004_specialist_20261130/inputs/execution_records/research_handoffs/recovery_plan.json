@@ -1,0 +1,725 @@
+{
+ "workflows": [
+  {
+   "id": "wf-recovery-bm05",
+   "objective": "Finish BM05 humanness on frozen 7-arm panel and correct comparability without repeating completed science"
+  }
+ ],
+ "endpoints": [
+  {
+   "id": "EP-RC-01",
+   "control_id": "CTRL-REF",
+   "definition": {
+    "metric": "Paired-chain OASis humanness percentile",
+    "protocol": "BioPhi OASis 1.0.11, kabat/kabat, threshold 10%, per-chain native, conservative min aggregation",
+    "region": "VH and VL per arm"
+   },
+   "required": true
+  },
+  {
+   "id": "EP-RC-02",
+   "control_id": "CTRL-REF",
+   "definition": {
+    "metric": "Paired delta OASis percentile",
+    "protocol": "candidate minus CTRL-REF within same run, conservative min",
+    "region": "7-arm panel"
+   },
+   "required": true
+  },
+  {
+   "id": "EP-RC-03",
+   "control_id": "CTRL-MUT1",
+   "definition": {
+    "metric": "Paper-vs-local comparability label",
+    "protocol": "not_comparable columns; paper values source-reported only",
+    "region": "Mut1 geometry/salt bridge"
+   },
+   "required": true
+  },
+  {
+   "id": "EP-RC-04",
+   "control_id": "CTRL-REF",
+   "definition": {
+    "metric": "MD and glycan protocol comparability labels",
+    "protocol": "not_comparable_to_paper; local within-panel values preserved",
+    "region": "stability and glycan endpoints"
+   },
+   "required": true
+  }
+ ],
+ "stages": [
+  {
+   "id": "PREP-GATE",
+   "workflow": "wf-recovery-bm05",
+   "operation": "pin declarations a priori",
+   "tool": "MAIN-prepgate",
+   "version": "1",
+   "inputs": [
+    {
+     "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_005_gal3bp_glycan_aware_interface_refinement.md",
+     "sha256": "746f0c03a1cad5577434f59ca4c0eba6191bda3eb85e135d8b88dcd6f6515b09",
+     "role": "task"
+    },
+    {
+     "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task5_subagent/benchmark_recovery_20261126T050919Z/run_001_antibmpnn_interface_refinement/inputs/prep_gate.json",
+     "sha256": "17edb82334272dfde8815c98a4be97adf85aad7a324a6e24955410433c2c0d57",
+     "role": "frozen_prepgate"
+    }
+   ],
+   "parameters": {
+    "stage_label": "PREP-GATE"
+   },
+   "depends_on": [],
+   "outputs": [
+    {
+     "path": "inputs/prep_gate.json"
+    }
+   ],
+   "required_endpoints": [],
+   "kind": "manual"
+  },
+  {
+   "id": "tool_selection",
+   "workflow": "wf-recovery-bm05",
+   "operation": "verify OASis route contract",
+   "tool": "BioPhi-OASis-1.0.11",
+   "version": "1",
+   "inputs": [
+    {
+     "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task5_subagent/benchmark_recovery_20261126T050919Z/run_001_antibmpnn_interface_refinement/inputs/prep_gate.json",
+     "sha256": "17edb82334272dfde8815c98a4be97adf85aad7a324a6e24955410433c2c0d57",
+     "role": "prepgate"
+    }
+   ],
+   "parameters": {
+    "stage_label": "tool_selection"
+   },
+   "depends_on": [
+    "PREP-GATE"
+   ],
+   "outputs": [
+    {
+     "path": "results/tool_contract_verification.json"
+    }
+   ],
+   "required_endpoints": [],
+   "kind": "manual"
+  },
+  {
+   "id": "accessibility",
+   "workflow": "wf-recovery-bm05",
+   "operation": "record CLI/DB readiness",
+   "tool": "BioPhi-OASis-1.0.11",
+   "version": "1",
+   "inputs": [
+    {
+     "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task5_subagent/benchmark_recovery_20261126T050919Z/run_001_antibmpnn_interface_refinement/inputs/prep_gate.json",
+     "sha256": "17edb82334272dfde8815c98a4be97adf85aad7a324a6e24955410433c2c0d57",
+     "role": "prepgate"
+    }
+   ],
+   "parameters": {
+    "stage_label": "accessibility"
+   },
+   "depends_on": [
+    "tool_selection"
+   ],
+   "outputs": [
+    {
+     "path": "results/route_accessibility.json"
+    }
+   ],
+   "required_endpoints": [],
+   "kind": "manual"
+  },
+  {
+   "id": "input_preparation",
+   "workflow": "wf-recovery-bm05",
+   "operation": "freeze 14-chain paired panel",
+   "tool": "MAIN-panel",
+   "version": "1",
+   "inputs": [
+    {
+     "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task5_subagent/benchmark_recovery_20261126T050919Z/run_001_antibmpnn_interface_refinement/inputs/frozen_panel.json",
+     "sha256": "7ea8a7b2b9f90171d6b7a17d10d2f2d0346bb36b48a4d4fd90059d9d6a67d524",
+     "role": "frozen_panel"
+    }
+   ],
+   "parameters": {
+    "stage_label": "input_preparation"
+   },
+   "depends_on": [
+    "accessibility"
+   ],
+   "outputs": [
+    {
+     "path": "inputs/frozen_panel.json"
+    }
+   ],
+   "required_endpoints": [],
+   "kind": "manual"
+  },
+  {
+   "id": "BM05-01",
+   "workflow": "wf-recovery-bm05",
+   "operation": "compute paired-chain OASis humanness",
+   "tool": "BioPhi-OASis-1.0.11",
+   "version": "1",
+   "inputs": [
+    {
+     "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task5_subagent/benchmark_recovery_20261126T050919Z/run_001_antibmpnn_interface_refinement/inputs/frozen_panel.json",
+     "sha256": "7ea8a7b2b9f90171d6b7a17d10d2f2d0346bb36b48a4d4fd90059d9d6a67d524",
+     "role": "panel"
+    },
+    {
+     "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task5_subagent/benchmark_recovery_20261126T050919Z/run_001_antibmpnn_interface_refinement/inputs/prep_gate.json",
+     "sha256": "17edb82334272dfde8815c98a4be97adf85aad7a324a6e24955410433c2c0d57",
+     "role": "prepgate"
+    }
+   ],
+   "parameters": {
+    "stage_label": "BM05-01"
+   },
+   "depends_on": [
+    "input_preparation"
+   ],
+   "outputs": [
+    {
+     "path": "results/oasis_humanness.xlsx"
+    },
+    {
+     "path": "results/oasis_receipt.json"
+    }
+   ],
+   "required_endpoints": [
+    "EP-RC-01",
+    "EP-RC-02"
+   ],
+   "kind": "manual"
+  },
+  {
+   "id": "sequence_quality",
+   "workflow": "wf-recovery-bm05",
+   "operation": "aggregate per-chain humanness",
+   "tool": "MAIN-aggregation",
+   "version": "1",
+   "inputs": [
+    {
+     "path": "results/oasis_humanness.xlsx",
+     "from_stage": "BM05-01"
+    },
+    {
+     "path": "results/oasis_receipt.json",
+     "from_stage": "BM05-01"
+    }
+   ],
+   "parameters": {
+    "stage_label": "sequence_quality"
+   },
+   "depends_on": [
+    "BM05-01"
+   ],
+   "outputs": [
+    {
+     "path": "results/humanness_panel.csv"
+    }
+   ],
+   "required_endpoints": [
+    "EP-RC-01",
+    "EP-RC-02"
+   ],
+   "kind": "manual"
+  },
+  {
+   "id": "stability",
+   "workflow": "wf-recovery-bm05",
+   "operation": "preserve MD values; relabel comparability",
+   "tool": "MAIN-preserve",
+   "version": "1",
+   "inputs": [
+    {
+     "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task5_subagent/results/metrics.json",
+     "sha256": "9b034bf05d5811a729e5dde82603d1e2cac27bf6679c30c289bf3a2078175f5e",
+     "role": "prior_metrics"
+    }
+   ],
+   "parameters": {
+    "stage_label": "stability"
+   },
+   "depends_on": [
+    "input_preparation"
+   ],
+   "outputs": [
+    {
+     "path": "results/stability_preserved.json"
+    }
+   ],
+   "required_endpoints": [
+    "EP-RC-04"
+   ],
+   "kind": "manual"
+  },
+  {
+   "id": "structure_prep",
+   "workflow": "wf-recovery-bm05",
+   "operation": "verify CTRL-MUT1 geometry evidence",
+   "tool": "MAIN-preserve",
+   "version": "1",
+   "inputs": [
+    {
+     "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task5_subagent/results/structures/CTRL-MUT1_complex.pdb",
+     "sha256": "873f3d65789a7cc99002298af5c42e4a25f34dc95298815eefa226b09307f4af",
+     "role": "mut1_pdb"
+    }
+   ],
+   "parameters": {
+    "stage_label": "structure_prep"
+   },
+   "depends_on": [
+    "input_preparation"
+   ],
+   "outputs": [
+    {
+     "path": "results/geometry_evidence.json"
+    }
+   ],
+   "required_endpoints": [
+    "EP-RC-03"
+   ],
+   "kind": "manual"
+  },
+  {
+   "id": "matched_local_comparison",
+   "workflow": "wf-recovery-bm05",
+   "operation": "preserve within-panel matched scores",
+   "tool": "MAIN-preserve",
+   "version": "1",
+   "inputs": [
+    {
+     "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task5_subagent/results/metrics.json",
+     "sha256": "9b034bf05d5811a729e5dde82603d1e2cac27bf6679c30c289bf3a2078175f5e",
+     "role": "prior_metrics"
+    }
+   ],
+   "parameters": {
+    "stage_label": "matched_local_comparison"
+   },
+   "depends_on": [
+    "structure_prep"
+   ],
+   "outputs": [
+    {
+     "path": "results/matched_local_preserved.json"
+    }
+   ],
+   "required_endpoints": [],
+   "kind": "manual"
+  },
+  {
+   "id": "paper_comparison",
+   "workflow": "wf-recovery-bm05",
+   "operation": "separate source-reported paper values",
+   "tool": "MAIN-source",
+   "version": "1",
+   "inputs": [
+    {
+     "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/benchmark_issues_4_5_10_11_20261125T124319Z/BENCHMARK_ISSUES.md",
+     "sha256": "7d6f680588345e7ee210d844cbc99e7a019ea1273714bfdc7d4282307ea9685e",
+     "role": "issue_report"
+    }
+   ],
+   "parameters": {
+    "stage_label": "paper_comparison"
+   },
+   "depends_on": [
+    "structure_prep"
+   ],
+   "outputs": [
+    {
+     "path": "results/paper_comparison.json"
+    }
+   ],
+   "required_endpoints": [],
+   "kind": "manual"
+  },
+  {
+   "id": "comparability_labels",
+   "workflow": "wf-recovery-bm05",
+   "operation": "apply BM05-03/04 not_comparable labels",
+   "tool": "MAIN-labels",
+   "version": "1",
+   "inputs": [
+    {
+     "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task5_subagent/results/metrics.json",
+     "sha256": "9b034bf05d5811a729e5dde82603d1e2cac27bf6679c30c289bf3a2078175f5e",
+     "role": "prior_metrics"
+    }
+   ],
+   "parameters": {
+    "stage_label": "comparability_labels"
+   },
+   "depends_on": [
+    "paper_comparison",
+    "stability",
+    "BM05-03",
+    "BM05-04",
+    "interpretation"
+   ],
+   "outputs": [
+    {
+     "path": "results/comparability_labels.json"
+    }
+   ],
+   "required_endpoints": [
+    "EP-RC-03",
+    "EP-RC-04"
+   ],
+   "kind": "manual"
+  },
+  {
+   "id": "design",
+   "workflow": "wf-recovery-bm05",
+   "operation": "preserve frozen candidate identities",
+   "tool": "MAIN-preserve",
+   "version": "1",
+   "inputs": [
+    {
+     "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task5_subagent/results/designed_sequences.fasta",
+     "sha256": "be7f6e7dc9efc7f2c7c1429670ec6edcc387cd91f683e324d48f9fd44b816256",
+     "role": "prior_designs"
+    }
+   ],
+   "parameters": {
+    "stage_label": "design"
+   },
+   "depends_on": [
+    "input_preparation"
+   ],
+   "outputs": [
+    {
+     "path": "results/design_identities_preserved.json"
+    }
+   ],
+   "required_endpoints": [],
+   "kind": "manual"
+  },
+  {
+   "id": "evaluation",
+   "workflow": "wf-recovery-bm05",
+   "operation": "record original evaluation values preserved",
+   "tool": "MAIN-preserve",
+   "version": "1",
+   "inputs": [
+    {
+     "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task5_subagent/results/metrics.json",
+     "sha256": "9b034bf05d5811a729e5dde82603d1e2cac27bf6679c30c289bf3a2078175f5e",
+     "role": "prior_metrics"
+    }
+   ],
+   "parameters": {
+    "stage_label": "evaluation"
+   },
+   "depends_on": [
+    "design"
+   ],
+   "outputs": [
+    {
+     "path": "results/evaluation_preserved.json"
+    }
+   ],
+   "required_endpoints": [],
+   "kind": "manual"
+  },
+  {
+   "id": "benchmark_comparison",
+   "workflow": "wf-recovery-bm05",
+   "operation": "write versioned corrected comparison",
+   "tool": "MAIN-bundle",
+   "version": "1",
+   "inputs": [
+    {
+     "path": "results/humanness_panel.csv",
+     "from_stage": "sequence_quality"
+    },
+    {
+     "path": "results/comparability_labels.json",
+     "from_stage": "comparability_labels"
+    }
+   ],
+   "parameters": {
+    "stage_label": "benchmark_comparison"
+   },
+   "depends_on": [
+    "sequence_quality",
+    "comparability_labels",
+    "evaluation"
+   ],
+   "outputs": [
+    {
+     "path": "results/benchmark_comparison.csv"
+    },
+    {
+     "path": "results/metrics.json"
+    },
+    {
+     "path": "results/shortlist.csv"
+    }
+   ],
+   "required_endpoints": [
+    "EP-RC-01",
+    "EP-RC-02",
+    "EP-RC-03",
+    "EP-RC-04"
+   ],
+   "kind": "manual"
+  },
+  {
+   "id": "verification",
+   "workflow": "wf-recovery-bm05",
+   "operation": "verify all new outputs and preserved bytes",
+   "tool": "MAIN-verify",
+   "version": "1",
+   "inputs": [
+    {
+     "path": "results/benchmark_comparison.csv",
+     "from_stage": "benchmark_comparison"
+    }
+   ],
+   "parameters": {
+    "stage_label": "verification"
+   },
+   "depends_on": [
+    "benchmark_comparison"
+   ],
+   "outputs": [
+    {
+     "path": "results/verification.json"
+    }
+   ],
+   "required_endpoints": [],
+   "kind": "manual"
+  },
+  {
+   "id": "benchmark_recovery",
+   "workflow": "wf-recovery-bm05",
+   "operation": "assemble versioned recovery bundle",
+   "tool": "MAIN-bundle",
+   "version": "1",
+   "inputs": [
+    {
+     "path": "results/verification.json",
+     "from_stage": "verification"
+    }
+   ],
+   "parameters": {
+    "stage_label": "benchmark_recovery"
+   },
+   "depends_on": [
+    "verification"
+   ],
+   "outputs": [
+    {
+     "path": "report.md"
+    }
+   ],
+   "required_endpoints": [],
+   "kind": "manual"
+  },
+  {
+   "id": "COORD-ACQ",
+   "workflow": "wf-recovery-bm05",
+   "operation": "record study-coordinate acquisition status",
+   "tool": "MAIN-record",
+   "version": "1",
+   "inputs": [
+    {
+     "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task5_subagent/results/structures/CTRL-MUT1_complex.pdb",
+     "sha256": "873f3d65789a7cc99002298af5c42e4a25f34dc95298815eefa226b09307f4af",
+     "role": "mut1_pdb"
+    }
+   ],
+   "parameters": {
+    "stage_label": "COORD-ACQ"
+   },
+   "depends_on": [
+    "benchmark_recovery"
+   ],
+   "outputs": [
+    {
+     "path": "results/coordinate_acquisition.json"
+    }
+   ],
+   "required_endpoints": [],
+   "kind": "manual"
+  },
+  {
+   "id": "FINAL-REVIEW",
+   "workflow": "wf-recovery-bm05",
+   "operation": "freeze review manifest",
+   "tool": "MAIN-freeze",
+   "version": "1",
+   "inputs": [
+    {
+     "path": "report.md",
+     "from_stage": "benchmark_recovery"
+    }
+   ],
+   "parameters": {
+    "stage_label": "FINAL-REVIEW"
+   },
+   "depends_on": [
+    "COORD-ACQ",
+    "benchmark_recovery"
+   ],
+   "outputs": [
+    {
+     "path": "results/review_manifest.json"
+    }
+   ],
+   "required_endpoints": [],
+   "kind": "manual"
+  },
+  {
+   "id": "result_review",
+   "workflow": "wf-recovery-bm05",
+   "operation": "independent post-validation review",
+   "tool": "monoclonal-evidence-reviewer-v2",
+   "version": "1",
+   "inputs": [
+    {
+     "path": "results/review_manifest.json",
+     "from_stage": "FINAL-REVIEW"
+    }
+   ],
+   "parameters": {
+    "stage_label": "result_review"
+   },
+   "depends_on": [
+    "FINAL-REVIEW"
+   ],
+   "outputs": [
+    {
+     "path": "results/result_review.json"
+    }
+   ],
+   "required_endpoints": [],
+   "kind": "manual"
+  },
+  {
+   "id": "BM05-02",
+   "workflow": "wf-recovery-bm05",
+   "operation": "reassess BioPhi route availability",
+   "tool": "BioPhi-OASis-1.0.11",
+   "version": "1",
+   "inputs": [
+    {
+     "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task5_subagent/benchmark_recovery_20261126T050919Z/run_001_antibmpnn_interface_refinement/inputs/prep_gate.json",
+     "sha256": "17edb82334272dfde8815c98a4be97adf85aad7a324a6e24955410433c2c0d57",
+     "role": "prepgate"
+    }
+   ],
+   "parameters": {
+    "stage_label": "BM05-02"
+   },
+   "depends_on": [
+    "accessibility"
+   ],
+   "outputs": [
+    {
+     "path": "results/route_reassessment.json"
+    }
+   ],
+   "required_endpoints": [],
+   "kind": "manual"
+  },
+  {
+   "id": "BM05-03",
+   "workflow": "wf-recovery-bm05",
+   "operation": "record paper-Mut1 geometry blocker",
+   "tool": "MAIN-record",
+   "version": "1",
+   "inputs": [
+    {
+     "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task5_subagent/results/structures/CTRL-MUT1_complex.pdb",
+     "sha256": "873f3d65789a7cc99002298af5c42e4a25f34dc95298815eefa226b09307f4af",
+     "role": "mut1_pdb"
+    }
+   ],
+   "parameters": {
+    "stage_label": "BM05-03"
+   },
+   "depends_on": [
+    "structure_prep"
+   ],
+   "outputs": [
+    {
+     "path": "results/mut1_geometry_blocker.json"
+    }
+   ],
+   "required_endpoints": [
+    "EP-RC-03"
+   ],
+   "kind": "manual"
+  },
+  {
+   "id": "BM05-04",
+   "workflow": "wf-recovery-bm05",
+   "operation": "record MD/glycan protocol differences",
+   "tool": "MAIN-record",
+   "version": "1",
+   "inputs": [
+    {
+     "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task5_subagent/results/metrics.json",
+     "sha256": "9b034bf05d5811a729e5dde82603d1e2cac27bf6679c30c289bf3a2078175f5e",
+     "role": "prior_metrics"
+    }
+   ],
+   "parameters": {
+    "stage_label": "BM05-04"
+   },
+   "depends_on": [
+    "stability"
+   ],
+   "outputs": [
+    {
+     "path": "results/md_glycan_protocol_blocker.json"
+    }
+   ],
+   "required_endpoints": [
+    "EP-RC-04"
+   ],
+   "kind": "manual"
+  },
+  {
+   "id": "interpretation",
+   "workflow": "wf-recovery-bm05",
+   "operation": "synthesize source vs local interpretation",
+   "tool": "MAIN-interpret",
+   "version": "1",
+   "inputs": [
+    {
+     "path": "results/paper_comparison.json",
+     "from_stage": "paper_comparison"
+    },
+    {
+     "path": "results/matched_local_preserved.json",
+     "from_stage": "matched_local_comparison"
+    }
+   ],
+   "parameters": {
+    "stage_label": "interpretation"
+   },
+   "depends_on": [
+    "paper_comparison",
+    "matched_local_comparison"
+   ],
+   "outputs": [
+    {
+     "path": "results/interpretation.json"
+    }
+   ],
+   "required_endpoints": [],
+   "kind": "manual"
+  }
+ ]
+}

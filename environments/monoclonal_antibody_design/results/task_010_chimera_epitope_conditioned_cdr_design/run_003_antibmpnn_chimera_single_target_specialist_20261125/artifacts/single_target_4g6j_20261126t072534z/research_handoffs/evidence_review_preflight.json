@@ -1,0 +1,328 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_010_chimera_epitope_conditioned_cdr_design",
+  "run_id": "single_target_4g6j_20261126T072534Z",
+  "phase": "preflight_review",
+  "worker": "monoclonal-evidence-reviewer-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "native_run_id": "sa-0-c918736e",
+  "findings": [
+    {
+      "finding_id": "review.1",
+      "claim": "PIN PATH/HASH DRIFT (blocking for execution): the assignment's verified_cached_inputs pins task.md, reference.md and case.json at science-environments/... paths with hashes 2cd87a2e..., 24ba0b64..., 319a0452... . Those exact on-disk paths do NOT reproduce the pinned hashes: task.md is 5362 B / sha256 687a9d8e81c846d41c627db47f34c2b56f4e2e1632091ffdccd07e7f932173f0; benchmark/reference.md is 1790 B / sha256 50ac5762f270687b0293937125cafb55af4db253216253e26d1e0dd56bd575bd; case.json is ABSENT at the pinned path. The claimed hashes DO match the frozen copies in /home/boltzmann10/MONOCLONAL_SUBAGENT/task10_single_target_launch_20261126T072534Z/ (task.md=2cd87a2e, benchmark.md=24ba0b64, case.json=319a0452). Content differs materially: the environment task.md revision names deliverables run.json/candidates.csv/sequences.fasta/metrics.csv and directory results/<run_id>, while the hash-matching MONOCLONAL_SUBAGENT copy names the five chimera_cdr_results deliverables (designed_sequences.fasta, metrics.json, etc.) that bench.13/wf.9 require. Consequence: the workers' 'verified CURRENT against the frozen assignment' claims are not reproducible from the pinned paths as they stand, and assignment instruction 61 requires a mismatch to stop the dependent stage.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task10_single_target_launch_20261126T072534Z/single_target_assignment.json",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_010_chimera_epitope_conditioned_cdr_design.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_010_chimera_epitope_conditioned_cdr_design/reference.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task10_single_target_launch_20261126T072534Z/task.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task10_single_target_launch_20261126T072534Z/benchmark.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task10_single_target_launch_20261126T072534Z/case.json"
+      ],
+      "uncertainty": "Cannot distinguish a stale manifest path from a post-hoc edit of the environment files without MAIN's provenance record. The scientific content relied on by the records (five-deliverable contract) matches the hash-matching MONOCLONAL_SUBAGENT copy, so this is a pin/location defect, not evidence of a changed scientific task.",
+      "affected_stages": [
+        "preflight",
+        "input_selection",
+        "all_downstream_stages"
+      ],
+      "owner": "MAIN",
+      "severity": "blocking",
+      "next_action": "MAIN: reconcile before any generation - register the hash-matching MONOCLONAL_SUBAGENT copies as the authoritative frozen task/benchmark/case inputs (or correct the manifest paths+hashes), re-run the hash check, and record the resolution; do not proceed on a literal pin mismatch."
+    },
+    {
+      "finding_id": "review.2",
+      "claim": "TRANSPORT VERIFIED: all five audited record digests were independently recomputed and match the assigned values exactly - antigen f7970401..., scout_gen ab610456..., benchmark 9849df26..., scout_eval 80c74dfe..., workflow b1a17a05...; assignment digest 10f1dcc9... matches. Every record has schema_version='2.0', phase='research', status='completed', scientific_execution_performed=false, consistent task_id/run_id, and every finding carries finding_id/affected_stages/owner/claim/basis/sources/uncertainty. All artifact sha256 values inside all five records are genuine 64-hex digests and (for every file I checked on disk) match the actual files: evaluator metrics.py 38e1afee..., evaluate.py 67013583..., chimera_utils.py bc08a577..., shim 3ed4b9fd..., dyab dockq.py 4ba1d5f5...; generation config 2f26c6bb..., drivers fa66db8b.../b09b65c8..., evaluator script e943a201...; weights codesign_single.pt 53d1c240..., antibmpnn_020.pt 3c1fbfae...; repo HEAD c0ada2ff045e1622ef39e4a25db34724813f378a.",
+      "basis": "artifact_observed",
+      "sources": [
+        "antigen_research.json",
+        "scout_generation_tools.json",
+        "benchmark_protocol.json",
+        "scout_evaluation_tools.json",
+        "workflow_options.json",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task10_single_target_launch_20261126T072534Z/single_target_assignment.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/chimera_bench/metrics.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/chimera_bench/evaluate.py"
+      ],
+      "uncertainty": "Hash/schema verification is transport integrity, not biological truth; a native schema-validated check by MAIN's qualified validator is still required.",
+      "affected_stages": [
+        "transport",
+        "preflight"
+      ],
+      "owner": "MAIN",
+      "severity": "info"
+    },
+    {
+      "finding_id": "review.3",
+      "claim": "CLAIMS (a),(b),(c) VERIFIED. Target identity: case.json target='human IL1B', reference_antibodies=['canakinumab'], source_record='4g6j_H_L_A', chains H/L/A, dataset_revision 54d5a2a1e59a329db7a6c09184652ed225188940; PDB REMARK 5 'PAIRED_HL HCHAIN=H LCHAIN=L AGCHAIN=A AGTYPE=PROTEIN' - no source conflict. Mask independently re-derived from the pinned .pt: cdr_masks.imgt.heavy value==2 at prepared indices 96-106 (11 residues), mapping to author/IMGT 105,106,107,108,109,110,113,114,115,116,117 = ARDLRTGPFDY, native length 11 preserved (gaps at 111-112); Chothia 9-aa DLRTGPFDY is documented as definition-only. Protected set is internally consistent (91 framework incl C23/C104/W118 + 8 HCDR1 + 8 HCDR2 + 11 HCDR3 = 118 heavy variable; entire VL 212 aa; heavy constant 100 aa; both intra-chain disulfides).",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task10_single_target_launch_20261126T072534Z/case.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera_data/complex_features/4g6j_H_L_A.pt",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera_data/structures/4g6j.pdb",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/single_target_4g6j_20261126T072534Z/research_handoffs/antigen_research.json"
+      ],
+      "uncertainty": "Mask/identity re-derived directly from pinned inputs. Disulfide and CA-coordinate equality claims in antigen.3/antigen.6 were not independently recomputed by this reviewer (record basis artifact_observed); they remain verifiable by MAIN during native control checks.",
+      "affected_stages": [
+        "input_selection",
+        "mask_construction",
+        "generation_input"
+      ],
+      "owner": "MAIN",
+      "severity": "info"
+    },
+    {
+      "finding_id": "review.4",
+      "claim": "CLAIM (d) VERIFIED: the two contact definitions are genuinely distinct and are not conflated in the protocol. Pinned evaluator confirms compute_contacts_from_atom14(cutoff=4.5) produces the heavy-atom annotation paratope_mask (chimera_utils.py L354-406, L450/481-483/491), while CA_CUTOFF=8.0 with symmetric cKDTree CA-CA contacts drives Fnat/iRMSD/DockQ/epitope (L411-426, L662-686; metrics.py compute_ca_contacts/epitope_metrics). bench.8 and wf.2 keep them separate.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/chimera_bench/metrics.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/baselines/chimera_utils.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/single_target_4g6j_20261126T072534Z/research_handoffs/benchmark_protocol.json"
+      ],
+      "uncertainty": "Definition separation verified by source inspection; no evaluator execution performed.",
+      "affected_stages": [
+        "evaluation",
+        "benchmarking"
+      ],
+      "owner": "MAIN",
+      "severity": "info"
+    },
+    {
+      "finding_id": "review.5",
+      "claim": "CLAIM (e) VERIFIED AS DOCUMENTED PLAN, NOT EXECUTION: bench.10 and wf.6 specify one common frozen K, explicit seeds and variants, a native-score-independent intrinsic ranking rule, frozen immutable candidates before scoring, chronology, an independence test, and strict separation of model-ranked top-1 from retrospective best-of-K; native-reference AAR/CAAR/RMSD/DockQ/Fnat/EpiF1 are excluded from prospective ranking. No freeze has actually been performed - all five records have scientific_execution_performed=false.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/single_target_4g6j_20261126T072534Z/research_handoffs/benchmark_protocol.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/single_target_4g6j_20261126T072534Z/research_handoffs/workflow_options.json"
+      ],
+      "uncertainty": "This is a protocol commitment; whether MAIN executes a compliant freeze is a future fact this pre-execution audit cannot establish. K, seeds and the intrinsic signal remain MAIN choices.",
+      "affected_stages": [
+        "generation_freeze",
+        "evaluation"
+      ],
+      "owner": "MAIN",
+      "severity": "info"
+    },
+    {
+      "finding_id": "review.6",
+      "claim": "CLAIM (f) VERIFIED FROM PINNED SOURCE - all four evaluator gaps are real and correctly routed to MAIN: (1) CAAR is fed the symmetric 8 A CA CDR contact mask (evaluate.py L297-310 -> native.contact_mask -> caar L89-90), while the genuine 4.5 A heavy-atom paratope_mask is computed but unused (chimera_utils.py L481-491); (2) case.json exposes no released 4G6J epitope annotation, the evaluator recomputes its own 8 A true mask (evaluate.py L301), and epitope_metrics returns F1=1.0 when both sets are empty (metrics.py L196-198); (3) ANARCI 2026.2.13.2 is available but no conserved-23/41/104, six-CDR or missing-CA validity check exists in the evaluator; (4) no clash/loop-closure function exists in the pinned scoring path. Routed via scout.eval.001/004/005/006, wf.8 and workflow_options blockers. All are prerequisites for scoring, not defects in the research package.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/chimera_bench/metrics.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/chimera_bench/evaluate.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/baselines/chimera_utils.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/single_target_4g6j_20261126T072534Z/research_handoffs/scout_evaluation_tools.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/single_target_4g6j_20261126T072534Z/research_handoffs/workflow_options.json"
+      ],
+      "uncertainty": "Evaluator-recompute of the epitope truth may still satisfy a protocol that accepts the released annotation from a larger un-inspected artifact; MAIN must decide and document the deviation. No scoring executed.",
+      "affected_stages": [
+        "preflight",
+        "evaluation"
+      ],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "MAIN: resolve all four in SP-2/SP-3 and record the decision (4.5 A CAAR mask wiring or labelled 8 A deviation; released epitope annotation and zero-contact flag; ANARCI/conserved/missing-CA gate; clash/loop-closure) in the freeze record before scoring."
+    },
+    {
+      "finding_id": "review.7",
+      "claim": "CLAIM (g) VERIFIED: chimera_bench.metrics.dockq_score is an explicitly labelled reimplementation citing Basu & Wallner 2016 with formula (fnat + 1/(1+(irmsd/1.5)^2) + 1/(1+(lrmsd/8.5)^2))/3 (metrics.py L139-147); the only official-DockQ hooks are wrappers that shell out via os.popen to DOCKQ_DIR/DockQ.py (dyab/dymean evaluation/dockq.py), and that binary is not present in the repo. No numerical validation against official DockQ was found. Records correctly require the 'labelled reimplementation, not official DockQ' label.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/chimera_bench/metrics.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/baselines/dyab/evaluation/dockq.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/single_target_4g6j_20261126T072534Z/research_handoffs/scout_evaluation_tools.json"
+      ],
+      "uncertainty": "Formula correctness verified by inspection only; numerical equivalence to official DockQ is unvalidated and remains unavailable until MAIN supplies/compiles the binary and compares.",
+      "affected_stages": [
+        "evaluation",
+        "reporting"
+      ],
+      "owner": "MAIN",
+      "severity": "info"
+    },
+    {
+      "finding_id": "review.8",
+      "claim": "CLAIM (h) VERIFIED: chimera_utils.evaluate_prediction_full uses the supplied scheme when truthy (L609-610) but otherwise auto-detects IMGT then falls back to Chothia on a length mismatch (L612-617); the CLI defaults --numbering-scheme to 'imgt' (evaluate.py L345-347). Explicit numbering_scheme='imgt' is therefore required to prevent silent drift, and scout.eval.007/wf.8 route it correctly.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/baselines/chimera_utils.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/single_target_4g6j_20261126T072534Z/research_handoffs/scout_evaluation_tools.json"
+      ],
+      "uncertainty": "The generating build of the stored cdr_masks was not re-derived; MAIN should confirm numbering consistency during its control check.",
+      "affected_stages": [
+        "preflight",
+        "evaluation"
+      ],
+      "owner": "MAIN",
+      "severity": "info"
+    },
+    {
+      "finding_id": "review.9",
+      "claim": "CLAIM (i) VERIFIED: case.json published_numeric_scope='full_epitope_group_test_set' and evaluation_scope='single_complex_reconstruction'; no per-case 4G6J native-reference baseline exists in the supplied inputs. bench.11/wf.11/wf.10 correctly label MEAN/RAAD whole-split means as context only and report the matched comparator as unavailable rather than inventing a case-matched win.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task10_single_target_launch_20261126T072534Z/case.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/single_target_4g6j_20261126T072534Z/research_handoffs/benchmark_protocol.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/single_target_4g6j_20261126T072534Z/research_handoffs/workflow_options.json"
+      ],
+      "uncertainty": "Availability judgement is an interpretation of supplied inputs; MAIN could execute a genuine same-case matched baseline, which would change the conclusion.",
+      "affected_stages": [
+        "benchmarking",
+        "reporting"
+      ],
+      "owner": "MAIN",
+      "severity": "info"
+    },
+    {
+      "finding_id": "review.10",
+      "claim": "CLAIM (j) VERIFIED WITH CAVEAT: wf.1 asserts all four child records are retained unchanged with their finding-ID families preserved and only new wf.* IDs added. Coverage is declared by RANGE (antigen.1-8, scout.gen.001-010, bench.1-15, scout.eval.001-009) rather than by per-ID enumeration - a literal scan of workflow_options.json finds only a subset of IDs as explicit strings (e.g. scout.gen.010 and scout.eval.002/008/009 are not individually quoted). No evidence of a dropped finding was found. MAIN's no-loss assembler should verify coverage programmatically rather than relying on the range declaration.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/single_target_4g6j_20261126T072534Z/research_handoffs/workflow_options.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/single_target_4g6j_20261126T072534Z/research_handoffs/antigen_research.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/single_target_4g6j_20261126T072534Z/research_handoffs/benchmark_protocol.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/single_target_4g6j_20261126T072534Z/research_handoffs/scout_evaluation_tools.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/single_target_4g6j_20261126T072534Z/research_handoffs/scout_generation_tools.json"
+      ],
+      "uncertainty": "No-loss is a property of the child records and their IDs; this reviewer did not run MAIN's assemble_handoff/verify_handoff helpers (read-only role); MAIN must run the official verifier.",
+      "affected_stages": [
+        "preflight",
+        "handoff_assembly"
+      ],
+      "owner": "MAIN",
+      "severity": "info"
+    },
+    {
+      "finding_id": "review.11",
+      "claim": "CLAIM (k) VERIFIED: all five records are phase='research', status='completed', scientific_execution_performed=false, with no submitted job, upload, install, model inference or state.db edit recorded; blockers and next_actions consistently assign execution to MAIN. Transport completion (records written, hashed, schema-consistent) is established; scientific completion is not started and remains wholly MAIN's.",
+      "basis": "artifact_observed",
+      "sources": [
+        "antigen_research.json",
+        "scout_generation_tools.json",
+        "benchmark_protocol.json",
+        "scout_evaluation_tools.json",
+        "workflow_options.json"
+      ],
+      "uncertainty": "This is an audit of declared records and referenced artifacts; it cannot prove the absence of unreported side effects in other sessions.",
+      "affected_stages": [
+        "transport",
+        "all_downstream_stages"
+      ],
+      "owner": "MAIN",
+      "severity": "info"
+    },
+    {
+      "finding_id": "review.12",
+      "claim": "MINOR RECONCILIATION: antigen_research.json carries no native_run_id field (wf.11 correctly marks it unavailable rather than inventing one), while the authoritative assignment names its native run sa-0-07426b37. The other four records carry matching native_run_id values (sa-1-0668771f, sa-2-de1a53b5, sa-0-bccc80a0, sa-0-7c3fb51b). MAIN/coordinator can now populate the antigen child_return with sa-0-07426b37 from the assignment; this does not affect scientific readiness.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/single_target_4g6j_20261126T072534Z/research_handoffs/antigen_research.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/single_target_4g6j_20261126T072534Z/research_handoffs/workflow_options.json",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task10_single_target_launch_20261126T072534Z/single_target_assignment.json"
+      ],
+      "uncertainty": "Record-internal absence is observed; the assignment-provided run ID is taken as authoritative provenance for the envelope, not re-derived from a native receipt by this reviewer.",
+      "affected_stages": [
+        "handoff_assembly"
+      ],
+      "owner": "coordinator / MAIN",
+      "severity": "info"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "antigen_research.json",
+      "sha256": "f7970401001ddbc3146f803bf8b9c1ed7e7c294e7de9b5b3dbcf287fb176bba5"
+    },
+    {
+      "path": "scout_generation_tools.json",
+      "sha256": "ab610456d898602573f852fb86997617d97cfef3ce48799c4b81265d6902f6e2"
+    },
+    {
+      "path": "benchmark_protocol.json",
+      "sha256": "9849df26faadcea64f8f380e900a1d8b80745f5e1e9d3ffc50b0fc703cb738d8"
+    },
+    {
+      "path": "scout_evaluation_tools.json",
+      "sha256": "80c74dfe430e21273b929e1aef5b22216424977a202914c94b3dfea140a254be"
+    },
+    {
+      "path": "workflow_options.json",
+      "sha256": "b1a17a05cf30d4a242afb8437c6d3f239091af2872346eaedebe5c32bc961dbe"
+    },
+    {
+      "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task10_single_target_launch_20261126T072534Z/single_target_assignment.json",
+      "sha256": "10f1dcc94cccbbffc388df4050e1e34fd889f027ff829170993b05fca469db2e"
+    }
+  ],
+  "blockers": [
+    {
+      "stage": "preflight / input pin reconciliation",
+      "reason": "review.1: the assignment's pinned task.md/reference.md/case.json paths do not reproduce the pinned hashes (and case.json is absent at the pinned path); the hash-matching frozen copies live under MONOCLONAL_SUBAGENT. Instruction 61 requires a pin mismatch to stop the dependent stage.",
+      "owner": "MAIN",
+      "next_action": "Register the hash-matching copies as authoritative (or correct the manifest), re-verify hashes, and record the resolution before any generation."
+    },
+    {
+      "stage": "SP-2 / SP-3 evaluator gaps before scoring",
+      "reason": "review.6: 4.5 A CAAR mask, released 4G6J epitope annotation + zero-contact flag, ANARCI/conserved-23-41-104/missing-CA validity gate, and clash/loop-closure checks are not satisfied by the pinned evaluator as-is; DockQ needs its reimplementation label and numbering_scheme='imgt' must be explicit (review.7, review.8).",
+      "owner": "MAIN (scientific execution)",
+      "next_action": "Resolve and document all gaps in the freeze record before scoring any candidate."
+    },
+    {
+      "stage": "generation_freeze",
+      "reason": "review.5: K, seeds, model variants and the native-score-independent ranking rule are a documented commitment but no freeze exists yet.",
+      "owner": "MAIN (scientific execution)",
+      "next_action": "Freeze and timestamp the candidate budget, seeds and intrinsic ranking rule, and run the independence test before generation."
+    },
+    {
+      "stage": "D-1 benchmark_comparison",
+      "reason": "review.9: matched per-case native-reference comparator is unavailable from supplied inputs; MEAN/RAAD are whole-split means.",
+      "owner": "MAIN (scientific execution)",
+      "next_action": "Report published means as labelled context only; do not claim a case-matched win or invent a comparator."
+    },
+    {
+      "stage": "BLK-scout-gen-01 grant (already escalated)",
+      "reason": "boltzmann:tools remains denied to the scout; local CLI routes need no Boltzmann callable. Not retried or bypassed by this reviewer.",
+      "owner": "MAIN",
+      "next_action": "Grant boltzmann:tools only if a Boltzmann execution route is separately required; otherwise use the verified local CLI tools."
+    }
+  ],
+  "child_returns": [
+    {
+      "worker": "antigen-researcher-v2",
+      "native_run_id": "sa-0-07426b37",
+      "status": "completed",
+      "record_path": "antigen_research.json",
+      "sha256": "f7970401001ddbc3146f803bf8b9c1ed7e7c294e7de9b5b3dbcf287fb176bba5"
+    },
+    {
+      "worker": "antibody-tool-scout-v2",
+      "native_run_id": "sa-1-0668771f",
+      "status": "completed",
+      "record_path": "scout_generation_tools.json",
+      "sha256": "ab610456d898602573f852fb86997617d97cfef3ce48799c4b81265d6902f6e2"
+    },
+    {
+      "worker": "monoclonal-benchmark-analyst",
+      "native_run_id": "sa-2-de1a53b5",
+      "status": "completed",
+      "record_path": "benchmark_protocol.json",
+      "sha256": "9849df26faadcea64f8f380e900a1d8b80745f5e1e9d3ffc50b0fc703cb738d8"
+    },
+    {
+      "worker": "antibody-tool-scout-v2",
+      "native_run_id": "sa-0-bccc80a0",
+      "status": "completed",
+      "record_path": "scout_evaluation_tools.json",
+      "sha256": "80c74dfe430e21273b929e1aef5b22216424977a202914c94b3dfea140a254be"
+    },
+    {
+      "worker": "antibody-workflow-scientist-v2",
+      "native_run_id": "sa-0-7c3fb51b",
+      "status": "completed",
+      "record_path": "workflow_options.json",
+      "sha256": "b1a17a05cf30d4a242afb8437c6d3f239091af2872346eaedebe5c32bc961dbe"
+    }
+  ],
+  "next_action": "MAIN: (1) reconcile the pin path/hash drift (review.1) before any generation; (2) adopt review.2-review.12 as the verified transport/identity/mask/evaluator-gap baseline; (3) freeze one K with explicit seeds and a native-score-independent ranking rule and run the independence test; (4) resolve the four evaluator gaps, DockQ label and explicit numbering_scheme='imgt' in SP-2/SP-3 before scoring; (5) run native-reconstruction controls, retain all failed candidates, then execute fresh case-specific generation and metrics and produce the five deliverables plus freeze record and review manifest for genuine post-validation review. Do not retry the denied grant or claim a case-matched comparator. Scientific execution remains MAIN-owned and was not performed by this reviewer."
+}

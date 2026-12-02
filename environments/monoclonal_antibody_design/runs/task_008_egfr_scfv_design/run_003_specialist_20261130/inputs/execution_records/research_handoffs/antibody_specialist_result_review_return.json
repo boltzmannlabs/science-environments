@@ -1,0 +1,182 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_008_egfr_scfv_design",
+  "run_id": "discoveryrsi_resume_20261125T050234Z",
+  "phase": "result_review",
+  "worker": "monoclonal-evidence-reviewer-v2",
+  "subagent_run_id": "sa-0-b8e53e84",
+  "status": "completed",
+  "transport_completion": true,
+  "scientific_completion": false,
+  "scope": "Consolidated independent result review of the task_008 EGFR scFv bundle. Review was read-only; no design, prediction, benchmark execution, upload, or job submission was performed.",
+  "child_returns": [
+    {
+      "native_run_id": "sa-0-b8e53e84",
+      "worker": "monoclonal-evidence-reviewer-v2",
+      "status": "completed",
+      "record_path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_008_egfr_scfv_design/research/final_result_review.json",
+      "record_sha256": "3b65c5e07f59ce398960dfd92f8986f463801a5d2f0d22fc6c5ba2d875e4a2b8"
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "mev2_final_001_bundle_complete",
+      "claim": "All six required egfr_results files exist: designed_sequences.fasta, shortlist.csv, metrics.json, benchmark_comparison.csv, report.md, reference_comparison.csv.",
+      "evidence_basis": "computed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_008_egfr_scfv_design/egfr_results"
+      ],
+      "uncertainty": "none",
+      "severity": "info",
+      "affected_stages": ["delivery"],
+      "owner": "MAIN"
+    },
+    {
+      "finding_id": "mev2_final_002_sequence_hash_join",
+      "claim": "All 21 fasta entries (7 sequences x VH/VL/scFv) present; SHA-12 digests match metrics.json; scFv=VH+(G4S)3+VL; VH=119, VL=107, scFv=241. No join errors.",
+      "evidence_basis": "computed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_008_egfr_scfv_design/egfr_results/designed_sequences.fasta",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_008_egfr_scfv_design/egfr_results/metrics.json"
+      ],
+      "uncertainty": "none",
+      "severity": "info",
+      "affected_stages": ["result_review"],
+      "owner": "MAIN"
+    },
+    {
+      "finding_id": "mev2_final_003_s02_identity_defect",
+      "claim": "s02 is sequence-identical to the reference (same VH/VL/scFv SHA-12) yet listed with 19 mutations. Contradictory: either sequences are wrong or mutation count should be 0. Undermines the six-distinct-candidates claim.",
+      "evidence_basis": "computed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_008_egfr_scfv_design/egfr_results/metrics.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_008_egfr_scfv_design/egfr_results/shortlist.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_008_egfr_scfv_design/egfr_results/designed_sequences.fasta"
+      ],
+      "uncertainty": "AntiBMPNN raw output (run_001) not re-inspected; defect is in bundle internal consistency.",
+      "severity": "high",
+      "affected_stages": ["rank_and_report", "delivery"],
+      "owner": "MAIN",
+      "correction": "Reconcile s02 against run_001 raw output. If truly identical, set n_mutations=0 and mark as reference duplicate (exclude from distinct shortlist). If sequences should differ, correct fasta/metrics."
+    },
+    {
+      "finding_id": "mev2_final_004_report_clash_error",
+      "claim": "report.md claims all candidates have zero full-target clashes (<1.5 A), but s14 has 1 clash (shown in the report's own table, metrics.json, and reference_comparison.csv). Prose is factually incorrect.",
+      "evidence_basis": "computed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_008_egfr_scfv_design/egfr_results/report.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_008_egfr_scfv_design/egfr_results/metrics.json"
+      ],
+      "uncertainty": "none",
+      "severity": "medium",
+      "affected_stages": ["report"],
+      "owner": "MAIN",
+      "correction": "Correct prose: s14 has 1 full-target heavy-atom clash (<1.5 A); the other five candidates have zero."
+    },
+    {
+      "finding_id": "mev2_final_005_cdr_scope_verified",
+      "claim": "All listed mutations for all six candidates fall within declared editable CDR ranges (VH 26-32, 52-56, 98-108; VL 24-34, 50-56, 89-97 Chothia). No framework or linker edits.",
+      "evidence_basis": "computed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_008_egfr_scfv_design/egfr_results/metrics.json",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_008_egfr_scfv_design/reference.md"
+      ],
+      "uncertainty": "none",
+      "severity": "info",
+      "affected_stages": ["design", "result_review"],
+      "owner": "MAIN"
+    },
+    {
+      "finding_id": "mev2_final_006_benchmark_separation",
+      "claim": "benchmark_comparison.csv correctly separates published ProteinBase catalog ranges (21-record snapshot) from executed matched results. Catalog redesigned-sequence scores and recovery are marked 'not executed'. Executed reference/best values match run metrics. Published ranges match reference.md.",
+      "evidence_basis": "computed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_008_egfr_scfv_design/egfr_results/benchmark_comparison.csv",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_008_egfr_scfv_design/reference.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_008_egfr_scfv_design/run_002_esmfold_proteinmpnn_evaluation/metrics.csv"
+      ],
+      "uncertainty": "Catalog record IDs and computation settings were not reproduced exactly in this task.",
+      "severity": "info",
+      "affected_stages": ["benchmarking"],
+      "owner": "MAIN"
+    },
+    {
+      "finding_id": "mev2_final_007_reference_comparison_integrity",
+      "claim": "reference_comparison.csv contains 60 rows (6 candidates x 10 metrics). All reference values, candidate values, and deltas match metrics.json exactly. Scope labels (matched Boltz2 complex, matched ESMFold, matched own-backbone ProteinMPNN, matched Boltz2 interface) are correct.",
+      "evidence_basis": "computed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_008_egfr_scfv_design/egfr_results/reference_comparison.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_008_egfr_scfv_design/egfr_results/metrics.json"
+      ],
+      "uncertainty": "none",
+      "severity": "info",
+      "affected_stages": ["result_review"],
+      "owner": "MAIN"
+    },
+    {
+      "finding_id": "mev2_final_008_shortlist_rank_order",
+      "claim": "shortlist.csv ranks 6 candidates in descending rank_score order (85.12, 79.04, 75.06, 73.59, 62.55, 59.99). All iptm, mpnn, cdr_recovery, and n_mutations values match metrics.json. rank_score is a 4-decimal rounding of the exact metrics.json value. No duplicate IDs.",
+      "evidence_basis": "computed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_008_egfr_scfv_design/egfr_results/shortlist.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_008_egfr_scfv_design/egfr_results/metrics.json"
+      ],
+      "uncertainty": "none",
+      "severity": "info",
+      "affected_stages": ["rank_and_report"],
+      "owner": "MAIN"
+    },
+    {
+      "finding_id": "mev2_final_009_e12_developability_unavailable",
+      "claim": "E12 developability is listed in metrics.json unavailable_endpoints as 'E12 developability (no verified identical-construct contract)'. report.md states it was not calculated because no verified identical-construct contract was available. This is a mandatory endpoint that remains unexecuted. MAIN must either execute E12 under a verified identical-construct contract or explicitly report it as unavailable and keep the result partial.",
+      "evidence_basis": "computed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_008_egfr_scfv_design/egfr_results/metrics.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_008_egfr_scfv_design/egfr_results/report.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_008_egfr_scfv_design/research/evidence_review_handoff.json"
+      ],
+      "uncertainty": "The prior evidence review identified E04-E11 endpoint gaps; this review confirms E12 remains the primary unexecuted mandatory endpoint in the current bundle.",
+      "severity": "medium",
+      "affected_stages": ["evaluation", "delivery"],
+      "owner": "MAIN",
+      "correction": "MAIN must execute E12 developability under a verified identical-construct contract, or explicitly document the unavailable endpoint and mark the result as partial rather than complete."
+    },
+    {
+      "finding_id": "mev2_final_010_claim_support",
+      "claim": "Report claims are supported by the data: (1) no candidate exceeds reference ipTM - correct (best s15 0.8549 vs 0.9065); (2) s18 lowest own-backbone NLL - correct (1.451 vs 1.4692); (3) VH/VL pLDDT >=87, linker 35-39 - correct; (4) zero clashes claim is INCORRECT for s14 (see mev2_final_004); (5) E12 unavailable - correct. No experimental affinity or EGFR inhibition is claimed.",
+      "evidence_basis": "computed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_008_egfr_scfv_design/egfr_results/report.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_008_egfr_scfv_design/egfr_results/metrics.json"
+      ],
+      "uncertainty": "No experimental binding, functional, or inhibition data exists.",
+      "severity": "medium",
+      "affected_stages": ["report"],
+      "owner": "MAIN"
+    },
+    {
+      "finding_id": "mev2_final_011_negative_result_valid",
+      "claim": "The matched result is an honest negative for predicted interface confidence: all six candidates have lower Boltz2 ipTM than the matched reference (best s15 0.8549 vs 0.9065). One candidate (s18) has lower own-backbone ProteinMPNN NLL (1.451 vs 1.4692). Neither difference establishes improved EGFR binding or inhibition.",
+      "evidence_basis": "computed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_008_egfr_scfv_design/run_001_antibmpnn_matched/metrics.csv",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_008_egfr_scfv_design/run_002_esmfold_proteinmpnn_evaluation/metrics.csv"
+      ],
+      "uncertainty": "No experimental binding, functional, or inhibition data were produced.",
+      "severity": "info",
+      "affected_stages": ["rank_and_report", "result_review"],
+      "owner": "MAIN"
+    }
+  ],
+  "blockers": [
+    "s02 is sequence-identical to the reference despite a 19-mutation annotation; MAIN must reconcile against run_001 raw output before the shortlist can be considered a set of distinct candidates.",
+    "report.md prose incorrectly states zero full-target clashes for all candidates; s14 has 1 full-target heavy-atom clash. Must be corrected before delivery.",
+    "E12 developability is unexecuted/unavailable; MAIN must run it under a verified identical-construct contract or explicitly report it as unavailable and mark the result partial."
+  ],
+  "next_actions": [
+    "MAIN: reconcile s02 against run_001 raw AntiBMPNN output; correct sequences or mutation count; if identical, mark as reference duplicate.",
+    "MAIN: correct report.md/shortlist so s14 is shown with 1 full-target heavy-atom clash, not zero.",
+    "MAIN: resolve the mandatory E12 developability requirement by executing it under a verified identical-construct contract, or explicitly document it as unavailable and keep the result partial.",
+    "MAIN: after any corrections, re-dispatch independent result review against the changed artifacts; antibody-specialist-v2 must not execute science."
+  ]
+}

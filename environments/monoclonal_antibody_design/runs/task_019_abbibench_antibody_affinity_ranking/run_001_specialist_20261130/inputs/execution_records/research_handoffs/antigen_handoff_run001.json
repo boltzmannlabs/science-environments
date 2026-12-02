@@ -1,0 +1,147 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_019_abbibench_antibody_affinity_ranking",
+  "run_id": "run_001_subagent_20261129T105945Z",
+  "phase": "research",
+  "worker": "antigen-researcher-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "native_run_id": "sa-0-a68e7e7f",
+  "findings": [
+    {
+      "finding_id": "ANTIGEN-001",
+      "claim": "Frozen task target is human angiopoietin-2 (ANGPT2, UniProt O15123); parent/reference antibody is the dual-specificity 5A12 Fab; assay is AbBiBench 5a12_ang2 only. Endpoint is Spearman rho of a frozen computational score against source log enrichment (higher = stronger enrichment), not direct-Kd or Precision@k.",
+      "basis": "source_reported",
+      "sources": [
+        "task definition /home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_019_abbibench_antibody_affinity_ranking.md sha256 39f196a1a84c6531f160ab257dee12574d0b7b8ca0bf69cc69d19ebe2764be8a",
+        "benchmark reference /home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_019_abbibench_antibody_affinity_ranking/reference.md sha256 89e4e2bbf22c60ed22e8894f7832261cdc86b0d8fd38c37a07fb5440cd8af7e9",
+        "UniProtKB O15123 (ANGP2_HUMAN, ANGPT2) https://www.uniprot.org/uniprotkb/O15123/entry",
+        "RCSB PDB 4ZFG https://www.rcsb.org/structure/4ZFG",
+        "Koenig et al. 2015 J Biol Chem 290:21773-21786, PMID 26088137, DOI 10.1074/jbc.M115.662783"
+      ],
+      "uncertainty": "Identity taken from frozen task/benchmark documents and primary records. This worker inspected no binding-score label values and no quarantine files; count of 943 is manuscript-reported and approximate per the task definition.",
+      "affected_stages": [
+        "scope_control",
+        "endpoint_definition",
+        "evaluation"
+      ],
+      "owner": "antigen-researcher-v2",
+      "severity": "info",
+      "next_action": "MAIN keep scope strictly to 5a12_ang2 (Ang2/5A12); use Spearman against log enrichment and no Kd Precision@k."
+    },
+    {
+      "finding_id": "ANTIGEN-002",
+      "claim": "The frozen template raw_download/4zfg_hla.pdb is the actual source construct: PDB 4ZFG 'Dual-specificity Fab 5A12 in complex with Angiopoietin 2' (X-ray, 2.27 A). Chain H = 5A12 heavy, chain L = 5A12 light, chain A = Ang2 receptor-binding domain (UniProt O15123; engineered construct residues 278-497 in this file). AbBiBench metadata confirms heavy_chain=H, light_chain=L, antigen_chains=[A], chain_order=[H,L,A]; the 'hla' filename suffix encodes heavy-light-antigen. Chain A is truly Ang2, and the template is the source antibody itself, not a similarly named construct.",
+      "basis": "artifact_observed",
+      "sources": [
+        "local PDB /home/boltzmann10/new_agent_scienece_env/antibody_design/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/src/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/inputs/raw_download/4zfg_hla.pdb sha256 e91684c81f5961d9582dc65875a7bbd749deba1ed24d408decdd5f5cd6cf0359 (chains H,L,A observed by ATOM/TER parsing)",
+        "metadata.json sha256 32d95c51193b496dd7c747820d008a628a19f7fe85f912dfc2eedb51bbda20e9 entry 5a12_ang2: heavy_chain=H, light_chain=L, antigen_chains=[A], chain_order=[H,L,A], epitope_chain=A, paratope_chain=H",
+        "RCSB PDB 4ZFG (entity 1 Angiopoietin-2 chain A; entity 2 5A12 heavy chain B[auth H]; entity 3 5A12 light chain C[auth L])",
+        "SAbDab 4ZFG structure viewer (antigen name angiopoietin-2, H chain H, L chain L)",
+        "JenaLib 4ZFG (chains A,H,L; antigen Ang2 RBD UNP residues 225-444)"
+      ],
+      "uncertainty": "Chain-A coordinates cover only the engineered Ang2 RBD construct (residues 278-497 here, with a C-terminal His tag in the full RCSB sequence); unmodeled antigen regions do not prove biological absence. Residue numbering is the file's own sequential numbering, not IMGT/Chothia.",
+      "affected_stages": [
+        "structure_template_setup",
+        "input_validation"
+      ],
+      "owner": "antigen-researcher-v2",
+      "severity": "info",
+      "next_action": "MAIN use frozen chain order H,L,A and chain-A Ang2 as receptor when preparing structure-conditioned scoring input."
+    },
+    {
+      "finding_id": "ANTIGEN-003",
+      "claim": "Dataset parent light chain exactly equals 4ZFG chain L (213/213 residues). Dataset WT heavy chain (parent_heavy_chain, panel row 0) equals 4ZFG chain H except at two CDR-H2 positions: residue 53 L->P and residue 57 C->Y. The 4ZFG chain-H sequence instead exactly matches the dataset's lc_background_heavy_chain (215/215). Both are 5A12 lineage (identical light chain; identical framework and other CDRs), but the crystallized template heavy is a different 5A12 CDR-H2 background from the panel WT parent, not a silently interchangeable sequence.",
+      "basis": "artifact_observed",
+      "sources": [
+        "parent_sequences.json sha256 5a104080d9fb7276b0538e1874feef9e6353eb9687b7d5d7b648ad862e97bec4 (parent_heavy_chain ...AGITLAGGCTYY...; lc_background_heavy_chain ...AGITPAGGYTYY...)",
+        "4zfg_hla.pdb sha256 e91684c81f5961d9582dc65875a7bbd749deba1ed24d408decdd5f5cd6cf0359 (chain H ...AGITPAGGYTYY..., chain L identical to parent_light_chain)",
+        "panel_unlabeled.csv row 0 (row_id 5a12_ang2_0000, variant_class WT) identity columns only; heavy seq starts EVQLVESGGGLVQPGGSLRLSCAASGFTISDYWIHWVRQAPGKGLEWVAGITLAGG...",
+        "RCSB 4ZFG FASTA https://www.rcsb.org/fasta/entry/4ZFG/display"
+      ],
+      "uncertainty": "Two-residue difference computed by direct string comparison; positions are sequential PDB/parent numbering, not a Kabat/IMGT/Chothia mapping. Only the unlabeled panel's identity columns were read; no outcome column was present or inspected.",
+      "affected_stages": [
+        "sequence_correspondence",
+        "structure_conditioned_scoring",
+        "input_validation"
+      ],
+      "owner": "antigen-researcher-v2",
+      "severity": "warning",
+      "next_action": "MAIN must freeze the scoring parent as the panel WT heavy (LAGG/CTYY) and apply the two-residue CDR-H2 offset when mapping variants onto 4ZFG chain H; do not substitute the template or lc_background heavy for the WT parent."
+    },
+    {
+      "finding_id": "ANTIGEN-004",
+      "claim": "5a12_ang2 and 5a12_vegf are distinct assays with different antigens, structures, antigen chains and label tables and must not be mixed. Ang2 uses 4zfg_hla.pdb (chain A = Ang2, order H,L,A; source CSV sha256 6a597b41c47e432710f7f6a8b9e1d58c6cff34e3305eacc74855e6450f239fd3). VEGF uses 4zff_hld.pdb (chain D = VEGF, order H,L,D; source CSV sha256 d6fcb46ce73945ea4885e5926eae01925c540062563e233b81d1be688712bed7).",
+      "basis": "artifact_observed",
+      "sources": [
+        "metadata.json sha256 32d95c51193b496dd7c747820d008a628a19f7fe85f912dfc2eedb51bbda20e9 entries 5a12_ang2 and 5a12_vegf",
+        "download_manifest.json sha256 2e15aad018a8f1f70c943524ae0e47ed0040639d5d9bf2248655e7de30a90959",
+        "RCSB PDB 4ZFF 'Dual-acting Fab 5A12 in complex with VEGF' https://www.rcsb.org/structure/4ZFF",
+        "benchmark reference md sha256 89e4e2bbf22c60ed22e8894f7832261cdc86b0d8fd38c37a07fb5440cd8af7e9 ('Keep the Ang2 and VEGF assays of 5A12 separate')"
+      ],
+      "uncertainty": "The 5a12_vegf panel was not opened; its identity comes from metadata/manifest and the primary PDB record only. No label values from either assay were read.",
+      "affected_stages": [
+        "scope_control",
+        "data_partition",
+        "evaluation"
+      ],
+      "owner": "antigen-researcher-v2",
+      "severity": "info",
+      "next_action": "MAIN keep every 5a12_vegf structure, panel and score out of the Ang2 scoring, correlation and shortlist."
+    },
+    {
+      "finding_id": "ANTIGEN-005",
+      "claim": "WT/parent control = panel row_id 5a12_ang2_0000, source_row_index 0, variant_class WT, with 0 heavy and 0 light mutations vs parent and heavy=parent_heavy_chain, light=parent_light_chain. It is the unmutated 5A12 reference/parent control, not a designed mutant; the frozen contract requires excluding WT from mutant correlations and designed-winner tables. Other rows are mutants: H_only has L==parent_L, L_only and paired are the remainder.",
+      "basis": "artifact_observed",
+      "sources": [
+        "parent_sequences.json sha256 5a104080d9fb7276b0538e1874feef9e6353eb9687b7d5d7b648ad862e97bec4 (classification_rule and counts)",
+        "panel_unlabeled.csv row 0 identity columns (row_id 5a12_ang2_0000, source_row_index 0, variant_class WT, heavy_mutations_vs_parent=0, light_mutations_vs_parent=0); header contains no binding_score column",
+        "execution contract /home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_19_23_20261129T105945Z/execution_contract.md sha256 090540031149b778159855dcc4b1b06c609d1266f4b74cf4aa27e81eb252e66f ('excluding WT from mutant correlations and designed-winner tables')"
+      ],
+      "uncertainty": "WT semantics read from the unlabeled panel's identity columns and the frozen parent manifest; no experimental binding score was inspected.",
+      "affected_stages": [
+        "control_definition",
+        "correlation_population",
+        "shortlist"
+      ],
+      "owner": "antigen-researcher-v2",
+      "severity": "info",
+      "next_action": "MAIN use row 0 WT as the parent control only and exclude it from the mutant Spearman population and top-20 designed-winner table."
+    },
+    {
+      "finding_id": "ANTIGEN-006",
+      "claim": "Frozen input identities verify against local artifacts: panel_freeze manifest gives 944 rows (WT 1, H_only 796, L_only 104, paired 43), dataset revision faf24605f72dbc9e76c3c4cbf3f944e94394a1c3, panel sha256 b827c61375759b273ac455ec0b1ccc1b65d192d8caf985fddf846d014e20c8ab, and template sha256 e91684c81f5961d9582dc65875a7bbd749deba1ed24d408decdd5f5cd6cf0359; the local 4zfg_hla.pdb sha256 matches the frozen template digest exactly.",
+      "basis": "artifact_observed",
+      "sources": [
+        "panel_freeze.json sha256 2eaf4125e82cb9489f6c2ba695b70b2b9ad09a83b0d87cc06eec658f584b7a4b",
+        "4zfg_hla.pdb sha256 e91684c81f5961d9582dc65875a7bbd749deba1ed24d408decdd5f5cd6cf0359 (computed locally, matches panel_freeze structure_sha256)",
+        "croissant.json sha256 fe15969055f9ad4daa2910a34950b056795d5aa7bdc181baff827a8bd200590a",
+        "task definition md sha256 39f196a1a84c6531f160ab257dee12574d0b7b8ca0bf69cc69d19ebe2764be8a"
+      ],
+      "uncertainty": "Counts are manifest-reported; this worker computed no label aggregates and read no label values. Actual downloaded/scored counts remain for MAIN to report separately from the manuscript's 943.",
+      "affected_stages": [
+        "input_validation",
+        "coverage_reporting"
+      ],
+      "owner": "antigen-researcher-v2",
+      "severity": "info",
+      "next_action": "MAIN report actual downloaded and successfully scored row counts separately from the manuscript's approximate 943."
+    }
+  ],
+  "artifacts": [],
+  "blockers": [
+    {
+      "stage": "structure-conditioned scoring setup / freeze",
+      "reason": "Panel WT parent heavy differs from the 4ZFG template chain H at two CDR-H2 residues (53 L/P, 57 C/Y); which 5A12 sequence is the scoring parent, and the sequence-to-template numbering offset, must be frozen before seeding structure-conditioned scores and before any label join.",
+      "owner": "MAIN",
+      "next_action": "Freeze scoring parent = panel WT heavy (LAGG/CTYY), apply the two-residue CDR-H2 offset when mapping variants onto 4ZFG chain H, and record the numbering assumption."
+    },
+    {
+      "stage": "label blinding provenance",
+      "reason": "This worker read no binding-score label values and no quarantine file, but MAIN disclosed limited prior label inspection, so strict end-to-end blinding cannot be claimed.",
+      "owner": "MAIN",
+      "next_action": "Document the prior label-inspection disclosure in run.json/report.md; do not claim strict end-to-end blinding; keep remaining label joins evaluator-only."
+    }
+  ],
+  "next_action": "MAIN: keep scope to 5a12_ang2 only (Ang2/5A12, chain order H,L,A); freeze the WT-parent-versus-template correspondence and two-residue CDR-H2 offset before scoring; use WT row 0 as parent control excluded from mutant correlations; keep 5a12_vegf entirely separate; report actual counts separately from 943. Research only: no scientific execution performed here."
+}

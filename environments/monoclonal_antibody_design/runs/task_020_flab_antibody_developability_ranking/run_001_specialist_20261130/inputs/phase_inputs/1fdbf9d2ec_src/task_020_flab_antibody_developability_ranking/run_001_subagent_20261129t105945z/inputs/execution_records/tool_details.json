@@ -1,0 +1,65 @@
+{
+  "records": [
+    {
+      "id": "C01",
+      "tool": "score_panel.py",
+      "source": "open-source FLAb pinned protocol; public HF weights",
+      "inputs": {
+        "panel": "src/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/inputs/scoring_panel/panel_unlabeled.csv",
+        "weights_G1": "weights/progen2-small/model.safetensors",
+        "weights_G2": "weights/esm2_t30_150M_UR50D/model.safetensors"
+      },
+      "parameters": {
+        "methods": [
+          "G1_progen2_small",
+          "G2_esm2_150m"
+        ],
+        "shards": 9,
+        "seed": 42,
+        "chain": "separate_average"
+      },
+      "outputs": {
+        "shards": "results/.../raw/scores_*.csv"
+      }
+    },
+    {
+      "id": "C02",
+      "tool": "freeze_ranks.py",
+      "source": "MAIN code",
+      "inputs": {
+        "scores": "@raw/scores_*.csv"
+      },
+      "parameters": {
+        "rule": "20 lowest mean_ppl, tie by source_row"
+      },
+      "outputs": {
+        "manifest": "@raw/ranking_freeze_manifest.json"
+      }
+    },
+    {
+      "id": "C03",
+      "tool": "evaluate.py",
+      "source": "MAIN scipy.stats calculator",
+      "inputs": {
+        "labels": "@src/inputs/evaluation_labels/labels_restricted.csv",
+        "frozen": "@raw/ranking_freeze_manifest.json"
+      },
+      "parameters": {
+        "pearson": "pearsonr",
+        "spearman": "spearmanr",
+        "kendall": "kendalltau(variant=b)",
+        "bootstrap": 500,
+        "seed": 20261129
+      },
+      "outputs": {
+        "native": "@raw/evaluation_native.json"
+      }
+    }
+  ],
+  "by_record": {
+    "C01": {
+      "G1_weights_sha256": "12b6d31fa3127e4c68ca488a322980e39cb3e1d406d6362d2d8fe273725bff79",
+      "G2_weights_sha256": "c3f1da8aea53bddd32c246c86168c23b9fd72341fb9db9a94436f855f5053566"
+    }
+  }
+}

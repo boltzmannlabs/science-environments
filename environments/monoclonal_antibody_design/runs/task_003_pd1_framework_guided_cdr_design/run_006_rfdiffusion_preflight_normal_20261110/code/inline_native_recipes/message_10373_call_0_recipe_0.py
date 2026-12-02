@@ -1,0 +1,2 @@
+from sci_tools import terminal
+r=terminal("/home/boltzmann10/anaconda3/bin/python -c \"import importlib.util; print('pypdf',bool(importlib.util.find_spec('pypdf')),'pdfplumber',bool(importlib.util.find_spec('pdfplumber')),'fitz',bool(importlib.util.find_spec('fitz')))\"",timeout=120); print(r['output'])

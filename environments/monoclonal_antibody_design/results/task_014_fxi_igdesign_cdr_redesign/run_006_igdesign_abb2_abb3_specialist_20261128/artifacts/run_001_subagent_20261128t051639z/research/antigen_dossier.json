@@ -1,0 +1,69 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_014_fxi_igdesign_cdr_redesign",
+  "run_id": "run_001_subagent_20261128T051639Z",
+  "phase": "research",
+  "worker": "antigen-researcher-v2",
+  "scope": "antigen/antibody identity, FXI construct, 6HHC chain/residue mapping, CDR numbering and mask positions, epitope/interface context; research only, no scientific execution",
+  "task_file": {
+    "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_014_fxi_igdesign_cdr_redesign.md",
+    "sha256": "d7055de943e5768baf73db705feffed843abf032936f57e7e13b5c252265e4b5"
+  },
+  "primary_source_artifacts": [
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_014_fxi_igdesign_cdr_redesign/run_001_antibmpnn_fixed_backbone/inputs/fv_osocimab.pdb",
+      "sha256": "c59de3b4361ffe29d336329a2bd4e8efe564eb8e5b25ca013e3be3d6176dc100",
+      "role": "prepared paired VH/VL Fv actually used as design/evaluator input"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_014_fxi_igdesign_cdr_redesign/run_001_antibmpnn_fixed_backbone/inputs/6hhc_remap.pdb",
+      "sha256": "f319a2b9cd715a056104e02dcbbb6d6167e41151d96042cb75cb12e39b012a70",
+      "role": "remapped 6HHC coordinates incl. FXI chain C"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_014_fxi_igdesign_cdr_redesign/run_001_antibmpnn_fixed_backbone/inputs/6hhc_seqres.pdb",
+      "sha256": "630e6532f5b28511aa861511adb39da621a1727f5ec9f08240e74348a647981f",
+      "role": "6HHC SEQRES (full Fab chains + FXI)"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_014_fxi_igdesign_cdr_redesign/run_001_antibmpnn_fixed_backbone/inputs/Osocimab-FXI.csv",
+      "sha256": "850552125e42524d2ff33e2ff003e4f9b4b413124db9eb69dc0623a24e50fd28",
+      "role": "released IgDesign positive-control + designed-row table (116 rows)"
+    }
+  ],
+  "verified": {
+    "vh_sequence": "EVQLLESGGGLVQPGGSLRLSCAASGFTFSQYGMDWVRQAPGKGLEWVSGIGPSGGSTVYADSVKGRFTISRDNSKNTLYLQMNSLRAEDTAVYYCTRGGPYYYYGMDVWGQGTTVTVSS",
+    "vh_length": 120,
+    "vl_sequence": "DIQMTQSPSSLSASVGDRVTITCQASQDISNYLNWYQQKPGKAPKLLIYDASNLETGVPSRFSGSGSGTDFTFTISSLQPEDIATYYCQQANSFPVTFGGGTKVEIK",
+    "vl_length": 107,
+    "native_cdrs_1based_on_prepared_vh_chain": {
+      "HCDR1": {"seq": "GFTFSQYG", "start": 26, "end": 33},
+      "HCDR2": {"seq": "IGPSGGST", "start": 51, "end": 58},
+      "HCDR3": {"seq": "TRGGPYYYYGMDV", "start": 97, "end": 109}
+    },
+    "mask_positions_zero_based": {"HCDR1": [25, 32], "HCDR2": [50, 57], "HCDR3": [96, 108], "joint_designed_positions": 29},
+    "prepared_fv_chain_labels": {"A": "VH (120 aa)", "B": "VL (107 aa)", "C": "absent (antigen removed)"},
+    "raw_6hhc_remap_chain_labels": {"A": "VL (~213 aa incl. constant)", "B": "VH (~214 aa incl. constant)", "C": "FXI catalytic domain (229 standard residues, resSeq 388-623)"},
+    "boltz2_evaluation_inputs": "2 protein sequences only (VH 120, VL 107); no FXI antigen chain"
+  },
+  "conflicts": [
+    {
+      "id": "C1_chain_labels",
+      "detail": "Task facts say chains in prepared 6HHC Fv are A=VL, B=VH, C=FXI. That matches the RAW 6hhc_remap.pdb / native 6HHC (RCSB chain A=auth L=VL, B=auth H=VH, C=auth A=FXI). The PREPARED fv_osocimab.pdb used for design/evaluation swaps to A=VH, B=VL and drops the antigen (prep_fv_pdb.py renumbers). MAIN must apply masks to the 120-aa VH, which is chain A in the prepared Fv but chain B in the raw remap."
+    },
+    {
+      "id": "C2_vl_length",
+      "detail": "Earlier draft workflow.md stated VL 109 aa; input_verification.json records the correction to 107 aa (crystal construct ends K107). prep_fv_pdb.py VL_FULL constant includes an RTVAAPSVFIFPP suffix only as a stop-marker search string; extracted VL ends at ...FGGGTKVEIK (K107)."
+    },
+    {
+      "id": "C3_numbering_scheme",
+      "detail": "CDRs are located by sequential position in the contiguous 1..N renumbered 120-aa VH (26-33/51-58/97-109), from the released CSV native CDR strings, not by IMGT/Kabat numbering. These CDR lengths (8/8/13) do not equal standard IMGT CDR lengths. All task mask positions are consistent with this sequential scheme; do not mix in Kabat/IMGT residue indices."
+    }
+  ],
+  "caveats": [
+    "The FXI antigen is absent from the prepared Fv and from every Boltz2 evaluation request; structural consistency scores therefore measure Fv sequence-structure compatibility, not antigen binding or interface accuracy.",
+    "Antigen construct/domain assignment (FXIa catalytic/protease domain) is interpretation from the local remap sequence plus RCSB/literature search, not from an independently re-downloaded primary coordinate file; web_extract is unavailable on this backend (search-only), so primary-text context came from web_search results.",
+    "Released ABB2/ABB3/ABB3-LM/ESMFold scRMSD are predictor-specific source-reported control values; newly computed Boltz2 values use a different comparator (candidate vs predicted native Fv) and are not directly comparable.",
+    "No design, prediction, job submission, upload, install or profile change was performed."
+  ]
+}

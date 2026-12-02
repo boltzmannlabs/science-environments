@@ -1,0 +1,139 @@
+{
+  "status": "completed",
+  "record_path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_009_trem2_scfv_design/research/tool_shortlist_trem2_scfv.json",
+  "shortlist": [
+    {
+      "name": "Boltz2",
+      "endpoint": "protein-structure-prediction",
+      "module_id": "protein-structure-prediction",
+      "input": "Fasta sequence file(s) for scFv and TREM2 antigen; optional PDB/CIF structure for reference-guided mode",
+      "output": "Predicted 3D structure (CIF/PDB), per-residue confidence metrics (pLDDT, PAE), complex interface scores",
+      "arguments": {"experiment_name": "required top-level string", "input": "fasta or structure file path"},
+      "matched_control": true,
+      "rationale": "Primary structural prediction tool for matched-control scoring; already used for ref_boltz2.cif in this task; supports complex prediction (antibody-antigen interface)",
+      "contract_status": "needs_audit",
+      "access": "available via boltzmann_submit"
+    },
+    {
+      "name": "igdesign",
+      "endpoint": "protein-toolbox",
+      "module_id": "protein-toolbox",
+      "input": "Reference antibody sequence (Fasta), CDR mask/positions, optional backbone structure (CIF)",
+      "output": "Designed CDR sequences with fixed framework; sequence-level output",
+      "arguments": {"experiment_name": "required top-level string", "input": "reference fasta + cdr positions"},
+      "matched_control": false,
+      "rationale": "CDR design with fixed framework - matches the reference-guided scFv optimization objective; local IgDesign also available",
+      "contract_status": "needs_audit",
+      "access": "available via boltzmann_submit; local IgDesign available"
+    },
+    {
+      "name": "AntiBMPNN",
+      "endpoint": "protein-target-aware-antibody",
+      "module_id": "protein-target-aware-antibody",
+      "input": "Antibody backbone structure (CIF/PDB) with target antigen; CDR positions to design",
+      "output": "Designed CDR sequences conditioned on target antigen structure",
+      "arguments": {"experiment_name": "required top-level string", "input": "backbone CIF + antigen PDB"},
+      "matched_control": false,
+      "rationale": "Target-aware CDR design; complements igdesign for reference-guided optimization; local AntiBMPNN also available",
+      "contract_status": "needs_audit",
+      "access": "available via boltzmann_submit; local AntiBMPNN available"
+    },
+    {
+      "name": "rfdiffusion_proteinmpnn",
+      "endpoint": "protein-target-aware-antibody",
+      "module_id": "protein-target-aware-antibody",
+      "input": "Antibody backbone + target antigen structure; CDR positions",
+      "output": "Designed CDR sequences (RFdiffusion backbone + ProteinMPNN sequence)",
+      "arguments": {"experiment_name": "required top-level string", "input": "backbone CIF + antigen PDB"},
+      "matched_control": false,
+      "rationale": "Alternative target-aware design route; local DiffAb available as same-objective alternative",
+      "contract_status": "needs_audit",
+      "access": "available via boltzmann_submit; local DiffAb available"
+    },
+    {
+      "name": "Prodigy",
+      "endpoint": "protein-toolbox",
+      "module_id": "protein-toolbox",
+      "input": "Protein complex structure (CIF/PDB) with antibody-antigen interface",
+      "output": "Binding free energy estimate (kcal/mol), binding affinity score",
+      "arguments": {"experiment_name": "required top-level string", "input": "complex CIF/PDB"},
+      "matched_control": true,
+      "rationale": "Interface scoring for matched-control evaluation; physical binding energy estimate comparable across reference and candidates",
+      "contract_status": "needs_audit",
+      "access": "available via boltzmann_submit"
+    },
+    {
+      "name": "tm_align",
+      "endpoint": "protein-toolbox",
+      "module_id": "protein-toolbox",
+      "input": "Two protein structures (CIF/PDB) to align",
+      "output": "TM-score, RMSD, aligned structure",
+      "arguments": {"experiment_name": "required top-level string", "input": "two CIF/PDB files"},
+      "matched_control": true,
+      "rationale": "Structural similarity scoring between reference and candidate structures; TM-score is standard for shape comparison",
+      "contract_status": "needs_audit",
+      "access": "available via boltzmann_submit"
+    },
+    {
+      "name": "Antibody_Prediction",
+      "endpoint": "protein-property-prediction",
+      "module_id": "protein-property-prediction",
+      "input": "Antibody sequence (Fasta) or structure",
+      "output": "Antibody property predictions (developability, stability, expression)",
+      "arguments": {"experiment_name": "required top-level string", "input": "antibody fasta"},
+      "matched_control": true,
+      "rationale": "Developability/property evaluation for candidates vs reference; sequence-level so matched across all designs",
+      "contract_status": "needs_audit",
+      "access": "available via boltzmann_submit"
+    },
+    {
+      "name": "Multimer_Structure_Prediction",
+      "endpoint": "protein-structure-prediction",
+      "module_id": "protein-structure-prediction",
+      "input": "Multiple sequence chains (Fasta) for complex prediction",
+      "output": "Predicted complex structure with interface confidence",
+      "arguments": {"experiment_name": "required top-level string", "input": "multi-chain fasta"},
+      "matched_control": true,
+      "rationale": "Alternative to Boltz2 for complex structure prediction; can be used as cross-validation of Boltz2 results",
+      "contract_status": "needs_audit",
+      "access": "available via boltzmann_submit"
+    },
+    {
+      "name": "CDR_Generator",
+      "endpoint": "protein-antibody-generation",
+      "module_id": "protein-antibody-generation",
+      "input": "Antibody framework sequence, CDR positions",
+      "output": "Generated CDR sequences",
+      "arguments": {"experiment_name": "required top-level string", "input": "framework fasta + cdr positions"},
+      "matched_control": false,
+      "rationale": "General CDR generation; less specific than igdesign/AntiBMPNN for reference-guided optimization",
+      "contract_status": "needs_audit",
+      "access": "available via boltzmann_submit"
+    },
+    {
+      "name": "epitope_abgen",
+      "endpoint": "protein-target-aware-antibody",
+      "module_id": "protein-target-aware-antibody",
+      "input": "Target antigen structure (PDB/CIF), epitope definition",
+      "output": "Epitope-conditioned antibody CDR sequences",
+      "arguments": {"experiment_name": "required top-level string", "input": "antigen structure + epitope"},
+      "matched_control": false,
+      "rationale": "Target-aware design from epitope; alternative route when epitope is well-defined for TREM2",
+      "contract_status": "needs_audit",
+      "access": "available via boltzmann_submit"
+    }
+  ],
+  "sources": {
+    "boltzmann_catalog": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_009_trem2_scfv_design/research/tool_catalog.boltzmann.json",
+    "boltzmann_contracts": "/home/boltzmann10/.sci/installs/2f6cfbb8b5ec21d0/environments/b4d669922af44136b311cf4fe0e34aa7/workspace/plugins/boltzmann/contract_sources/legacy-v1/tool-contracts.v1.json",
+    "main_session_catalog": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_009_trem2_scfv_design/research/tool_catalog.main_session.json",
+    "tooluniverse": "UNAVAILABLE - cache only, no live source"
+  },
+  "notes": [
+    "All Boltzmann contracts are in needs_audit scaffold state: required_fields, optional_fields, input_files, payload_shape are empty. Exact argument schemas must be confirmed at submission time via boltzmann_submit preflight.",
+    "Local tools (IgDesign, AntiBMPNN, DiffAb, Boltz2 2.2.1, ESMFold) are available to MAIN but not invoked in this discovery phase.",
+    "Matched-control scoring tools: Boltz2, Prodigy, tm_align, Antibody_Prediction, Multimer_Structure_Prediction.",
+    "Tool policy honored: Boltzmann first, ToolUniverse second (unavailable), open source third.",
+    "No tools were executed; discovery/inspection only."
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_015_il36r_igdesign_cdr_redesign_alternatives_v3",
+  "run_id": "alternatives_v3",
+  "native_run_id": "sa-0-5c6610d6",
+  "phase": "research",
+  "worker": "antibody-workflow-scientist-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "workflow.finding.01",
+      "affected_stages": [
+        "research",
+        "preflight_review",
+        "design",
+        "structural_evaluation"
+      ],
+      "owner": "MAIN",
+      "basis": "interpretation",
+      "claim": "Composed 5 stable-ID graphs: workflow.01 DESIGN-A (honest reuse/reselect from pools, corrected lower-is-better likelihood + per-CDR max-min diversity, zero new draws); workflow.02 DESIGN-B (NEW local IgDesign inverse folding with explicit IL-36R D1D2 interface-epitope conditioning + changed LM/MPNN budget and temperature + new seed); workflow.03 DESIGN-C (labelled LOCAL OPTIMIZATION, conservative restricted mutation preserving native loop geometry); workflow.04 (matched native-first ABB2); workflow.05 (matched native-first ABB3, separate onehot/LM routes). A changed seed or renamed sequence alone is not counted as a distinct workflow; each design arm changes a consequential objective, conditioning hypothesis, or edit rule. All three design records verified hash-unchanged and all referenced tools/weights/pools verified present read-only.",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/tool_scout_record.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/antigen_research_record.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/benchmark_audit_record.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/alternatives_brief.md"
+      ],
+      "uncertainty": "Portfolio is a proposal only; no arm was executed. Environments/weights/pools were qualified for inputs, not by a new run in this phase. GPU/RAM must be remeasured at launch under shared locks.",
+      "severity": "info",
+      "next_action": "MAIN imports workflow.01-.05 as distinct phase stage IDs in the same ledger, preserving older stages/evidence."
+    },
+    {
+      "finding_id": "workflow.finding.02",
+      "affected_stages": [
+        "design",
+        "structural_evaluation"
+      ],
+      "owner": "MAIN",
+      "basis": "interpretation",
+      "claim": "Scout and benchmark records AGREE on score direction (no conflict): IgDesign CE ascending/lower-better and AntiBMPNN 'score' = masked NLL so lower/ascending is better. The prior panel ranked AntiBMPNN descending, selecting worst-likelihood samples; workflow.01 corrects this and is explicitly labelled reselection from existing pools. A blocking prerequisite remains for workflow.05: MAIN must author a Task15-matched ABB3 scRMSD evaluator before any ABB3 scoring; Task16 compute_scrmsd.py is non-transferable, and ABB2/ABB3 values must never be averaged or substituted across columns.",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/benchmark_audit_record.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/tool_scout_record.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/amendment_E3_frozen.json"
+      ],
+      "uncertainty": "AntiBMPNN NLL direction should be confirmed against one downloaded AntiBMPNN artifact before locking (platform wrapper may post-process); NLL values are not cross-comparable across scopes and neither score is affinity evidence.",
+      "severity": "blocking",
+      "next_action": "MAIN freeze lower-is-better for both scores in <phase>/configs, confirm AntiBMPNN direction against one downloaded artifact, and author/self-test eval_abb3_scrmsd.py plus its native band before measuring."
+    },
+    {
+      "finding_id": "workflow.finding.03",
+      "affected_stages": [
+        "preflight_review",
+        "design",
+        "result_analysis",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "basis": "interpretation",
+      "claim": "Conditional priorities and integrity rules are fixed: ABB3-evaluator authoring first (gates workflow.05 only), then DESIGN-A (CPU, deterministic) before DESIGN-B (single GPU arm under shared locks) then DESIGN-C (CPU optimization); native-first evaluation with ABB2 before ABB3. A failed native gate blocks only that predictor; DESIGN-B infeasibility never forces a favorable replacement (same-objective alternative = ONE NEW AntiBMPNN via MAIN authorization, never a resubmission of the 28 accepted jobs). Candidate ceiling 24 distinct + native retained; draws/unique/eligible/selected/evaluated counted separately and deduped across arms; prospective ranking never uses an evaluator-native-recovery oracle; prior valid negative (all 12 worse than native Fv 0.4611 A) and untouched bundle bytes are preserved \u2014 a negative is a scientific outcome, not a tool failure.",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/alternatives_brief.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/benchmark_audit_record.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/tool_scout_record.json"
+      ],
+      "uncertainty": "Scientific improvement cannot be guaranteed; if new arms also fail to beat native the honest negative must be reported, with no gate relaxation or predictor swap. Any amendment to the 24+native ceiling requires written justification before scoring.",
+      "severity": "info",
+      "next_action": "MAIN freeze E1-E4 and rankings in <phase>/configs/frozen_evaluation.json before observing any structural value, then execute the priority order and report old/new/native with separate predictor columns."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "research/workflow_portfolio_record.json",
+      "sha256": "6e27352050071a4c70a5ade72fa8f978bd5d40df9694ec7e6096edd1fb8dfb98"
+    }
+  ],
+  "blockers": [],
+  "next_action": ""
+}

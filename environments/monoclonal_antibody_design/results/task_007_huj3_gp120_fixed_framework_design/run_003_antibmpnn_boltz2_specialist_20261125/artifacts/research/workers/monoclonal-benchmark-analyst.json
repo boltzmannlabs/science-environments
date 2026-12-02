@@ -1,0 +1,119 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_007_huj3_gp120_fixed_framework_design",
+  "run_id": "20261124_144106_4b9a2f",
+  "phase": "research",
+  "worker": "monoclonal-benchmark-analyst",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "BA-001",
+      "claim": "PD1/PD2 operational definition: peptides 0.5.0 Peptide(segment).physical_descriptors() maps each segment residue through tables.PHYSICAL_DESCRIPTORS['PD1'] (volume-related) / ['PD2'] (hydrophilicity-related) via profile(window=1) and returns the arithmetic mean over the segment (sum/len; length normalization only, no other weighting or standardization); units are dimensionless signed PCA-component values (Barley/Turner/Goodacre JCIM 2018 scale), NOT A^3 volumes or Kyte-Doolittle sums; full coefficient tables transcribed in the metrics artifact.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/anaconda3/envs/igdesign/lib/python3.11/site-packages/peptides/__init__.py (profile L896-957, physical_descriptors L2576-2598, PhysicalDescriptors L314-346)",
+        "/home/boltzmann10/anaconda3/envs/igdesign/lib/python3.11/site-packages/peptides/tables/__init__.py (PHYSICAL_DESCRIPTORS L253-260)",
+        "/home/boltzmann10/anaconda3/envs/igdesign/lib/python3.11/site-packages/peptides-0.5.0.dist-info/METADATA"
+      ],
+      "uncertainty": "Static source read only; the library was not executed. MAIN must run the actual library and record the executing conda env (peptides 0.5.0 present in both igdesign and mlfold envs).",
+      "affected_stages": ["property_prediction", "comparison_reporting"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN computes PD1/PD2 for parent and all candidates with peptides==0.5.0 physical_descriptors() over the scope strings in BA-003."
+    },
+    {
+      "finding_id": "BA-002",
+      "claim": "PD3 operational definition: peptides 0.5.0 Peptide(segment).charge(pH=7.4, pKscale='Lehninger') sums per-residue Henderson-Hasselbalch terms sign/(1+10^(sign*(pH-pKa))) with sign +1 for R/H/K and -1 for D/E/C/Y (others exactly 0), Lehninger pKa C 8.18/D 3.65/E 4.25/H 6.00/K 10.53/R 12.48/Y 10.07, plus charged N-terminus (pKa 9.69) and C-terminus (pKa 2.34) because the scale defines them; units elementary charge, positive = cationic. pH 7.4 must be passed explicitly (library default is 7.0); the terminal-group treatment is part of the benchmark convention (omitting termini shifts PD3 by about +2 at pH 7.4).",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/anaconda3/envs/igdesign/lib/python3.11/site-packages/peptides/__init__.py (charge L1204-1311, terminal handling L1304-1308)",
+        "/home/boltzmann10/anaconda3/envs/igdesign/lib/python3.11/site-packages/peptides/tables/__init__.py (PK Lehninger L10-11, CHARGE sign L87-88)"
+      ],
+      "uncertainty": "Terminal-group convention is established by exact numerical reproduction of all benchmark-reference rows (BA-005), not by a statement in the publication; it is deterministic in the code path.",
+      "affected_stages": ["property_prediction", "comparison_reporting"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN computes PD3 at pH=7.4, pKscale='Lehninger' (explicit pH argument) for parent and candidates under identical conditions."
+    },
+    {
+      "finding_id": "BA-003",
+      "claim": "Segment scoping (one-based on the sha256-verified 121-aa parent ce830e00...44b5797): S1 CDR1_full = positions 26-33 'GSIFNQYA' (mask covers whole segment); S2 CDR3_mask-only = positions {97,101,103,104,105,106} in ascending order 'KIYNSN'; S3 CDR3_full = positions 94-110 'ARSKSTYISYNSNGYDY'; S4 whole_antibody = positions 1-121, optional and separately labelled. S2 and S3 are both required and reported SEPARATELY and never numerically compared to each other or to published values. Within CDR3: protected 98-100 'STY' never editable; 94-96 'ARS', 102 'S', 107-110 'GYDY' fixed; candidates must be length 121 with in-mask-only edits before any property comparison.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_007_huj3_gp120_fixed_framework_design.md (Design Constraints, Evaluation Metrics L47-57)",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_007_huj3_gp120_fixed_framework_design/reference.md (Evaluation Criteria L78-85, sha256 ec40c5d5493c32320561c17d6f7704cf343f91c0b1bf0f660acd5400f7516b94)"
+      ],
+      "uncertainty": "None material; parent residues at all scope positions re-verified this session against the supplied sequence.",
+      "affected_stages": ["property_prediction", "design_validity", "comparison_reporting"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN extracts scope strings by these exact one-based positions for parent and each candidate and computes PD1/PD2/PD3 per scope."
+    },
+    {
+      "finding_id": "BA-004",
+      "claim": "Comparability rules: (legitimate) parent-matched same-tool same-conditions differences delta = candidate minus freshly-calculated parent per scope, and labelled juxtaposition of scope-S3 values beside published Fig 2c rows (Sun et al., AntiBMPNN, Adv Sci 2025, doi:10.1002/advs.202504278) with method/sequence labels; (illegitimate) any matched-replication or improvement claim vs Fig 2c (different sequences), cross-tool raw values (e.g. Biopython/EMBOSS charge), pKa-scale or terminal-treatment switches, pH 7.0 vs 7.4 mismatches, cross-scope comparisons (S1/S2/S3/S4), favorable-cutoff or composite-score assumptions for PD1/PD2/PD3, AF3 ranking_score vs Boltz-2 ipTM/pTM substitution, and stale parent values transcribed from reference.md. No favorable cutoff exists for any endpoint.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_007_huj3_gp120_fixed_framework_design/reference.md (Evaluation Criteria L78-85, published tables L13-24)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/monoclonal_benchmark_analyst_metrics.md (section 5)"
+      ],
+      "uncertainty": "The Fig 2c primary publication was not re-fetched this session; published values are taken from the benchmark reference transcription.",
+      "affected_stages": ["comparison_reporting", "selection"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN applies these rules in comparison tables and report wording; evaluator labels all juxtaposition explicitly."
+    },
+    {
+      "finding_id": "BA-005",
+      "claim": "Definitional verification: plain arithmetic from the transcribed peptides-0.5.0 tables (library not executed) reproduces to 4 decimal places the reference.md parent CDR1 row (-0.5175/-0.2162/-0.0072), parent CDR3 row (-0.2947/+0.2406/+0.9858) and published Fig 2c row-1 values (-0.4271/+0.3253/+0.9881), confirming (i) the captured definitions are the exact convention behind every descriptor value in the benchmark reference and (ii) published Fig 2c values follow the same convention (mean-over-segment; pH 7.4, Lehninger, termini charged) - so Fig 2c juxtaposition is same-quantity while remaining sequence-mismatched.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_007_huj3_gp120_fixed_framework_design/reference.md (L15, L32, L42)",
+        "/home/boltzmann10/anaconda3/envs/igdesign/lib/python3.11/site-packages/peptides/tables/__init__.py"
+      ],
+      "uncertainty": "Only Fig 2c row 1 was reproduced; rows 2-10 rest on the reference.md transcription and the primary publication remains authoritative. This is definitional cross-check of already-reported numbers, not new benchmark computation and not a substitute for MAIN's library execution.",
+      "affected_stages": ["comparison_reporting"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN computes all values with the actual peptides 0.5.0 library under the frozen definitions."
+    },
+    {
+      "finding_id": "BA-006",
+      "claim": "Reporting protocol: parent freshly calculated in the same run/batch and identical code path as candidates; all three endpoints reported per scope separately (S1, S2, S3; S4 optional labelled whole_antibody); missing values recorded as missing with reason, never zero; computed / source_reported / measured_experimental (none exist for this task) / unavailable categories kept separate in every table; every result records method+version (peptides==0.5.0), parameters (pH 7.4, Lehninger, termini charged, mean aggregation), one-based scope boundaries, full-sequence sha256, executing conda env and raw-artifact path; design-validity gate (length 121, in-mask edits only, 98-100 STY intact) precedes property comparison; input isolation enforced (no prior candidates/rankings/precomputed tables consulted during generation/selection; outputs frozen before independent evaluation).",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_007_huj3_gp120_fixed_framework_design.md (L57, L71-78)",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_007_huj3_gp120_fixed_framework_design/reference.md (L28, L78-85)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/monoclonal_benchmark_analyst_metrics.md (section 5.3)"
+      ],
+      "uncertainty": "None; protocol requirements are fully specified in the task definition and benchmark reference.",
+      "affected_stages": ["property_prediction", "comparison_reporting", "selection"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN binds this protocol as the completion contract for the property-comparison stage."
+    },
+    {
+      "finding_id": "BA-007",
+      "claim": "Benchmark layout note: the task_007 benchmark directory contains a single reference.md (sha256 ec40c5d5493c32320561c17d6f7704cf343f91c0b1bf0f660acd5400f7516b94) that already embeds both the published Fig 2c values and the prior local workflow comparison tables plus Evaluation Criteria; no separate comparison.md exists for task_007 (other tasks have one). The merged reference.md is therefore the comparison-convention source of record, and its prior-workflow rows are METHOD precedent only under input isolation.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_007_huj3_gp120_fixed_framework_design/ (directory listing; only reference.md present)",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_007_huj3_gp120_fixed_framework_design/reference.md"
+      ],
+      "uncertainty": "None.",
+      "affected_stages": ["comparison_reporting"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "None; recorded so later phases cite the correct single benchmark file."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/monoclonal_benchmark_analyst_metrics.md",
+      "sha256": "5d622b81165f4a681c38ec10339b4c98d17882549c38c904e1d46c13364cc829"
+    }
+  ],
+  "blockers": [],
+  "next_action": "MAIN executes PD1/PD2/PD3 for parent and all candidates with peptides==0.5.0 (pH 7.4, Lehninger, termini charged, mean-over-segment) over scopes S1/S2/S3 (S4 optional labelled whole_antibody), applies the design-validity gate, and reports candidate-minus-parent deltas under the BA-004/BA-006 comparability and reporting protocol."
+}

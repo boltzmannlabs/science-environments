@@ -1,0 +1,589 @@
+{
+ "task_id": "task_014_fxi_igdesign_cdr_redesign",
+ "run_id": "run_001_subagent_20261128T051639Z",
+ "frozen_utc": "2026-11-28T05:45:00Z",
+ "freeze_owner": "MAIN",
+ "rationale": "Frozen before any generation or outcome inspection. Seeds and checkpoints are taken from verified prior task-14 execution records (source-reported, not invented). WF-B hosted igdesign has no scope selector in its installed schema and is retained as a comparative-only arm; WF-D control-only is the fallback. Primary execution: WF-A (local IgDesign) and WF-C (AntiBMPNN), with one shared matched Boltz2 evaluator.",
+ "sampling_budget": {
+  "hcdr3_1shot": {
+   "grid": "1x1x1",
+   "n": 1,
+   "seed": 0
+  },
+  "hcdr3_best100": {
+   "grid": "10x10x1",
+   "n": 100,
+   "seed": 1
+  },
+  "hcdr123_1shot": {
+   "grid": "1x1x1",
+   "n": 1,
+   "seed": 0
+  },
+  "hcdr123_best100": {
+   "grid": "10x10x1",
+   "n": 100,
+   "seed": 1
+  },
+  "antibmpnn_per_scope": {
+   "generation_count": 20,
+   "n": 20,
+   "seed": null,
+   "note": "hosted generator seed not exposed; labelled as not-controlled"
+  }
+ },
+ "prospective_checkpoint_ranking": [
+  "igdesign_acvr2b_holdout.ckpt (primary, 11506422598 bytes)",
+  "igmpnn_acvr2b_holdout.ckpt (PMI partner, 6774680 bytes)"
+ ],
+ "workflows": [
+  {
+   "id": "WF-A",
+   "objective": "Local IgDesign reference-conditioned masked native reconstruction and HCDR3-only / HCDR123 redesign"
+  },
+  {
+   "id": "WF-C",
+   "objective": "AntiBMPNN fixed-backbone redesign under the same masks, distinct method family"
+  },
+  {
+   "id": "WF-B",
+   "objective": "Comparative-only hosted igdesign; conditional on verified scope selector"
+  },
+  {
+   "id": "WF-D",
+   "objective": "Control-only verification fallback if generation unavailable"
+  }
+ ],
+ "endpoints": [
+  {
+   "id": "AAR",
+   "required": true,
+   "definition": {
+    "metric": "position-aligned amino acid recovery",
+    "region": "HCDR3 13 positions; HCDR123 29 positions",
+    "protocol": "1-shot and best-of-100 separate; native key retained in evaluator; denominators not pooled"
+   },
+   "control_id": "native_control"
+  },
+  {
+   "id": "SCRMSD",
+   "required": true,
+   "definition": {
+    "metric": "C-alpha scRMSD angstrom",
+    "region": "HCDR1, HCDR2, HCDR3, HCDR123, whole Fv",
+    "protocol": "Boltz2 single model per VH/VL; predicted native Fv reference; Kabsch fit on VH non-CDR + all VL (227 CA), no refit; sequence echo; self-check 0.0"
+   },
+   "control_id": "self_anchor"
+  },
+  {
+   "id": "SEQ_VALID",
+   "required": true,
+   "definition": {
+    "metric": "mask/protected/VL validity fraction",
+    "region": "VH 26-33,51-58,97-109 (1-based)",
+    "protocol": "same mask map for all arms; loop lengths fixed; VL byte-identical"
+   },
+   "control_id": "native_control"
+  }
+ ],
+ "stages": [
+  {
+   "id": "PREP",
+   "workflow": "WF-D",
+   "operation": "prepare_verified_inputs_and_masks",
+   "tool": "local-python",
+   "version": "sha256-of-code",
+   "inputs": [
+    {
+     "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/benchmark_protocol.md",
+     "sha256": "4b515b6aa518bcb652145be735412559b30e2fdc576d79283b8b7536b6ef4376"
+    }
+   ],
+   "parameters": {
+    "task_sha256": "d7055de943e5768baf73db705feffed843abf032936f57e7e13b5c252265e4b5",
+    "seqres_sha256": "630e6532f5b28511aa861511adb39da621a1727f5ec9f08240e74348a647981f",
+    "fv_sha256": "c59de3b4361ffe29d336329a2bd4e8efe564eb8e5b25ca013e3be3d6176dc100"
+   },
+   "depends_on": [],
+   "outputs": [
+    {
+     "path": "inputs/verification.json"
+    },
+    {
+     "path": "code/make_configs.py"
+    },
+    {
+     "path": "inputs/6hhc_seqres.pdb"
+    },
+    {
+     "path": "inputs/fv_osocimab.pdb"
+    }
+   ],
+   "required_endpoints": [],
+   "kind": "manual"
+  },
+  {
+   "id": "FREEZE",
+   "workflow": "WF-D",
+   "operation": "freeze_plan_and_findings",
+   "tool": "ledger",
+   "version": "1",
+   "inputs": [
+    {
+     "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/benchmark_protocol.md",
+     "sha256": "4b515b6aa518bcb652145be735412559b30e2fdc576d79283b8b7536b6ef4376"
+    }
+   ],
+   "parameters": {
+    "plan": "execution/frozen_plan.json"
+   },
+   "depends_on": [],
+   "outputs": [
+    {
+     "path": "execution/frozen_plan.json"
+    }
+   ],
+   "required_endpoints": [],
+   "kind": "manual"
+  },
+  {
+   "id": "CTRL",
+   "workflow": "WF-A",
+   "operation": "native_reconstruction_controls",
+   "tool": "IgDesign local inference",
+   "version": "70431eef0afa",
+   "inputs": [
+    {
+     "from_stage": "PREP",
+     "path": "inputs/6hhc_seqres.pdb"
+    }
+   ],
+   "parameters": {
+    "mask_hcdr3": "96-108",
+    "mask_hcdr123": "25-32,50-57,96-108",
+    "grid": "1x1x1 and 10x10x1",
+    "seed_1shot": 0,
+    "seed_best100": 1
+   },
+   "depends_on": [
+    "PREP",
+    "FREEZE"
+   ],
+   "outputs": [
+    {
+     "path": "results/raw/hcdr3_1shot_samples.csv"
+    },
+    {
+     "path": "results/raw/hcdr3_best100_samples.csv"
+    },
+    {
+     "path": "results/raw/hcdr123_1shot_samples.csv"
+    },
+    {
+     "path": "results/raw/hcdr123_best100_samples.csv"
+    }
+   ],
+   "required_endpoints": [
+    "AAR"
+   ],
+   "kind": "local",
+   "command": [
+    "/home/boltzmann10/anaconda3/envs/igdesign/bin/python",
+    "code/run_igdesign_mmap.py",
+    "inputs/hcdr3_1shot.yaml"
+   ],
+   "cwd": ".",
+   "resources": {
+    "cpu": 2,
+    "ram_mb": 9000,
+    "gpu": true,
+    "gpu_mb": 20000
+   }
+  },
+  {
+   "id": "A3_1",
+   "workflow": "WF-A",
+   "operation": "igdesign_hcdr3_one_shot",
+   "tool": "IgDesign local inference",
+   "version": "70431eef0afa",
+   "inputs": [
+    {
+     "from_stage": "PREP",
+     "path": "inputs/6hhc_seqres.pdb"
+    }
+   ],
+   "parameters": {
+    "region_order": [
+     "hcdr3"
+    ],
+    "grid": "1x1x1",
+    "seed": 0
+   },
+   "depends_on": [
+    "PREP",
+    "FREEZE"
+   ],
+   "outputs": [
+    {
+     "path": "results/raw/a3_1_samples.csv"
+    }
+   ],
+   "required_endpoints": [
+    "AAR"
+   ],
+   "kind": "manual"
+  },
+  {
+   "id": "A3_100",
+   "workflow": "WF-A",
+   "operation": "igdesign_hcdr3_best_of_100",
+   "tool": "IgDesign local inference",
+   "version": "70431eef0afa",
+   "inputs": [
+    {
+     "from_stage": "PREP",
+     "path": "inputs/6hhc_seqres.pdb"
+    }
+   ],
+   "parameters": {
+    "region_order": [
+     "hcdr3"
+    ],
+    "grid": "10x10x1",
+    "seed": 1
+   },
+   "depends_on": [
+    "PREP",
+    "FREEZE"
+   ],
+   "outputs": [
+    {
+     "path": "results/raw/a3_100_samples.csv"
+    }
+   ],
+   "required_endpoints": [
+    "AAR"
+   ],
+   "kind": "manual"
+  },
+  {
+   "id": "A123_1",
+   "workflow": "WF-A",
+   "operation": "igdesign_hcdr123_one_shot",
+   "tool": "IgDesign local inference",
+   "version": "70431eef0afa",
+   "inputs": [
+    {
+     "from_stage": "PREP",
+     "path": "inputs/6hhc_seqres.pdb"
+    }
+   ],
+   "parameters": {
+    "region_order": [
+     "hcdr1",
+     "hcdr2",
+     "hcdr3"
+    ],
+    "grid": "1x1x1",
+    "seed": 0
+   },
+   "depends_on": [
+    "PREP",
+    "FREEZE"
+   ],
+   "outputs": [
+    {
+     "path": "results/raw/a123_1_samples.csv"
+    }
+   ],
+   "required_endpoints": [
+    "AAR"
+   ],
+   "kind": "manual"
+  },
+  {
+   "id": "A123_100",
+   "workflow": "WF-A",
+   "operation": "igdesign_hcdr123_best_of_100",
+   "tool": "IgDesign local inference",
+   "version": "70431eef0afa",
+   "inputs": [
+    {
+     "from_stage": "PREP",
+     "path": "inputs/6hhc_seqres.pdb"
+    }
+   ],
+   "parameters": {
+    "region_order": [
+     "hcdr1",
+     "hcdr2",
+     "hcdr3"
+    ],
+    "grid": "10x10x1",
+    "seed": 1
+   },
+   "depends_on": [
+    "PREP",
+    "FREEZE"
+   ],
+   "outputs": [
+    {
+     "path": "results/raw/a123_100_samples.csv"
+    }
+   ],
+   "required_endpoints": [
+    "AAR"
+   ],
+   "kind": "manual"
+  },
+  {
+   "id": "B_DESIGN",
+   "workflow": "WF-B",
+   "operation": "hosted_igdesign_comparative",
+   "tool": "boltzmann:igdesign",
+   "version": "installed-contract",
+   "inputs": [
+    {
+     "from_stage": "PREP",
+     "path": "inputs/6hhc_seqres.pdb"
+    }
+   ],
+   "parameters": {
+    "scope_selector": "unverified",
+    "comparative_only": true
+   },
+   "depends_on": [
+    "PREP",
+    "FREEZE"
+   ],
+   "outputs": [
+    {
+     "path": "results/raw/hosted_igdesign_status.json"
+    }
+   ],
+   "required_endpoints": [],
+   "kind": "manual"
+  },
+  {
+   "id": "C_DESIGN",
+   "workflow": "WF-C",
+   "operation": "antibmpnn_fixed_backbone",
+   "tool": "boltzmann:AntiBMPNN",
+   "version": "installed-contract",
+   "inputs": [
+    {
+     "from_stage": "PREP",
+     "path": "inputs/fv_osocimab.pdb"
+    }
+   ],
+   "parameters": {
+    "chains_to_design": [
+     "A"
+    ],
+    "hcdr3": "97-109",
+    "hcdr123": "26-33,51-58,97-109",
+    "generation_count": 20
+   },
+   "depends_on": [
+    "PREP",
+    "FREEZE"
+   ],
+   "outputs": [
+    {
+     "path": "results/raw/antibmpnn/hcdr3_results.csv"
+    },
+    {
+     "path": "results/raw/antibmpnn/hcdr123_results.csv"
+    }
+   ],
+   "required_endpoints": [
+    "AAR"
+   ],
+   "kind": "manual"
+  },
+  {
+   "id": "QC",
+   "workflow": "WF-A",
+   "operation": "verify_masks_and_vl",
+   "tool": "local-python",
+   "version": "sha256-of-code",
+   "inputs": [
+    {
+     "from_stage": "PREP",
+     "path": "inputs/fv_osocimab.pdb"
+    }
+   ],
+   "parameters": {
+    "masks": "25-32/50-57/96-108",
+    "vl": "byte_identical"
+   },
+   "depends_on": [
+    "PREP",
+    "A3_1",
+    "A3_100",
+    "A123_1",
+    "A123_100",
+    "C_DESIGN"
+   ],
+   "outputs": [
+    {
+     "path": "results/raw/qc_results.json"
+    }
+   ],
+   "required_endpoints": [
+    "SEQ_VALID"
+   ],
+   "kind": "manual"
+  },
+  {
+   "id": "EVAL_AAR",
+   "workflow": "WF-A",
+   "operation": "compute_aar",
+   "tool": "local-python",
+   "version": "sha256-of-code",
+   "inputs": [
+    {
+     "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/benchmark_protocol.md",
+     "sha256": "4b515b6aa518bcb652145be735412559b30e2fdc576d79283b8b7536b6ef4376"
+    }
+   ],
+   "parameters": {
+    "denominators": {
+     "hcdr3": 13,
+     "hcdr123": 29
+    },
+    "rules": "1-shot first sample; best-of-n max length-weighted overall"
+   },
+   "depends_on": [
+    "CTRL",
+    "QC"
+   ],
+   "outputs": [
+    {
+     "path": "results/aar_metrics.json"
+    },
+    {
+     "path": "results/metrics.json"
+    }
+   ],
+   "required_endpoints": [
+    "AAR"
+   ],
+   "kind": "manual"
+  },
+  {
+   "id": "BOLTZ2",
+   "workflow": "WF-A",
+   "operation": "matched_boltz2_predictions",
+   "tool": "boltzmann:Boltz2",
+   "version": "installed-contract",
+   "inputs": [
+    {
+     "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/benchmark_protocol.md",
+     "sha256": "4b515b6aa518bcb652145be735412559b30e2fdc576d79283b8b7536b6ef4376"
+    }
+   ],
+   "parameters": {
+    "Protein_Sequences": [
+     "VH",
+     "VL"
+    ],
+    "models": 1
+   },
+   "depends_on": [
+    "QC"
+   ],
+   "outputs": [
+    {
+     "path": "results/raw/boltz2/sequence_echo_report.json"
+    }
+   ],
+   "required_endpoints": [],
+   "kind": "manual"
+  },
+  {
+   "id": "EVAL_SCRMSD",
+   "workflow": "WF-A",
+   "operation": "compute_matched_scrmsd",
+   "tool": "local-python",
+   "version": "sha256-of-code",
+   "inputs": [
+    {
+     "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/benchmark_protocol.md",
+     "sha256": "4b515b6aa518bcb652145be735412559b30e2fdc576d79283b8b7536b6ef4376"
+    }
+   ],
+   "parameters": {
+    "atoms": "CA",
+    "fit": "VH non-CDR + all VL, single Kabsch",
+    "regions": "hcdr1,hcdr2,hcdr3,hcdr123,fv"
+   },
+   "depends_on": [
+    "BOLTZ2",
+    "EVAL_AAR"
+   ],
+   "outputs": [
+    {
+     "path": "results/scrmsd_results.json"
+    }
+   ],
+   "required_endpoints": [
+    "SCRMSD"
+   ],
+   "kind": "manual"
+  },
+  {
+   "id": "BUNDLE",
+   "workflow": "WF-A",
+   "operation": "build_fxi_results_bundle",
+   "tool": "local-python",
+   "version": "sha256-of-code",
+   "inputs": [
+    {
+     "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/benchmark_protocol.md",
+     "sha256": "4b515b6aa518bcb652145be735412559b30e2fdc576d79283b8b7536b6ef4376"
+    }
+   ],
+   "parameters": {
+    "output_dir": "results/fxi_results"
+   },
+   "depends_on": [
+    "EVAL_AAR",
+    "EVAL_SCRMSD"
+   ],
+   "outputs": [
+    {
+     "path": "results/fxi_results/designed_sequences.fasta"
+    },
+    {
+     "path": "results/fxi_results/shortlist.csv"
+    },
+    {
+     "path": "results/fxi_results/metrics.json"
+    },
+    {
+     "path": "results/fxi_results/benchmark_comparison.csv"
+    },
+    {
+     "path": "results/fxi_results/report.md"
+    }
+   ],
+   "required_endpoints": [
+    "AAR",
+    "SCRMSD",
+    "SEQ_VALID"
+   ],
+   "kind": "manual"
+  }
+ ],
+ "controls": {
+  "native_control": "unmodified Osocimab VH/VL; AAR=1.0 by definition; native key retained in evaluator",
+  "self_anchor": "Boltz2 prediction vs itself = 0.0 A on all regions"
+ },
+ "resources": {
+  "gpu_lock": "/home/boltzmann10/MONOCLONAL_SUBAGENT/shared_gpu_stage.lock",
+  "ram_headroom_mb": 2048,
+  "gpu_headroom_mb": 2048,
+  "gpu_compute_busy_percent": 90
+ }
+}

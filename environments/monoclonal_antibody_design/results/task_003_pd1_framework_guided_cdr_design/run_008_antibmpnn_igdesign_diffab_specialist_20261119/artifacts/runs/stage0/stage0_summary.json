@@ -1,0 +1,48 @@
+{
+  "run_id": "sa-0-7c8a6583",
+  "assignment_id": "ea7051fa97d04c84a86c4308c2341abb",
+  "task": "task_003_pd1_framework_guided_cdr_design",
+  "stage": "S0",
+  "state": "completed",
+  "route": "protenix_local (env protenix_fresh, protenix 2.0.0, weights protenix_base_default_v1.0.0.pt, seeds 101/102/103 x 5 samples, MSA on)",
+  "substep": "done",
+  "started_utc": "2026-11-19T18:38:42Z",
+  "completed_utc": "2026-11-19T19:01:00Z",
+  "gate": {
+    "rule": "epitope overlap >= 9/26 (4ZQK 26-res mask, CA<10A)",
+    "outcome": "PASS 24/26 (0.923)",
+    "selected_pose": "prot_out/stage0_fab_pd1/seed_101/predictions/sample_0",
+    "iptm": 0.6592,
+    "overlap_residues_uniprot": "see epitope_overlap.json",
+    "seed_heterogeneity_note": "seeds 102/103 poses landed off-epitope (3-6/26); seed_101 all 5 samples on-epitope (19-24/26); selected pose is best of seed_101; per-pose antigen-CA RMSD vs selected recorded in stage0_pose_report.json"
+  },
+  "prep": {
+    "status": "done",
+    "inputs": {
+      "tasks_json": "runs/stage0/inputs/stage0_complex_input.json",
+      "fasta": "runs/stage0/inputs/stage0_sequences.fasta",
+      "manifest": "runs/stage0/inputs/stage0_input_manifest.json"
+    },
+    "construct": "VH 118aa (Table-1 FR + germline H1/H2 + placeholder H3 99-107); VL 108aa (placeholder L3 89-98); PD-1 Q15116 mature 25-150 (126aa, construct_i == UniProt i+24)",
+    "resource_check": "runs/stage0/resource_check_pre.json (prior run sa-0-8dd88dde; GPU idle 9MiB/24576MiB)",
+    "env": "CCD /home/boltzmann10/common/ intact; weights reused from /home/boltzmann10/checkpoint (no download)"
+  },
+  "run": {
+    "command": "protenix pred -i inputs/stage0_complex_input.json -o prot_out -n protenix_base_default_v1.0.0 -s 101,102,103",
+    "log": "runs/stage0/logs/prot_run.log",
+    "wall_clock": "~8 min (MSA queue ~6 min + inference 93 s)",
+    "gpu_peak_note": "11.5 GiB observed during run (shared with sibling task_001 job); process now exited, GPU back to 12 MiB"
+  },
+  "gate_outcome": "PASS 24/26",
+  "artifacts": {
+    "complex_pdb": "runs/stage0/stage0_complex.pdb (chains H=VH, L=VL, A=PD-1)",
+    "pose_report": "runs/stage0/stage0_pose_report.json",
+    "epitope_overlap": "runs/stage0/epitope_overlap.json",
+    "raw_outputs": "runs/stage0/prot_out/ (15 poses + confidence JSONs)",
+    "inputs": "runs/stage0/inputs/ (tasks json + fasta + manifest)",
+    "logs": "runs/stage0/logs/",
+    "scripts": "runs/stage0/build_stage0_inputs.py, runs/stage0/select_and_gate.py"
+  },
+  "fallbacks_used": "none (S0.boltz2/S0.graft not needed)",
+  "notes": "predicted complex is a model, not ground truth; epitope overlap supports but does not demonstrate ligand competition"
+}

@@ -1,0 +1,130 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_011_il17a_igdesign_cdr_redesign",
+  "run_id": "sa-0-a618b610",
+  "native_run_id": "sa-0-7a458c1a",
+  "worker": "monoclonal-evidence-reviewer-v2",
+  "phase": "research",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "evrev-scope-il17a-contract-mismatch",
+      "claim": "RESEARCH-READINESS scope limitation: the task contract demands 'Human IL-17A, exact supplied reference construct' (task_definition_task011.md lines 7-14, 22), but the only deposited Afasevikumab complex in the supplied inputs is inputs/6ppg.pdb, whose header reads TITLE 'CRYSTAL STRUCTURE OF IL17FF BOUND TO FAB FRAGMENTS OF MCAF5352A' and COMPND 'MOLECULE: INTERLEUKIN-17F; CHAIN: F, G', with DBREF 6PPG F 1 133 and 6PPG G 1 133 both mapping to UNP Q96PD4 (IL17F_HUMAN). Chains F/G form an IL-17F homodimer; no IL-17A antigen chain exists in the file. Every data row of inputs/Afasevikumab-IL17A.csv carries Target=IL17A, but that string is released-dataset provenance labelling, not a supplied IL-17A antigen sequence or structure: the CSV supplies only CDR/variable-domain sequences, scRMSD scores and source-reported KD/Binder fields. No exact IL-17A construct is present anywhere in the authorized inputs. This is a genuine unresolved scope gap for the literal exact-IL-17A clause, independently corroborated by the antigen-researcher's finding 'antigen-task-contract-mismatch'. It does not block sequence-recovery or geometry work, but it forbids any claim that execution was performed on, or establishes binding to, exact human IL-17A.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/research/evidence_snapshot/task_definition_task011.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/6ppg.pdb",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/Afasevikumab-IL17A.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/research/returns/antigen-researcher-v2.json"
+      ],
+      "uncertainty": "The IL-17F identity of 6PPG and the absence of an IL-17A chain in the supplied file are certain from the artifact. Whether Afasevikumab's known IL-17A/F dual specificity makes IL-17F-conditioned geometry a biologically reasonable proxy for IL-17A is a question these files do not answer. The negative is scoped to authorized task inputs; it does not exclude IL-17A structures elsewhere.",
+      "affected_stages": [
+        "antigen_contract_verification",
+        "generation_antigen_conditioning",
+        "binding_claim_interpretation",
+        "final_reporting"
+      ],
+      "owner": "MAIN",
+      "severity": "blocking",
+      "next_action": "Carry the exact-IL-17A mismatch as an explicit unresolved scope limitation in the final bundle; restrict conclusions to masked-native recovery and antigen-independent geometry; never report or imply verified IL-17A binding or target-conditioned improvement. Exact-IL-17A conditioning would require a new IL-17A antigen input and a freshly approved execution scope, which this research phase does not authorize."
+    },
+    {
+      "finding_id": "evrev-scope-predictor-reference-comparability",
+      "claim": "READINESS comparability rule: the only valid matched comparison for this task is the same-protocol Boltz2 panel of 13 scored members (12 designed candidates plus the native reference), all predicted against the same experimental 6PPG Fv with one Kabsch framework fit. results/benchmark_comparison.csv rows 30-42 are exactly these 13 'same-protocol native control' Fv scRMSD rows. The 20 released-comparator rows (rows 10-29: ABB2, ABB3, ABB3-LM, ESMFold x 5 regions) are different-predictor / different-protocol reference context, explicitly labelled 'different predictor/protocol; reference context only', and are transcriptions of the released positive-control row of the CSV (benchmark_reference_task011.md reproduces them). They must NOT be averaged with, or presented as head-to-head against, the executed Boltz2 values; the reference AAR cells are the literal string 'not published per-case in CSV' and likewise offer no numeric head-to-head comparator. The executed IgDesign route is a LOCAL masked reconstruction (local checkpoints, custom masks, temperature/sampling controls), which the antibody-tool-scout finding 'tool-igdesign-route-005' shows is NOT contract-equivalent to the remote catalog 'igdesign' job; predictor disagreement (ABB2/ABB3/ABB3-LM/ESMFold native-control Fv values 0.411/0.710/0.676/1.558 A versus executed Boltz2 0.6316 A) must be preserved as context, not collapsed into a single ranking.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/research/evidence_snapshot/benchmark_reference_task011.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/benchmark_comparison.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/research/returns/antibody-tool-scout-v2.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/metrics.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/report.md"
+      ],
+      "uncertainty": "The classification of the 20 released rows as reference-only is grounded in their own scope strings and in the benchmark/task definitions; no matched-protocol re-run of ABB/ESMFold was performed in this research phase, so cross-predictor magnitude comparisons remain uncontrolled. The native-control self-comparison (0.6316 vs 0.6316) is a control, not a design.",
+      "affected_stages": [
+        "matched_benchmark_audit",
+        "matched_comparison_interpretation",
+        "ranking_claim_construction",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "Use only the 13-member same-protocol Boltz2 panel for any head-to-head ranking; keep the 20 released rows and the AAR aggregate context explicitly labelled reference-only; preserve predictor disagreement and the local-vs-remote IgDesign non-equivalence in the report."
+    },
+    {
+      "finding_id": "evrev-scope-endpoint-definitions",
+      "claim": "READINESS endpoint definitions, taken verbatim from results/metrics.json 'metric_definitions' and corroborated by report.md and the task definition: (a) native recovery is masked-native amino-acid recovery (AAR) = identical positions / evaluated positions, with 1-shot and best-of-100 reported separately (HCDR3-only 1-shot 0.5 / best-of-100 0.6875 over 16 positions; HCDR123 1-shot 0.75/0.75/0.4375 and best-of-100 0.875/1.0/0.6875); (b) Fv/HCDR1/HCDR2/HCDR3/HCDR123 scRMSD is backbone N/CA/C/O RMSD in Angstrom vs the experimental 6PPG Fv after a single framework Kabsch fit, i.e. antigen-independent backbone geometry (Boltz2 payloads contained only the VH and fixed VL, no antigen chain, per antigen-researcher finding 'antigen-boltz2-eval-antigen-free'); (c) pLDDT is a Boltz2 confidence score on a 0-100 scale (native control 97.74; candidates 94.6-97.7). All three are sequence-recovery, geometry or confidence endpoints, NOT affinity, binding or functional-activity measurements. In particular scRMSD does NOT establish binding to IL-17A (or IL-17F), and high pLDDT does not imply native recovery or improved binding — the task definition itself states computational recovery and scRMSD do not establish experimental affinity or functional activity.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/metrics.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/report.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/research/evidence_snapshot/task_definition_task011.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/research/returns/antigen-researcher-v2.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/masks.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/native_cdrs.json"
+      ],
+      "uncertainty": "Definitions are quoted from the executed artifacts; the 1-shot and best-of-100 values are computed predictions, not experimental measurements, and no replicate uncertainty is reported for the 13 models. pLDDT is a model confidence score, not a physical measurement.",
+      "affected_stages": [
+        "endpoint_definition_verification",
+        "native_recovery_interpretation",
+        "structural_evaluation",
+        "binding_claim_interpretation"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Label every reported value in the final bundle by its endpoint class (sequence recovery / antigen-independent geometry / confidence); explicitly state that none is an affinity or activity measurement and that scRMSD does not evidence IL-17A binding."
+    },
+    {
+      "finding_id": "evrev-research-stage-verdict",
+      "claim": "RESEARCH READINESS verdict 'accept_with_notes': the supplied inputs, task/benchmark definitions and sibling research returns are sufficient to authorize and interpret the requested computational CDR-redesign work as sequence-recovery and antigen-independent-geometry tasks, with correct edit masks (masks.json: HCDR3 96-111; HCDR123 26-33/51-58/97-112, 0-based on 6PPG chain H) and a verified reference VH/VL pair (native_cdrs.json; prep_complex.py asserts CSV CDRs equal 6PPG H/L prefixes). Two notes are mandatory and are carried as findings above: (1) exact-IL-17A binding is NOT evidenced by the supplied inputs/protocol (IL-17F-only 6PPG; antigen-free Boltz2 evaluation), and (2) only the 13-member same-protocol panel is a valid matched comparison. No new scientific execution is authorized or required from this research/readiness phase; MAIN owns all design, prediction and benchmark jobs, and this worker performed none (scientific_execution_performed=false).",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/research/evidence_snapshot/task_definition_task011.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/masks.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/native_cdrs.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/prep_complex.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/research/returns/antigen-researcher-v2.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/research/returns/antibody-tool-scout-v2.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/research/returns/monoclonal-benchmark-analyst.json"
+      ],
+      "uncertainty": "This is a readiness/scope judgment from the supplied evidence, not a scientific measurement. It accepts computational readiness only; it does not assert biological validity, IL-17A activity, or superiority of any design, and it does not re-audit post-execution artifacts (a separate result_review exists).",
+      "affected_stages": [
+        "research_readiness",
+        "final_reporting"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Accept this research coverage as the phase-'research' evidence return; import the four evrev-* findings unchanged; propagate the two scope notes into final reporting. No further research action or scientific job is requested from this worker."
+    }
+  ],
+  "artifacts": [
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/research/evidence_snapshot/task_definition_task011.md", "sha256": "b673de898a44d03dc559edfa462d4da8ee31f77e84fca1b3d4b51eb15c0e4f89"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/research/evidence_snapshot/benchmark_reference_task011.md", "sha256": "0595419aff6dddd08b8ddfd33870b9923cc59d01c41ade3557ad3c89ffc499ec"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/6ppg.pdb", "sha256": "7f7a19d44452c1e5014586cd208b7c587af152af8fe7abbbfd161f79a512a93f"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/Afasevikumab-IL17A.csv", "sha256": "71aeb8448410ddadd9ca65c126b7663399a5357eb51ffc80918c01071d24dd44"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/masks.json", "sha256": "89328e4f2499e9543b5bffcb7347c47a2c06b551513b0acbf30d982935778946"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/native_cdrs.json", "sha256": "defc9987c6fbf5f029b71f7e769889aced4b8c446349cc14b76a2a88a5b1a31e"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/prep_complex.py", "sha256": "8017630bee279c624df6c6bcc75d59d198349a6a8c90ba8dddfc61ddd3dd1667"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/research/returns/antigen-researcher-v2.json", "sha256": "6989ec813e8a301d5f2bbf17048939ae42694b4f69ae4664cffe3cc34f83cecf"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/research/returns/antibody-tool-scout-v2.json", "sha256": "c08ae0a5ed182ea7cd814d1b8e0ecc67c382d49043bbdc8e92c4a0afdeec369f"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/research/returns/monoclonal-benchmark-analyst.json", "sha256": "d7fbb0af19b1ceb4e8f6ce25fb594ed9b27be5c1cbf97c9f880817f3374119a1"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/report.md", "sha256": "f02d12c1ee9f10793dd4fe221ea4312a964a5a984f3fd4c15c9446dc1b185411"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/metrics.json", "sha256": "784e24e12635c8aa2c3b4561f5d4f1bfdb9e2d5bb76df5a821bb442ae2028ffc"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/benchmark_comparison.csv", "sha256": "323ce6cb5aec477200455b36e86c24b63b18ac9f115fd8545b600736824e98f0"}
+  ],
+  "blockers": [
+    {
+      "stage": "IL-17A target-conditioned interpretation and final binding-related reporting",
+      "reason": "The exact-IL-17A target clause cannot be satisfied by the supplied material: 6PPG chains F/G are IL-17F (UNP Q96PD4), the CSV 'IL17A' label is provenance metadata rather than a supplied antigen construct, and the Boltz2 structural evaluation submitted no antigen. Fv/HCDR scRMSD is antigen-independent geometry, not evidence of binding to IL-17A or IL-17F; no affinity or activity was measured.",
+      "owner": "MAIN",
+      "next_action": "Record this as an explicit unresolved scope limitation; restrict conclusions to masked-native recovery and geometry; never report verified IL-17A binding or target-conditioned improvement. Exact-IL-17A conditioning requires a new antigen input and fresh approval."
+    },
+    {
+      "stage": "matched_comparison_interpretation and ranking claims",
+      "reason": "Only the 13-member same-protocol Boltz2 panel is a valid matched comparison; the 20 released ABB2/ABB3/ABB3-LM/ESMFold rows are different-predictor/protocol reference context and the AAR rows have no per-case numeric comparator. Local IgDesign is not contract-equivalent to the remote igdesign job. Averaging these or presenting them head-to-head, or collapsing predictor disagreement, would be unsupported.",
+      "owner": "MAIN",
+      "next_action": "Rank only within the same-protocol panel; keep released rows and AAR aggregate context explicitly labelled reference-only; preserve predictor disagreement in the final bundle."
+    }
+  ],
+  "next_action": "MAIN/coordinator: import these four evrev-* research findings unchanged as the phase-'research' evidence return for monoclonal-evidence-reviewer-v2, carry the exact-IL-17A scope gap and the predictor-comparability limitation into final reporting, and restrict all claims to sequence recovery and antigen-independent geometry. No scientific job, upload, install or permission change is authorized or required from this worker; its sole write was this record."
+}

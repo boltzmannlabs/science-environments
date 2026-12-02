@@ -1,0 +1,164 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_013_c5_igdesign_cdr_redesign",
+  "run_id": "run_001_subagent_20261128T051639Z",
+  "phase": "research",
+  "worker": "antibody-workflow-scientist-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "native_run_id": "sa-0-5c5c8f68",
+  "parent_native_run_id": "sa-0-9448daf7",
+  "findings": [
+    {
+      "finding_id": "workflow.001",
+      "claim": "WF-PREP (shared qualified preparation, prerequisite for both primary lanes): one dependency-free graph that (1) verifies input identity/hashes against pinned task, reference.md and stage_manifest digests (bench.research.012) and verifies 5i5k_HLB.pdb chain H=VH122/L=VL107/B=C5 1634 observed residues with 24 unobserved auth gaps (antigen.001/002/004); (2) freezes the numbering map: 0-based truncated IMGT positions VH 25-32/50-57/96-110 for generator/AAR, 1-based full-chain 26-33/51-58/97-111 for the antiBMPNN block, never interchanged (antigen.003); (3) keeps ag_crop.json reversible to auth numbering and records the missing-glycan/missing-loop context of the unglycosylated 4.2 A structure (antigen.004); (4) prepares the unmodified Eculizumab native control under matched geometry and retains the native editable CDR sequence inside the evaluator (bench.research.004, bench.research.010); (5) builds and verifies task-local AAR and region-scoped C-alpha scRMSD calculators plus pins boltz2/esmfold versions and comparator choice BEFORE any generation (bench.research.001/002/011, tools.005/006/007); (6) freezes prospective model ranking, evaluation thresholds and control settings (stage_manifest 75-81), with retrospective oracle recovery kept separate. Outputs under c5_results/prep/. Hard gates: all pin hashes match, numbering validator passes, VL baseline byte-identical, predictor versions and evaluator revision recorded, native present in evaluator. Lane invalid if any gate fails, if the two numbering namespaces are mixed, or if ranking/controls are set after seeing outcomes (a silent frozen-criteria change). Unresolved grant denials (tools.001, tools.012, antigen.010) are inherited blockers, not waived by this graph.",
+      "basis": "interpretation",
+      "sources": [
+        "configs/stage_manifest.json#6-18,54-59,75-81 (sha256 2d0251a1ee81e3abad35445a854324a630c6627aa97aeaa389b83f42c4ea4016)",
+        "research/antigen_researcher_leaf.json findings antigen.001-004, antigen.010 (sha256 4a2a56537a6d9d46391671fee0cfaed621efa151c306e46a10c3126a599a90ff)",
+        "research/benchmark_analyst_leaf.json findings bench.research.001-004, bench.research.011-012 (sha256 6c1a7454893fb5b331b12067dcbd56d6447ebb7fdfc1ac16821f5b74172e21a2)",
+        "research/tool_scout_leaf.json findings tools.001, tools.005-007, tools.012 (sha256 6a6b28d7e8d64416751e917a0c297d93e4a0b78e2c100775fce0441ecf2a18e8)"
+      ],
+      "uncertainty": "This is a proposed dependency graph, not executed preparation. Hash verification by bench.research.012 was point-in-time; input_pins.json and tool_catalog.json remain outside this worker's read grant, and predictor versions/evaluator revision are not yet available (tools.006, bench.research.005).",
+      "affected_stages": ["preflight_review", "tool_discovery", "generation", "scoring"],
+      "owner": "antibody-workflow-scientist-v2",
+      "severity": "warning",
+      "next_action": "MAIN owns WF-PREP execution: resolve tools.001/tools.012 grants, verify all input hashes and pin evaluator/predictor versions before scheduling either primary lane."
+    },
+    {
+      "finding_id": "workflow.002",
+      "claim": "WF-01 (primary Lane A) IgDesign HCDR3-only masked native reconstruction. Scientific question: can a single long CDR-H3 be recovered by native backbone-conditioned inverse folding while HCDR1/HCDR2 remain native? Generation route: reviewed local IgDesign memory-safe fp16 wrapper with pinned checkpoints igdesign_acvr2b_holdout.ckpt + igmpnn_acvr2b_holdout.ckpt, conditioned on light chain and antigen (NOT the catalog 'igdesign' job, which exposes pdb_path only: tools.003; source semantics tools.004). Mask/scope: HCDR3 only, 0-based VH 96-110 / 1-based 97-111, native ARYFFGSSPNWYFDV; VL entirely protected, HCDR1 GYIFSNYW, HCDR2 ILPGSGST and all framework byte-identical; loop length 15 retained. Seeds/budget: 1-shot seed 1 (1 sample) and 100-pool seed 13 (100 samples) as separate executions; per-pool native count = 10 decoding orders x 10 ProteinMPNN samples x 1 LM sample = 100 with T=0.5, independent_loss=true, condition_on_light_chain/antigen=true, predict_light_chain=false, epitope all (stage_manifest 31-45). This lane contributes 101 of 202 samples. Evaluator route: task-local AAR over masked positions only (length mismatch=0; per-CDR HCDR3 plus length-weighted joint; HCDR1/HCDR2 AAR NOT APPLICABLE in this scope per bench.research.001/007/008) and region-scoped C-alpha scRMSD for HCDR1/HCDR2/HCDR3/Fv with one Kabsch fit on VH non-CDR + all VL, candidate comparator = same-predictor native model (bench.research.002). Controls: unmodified Eculizumab matched-preparation native control vs prepared 5I5K crystal Fv; released CSV positive-control row kept source-reported. Comparison classes: MATCHED within lane for candidate-to-same-predictor-native scRMSD and per-sample AAR; NON-COMPARABLE 1-shot vs best-of-100 values or different masks (bench.research.008); released ESMFold row CONDITIONAL only if versions/geometry match. Outputs: c5_results/wf01_hcdr3/ (native CSV, mask join, AAR rows with scope/seed/sample-count columns, per-region scRMSD tables with predictor+version+comparator headers). Hard gates: VL byte-identical, VH outside HCDR3 mask byte-identical, length 15, unique HCDR3, native in evaluator, exact seed/budget. Lane invalid if HCDR1/HCDR2 are edited or scored as recovered, if the catalog igdesign job or source defaults (10/10/10, seed 0, 1N8Z config) are substituted, if native control fails, or if generator output lacks native CDR columns for the AAR join (tools.005).",
+      "basis": "interpretation",
+      "sources": [
+        "configs/stage_manifest.json#19-48,54-59,61-64,75-81",
+        "research/tool_scout_leaf.json findings tools.003, tools.004, tools.005, tools.014",
+        "research/benchmark_analyst_leaf.json findings bench.research.001, bench.research.002, bench.research.003, bench.research.008, bench.research.010",
+        "research/antigen_researcher_leaf.json findings antigen.003, antigen.006"
+      ],
+      "uncertainty": "Graph is a proposal; no samples were generated. Local IgDesign revision, 5I5K config construction and checkpoint presence were unverified by tools.004; AAR/scRMSD evaluator implementations are unverified (tools.005/006).",
+      "affected_stages": ["generation", "scoring", "benchmarking", "result_review"],
+      "owner": "antibody-workflow-scientist-v2",
+      "severity": "info",
+      "next_action": "MAIN executes WF-01 under shared GPU/RAM locks after WF-PREP; keep seed 1 and seed 13 rows separate and preserve the native control row."
+    },
+    {
+      "finding_id": "workflow.003",
+      "claim": "WF-02 (primary Lane B) IgDesign HCDR123 joint masked native reconstruction. Scientific question: can three heavy CDRs be recovered simultaneously under the same context, a strictly harder hypothesis than WF-01 with different recovery denominators? Generation route: identical reviewed local IgDesign fp16 wrapper and the same two pinned checkpoints as WF-01 (same-operation identity reused; only the mask and seeds differ). Mask/scope: HCDR1 0-based 25-32, HCDR2 50-57, HCDR3 96-110 (1-based 26-33/51-58/97-111), natives GYIFSNYW / ILPGSGST / ARYFFGSSPNWYFDV; entire VL and all framework protected; loop lengths 8/8/15 retained. Seeds/budget: 1-shot seed 17 (1 sample) and 100-pool seed 29 (100 samples), separate executions under stage_manifest 31-45 settings; this lane contributes the other 101 samples, so WF-01 + WF-02 = 202. Evaluator route: AAR per CDR and length-weighted joint over one sequence; scRMSD reported for HCDR1/HCDR2/HCDR3/HCDR123/Fv under the same Kabsch/C-alpha/linker rules as WF-01. Controls: same native matched-preparation control; released SAbDab/Inverse-Folding HCDR123 rows are juxtaposition-only because they use non-native HCDR1/HCDR2 (antigen.006) and MUST NOT enter native-recovery denominators. Comparison classes: MATCHED across lanes only for identically defined per-CDR AAR under matched masks/predictors; HCDR1/HCDR2 AAR from this lane is NOT comparable to the NOT-APPLICABLE HCDR1/HCDR2 AAR of WF-01; cross-mask and 1-shot vs best-of-100 remain NON-COMPARABLE (bench.research.008). Outputs: c5_results/wf02_hcdr123/ with the same row metadata contract as WF-01. Hard gates: all VH positions outside the declared 3-CDR mask byte-identical, VL byte-identical, allowed loop lengths, unique CDRs, native in evaluator, exact seeds 17/29. Lane invalid if a fourth region or VL is edited, if 1-based antiBMPNN ranges are fed to the 0-based IgDesign/AAR path (antigen.003), if non-native released HCDR1/2 rows are counted as recovery, or if the budget/seed set changes.",
+      "basis": "interpretation",
+      "sources": [
+        "configs/stage_manifest.json#19-48,50-52,54-59,75-81",
+        "research/antigen_researcher_leaf.json findings antigen.003, antigen.006",
+        "research/benchmark_analyst_leaf.json findings bench.research.001, bench.research.003, bench.research.007, bench.research.008",
+        "research/tool_scout_leaf.json findings tools.003, tools.009"
+      ],
+      "uncertainty": "Proposal only, no generated rows. The 4.2 A resolution and unobserved antigen loops/glycans bound what structural consistency can mean (antigen.002/004); no affinity endpoint exists (antigen.007).",
+      "affected_stages": ["generation", "scoring", "benchmarking", "result_review"],
+      "owner": "antibody-workflow-scientist-v2",
+      "severity": "info",
+      "next_action": "MAIN executes WF-02 after WF-01 under the same exclusive locks; preserve the 1-based/0-based separation in every mask join and keep released non-native rows out of recovery denominators."
+    },
+    {
+      "finding_id": "workflow.004",
+      "claim": "WF-03 (shared matched evaluation and benchmark graph): depends on WF-PREP, WF-01 and WF-02; it is the common endpoint graph, not a third generator. Steps: (a) join IgDesign native CSV to masks.json native sequences and compute E1 AAR with evaluated positions, per-CDR lengths, sample count, seed and scope label emitted per row (bench.research.001, tools.005); (b) predict candidate structures with version-pinned boltz2 and, if a verified install/service exists, esmfold, strip the 15-residue ESMFold linker, and compute E2 region-scoped C-alpha scRMSD using one Kabsch fit on VH non-CDR + all VL against same-predictor native, plus native-control scRMSD against the prepared 5I5K crystal Fv (bench.research.002, tools.006); (c) emit benchmark_comparison.csv with explicit columns for value class, sample budget, edit scope, predictor+version, comparator+alignment and sample count; preserve predictor disagreement and partial rows, missing = blank/NA never 0, failed control retained (bench.research.009, antigen.009); (d) apply the frozen shortlist of 4 by hard gates (VL byte-identical, VH outside mask byte-identical, allowed loop lengths, unique CDRs, native in evaluator) and the frozen ranking (native HCDR3 AAR descending, then structural consistency to same-predictor native, then diversity) with no composite score, and keep retrospective per-CDR oracle maxima labelled as not one molecule (bench.research.003/010). Comparison classes: MATCHED (within fresh run and native control to crystal Fv), CONDITIONAL (fresh ESMFold vs released ESMFold; fresh AAR vs released inverse-folding aggregates), NON-COMPARABLE (fresh boltz2 vs released ABB2/ABB3/ABB3-LM rows, 1-shot vs best-of-100, different masks), UNAVAILABLE (experimental affinity/function, DockQ), NOT APPLICABLE (HCDR1/HCDR2 AAR in HCDR3-only) per bench.research.008. Outputs: c5_results/wf03_evaluation/ including benchmark_comparison.csv. Hard gates: version/comparator/alignment in every table header, scope column present, no zeroed missing values, no tm_align output relabelled as frozen scRMSD (tools.007). Graph invalid if an evaluator reports a score without native sequence/positions/scope (bench.research.001), if released values are treated as fresh candidates, or if a per-CDR maximum is presented as a single sequence.",
+      "basis": "interpretation",
+      "sources": [
+        "research/benchmark_analyst_leaf.json findings bench.research.001-002, bench.research.003, bench.research.006-010",
+        "research/tool_scout_leaf.json findings tools.005, tools.006, tools.007, tools.010",
+        "configs/stage_manifest.json#54-64,75-81"
+      ],
+      "uncertainty": "No fresh AAR or scRMSD exists; every quoted released number is source-reported (bench.research.006, bench.research.013). Predictor version pins are still unavailable, so ESMFold/released comparisons remain conditional, not matched.",
+      "affected_stages": ["scoring", "benchmarking", "result_review"],
+      "owner": "antibody-workflow-scientist-v2",
+      "severity": "warning",
+      "next_action": "MAIN freezes and verifies the two evaluators, then runs WF-03 only after both generation lanes complete; keep UNAVAILABLE/N-A endpoints unfilled."
+    },
+    {
+      "finding_id": "workflow.005",
+      "claim": "WF-04 (conditional, juxtaposition-only AntiBMPNN lane; NOT a primary lane and not executed by default). If MAIN explicitly opts in, generation route is the Boltzmann AntiBMPNN job with input_path=5i5k_HLB.pdb, chains_to_design='H' (preserving VL), residue_positions_to_design using the 1-based mask block [[97,111]] or [[26,33],[51,58],[97,111]], generation_count 1-10000. Because the job exposes no seed field, it cannot realize the frozen seeds 1/13/17/29 or the 1-shot/best-of-100 split (tools.009); the frozen manifest also states released AntiBMPNN rows are juxtaposition only (stage_manifest 79) and the local smoke-test skill is denied (tools.001). Controls: released Eculizumab-C5.csv positive-control row plus SAbDab/inverse-folding rows, all source-reported; non-native HCDR1/HCDR2 in the released HCDR123 rows disqualify them as native-recovery controls (antigen.006). Comparison classes: juxtaposition only; NON-COMPARABLE with fresh IgDesign seeds/pools and never a matched AAR/scRMSD input. Outputs: c5_results/wf04_antibmpnn_juxtaposition/ only if executed. Hard gates: separate directory, separate label, no shared seed/pool column with IgDesign, no affinity claim. Lane invalid if merged into matched benchmark tables, presented as native reconstruction, or used to override a frozen seed or shortlist decision. Not executed here for three concrete reasons: no seed control, no compatible frozen endpoint, and denied local grant; this preserves the objective without deleting the comparison class.",
+      "basis": "interpretation",
+      "sources": [
+        "research/tool_scout_leaf.json findings tools.001, tools.009, tools.014",
+        "research/antigen_researcher_leaf.json findings antigen.006",
+        "configs/stage_manifest.json#75-81",
+        "research/benchmark_analyst_leaf.json findings bench.research.004, bench.research.008"
+      ],
+      "uncertainty": "Service acceptance, output columns and determinism of AntiBMPNN are unverified (tools.009); no job was submitted. Inclusion is an optional MAIN decision, not a requirement of the frozen portfolio.",
+      "affected_stages": ["generation", "benchmarking", "result_review"],
+      "owner": "antibody-workflow-scientist-v2",
+      "severity": "info",
+      "next_action": "MAIN decide explicitly; if excluded, record 'not executed - juxtaposition only, no seed control' rather than dropping the comparison class silently."
+    },
+    {
+      "finding_id": "workflow.006",
+      "claim": "Conditional priorities, resource compatibility and stop/fallback rules for the portfolio. Priority is scheduling order, not permission to cut the frozen 202-sample budget: P1 = WF-01 HCDR3 100-pool seed 13, P2 = WF-02 HCDR123 100-pool seed 29, P3 = the two 1-shot controls (seeds 1 and 17), P4 = WF-04 AntiBMPNN juxtaposition (optional); this follows stage_manifest 75-81 and preserves both primary lanes. Compatibility: the two lanes are scientifically distinct (edit scope/design hypothesis), but they share one RTX 3090 24 GB GPU, so heavy IgDesign inference and predictor scoring are serialized by exclusive locks /home/boltzmann10/MONOCLONAL_SUBAGENT/shared_gpu_stage.lock and shared_ram_stage.lock; defer at GPU util >=90%, keep >=2 GiB headroom, expect ~17.5 GB VRAM peak and ~16 GB RAM (stage_manifest 66-74); only CPU-only prep/evaluation bookkeeping can overlap. A 1-shot vs a 100-pool is a budget/seed variant inside one lane, NOT a fourth independent workflow; multiple chats or prediction seeds are not parallel distinct workflows. Fallbacks that preserve the objective: catalog igdesign gap (tools.003) -> frozen local fp16 wrapper or a documented extended contract; missing AAR (tools.005) -> task-local evaluator; missing scRMSD/ABB/ESMFold jobs (tools.006) -> pinned local boltz2/esmfold plus region-scoped calculator; never relabel tm_align as frozen scRMSD (tools.007); never substitute an alternative generator (tools.011: CDR_Generator, agcdr_diff, rfdiffusion_proteinmpnn, ppiflowantibody, boltzgen, Solublempnn, epitope_abgen) without new matched controls, fresh benchmark definitions and an explicit protocol amendment. Stop conditions: input hash mismatch, failed native control, headroom/lock breach, unresolved grant denial, or an uncertain accepted job - stop the affected stage, preserve the job ID, do not resubmit, do not change frozen criteria. A valid negative result is a scientific outcome, not a trigger to seek a favorable replacement.",
+      "basis": "interpretation",
+      "sources": [
+        "configs/stage_manifest.json#66-81",
+        "research/tool_scout_leaf.json findings tools.003, tools.006, tools.007, tools.011, tools.013, tools.014",
+        "research/benchmark_analyst_leaf.json findings bench.research.003, bench.research.005, bench.research.010"
+      ],
+      "uncertainty": "No scheduling was executed and no lock was acquired; priority follows the frozen ranking because neither leaf evidence nor a discriminating result can reorder the two required scopes. Resource figures are freeze-time measurements, not a live probe.",
+      "affected_stages": ["generation", "scoring", "benchmarking", "result_review"],
+      "owner": "antibody-workflow-scientist-v2",
+      "severity": "warning",
+      "next_action": "MAIN imports WF-PREP -> WF-01 -> WF-02 -> WF-03 (WF-04 optional) into its task ledger and applies the exclusive locks; re-prioritize only by documented amendment."
+    },
+    {
+      "finding_id": "workflow.007",
+      "claim": "Source conflicts, preserved disagreement and non-executed decisions attached to specific stages. (1) antigen source conflict: the CSV positive-control row has native HCDR1/HCDR2/HCDR3 while SAbDab/Inverse-Folding HCDR123 rows use non-native HCDR1/HCDR2 (antigen.006) -> attached to WF-02/WF-03 denominators. (2) IgDesign preprint v1 vs v2 antigen naming and the v2 statement that C5 designed binders are >2 orders below reference affinity (antigen.007) -> attached to result_review; AAR/scRMSD are computational endpoints only, no affinity claim. (3) Comparison.md shows native boltz2 Fv 1.1610 A below the released 1.2044-1.3017 A range and ESMFold 1.2664 A inside it (tools.010), plus released predictor spread (ABB2/ABB3/ABB3-LM/ESMFold in bench.research.006) -> attached to WF-03 comparison classes as predictor disagreement, preserved as separate rows (bench.research.009). (4) Unavailable/not-applicable endpoints - experimental affinity/function/immunogenicity, DockQ, HCDR1/HCDR2 AAR in HCDR3-only, fresh AntiBMPNN rows, failed-control zeros, per-CDR maxima as one molecule - stay blank/NA, never 0 (bench.research.007). (5) input_pins.json denial (tools.012, antigen.010) and skill_view denials (tools.001) are read/transport facts, not evidence about file content, and are not routed around. This is a research-only readiness portfolio: no candidate generated, uploaded, submitted or scored; transport/discovery completion is not scientific completion (tools.014, bench.research.013). No winner or universal count is asserted: the two primary lanes are both required by the frozen contract, and AntiBMPNN is deliberately not ranked against them.",
+      "basis": "interpretation",
+      "sources": [
+        "research/antigen_researcher_leaf.json findings antigen.006-007, antigen.010",
+        "research/tool_scout_leaf.json findings tools.001, tools.010, tools.012, tools.014",
+        "research/benchmark_analyst_leaf.json findings bench.research.006-007, bench.research.009, bench.research.013"
+      ],
+      "uncertainty": "Conflicts are reported from leaf findings; this worker did not open the CSV, PDB or preprint tables independently and does not resolve which source is 'correct'. Any later resolution must be a documented parent/MAIN decision.",
+      "affected_stages": ["preflight_review", "benchmarking", "result_review"],
+      "owner": "antibody-workflow-scientist-v2",
+      "severity": "warning",
+      "next_action": "MAIN records a reasoned disposition for each preserved conflict at result review rather than silently discarding a leaf finding."
+    },
+    {
+      "finding_id": "workflow.008",
+      "claim": "Provenance of this return: three child records were read and independently hashed at the authorized run root. antigen_researcher_leaf.json sha256 4a2a56537a6d9d46391671fee0cfaed621efa151c306e46a10c3126a599a90ff (native run sa-0-047f085e per parent handoff; the record itself embeds no native_run_id field); tool_scout_leaf.json sha256 6a6b28d7e8d64416751e917a0c297d93e4a0b78e2c100775fce0441ecf2a18e8 (embedded native run sa-1-6961323c); benchmark_analyst_leaf.json sha256 6c1a7454893fb5b331b12067dcbd56d6447ebb7fdfc1ac16821f5b74172e21a2 (embedded native run sa-2-65b97dd7). All three are status=completed and schema-valid per the parent handoff. This worker persists its own record at research/workflow_scientist_leaf.json and a sidecar research/workflow_scientist_leaf.receipt.json containing that record's real 64-hex sha256; the sidecar, not the record, is listed in the delivery envelope's artifacts to avoid a self-referential hash, and the persisted record leaves its artifacts array empty. No child finding was rewritten or merged away; all new claims use workflow.* IDs.",
+      "basis": "artifact_observed",
+      "sources": [
+        "sha256sum over the three child record paths and their sidecars, executed read-only at the authorized run root",
+        "assignment text for antigen child native run ID sa-0-047f085e"
+      ],
+      "uncertainty": "Hashes are point-in-time at this research phase; a later MAIN write to comparison.md or any child record invalidates the corresponding digest. Native run IDs are labels, not remote scientific job IDs.",
+      "affected_stages": ["preflight_review", "result_review"],
+      "owner": "antibody-workflow-scientist-v2",
+      "severity": "info",
+      "next_action": "MAIN verifies the sidecar digest against the persisted record before consolidating child_returns; do not recalculate a changed record's hash to force an old manifest to pass."
+    }
+  ],
+  "artifacts": [],
+  "blockers": [
+    {
+      "stage": "generation",
+      "reason": "No MAIN-accessible tool implements the frozen masked IgDesign reconstruction: the catalog 'igdesign' job exposes pdb_path only (tools.003/014), and boltzmann:tools plus igdesign-memory-safe-inference are denied to this specialist (tools.001). WF-01/WF-02 are specified but not executable until grants/capability are resolved.",
+      "owner": "MAIN",
+      "next_action": "Review/enable the denied skills, forward the real MAIN tool snapshot, and use the reviewed local fp16 wrapper with the two pinned checkpoints or a documented extended contract."
+    },
+    {
+      "stage": "scoring",
+      "reason": "No MAIN-accessible tool implements frozen AAR or region-scoped C-alpha scRMSD; ABB2/ABB3/ABB3-LM/ESMFold jobs and predictor version pins are absent, and tm_align uses only the first chain with its own superposition (tools.005-007, bench.research.011).",
+      "owner": "MAIN",
+      "next_action": "Provide/verify task-local AAR and scRMSD evaluators with pinned predictor versions, comparator selection, C-alpha single-Kabsch region definitions and ESMFold linker stripping before WF-03."
+    },
+    {
+      "stage": "preflight_review",
+      "reason": "input_pins.json and tool_catalog.json remain unsupplied/denied (tools.012, antigen.010); PDB/CSV hashes and pairing were not independently verified from pins in this read scope.",
+      "owner": "MAIN / monoclonal-research-coordinator",
+      "next_action": "Supply an explicit grant or the exact pins content; do not route the read through another worker, profile or HTTP path."
+    },
+    {
+      "stage": "generation",
+      "reason": "This is a research/review-only leaf: no model run, Boltzmann submission, upload, install or permission change is authorized, so none of the proposed graphs was executed.",
+      "owner": "MAIN",
+      "next_action": "Import WF-PREP/WF-01/WF-02/WF-03 into the task ledger and execute under the frozen manifest; WF-04 only on explicit opt-in."
+    }
+  ],
+  "next_action": "Forward workflow.001-008 to MAIN: resolve grant denials (tools.001/012), complete WF-PREP, execute WF-01 (HCDR3-only, seeds 1/13) and WF-02 (HCDR123, seeds 17/29) under the shared exclusive locks for 202 samples, run WF-03 with task-local AAR and region-scoped scRMSD evaluators and frozen shortlist rules, keep AntiBMPNN juxtaposition-only, and record all preserved conflicts and unavailable endpoints without zeroes. No scientific execution was performed by this worker."
+}

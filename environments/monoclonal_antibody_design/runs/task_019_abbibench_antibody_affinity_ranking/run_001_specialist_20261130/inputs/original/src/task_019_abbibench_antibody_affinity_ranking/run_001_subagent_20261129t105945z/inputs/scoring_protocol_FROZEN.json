@@ -1,0 +1,75 @@
+{
+  "schema": "task19_frozen_scoring_protocol_v1",
+  "frozen_utc": "2026-11-29T11:29:00Z",
+  "task_id": "task_019_abbibench_antibody_affinity_ranking",
+  "run_id": "run_001_subagent_20261129T105945Z",
+  "input_identities": {
+    "dataset": "AbBibench/Antibody_Binding_Benchmark_Dataset",
+    "dataset_revision": "faf24605f72dbc9e76c3c4cbf3f944e94394a1c3",
+    "panel_unlabeled_sha256": "b827c61375759b273ac455ec0b1ccc1b65d192d8caf985fddf846d014e20c8ab",
+    "template_4zfg": "raw_download/4zfg_hla.pdb",
+    "template_sha256": "e91684c81f5961d9582dc65875a7bbd749deba1ed24d408decdd5f5cd6cf0359",
+    "chain_order": ["H", "L", "A"],
+    "antigen_chain": "A",
+    "parent_heavy": "panel WT row 0 (CDR-H2 LAGG/CTYY)",
+    "parent_light": "panel WT row 0; identical to 4ZFG chain L 213/213",
+    "template_offset": "Every panel WT heavy maps to 4ZFG chain H with exactly P53L and Y57C (template H = lc_background_heavy). Constant offset applied to all rows; per-row diff must equal intended mutations UNION {P53L,Y57C}."
+  },
+  "eligibility": {
+    "scheduled": 944,
+    "mutant_rows": 943,
+    "wt_control_row": "5a12_ang2_0000",
+    "wt_in_primary_rho": false,
+    "wt_scored_as_control": true,
+    "included": "all rows with a finite frozen score",
+    "excluded": "WT control from rho and shortlist; rows with non-finite score excluded from rho but reported",
+    "imputation": "none; missing scores excluded and listed"
+  },
+  "score_definitions": {
+    "ProteinMPNN": {
+      "source": "pinned AbBiBench models/ProteinMPNN/get_model_log_likelihood_sequential_onGPU.py @ 85645eaa94418034ee6ef6e21666b683c142fa02",
+      "weights": "vanilla_model_weights/v_48_020.pt in pinned repo",
+      "score": "-np.load(score_only/<name>_pdb.npz)['score'][0] over full H+L+A complex",
+      "direction": "higher=stronger",
+      "seed": 42,
+      "mpnn_subprocess_seed": 37,
+      "dual_chain": true,
+      "gpu": 0
+    },
+    "ESM-IF1": {
+      "source": "pinned AbBiBench models/ESM-IF/get_model_log_likelihood.py @ 85645eaa94418034ee6ef6e21666b683c142fa02",
+      "weights": "esm_if1_20220410.pt from https://dl.fbaipublicfiles.com/fair-esm/models/esm_if1_gvp4_t16_142M_UR50.pt",
+      "weights_sha256": "be4ba36edec22a9bfaa4946ff6b2815f1f19d8a3d7e0eada8b796d5a0eae9fd4",
+      "score": "-mean(loss over all non-pad positions H+L+A), complex-wide",
+      "direction": "higher=stronger",
+      "chain_order": "from metadata H,L,A (no override)",
+      "gpu": 0
+    },
+    "AntiFold": {
+      "source": "pinned AbBiBench models/AntiFold/get_model_log_likelihood.py @ 85645eaa94418034ee6ef6e21666b683c142fa02",
+      "weights": "model.pt from https://github.com/oxpig/AntiFold/releases/download/weights-v1/model.pt",
+      "weights_sha256": "d5c442fa0372c28f4d0026d2f551b6f8ba7e7a127cb6837813a88093ed233e9e",
+      "score": "-mean(loss over all non-pad positions H+L+A), complex-wide",
+      "direction": "higher=stronger",
+      "gpu": 0
+    }
+  },
+  "top20_rule": {
+    "population": "eligible mutant rows (944 minus WT) with finite frozen score",
+    "sort": "score descending; higher is stronger",
+    "tie_break": "ascending candidate_id by lexicographic string comparison of zero-padded IDs",
+    "count": 20,
+    "frozen_before_label_join": true
+  },
+  "evaluation_plan": {
+    "endpoint": "Spearman rho of frozen score vs source log enrichment (already logged; no second log, no sign flip)",
+    "population": "eligible matched mutant rows; WT excluded",
+    "comparison": "source-reported assay-specific Fig 3a ProteinMPNN 0.13 / ESM-IF1 0.13 / AntiFold 0.18; basis=source_reported; conditionally comparable, not thresholds",
+    "uncertainty": "bootstrap 95% CI on Spearman over matched rows (1000 resamples, seed 20261129), reported with n",
+    "precision_at_k": "not applicable (no direct-Kd labels)"
+  },
+  "label_separation": {
+    "state": "unlabeled panel frozen; labels in evaluation_labels_QUARANTINED.csv joined only after all scores and top-20 snapshots exist",
+    "prior_exposure": "see inputs/LABEL_EXPOSURE_NOTE.md; strict end-to-end blinding NOT claimed"
+  }
+}

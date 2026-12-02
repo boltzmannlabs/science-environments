@@ -1,0 +1,162 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_013_c5_igdesign_cdr_redesign",
+  "run_id": "run_001_subagent_20261128T051639Z",
+  "phase": "result_review",
+  "worker": "monoclonal-evidence-reviewer-v2",
+  "native_run_id": "sa-0-d91a91f4",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "rr-evidence-001",
+      "claim": "All 8 manifest artifacts match current file bytes (sha256 recomputed independently): designed_sequences.fasta 2afff3ff3dfdd8011cd081271012b3d25ec36e8a1af335e3dd2752772a35b918; shortlist.csv 2998988889e76ffb44835b12ddd758b9c5a84ea9dd0dc9f083279c26dd459543; metrics.json 628b8a1ffea4f785481ebae36e6faa493ed3d858623f2635dbb0cdc1cb268921; benchmark_comparison.csv bb94792df8205e7971435336511ac57d230145f1e419bc1446cfb0507fdbc646; report.md cc14f4c239d737578eb307f4f8fda36c98cf2d33eda072aed1347233dab36379; aar_evaluation.json 4c7a62e22394d79d268ae1bde75f5de6e4872d7caa3160b9bfe37edda8e95888; scrmsd_analysis.json c0bbd826e2e7db6829e6c212b4f7112e327e6da312c626df7fef97598f3d2ce5; antigen_researcher_reaffirmation_leaf.json 15b647a3412b5dcbdf020f48457cd1cef70b2ecc9ad5e527318ee0879a7b6450. 8/8 OK. Ledger meta plan_sha256 matches the MAIN cross-check value 3c2f8bcb8a2127d3b44ec58aedb7dd914720e83358a39ad71e3d45ec31b33aeb; frozen stage_manifest.json hash 85679fb88179fa35a938c12bac450a3857c1274c8afc97b3bb428d7d49bca9e1 matches metrics.json record; all 5 ESMFold PDB file hashes match the stage-manifest values. Scientific outputs are unchanged since validation.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/execution/final_review_repair_manifest.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/.execution/ledger.sqlite3",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/configs/stage_manifest.json"
+      ],
+      "uncertainty": "The MAIN cross-check results_sha256=03384ddd2b1b41e9fb66399a21d1790f6ca18c18594768d97ef0790a842c8b4f is an inherited aggregate provenance value (appears in the historical final_review_receipt.json sa-0-9ea5ffc5); no documented recomputation recipe was supplied and simple concatenation/hex-serialization recipes did not reproduce it. This does not affect the 8 underlying artifact hashes, which all verify; reported as uncertainty, not a defect.",
+      "affected_stages": ["result_review", "evaluation", "benchmarking"],
+      "owner": "monoclonal-evidence-reviewer-v2",
+      "severity": "info",
+      "next_action": "No correction needed; proceed with native close-out using these verified artifact hashes."
+    },
+    {
+      "finding_id": "rr-evidence-002",
+      "claim": "Protected regions and pairing/numbering are preserved in all four designed candidates. Parsed FASTA: native VH 122 aa, VL 107 aa. For ig3_s082, ig3_s096 (HCDR3-only mask) and ig123_s084, ig123_s005 (HCDR123 mask), each VL is byte-identical to the reference VL, there are zero VH differences outside the declared mask, all edits fall only in HCDR1 VH 26-33 / HCDR2 51-58 / HCDR3 97-111 (0-based 25-32/50-57/96-110), and VH lengths remain 122. Recomputed VH sequence sha256 for each candidate equals both shortlist.csv vh_sha256 and metrics.json candidate_hashes. Numbering namespaces (0-based variable-domain masks vs 1-based full-chain H positions) are applied consistently with the antigen dossier.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/c5_results/designed_sequences.fasta",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/c5_results/metrics.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/c5_results/shortlist.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/antigen_researcher_reaffirmation_leaf.json"
+      ],
+      "uncertainty": "Mask boundaries were taken from metrics.json/report.md and applied as 0-based VH indices; direct positional diff confirmed no out-of-mask change. Native sequence present in evaluator as declared.",
+      "affected_stages": ["result_review", "evaluation", "generation"],
+      "owner": "monoclonal-evidence-reviewer-v2",
+      "severity": "info",
+      "next_action": "None; protected-region and pairing claims in the report are supported by the artifacts."
+    },
+    {
+      "finding_id": "rr-evidence-003",
+      "claim": "AAR scope convention is labeled consistently across aar_evaluation.json, metrics.json, benchmark_comparison.csv and report.md: HCDR3 1-shot AAR 0.4667 (n=1); HCDR3 100-pool mean 0.5073 / max 0.6667 (n=100, seed 82); HCDR123 100-pool joint max AAR 0.7419 / mean 0.6087 (n=100, seed 84); per-CDR maxima 0.7500/0.8750/0.7333 are explicitly declared to potentially belong to different sequences, and the joint value is a single-sequence length-weighted recovery. 1-shot and best-of-100 are separate executions and are never conflated; no full native recovery in any pool. Convention 'length mismatch=0 else identical-position fraction; native in evaluator' is stated in both analysis artifacts.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/analysis/aar_evaluation.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/c5_results/metrics.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/c5_results/benchmark_comparison.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/c5_results/report.md"
+      ],
+      "uncertainty": "Values are recomputed/read from artifacts, not re-derived by running IgDesign (scientific execution out of scope). Computed computational-recovery endpoints; not experimental affinity.",
+      "affected_stages": ["result_review", "evaluation"],
+      "owner": "monoclonal-evidence-reviewer-v2",
+      "severity": "info",
+      "next_action": "None; AAR labeling is internally consistent and matches the verified numbers."
+    },
+    {
+      "finding_id": "rr-evidence-004",
+      "claim": "scRMSD comparator, fit and units are consistent and correctly scoped: comparator is the same-predictor ESMFold native scFv model; single Kabsch fit on VH non-CDR + all VL CA atoms, no per-region realignment, 15-mer linker excluded, units Angstrom. Native-vs-native self-check is 0.000 A in both scrmsd_analysis.json and metrics.json. Best candidate ig123_s084 Fv 0.263 A (HCDR3 0.924 A); retained negative ig123_s005 HCDR2 1.875 A is kept as a measured negative, not filtered. These are candidate-vs-predicted-native deviations, explicitly not native-vs-crystal RMSD; the source-reported ESMFold published positive control (Fv 1.2044 A / HCDR3 1.6620 A) is kept in a separate row_type and not confused with this run's comparator.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/analysis/scrmsd_analysis.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/c5_results/metrics.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/c5_results/benchmark_comparison.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/c5_results/report.md"
+      ],
+      "uncertainty": "Self-check 0.000 A is a computational identity control, not a measurement of physical accuracy; 4.2 A crystal resolution and same-predictor comparison limit interpretation. scRMSD values read from artifacts, not recomputed (no scientific execution).",
+      "affected_stages": ["result_review", "evaluation", "benchmarking"],
+      "owner": "monoclonal-evidence-reviewer-v2",
+      "severity": "info",
+      "next_action": "None; comparator/fit/units are correctly documented and no comparator confusion found."
+    },
+    {
+      "finding_id": "rr-evidence-005",
+      "claim": "Shortlist contains four ranked, nonduplicate paired VH/VL candidates (ig123_s084, ig123_s005, ig3_s082, ig3_s096) with four distinct vh_sha256 values and four distinct HCDR3 edits; rankings 1-4 follow joint AAR (0.7419, 0.6774, 0.6667, 0.6667) with no repeated sequence. The distinct HCDR3 sequences were independently confirmed in the FASTA and by recomputed hash.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/c5_results/shortlist.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/c5_results/designed_sequences.fasta"
+      ],
+      "uncertainty": "Uniqueness established at the VH sequence / hash level for these four shortlisted entries only; the 100-sample pools were not re-enumerated here.",
+      "affected_stages": ["result_review", "evaluation"],
+      "owner": "monoclonal-evidence-reviewer-v2",
+      "severity": "info",
+      "next_action": "None; uniqueness claim is supported."
+    },
+    {
+      "finding_id": "rr-evidence-006",
+      "claim": "Benchmark scope is explicitly separated in benchmark_comparison.csv: 4 published_reference_positive_control rows (ABB2/ABB3/ABB3-LM/ESMFold, source-reported, sample_budget source-reported, scope 'released CSV / reference.md') are distinct from 4 executed_native_recovery rows (IgDesign local fp16, 1/100 budgets) and 4 executed_structural_consistency rows (ESMFold local, 1 model). report.md states released values are not candidates of this run and are comparable only when predictor/reference geometry/atoms/mapping/alignment agree, and explicitly disclaims experimental affinity or functional activity. This matches antigen finding antigen.009 (source-reported positive controls match reference.md) and antigen.006 (CSV HCDR123 scaffold rows are juxtaposition-only).",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/c5_results/benchmark_comparison.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/c5_results/report.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/antigen_researcher_reaffirmation_leaf.json"
+      ],
+      "uncertainty": "Comparability of released vs executed values is conditional and not claimed; source-reported values are not verified measurements of this run.",
+      "affected_stages": ["result_review", "benchmarking"],
+      "owner": "monoclonal-evidence-reviewer-v2",
+      "severity": "info",
+      "next_action": "None; keep published positive controls labeled source-reported and juxtaposition-only."
+    },
+    {
+      "finding_id": "rr-evidence-007",
+      "claim": "Corrected antigen reaffirmation sa-0-41d1507e is present in the validated evidence/ledger: returns table holds run_id sa-0-41d1507e worker antigen-researcher-v2 phase research with payload sha256 b2a04aa3589ead7696cbadcf7517dca33efd2ed69ff1a0ab884a250a53637fee; its leaf artifact sha256 15b647a3412b5dcbdf020f48457cd1cef70b2ecc9ad5e527318ee0879a7b6450 matches the manifest and current bytes; all 10 findings antigen.001-.010 carry correct literal fields (owner=antigen-researcher-v2, valid severity enum, next_action present on warning findings) with decisions recorded (antigen.001-.010 incorporated; prior defect evidence.002 conflict_resolved). Import event at epoch 1795874289.64 and finding decisions at 1795874306-1795874315 precede stage validation at 1795874335.73; this review started at ~1795874522, after validation. The historical field-corrupted return is not reused.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/.execution/ledger.sqlite3",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/antigen_researcher_reaffirmation_leaf.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/execution/final_review_repair_manifest.json"
+      ],
+      "uncertainty": "Ledger inspected read-only; native receipt authenticity is MAIN's responsibility. Timing gate satisfied by wall-clock observation (now≈1795874522 > validation 1795874335.73).",
+      "affected_stages": ["result_review", "preflight_review", "evaluation"],
+      "owner": "monoclonal-evidence-reviewer-v2",
+      "severity": "info",
+      "next_action": "None; corrected reaffirmation is present, post-validation and properly dispositioned."
+    },
+    {
+      "finding_id": "rr-evidence-008",
+      "claim": "Secondary descriptor inconsistency (documentation only): in metrics.json, structural_consistency.models[].mean_plddt (~84.17-84.73) differs from structural_consistency.values[].mean_plddt and analysis/scrmsd_analysis.json (~87.41-87.99) for all five ESMFold entries; report.md reports the values[] figures. The scRMSD/AAR endpoints are unaffected because pLDDT is not a task endpoint and values[]/scrmsd_analysis.json are internally consistent with the report.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/c5_results/metrics.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/analysis/scrmsd_analysis.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/c5_results/report.md"
+      ],
+      "uncertainty": "Plausible explanation is full-construct (244-residue, linker-included) vs Fv (linker-excluded) averaging, but the files do not label which convention each pLDDT field uses; I did not rewrite any artifact.",
+      "affected_stages": ["result_review", "evaluation"],
+      "owner": "MAIN / monoclonal-research-coordinator",
+      "severity": "warning",
+      "next_action": "Optionally annotate the two pLDDT fields with their averaging convention in a versioned addendum; no scientific value or artifact change required, and no endpoint is blocked."
+    },
+    {
+      "finding_id": "rr-evidence-009",
+      "claim": "Secondary provenance-descriptor inconsistency: metrics.json structural_consistency.models[].scfv_sha256 values (e.g. native d66b0cf7..., ig123_s084 763a874e...) do not equal the sha256 of the on-disk ESMFold PDB files (native 5f7e635e..., ig123_s084 65d7f732...), while the frozen configs/stage_manifest.json PDB hashes DO match the file bytes exactly and are the hashes validated in stage R4_struct. The structural artifacts themselves are intact; only the separate scfv_sha256 descriptor is not reproducible from raw file bytes.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/c5_results/metrics.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/configs/stage_manifest.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/c5_results/structures/esmfold/"
+      ],
+      "uncertainty": "scfv_sha256 may hash a normalized/parsed scFv coordinate representation rather than raw PDB bytes; no recipe was supplied and I did not modify any file. The authoritative stage-manifest hashes verify against current bytes.",
+      "affected_stages": ["result_review", "evaluation"],
+      "owner": "MAIN / monoclonal-research-coordinator",
+      "severity": "warning",
+      "next_action": "Optionally document the scfv_sha256 computation recipe or mark it as a derived descriptor in a versioned addendum; structural artifacts and validated hashes are unchanged, so no endpoint is blocked."
+    }
+  ],
+  "artifacts": [
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/c5_results/designed_sequences.fasta", "sha256": "2afff3ff3dfdd8011cd081271012b3d25ec36e8a1af335e3dd2752772a35b918"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/c5_results/shortlist.csv", "sha256": "2998988889e76ffb44835b12ddd758b9c5a84ea9dd0dc9f083279c26dd459543"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/c5_results/metrics.json", "sha256": "628b8a1ffea4f785481ebae36e6faa493ed3d858623f2635dbb0cdc1cb268921"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/c5_results/benchmark_comparison.csv", "sha256": "bb94792df8205e7971435336511ac57d230145f1e419bc1446cfb0507fdbc646"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/c5_results/report.md", "sha256": "cc14f4c239d737578eb307f4f8fda36c98cf2d33eda072aed1347233dab36379"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/analysis/aar_evaluation.json", "sha256": "4c7a62e22394d79d268ae1bde75f5de6e4872d7caa3160b9bfe37edda8e95888"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/analysis/scrmsd_analysis.json", "sha256": "c0bbd826e2e7db6829e6c212b4f7112e327e6da312c626df7fef97598f3d2ce5"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/antigen_researcher_reaffirmation_leaf.json", "sha256": "15b647a3412b5dcbdf020f48457cd1cef70b2ecc9ad5e527318ee0879a7b6450"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/execution/final_review_repair_manifest.json", "sha256": "4c99467d7a015e4842d5b5b243f5e1c1d8cff359c079248d236b82bc7456a365"}
+  ],
+  "blockers": [],
+  "next_action": "Fresh post-validation result review is complete: all 7 mandatory audit items verified and no endpoint is blocked. Two documentation-only warnings (rr-evidence-008 pLDDT convention, rr-evidence-009 scfv_sha256 recipe) may be closed with a versioned addendum without changing scientific artifacts. MAIN should register this native return (sa-0-d91a91f4) and findings, disposition them, and close both gates."
+}

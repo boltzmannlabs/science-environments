@@ -1,0 +1,2 @@
+from sci_tools import terminal
+r=terminal("PYTHONPATH=/home/boltzmann10/.sci/cache/scratch/tfold_repo /home/boltzmann10/anaconda3/bin/python -c \"import tfold; from tfold.deploy import AgPredictor; print('tfold import ok')\"",timeout=120); print(r['output'])

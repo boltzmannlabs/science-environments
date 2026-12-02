@@ -1,0 +1,45 @@
+{
+  "task_id": "task_017_tnfrsf9_igdesign_cdr_redesign",
+  "run_id": "run_001_subagent_20261128T051639Z",
+  "workflow_id": "igdesign_masked_reconstruction_two_scopes",
+  "lineage": "independent new run; older 20261112 run is prior evidence only, not included",
+  "preparation": {
+    "verified_inputs": "inputs/execution_records/verified_inputs.json",
+    "frozen_protocol": "STAGE_MANIFEST.md"
+  },
+  "stages": [
+    "PREP",
+    "GEN_HCDR3_manual",
+    "GEN_HCDR123_manual",
+    "EVAL_AAR_manual",
+    "BUNDLE_final_docs"
+  ],
+  "tool_sources": {
+    "design": "local IgDesign @70431eef0afa (fp16, RTX 3090)",
+    "structural": "Boltzmann Multimer_Structure_Prediction (ColabFold alphafold2_multimer_v3)"
+  },
+  "supplied_inputs": {
+    "Utomilumab-TNFRSF9.csv": "5b805d1ee43902b4f0a8520085fb1c2921776f4d8620b70ff046789b4525619c",
+    "reference_structure_6MI2.pdb": "13bfd67747ff4e9e2fe978c72218b8bc59b06979a7189f5464962450fa847530"
+  },
+  "parameters": {
+    "samples_per_scope": 100,
+    "seed": 0,
+    "temperatures": [
+      0.5,
+      0.5
+    ],
+    "dtype": "fp16",
+    "edit_scopes": [
+      "hcdr3_only",
+      "hcdr123"
+    ]
+  },
+  "outcome": "complete: both edit scopes generated, AAR and own-protocol scRMSD computed, released values scoped separately, independent result review recorded",
+  "artifacts": {
+    "@results/tnfrsf9_results/": "canonical bundle (also at root tnfrsf9_results/)",
+    "@src/": "code, configs, inputs, logs",
+    "raw/": "native samples, AAR, scRMSD, AF2 jobs",
+    "structures/": "7 AF2 rank_001 models"
+  }
+}

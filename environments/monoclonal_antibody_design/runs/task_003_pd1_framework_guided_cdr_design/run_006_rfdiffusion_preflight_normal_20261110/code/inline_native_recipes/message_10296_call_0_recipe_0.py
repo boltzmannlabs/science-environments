@@ -1,0 +1,3 @@
+from sci_tools import terminal
+cmd="grep -Rni -E 'confidence|iptm|score|plddt|predictor|infer' /home/boltzmann10/.sci/cache/scratch/tfold_repo/tfold/deploy /home/boltzmann10/.sci/cache/scratch/tfold_repo/projects/tfold_ag | sed -n '1,300p'; printf '%s\n' '--- ag predictor ---'; sed -n '1,360p' /home/boltzmann10/.sci/cache/scratch/tfold_repo/tfold/deploy/ag_predictor.py; printf '%s\n' '--- test ag ---'; sed -n '1,300p' /home/boltzmann10/.sci/cache/scratch/tfold_repo/projects/tfold_ag/test.py"
+r=terminal(cmd,timeout=120); print(r['output'])

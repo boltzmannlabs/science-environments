@@ -1,0 +1,239 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_004_lcat_reference_fab_cdrh3_reconstruction",
+  "run_id": "research_20261123",
+  "phase": "research",
+  "worker": "monoclonal-benchmark-analyst",
+  "parent_native_run_id": "sa-0-5126e501",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "benchmark/endpoint-table",
+      "claim": "Endpoint table with stable IDs (Track-H3 = CDR-H3-masked reconstruction; multi-CDR/full-atom = separate declared track only): EP1 AAR_H3 — fraction of identical residues over the 19 masked CDR-H3 positions (chain C, IMGT 105-117 incl. insertion codes 111A-C/112A-C; positions recorded from the frozen masked-input gate), position-wise IMGT correspondence, no cyclic/rotational matching, higher better. EP2 CAAR_H3 — AAR restricted to the native H3 contact set; paper definition: H3 residues with min distance <6.6 A to epitope residues (AbFlow App C, arXiv 2602.07084v2 line 2028); reference-frame computation, strict IMGT positions; prior 5BV7 campaign instead used a 5.0 A heavy-atom cutoff yielding 7 contact positions (111, 111A-C, 112A-C) — the run must state its cutoff and keep CAAR denominators constant within a lane. EP3a RMSD_fv_inplace — CA RMSD over both antibody chains (C+B; antigen excluded) in the deposited complex frame, no superposition (released-evaluator variant; its code key 'RMSD(CA) aligned' is misleading — no alignment is applied). EP3b RMSD_complex_H3align — paper Sec 5.2 variant: Kabsch fit on the CDR-H3 region, then RMSD over the entire antigen-antibody complex; fresh implementation, labeled as such. EP3c RMSD_h3_inplace — paper App C variant: CA RMSD over the 19-residue H3 in absolute complex-frame coordinates, no Kabsch. EP3d per-CDR Kabsch RMSD — per-loop CA Kabsch-aligned RMSD (multi-CDR track only). EP3e full-atom RMSD — all-heavy-atom Kabsch RMSD (multi-CDR/full-atom track only). EP4 TMscore — global Fv CA similarity, antibody chains only (AbFlow merges H+L to one chain before scoring; antigen excluded), TM optimal superposition, higher better. EP5 lDDT — all-atom distance-difference agreement to native 5BV7 (superposition-free; distinct from predicted confidence pLDDT), higher better. EP6 DockQ — interface placement vs the held-out native complex with explicit chain mapping and version: AbFlow Table-1 form uses a CDR-H3-only pseudo-chain vs antigen ('consistent with HERN', line 763 Sec 5.2 passage; bundled evaluator), v1 lineage; official DockQ v2 (Mirabello & Wallner 2024) reported as a separate labeled value. EP7 interface contacts and clashes — contact count (<=6.6 A or stated alternative cutoff) between H3 and antigen chain A, clash fraction (<2 A heavy-atom overlaps; prior campaign recorded a clash-denominator artifact, so denominators must be recorded). EP8 constraint compliance — zero out-of-mask sequence edits on chains C/B, pairing and declared CDR boundaries preserved, window CA-CA spacing <=4.2 A, antigen L4F/N5D construct preserved; prohibited edits or invalid structures reject the candidate (record reason; missing/failed is never zero). EP9 evidence integrity — freeze manifest with per-candidate sequence+structure hashes and timestamps before native-recovery evaluation, reference-exposure record, per-candidate values kept separate from 60-case dataset aggregates. Units: RMSDs in angstrom; others dimensionless. Aggregation: per-candidate first, then per-workflow mean+-SD with n (n=1 reported without SD).",
+      "basis": "interpretation",
+      "sources": [
+        "task_004_lcat_reference_fab_cdrh3_reconstruction.md (sha256 bc41fada41f74d77d0ad8c34089e5fd5f7743ab57736a95bd5061b71383e800b)",
+        "benchmark/monoclonal_antibody_design/task_004_lcat_reference_fab_cdrh3_reconstruction/reference.md (sha256 7c8fc8f43e698fcf1b8f78adb46c5cfc2970fbed336e74820f88af878730d403)",
+        "abflow_v2.html arXiv 2602.07084v2 App C metric paragraphs lines 2022-2037 (sha256 5664d40b146f52ae0bf2b48661985c7b9c170a68941ed9f94d61f976d892e424)",
+        "benchmark_protocol.md prior campaign 20261120T071458Z (sha256 0a1f62ad3dbe884d964cd776097a1eab5e5abeaf255411cd426494d1c70dca1a)",
+        "masked_input_gate.json 2026-11-19 gate (sha256 e8592f06b6d116a84e06d913a625df0fd90f75b6735b76987f68313952c95c4e)",
+        "native_contact_set.json 5.0 A contact record (sha256 a7fe38e13f4ef8da71e970a1c56899134ecc1329802d62627c811ac8b091e83d)"
+      ],
+      "uncertainty": "CAAR contact cutoff is not fully pinned: paper says <6.6 A while the only executed 5BV7 evaluator used 5.0 A (7/19 contact positions); MAIN must pick, record and justify one cutoff per run — values across cutoffs are not interchangeable. TM-score/lDDT merged-chain form includes H-L interface distances by construction; kept as a definition caveat. RMSD atom selection is CA in the released evaluator; Sec 5.2 does not state atoms explicitly.",
+      "affected_stages": ["evaluation", "execution", "result_analysis", "result_review"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "MAIN adopts this table as the completion contract for the evaluation stage; report files alone do not satisfy missing EP calculations."
+    },
+    {
+      "finding_id": "benchmark/rmsd-discrepancy-resolution",
+      "claim": "The AbFlow paper's RMSD descriptions genuinely conflict, and the conflict is resolved operationally rather than by picking one side. Verbatim Sec 5.2 (arXiv 2602.07084v2, line 763): 'the RMSD reported here corresponds to the entire antigen-antibody complex after structural alignment of the CDR-H3 region. This alignment is performed to focus on the quality of the entire antibody structure.' Verbatim App C (line 2037): 'RMSD: Calculates the Root Mean Square Deviation regarding the absolute coordinates of CDR-H3 without Kabsch alignment.' These are incompatible as one definition (align-on-H3-then-whole-complex vs no-alignment-H3-only), and the released evaluator implements a third related variant (whole-Fv CA, no superposition, antigen excluded). Binding resolution: (1) compute and report EP3a/EP3b/EP3c as three separate labeled columns for every candidate; (2) comparison of any single-case value to the Table-1 aggregate 8.25+-4.55 A is labeled 'conditionally comparable, definition-ambiguous' — an exact-reproduction claim against 8.25 is prohibited; (3) Table-1 and Table-2 RMSD scopes are never merged in any table or claim (Table 2 per-CDR Kabsch values 0.63/0.55/1.83 A H1/H2/H3 and 0.64/0.25/0.65 A L1/L2/L3 are per-loop superposition results, only attainable via Kabsch, and only apply to a declared multi-CDR track); (4) any 'matching the paper's RMSD' statement must name the variant (EP3a/b/c/d/e) and cite this resolution.",
+      "basis": "interpretation",
+      "sources": [
+        "abflow_v2.html Sec 5.2 paragraph line 763 (sha256 5664d40b146f52ae0bf2b48661985c7b9c170a68941ed9f94d61f976d892e424)",
+        "abflow_v2.html App C line 2037 (same file)",
+        "reference.md discrepancy warning (sha256 7c8fc8f43e698fcf1b8f78adb46c5cfc2970fbed336e74820f88af878730d403)",
+        "benchmark_protocol.md Sec 2 prior resolution (sha256 0a1f62ad3dbe884d964cd776097a1eab5e5abeaf255411cd426494d1c70dca1a)"
+      ],
+      "uncertainty": "Unresolvable to a single paper-true definition from the v2 manuscript alone; the released-evaluator behavior (whole-Fv in-place) is the closest reproducible anchor. Table-1 baseline magnitudes (e.g. HERN 9.15 A, line 707) are consistent with a frame-sensitive whole-structure measurement, which is context, not proof.",
+      "affected_stages": ["evaluation", "result_analysis", "result_review"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "MAIN labels every RMSD output with variant ID EP3a/b/c/d/e; reviewers reject any merged-scope or exact-reproduction RMSD claim."
+    },
+    {
+      "finding_id": "benchmark/aggregates-not-case-values",
+      "claim": "All published AbFlow numbers are 60-case RAbD-test aggregates, not 5BV7-specific values: Table 1 mean+-SD AAR 0.4234+-0.1334, TM 0.9736+-0.0090, lDDT 0.8522+-0.0216, CAAR 0.2824+-0.2037, RMSD 8.25+-4.55 A, DockQ 0.423+-0.161 (DockQ v2 aggregate 0.339 per Sec 5.2 line 763); Table 2 multi-CDR Kabsch RMSDs and full-atom endpoints 1.102 A RMSD / 0.9707 TM / 0.8151 lDDT / 0.431 DockQ. No published per-5BV7 AbFlow value exists; none may be invented or interpolated ('expected ~8.25 A for 5BV7' is prohibited). Fresh single-case results may be presented only as labeled context bands in benchmark_comparison.csv; with n=1 no z-score or significance claim against the aggregates is valid, and one case cannot establish or refute the 60-case mean/SD. Comparability is conditional on matching metric definitions (EP1-EP6), chain mapping C/B/A, IMGT numbering, contact threshold and tool versions.",
+      "basis": "source_reported",
+      "sources": [
+        "reference.md Published Results section (sha256 7c8fc8f43e698fcf1b8f78adb46c5cfc2970fbed336e74820f88af878730d403)",
+        "abflow_v2.html Tables 1-2 (sha256 5664d40b146f52ae0bf2b48661985c7b9c170a68941ed9f94d61f976d892e424)"
+      ],
+      "uncertainty": "None on the aggregate values themselves (read verbatim); the conditional-comparability caveat is definitional, not numerical.",
+      "affected_stages": ["result_analysis", "result_review", "reporting"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "MAIN embeds labeled aggregate context with explicit '60-case aggregate, not a 5BV7 value' captions in every comparison table."
+    },
+    {
+      "finding_id": "benchmark/prior-run-comparability-map",
+      "claim": "Prior-run comparability map (reference-only; prior numbers must not be relabeled as fresh results, and renamed duplicate runs are prohibited): run_001_abflow_h3_reconstruction (pose-blind H3, 1-shot + 32-pool): AAR 0.5263 comparable to fresh EP1 (same 19-position mask); CAAR 0.3333 comparable to EP2 only if the same contact cutoff is used — prior value was computed on the 5.0 A/7-position contact set, so it is NOT comparable to a fresh 6.6 A CAAR without recomputation; TM 0.9648 / lDDT 0.8105 comparable to EP4/EP5 (same merged-chain Fv scope); H3 'placement RMSD' 14.472/14.5787 A is the Appendix-C-style in-place measurement = EP3c, comparable only to a fresh EP3c, NOT to Table-1 aggregate 8.25 and NOT to EP3a/EP3b/EP3d; DockQ 0.889/0.8611 comparable to EP6 only under the same cdrh3-only pseudo-complex v1 form. run_002_diffab_local (pose-conditioned, n=32): AAR 0.2747/CAAR 0.1458 comparable to EP1/EP2 (cutoff caveat as above); H3 RMSD 4.5504 A is a DIFFERENT measurement (pose-conditioned local window) — comparable only to a fresh pose-conditioned track's equivalent, never to pose-blind EP3 variants; TM 0.9785/lDDT 0.8956 comparable to EP4/EP5. run_003_antibmpnn_native_backbone (fixed native backbone, 32 seq samples): AAR 0.5526/CAAR 0.3542 are sequence-recovery-only (coordinates supplied as input) — comparable only to a fresh fixed-backbone sequence track; all structural/interface endpoints are not applicable to it. run_004_abflow_multi_cdr (1 sample): H1/H2/H3/L1/L2/L3 Kabsch RMSDs 0.6063/0.5307/2.6302/0.7824/0.1248/2.0849 A and whole-structure TM 0.9593/lDDT 0.7686/DockQ 0.3450 are multi-CDR-track values — comparable ONLY to a fresh declared multi-CDR track's EP3d/EP3e and Table-2 aggregate columns; they are not comparable to any Track-H3 (single-CDR) result. Cross-run conditioning differences (pose-blind vs pose-conditioned vs fixed-backbone) make AAR/CAAR cross-conditioning comparisons descriptive only.",
+      "basis": "artifact_observed",
+      "sources": [
+        "comparison.md completed-workflow tables (sha256 5ceaa5ed525239223ae697613deb62808c83afb3fc44910b495d65c6cb4ae4b1)",
+        "benchmark_protocol.md Sec 1-2 (sha256 0a1f62ad3dbe884d964cd776097a1eab5e5abeaf255411cd426494d1c70dca1a)",
+        "masked_input_gate.json mask definition (sha256 e8592f06b6d116a84e06d913a625df0fd90f75b6735b76987f68313952c95c4e)",
+        "native_contact_set.json prior 5.0 A contact set (sha256 a7fe38e13f4ef8da71e970a1c56899134ecc1329802d62627c811ac8b091e83d)"
+      ],
+      "uncertainty": "Prior CAAR values (0.3333, 0.1458, 0.3542) rest on the 5.0 A/7-position contact set; the assignment's stated prior CAAR figures may be computed under that non-paper cutoff, so any fresh 6.6 A CAAR must recompute the reference contact set rather than inherit prior CAAR comparability. Prior DockQ exact sub-version was not pinned in-run (recorded as a gap in the prior protocol).",
+      "affected_stages": ["result_analysis", "result_review", "reporting"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "MAIN sets comparison rules per run before evaluation: same-variant, same-cutoff, same-conditioning columns only; prior-run context labeled 'prior campaign, reference-only'."
+    },
+    {
+      "finding_id": "benchmark/freeze-rules",
+      "claim": "Binding freeze rules: (1) Information barrier — native CDR-H3 sequence (AREGAAVRSFYYSYYGMDV, IMGT 105-117, 19 residues incl. insertions 111A-C/112A-C), loop coordinates and native complex pose are withheld from all generation agents until freeze; a fresh masked input must be rebuilt from the hash-verified IMGT-numbered dataset source and re-verified with a fresh gate record (the 2026-11-19 gate, all 11 checks pass, masked sha256 cd5ddffc..., is provenance context only, not a copy source). (2) Freeze before evaluation — candidate sequences, structures and the ranking (shortlist with per-candidate sha256 + eligibility flags) are hashed and timestamped BEFORE any native-recovery metric is computed; the freeze manifest (file list + sha256) is a required artifact; post-freeze candidate edits invalidate the track. (3) Unseal order — masked input + generation configs first; freeze manifest second; only then native reference unseal and EP1-EP7 computation. (4) Reference-exposure record per run — reference public (PDB 5BV7, not a blind benchmark); 5bv7 is in the RAbD TEST manifest so training overlap is unverified (recorded exposure); which agents/files touched native data before/after freeze. A copied reference is not a new design: identity-to-native candidates are flagged in the shortlist, not silently passed. (5) Ranking immutability — frozen selection orders are the selection records; retrospective score extrema may appear only as labeled highlights. Ranking basis must be declared pre-freeze when no per-sample confidence exists (prior campaign used deterministic filename order for DiffAb, model pmets ascending for AbFlow, tool FASTA-header confidence for AntiBMPNN).",
+      "basis": "interpretation",
+      "sources": [
+        "task_004 spec Design Constraints (sha256 bc41fada41f74d77d0ad8c34089e5fd5f7743ab57736a95bd5061b71383e800b)",
+        "masked_input_gate.json (sha256 e8592f06b6d116a84e06d913a625df0fd90f75b6735b76987f68313952c95c4e)",
+        "MAIN_decisions_freeze_rules.md prior campaign freeze precedent (sha256 0776dd0a03cb208235cd44c90f017149b099fe3f3409dd6f08c01778ccc9ed13)",
+        "benchmark_protocol.md Sec 3 (sha256 0a1f62ad3dbe884d964cd776097a1eab5e5abeaf255411cd426494d1c70dca1a)"
+      ],
+      "uncertainty": "Native H3 sequence identity is recorded here only as the with held-out value that the gate hash already fixes via the mask definition; exposure auditing of generator checkpoints remains out of scope (unverified exposure).",
+      "affected_stages": ["generation", "execution", "evaluation", "result_review"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "MAIN rebuilds + re-verifies the masked input, records the freeze manifest and exposure ledger before unsealing native data."
+    },
+    {
+      "finding_id": "benchmark/expected-missing-list",
+      "claim": "Expected-missing list, with categories kept separate (missing is never zero): UNAVAILABLE-BEFORE-UNSEAL: all native-recovery values EP1/EP2/EP3a-c/EP6/EP7 and any native-contact-dependent definition (CAAR contact set, DockQ chain mapping validation) — cannot be computed before the native reference is unsealed post-freeze. UNAVAILABLE-EVEN-AFTER-UNSEAL (report as such): paper's exact Table-1 RMSD definition (Sec 5.2 vs App C ambiguity — exact reproduction claim unavailable); published 5BV7-specific AbFlow values (do not exist); exact DockQ v1 sub-version match to the paper's runs (paper cites 2016-lineage DockQ and v2 2024; Table-1 form is v1; pin bundled DockQ.py version/hash in-run); TM-score/lDDT/DockQ binary provenance inside the evaluator tree (record versions/hashes at evaluation time); training-overlap audit of generators vs 5BV7 (unverified exposure). NOT-APPLICABLE (out of scope, not failed): experimental affinity/KD, LCAT agonist activity, immunogenicity and developability measurements — reconstruction accuracy does not establish improved LCAT binding or agonism; six-CDR endpoints EP3d/EP3e and Table-2 comparisons unless a separate multi-CDR track is declared; fixed-backbone structural endpoints (sequence-recovery interpretation only). UNDEFINED: SD on n=1 tracks. MEASURED-EXPERIMENTAL: none exist for this task — every endpoint is computed or source-reported; no experimental record is available.",
+      "basis": "interpretation",
+      "sources": [
+        "task_004 spec Evaluation Metrics and Important Instructions (sha256 bc41fada41f74d77d0ad8c34089e5fd5f7743ab57736a95bd5061b71383e800b)",
+        "reference.md (sha256 7c8fc8f43e698fcf1b8f78adb46c5cfc2970fbed336e74820f88af878730d403)",
+        "benchmark_protocol.md Sec 5 (sha256 0a1f62ad3dbe884d964cd776097a1eab5e5abeaf255411cd426494d1c70dca1a)"
+      ],
+      "uncertainty": "Categorized by definition; the evaluator's practice of swallowing DockQ exceptions to 0 must be overridden (record failure and exclude) or missing values will masquerade as zeros.",
+      "affected_stages": ["evaluation", "result_analysis", "result_review", "reporting"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN carries this list into metrics.json field-level provenance so every null is category-labeled."
+    },
+    {
+      "finding_id": "benchmark/eval-coverage-sequence-recovery",
+      "claim": "REQUIRED EVALUATION-TOOL COVERAGE (1 of 4) — sequence recovery: MAIN's tooling must provide (a) position-wise AAR over the 19 masked IMGT CDR-H3 positions with insertion-code-aware residue correspondence (105,106,107,108,109,110,111,111A,111B,111C,112,112A,112B,112C,113,114,115,116,117) on chain C, no alignment/rotation, denominator 19; (b) CAAR with a declared contact threshold on the reference frame — either AbFlow's <6.6 A min-distance-to-epitope rule (paper-matched) or a recorded heavy-atom cutoff (prior evaluator: 5.0 A, 7 positions) — with the contact set computed once from the native complex and held constant per lane; (c) full-chain sequence diff to verify zero out-of-mask edits on chains C and B. AbFlow repo cal_metrics.py (commit df39b478800e5117d4e58cd08b714755ec3d6ad2) is the protocol-matched implementation for (a) and the 6.6 A form of (b).",
+      "basis": "interpretation",
+      "sources": [
+        "abflow_v2.html App C lines 2025-2028 (sha256 5664d40b146f52ae0bf2b48661985c7b9c170a68941ed9f94d61f976d892e424)",
+        "benchmark_protocol.md Sec 1 EP1/EP2 (sha256 0a1f62ad3dbe884d964cd776097a1eab5e5abeaf255411cd426494d1c70dca1a)",
+        "masked_input_gate.json position tokens (sha256 e8592f06b6d116a84e06d913a625df0fd90f75b6735b76987f68313952c95c4e)",
+        "native_contact_set.json (sha256 a7fe38e13f4ef8da71e970a1c56899134ecc1329802d62627c811ac8b091e83d)"
+      ],
+      "uncertainty": "Cyclic-CAAR variants (e.g. TDC-style loop rotation matching) have no ready tool in any prior tier; they remain UNAVAILABLE and must never be reported as zero (prior MAIN decision precedent).",
+      "affected_stages": ["evaluation", "execution"],
+      "owner": "scout/MAIN",
+      "severity": "info",
+      "next_action": "Scout confirms a MAIN-accessible route to AbFlow cal_metrics.py (or an equivalent insertion-code-aware reimplementation labeled as such); the 6.6 A vs 5.0 A cutoff choice is recorded by MAIN."
+    },
+    {
+      "finding_id": "benchmark/eval-coverage-structural-metrics",
+      "claim": "REQUIRED EVALUATION-TOOL COVERAGE (2 of 4) — structural agreement: MAIN's tooling must provide (a) CA RMSD with selectable alignment semantics: in-place (no superposition, complex frame) for EP3a (both antibody chains, antigen excluded) and EP3c (H3 19 residues only), Kabsch-superposed per-region for EP3d (per-CDR, multi-CDR track) and EP3e (full-atom), plus a fresh H3-aligned whole-complex implementation for EP3b — Kabsch fit on H3 CA then RMSD over the entire antigen-antibody complex, labeled 'RMSD complex @H3-align'; (b) TM-score over the Fv with AbFlow's merged H+L single-chain convention (antigen excluded), output normalized to the 0-1 scale (a prior evaluator emitted raw sums ~119/226 — normalized only by division by L_norm; do not repeat that artifact); (c) lDDT all-atom agreement-to-reference (superposition-free, inclusion-radius defaults recorded), NOT pLDDT; (d) residue-level chain/icode-aware correspondence maps so missing reference residues make the metric UNAVAILABLE rather than zero. Primary implementation: AbFlow repo evaluation/* (TMscore binary, lddt binary with -x, cal_metrics.py compute_rmsd) at commit df39b478800e5117d4e58cd08b714755ec3d6ad2.",
+      "basis": "interpretation",
+      "sources": [
+        "abflow_v2.html Sec 5.2 line 763 and App C lines 2031-2037 (sha256 5664d40b146f52ae0bf2b48661985c7b9c170a68941ed9f94d61f976d892e424)",
+        "benchmark_protocol.md Sec 1-2 (sha256 0a1f62ad3dbe884d964cd776097a1eab5e5abeaf255411cd426494d1c70dca1a)",
+        "wf1__one_shot__5bv7_h3_000.json prior-evaluator raw TM-sum artifact (prior campaign metrics_rows, sha256 unrecorded here; path cited)"
+      ],
+      "uncertainty": "Bundled TMscore/lddt binary exact versions were not pinned inside the AbFlow tree; MAIN must capture version strings/file hashes at evaluation time. EP3b has no released implementation and must be labeled a fresh reimplementation.",
+      "affected_stages": ["evaluation", "execution"],
+      "owner": "scout/MAIN",
+      "severity": "info",
+      "next_action": "Scout verifies MAIN-side access to the AbFlow evaluation stack (or labeled equivalents) and flags any missing capability before the execution stage."
+    },
+    {
+      "finding_id": "benchmark/eval-coverage-interface-metrics",
+      "claim": "REQUIRED EVALUATION-TOOL COVERAGE (3 of 4) — interface accuracy: MAIN's tooling must provide (a) DockQ on the held-out native complex with an explicit chain mapping (antibody/heavy C or the AbFlow cdrh3-only pseudo-chain vs antigen A; -native_chain1 C -no_needle form in the bundled evaluator), reporting the metric version — v1-lineage (Table-1 comparable) and official DockQ v2 (Mirabello & Wallner 2024, expected to differ: paper v1 0.423 vs v2 0.339 aggregate) as a separate labeled value; (b) interface contact counting with a declared heavy-atom cutoff (6.6 A paper-consistent or a recorded alternative) between H3 and antigen chain A in the native frame; (c) clash detection (heavy-atom overlaps <2 A) with the pair denominator recorded (a prior clash-fraction artifact made the denominator ambiguous — do not repeat); (d) exception behavior: evaluator-swallowed DockQ failures must be recorded as failed/excluded, never emitted as 0.",
+      "basis": "interpretation",
+      "sources": [
+        "abflow_v2.html Sec 5.2 line 763 (DockQ v2 0.339 passage) and App C line 2037 (sha256 5664d40b146f52ae0bf2b48661985c7b9c170a68941ed9f94d61f976d892e424)",
+        "benchmark_protocol.md Sec 1 EP6/EP7 (sha256 0a1f62ad3dbe884d964cd776097a1eab5e5abeaf255411cd426494d1c70dca1a)",
+        "task_004 spec Interface accuracy row (sha256 bc41fada41f74d77d0ad8c34089e5fd5f7743ab57736a95bd5061b71383e800b)",
+        "wf1__one_shot__5bv7_h3_000.json dockq:null prior artifact (prior campaign metrics_rows; path cited)"
+      ],
+      "uncertainty": "DockQ pseudo-complex form (cdrh3-only vs full antibody chain) changes the value materially; both forms must be labeled explicitly rather than mixed. Bundled DockQ.py exact version unpinned until run time.",
+      "affected_stages": ["evaluation", "execution"],
+      "owner": "scout/MAIN",
+      "severity": "info",
+      "next_action": "Scout confirms a DockQ v1+v2 route with explicit chain-mapping flags; MAIN records versions and the pseudo-complex form used."
+    },
+    {
+      "finding_id": "benchmark/eval-coverage-constraints-integrity",
+      "claim": "REQUIRED EVALUATION-TOOL COVERAGE (4 of 4) — constraint compliance and evidence integrity: MAIN's tooling must provide (a) out-of-mask edit detection (sequence diff on chains C and B outside IMGT 105-117 incl. icodes; prior evaluator recorded framework coordinate regeneration as a declared deviation with sequence-level zero-edit still checked — keep that dual record); (b) structural validity checks: window CA-CA spacing <=4.2 A, chain pairing presence (C+B), declared CDR boundaries respected, no six-CDR expansion without a separate declared track; (c) antigen construct verification (L4F/N5D preserved on chain A, distinguishing the deposited construct from wild-type LCAT); (d) freeze-manifest tooling: hash+timestamp of candidate sequences/rankings pre-evaluation (sha256 manifest + eligibility flags; identity-to-native flagged, not silently passed); (e) reference-exposure ledger (public-reference status, test-manifest membership, which files/agents touched native data before/after freeze); (f) per-candidate record separation from dataset-level summaries (60-case aggregates appear only as labeled context rows).",
+      "basis": "interpretation",
+      "sources": [
+        "task_004 spec Design Constraints and Evaluation Metrics (sha256 bc41fada41f74d77d0ad8c34089e5fd5f7743ab57736a95bd5061b71383e800b)",
+        "masked_input_gate.json L4F/N5D and chain-mapping checks (sha256 e8592f06b6d116a84e06d913a625df0fd90f75b6735b76987f68313952c95c4e)",
+        "wf1__one_shot__5bv7_h3_000.json compliance fields (prior campaign metrics_rows; path cited)",
+        "MAIN_decisions_freeze_rules.md items 9-10 (sha256 0776dd0a03cb208235cd44c90f017149b099fe3f3409dd6f08c01778ccc9ed13)"
+      ],
+      "uncertainty": "None definitional; validity thresholds (4.2 A CA-CA) follow prior-campaign gates and must be re-declared in the fresh run config.",
+      "affected_stages": ["generation", "evaluation", "execution"],
+      "owner": "scout/MAIN",
+      "severity": "info",
+      "next_action": "Scout confirms MAIN-side scripting capability for these checks (lightweight, no GPU); MAIN applies them at the freeze gate and evaluation gate."
+    },
+    {
+      "finding_id": "benchmark/input-barrier-verified",
+      "claim": "The masked-input barrier for this case is already constructively verified by the audited 2026-11-19 gate record: mask = chain C IMGT 105-117 with insertion codes 111A-C/112A-C, 19 residues, 155 atom rows removed from the IMGT-numbered dataset source (sha256 bfaa5a0e...), all 11 gate checks pass (chain mapping heavy=C/light=B/antigen=A matches rabd_test.json index 0; L4F/N5D preserved; all other bytes unchanged). A fresh campaign must still rebuild and re-verify rather than copy the prior gate (per freeze-rules finding), but no new mask definition work is required — the mask token set and chain map are settled evidence, and the 60-entry RAbD test manifest (sha256 2d5ef8b5...) is locally held.",
+      "basis": "artifact_observed",
+      "sources": [
+        "masked_input_gate.json (sha256 e8592f06b6d116a84e06d913a625df0fd90f75b6735b76987f68313952c95c4e)",
+        "rabd_test.json 60-entry manifest, index 0 = 5bv7 (sha256 2d5ef8b569aa265b786b749be25496aee49144c412686c6016d1c471c084acd9)"
+      ],
+      "uncertainty": "The gate is prior-campaign evidence; its masked PDB (cd5ddffc...) must be regenerated freshly if the source file differs, and the re-verification must be a new gate record.",
+      "affected_stages": ["generation", "execution"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN re-runs the mask build + gate on the current dataset source and records the fresh gate before generation."
+    },
+    {
+      "finding_id": "benchmark/protocol-adoption-ready",
+      "claim": "This protocol is adoption-ready for the fresh campaign: it reuses the prior campaign's verified evaluation lineage (AbFlow evaluator commit df39b478800e5117d4e58cd08b714755ec3d6ad2; paper hash 5664d40b...; manifest hash 2d5ef8b5... — all re-verified this session) while binding the new campaign to per-metric variant IDs, cutoff declarations, freeze/unseal order and the aggregate-context framing. No scientific execution was performed in producing it. Remaining pre-execution decisions owned by MAIN: choose the CAAR contact cutoff (6.6 A paper-matched vs 5.0 A prior-evaluator) and record it; pin evaluator binary versions at run time; declare which tracks (Track-H3 only vs additional multi-CDR) will run.",
+      "basis": "interpretation",
+      "sources": [
+        "benchmark_protocol.md (sha256 0a1f62ad3dbe884d964cd776097a1eab5e5abeaf255411cd426494d1c70dca1a)",
+        "reference.md (sha256 7c8fc8f43e698fcf1b8f78adb46c5cfc2970fbed336e74820f88af878730d403)",
+        "comparison.md (sha256 5ceaa5ed525239223ae697613deb62808c83afb3fc44910b495d65c6cb4ae4b1)"
+      ],
+      "uncertainty": "None blocking; the RMSD-definition ambiguity is resolved operationally (three labeled variants) and cannot be resolved further from the v2 manuscript.",
+      "affected_stages": ["evaluation", "execution", "result_analysis", "result_review"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN records the cutoff and track decisions in the run config, then proceeds to masked-input rebuild + generation under the freeze rules."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_004_lcat_reference_fab_cdrh3_reconstruction/reference.md",
+      "sha256": "7c8fc8f43e698fcf1b8f78adb46c5cfc2970fbed336e74820f88af878730d403"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_004_lcat_reference_fab_cdrh3_reconstruction.md",
+      "sha256": "bc41fada41f74d77d0ad8c34089e5fd5f7743ab57736a95bd5061b71383e800b"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_004_lcat_reference_fab_cdrh3_reconstruction/comparison.md",
+      "sha256": "5ceaa5ed525239223ae697613deb62808c83afb3fc44910b495d65c6cb4ae4b1"
+    },
+    {
+      "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/abflow_v2.html",
+      "sha256": "5664d40b146f52ae0bf2b48661985c7b9c170a68941ed9f94d61f976d892e424"
+    },
+    {
+      "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/rabd_test.json",
+      "sha256": "2d5ef8b569aa265b786b749be25496aee49144c412686c6016d1c471c084acd9"
+    },
+    {
+      "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/masked_input/masked_input_gate.json",
+      "sha256": "e8592f06b6d116a84e06d913a625df0fd90f75b6735b76987f68313952c95c4e"
+    },
+    {
+      "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/phase3_eval/native_contact_set.json",
+      "sha256": "a7fe38e13f4ef8da71e970a1c56899134ecc1329802d62627c811ac8b091e83d"
+    },
+    {
+      "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_004_lcat_reference_fab_cdrh3_reconstruction/research/benchmark_protocol.md",
+      "sha256": "0a1f62ad3dbe884d964cd776097a1eab5e5abeaf255411cd426494d1c70dca1a"
+    },
+    {
+      "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/MAIN_decisions_freeze_rules.md",
+      "sha256": "0776dd0a03cb208235cd44c90f017149b099fe3f3409dd6f08c01778ccc9ed13"
+    }
+  ],
+  "blockers": [],
+  "next_action": "Coordinator forwards findings benchmark/eval-coverage-sequence-recovery, benchmark/eval-coverage-structural-metrics, benchmark/eval-coverage-interface-metrics and benchmark/eval-coverage-constraints-integrity (owner scout/MAIN) to the scout as the required evaluation-tool coverage; MAIN then rebuilds and re-verifies the masked input, freezes candidate sequences/rankings with hashes, and executes generation plus native-recovery evaluation under EP1-EP9 with per-variant RMSD labels and aggregate-context framing; no scientific execution was performed in this research phase."
+}

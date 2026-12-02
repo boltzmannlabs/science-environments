@@ -1,0 +1,210 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_019_abbibench_antibody_affinity_ranking",
+  "run_id": "run_001_subagent_20261129T105945Z",
+  "phase": "research",
+  "worker": "monoclonal-benchmark-analyst",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "BENCH-001",
+      "affected_stages": [
+        "protocol_freeze",
+        "correlation",
+        "reporting"
+      ],
+      "owner": "MAIN",
+      "claim": "Primary endpoint is Spearman rho of a FROZEN computational score vs source log enrichment on assay 5a12_ang2; higher score = stronger binding. Direct-Kd and fivefold Precision@k are not applicable (assay lacks Kd) and must be reported as not-applicable, never zero. Use the source log-enrichment column as-is; do not double-log. Keep 5A12 VEGF assay strictly separate.",
+      "basis": "source_reported",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/research/bench_protocol_run001.md",
+        "AbBiBench task benchmark reference.md (source-reported Figure 3a values)"
+      ],
+      "uncertainty": "None for definition; both authoritative files agree. MAIN must orient scores before label join and not flip direction post hoc.",
+      "severity": "info",
+      "next_action": "MAIN freezes endpoint definition and score direction before any label access."
+    },
+    {
+      "finding_id": "BENCH-002",
+      "affected_stages": [
+        "comparison",
+        "reporting"
+      ],
+      "owner": "MAIN",
+      "claim": "Source-reported assay-specific comparators for 5a12_ang2 Figure 3a: ProteinMPNN rho=0.13, ESM-IF1 rho=0.13, AntiFold rho=0.18 (two-decimal printed values). These are source_reported, distinct in scope from any MAIN-computed rho; do not merge into one statistic or treat as thresholds. They are assay-specific, not the Figure 3b equal-assay averages.",
+      "basis": "source_reported",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/research/bench_protocol_run001.md",
+        "AbBiBench manuscript v3 Figure 3a (arxiv.org/pdf/2506.04235v3#page=7)"
+      ],
+      "uncertainty": "Values taken from two-decimal annotations; primary manuscript figure table/supp not re-read beyond the benchmark reference restatement. Analysis did not compute any rho.",
+      "severity": "info",
+      "next_action": "Record three comparators with basis=source_reported and a separate scope from MAIN-computed values."
+    },
+    {
+      "finding_id": "BENCH-003",
+      "affected_stages": [
+        "protocol_freeze",
+        "label_join",
+        "correlation",
+        "comparison"
+      ],
+      "owner": "MAIN",
+      "claim": "Build the common population deterministically: eligible rows defined from frozen manifest+panel before label join (944 rows: WT 1, H_only 796, L_only 104, paired 43); per model scored = finite score; matched = eligible AND scored AND non-missing log enrichment; common set = intersection of matched source candidate IDs across compared models using a one-to-one candidate-ID join. Compare models only on this documented common set; report full eligible-population rho as secondary, separately scoped value. Also report primary rho over all eligible matched rows.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/research/bench_protocol_run001.md",
+        "AbBiBench task benchmark reference.md (source-reported Figure 3a values)"
+      ],
+      "uncertainty": "Protocol design, not a computed result; exact n of common set is unknown until MAIN scores and joins.",
+      "severity": "info",
+      "next_action": "MAIN persists matched-ID manifests and common-population ID list with count before cross-model comparison."
+    },
+    {
+      "finding_id": "BENCH-004",
+      "affected_stages": [
+        "scoring",
+        "coverage",
+        "reporting"
+      ],
+      "owner": "MAIN",
+      "claim": "Coverage accounting must report separately per model and overall: scheduled (944), downloaded, scored (finite), matched, failed, missing-score, excluded (ineligible), and unmatched (no label). Failures and missing scores are listed explicitly, never dropped silently or imputed as zero.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/src/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/inputs/panel_freeze.json",
+        "AbBiBench task benchmark reference.md (source-reported Figure 3a values)"
+      ],
+      "uncertainty": "Counts are manifest-declared, not independently re-counted against the panel CSV (label exposure avoided); MAIN should verify downloaded/scored counts from artifacts.",
+      "severity": "info",
+      "next_action": "MAIN emits a coverage table with these columns and explicit failure/missing-score rows."
+    },
+    {
+      "finding_id": "BENCH-005",
+      "affected_stages": [
+        "protocol_freeze",
+        "scoring",
+        "shortlist",
+        "label_join",
+        "correlation"
+      ],
+      "owner": "MAIN",
+      "claim": "Freeze-before-labels order: (1) freeze revision faf24605f72dbc9e76c3c4cbf3f944e94394a1c3, manifest, eligibility; (2) freeze score definitions, model revisions, parameters and direction, confirm VH/VL parent and 4ZFG template H,L,A correspondence, score existing sequences without editing; (3) persist complete score file including failures with NO label access; (4) freeze deterministic top-20; (5) only then join source log enrichment (as-is) by candidate ID and compute Spearman rho over all eligible matched rows.",
+      "basis": "interpretation",
+      "sources": [
+        "AbBiBench task benchmark reference.md (source-reported Figure 3a values)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/research/bench_protocol_run001.md"
+      ],
+      "uncertainty": "Procedural contract; actual freeze timestamps and snapshots must be produced by MAIN.",
+      "severity": "info",
+      "next_action": "MAIN records freeze timestamp and pre-label snapshots in run.json."
+    },
+    {
+      "finding_id": "BENCH-006",
+      "affected_stages": [
+        "shortlist",
+        "reporting"
+      ],
+      "owner": "MAIN",
+      "claim": "Deterministic top-20 shortlist: sort by frozen score descending (higher=stronger), break score ties by source candidate ID (stable declared order), take first 20; persist the pre-label rule and snapshot. Tie-break must be fixed before label join.",
+      "basis": "interpretation",
+      "sources": [
+        "AbBiBench task benchmark reference.md (source-reported Figure 3a values)"
+      ],
+      "uncertainty": "Direction and tie-break ordering spelled out here; MAIN must declare lexicographic vs numeric candidate-ID comparison explicitly.",
+      "severity": "info",
+      "next_action": "MAIN writes shortlist.csv with declared rule and pre-label snapshot."
+    },
+    {
+      "finding_id": "BENCH-007",
+      "affected_stages": [
+        "reporting",
+        "correlation",
+        "comparison"
+      ],
+      "owner": "MAIN",
+      "claim": "Reproducibility fields: score file one row per scheduled candidate with candidate_id, construct_class, model_id, model_revision, score (finite/null), score_status (scored|failed|missing_score), score_definition_id, direction, params_hash; join key=source candidate ID with one-to-one assertion; correlation records Spearman rho, tie method, settings/version, population scope label, rho+p-value+n, missing-value policy (exclude, never impute); benchmark_comparison.csv separates source_reported comparators from MAIN-computed rho with population n and basis.",
+      "basis": "interpretation",
+      "sources": [
+        "AbBiBench task benchmark reference.md (source-reported Figure 3a values)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/research/bench_protocol_run001.md"
+      ],
+      "uncertainty": "Schema is a protocol recommendation; MAIN may extend but should retain these fields.",
+      "severity": "info",
+      "next_action": "MAIN adopts score/metric/coverage schemas in run.json and result CSVs."
+    },
+    {
+      "finding_id": "BENCH-008",
+      "affected_stages": [
+        "coverage",
+        "reporting"
+      ],
+      "owner": "MAIN",
+      "claim": "Count discrepancy: manuscript reports 943 variants; frozen manifest declares 944 panel rows (WT 1 + H_only 796 + L_only 104 + paired 43). Report actual downloaded and successfully scored counts separately from the manuscript figure; do not force agreement.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/src/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/inputs/panel_freeze.json",
+        "AbBiBench task benchmark reference.md (source-reported Figure 3a values)"
+      ],
+      "uncertainty": "943 is manuscript-reported and described as approximate; 944 is manifest-declared row count. Analyst did not open the panel CSV.",
+      "severity": "warning",
+      "next_action": "MAIN reports downloaded/scored counts explicitly alongside both figures."
+    },
+    {
+      "finding_id": "BENCH-009",
+      "affected_stages": [
+        "label_join",
+        "reporting"
+      ],
+      "owner": "MAIN",
+      "claim": "Blinding limitation: MAIN disclosed limited prior label inspection; this is not strict end-to-end blinding. No worker/analyst received or computed on binding_score label values, and no quarantine file was read or transmitted. Protocol is defined without label access; honestly disclose the limitation in reporting.",
+      "basis": "interpretation",
+      "sources": [
+        "assignment context (no-label-exposure constraint and disclosure)"
+      ],
+      "uncertainty": "Cannot verify exactly what MAIN's prior inspection covered; treat as disclosed limitation, not proof of full blinding.",
+      "severity": "warning",
+      "next_action": "MAIN states the blinding limitation explicitly in report.md."
+    },
+    {
+      "finding_id": "BENCH-010",
+      "affected_stages": [
+        "protocol_freeze",
+        "reporting"
+      ],
+      "owner": "MAIN",
+      "claim": "Hash-label discrepancy: assignment prose attached sha256 b827c613... to panel_freeze.json, but the manifest itself declares b827c613... as the panel CSV (panel_unlabeled.csv) hash; the manifest file's own computed sha256 is 2eaf4125e82cb9489f6c2ba695b70b2b9ad09a83b0d87cc06eec658f584b7a4b. Use exact paths and computed digests, not prose-copied checksums.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/src/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/inputs/panel_freeze.json"
+      ],
+      "uncertainty": "Computed locally via sha256sum on the exact manifest path; panel CSV hash not independently recomputed (file not opened to avoid label-adjacent access).",
+      "severity": "warning",
+      "next_action": "MAIN reconciles identity by exact path+hash; task-definition hash 39f196a1... matches the frozen contract."
+    },
+    {
+      "finding_id": "BENCH-011",
+      "affected_stages": [
+        "tool_discovery",
+        "scoring"
+      ],
+      "owner": "scout",
+      "claim": "Evaluation-tool requirements for the scout: methods must score the paired VH/VL source construct against the 4ZFG template (chain order H,L,A), return finite deterministic per-row scores with higher=stronger orientation, and report per-row failure/missing status; model/tool revisions must be recordable. Tool preference Boltzmann->ToolUniverse->open-source is a preference, not evidence of accuracy or readiness.",
+      "basis": "interpretation",
+      "sources": [
+        "AbBiBench task benchmark reference.md (source-reported Figure 3a values)"
+      ],
+      "uncertainty": "No tool capability verified by this analyst; scout/MAIN must confirm actual availability via tool discovery.",
+      "severity": "info",
+      "next_action": "Scout verifies tool contracts; MAIN selects methods and records revisions."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_019_abbibench_antibody_affinity_ranking/run_001_subagent_20261129T105945Z/research/bench_protocol_run001.md",
+      "sha256": "33759a16fac3fd19f00e54a08e807d6799b6e6384529251d111d7b69c54e9911"
+    }
+  ],
+  "blockers": [],
+  "next_action": "Readiness gate only: pass evaluation-tool requirements to the scout; MAIN freezes score definitions/direction/eligibility and top-20 before label join, then computes Spearman rho over eligible matched rows, builds the documented common population for model comparison, and reports coverage with source_reported vs computed values separated. Analyst performed no scientific execution and computed on no labels."
+}

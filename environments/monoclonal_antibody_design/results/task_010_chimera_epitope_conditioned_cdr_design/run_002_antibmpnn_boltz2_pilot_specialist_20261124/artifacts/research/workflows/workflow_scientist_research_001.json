@@ -1,0 +1,300 @@
+{
+ "schema_version": "2.0",
+ "task_id": "task_010_chimera_epitope_conditioned_cdr_design",
+ "run_id": "research_001",
+ "phase": "research",
+ "worker": "antibody-workflow-scientist-v2",
+ "native_run_id": "sa-0-05d66b46",
+ "parent_native_run_id": "sa-0-a61b0a87",
+ "status": "completed",
+ "scientific_execution_performed": false,
+ "findings": [
+  {
+   "finding_id": "WF-001",
+   "claim": "Shared preparation stage graph P0-P4 (inputs to BOTH workflows; perform exactly once, reuse by input/tool/settings identity): P0 input_acquisition -- download chimera-bench-v1.0.zip (878,617,649 B) from https://zenodo.org/api/records/20598827/files/chimera-bench-v1.0.zip/content, verify md5 f9c8d890f1a219ac60dec7b2184ed799 (no sha256 published upstream), extract; git clone mansoor181/chimera-bench @ c0ada2ff045e1622ef39e4a25db34724813f378a into env root (pip install -e only if MAIN's interpreter needs the package importable; retain unmodified). P1 subset_freeze -- adopt Tier A = 75 complexes (artifact subset_tierA_cap300k.txt, sha256 95123ed8...) as the frozen evaluation scope (fallback Tier B = 120, same rule); record the 75 IDs in run.json. P2 mapping_tables -- from each complex_features/{id}.pt build and freeze per-target tables: PDB chain -> VH/VL/Ag roles, IMGT cdr_masks indices for CDR-H3 (IMGT 105-117 boundaries; Chothia fallback ONLY on length mismatch per harness auto-detect), heavy_ca/light_ca/antigen_ca arrays, disulfide Cys positions, native CDR-H3 sequence held in evaluator custody only. P3 selection_freeze -- BM-007 pre-scoring rule applied verbatim (see WF-009). P4 converter_build -- the candidate->prediction adapter (WF-010) plus its validation against retained source copies + sample_data, labeled 'reimplementation, validated' only after parity passes. Outputs: prepared subset workspace, mapping tables, freeze artifact, converter. All CPU-only (<1 GB RAM, biopython 1.78 + numpy in diffab env); no GPU lock needed.",
+   "basis": "interpretation",
+   "affected_stages": [
+    "input_acquisition",
+    "subset_freeze",
+    "mapping_tables",
+    "selection_freeze",
+    "converter_build"
+   ],
+   "owner": "MAIN",
+   "severity": "info",
+   "sources": [
+    "antigen_research_001.json (ANT-001..ANT-009)",
+    "metric_protocol_research_001.md sections 1-3",
+    "benchmark_analyst_research_001.json (BM-001..BM-010)"
+   ],
+   "uncertainty": "Complex-feature .pt key inventory is taken from loader/CONTRIBUTING code paths and must be re-confirmed on the extracted archive before pipeline code freezes on it (ANT-003).",
+   "next_action": "MAIN executes P0-P4 once before either generation stage and reuses the outputs across both workflows."
+  },
+  {
+   "finding_id": "WF-002",
+   "claim": "WORKFLOW W1 'diffab_codesign_h3' (run_001_diffab_codesign_h3; verdict READY). Hypothesis: bound-pose complex-diffusion co-design -- a diffusion model conditioned on the ANTIGEN plus the placed native framework, regenerating CDR-H3 sequence AND structure jointly in the bound complex, recovers epitope-specific loop geometry better than sequence-only redesign (direct test of the CHIMERA masked-reconstruction objective with a same-family generator: the benchmark itself ships baselines/diffab). Stage graph: S1 diffab_design [P0-P4] -> designed PDBs; S2 convert+validate [S1] -> prediction .pt files; S3 prescreen (OPTIONAL, evidence-side, non-comparator) [S2] -> boltz2 ipTM triage; S4 official evaluation [S2 + freeze artifact] -> per-complex metrics + aggregates; S5 package [S4] -> results bundle. S1: cwd /home/boltzmann10/Dileep_kumar/Rabies/design_setup/tool_repos/diffab (design_pdb.py must run from repo root; not pip-installed), conda run -n diffab python design_pdb.py <complex.pdb> --heavy <H> --light <L> -c <run-local copy of configs/test/codesign_single.yml edited to mode-appropriate cdrs:[H_CDR3] only, checkpoint ./trained_models/codesign_single.pt, num_samples K, fixed seed> -o <out_root> -s <seed> -b <batch>. Batched per-PDB; ~1-3 s/sample GPU class (prior sibling: 16 multicdrs samples in 37 s at batch 8 on this 3090); VRAM ~few GB, RAM <4 GB; GPU heavy -> scheduler holds shared_gpu_stage.lock, script must NOT re-acquire. DiffAb samples native CDR length by default -> loop-length violations should be absent; any length-changing output gets sequence metrics only. S2-S4 per WF-009/WF-010. Primary comparison row: our DiffAb Tier A vs published diffab epitope_group H3 row (see WF-006).",
+   "basis": "artifact_observed",
+   "affected_stages": [
+    "workflow:diffab_codesign_h3/S1_diffab_design",
+    "workflow:diffab_codesign_h3/S2_convert_validate",
+    "workflow:diffab_codesign_h3/S3_prescreen_boltz2",
+    "workflow:diffab_codesign_h3/S4_official_evaluation",
+    "workflow:diffab_codesign_h3/S5_package"
+   ],
+   "owner": "MAIN",
+   "severity": "info",
+   "sources": [
+    "tool_scout_research_001.json (TOOL-010-R1-001)",
+    "evaluation_tool_notes.md section 1",
+    "diffab repo design_pdb.py + diffab/tools/runner/design_for_pdb.py (args_from_cmdline: pdb_path, --heavy, --light, --config, --out_root, --seed, --batch_size)",
+    "diffab configs/test/codesign_single.yml (mode single_cdr, cdrs list, num_samples, seed)"
+   ],
+   "uncertainty": "Codesign_single H_CDR3-only behavior on non-SAbDab-curated inputs is expected (design_pdb.py is DiffAb's generic complex entrypoint) but unproven until first complexes run; ANARCI renumbering of exotic PDBs can fail per-complex (count as generation failure with recorded reason). VRAM estimate is a scout estimate, not a measurement.",
+   "next_action": "MAIN pilots S1 on the first 3 Tier A complexes, then executes the full 75."
+  },
+  {
+   "finding_id": "WF-003",
+   "claim": "WORKFLOW W2 'antibmpnn_fixbb_boltz2_h3' (run_002_antibmpnn_fixbb_boltz2_h3; verdict CONDITIONAL on MAIN qualification of AntiBMPNN env+entrypoint, pattern already sibling-proven). Hypothesis (distinct from W1): fixed-backbone sequence redesign -- the native bound CDR-H3 backbone geometry is kept exactly, an inverse folder proposes the epitope-conditioned sequence under fixed-frame constraints, and an INDEPENDENT structure predictor (Boltz-2) regenerates/validates the designed complex without ever seeing the native loop as generation input. This separates the sequence-design question from the structure-generation question that W1 entangles, and its Boltz-2 arm yields an independent interface-confidence endpoint W1 lacks. Stage graph: S1 prep_fixed_backbone [P0-P4] -> per-target complex with CDR-H3 marked designable, all other positions fixed; S2 antibmpnn_design [S1] -> K designed VH/VL sequences on the fixed backbone (conda env abmpnn_gpu; AntiBMPNN fixed-backbone redesign on the placed complex, per-residue designable mask = CDR-H3 only; sibling tasks 002/008/009/013 used this env -- exact entrypoint to be pinned at qualification); S3 boltz2_complex_prediction [S2] -> predicted complex structure + ipTM/PAE per candidate: cwd any, /home/boltzmann10/anaconda3/envs/struct-filter/bin/boltz predict <yaml> --model boltz2 --checkpoint ~/.boltz/boltz2_conf.ckpt --recycling_steps 3 --sampling_steps 200 --diffusion_samples 1 --max_parallel_samples 1, gated on >=18 GiB free VRAM per launch, serialized via shared_gpu_stage.lock (scheduler-held; no re-acquire), one complex at a time; S4 convert+validate -- pred_coords = Boltz-2-predicted antibody CA in native complex frame (Kabsch-align on framework CA before loop extraction, recorded); pred_ab_full = full predicted antibody CA; S5 official evaluation (same harness as W1); S6 package. Resources: S2 CPU/GPU-light (proteinmpnn-class), S3 heavy GPU within 24 GB (sibling-proven on Fv+antigen scale; runtime grows with antigen size). Ordering rule for S-shortlist: AntiBMPNN's own sequence log-likelihood.",
+   "basis": "interpretation",
+   "affected_stages": [
+    "workflow:antibmpnn_fixbb_boltz2_h3/S1_prep_fixed_backbone",
+    "workflow:antibmpnn_fixbb_boltz2_h3/S2_antibmpnn_design",
+    "workflow:antibmpnn_fixbb_boltz2_h3/S3_boltz2_complex_prediction",
+    "workflow:antibmpnn_fixbb_boltz2_h3/S4_convert_validate",
+    "workflow:antibmpnn_fixbb_boltz2_h3/S5_official_evaluation",
+    "workflow:antibmpnn_fixbb_boltz2_h3/S6_package"
+   ],
+   "owner": "MAIN",
+   "severity": "info",
+   "sources": [
+    "tool_scout_research_001.json (TOOL-010-R1-003, TOOL-010-R1-007)",
+    "evaluation_tool_notes.md sections 2 and 6"
+   ],
+   "uncertainty": "AntiBMPNN was probed for env existence only -- entrypoint, weights and fixed-backbone flag semantics are unqualified (TOOL-010-R1-007); a short MAIN qualification (one known complex, compare runtime and output sanity) is required before run_002 is marked ready. Boltz-2 predicted-loop RMSD to native is expected worse than co-design on loop geometry but its independent-confidence endpoint is the scientific point of the branch; exact per-complex runtime unmeasured.",
+   "next_action": "MAIN qualifies AntiBMPNN (env abmpnn_gpu) with a 1-complex pilot, then runs W2 on the same 75-complex Tier A frozen subset."
+  },
+  {
+   "finding_id": "WF-004",
+   "claim": "Distinctness statement: W1 and W2 differ in design hypothesis, method family AND validation approach, not merely tool or seed. W1 = generative diffusion co-design of sequence+structure conditioned on antigen and bound pose (single-tool, native-frame). W2 = fixed-backbone inverse-folding sequence design + INDEPENDENT Boltz-2 complex re-prediction (two-stage, decoupled). Different information flows into each candidate (W2's design stage never samples structure; its structure comes from a predictor that never saw the native CDR-H3), different candidate-ordering scores (diffusion likelihood vs AntiBMPNN log-likelihood), and different side-evidence (W2 adds ipTM/PAE per candidate; W1's optional S3 adds the same endpoint on a diffusion-designed pose, which is why S3 is shared-optional rather than a differentiator). A renamed tool, changed seed, or K variation alone was explicitly NOT counted as distinct.",
+   "basis": "interpretation",
+   "affected_stages": [
+    "workflow:diffab_codesign_h3",
+    "workflow:antibmpnn_fixbb_boltz2_h3"
+   ],
+   "owner": "antibody-workflow-scientist-v2",
+   "severity": "info",
+   "sources": [
+    "monoclonal-workflow-portfolio skill (distinctness criteria)",
+    "tool_scout_research_001.json (TOOL-010-R1-001/003/007)"
+   ],
+   "uncertainty": "None material; distinctness is a design-property claim, not an empirical result.",
+   "next_action": "MAIN records both run_ids as separate workflows in its task ledger with the shared P0-P4 preparation linked once."
+  },
+  {
+   "finding_id": "WF-005",
+   "claim": "Readiness evidence and resource estimates per heavy stage (budget: RTX 3090 24,576 MiB total, ~10 GB free RAM binding; snapshot 24,116 MiB free GPU / ~11 Gi avail RAM / swap 7.7-8.0 Gi used at 2026-11-24 check): [DiffAb design_pdb.py codesign_single] READY -- repo /home/boltzmann10/Dileep_kumar/Rabies/design_setup/tool_repos/diffab @ c3e2966601bf8025025ab87717b31b08fdd4834e, conda env diffab (Python 3.8.20, torch 1.12.1+cu11.3, CUDA available), weights present+hashed (codesign_single.pt sha256 53d1c240020ce87c0d2a8f552accb41415106f1d26a8c8701076d76bde81a21e); est. few GB VRAM / <4 GB RAM / ~1-3 s per sample; holds shared_gpu_stage.lock via scheduler. [Boltz-2 2.2.1] READY -- binary /home/boltzmann10/anaconda3/envs/struct-filter/bin/boltz, ckpt /home/boltzmann10/.boltz/boltz2_conf.ckpt (2,286,561,469 B, sha256 090e82ac8c92f5e943fa1b39e7410a44027bea7243c0bbb3caa67a77fc1428e1); single-sample settings fit 24 GB one-complex-at-a-time (>=18 GiB free-VRAM gate per launch); holds shared_gpu_stage.lock; CPU footprint moderate. [AntiBMPNN] CONDITIONAL -- env abmpnn_gpu exists, used by sibling tasks 002/008/009/013; entrypoint/weights unqualified here; CPU/light-GPU. [AntiBMPNN->IgDesign swap-in] CONDITIONAL -- /home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign, ckpts igdesign_acvr2b_holdout.ckpt (11,506,422,598 B, sha256 7aa89778...) ONLY via the task_014 run_002 run_igdesign_mmap.py mmap/fp16 pattern: patch torch.load map_location='cuda:0', ESM base fp16 low_cpu_mem_usage=True, model.half(); peak ~17.5 GB VRAM, CPU within ~10 GB free RAM; fp16 parity unestablished and ACVR2B-holdout transfer to arbitrary CHIMERA antigens uncharacterized. [Evaluator] READY (CPU) -- pinned-commit clone after P0, or local snapshot /home/boltzmann10/NAGAJYOTHI/audited_benchmarks_20261109/chimera-bench (not a git tree; commit pin unverifiable locally -> prefer fresh clone of c0ada2f); biopython 1.78 + numpy in diffab env. All GPU stages serialized through /home/boltzmann10/MONOCLONAL_SUBAGENT/shared_gpu_stage.lock held by the ledger scheduler; stage scripts must NOT re-acquire it (task_002 run_004 double-acquire deadlock); heavy-RAM stages via shared_ram_stage.lock likewise.",
+   "basis": "artifact_observed",
+   "affected_stages": [
+    "workflow:diffab_codesign_h3/S1_diffab_design",
+    "workflow:antibmpnn_fixbb_boltz2_h3/S2_antibmpnn_design",
+    "workflow:antibmpnn_fixbb_boltz2_h3/S3_boltz2_complex_prediction",
+    "evaluation"
+   ],
+   "owner": "MAIN",
+   "severity": "info",
+   "sources": [
+    "tool_scout_research_001.json (TOOL-010-R1-001..004, TOOL-010-R1-006/007)",
+    "evaluation_tool_notes.md sections 1-3"
+   ],
+   "uncertainty": "VRAM/RAM figures are scout estimates or instantaneous snapshots, not per-stage measurements; free memory may change before MAIN execution. IgDesign fp16 outputs are not fp32-verified.",
+   "next_action": "MAIN preflights each heavy stage on 1-3 complexes and records measured VRAM/RAM in execution records before full runs."
+  },
+  {
+   "finding_id": "WF-006",
+   "claim": "Comparator strategy: MEAN and RAAD are NOT locally executable (TOOL-010-R1-005), so no local MEAN/RAAD rerun is possible without a separately approved clone+download; the executed comparison therefore uses published source-reported rows scoped-labeled per BM-008: MEAN (AAR 0.42+/-0.15, CAAR 0.21+/-0.23, RMSD 2.01+/-0.89 A, Fnat 0.48+/-0.31, DockQ 0.63+/-0.21, EpiF1 0.67+/-0.29), RAAD (0.38+/-0.13, 0.21+/-0.23, 1.95+/-0.87, 0.49+/-0.30, 0.64+/-0.21, 0.67+/-0.27), AND -- because W1 re-runs the same method family the benchmark itself evaluated -- the published diffab epitope_group H3 row (verified in the retained frozen-commit leaderboard.csv: AAR 0.22+/-0.12, CAAR 0.11+/-0.18, RMSD 2.64+/-1.19, Fnat 0.48+/-0.32, DockQ 0.58+/-0.23, EpiF1 0.56+/-0.27, n_liab 0.62+/-0.77) giving W1 a method-matched comparator. Every delta vs published values on the 75-complex Tier A subset carries BOTH mandatory labels: scope-mismatched context (75 vs 292 complexes) and K-mismatch caveat (published runs effectively single-generation best-of-K; our K per WF-009). A local same-subset rerun comparator is achievable WITHOUT MEAN/RAAD by scoring the trivial 'native CDR-H3 copied through the converter' reference reconstruction through the identical harness path (reconstruction-parity control, clearly labeled non-official, NOT a leaderboard method).",
+   "basis": "artifact_observed",
+   "affected_stages": [
+    "benchmark_comparison"
+   ],
+   "owner": "MAIN",
+   "severity": "warning",
+   "sources": [
+    "tool_scout_research_001.json (TOOL-010-R1-005)",
+    "benchmark_analyst_research_001.json (BM-002, BM-008)",
+    "antigen_research_001.json (ANT-007)",
+    "evidence_001/repo_leaderboard.csv (frozen-commit diffab epitope_group H3 row, verified in this assignment)"
+   ],
+   "uncertainty": "Published rows aggregate the full 292-complex test set at their own (effectively K=1) generation; they are context, not matched-improvement evidence. If MAIN later approves MEAN/RAAD local clones, comparator strength upgrades but is NOT required for a valid executed comparison given the method-matched diffab row.",
+   "next_action": "MAIN assembles benchmark_comparison.csv with MEAN/RAAD/diffab published rows (scope+K caveats) plus the native-reconstruction parity control; decides separately on any MEAN/RAAD clone approval."
+  },
+  {
+   "finding_id": "WF-007",
+   "claim": "Controls (identical across W1/W2, frozen before scoring): (1) protected-region verification -- framework residues of BOTH chains and the full VL identical to reference, disulfide Cys preserved, all sequence edits confined to the CDR-H3 IMGT mask from source cdr_masks (EP-10/EP-13); (2) per-target chain/residue mapping table (PDB chain -> VH/VL/Ag, concat(heavy_ca, light_ca) antibody order, antigen separate) recorded and checked before evaluator invocation (EP/BM-006); (3) dedup on exact CDR-H3 sequence string identity with each removal logged; exclusion taxonomy applied verbatim: protected-region edit, loop-length violation, disulfide disruption, steric clash (FAIL if any non-H heavy-atom pair < 2.0 A between Ab-Ag or within the designed structure, excluding same/sequentially-adjacent residues -- task-local addition, labeled as such), duplicate, generation failure (EP-10..EP-13); (4) length-changing designs receive sequence metrics ONLY, excluded from RMSD/Fnat/DockQ/epitope with recorded reason; (5) native CDR-H3 sequence/structure exists ONLY inside the evaluator -- generation and ordering never see it (leakage control); (6) single evaluator invocation over all candidates with identical cutoffs (CA-CA 8.0 A), identical pred_ab_full construction and IMGT numbering; (7) native-reconstruction parity control (WF-006) run through the same converter+harness to validate the adapter itself.",
+   "basis": "interpretation",
+   "affected_stages": [
+    "workflow:diffab_codesign_h3/S2_convert_validate",
+    "workflow:antibmpnn_fixbb_boltz2_h3/S4_convert_validate",
+    "evaluation",
+    "benchmark_comparison"
+   ],
+   "owner": "MAIN",
+   "severity": "info",
+   "sources": [
+    "metric_protocol_research_001.md sections 5-6",
+    "benchmark_analyst_research_001.json (BM-006, BM-009, BM-010)"
+   ],
+   "uncertainty": "The 2.0 A clash threshold is a task-local convention (not a published CHIMERA criterion) and must not be presented as one; both-empty-mask epitope edge case scores 1.0 in source code (kept for comparability).",
+   "next_action": "MAIN implements EP-10..EP-13 as validity gates feeding the exclusion log; result reviewer audits the freeze artifact and exclusion log."
+  },
+  {
+   "finding_id": "WF-008",
+   "claim": "Per-stage same-operation alternatives (objective preserved, compatible replacements -- prospective protocol amendments must be qualified and labeled by MAIN before substitution, never silently swapped after seeing outcomes): [W1-S1 design] codesign_single (H3-only co-design, primary) <-> codesign_multicdrs with cdrs restricted to [H_CDR3] (same repo/env, weights codesign_multicdrs.pt sha256 692113b6..., identical readiness class; paper-benchmark diffab baseline family) <-> abopt_singlecdr; if DiffAb itself fails at scale: AntiBMPNN fixed-backbone + Boltz-2 structure_pred-style regeneration (converges to W2's method family, declared as such), or RFantibody (rfantibody env; de novo H3/epitope motif design -- adjacent objective, needs MAIN qualification), or IgDesign via the task_014 run_002 run_igdesign_mmap.py memory-safe fp16 pattern (17.5 GB VRAM peak; conditional). [W2-S2 sequence design] AntiBMPNN <-> ProteinMPNN (proteinmpnn env) <-> IgDesign (conditional, same mmap/fp16 constraint). [W2-S3 structure prediction] Boltz-2 conf <-> Boltz-2 aff checkpoint (unverified for this use) <-> ESMFold (sibling-proven env; gives per-domain confidence, no complex ipTM). [Evaluator] pinned-commit clone <-> validated reimplementation labeled 'reimplementation, validated' (only if the clone cannot run). A valid negative result (e.g. W2 loop RMSD worse than W1) is a scientific outcome, not a tool failure demanding replacement.",
+   "basis": "interpretation",
+   "affected_stages": [
+    "workflow:diffab_codesign_h3/S1_diffab_design",
+    "workflow:antibmpnn_fixbb_boltz2_h3/S2_antibmpnn_design",
+    "workflow:antibmpnn_fixbb_boltz2_h3/S3_boltz2_complex_prediction",
+    "evaluation"
+   ],
+   "owner": "MAIN",
+   "severity": "info",
+   "sources": [
+    "tool_scout_research_001.json (TOOL-010-R1-001, TOOL-010-R1-003/004/007, TOOL-010-R1-010)",
+    "evaluation_tool_notes.md sections 1-6"
+   ],
+   "uncertainty": "AntiBMPNN/ProteinMPNN/RFantibody/ESMFold readiness is env-existence-level only (sibling-proven patterns, not qualified for THIS task's construct); IgDesign fp16 parity and holdout-transfer are uncharacterized.",
+   "next_action": "MAIN qualifies a replacement only after the primary tool actually fails or produces invalid outputs, and records the amendment as a prospective protocol change linking the failed attempt."
+  },
+  {
+   "finding_id": "WF-009",
+   "claim": "K choice and frozen pre-scoring selection rule (BM-007 applied verbatim, with this portfolio's K decision): K=1 per target per workflow for comparator parity (published MEAN/RAAD comparison is effectively single-generation; leaderboard best_* at K=1 equals the single design -- ANT-006), seed fixed and recorded (suggested seed 2022 to mirror the DiffAb shipped default; any fixed value legal if recorded pre-scoring). ORDER: generate exactly K candidates per target BEFORE any native-reference scoring; dedup on exact CDR-H3 sequence string (removals logged); shortlist ordering ONLY by the design method's own emitted score (DiffAb: diffusion model likelihood; AntiBMPNN: sequence log-likelihood), ties by deterministic generation order (seed+index); native CDR-H3, interface metrics and antigen-contact scores barred from ordering; exclusions recorded per taxonomy; then K, seed, dedup rule, ordering rule, exclusion taxonomy and the ORDERED candidate list (CDR-H3 sequences + design scores) are hashed into a freeze artifact BEFORE the evaluator runs. At K=1 model-ranked top-1 IS the single design; it is still reported separately from any best-of-K summary, and if MAIN later raises K it must be applied uniformly to every method on the same subset and recorded pre-scoring. One freeze artifact per workflow (permutations are NOT scientifically distinct).",
+   "basis": "interpretation",
+   "affected_stages": [
+    "selection_freeze",
+    "workflow:diffab_codesign_h3/S4_official_evaluation",
+    "workflow:antibmpnn_fixbb_boltz2_h3/S5_official_evaluation",
+    "result_review"
+   ],
+   "owner": "MAIN",
+   "severity": "warning",
+   "sources": [
+    "benchmark_analyst_research_001.json (BM-007)",
+    "metric_protocol_research_001.md section 3",
+    "antigen_research_001.json (ANT-006)"
+   ],
+   "uncertainty": "Published-K is inferred (single-generation evidence: test_metrics.csv floats round exactly to leaderboard; CONTRIBUTING frames extra files as optional) -- K-mismatch caveat is mandatory on all published-value deltas regardless.",
+   "next_action": "MAIN writes both freeze artifacts (one per workflow) and records their sha256 in run.json before any evaluator invocation."
+  },
+  {
+   "finding_id": "WF-010",
+   "claim": "Candidate conversion plan (raw tool output -> chimera-bench prediction .pt, per frozen-commit CONTRIBUTING.md verified in this assignment): for each candidate write ONE .pt per complex: {complex_id: str '{pdb}_{H}_{L}_{Ag}' matching the split; pred_sequence: str = designed heavy + light concatenated one-letter (full VH+VL, framework identical by design); pred_coords: np.ndarray (N,3) = predicted CA coordinates, length == len(pred_sequence) -- for W1 take the DiffAb-designed full antibody CA in the output complex PDB (DiffAb returns the whole complex in the native frame); for W2 take the Boltz-2-predicted antibody CA Kabsch-aligned to the native complex frame on FRAMEWORK CA before loop extraction (alignment recorded); pred_ab_full_coords: (N_ab,3) = full antibody CA used for contacts/DockQ = designed loop inserted into otherwise-native antibody CA per source convention, with the harness >10 A Kabsch pre-alignment rule left to the harness; cdr_type field per evaluator expectations when the harness path requires it (harness reads CDR scope from --cdr-type H3 + source masks, not from the file)}. Save with torch.save (numpy arrays; evaluator loads weights_only=False -- only ever evaluate self-generated files). Validation: (a) native-reconstruction parity control through the identical converter must reproduce known-recovery values within tolerance before any designed candidate is scored; (b) length checks: len(pred_coords)==len(pred_sequence), CDR-H3 loop length == native for comparator metrics. K files per complex share the same complex_id.",
+   "basis": "artifact_observed",
+   "affected_stages": [
+    "converter_build",
+    "workflow:diffab_codesign_h3/S2_convert_validate",
+    "workflow:antibmpnn_fixbb_boltz2_h3/S4_convert_validate",
+    "evaluation"
+   ],
+   "owner": "MAIN",
+   "severity": "info",
+   "sources": [
+    "evidence_001/repo_CONTRIBUTING.md (prediction format table + example torch.save dict, verified sha256 aaa92ef3...)",
+    "metric_protocol_research_001.md sections 1-2",
+    "antigen_research_001.json (ANT-003/004/005)"
+   ],
+   "uncertainty": "The harness (baselines path) may expect its own per-baseline wrapper conventions beyond the CONTRIBUTING dict (e.g. mean_chimera_evaluate.py wrapper); MAIN must run the parity control to catch any key mismatch before bulk conversion. pred_coords for W2 is a predictor output -- its loop-geometry comparability to co-designed loops is part of what W2 measures.",
+   "next_action": "MAIN builds the converter in src/<task_id>/<run_id>/code/, validates with the parity control, and freezes it as artifact P4."
+  },
+  {
+   "finding_id": "WF-011",
+   "claim": "Environment-contract file layout for MAIN's execution runs (ENVIRONMENT_SPEC.md + src/readme.md + results/README.md + benchmark/README.md + tasks/README.md ALL read successfully under this worker's grants -- no denial; ENVIRONMENT_SPEC.md sha256 13ab42a290732b930361ca5f7c6ab67a81b24a43bb62c10a9130d7d69a4c6e47): per workflow, run_id = ordinal + descriptive method name -- run_001_diffab_codesign_h3 (W1) and run_002_antibmpnn_fixbb_boltz2_h3 (W2): configs/task_010_chimera_epitope_conditioned_cdr_design/<run_id>.json (five Agent-Scientist keys: use_subagent, llm_model, llm_version, tokens_used{input_output,cache_reads}, time_budget{minutes}); src/task_010_chimera_epitope_conditioned_cdr_design/<run_id>/{workflow.md (method, input prep, constraints, stages, selection criteria), run.yaml (identity/state/lineage/config links/manifest metadata), code/ (driver scripts, converter, evaluator invocation, run-local codesign_single.yml copy), inputs/saved_artifacts.csv (inventory with paths/roles/sizes/sha256) + execution_records/{full_config.json, tool_details.json, run_files.csv, observable_events.jsonl}, logs/{agent_scientist_log.md, execution_summary.md} (exactly two log files)}; results/task_010_chimera_epitope_conditioned_cdr_design/<run_id>/{run.json (paths.src/paths.results environment-relative; @src/@results refs; value_ref into tool_details.json), report.md, candidates.csv, shortlist.csv, sequences.fasta, metrics.csv, benchmark_comparison.csv, structures/, raw/ (per-complex prediction .pt archives, boltz2 confidence arrays)}; final user-facing bundle per task spec at /home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/chimera_cdr_results/ mirroring {designed_sequences.fasta, shortlist.csv, metrics.json, benchmark_comparison.csv, report.md} covering BOTH runs; benchmark/monoclonal_antibody_design/task_010_chimera_epitope_conditioned_cdr_design/{comparison.md, figures/*.png} once results exist. Shared P0-P4 artifacts are recorded once in run_001's inputs and referenced by run_002 via saved_artifacts.csv rather than duplicated.",
+   "basis": "artifact_observed",
+   "affected_stages": [
+    "main_execution/preflight",
+    "packaging"
+   ],
+   "owner": "MAIN",
+   "severity": "info",
+   "sources": [
+    "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/ENVIRONMENT_SPEC.md",
+    "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/readme.md",
+    "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/README.md",
+    "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/README.md",
+    "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/README.md"
+   ],
+   "uncertainty": "None material; contract read directly. The task assignment prose spelled the env root 'new_agent_science_env' (no second 'e') -- the actual tree is new_agent_scienece_env as used in all paths above.",
+   "next_action": "MAIN creates the two run packages under the exact layout above before stage execution begins."
+  },
+  {
+   "finding_id": "WF-012",
+   "claim": "Step-0 reconciliation and input verification: research/workflows/ did NOT exist before this run (verified: research/ contained only antigen/, benchmark/, tools/, tool_catalog.json, tool_catalog.main_session.json; consistent with all three sibling leaves' reconciliation findings -- the prior coordinator attempt sa-0-836a13d9, lost to HTTP 429, left nothing under research/). All three sibling records were read FULLY under this worker's grants from their canonical paths, all sibling artifact hashes used here were recomputed with sha256sum and MATCHED the values recorded in the sibling records (antigen_research_001.json 26dfae24..., tool_scout_research_001.json 34841bd2..., benchmark_analyst_research_001.json c282cccb..., metric_protocol_research_001.md 10e785d2..., evaluation_tool_notes.md 3a6a4cc4..., chimera_bench_metrics_local_snapshot.md 35dcb1b4..., subset_tierA_cap300k.txt 95123ed8..., subset_tierB_cap300k.txt 42b143cc..., test_set_complex_ids.txt 48bf34c7...; reference.md 26a6fc8d... and task md 77d187e0... also re-verified). The task directory tree uses root /home/boltzmann10/new_agent_scienece_env/antibody_design/ (note spelling), and the five environment-contract documents were read without any denial. This record is therefore the fresh canonical workflow-portfolio leaf.",
+   "basis": "artifact_observed",
+   "affected_stages": [
+    "research/workflows"
+   ],
+   "owner": "antibody-workflow-scientist-v2",
+   "severity": "info",
+   "sources": [
+    "directory listings of research/ and research/workflows/ (before write)",
+    "sha256sum recomputation over all sibling records and their cited evidence files",
+    "ENVIRONMENT_SPEC.md read (hash above)"
+   ],
+   "uncertainty": "Reconciliation covered the task research/ tree and the named contract files; artifacts written by the lost attempt outside this scope cannot be excluded categorically but none were found in any inspectable location.",
+   "next_action": "Coordinator records sa-0-836a13d9 as lost-no-artifact and attaches this record (native run sa-0-05d66b46) as the workflow-portfolio return."
+  }
+ ],
+ "artifacts": [
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/antigen/antigen_research_001.json",
+   "sha256": "26dfae2406fd4a9b825f4d935e744ff9e9d18f2cda156392ea625a58b3a39d46"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/tools/tool_scout_research_001.json",
+   "sha256": "34841bd26b8c15aa80f9e5133490ade0bfe397934e93aeb64bda013cc952ea40"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/benchmark_analyst_research_001.json",
+   "sha256": "c282cccb316fd59ef982bb56c7d17fdc1f8da733a4da02cbbb3165efc9febd0e"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/metric_protocol_research_001.md",
+   "sha256": "10e785d203342df3acd11199095fa15a3464af8950df42e6a8ba2a1a97a692e6"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/tools/evaluation_tool_notes.md",
+   "sha256": "3a6a4cc41823d8f5101701acd138f64f0eb8796f0770b8f88ce2cff94e35b152"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/tools/chimera_bench_metrics_local_snapshot.md",
+   "sha256": "35dcb1b44553c0e891eb481b137a40ab461a7ea131382633d8054d820b4901de"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/antigen/evidence_001/subset_tierA_cap300k.txt",
+   "sha256": "95123ed818c240ae2b31cab8fbd9d4b90238d2b49874fcc384a005a32f5f4f56"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/antigen/evidence_001/subset_tierB_cap300k.txt",
+   "sha256": "42b143cc549e6a95bc17b0653ae745841452d40a873658fbd278bcbf9272aed3"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/antigen/evidence_001/test_set_complex_ids.txt",
+   "sha256": "48bf34c759a4fe08e9c450b38d7353a1948ea5665b88e5ca0ea5df501bb64ae8"
+  }
+ ],
+ "child_returns": [],
+ "blockers": [
+  {
+   "stage": "benchmark_comparison (MEAN/RAAD local rerun)",
+   "reason": "MEAN and RAAD are not locally executable (no repos, weights, or envs on host; local chimera-bench snapshot lacks baselines/ weights) -- inherited sibling blocker, unresolved by portfolio design.",
+   "owner": "MAIN",
+   "next_action": "Either proceed with published source-reported MEAN/RAAD/diffab comparator rows under mandatory scope+K caveats (portfolio default, WF-006), or approve a separately qualified clone+download of THUNLP-MT/MEAN and LirongWu/RAAD for local same-subset rerun."
+  },
+  {
+   "stage": "workflow:antibmpnn_fixbb_boltz2_h3/S2_antibmpnn_design",
+   "reason": "AntiBMPNN readiness is env-existence-level only (abmpnn_gpu used by sibling tasks but entrypoint/weights unqualified for this task); W2 stays CONDITIONAL until a 1-complex qualification passes.",
+   "owner": "MAIN",
+   "next_action": "Run a one-complex AntiBMPNN fixed-backbone pilot on a Tier A complex under the GPU lock; on failure, substitute ProteinMPNN (proteinmpnn env) or the IgDesign task_014 mmap/fp16 pattern per WF-008 with a labeled prospective amendment."
+  }
+ ],
+ "next_action": "MAIN: (1) execute shared preparation P0-P4 once -- download+md5-verify the Zenodo zip, clone chimera-bench @ c0ada2f, freeze Tier A (75 IDs) or Tier B (120), build per-target mapping tables, apply the BM-007 selection freeze (K=1, fixed seed) and the validated converter with its native-reconstruction parity control; (2) create both environment-contract run packages (run_001_diffab_codesign_h3 READY, run_002_antibmpnn_fixbb_boltz2_h3 after its AntiBMPNN pilot) under configs/src/results per WF-011 with the shared chimera_cdr_results/ bundle; (3) serialize all GPU stages through the scheduler-held shared_gpu_stage.lock (scripts never re-acquire it); (4) evaluate both workflows' converted predictions with the pinned harness-path definitions (CA-CA 8.0 A, IMGT masks, baselines-harness semantics, never the library-CLI full-sequence AAR or dev CSVs) and assemble benchmark_comparison.csv against frozen-commit published MEAN/RAAD/diffab rows with scope-mismatch and K-mismatch labels, model-ranked top-1 reported separately; (5) decide the MEAN/RAAD local-rerun question per blocker 1."
+}

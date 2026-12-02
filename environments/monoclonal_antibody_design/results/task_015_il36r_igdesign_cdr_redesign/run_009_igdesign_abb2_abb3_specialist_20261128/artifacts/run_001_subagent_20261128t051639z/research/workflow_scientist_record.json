@@ -1,0 +1,370 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_015_il36r_igdesign_cdr_redesign",
+  "run_id": "run_001_subagent_20261128T051639Z",
+  "phase": "research",
+  "worker": "antibody-workflow-scientist-v2",
+  "native_run_id": "sa-0-4eeec49b",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "WORKFLOW-R01",
+      "claim": "A single shared qualified-preparation layer precedes every branch and is executed once, not per workflow: P0 verify the five pinned inputs (task definition 0685a447..., benchmark reference.md ac4f1a88..., ENVIRONMENT_SPEC 13ab42a2..., staged 6u6u.pdb 0394e403..., staged Spesolimab-IL36R.csv 5ee0782a...); P1 declare two positional masks with numbering basis recorded as PDB author/positional (HCDR3-only 0-based VH 96-107 = 1-based full-H 97-108; HCDR123 0-based 25-32/50-57/96-107 = 1-based 26-33/51-58/97-108), no Kabat/IMGT scheme declared; P2 freeze native VH 119 aa and VL 108 aa plus all protected framework/VL/antigen residues; P3 prepare the 6U6U Fv reference as chain H (VH+CH1 221 aa) + chain L (VL+CL, 214 resolved) + chain R (IL-36R D1D2 197 aa with bound NAG and disulfides), receptor author numbering 21-217 = UniProt Q9HB29 20-215 + two C-terminal His (+1 offset); P4 freeze calculators and settings (mask/AAR validator, analyze_boltz2.py protocol, ascending-CE-loss and generation-score selection rules, seeds, versions) before any generation and publish them into metrics.json/report.md.",
+      "basis": "interpretation",
+      "sources": [
+        "research/task_brief.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task15_subagent/input_pins.json",
+        "benchmark/.../task_015_il36r_igdesign_cdr_redesign/reference.md",
+        "research/antigen_researcher_record.json (ANTIGEN-R01,R03,R04,R05,R07,R08,R12,R13)",
+        "research/benchmark_analyst_record.json (BENCH-R01,R02,R03,R07)"
+      ],
+      "uncertainty": "Masks are positional only; ANARCI/Kabat/IMGT classification was not independently run here. D1D2 is a truncated ectodomain, not full-length ECD. P3/P4 reference settings come from saved prior runs, not this run's execution.",
+      "severity": "info",
+      "affected_stages": [
+        "preflight_review",
+        "design_input_preparation",
+        "mask_declaration",
+        "all_generation_workflows",
+        "structural_evaluation"
+      ],
+      "owner": "MAIN",
+      "next_action": "Execute P0-P4 once, reuse the identical outputs across W1-W5, and record the frozen settings/seeds/versions in the task ledger before generation."
+    },
+    {
+      "finding_id": "WORKFLOW-R02",
+      "claim": "W1 (IgDesign HCDR3-only masked reconstruction) is compatible and highest readiness: local callable python /home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_015_il36r_igdesign_cdr_redesign/run_001_igdesign_hcdr3_native_reconstruction/code/run_igdesign.py --config hcdr3_100.yaml in conda env /home/boltzmann10/anaconda3/envs/igdesign with source pinned at 70431eef and both checkpoints verified present. Settings: region_order [hcdr3], editable positions 96-107 (0-based), condition_on_light_chain=true, condition_on_antigen=true, seed 0, 1-shot = 1 sample and best-of-100 = 100 samples (saved config 10x10x1), fp16 as documented hardware adaptation only. Endpoint mapping: E1 via local mask validator; E2 AAR on HCDR3 with native TVVFYGEPYFPY retained in the evaluator and 1-shot vs best-of-100 reported separately; E4 top-3 distinct sequences by ascending CE loss. This branch needs no Boltzmann grant. Published HCDR3 AAR 0.5833 (1-shot) and 0.8333 (best-of-100) from comparison.md are source-reported context, not candidates of this run.",
+      "basis": "artifact_observed",
+      "sources": [
+        "research/tool_scout_record.json (SCOUT-R02)",
+        "research/tool_scout_shortlist_index.json",
+        "benchmark/.../task_015_il36r_igdesign_cdr_redesign/comparison.md",
+        "research/benchmark_analyst_record.json (BENCH-R02)",
+        "research/task_brief.md"
+      ],
+      "uncertainty": "Path, weight and config presence were verified by the scout; no inference was run by this role and wrapper behavior was not independently validated here. Compatibility and priority are my interpretation of verified artifacts.",
+      "severity": "info",
+      "affected_stages": [
+        "generation_W1",
+        "native_recovery_scoring_W1",
+        "candidate_selection_W1"
+      ],
+      "owner": "MAIN",
+      "next_action": "Run W1 first under the frozen config; keep native HCDR3 in the evaluator, record exact sample count/seed, and emit 1-shot and best-of-100 AAR in separate rows."
+    },
+    {
+      "finding_id": "WORKFLOW-R03",
+      "claim": "W2 (IgDesign HCDR123 masked reconstruction) is compatible and shares the verified local route with W1 but differs in the saved config hcdr123_100.yaml: region_order hcdr1+hcdr2+hcdr3, positions 25-32/50-57/96-107 (0-based), same condition_on_light_chain=true, condition_on_antigen=true, seed 0, 1-shot = 1 sample and best-of-100 = 100 samples, fp16. E1 mask validator covers all three regions; E2 AAR over native GYSFTSSW/INPGNVRT/TVVFYGEPYFPY with per-CDR maxima and joint length-weighted recovery computed as distinct quantities (per-CDR maxima may belong to different sequences), 1-shot and best-of-100 separate; E4 top-3 distinct by ascending CE loss. No Boltzmann grant needed. Published 1-shot 0.7500/0.6250/0.5833 and best-of-100 1.0000/0.7500/0.8333 are source-reported context only.",
+      "basis": "artifact_observed",
+      "sources": [
+        "research/tool_scout_record.json (SCOUT-R02)",
+        "research/tool_scout_shortlist_index.json",
+        "benchmark/.../task_015_il36r_igdesign_cdr_redesign/comparison.md",
+        "research/benchmark_analyst_record.json (BENCH-R02,R03)",
+        "research/task_brief.md"
+      ],
+      "uncertainty": "Same verification limit as W1: files/config verified, no execution here. HCDR1/2 co-redesign is a different design hypothesis than W1, not a re-seed.",
+      "severity": "info",
+      "affected_stages": [
+        "generation_W2",
+        "native_recovery_scoring_W2",
+        "candidate_selection_W2"
+      ],
+      "owner": "MAIN",
+      "next_action": "Run W2 after W1 on the same local GPU (concurrency 1); keep all three native CDRs in the evaluator and preserve per-CDR-maximum vs joint-recovery separation."
+    },
+    {
+      "finding_id": "WORKFLOW-R04",
+      "claim": "W3 (AntiBMPNN HCDR3-only fixed-backbone redesign) is compatible in method and mask but available-unverified and grant-gated: platform job job_name AntiBMPNN with payload field experimentData, required input_path (prepared complex_hlr_6u6u.pdb), chains_to_design=['H'], residue_positions_to_design={'H':'97-108'}, generation_count=40 (catalog permits 1..10000). Omitting the mask means full-chain design and is forbidden; native VL is preserved by design scope. Output is an archive of designed sequences with a reported score that is a negative log likelihood (lower preferred). E1 via local mask validator; E4 top-3 distinct by descending reported generation score; AAR can be computed deterministically as design-vs-native recovery but must be labelled redesign recovery, not masked-native reconstruction recovery. Depends on SCOUT-R01 grant resolution before dispatch.",
+      "basis": "artifact_observed",
+      "sources": [
+        "research/tool_scout_record.json (SCOUT-R04)",
+        "research/tool_scout_shortlist_index.json",
+        "research/task_brief.md",
+        "research/benchmark_analyst_record.json (BENCH-R04)"
+      ],
+      "uncertainty": "Contract is source_documented, not live probed; the saved 40-sample runs did not persist exact payload in run.json, so the mask string is inferred from catalog schema and brief. Service availability cannot be upgraded to verified by discovery.",
+      "severity": "info",
+      "affected_stages": [
+        "preflight_review",
+        "generation_W3",
+        "candidate_selection_W3"
+      ],
+      "owner": "MAIN",
+      "next_action": "Verify live AntiBMPNN submission grant, build the payload with explicit H:97-108 mask, freeze generation_count=40, and never use AntiBMPNN panel-order labels as best-likelihood claims."
+    },
+    {
+      "finding_id": "WORKFLOW-R05",
+      "claim": "W4 (AntiBMPNN HCDR123 fixed-backbone redesign) is compatible with mask residue_positions_to_design={'H':'26-33,51-58,97-108'} (1-based full 221-aa H chain) and generation_count=40, preserving native VL and framework, with the same grant dependency and endpoint mapping as W3 but E1/E2 spanning all three HCDR regions. A concrete discrepancy must be resolved before freezing: the brief's saved-run note (line 29) records run_004's prepared mask as 'H 51-58+97-108' (omits HCDR1 26-33), whereas the frozen W4 definition (brief lines 20-21) and BENCH-R02 define HCDR123 as including 26-33 (0-based 25-32). MAIN must confirm the exact mask string actually used; a two-region run must not be silently relabelled as HCDR123.",
+      "basis": "artifact_observed",
+      "sources": [
+        "research/task_brief.md",
+        "research/tool_scout_record.json (SCOUT-R04)",
+        "research/tool_scout_shortlist_index.json",
+        "research/benchmark_analyst_record.json (BENCH-R02,R04)"
+      ],
+      "uncertainty": "The brief's run_004 mask note and the frozen HCDR123 definition disagree; which string the saved job actually used is not captured in a receipt. Do not resolve by assumption.",
+      "severity": "warning",
+      "affected_stages": [
+        "preflight_review",
+        "mask_declaration",
+        "generation_W4"
+      ],
+      "owner": "MAIN",
+      "next_action": "Confirm run_004's exact residue_positions_to_design value against its persisted request; then either include H:26-33 explicitly in W4 or record a prospective protocol amendment before generation."
+    },
+    {
+      "finding_id": "WORKFLOW-R06",
+      "claim": "W5 (matched structural consistency) is compatible as the shared evaluation stage and mandatory for E3: one Boltz2 job per panel member = 12 distinct top-3 candidates (3 each from W1-W4) + 1 unmodified native reference = 13 Fv models, with identical structural preparation, predictor/version, backbone N/CA/C/O atom selection and a single Kabsch fit on VH+VL framework excluding VH CDRs and VL 24-34/50-56/89-97 with no per-region refit. analyze_boltz2.py asserts the modelled VH/VL equals the submitted sequence before scoring and reads pLDDT from B-factor; prior run_005 excluded invalid job 6afb1723d29658acc30565dd for a VL transcription error (RLASGGVDR vs RLASGVPDR at VL 58-63) and resubmitted as 6afb1748d29658acc30565ea — preserve that exact-match assertion and never silently accept a corrected job as the original. E3 emits predictor-specific HCDR1/2/3/123/Fv scRMSD in angstrom; published ABB2/ABB3/ABB3-LM/ESMFold control values remain source-reported reference context, neither head-to-head baselines nor thresholds. Service available-unverified; heavy GPU concurrency 1 applies.",
+      "basis": "artifact_observed",
+      "sources": [
+        "research/tool_scout_record.json (SCOUT-R05,R06)",
+        "research/tool_scout_shortlist_index.json",
+        "benchmark/.../task_015_il36r_igdesign_cdr_redesign/reference.md",
+        "benchmark/.../task_015_il36r_igdesign_cdr_redesign/comparison.md",
+        "research/benchmark_analyst_record.json (BENCH-R03,R05)"
+      ],
+      "uncertainty": "Boltz2 job is source_documented and not live probed; analyze_boltz2.py is a local deterministic adapter over downloaded structures. Prior job IDs are historical artifacts, not new submissions in this run.",
+      "severity": "info",
+      "affected_stages": [
+        "structural_evaluation_W5",
+        "benchmark_comparison",
+        "result_analysis"
+      ],
+      "owner": "MAIN",
+      "next_action": "Submit one Boltz2 job per panel member under identical preparation, score the native reference in the same panel, reconcile every accepted ID before any retry, and keep predictor-specific values and per-sample variability intact."
+    },
+    {
+      "finding_id": "WORKFLOW-R07",
+      "claim": "The four generation graphs are scientifically distinct and need not be inflated: W1/W2 vs W3/W4 differ by method family (antigen-conditioned inverse-fold masked reconstruction vs fixed-backbone MPNN sequence redesign); HCDR3-only vs HCDR123 differ by a consequential design hypothesis (whether to co-redesign HCDR1/HCDR2); W5 is an independent validation approach. A changed seed, renamed sequence or different generation_count alone is NOT a distinct workflow and must not be counted as one. Conditional priority by task fit and readiness: W1 then W2 (verified local route, exact masks and conditioning), then W3 then W4 after grant verification, then W5 last and mandatory once all candidate shortlists exist; no winner or universal count is imposed because the evidence classes are not head-to-head comparable. Local GPU concurrency 1 serializes W1 and W2; remote W3/W4/W5 jobs can be in flight in parallel subject to grants and service capacity. A bounded discriminating pilot is justified only if evidence cannot decide a switch (e.g., platform-igdesign adapter qualification or AntiBMPNN mask behavior); it is not required to proceed with the four frozen branches.",
+      "basis": "interpretation",
+      "sources": [
+        "research/tool_scout_record.json (SCOUT-R02,R03,R08,R09)",
+        "research/benchmark_analyst_record.json (BENCH-R04,R05)",
+        "research/task_brief.md",
+        "monoclonal-workflow-portfolio skill"
+      ],
+      "uncertainty": "Priorities reflect readiness and fit, not predicted scientific superiority; source-reported predictor scores cannot rank method families under a common protocol.",
+      "severity": "info",
+      "affected_stages": [
+        "preflight_review",
+        "generation_W1",
+        "generation_W2",
+        "generation_W3",
+        "generation_W4",
+        "structural_evaluation_W5",
+        "task_ledger"
+      ],
+      "owner": "MAIN",
+      "next_action": "Import W1-W5 as stable stage IDs into the task ledger, execute in the stated priority with explicit dependencies, and do not add re-seeded runs as extra workflows."
+    },
+    {
+      "finding_id": "WORKFLOW-R08",
+      "claim": "Endpoint mapping across the graphs: E1 sequence validity is enforced by the local mask/AAR validator at the output of W1, W2, W3 and W4, rejecting any edit outside the declared mask (HCDR3-only vs HCDR123 kept separately labelled). E2 native recovery is primary for W1/W2 masked-native reconstruction (native CDR retained in evaluator, evaluated positions = declared mask only, denominator excludes protected framework and all VL, 1-shot and best-of-100 in separate rows with sample count recorded); W3/W4 sequences may receive the same deterministic position-aligned recovery but labelled redesign-vs-native, not reconstruction. E3 predictor-specific scRMSD is produced only by W5 under matched preparation/atoms/alignment with the native reference in the same panel. E4 ranked distinct eligible pairs comes from W1/W2 ascending CE loss and W3/W4 descending generation score, then a final distinct shortlist preserving native VL/framework in shortlist.csv. DockQ/interface scores are not in the supported endpoint set, and pLDDT/likelihood are not affinity.",
+      "basis": "interpretation",
+      "sources": [
+        "research/benchmark_analyst_record.json (BENCH-R02,R03,R06,R07)",
+        "research/tool_scout_record.json (SCOUT-R07)",
+        "benchmark/.../task_015_il36r_igdesign_cdr_redesign/comparison.md"
+      ],
+      "uncertainty": "AntiBMPNN top1/top2/top3 labels identify a fixed evaluated panel in recorded order, not the best-likelihood sequences of the generation pool; do not reinterpret them as E4 winners.",
+      "severity": "info",
+      "affected_stages": [
+        "sequence_validity_gate",
+        "native_recovery_scoring",
+        "structural_evaluation",
+        "candidate_selection",
+        "report_generation"
+      ],
+      "owner": "MAIN",
+      "next_action": "Freeze E1-E4 calculators and selection rules in P4, then attach one endpoint row per stage in metrics.json with mask, sample count and units."
+    },
+    {
+      "finding_id": "WORKFLOW-R09",
+      "claim": "Same-operation alternatives and fallbacks are conditional, not deletions: for W1/W2 the platform igdesign job (wire igdesign, payload experimentData) is a genuine same-objective alternative but needs a chain-layout adapter (documented fixed heavy B/light A/antigen C vs supplied H/L/R) and mask adapter before use; for W5 a local boltz CLI is an open-source-tier alternative requiring installation approval and fresh matched-control validation. Incompatible or conditional-only tools: CDR_Generator (single CDR, no antigen conditioning), agcdr_diff and ppiflowantibody (backbone generation needing separate inverse fold), boltzgen and pxdesignpipeline/pxdesigninfer (de novo, no masked-native reconstruction control), Antibody_Numbering (optional annotation, masks already verified), Antibody_Prediction (developability only, not E1/E2/E3). On a failed tool or invalid output, preserve the objective and propose a compatible qualified replacement, label any prospective protocol amendment, revise only affected unfinished stages and link the old attempt; do not delete the branch/endpoint, resubmit an unknown-accepted job, regenerate successful stages or silently change frozen criteria. A valid negative result is a scientific outcome, not a tool failure requiring a favorable replacement.",
+      "basis": "interpretation",
+      "sources": [
+        "research/tool_scout_record.json (SCOUT-R03,R08)",
+        "research/tool_scout_shortlist_index.json",
+        "monoclonal-workflow-portfolio skill"
+      ],
+      "uncertainty": "Open-source alternatives were assessed from primary docs only and are not installed as granted tools here; any switch changes scoring definitions and needs fresh benchmark controls plus approval.",
+      "severity": "info",
+      "affected_stages": [
+        "preflight_review",
+        "generation",
+        "structural_evaluation"
+      ],
+      "owner": "MAIN",
+      "next_action": "Keep the verified local IgDesign + AntiBMPNN + Boltz2 route as primary; qualify any replacement against masks, source policy, controls and benchmark definitions before adoption."
+    },
+    {
+      "finding_id": "WORKFLOW-R10",
+      "claim": "SCOUT-R01 is a conditional precondition for all platform-dependent branches, not a bypass: the catalog export marks Boltzmann and ToolUniverse unavailable, main_session pin has 0 tools, only 5 generic connector helpers are exposed, skill_view('boltzmann:tools') was denied to the scout and no clarify tool exists. Therefore W3, W4, W5 and the platform igdesign alternative require MAIN to verify live Boltzmann submission/status authorization in the owning profile before dispatch; the local W1/W2 wrapper, local AAR/mask validator and local analyze_boltz2.py scoring are grant-independent. This worker attempted no grant workaround and performed no scientific execution.",
+      "basis": "artifact_observed",
+      "sources": [
+        "research/tool_scout_record.json (SCOUT-R01)",
+        "research/tool_scout_shortlist_index.json",
+        "research/task_brief.md"
+      ],
+      "uncertainty": "Catalog is metadata-only, not a health probe; absence of a grant in the scout session does not prove MAIN lacks the tool. MAIN session identity came from prose, not persisted metadata.",
+      "severity": "blocking",
+      "affected_stages": [
+        "preflight_review",
+        "generation_W3",
+        "generation_W4",
+        "structural_evaluation_W5"
+      ],
+      "owner": "MAIN",
+      "next_action": "Verify live Boltzmann submission/status grants before any platform job; if unavailable, keep local W1/W2/AAR work progressing and report the platform blocker rather than switching providers."
+    },
+    {
+      "finding_id": "WORKFLOW-R11",
+      "claim": "Resource and lock policy constrains sequencing: reserve 2048 MiB RAM and 2048 MiB VRAM headroom, defer heavy GPU work at >=90% measured compute, heavy_gpu_concurrency=1, cooperative GPU/RAM locks at /home/boltzmann10/MONOCLONAL_SUBAGENT/shared_{gpu,ram}_stage.lock, no eviction of unrelated work and no swap clearing. IgDesign fp16 ESM runs on the local GPU, so W1 and W2 must be serialized via the GPU lock; AntiBMPNN and Boltz2 are platform jobs that do not occupy the local GPU but still need grant and service capacity, and local analyze_boltz2.py scoring is deterministic CPU. Recheck live RAM/VRAM before every heavy launch; reduce batch size or CPU workers only through a recorded compatible stage configuration that preserves total budget, endpoints and controls. Multiple chats, prediction seeds or outstanding service records are not parallel distinct workflows.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/monitor/resource_policy.json",
+        "research/tool_scout_record.json (SCOUT-R09)",
+        "research/task_brief.md"
+      ],
+      "uncertainty": "Headroom numbers are from a prior session measurement; live values must be rechecked at execution time.",
+      "severity": "info",
+      "affected_stages": [
+        "preflight_review",
+        "generation_W1",
+        "generation_W2",
+        "structural_evaluation_W5"
+      ],
+      "owner": "MAIN",
+      "next_action": "Acquire the cooperative GPU lock for W1 then W2, overlap remote W3/W4/W5 only when their grants and service are confirmed, and recheck live headroom before each heavy stage."
+    },
+    {
+      "finding_id": "WORKFLOW-R12",
+      "claim": "On-disk SHA-256 verification of the three completed child records confirms a real provenance discrepancy to reconcile: antigen_researcher_record.json = 6d696cd02b2c4550fa5861e74af63e99036622cff10cf23188602548d1f3719d and benchmark_analyst_record.json = 2876ea776be1efc6314eef916e23bee9d933a2db3fdd00b9931458fd27d0c26a, which match the model-prose values quoted in the parent context but NOT the native-write envelope values (29098562... and 58552fc9...). tool_scout_record.json = 97c8e8fccb4048a34bb4bf7446a926ccbbdae799745a0180b0e18842b4564242 matches both envelope and prose. The evidence JSON and shortlist index also match their stated hashes. This record therefore uses the actual on-disk digests in child_returns; MAIN should reconcile the two envelope discrepancies before no-loss assembly and must not treat a changed frozen artifact as verified by recomputing its hash.",
+      "basis": "artifact_observed",
+      "sources": [
+        "research/antigen_researcher_record.json",
+        "research/tool_scout_record.json",
+        "research/benchmark_analyst_record.json",
+        "sha256sum read-only verification performed by this worker"
+      ],
+      "uncertainty": "A digest proves byte identity of the file as read, not which write event produced it; the cause of the envelope/prose mismatch is not determined here.",
+      "severity": "warning",
+      "affected_stages": [
+        "preflight_review",
+        "child_return_verification"
+      ],
+      "owner": "MAIN",
+      "next_action": "Reconcile the two envelope hashes against actual native write receipts before no-loss assembly; keep the on-disk digests recorded here as the verified file identities."
+    },
+    {
+      "finding_id": "WORKFLOW-R13",
+      "claim": "Value classes must remain separate in the final bundle: released CSV source-reported control scRMSD (ABB2/ABB3/ABB3-LM/ESMFold), released AAR maxima and prior completed-run comparison.md results are source-reported reference context, not candidates of this run; newly computed mask validity, AAR, Boltz2 scRMSD, pLDDT and rankings are computed/predicted values; CSV KD entries are source-reported pooled replicates and blank KD is missing, not zero. No experimental affinity or function exists in this task, so such claims are not-applicable. Preserve predictor disagreement by keeping per-predictor values, per-sample variability and missingness rather than averaging unrelated scores into an affinity estimate, and do not claim that computational recovery or scRMSD establishes improved binding.",
+      "basis": "interpretation",
+      "sources": [
+        "research/benchmark_analyst_record.json (BENCH-R04,R05,R06)",
+        "research/antigen_researcher_record.json (ANTIGEN-R09,R10,R11)",
+        "benchmark/.../task_015_il36r_igdesign_cdr_redesign/reference.md",
+        "benchmark/.../task_015_il36r_igdesign_cdr_redesign/comparison.md"
+      ],
+      "uncertainty": "Published values were not re-fetched from primary PDFs/CSV in this phase; primary-text verification remains outstanding and should not be claimed as done.",
+      "severity": "info",
+      "affected_stages": [
+        "benchmark_comparison",
+        "result_analysis",
+        "result_review",
+        "report_generation"
+      ],
+      "owner": "MAIN",
+      "next_action": "Emit benchmark_comparison.csv with explicit scope columns for source-reported vs computed values and mark experimental affinity/function as not-applicable in report.md."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/antigen_researcher_record.json",
+      "sha256": "6d696cd02b2c4550fa5861e74af63e99036622cff10cf23188602548d1f3719d"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/tool_scout_record.json",
+      "sha256": "97c8e8fccb4048a34bb4bf7446a926ccbbdae799745a0180b0e18842b4564242"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/benchmark_analyst_record.json",
+      "sha256": "2876ea776be1efc6314eef916e23bee9d933a2db3fdd00b9931458fd27d0c26a"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/antigen_researcher_evidence.json",
+      "sha256": "9e7adc7906921fe16636b648ba3925c62daaab3feef847930cfa75435ba8cc81"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/tool_scout_shortlist_index.json",
+      "sha256": "aa8ec4509d45734e3246304a5c442f836676940f353a9d026b42ce17bd92a13b"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_015_il36r_igdesign_cdr_redesign/reference.md",
+      "sha256": "ac4f1a88d84f4a5c16e413fc9f14b8dd71e76b483ab351835d61daa3687ca743"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_015_il36r_igdesign_cdr_redesign/comparison.md",
+      "sha256": "0648d4e44468b3c29ff670279cd83dd1ba70b09d14446967f7d7660da281fa75"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/task_brief.md",
+      "sha256": "17adfe4f3b883cafed5c0cd2d10e1303de6f1ee25d2077fccbd20b98449634e5"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_015_il36r_igdesign_cdr_redesign.md",
+      "sha256": "0685a447f7aa37abec6739cf8302710f51ee1796c5ea2fa7a59221d0b67ed781"
+    }
+  ],
+  "child_returns": [
+    {
+      "worker": "antigen-researcher-v2",
+      "native_run_id": "sa-0-fb483818",
+      "status": "completed",
+      "record_path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/antigen_researcher_record.json",
+      "sha256": "6d696cd02b2c4550fa5861e74af63e99036622cff10cf23188602548d1f3719d"
+    },
+    {
+      "worker": "antibody-tool-scout-v2",
+      "native_run_id": "sa-1-c47a3239",
+      "status": "completed",
+      "record_path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/tool_scout_record.json",
+      "sha256": "97c8e8fccb4048a34bb4bf7446a926ccbbdae799745a0180b0e18842b4564242"
+    },
+    {
+      "worker": "monoclonal-benchmark-analyst",
+      "native_run_id": "sa-2-fc852691",
+      "status": "completed",
+      "record_path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/benchmark_analyst_record.json",
+      "sha256": "2876ea776be1efc6314eef916e23bee9d933a2db3fdd00b9931458fd27d0c26a"
+    }
+  ],
+  "blockers": [
+    {
+      "stage": "preflight_review / generation_W3 / generation_W4 / structural_evaluation_W5 (platform jobs)",
+      "reason": "SCOUT-R01: Boltzmann and ToolUniverse marked unavailable in catalog export, 0 tools pinned, only 5 generic connector helpers, boltzmann:tools skill_view denied, no clarify tool. Platform AntiBMPNN/Boltz2 (and platform igdesign alternative) dispatch schemas are not backed by a verified live grant in the research session.",
+      "owner": "MAIN",
+      "next_action": "Verify live Boltzmann submission/status authorization in the owning profile before any platform job; keep local W1/W2/AAR work progressing and do not bypass via another profile or HTTP."
+    },
+    {
+      "stage": "structural_evaluation_W5",
+      "reason": "Boltz2 service availability and accepted payload behavior are source_documented only, not live probed; availability cannot be upgraded to verified by discovery.",
+      "owner": "MAIN",
+      "next_action": "Treat Boltz2 as available-unverified until a real job is submitted and polled under the owning profile, preserving the exact VH/VL assertion and invalid-job handling."
+    },
+    {
+      "stage": "mask_declaration / generation_W4",
+      "reason": "Brief line 29 records saved run_004 mask as 'H 51-58+97-108' (no HCDR1), while frozen W4 and BENCH-R02 define HCDR123 as 26-33,51-58,97-108. Exact saved-run mask is not captured in a receipt.",
+      "owner": "MAIN",
+      "next_action": "Confirm run_004's exact residue_positions_to_design value before freezing W4; either include H:26-33 or record a prospective protocol amendment, and never relabel a two-region run as HCDR123."
+    },
+    {
+      "stage": "child_return_verification / preflight_review",
+      "reason": "Antigen and benchmark child-record on-disk digests match their model-prose values but not their native-write envelope values in the parent context (see WORKFLOW-R12).",
+      "owner": "MAIN",
+      "next_action": "Reconcile the two envelope discrepancies against native write receipts before no-loss assembly; use the verified on-disk digests recorded here."
+    }
+  ],
+  "next_action": "MAIN: import W1-W5 as stable dependency-graph stage IDs; execute shared preparation P0-P4 once; run local IgDesign W1 then W2 (GPU concurrency 1) and keep native CDRs in the evaluator; resolve the grant blocker and the W4 mask discrepancy, then run AntiBMPNN W3/W4 with explicit masks and generation_count=40; finally submit the 13-member matched Boltz2 panel W5 with the analyze_boltz2.py protocol and the exact VH/VL assertion. Freeze selection/evaluation rules before inspecting outcomes, report 1-shot and best-of-100 separately, and keep source-reported and computed values in distinct columns. Verify this record and the child hashes before assembly; no scientific execution was performed by this worker."
+}

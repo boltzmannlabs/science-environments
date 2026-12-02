@@ -1,0 +1,329 @@
+{
+ "schema_version": "2.0",
+ "document": "tool_evidence_run004",
+ "task_id": "task_003_pd1_framework_guided_cdr_design",
+ "run_id": "run_004_diffab_igdesign_comparison",
+ "phase": "research",
+ "worker": "antibody-tool-scout-v2",
+ "native_run_id": "sa-1-ae8be1e8",
+ "originating_chain": "Sci profile 'default'; session chain MAIN (fresh MAIN conversation for task3_subagent) -> antibody-specialist-v2 (sa-0-e4688f07) -> monoclonal-research-coordinator (sa-0-ca46e094) -> antibody-tool-scout-v2 (sa-1-ae8be1e8)",
+ "prepared_utc": "2026-11-23",
+ "scientific_execution_performed": false,
+ "scope_note": "Discovery and shortlist only. No scientific tool executed, no job submitted/polled, no uploads/downloads, no installs, no env activation. Existence checks (ls/stat/sha256sum) and read-only source inspection only. All later execution belongs to MAIN.",
+
+ "1_scout_native_grant_inventory": {
+  "direct_tools_actually_held": [
+   "tool_search", "tool_describe", "tool_call",
+   "read_file", "write_file", "search_files", "patch",
+   "terminal", "execute_code",
+   "web_search", "web_extract",
+   "skill_view", "skills_list",
+   "text_to_speech", "vision_analyze"
+  ],
+  "deferred_tools_visible_via_tool_search": {
+   "total_available_reported_by_catalog": 9,
+   "sources_listed": ["boltzmann (5 tools)", "computer_use (1)", "cronjob_manage (1)", "session_search (1)", "process_manage (1)", "todo (1)"],
+   "boltzmann_deferred_tools": ["boltzmann_submit", "boltzmann_status", "boltzmann_upload", "boltzmann_download", "boltzmann_fetch_tool_log"],
+   "other_deferred": ["computer_use", "cronjob_manage", "session_search", "process_manage", "todo_list"]
+  },
+  "boltzmann_deferred_schemas_resolved_via_tool_describe": {
+   "resolved_at": "2026-11-23 (this session, discovery only; never invoked)",
+   "boltzmann_submit": {
+    "required": ["job_name", "experiment_data"],
+    "optional": ["experiment_name", "allow_partial_validation"],
+    "additionalProperties": false,
+    "notes": "Submit one validated platform-tools job; exact job_name + payload from the selected Boltzmann skill module; never resubmit after an ambiguous timeout."
+   },
+   "boltzmann_status": {
+    "required": ["job_name", "doc_id"],
+    "optional": ["output_folder"],
+    "additionalProperties": false,
+    "notes": "Foreground poll of the SAME job until terminal state; polling never creates another job."
+   },
+   "boltzmann_upload": {
+    "required": ["local_path", "job_name", "input_field"],
+    "optional": ["experiment_data", "allow_partial_validation"],
+    "additionalProperties": false
+   },
+   "boltzmann_download": {
+    "required": ["download_url"],
+    "optional": ["output_folder"],
+    "additionalProperties": false
+   },
+   "boltzmann_fetch_tool_log": {
+    "required": ["experiment_id"],
+    "optional": ["job_name", "collection"],
+    "additionalProperties": false,
+    "notes": "Diagnostic read only; never submits or mutates a job."
+   }
+  },
+  "access_denials_encountered": [
+   {
+    "requested": "skill_view(name='boltzmann:tools')",
+    "error": "This skill is not selected for the specialist. Ask the parent to review it.",
+    "disposition": "Recorded once; not retried, not bypassed. The submission contract module must be loaded by MAIN itself if any future submission is planned. No Boltzmann submission is required for run_004's two-arm local comparison."
+   }
+  ],
+  "missing_or_absent_grants_in_this_scout_session": [
+   "No ToolUniverse connector/source appears in this session's tool_search catalog (available sources: boltzmann, computer_use, session_search, terminal, todo only). ToolUniverse discovery for run_004 therefore rests on the frozen prior-campaign metadata snapshot (CAT-U, 3028 entries, sha256 6206ba4d5da724de957eadcb78169f5282199f653f0a526b3d114de37a2dad0e), whose own limitation string states execution/credentials/service health unverified. Not a coverage problem for run_004: the protocol (section 6) scopes run_004 to the two LOCAL design arms; remote routes are out of scope.",
+   "browser_* and image_generate listed by the runtime as unavailable in this conversation; not needed for this assignment.",
+   "delegate_task / clarify / memory / cronjob_manage not held at this depth (leaf worker, max depth reached) - none required by this assignment."
+  ],
+  "stale_snapshot_reconciliation": {
+   "run004_snapshot_tool_catalog.json": {
+    "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task3_subagent/task_003_pd1_framework_guided_cdr_design/run_004_diffab_igdesign_comparison/research/tool_catalog.json",
+    "sha256_recomputed_2026_11_23": "0920a37fb7682a90e3e2732f7b4b1f0978a654d678fa272213f154e6faf7c377",
+    "content": "checked_at 2026-11-23T11:54:40Z; unavailable_sources=[boltzmann, tooluniverse]; main_session sidecar not_persisted with 0 entries"
+   },
+   "run004_snapshot_tool_catalog.main_session.json": {
+    "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task3_subagent/task_003_pd1_framework_guided_cdr_design/run_004_diffab_igdesign_comparison/research/tool_catalog.main_session.json",
+    "sha256_recomputed_2026_11_23": "c2860d1a632ff7352d745b64f4059777bba2f3f5ba08920b1cd168a2950c84ab",
+    "content": "state not_persisted, session_id 20261123_115029_42680d, tools: []"
+   },
+   "conclusion": "These snapshots are metadata only and are now STALE with respect to this scout's live session: this scout DOES see all five deferred boltzmann_* tools via tool_search and resolved their full schemas via tool_describe. The snapshots remain non-proof about MAIN's live grants either way; MAIN must verify its own visibility before execution. Historical anchor: the prior campaign's MAIN session 20261120_071502_1bdda0 held 25 live entries including the boltzmann_* five (frozen_constraints.json basis note; prior research/tool_catalog.main_session.json sha256 recorded ff9a7604aca9028f49d072e1767fe6e2dab58f4bd4d8241cbb8149e1555a06d1)."
+  }
+ },
+
+ "2_shortlist_c1_to_c10": {
+  "policy_order_note": "Boltzmann first, ToolUniverse second, open source third (user set no explicit restriction; discovery preference, NOT an accuracy ranking). Remote Boltzmann routes are out of scope for run_004 per benchmark_protocol_run004.json section 6 (two-arm local comparison), so the operative shortlist is the proven LOCAL lanes, with remote/ToolUniverse alternatives recorded as conditional fallbacks only.",
+  "items": [
+   {
+    "coverage_id": "C1_structure_prediction_screening",
+    "selected_tool": "Protenix local v2.0.0 (sequence-only rediffusion screening)",
+    "exact_route": "local: /home/boltzmann10/anaconda3/envs/protenix_fresh/bin/protenix pred -i tasks.json -o <out> -n protenix_base_default_v1.0.0 -s <seed>, driven under flock; python /home/boltzmann10/anaconda3/envs/protenix_fresh/bin/python (py3.12)",
+    "version_evidence": "weights /home/boltzmann10/checkpoint/protenix_base_default_v1.0.0.pt EXISTS size 1,475,950,125 B, sha256 2b7d5a8b30494514fc47fd2271a16260528cdba170ba09cc112fdecd8f85ec04 (recomputed this session); runner /home/boltzmann10/Protenix_fresh_official/runner/batch_inference.py EXISTS; prior log lines confirm 'Loading from /home/boltzmann10/checkpoint/protenix_base_default_v1.0.0.pt, strict: True', use_msa=True, cycle=10, step=200",
+    "recipe_artifacts": {
+     "ev_screen_fair_driver.sh": "sha256 9e76d9a9f12549376931eb3d70f45e9754239f6d8541e7c7c314cf7700576189 (seed 101 x5, chain order VH,VL,PD-1, 5cif+5conf completion gate)",
+     "ev_refine_driver.sh": "sha256 5b3c6228894e244edb385f438addfe15a83848d9d1ae4f012cfb063e2aa479a0 (seeds 101/102/103 x5 refinement tier)",
+     "ev_protenix_prep.py": "present in runs/EVAL (stage-0 MSA reuse with query-row replacement)",
+     "protenix_msa_stats.json": "present in runs/EVAL (frozen MSA state)"
+    },
+    "c_mapping": "E05 screening (seed 101 x5, best/mean ipTM + complex pLDDT) and E06 refinement (15 poses/record)",
+    "readiness": "ready_local",
+    "readiness_basis": "env+weights+runner+recipes all exist (existence checks this session); 48/48 records screened in the prior campaign under the identical protocol",
+    "must_verify_at_execution": "MSA reuse path applies to run_004 sequences (query-row replacement for the new CDR-H3/L3 variants) - prep recipe present, MAIN executes",
+    "alternatives_same_objective": [
+      "Boltz2 remote platform job (catalog active in frozen canonical snapshot CAT-B sha256 3954a6642bc5bbdb81d8cef0e64f8be097d09df87ff606efb2da4fd7572f27c0e, tools.Boltz2, module protein-structure-prediction) - ready_remote_unverified; out of scope for run_004 and would violate the matched-protocol comparability with the prior campaign",
+      "ToolUniverse NvidiaNIM_alphafold2_multimer / Boltz_run_structure_binding (U4/U1 metadata) - setup-required, credentials unverified; NOT recommended (would break matched conditions)"
+    ],
+    "executed_by": "MAIN only (flock GPU stage)"
+   },
+   {
+    "coverage_id": "C2_concordance_structure_filtering",
+    "selected_tool": "Boltz2 local concordance (boltz package 2.2.1 in struct-filter env)",
+    "exact_route": "local: /home/boltzmann10/anaconda3/envs/struct-filter/bin/boltz predict <yaml> --out_dir <d> --cache /home/boltzmann10/.boltz --model boltz2 --checkpoint /home/boltzmann10/.boltz/boltz2_conf.ckpt --accelerator gpu --devices 1 --recycling_steps 3 --sampling_steps 200 --diffusion_samples 1 --max_parallel_samples 1 --seed 37 --output_format pdb --write_full_pae --write_full_pde --no_kernels",
+    "version_evidence": "boltz-2.2.1 dist-info present in /home/boltzmann10/anaconda3/envs/struct-filter/lib/python3.10/site-packages/; bin/boltz EXISTS; ckpt /home/boltzmann10/.boltz/boltz2_conf.ckpt EXISTS size 2,286,561,469 B sha256 090e82ac8c92f5e943fa1b39e7410a44027bea7243c0bbb3caa67a77fc1428e1 (recomputed this session)",
+    "recipe_artifacts": {
+     "bz_driver.sh": "sha256 5f3e99d90fe4b29f83186c1cd467861506a9ab560d24fd6d530fac4a4be40673 (exact argv incl. seed 37, 1 sample)",
+     "bz_prep.py": "present in runs/EVAL (yaml construction, matched layout A=VH B=VL C=PD-1, single-seq offline MSA)",
+     "ev_boltz2_summary.json": "sha256 37492bad19951144ca86a35e7b622e754a7989023d486391f4d947830d056597 (prior anchors: sign agreement 20/45 global, 21/45 ab-ag pair; H965 0.7502 / D12 0.8512)"
+    },
+    "c_mapping": "E09 concordance cross-check; never averaged with Protenix; discordance preserved",
+    "readiness": "ready_local",
+    "readiness_basis": "env+ckpt+driver exist; 12/12 prior records scored under identical argv",
+    "alternatives_same_objective": [
+      "ipsae-protein on prediction bundles (CAT-B active) - structure-first post-processing, different score semantics, would need benchmark review and new matched controls; not a drop-in concordance replacement"
+    ],
+    "executed_by": "MAIN only (flock GPU stage)"
+   },
+   {
+    "coverage_id": "C3_anarci_numbering_gates",
+    "selected_tool": "ANARCI local (kabat + chothia schemes)",
+    "exact_route": "local: python runs/EVAL/anarci/anarci_calls.py <out.json> under /home/boltzmann10/anaconda3/envs/diffab/bin/python (py3.8, anarci package dir present in site-packages); anarci also present in igdesign env (py3.11, anarci-2026.2.13.2 dist-info)",
+    "recipe_artifacts": {
+     "anarci_calls.py": "sha256 14d416c82f54c7b3a79266c7bfcc03ea78d02f4eb36453dac3dfcf17d4f806a7 (schemes kabat+chothia, chain_type H/K recorded, 128 chains in prior run)"
+    },
+    "c_mapping": "E04 numbering gate; CDR calls cross-checked against segment arithmetic (E01/E02)",
+    "readiness": "ready_local",
+    "readiness_basis": "package dirs present in both recorded envs; prior recipe ran 128 chains",
+    "alternatives_same_objective": [
+      "Boltzmann Antibody_Numbering / AbNumber (CAT-B active, schemes Kabat/Chothia/Aho) - remote, out of scope, adds no scheme the local lane lacks"
+    ],
+    "executed_by": "MAIN only"
+   },
+   {
+    "coverage_id": "C4_sequence_liability_gates",
+    "selected_tool": "local gate script (prior ev_gateseq.py recipe)",
+    "exact_route": "local python (prior recipe ran under protenix_fresh python; stdlib-oriented); six Chothia CDRs scanned",
+    "recipe_artifacts": {
+     "ev_gateseq.py": "sha256 a1e3bef3fde7099d40a205d1a89c09e3a3e6a3ac65ce51a2056e6be67c75e7de (new-Cys and N-glyc N[^P][ST] hard fails confirmed in source; NG/NS, Met, run flags counted)"
+    },
+    "c_mapping": "E03 liability flags",
+    "readiness": "ready_local",
+    "readiness_basis": "recipe exists and encodes the exact frozen rule set; deterministic string scan",
+    "alternatives_same_objective": [
+      "Boltzmann Antibody_Prediction sequence properties (CAT-B active) - remote, broader but different semantics, not a gate replacement"
+    ],
+    "executed_by": "MAIN only"
+   },
+   {
+    "coverage_id": "C5_interface_epitope_analysis",
+    "selected_tool": "gemmi + numpy pose analysis (prior ev_iface.py recipe)",
+    "exact_route": "local python with gemmi 0.6.7 + numpy (both present in /home/boltzmann10/anaconda3/envs/protenix_fresh/lib/python3.12/site-packages/)",
+    "recipe_artifacts": {
+     "ev_iface.py": "sha256 43da55a914ef960d7a99cfccd931ad3375de7751de091e3e3f9118367182bb50 (26-res 4ZQK mask F63..I134 with construct i = UniProt-24; CA<10A epitope overlap /26; paratope H/L split; CA<6A contacts; CDR-region pLDDT; Kabsch pose RMSD; glycan-proximity flags at construct idx 25/34/50/92 = UniProt N49/N58/N74/N116)"
+    },
+    "c_mapping": "E07 epitope overlap + E08 interface detail",
+    "readiness": "ready_local",
+    "readiness_basis": "recipe + both libraries present; denominator fixed at 26 by source",
+    "alternatives_same_objective": [
+      "PDBePISA / PDBe_KB interface tools (ToolUniverse metadata, information-only) - different interface definitions; would require re-registering the metric; not recommended"
+    ],
+    "executed_by": "MAIN only"
+   },
+   {
+    "coverage_id": "C6_design_lanes_both_arms",
+    "arm_diffab": {
+     "selected_tool": "DiffAb codesign_multicdrs.pt, [H_CDR3, L_CDR3] codesign",
+     "exact_route": "local: cd /home/boltzmann10/Dileep_kumar/Rabies/design_setup/tool_repos/diffab && /home/boltzmann10/anaconda3/envs/diffab/bin/python design_pdb.py <complex.pdb> --heavy H --light L -c <config.yml> -o <outdir> -s <seed> -b 8 -t h3l3",
+     "version_evidence": "ckpt /home/boltzmann10/Dileep_kumar/Rabies/design_setup/tool_repos/diffab/trained_models/codesign_multicdrs.pt EXISTS size 61,402,139 B sha256 692113b6d48810933237a200be51ea5593d8715b25ee31291e194c5dd236ed06 (recomputed; EQUALS the hash recorded in w3_inputs_manifest.json); design_pdb.py EXISTS (repo root); siblings codesign_single.pt / fixbb.pt / structure_pred.pt present",
+     "recipe_artifacts": {
+      "w3_design.sh": "sha256 8fcf3731b4d4da013d05353422eb872cf367f64282cce5d926503f19cadcdfab",
+      "w3_h3l3_codesign.yml": "sha256 a042aac8a4f4994056d90fefccf2c5e25547246cd9a3ac107d6094d1dddd235a (cdrs [H_CDR3, L_CDR3], sample_structure true, sample_sequence true)",
+      "w3_inputs_manifest.json": "present (native pose + chothia prep inputs hashed)"
+     },
+     "readiness": "ready_local",
+     "readiness_basis": "env diffab (py3.8) + ckpt + config + driver all exist; prior W3 produced 32/32 unique candidates under this exact route",
+     "caveat_carried_forward": "prior manifest seed discrepancy: ev_manifest.json generator strings record seed=20261119 while frozen_constraints/report say 20261120; run_004 must record its own seed explicitly"
+    },
+    "arm_igdesign": {
+     "selected_tool": "IgDesign ESM-2 3B LMDesign fp16 CDR redesign (ckpt igdesign_acvr2b_holdout.ckpt)",
+     "exact_route": "local: /home/boltzmann10/anaconda3/envs/igdesign/bin/python (py3.11) running the w2_design_driver.py 6-patch fp16 recipe (P1 cuda map_location, P2 fp16 ESM load, P3 model.half, P4 recursive fp16 Feature casting, P5 autocast+no_grad, P6 fp16-safe sentinel)",
+     "version_evidence": "ckpt /home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign/ckpts/igdesign_acvr2b_holdout.ckpt EXISTS size 11,506,422,598 B mtime 2026-11-12 (size equals the prior-campaign verified size exactly; 11.5 GB not re-hashed this session); pmpnn partner ckpt igmpnn_acvr2b_holdout.ckpt EXISTS; env igdesign py3.11 with pytorch_lightning/transformers site-packages (prior run log)",
+     "recipe_artifacts": {
+      "w2_design_driver.py": "sha256 f8435a4bb975377e754f7e12f4dbe1a5ac8218c4e2cf86f466b927f9e2ebf27d (regions hcdr3 heavy [98,107) 0-based, lcdr3 light [88,98); condition_on_antigen=True; antigen chain A, heavy H, light L; T_pmpnn/T_lm 0.5; 32 sequential seed scopes in prior run)"
+     },
+     "readiness": "ready_local",
+     "readiness_basis": "env + ckpts + driver exist; prior W2 produced 32 samples -> 30 unique under this exact route",
+     "caveat_carried_forward": "fp16 is a memory-forced operating point (~17.5 GB peak on the shared RTX 3090), not an fp32-equivalence claim; condition_on_light_chain forced False in predict mode when lcdr3 is in region_order (source-observed)"
+    },
+    "alternatives_same_objective": [
+      "Remote Boltzmann design jobs (epitope_abgen, agcdr_diff, AntiBMPNN, igdesign, ppiflowantibody - all catalog-active in CAT-B) are ready_remote_unverified ONLY and OUT OF SCOPE for run_004: the benchmark protocol fixes the two arms as the local DiffAb and IgDesign lanes for matched comparability; a third arm would change the frozen comparison. A fresh scientifically-distinct remote submission is MAIN's decision, never this scout's."
+    ],
+    "executed_by": "MAIN only (flock GPU stages)"
+   },
+   {
+    "coverage_id": "C7_framework_integrity_gate",
+    "selected_tool": "local gate script (stdlib, prior ev_gateseq.py FR segment arithmetic)",
+    "exact_route": "local python; sequential Chothia-segment arithmetic (VH 1-25/33-51/58-98/FR-H4; VL 1-23/35-49/57-88/FR-L4; CDR-H3 = 99..98+Lh; CDR-L3 = 89..88+Ll), cross-checked against ANARCI calls",
+    "readiness": "ready_local",
+    "readiness_basis": "deterministic string comparison; recipe present (ev_gateseq.py encodes framework-exact invariant used in the prior campaign); stage0 reference fasta sha256 aa5b18a97e51dcce647ec297a12b882cb4d455cda0881864ab92bc53693ea621 (recomputed this session, matches) and stage0_complex.pdb sha256 acf76ca94d8dee743692db475ed41293d993f3b4f53c60cdc04ab29d0adb2547 (recomputed, matches; NOTE canonical location runs/stage0/stage0_complex.pdb, the assignment's runs/stage0/inputs/ subpath does not exist)",
+    "c_mapping": "E01 hard pass/fail",
+    "executed_by": "MAIN only"
+   },
+   {
+    "coverage_id": "C8_selection_shortlist_engine",
+    "selected_tool": "local deterministic selection (prior ev_select.py recipe)",
+    "exact_route": "local python",
+    "recipe_artifacts": {
+     "ev_select.py": "sha256 cd29f5cd878ddea32e7a01fa8f0121f7041f0a1b983d972e588720ffaf6536b8 (pre-registered rank; prior output 10 rows, cap-then-fill 6 W2 / 4 W3)"
+    },
+    "c_mapping": "E11: rank (1) best screening ipTM, (2) epitope-overlap fraction, (3) concordance, (4) liability count, (5) comparator CDR-H3 distance; shortlist 10 max, per-lane cap 4; BOTH cap-then-fill and strict-cap readings reported (prior ambiguity must not recur); freeze timestamp before outcome inspection",
+    "readiness": "ready_local",
+    "readiness_basis": "recipe present; run_004 requires the documented dual-cap-reading extension per benchmark protocol E11 - a script amendment MAIN authors before selection, not a new external tool",
+    "executed_by": "MAIN only"
+   },
+   {
+    "coverage_id": "C9_benchmark_csv_label_guard",
+    "selected_tool": "local assembly script enforcing the five record_class labels + lint rules (NEW for run_004)",
+    "exact_route": "local python, to be authored by MAIN from benchmark_protocol_run004.json sections 2-3 (sha256 19f5a893852c45b6facd02ce530df6d4c85056df6f8c5fa34a4e3f44668cf1df, recomputed this session and matching the coordinator-supplied hash)",
+    "c_mapping": "benchmark_comparison.csv record_class / evidence_basis / population_scope columns; lint: no class a/b row with metric AUROC/EF1%/campaign_AUC/AAR/KD; class c rows source_reported with locator; class d/e computed values only with executed-lane record_id; historical_context rows carry campaign id + path + hash",
+    "readiness": "not_yet_written (script is new by design; justified by prior CSV labelling defect bench_run004_009)",
+    "readiness_basis": "no scientific tool required - deterministic local python; no catalog tool can substitute for the label semantics",
+    "executed_by": "MAIN only"
+   },
+   {
+    "coverage_id": "C10_reconstruction_lane_evaluator",
+    "selected_tool": "conditional local AAR evaluator (CDR-H3 amino-acid recovery under the SAME mask + dataset definition as SAbDab-22-DesignAb)",
+    "exact_route": "local python comparing held-out native CDR-H3 residues vs recovered; only if MAIN chooses to run a reconstruction lane",
+    "c_mapping": "class-e records; if not run, class-e stays framing-only with value 'not_evaluated (no reconstruction lane run)'",
+    "readiness": "conditional_not_yet_written (no such lane existed in the prior campaign; the published 0.317 AAR is a framing row, never a candidate metric)",
+    "readiness_basis": "deterministic local computation; task md lists reconstruction only 'where native sequences are held out' via a declared reconstruction dataset",
+    "executed_by": "MAIN only, at MAIN's discretion"
+   }
+  ]
+ },
+
+ "3_local_lane_existence_checks": {
+  "checked_utc": "2026-11-23 (read-only ls/stat/sha256sum; no env activation, no model loads, no installs)",
+  "conda_environments": {
+   "root": "/home/boltzmann10/anaconda3/envs (miniconda3 root does NOT exist)",
+   "igdesign": "EXISTS (python -> python3.11; anarci + pytorch_lightning + transformers site-packages; ANARCI source tree also at /home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign/ANARCI)",
+   "diffab": "EXISTS (python -> python3.8; anarci + numpy site-packages)",
+   "protenix_fresh": "EXISTS (python -> python3.12; protenix bin entrypoint 227 B; gemmi 0.6.7 + numpy site-packages)",
+   "struct-filter": "EXISTS (python -> python3.10; boltz bin entrypoint; boltz-2.2.1 dist-info)"
+  },
+  "checkpoints_and_weights": {
+   "/home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign/ckpts/igdesign_acvr2b_holdout.ckpt": "EXISTS size 11,506,422,598 (equals prior verified size)",
+   "/home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign/ckpts/igmpnn_acvr2b_holdout.ckpt": "EXISTS",
+   "/home/boltzmann10/Dileep_kumar/Rabies/design_setup/tool_repos/diffab/trained_models/codesign_multicdrs.pt": "EXISTS size 61,402,139 sha256 692113b6d48810933237a200be51ea5593d8715b25ee31291e194c5dd236ed06 (matches w3_inputs_manifest.json)",
+   "/home/boltzmann10/.boltz/boltz2_conf.ckpt": "EXISTS size 2,286,561,469 sha256 090e82ac8c92f5e943fa1b39e7410a44027bea7243c0bbb3caa67a77fc1428e1",
+   "/home/boltzmann10/checkpoint/protenix_base_default_v1.0.0.pt": "EXISTS size 1,475,950,125 sha256 2b7d5a8b30494514fc47fd2271a16260528cdba170ba09cc112fdecd8f85ec04"
+  },
+  "drivers_and_scripts": {
+   "/home/boltzmann10/Dileep_kumar/Rabies/design_setup/tool_repos/diffab/design_pdb.py": "EXISTS (149 B wrapper)",
+   "w3_design.sh": "EXISTS sha256 8fcf3731b4d4da013d05353422eb872cf367f64282cce5d926503f19cadcdfab",
+   "w2_design_driver.py": "EXISTS sha256 f8435a4bb975377e754f7e12f4dbe1a5ac8218c4e2cf86f466b927f9e2ebf27d",
+   "bz_driver.sh": "EXISTS sha256 5f3e99d90fe4b29f83186c1cd467861506a9ab560d24fd6d530fac4a4be40673",
+   "ev_screen_fair_driver.sh": "EXISTS sha256 9e76d9a9f12549376931eb3d70f45e9754239f6d8541e7c7c314cf7700576189",
+   "ev_refine_driver.sh": "EXISTS sha256 5b3c6228894e244edb385f438addfe15a83848d9d1ae4f012cfb063e2aa479a0",
+   "ev_gateseq.py": "EXISTS sha256 a1e3bef3fde7099d40a205d1a89c09e3a3e6a3ac65ce51a2056e6be67c75e7de",
+   "ev_iface.py": "EXISTS sha256 43da55a914ef960d7a99cfccd931ad3375de7751de091e3e3f9118367182bb50",
+   "ev_select.py": "EXISTS sha256 cd29f5cd878ddea32e7a01fa8f0121f7041f0a1b983d972e588720ffaf6536b8",
+   "anarci_calls.py": "EXISTS sha256 14d416c82f54c7b3a79266c7bfcc03ea78d02f4eb36453dac3dfcf17d4f806a7"
+  },
+  "shared_inputs_reverified": {
+   "stage0_sequences.fasta": "sha256 aa5b18a97e51dcce647ec297a12b882cb4d455cda0881864ab92bc53693ea621 (matches frozen record)",
+   "stage0_complex.pdb": "sha256 acf76ca94d8dee743692db475ed41293d993f3b4f53c60cdc04ab29d0adb2547 at runs/stage0/stage0_complex.pdb (matches; assignment's runs/stage0/inputs/ subpath does not exist - path correction stands)"
+  },
+  "gpu_lock_paths": {
+   "/home/boltzmann10/MONOCLONAL_SUBAGENT/shared_gpu_stage.lock": "DOES NOT EXIST (assignment-stated run_004 coordination lock not yet created)",
+   "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/.shared_gpu.lock": "EXISTS (0 B; prior campaign lock)"
+  },
+  "missing_files_found": [
+   "/home/boltzmann10/MONOCLONAL_SUBAGENT/shared_gpu_stage.lock (see gpu_lock_paths; MAIN creates/touches it before heavy GPU stages, or explicitly adopts the prior documented path)"
+  ]
+ },
+
+ "4_do_not_resubmit_identity": {
+  "job_name": "epitope_abgen",
+  "doc_id": "6b00204e4eb6cc87f0e21d99",
+  "experiment_name": "Target-Aware CDR Designer / Epitope Conditioned Antibody Generation - 20261120-102619Z - f8b884",
+  "receipt_attempt_id": "b01c66e860664d6d84afcdc1bfa57c6c",
+  "status": "accepted then 'No Output Found', safe_to_retry=false (computation outcome UNKNOWN, not confirmed failed, not confirmed complete)",
+  "evidence": {
+   "status_outcome.json": "sha256 db7eea14319edb010a0e97c5e56828e7cf846daf2dfc0dc9a61c03a2662608cd",
+   "submission_receipt.json": "sha256 733c5bae862e5045e9adb07f36b826e8bdeccbd8c93b28cc7b138e626587ab05"
+  },
+  "discipline": "NEVER resubmit this identity; no further status calls on this doc_id except on explicit user request or after a service fix. A fresh scientifically-distinct submission (if any) is MAIN's decision alone. Remote routes are out of scope for run_004 anyway (benchmark protocol section 6)."
+ },
+
+ "5_coverage_verdict_and_gaps": {
+  "c_items_covered": "C1-C8 all ready_local with recipes + envs + weights verified present; C9 ready_local once MAIN authors the new label-guard script (no external tool exists or is needed); C10 conditional, local-only if MAIN elects to run it",
+  "unfilled_evaluation_capabilities": [],
+  "notes": [
+   "No C1-C10 item lacks a MAIN-accessible covering tool. The only non-tool items are the two run_004 script authoring tasks (C9 new; C8 dual-cap-reading extension; C10 conditional), all deterministic local python.",
+   "ToolUniverse live connector is absent from this scout session; per protocol its routes are neither required nor recommended for run_004 (matched-conditions argument), so this is not a coverage gap.",
+   "The prior campaign's developability/liability gap (BioPhi-style humanization scoring) is NOT part of run_004's C1-C10 requirements; C4's motif-based liability gates are the frozen protocol scope (E03 explicitly a heuristic, not measured PTM risk)."
+  ]
+ },
+
+ "6_sources": [
+  {"id": "PROTO", "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task3_subagent/task_003_pd1_framework_guided_cdr_design/run_004_diffab_igdesign_comparison/research/benchmark_protocol_run004.json", "sha256": "19f5a893852c45b6facd02ce530df6d4c85056df6f8c5fa34a4e3f44668cf1df", "note": "C1-C10 definitions; recomputed this session, equals coordinator-supplied hash"},
+  {"id": "TASKMD", "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_003_pd1_framework_guided_cdr_design.md", "sha256": "1474fd91fd27a4e236871ccc963b3ddef81f1df30ab646d1d5659b497f57210d", "note": "recomputed this session, matches frozen contract"},
+  {"id": "FC", "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_003_pd1_framework_guided_cdr_design/frozen_constraints.json", "sha256": "0ff3be5c9384a634e9b84280a94e52664f7787661a146ffc1ad4407e7d3b168e", "note": "frozen evaluation protocol (tiers, seeds, caps, gates, selection rule)"},
+  {"id": "PRIOR_TE", "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_003_pd1_framework_guided_cdr_design/research/tool_evidence.json", "sha256": "5b419b1e86c71317f7aba34918b4944d60084036b83a17d4bb7436da8a837b2c", "note": "prior campaign tool evidence (B1-B20, U1-U11, O1-O5)"},
+  {"id": "CAT_B", "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/catalog/tool_catalog.boltzmann.json", "sha256": "3954a6642bc5bbdb81d8cef0e64f8be097d09df87ff606efb2da4fd7572f27c0", "note": "canonical Boltzmann catalog snapshot, 130 entries, installed_catalog_only; recomputed this session, equals prior record"},
+  {"id": "CAT_U", "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/catalog/tool_catalog.tooluniverse.json", "sha256": "6206ba4d5da724de957eadcb78169f5282199f653f0a526b3d114de37a2dad0e", "note": "3028 ToolUniverse metadata entries, installed_metadata_only; recomputed this session, equals prior record"},
+  {"id": "RUN004_CAT", "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task3_subagent/task_003_pd1_framework_guided_cdr_design/run_004_diffab_igdesign_comparison/research/tool_catalog.json", "sha256": "0920a37fb7682a90e3e2732f7b4b1f0978a654d678fa272213f154e6faf7c377", "note": "stale metadata snapshot, superseded for this scout by live tool_search"},
+  {"id": "RUN004_CATM", "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task3_subagent/task_003_pd1_framework_guided_cdr_design/run_004_diffab_igdesign_comparison/research/tool_catalog.main_session.json", "sha256": "c2860d1a632ff7352d745b64f4059777bba2f3f5ba08920b1cd168a2950c84ab", "note": "not_persisted sidecar, 0 entries"},
+  {"id": "W1_STATUS", "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_003_pd1_framework_guided_cdr_design/runs/W1_epitope_abgen/status_outcome.json", "sha256": "db7eea14319edb010a0e97c5e56828e7cf846daf2dfc0dc9a61c03a2662608cd"},
+  {"id": "W1_RCPT", "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_003_pd1_framework_guided_cdr_design/runs/W1_epitope_abgen/submission_receipt.json", "sha256": "733c5bae862e5045e9adb07f36b826e8bdeccbd8c93b28cc7b138e626587ab05"},
+  {"id": "EV_MANIFEST", "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_003_pd1_framework_guided_cdr_design/runs/EVAL/ev_manifest.json", "sha256": "ae8369daa5cb4194bd2e54581de9790c58a96f269b3536d40c65efa754b54f85"},
+  {"id": "EV_BOLTZ2", "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_003_pd1_framework_guided_cdr_design/runs/EVAL/ev_boltz2_summary.json", "sha256": "37492bad19951144ca86a35e7b622e754a7989023d486391f4d947830d056597"},
+  {"id": "PRIOR_CSV", "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_003_pd1_framework_guided_cdr_design/runs/benchmark_comparison.csv", "sha256": "1af14a586a280bff790ef83445c27f04c75e7576f9481047c1f354cc622e6f9c", "note": "historical_context only; prior classes superseded by run_004 five-class schema"},
+  {"id": "LIVE_TS", "path": "this session's tool_search / tool_describe outputs (2026-11-23)", "note": "live scout-native discovery evidence; five deferred boltzmann_* tools visible, schemas resolved, none invoked"}
+ ],
+
+ "review_scope": "Discovery/readiness research only. No scientific execution, submission, polling, upload/download, install or profile change performed by this worker. Checkpoints verified by ls/stat/sha256sum existence checks only, never loaded. All readiness labels are research judgments; only MAIN input qualification establishes execution state."
+}

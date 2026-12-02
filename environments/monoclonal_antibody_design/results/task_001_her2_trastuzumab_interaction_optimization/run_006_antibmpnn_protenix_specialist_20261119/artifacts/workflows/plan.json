@@ -1,0 +1,133 @@
+{
+  "plan_id": "task001-her2-trast-workflows-20261119",
+  "role": "antibody-workflow-scientist",
+  "subagent_run_id": "sa-1-64419a68",
+  "parent_run_id": "sa-0-46756490",
+  "created": "2026-11-19",
+  "status": "plan_only_no_execution",
+  "task": "task_001_her2_trastuzumab_interaction_optimization",
+  "objective": "trastuzumab-derived paired VH/VL variants vs human HER2 ECD improving predicted interaction while retaining reference binding region, pairing, disulfides, structural quality",
+  "inputs_built_on": {
+    "task_file": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_001_her2_trastuzumab_interaction_optimization.md",
+    "benchmark_reference": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_001_her2_trastuzumab_interaction_optimization/reference.md",
+    "dossier_md": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/antigen_dossier.task001-her2-trast-dossier-20261119.md",
+    "dossier_json": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/antigen_dossier.task001-her2-trast-dossier-20261119.json",
+    "cdr_map": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/derived/cdr_summary.json",
+    "anarcii_map": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/derived/anarcii_vhvl_numbering.json",
+    "contact_maps": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/derived/1n8z_analysis.json",
+    "deposited_pdb": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/sources/1n8z_deposited.pdb",
+    "prepared_complex_exemplar": {
+      "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/research/sources/S1_complex_hl_a_seqres.pdb",
+      "sha256": "9e54b25d680daa48749f87bf1cc4038a8a09d0dd3217387241aaa3d354bd98cd"
+    },
+    "tool_assessment": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/tooling/tool-assessment.md"
+  },
+  "frozen_constraints": {
+    "mask_namespace": "IMGT (machine map to deposited in cdr_summary.json)",
+    "editable_positions_deposited": {
+      "H": [[26, 33], [51, 58], [97, 109]],
+      "L": [[27, 32], [50, 52], [89, 97]]
+    },
+    "protected": ["framework outside mask", "disulfide Cys VH B22-B96 / VL A23-A88", "anchors W41/W118/F98", "humanization residues Kabat VH 71/73/78/93/102 VL 55/66", "all antigen residues"],
+    "hard_rules": ["no new Cys in CDRs", "lengths exactly 120/107", "antigen fixed context", "no symmetry expansion (1N8Z ASU = biological unit)"]
+  },
+  "coordinator_gates": {
+    "D0": {
+      "decision": "antigen construct for matched evaluation",
+      "options": {
+        "D0-a": "full deposited ECD 23-629 via prepared exemplar sha 9e54b25d... (recommended primary)",
+        "D0-b": "reduced crop deposited C486-607 mirroring Ab-SELDON context (regenerate with reversible map; prior crop files not found this session)"
+      },
+      "rule": "chosen construct applies identically to reference and all candidates"
+    }
+  },
+  "shared_nodes": [
+    {"id": "S0", "op": "freeze protocol: D0, mask, budgets, ranking rule, thresholds", "feeds": ["run_manifest.json"]},
+    {"id": "S1", "op": "prepare matched inputs (verify exemplar; derive crop/split PDBs with reversible maps; ref FASTA)", "feeds": ["metrics.json.provenance"]},
+    {"id": "S2", "op": "reference control runs through every scorer node used by lanes", "feeds": ["metrics.json.reference", "shortlist.csv.reference_row", "benchmark_comparison.csv.new_run_columns"]},
+    {"id": "S9", "op": "global dedup + gates + ranking + bundle assembly", "feeds": ["designed_sequences.fasta", "metrics.json", "shortlist.csv", "benchmark_comparison.csv", "report.md"]}
+  ],
+  "workflows": [
+    {
+      "id": "W1",
+      "lane": "A",
+      "priority": 1,
+      "hypothesis": "sequence-level CDR redesign on the experimental paratope backbone (antigen-conditioned inverse folding) improves predicted interaction with framework, pairing and pose fixed by construction",
+      "distinctness": "fixed-backbone sequence search; scoring on re-predicted complexes (interface-energy family)",
+      "nodes": [
+        {"id": "W1.1", "op": "GPU gate + AntiBMPNN service smoke test (1 sample)", "tool": "local AntiBMPNN service + task009 adapter v3 pattern", "env": "abmpnn_gpu (torch 2.5.1+cu121)", "weights": "antibmpnn_000-100.pt (11 ckpts)", "safeguards": ["nvidia-smi >=4GB free", "assert 120/107 output lengths (121-aa pitfall)", "keyed-bulk ANARCII call shape"], "fallback": "antibody-only split design + complex rebuild in W1.5"},
+        {"id": "W1.2", "op": "CDR-masked generation, fixed framework + fixed HER2", "params": {"raw_designs": 300, "batch_cap": 32}, "safeguards": ["empty_cache per batch", "halve batch on OOM"], "feeds": ["designed_sequences.fasta.raw"]},
+        {"id": "W1.3", "op": "sequence QC + ANARCII renumbering", "tool": "ANARCII 2.0.5 base / 2.0.8 mlfold", "safeguards": ["length/Cys/framework-byte asserts", "mask namespace re-verification"], "fallback": "reject violators with log"},
+        {"id": "W1.4", "op": "dedup + funnel (~96)", "rule": "exact pair identity; stratified by CDR; flag Ab-SELDON reproductions as controls"},
+        {"id": "W1.5", "op": "complex structure per candidate + reference (matched)", "tool": "Protenix 2.0.0", "env": "protenix_fresh", "gate": "weights verification required", "safeguards": ["nvidia-smi >=8GB free", "1 complex per inference", "empty_cache per complex"], "fallback": ["plugin Multimer_Structure_Prediction (tool-bridge worker + live check)", "if neither: W1 scoring falls back to W2 DDG scorer"]},
+        {"id": "W1.6", "op": "interface scoring + retention gates", "tool": "Prodigy (primary, local service code); GearBind / DeepRank-AB conditional on weight verification", "metrics": ["Prodigy dG kcal/mol lower-better", "contact overlap >=90% of <5A set, 100% of <4A core"], "fallback": "Prodigy-only declared"},
+        {"id": "W1.7", "op": "developability screens (conditional)", "tool": "antibody_properties suite (Aggrescan3D, PolyXpert, pairing models; BioPhi via service-dir copy)", "status": "screens not ranking evidence"}
+      ],
+      "readiness": ["W1.1 smoke passes", "Protenix weights verified or fallback chosen", "D0 declared", "mask frozen", "GPU gate schedule accepted"]
+    },
+    {
+      "id": "W2",
+      "lane": "B",
+      "priority": 2,
+      "hypothesis": "small targeted mutation sets at documented paratope hotspots improve interaction with minimal structural risk; scored by ddG on the experimental 1N8Z structure (different scoring backbone and generation paradigm from W1)",
+      "distinctness": "enumerated point ladder; mutation-energy scoring on experimental structure",
+      "nodes": [
+        {"id": "W2.0", "op": "live contract check (tool-bridge worker)", "tool": "Boltzmann plugin job stability-binding-ddg", "contract": {"required": ["sequence", "chain", "mutations (1-based)", "num_mutations (string)"], "optional": ["pdb_path"], "experimentName": "top-level"}, "fallback": "W2 demoted; W1+W3 intact"},
+        {"id": "W2.1", "op": "mutation ladder construction (~80 candidates, 1-3 point mutations)", "source": "dossier paratope-weighted set VH B50/B52/B55-B59/B99-B105, VL A30-A32/A49-A53/A91-A94", "safeguards": ["CDR-mask only", "no new Cys", "1-based per-chain namespace", "dedup vs reference"], "fallback": "restrict to service mutation cap"},
+        {"id": "W2.2", "op": "matched ddG scoring: reference WT + all mutants, identical pdb_path context and call shape", "tool": "Boltzmann stability-binding-ddg via plugin (requires parent-frozen execution contract before submission)", "controls": ["S2 reference run mandatory", "record job IDs + receipts", "never resubmit pending jobs"], "feeds": ["metrics.json.ddg", "benchmark_comparison.csv"]},
+        {"id": "W2.3", "op": "gates + developability (shared logic with W1.7)", "feeds": ["shortlist.csv"]}
+      ],
+      "readiness": ["W2.0 live confirmation incl. num_mutations semantics and caps", "parent freezes execution contract (inputs/tool_arguments/max_submissions)", "D0 declared"]
+    },
+    {
+      "id": "W3",
+      "lane": "C",
+      "priority": 3,
+      "conditional": true,
+      "hypothesis": "CDR backbone regeneration conditioned on the antigen accesses sequence space fixed-backbone design cannot, while retaining trastuzumab framework and epitope region",
+      "distinctness": "backbone-variable generation; W1 scoring ladder",
+      "nodes": [
+        {"id": "W3.0", "op": "live contract + upload check", "tool": "Boltzmann plugin agcdr_diff", "contract": {"required": ["antibody_pdb_path", "antigen_pdb_path (same frame)", "num_samples", "num_steps"]}, "fallback": "drop lane without prejudice"},
+        {"id": "W3.1", "op": "backbone regeneration (~60 samples)", "safeguards": ["framework RMSD void-output check mandatory"], "fallback": "one documented retry then drop lane"},
+        {"id": "W3.2", "op": "sequence design on regenerated backbones (~2/backbone, ~120 raw)", "tool": "local AntiBMPNN (W1.1 stack)", "safeguards": ["per-backbone mask namespace", "W1.3 asserts"]},
+        {"id": "W3.3", "op": "evaluation ladder = W1.5 -> W1.7 (identical parameters, matched reference)", "ref": ["W1.5", "W1.6", "W1.7"]}
+      ],
+      "readiness": ["W3.0 live checks pass", "split-PDB frame verified"]
+    }
+  ],
+  "matched_evaluation_protocol": {
+    "construct_identity": "same D0 construct + same preparation (per-residue numbering, SEQRES, TER/END, identical gap set, no glycan modeling) for reference and all candidates; different-construct evaluations excluded not rescored",
+    "reference_control": "WT through each scorer in same batch; deltas within one scorer only; no cross-scorer deltas",
+    "measures": {
+      "interface_local": ["Prodigy dG", "epitope/paratope contact overlap vs deposited 5A/4A maps", "ddG (W2)", "CDR-local per-residue confidence (Protenix restricted to CDR+epitope)", "interface clash count within 5A"],
+      "global_gates_only": ["whole-complex confidence", "global geometry"]
+    },
+    "benchmark_comparability": "all rows decision='non-comparable (different scoring protocol); qualitative control only'; published REU never in new-run fields; published sequences never returned as designs"
+  },
+  "ranking_rules": {
+    "gate_order": ["constraint gates (lengths/mask/framework-byte/disulfides/no-new-Cys/antigen-fixed)", "retention gates (>=90% <5A contacts, 100% <4A core, paratope-change explanations)", "structural-quality thresholds frozen at S0 after pilot"],
+    "ranking": "interface-score delta (candidate - reference) under lane scorer; cross-lane numeric comparison only where scorer literally identical (Prodigy across W1/W3); W2 ddG own column; no mixed-unit composite; no forced single winner across scorers",
+    "dedup": "exact (VH,VL) identity; cluster at >=95% pair identity, best-per-cluster; exclude reference and Ab-SELDON endpoint reproductions from newly generated",
+    "shortlist_size": "10-20 nonduplicate eligible pairs"
+  },
+  "pilot": {
+    "per_lane": "reference + 8 candidates through full ladder",
+    "proceed_rule": ">=50% pass gates 1-2 AND scorer returns finite differentiated reference-vs-candidate values",
+    "fallback_triggers": ["Protenix per-complex time ceiling exceeded or 2x OOM -> W1.5 fallback", "live contract contradicts on-disk catalog -> W2 demotion"]
+  },
+  "memory_safeguards": ["serialized GPU lanes (never two concurrent)", "pre-run nvidia-smi free-memory gates (>=4GB AntiBMPNN, >=8GB Protenix)", "batch caps per node", "torch.cuda.empty_cache() per batch and node", "CPU tools capped at 8 workers / ~11GB available RAM"],
+  "unresolved_evidence": [
+    "REF15/REU not computable locally (no Rosetta/PyRosetta) and no plugin REF15 job; benchmark stays qualitative control",
+    "Protenix / GearBind / DeepRank-AB weights unverified; IgFold first-run weight download needs network; developability weights unaudited",
+    "Ab-SELDON reduced-crop files not found under benchmark tree this session; regenerate via S1 if D0-b",
+    "specificity (ERBB1/3/4) untested; single static structure; computational improvement != experimental affinity",
+    "this subagent has no Boltzmann tool bridge; all plugin jobs need live checks by an equipped worker"
+  ],
+  "bundle_field_mapping": {
+    "designed_sequences.fasta": ["W1.2", "W1.4", "W2.1", "W3.2", "S9"],
+    "metrics.json": ["S1", "S2", "W1.3", "W1.5", "W1.6", "W1.7", "W2.2", "W3.3"],
+    "shortlist.csv": ["S9"],
+    "benchmark_comparison.csv": ["S2", "W1.6", "W2.2"],
+    "report.md": ["all nodes", "unresolved_evidence"]
+  }
+}

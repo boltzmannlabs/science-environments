@@ -1,0 +1,9 @@
+p='/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/build_shortlist.py'
+s=open(p).read()
+s=s.replace("aar=json.loads((RUN/f'raw/{outprefix}_aar_r1.json').read_text())","aar=json.loads((RUN/f'raw/{outprefix}_aar.json').read_text())")
+s=s.replace("RUN/'tslp_results/candidates_r1.csv'","RUN/'tslp_results/candidates.csv'")
+s=s.replace("RUN/'inputs/selected_fv_sequences_r1.fasta'","RUN/'inputs/selected_fv_sequences.fasta'")
+s=s.replace("RUN/'inputs/selected_candidates_r1.json'","RUN/'inputs/selected_candidates.json'")
+s=s.replace("RUN/'inputs/all_aar_r1.json'","RUN/'inputs/all_aar.json'")
+open(p,'w').write(s)
+print('patched')

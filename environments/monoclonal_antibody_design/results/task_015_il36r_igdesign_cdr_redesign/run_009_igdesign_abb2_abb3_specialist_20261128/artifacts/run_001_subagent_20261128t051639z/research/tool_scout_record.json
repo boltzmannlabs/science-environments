@@ -1,0 +1,196 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_015_il36r_igdesign_cdr_redesign",
+  "run_id": "run_001_subagent_20261128T051639Z",
+  "phase": "research",
+  "worker": "antibody-tool-scout-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "SCOUT-R01",
+      "affected_stages": [
+        "preflight_review",
+        "generation",
+        "structural_evaluation"
+      ],
+      "owner": "MAIN",
+      "severity": "blocking",
+      "claim": "The MAIN catalog export marks Boltzmann and ToolUniverse as unavailable_sources, main_session pin has 0 tools, and this scout's deferred tool_search exposes only 5 generic Boltzmann connector helpers (submit/status/upload/download/fetch_tool_log) with no scientific job catalog, no ToolUniverse connector and no clarify. skill_view('boltzmann:tools') was denied to this specialist. Therefore exact job dispatch schemas exist only in the canonical on-disk contract, not in a verified live MAIN grant. Escalated once to parent; no bypass attempted.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/tool_catalog.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/tool_catalog.main_session.json",
+        "tool_search() deferred manifest (this session)",
+        "skill_view('boltzmann:tools') -> error: not selected for specialist"
+      ],
+      "uncertainty": "Catalog is metadata-only, not a health probe; absence of a grant in this session does not prove MAIN lacks the tool. MAIN session identity (20261128_051909_472466, profile default) came from prose, not persisted metadata.",
+      "next_action": "MAIN verify live boltzmann submission/status grants in the owning profile; forward the complete catalog export unchanged if a deeper scout is needed."
+    },
+    {
+      "finding_id": "SCOUT-R02",
+      "affected_stages": [
+        "generation"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "IgDesign is available locally as a genuinely callable, input-qualified path: conda env /home/boltzmann10/anaconda3/envs/igdesign, pinned source /home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign @ 70431eef, checkpoints igdesign_acvr2b_holdout.ckpt + igmpnn_acvr2b_holdout.ckpt all verified present. Exact route is a local python wrapper run_igdesign.py --config <yaml>, not a platform job. Saved configs implement HCDR3-only (region_order [hcdr3], positions 96-107) and HCDR123 (positions 25-32/50-57/96-107) with condition_on_light_chain=true, condition_on_antigen=true, seed 0, best-of-100 = 10x10x1. fp16 memory-safe wrapper is documented as a hardware adaptation, not a method change.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_015_il36r_igdesign_cdr_redesign/run_001_igdesign_hcdr3_native_reconstruction/code/run_igdesign.py",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_015_il36r_igdesign_cdr_redesign/run_001_igdesign_hcdr3_native_reconstruction/code/hcdr3_100.yaml",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_015_il36r_igdesign_cdr_redesign/run_002_igdesign_hcdr123_native_reconstruction/code/hcdr123_100.yaml",
+        "https://github.com/AbSciBio/igdesign",
+        "https://doi.org/10.1101/2023.12.08.570889"
+      ],
+      "uncertainty": "Path/weight presence verified; no inference run by this scout (forbidden). Wrapper code and published method were read as evidence, not independently validated here.",
+      "next_action": "MAIN reuse the saved wrapper and configs under matched frozen settings; keep native HCDR sequence in evaluator for masked reconstruction."
+    },
+    {
+      "finding_id": "SCOUT-R03",
+      "affected_stages": [
+        "generation"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "Canonical Boltzmann catalog (130 tools, canonical v2) contains a separate platform job 'igdesign' (wire job_name 'igdesign', payload field experimentData, required pdb_path) with documented fixed chain layout heavy B / light A / antigen C and fixed CDR position sets. This is a same-objective alternative to the local wrapper but its fixed layout/positions do not match the supplied 6u6u chain IDs (H/L/R) and task masks without adapter work; it is conditionally compatible, not a drop-in.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/Agent-Scientist/plugins/boltzmann/skills/boltzmann-tools/references/tool-contracts.v1.json",
+        "https://github.com/AbSciBio/igdesign"
+      ],
+      "uncertainty": "Chain-layout and fixed-position caveat is from public_documentation text in the contract; live service behavior not probed.",
+      "next_action": "MAIN prefer the verified local wrapper; treat the platform igdesign job as an alternative only after layout/mask adapter qualification."
+    },
+    {
+      "finding_id": "SCOUT-R04",
+      "affected_stages": [
+        "generation"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "AntiBMPNN platform job exists in the canonical catalog (wire job_name 'AntiBMPNN', payload field experimentData): required input_path (uploaded single PDB/ZIP), chains_to_design (e.g. ['H']), generation_count (1-10000); optional residue_positions_to_design maps chain IDs to one-based selections such as '97-108'. This expresses the frozen masks HCDR3-only H:97-108 and HCDR123 H:26-33,51-58,97-108 on the full 221-aa H chain; omitting the mask means full-chain design and must be avoided. Output is an archive of designed sequences; the run score is a negative log likelihood (lower preferred).",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/Agent-Scientist/plugins/boltzmann/skills/boltzmann-tools/references/tool-contracts.v1.json",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_015_il36r_igdesign_cdr_redesign/run_003_antibmpnn_hcdr3_redesign/report.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_015_il36r_igdesign_cdr_redesign/run_004_antibmpnn_hcdr123_redesign/report.md"
+      ],
+      "uncertainty": "Contract is source_documented, not live verified. Saved run used 40 samples; exact payload was not persisted in run.json, so residue_positions_to_design strings are inferred from the catalog schema and brief masks rather than a captured receipt.",
+      "next_action": "MAIN build payloads with explicit residue_positions_to_design and preserve native VL; freeze generation_count=40 before any submission."
+    },
+    {
+      "finding_id": "SCOUT-R05",
+      "affected_stages": [
+        "structural_evaluation"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "Boltz2 platform job exists (wire job_name 'Boltz2', payload field experimentData) taking Protein_Sequences/DNA_Sequences/RNA_Sequences/SMILES arrays. A matched predictor scRMSD protocol is already encoded in analyze_boltz2.py: verify modelled VH/VL equals submitted sequences; backbone N/CA/C/O; one Kabsch fit on VH+VL framework excluding VH CDRs and VL 24-34/50-56/89-97; per-region RMSD in angstrom for HCDR1/2/3/HCDR123/Fv in the reference frame; pLDDT read from B-factor. The reference must be scored in the same panel and predictor-specific published values kept in a separate scope.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/Agent-Scientist/plugins/boltzmann/skills/boltzmann-tools/references/tool-contracts.v1.json",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_015_il36r_igdesign_cdr_redesign/run_005_boltz2_fv_structural_consistency/code/analyze_boltz2.py",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_015_il36r_igdesign_cdr_redesign/reference.md"
+      ],
+      "uncertainty": "Boltz2 job is source_documented and not live probed; the scRMSD analysis is a local deterministic adapter over downloaded structures, not a Boltzmann job itself.",
+      "next_action": "MAIN submit one Boltz2 job per panel member with identical preparation; reconcile every accepted job ID before retry or top-up."
+    },
+    {
+      "finding_id": "SCOUT-R06",
+      "affected_stages": [
+        "preflight_review",
+        "generation",
+        "structural_evaluation"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "Prior task-015 artifacts give concrete job identity and a failure lesson: run_005 job_map.json records 13 Boltz-2 job doc_ids plus one invalidated job (6afb1723d29658acc30565dd) excluded for a VL transcription error (RLASGGVDR vs RLASGVPDR at VL 58-63) and corrected resubmission 6afb1748d29658acc30565ea. Analysis asserts exact VH/VL sequence match before scoring; this is the concrete evidence requirement for 'native editable sequence retained in evaluator' and for rejecting transcription drift.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_015_il36r_igdesign_cdr_redesign/run_005_boltz2_fv_structural_consistency/inputs/job_map.json",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_015_il36r_igdesign_cdr_redesign/run_005_boltz2_fv_structural_consistency/code/analyze_boltz2.py",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_015_il36r_igdesign_cdr_redesign/comparison.md"
+      ],
+      "uncertainty": "These are historical run identities from saved artifacts, not newly submitted jobs in this run; do not reuse their outputs as candidate results without re-execution under frozen settings.",
+      "next_action": "MAIN preserve sequence assertion and exclude/resubmit any mismatched model explicitly; never silently accept a corrected job as the original."
+    },
+    {
+      "finding_id": "SCOUT-R07",
+      "affected_stages": [
+        "generation",
+        "result_analysis"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "No Boltzmann job in the 130-tool catalog computes per-CDR amino-acid recovery or mask-validity checks. Sequence validity (edits only inside declared mask) and AAR must be deterministic local checks over the released CSVs: native HCDR1 GYSFTSSW, HCDR2 INPGNVRT, HCDR3 TVVFYGEPYFPY; evaluated 0-based positions HCDR1 25-32, HCDR2 50-57, HCDR3 96-107; report 1-shot (one sample) and best-of-100 (max over a separately specified 100-sample pool) separately, with per-CDR maxima possibly from different sequences. 'Antibody_Prediction' covers stability/solubility/CDR annotation only and is not a substitute.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/Agent-Scientist/plugins/boltzmann/skills/boltzmann-tools/references/tool-contracts.v1.json",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_015_il36r_igdesign_cdr_redesign/reference.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/task_brief.md"
+      ],
+      "uncertainty": "Catalog absence verified programmatically; a ToolUniverse-native AAR tool cannot be excluded because no ToolUniverse discovery grant exists in this session.",
+      "next_action": "MAIN implement/use a plain-Python AAR+mask validator under frozen scoring; do not invent candidate counts."
+    },
+    {
+      "finding_id": "SCOUT-R08",
+      "affected_stages": [
+        "generation",
+        "structural_evaluation"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "Same-objective alternatives were screened and judged incompatible or conditional for the frozen intent: CDR_Generator replaces one HCDR by EvoDiff (no antigen conditioning, cannot co-design HCDR123); agcdr_diff and ppiflowantibody generate CDR backbones requiring a separate inverse-fold step; boltzgen designs de novo without masked native reconstruction control; pxdesignpipeline/pxdesigninfer target de novo binders from mmCIF plus binder_length, not fixed-backbone heavy-CDR redesign; Antibody_Numbering/Protein_Structure_Prediction/TM-align/ipsae-protein address annotation, folding or different scoring definitions and would require new matched controls. None outranks the verified local IgDesign + AntiBMPNN + Boltz2 path on task fit.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/Agent-Scientist/plugins/boltzmann/skills/boltzmann-tools/references/tool-contracts.v1.json",
+        "https://protenix.github.io/pxdesign/",
+        "https://github.com/bytedance/Protenix",
+        "https://github.com/bendorr/boltz-cdr"
+      ],
+      "uncertainty": "Open-source tools were assessed from primary docs only; none is installed as a granted tool here. Availability on this host was not probed beyond the named IgDesign env and checkpoints.",
+      "next_action": "MAIN keep these as conditional alternatives only; any switch changes scoring definitions and needs fresh benchmark controls and approval."
+    },
+    {
+      "finding_id": "SCOUT-R09",
+      "affected_stages": [
+        "preflight_review",
+        "generation"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "Resource policy caps heavy GPU work: 2048 MiB RAM and VRAM headroom reserved, defer at >=90% measured GPU compute, heavy_gpu_concurrency=1, cooperative GPU/RAM locks, no eviction or swap clearing. Staged inputs and catalog export were read successfully by this scout; input hashes match the brief (task definition 0685a447..., benchmark reference ac4f1a88...). Resource policy and pins files were readable in this role despite being described as denied in the handoff prose.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/monitor/resource_policy.json",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task15_subagent/input_pins.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/task_brief.md"
+      ],
+      "uncertainty": "Memory/compute headroom numbers in the brief are from a prior session measurement; MAIN must recheck live before any heavy launch.",
+      "next_action": "MAIN recheck live GPU/RAM and locks before generation or Boltz2 evaluation; do not evict unrelated processes."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/tool_scout_shortlist_index.json",
+      "sha256": "aa8ec4509d45734e3246304a5c442f836676940f353a9d026b42ce17bd92a13b"
+    }
+  ],
+  "blockers": [
+    {
+      "stage": "preflight_review / schema verification",
+      "reason": "boltzmann:tools skill_view denied to this specialist; ToolUniverse discovery connector, clarify tool and a scientific job catalog via tool_search are not granted in this session. The MAIN catalog export declares Boltzmann and ToolUniverse unavailable and persisted 0 tools. Escalated once to parent; no bypass through another profile or HTTP.",
+      "owner": "MAIN",
+      "next_action": "Confirm live Boltzmann submission/status authorization and forward the complete MAIN tool export (or a boltzmann:tools grant) if deeper native schema verification is required."
+    },
+    {
+      "stage": "structural_evaluation",
+      "reason": "Boltz2 platform service availability and exact accepted payload behavior were not probed; only source_documented contract plus prior artifacts exist. Availability cannot be upgraded to verified by discovery.",
+      "owner": "MAIN",
+      "next_action": "Treat Boltz2 as available-unverified until a real job is submitted and polled under the owning profile."
+    }
+  ],
+  "next_action": "Proceed to MAIN-owned execution using the verified local IgDesign wrapper for W1/W2, AntiBMPNN platform job with explicit H:97-108 / H:26-33,51-58,97-108 masks for W3/W4, deterministic local AAR+mask checks with 1-shot and best-of-100 separate, and one Boltz2 job per reference+candidate panel member with the matched analyze_boltz2.py protocol. First resolve the denied boltzmann:tools/ToolUniverse grants and recheck live resource headroom; no shortlisted tool was invoked by this scout.",
+  "native_run_id": "sa-1-c47a3239"
+}

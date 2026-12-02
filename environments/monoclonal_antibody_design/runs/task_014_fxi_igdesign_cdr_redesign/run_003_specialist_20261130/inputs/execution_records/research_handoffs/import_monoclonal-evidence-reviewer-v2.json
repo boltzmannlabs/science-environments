@@ -1,0 +1,233 @@
+{
+ "schema_version": "2.0",
+ "task_id": "task_014_fxi_igdesign_cdr_redesign",
+ "run_id": "run_001_subagent_20261128T051639Z",
+ "native_run_id": "sa-1-f251864d",
+ "phase": "preflight_review",
+ "worker": "monoclonal-evidence-reviewer-v2",
+ "status": "completed",
+ "scientific_execution_performed": false,
+ "findings": [
+  {
+   "finding_id": "review-provenance-001",
+   "claim": "All 14 frozen contract inputs verify byte-identical to canonical hashes; scout (sha 67e40a3b...661d3f) and benchmark (sha 26c93a1c...c67e) records are corroborated as native writes in the prior-assignment recorded_effects; workflow record hash a4c18293...e0341bd is child-reported; antigen record (sha ed4bc998...eadbf) is explicitly NOT a recorded output of this assignment and is not grant-readable, so it was audited from inline text only. No child claimed scientific execution; all report research/review only and the 15 Boltz2 jobs remain untouched.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/alternatives_20261128T170632Z/research_intake.md",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/phase_inventory.json",
+    "prior_assignment_recorded_effects"
+   ],
+   "uncertainty": "I did not independently re-read any research/*_record.json; scout/benchmark corroboration is from recorded_effects metadata with matching 64-hex hashes, workflow and antigen records are child-reported only. No-loss child consolidation of all four leaf returns is asserted by the parent, not verified here.",
+   "affected_stages": [
+    "preflight_review"
+   ],
+   "owner": "monoclonal-research-coordinator",
+   "severity": "warning",
+   "next_action": "MAIN preserve the four leaf findings unchanged in any aggregate and reconcile the antigen provenance flag explicitly rather than treating it as a grant-readable artifact."
+  },
+  {
+   "finding_id": "review-controlmath-002",
+   "claim": "Correction 1 is mathematically sound and dispositioned: a rigid rotation+translation of one identical coordinate set gives ~0 RMSD after best-fit Kabsch (independent scratch check returned 0.0), and displacing one held-out CDR CA by vector d among N region CAs gives regional RMSD |d|/sqrt(N) exactly (verified |d|=3.7417, N=13 -> 1.037749). Legacy bench-005/bench-008 are preserved as source evidence; the correction replaces rather than relaxes any gate.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/.sci/cache/scratch/verify_control_math.py",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/alternatives_20261128T170632Z/research_intake.md"
+   ],
+   "uncertainty": "The numeric CTL-RIGID-OK / CTL-PERTURB-NZ tolerances and their freeze timestamp are not present in any granted artifact; only the formulas and the instruction that tolerances be frozen before measurement are inlined.",
+   "affected_stages": [
+    "preflight_review",
+    "execution_controls"
+   ],
+   "owner": "MAIN",
+   "severity": "info",
+   "next_action": "Freeze explicit numeric tolerances (e.g. rigid < 1e-3 A; perturb within an absolute band around |d|/sqrt(N)) in a NEW phase config with timestamp BEFORE any control measurement."
+  },
+  {
+   "finding_id": "review-abb2-lead-003",
+   "claim": "Correction 2 is handled as a lead, not an automatic grant: ABB2 availability via /home/boltzmann10/anaconda3/envs/rl_structure/bin/python plus local ImmuneBuilder weights and the task_015 wrapper lead run_abb2_lib.py (rank0 unrefined paired H/L) is recorded as a candidate endpoint requiring MAIN to grant exact paths and qualify the import. Predictors remain separate endpoints with their own native controls, consistent with the intake.",
+   "basis": "interpretation",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/alternatives_20261128T170632Z/research_intake.md",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/execution/G1_freeze_abb3_local.json"
+   ],
+   "uncertainty": "The wrapper lives in the sibling task_015 tree; no import qualification, wrapper hash, or execution receipt exists yet in granted artifacts. I did not read or run that wrapper.",
+   "affected_stages": [
+    "preflight_review",
+    "endpoint_execution"
+   ],
+   "owner": "MAIN",
+   "severity": "warning",
+   "next_action": "Grant exact ABB2 wrapper/weight paths in tasks[].artifacts, hash and qualify the import, and declare rank0-unrefined status with matched native control before any ABB2 scoring."
+  },
+  {
+   "finding_id": "review-score-direction-004",
+   "claim": "AntiBMPNN score direction is still unresolved: intake line 7 records that negative log likelihood was ranked descending and requires inspecting the source definition before choosing direction. For an NLL, lower is better, so descending ranking is likely inverted; scout-D1 correctly states IgDesign per-CDR cross-entropy is lower-better.",
+   "basis": "source_reported",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/alternatives_20261128T170632Z/research_intake.md"
+   ],
+   "uncertainty": "I did not read the AntiBMPNN source; the direction conclusion is a conditional inference from the NLL name, not a verified source fact.",
+   "affected_stages": [
+    "selection_rule",
+    "endpoint_execution"
+   ],
+   "owner": "MAIN",
+   "severity": "warning",
+   "next_action": "Confirm the hosted AntiBMPNN score definition from its source/output header and freeze the direction in a NEW config before using it for prospective reselection."
+  },
+  {
+   "finding_id": "review-armb-distinctness-005",
+   "claim": "Correction 3 is correctly gated: old Arm B masks (all HCDR3 97-109; all HCDR123) repeat the prior AntiBMPNN masks and are rejected as a new hypothesis. The amended genuinely distinct bounded Arm B (sparse native-conservative subset, lower-entropy IgDesign sampling, or qualified agcdr_diff two-stage) is still pending amendment, so only Arm A (IgDesign per-CDR cross-entropy reselection) is currently qualified, and it is correctly labelled reuse/optimization rather than new generation. The user requirement of >=2 meaningfully distinct design approaches is therefore not yet met.",
+   "basis": "interpretation",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/alternatives_20261128T170632Z/research_intake.md",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/fxi_results/report.md"
+   ],
+   "uncertainty": "The amended Arm B text is not inlined or in any granted artifact; I audited the concept classes only, not a delivered amendment. Prior AntiBMPNN masks are confirmed from report.md lines 13-15.",
+   "affected_stages": [
+    "workflow_selection",
+    "preflight_review"
+   ],
+   "owner": "antibody-workflow-scientist-v2",
+   "severity": "blocking",
+   "next_action": "Deliver the amended Arm B with one explicit bounded hypothesis, frozen masks/budget/seed and a distinctness argument; MAIN must not launch execution until it is reviewed and accepted."
+  },
+  {
+   "finding_id": "review-endpoint-refreeze-006",
+   "claim": "The existing G1 freeze is a prediction-to-prediction endpoint: ABB3-predicted unmodified Osocimab Fv is the scored reference with native self scRMSD=0.0 A by construction (scrmsd_abb3_local.json self_check all zeros, native_control aar=1.0). The user-required NEW matched endpoint is exact experimental 6HHC geometry with no native-self-zero improvement endpoint (intake lines 6 and 16; bench-001/bench-002). MAIN must freeze a NEW experimental-geometry endpoint for this phase; legacy G1 values such as Fv 0.2496 A remain prediction agreement only and published ABB2/ABB3/ESMFold numbers remain non-comparable context.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/execution/G1_freeze_abb3_local.json",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/scrmsd_abb3_local.json",
+    "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_014_fxi_igdesign_cdr_redesign/reference.md"
+   ],
+   "uncertainty": "No NEW experimental-geometry endpoint freeze exists in granted artifacts; whether the two required geometry files are already staged under a grant-readable path is unknown.",
+   "affected_stages": [
+    "endpoint_definition",
+    "preflight_review"
+   ],
+   "owner": "MAIN",
+   "severity": "blocking",
+   "next_action": "Freeze a NEW 6HHC experimental-reference endpoint (same fit atoms, slices, predictor settings for all arms) before generation; do not treat native self-zero as an improvement endpoint."
+  },
+  {
+   "finding_id": "review-geometry-grants-007",
+   "claim": "Experimental geometry read grants are missing: fv_osocimab.pdb (sha c59de3b4...dc100) and 6hhc_seqres.pdb (sha 630e6532...981f) are listed in phase_inventory.json but are NOT in the frozen assignment contract inputs, matching the antigen-researcher inline BLOCKING finding. This blocks any reviewer or worker from independently checking the experimental reference.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/phase_inventory.json",
+    "frozen_assignment_contract_inputs"
+   ],
+   "uncertainty": "I did not and could not read those two PDB files; their existence is inferred from inventory metadata only, and no hash was independently recomputed.",
+   "affected_stages": [
+    "endpoint_definition",
+    "preflight_review"
+   ],
+   "owner": "MAIN",
+   "severity": "blocking",
+   "next_action": "Add the exact two geometry paths to assignment.inputs and tasks[].artifacts in a fresh dispatch before any experimental-reference scoring or review."
+  },
+  {
+   "finding_id": "review-endpoint-consistency-008",
+   "claim": "Where the endpoint is specified in granted artifacts it is internally consistent: single global Kabsch on 198 framework CA (VH 120-29=91 non-CDR plus all VL 107), exact slices range(25,33)/range(50,58)/range(96,109), sequence+length chain-role mapping, Fv-only scope, no predictor averaging, and native kept as a separate baseline. Mismatch notes: antigen chain mapping auth H=Fab heavy 227 aa incl CH1 versus prepared Fv VH120/VL107, and antigen researcher flags isolated catalytic domain 388-623 of a 238-aa construct plus S500 versus P03951 C500.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/execution/G1_freeze_abb3_local.json",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/scrmsd_abb3_local.json",
+    "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_014_fxi_igdesign_cdr_redesign.md"
+   ],
+   "uncertainty": "Antigen identity/chain details are from the inlined antigen-researcher claim, not an independently read structure file; the S500/C500 discrepancy is unresolved.",
+   "affected_stages": [
+    "endpoint_definition"
+   ],
+   "owner": "MAIN",
+   "severity": "info",
+   "next_action": "Carry the exact 198-CA fit, slices and sequence+length role mapping into the NEW experimental endpoint and record the antigen construct discrepancy explicitly."
+  },
+  {
+   "finding_id": "review-freeze-discipline-009",
+   "claim": "Freeze requirements are present as requirements but not yet evidenced in NEW artifacts: panel ceiling 24+native, frozen seeds/budgets/masks, protected VL and framework, five separate counts (draws/unique/eligible/selected/structurally evaluated), prospective non-oracle selection, native AAR evaluator-only, no reuse of prior best-of-100, no threshold retuning. The prior panel was 15 (1 native + 14 candidates) and all 15 Boltz2 doc IDs are preserved as accepted/unknown with no resubmission.",
+   "basis": "source_reported",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/alternatives_20261128T170632Z/research_intake.md",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/panel.json",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/execution_records/boltz2_doc_ids.json"
+   ],
+   "uncertainty": "These are prospective constraints; I cannot verify they were actually frozen because no NEW phase config with values was granted.",
+   "affected_stages": [
+    "preflight_review",
+    "execution_budget"
+   ],
+   "owner": "MAIN",
+   "severity": "warning",
+   "next_action": "Write a single NEW phase freeze file carrying ceiling 24+native, per-arm seeds/budgets/masks, five counts, prospective rule and frozen tolerances before launching any generation."
+  }
+ ],
+ "artifacts": [
+  {
+   "path": "research/evidence/research_intake.md",
+   "sha256": "3ddcd60042b28339deb7d2d99cba6acf9e88e85672b2b3527d49357f9121e35f"
+  },
+  {
+   "path": "research/phase_inventory.json",
+   "sha256": "16106f78f6886b552102bf929d289b623f59c4ae9a82325729421568ae73a599"
+  },
+  {
+   "path": "research/evidence/G1_freeze_abb3_local.json",
+   "sha256": "f0f6286c9a8927be5dc2389a958c5374aee883180c459774b27a7ebbbfc79fd2"
+  },
+  {
+   "path": "research/evidence/scrmsd_abb3_local.json",
+   "sha256": "a11fdd5b8e2d0eaa6eb3defa8d7a519c4608894bb1a3bbb250d7cdf86b94e50a"
+  },
+  {
+   "path": "research/evidence/panel.json",
+   "sha256": "3025865a983853991bb05e6cb9e04ccd55b936f14ff08cb975e45d9f2c081b19"
+  },
+  {
+   "path": "research/evidence/report.md",
+   "sha256": "e8e40e386510c89fd44b9a0432695ed2d025d0203e564d573046957d841627ac"
+  },
+  {
+   "path": "research/evidence/boltz2_doc_ids.json",
+   "sha256": "5dc5ebef2783ddb2d0fc9712f58ba2798c30f6bd90ceb4e2b4b024d679f3983b"
+  },
+  {
+   "path": "research/evidence/task_014_fxi_igdesign_cdr_redesign.md",
+   "sha256": "d7055de943e5768baf73db705feffed843abf032936f57e7e13b5c252265e4b5"
+  }
+ ],
+ "blockers": [
+  {
+   "stage": "workflow_selection",
+   "reason": "Amended Arm B with a genuinely distinct bounded hypothesis is not delivered; old HCDR3 97-109 / HCDR123 masks are rejected as repetition, so >=2 distinct approaches is unmet.",
+   "owner": "antibody-workflow-scientist-v2",
+   "next_action": "Deliver and re-review the amended Arm B concept before launch."
+  },
+  {
+   "stage": "endpoint_definition",
+   "reason": "Legacy G1 is prediction-to-prediction with native self-zero; the user-required experimental-6HHC matched endpoint is not frozen.",
+   "owner": "MAIN",
+   "next_action": "Freeze a NEW experimental-reference endpoint with identical fit/mapping/predictor settings before generation."
+  },
+  {
+   "stage": "preflight_review",
+   "reason": "Two experimental geometry files (fv_osocimab.pdb, 6hhc_seqres.pdb) are in phase_inventory but absent from the frozen assignment contract inputs.",
+   "owner": "MAIN",
+   "next_action": "Grant exact paths via assignment.inputs and tasks[].artifacts in a fresh dispatch."
+  },
+  {
+   "stage": "endpoint_execution",
+   "reason": "ABB2 wrapper/weights are a lead only and AntiBMPNN score direction is unresolved.",
+   "owner": "MAIN",
+   "next_action": "Grant and qualify ABB2 paths; verify NLL direction from source; freeze direction before selection."
+  },
+  {
+   "stage": "execution_controls",
+   "reason": "Numeric control tolerances and their pre-measurement freeze are not evidenced.",
+   "owner": "MAIN",
+   "next_action": "Write explicit tolerances into the NEW phase freeze file before measuring controls."
+  }
+ ],
+ "next_action": "MAIN executes phase science"
+}

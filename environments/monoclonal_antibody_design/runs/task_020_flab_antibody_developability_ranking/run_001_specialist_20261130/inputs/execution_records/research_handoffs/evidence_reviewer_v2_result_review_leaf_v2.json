@@ -1,0 +1,241 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_020_flab_antibody_developability_ranking",
+  "run_id": "run_001_subagent_20261129T105945Z",
+  "phase": "result_review",
+  "worker": "monoclonal-evidence-reviewer-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "native_run_id": "sa-0-bc7b9c9c",
+  "parent_native_run_id": "sa-0-4d3bf3c8",
+  "findings": [
+    {
+      "finding_id": "REV-01-prior-blocker-closure",
+      "claim": "Prior blocking finding er2_result.6 (native run sa-0-9662e881) is genuinely CLOSED in the three corrupted surfaces: (a) comparison.md current sha256 77b9b38074f4e323fa3d66809fc519d5af96588851039e950fafc813f77890ef (differs from pre-correction fe63a370...) and its text now says 'no bootstrap intervals were produced in this run' (lines 11,17) with point-estimate-only bars/caption; (b) results_comparison.png current sha256 c7b7bc8197b29b349b0f84008eab8b9e50a0a926bd2de8145c2a6bcf933f91fb, no error bars per caption; (c) run.json C03 parameters now contain only pearson/spearman/kendall with no 'bootstrap':500 key (current run.json sha256 af971ae32814dd1c380b3167eecba264d48752b7ad9967a24f3af700267cab1b, differs from pre-correction 6ab8b27e...). A direct grep for bootstrap/CI/resample across comparison.md, run.json, metrics.csv, evaluation_native.json, evaluate_stdout.json and validate_stages.py finds no untraceable numeric CI claim in any of those current files.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_020_flab_antibody_developability_ranking/comparison.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_020_flab_antibody_developability_ranking/figures/results_comparison.png",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/run.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/metrics.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/raw/evaluation_native.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/src/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/code/validate_stages.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/research/evidence_reviewer_v2_result_review_leaf.json"
+      ],
+      "uncertainty": "Closure verified on current bytes and actual digests; I did not visually render the PNG, so 'no error bars' rests on the rebuilt image digest plus the rewritten caption rather than pixel inspection. Byte-identity proves correction of the three named surfaces, not the truth of the underlying numbers.",
+      "severity": "info",
+      "affected_stages": [
+        "benchmark_comparison",
+        "uncertainty_claim",
+        "claim_scope",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "next_action": "None; record er2_result.6 as dispositioned/closed against these current digests."
+    },
+    {
+      "finding_id": "REV-02-residual-CI-prose-and-stale-script",
+      "claim": "Two low-impact residuals of er2_result.6 remain after the declared three fixes. (1) run.json line 245 stage EVAL_LABELS result still reads 'signed correlations with CIs; published comparator recorded' — a stale CI phrase not among the declared C03 bootstrap-parameter removal; it is a prose inconsistency with the now-CI-free metrics.csv/report.md/comparison.md, not a new numeric CI claim. (2) src/.../code/build_comparison.py still hard-codes bootstrap CI text and a metrics['..._bootstrap_ci95_raw'] lookup (lines 21-23,29,45-52,55) and would KeyError if re-run on the shipped CI-free metrics.csv; it is a stale generator script, and the shipped comparison.md/png no longer reflect it.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/run.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/src/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/code/build_comparison.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/metrics.csv",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_020_flab_antibody_developability_ranking/comparison.md"
+      ],
+      "uncertainty": "Neither residual asserts a specific untraceable CI value, so neither reintroduces the blocking defect; they are internal-consistency/reproducibility hygiene. Whether MAIN intends to keep the generator as historical provenance is unknown.",
+      "severity": "warning",
+      "affected_stages": [
+        "claim_scope",
+        "benchmark_comparison",
+        "artifact_integrity"
+      ],
+      "owner": "MAIN",
+      "next_action": "Optionally edit the EVAL_LABELS stage result string to drop 'with CIs' and mark build_comparison.py as a superseded/historical generator (or update it to the CI-free path); if changed, re-verify the affected hashes. Do not treat either residual as a blocking science defect."
+    },
+    {
+      "finding_id": "REV-03-deliverables-integrity",
+      "claim": "All seven deliverables present, parse, and match their declared digests: run.json af971ae3..., report.md efe19957..., candidates.csv db6872cf..., shortlist.csv fadf68f0..., sequences.fasta 5c1d6342..., metrics.csv 72693468..., benchmark_comparison.csv ecdb7229.... Frozen task definition (395545bc...) and benchmark reference.md (66907008...) match the frozen contracts. ranking_freeze_manifest.json (8292d4a1...) and method_freeze.json (605d986b...) also match. run.json state = scientific_complete_pending_independent_review.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/run.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/report.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/candidates.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/shortlist.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/sequences.fasta",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/metrics.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/benchmark_comparison.csv",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_020_flab_antibody_developability_ranking.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_020_flab_antibody_developability_ranking/reference.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/raw/ranking_freeze_manifest.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/src/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/code/method_freeze.json"
+      ],
+      "uncertainty": "SHA-256 equality establishes byte identity, not biological truth. Hashes computed independently with sha256sum and cross-checked in Python.",
+      "severity": "info",
+      "affected_stages": [
+        "artifact_integrity",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "next_action": "None."
+    },
+    {
+      "finding_id": "REV-04-correlations-recomputed",
+      "claim": "All six correlations independently recomputed from frozen_preds (mean_ppl) joined to evaluator-only labels (fitness), 4275 matched rows per method, to <=1.1e-16 of the reported values: G1 r=-0.3180361462300075, rho=-0.3863376026690142, tau_b=-0.2637635125231996; G2 r=-0.4646938400185276, rho=-0.44201811761428306, tau_b=-0.3003069091074265. Sign convention correct: raw corr(mean_ppl,fitness) negative (lower perplexity = higher fitness), favorable-positive = -raw with no abs() substitution; benchmark_comparison newly_calculated vs newly_calculated_raw are exact negations. Values agree across metrics.csv, benchmark_comparison.csv, evaluation_native.json, report.md and run.json. scored=4275, failed=0, matched=4275 for both methods.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/raw/frozen_preds_G1_progen2_small.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/raw/frozen_preds_G2_esm2_150m.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/src/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/inputs/evaluation_labels/labels_restricted.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/metrics.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/benchmark_comparison.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/raw/evaluation_native.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/report.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/run.json"
+      ],
+      "uncertainty": "scipy was unavailable in my interpreter, so I used an independent pure-Python implementation (Pearson; average-rank Spearman; Kendall tau-b with n1/n2 tie corrections). Agreement is to machine precision on the same frozen inputs; this is not a different scorer or dataset. P-values were not independently recomputed.",
+      "severity": "info",
+      "affected_stages": [
+        "result_analysis",
+        "benchmark_comparison",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "next_action": "None; headline metrics are internally consistent and independently reproducible."
+    },
+    {
+      "finding_id": "REV-05-isolation-population-endpoints",
+      "claim": "Label isolation/freeze ordering and matched population hold: method_freeze.json frozen 11:31:44Z with sign rule 'never abs()', undefined metric 'null + reason, never 0', selection rule frozen before label join; ranking_freeze_manifest.json frozen 13:51:22Z with label_file_read=false and top20_overlap=4; evaluation_native.json computed 13:55:42Z. panel_unlabeled.csv (4275 rows: row_id,source_row,pair_hash,heavy,light) has no fitness/enrichment column; labels_restricted.csv (4275 rows) holds enrichment_ratio/fitness and is evaluator-only. All 4275 candidates: heavy/light match the panel exactly, pair_hash validates for 4275/4275, scoring_status=scored, label_access=evaluator_only; sequences.fasta has 8550 H/L records; shortlist.csv is 20+20 with evaluator_only access. No conditional-undefined metric was triggered (no empty/non-finite value in metrics.csv), so nothing was silently set to zero. Endpoint scope remains expression enrichment only; binding/Tm/immunogenicity/yield not claimed (report.md, method_freeze.json).",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/src/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/code/method_freeze.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/raw/ranking_freeze_manifest.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/raw/evaluation_native.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/src/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/inputs/scoring_panel/panel_unlabeled.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/src/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/inputs/evaluation_labels/labels_restricted.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/candidates.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/sequences.fasta",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/shortlist.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/report.md"
+      ],
+      "uncertainty": "Isolation rests on code/manifest declarations and the disclosed protocol; mtime ordering alone cannot prove when labels were read, and I did not re-execute scoring. Per-variant biological correctness of scores is out of scope.",
+      "severity": "info",
+      "affected_stages": [
+        "label_governance",
+        "score_orientation_freeze",
+        "matched_population",
+        "claim_scope",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "next_action": "None."
+    },
+    {
+      "finding_id": "REV-06-benchmark-scope-claims",
+      "claim": "Benchmark scope honesty verified: reference.md published ProGen2-Small Koenig G6 Exp. values 0.5616031881352544/0.44928031569009264/0.30744769422800594 are recorded as published_reference; G1 is reported as a genuine negative (favorable-positive 0.31804/0.38634/0.26376, Pearson shortfall ~0.244) not a win; G2 is explicitly 'no published Koenig G6 row' and is an independent calculated arm. comparison.md keeps published vs newly-calculated scopes separated and makes no binding/yield claim. Computed, source-reported and unavailable values are distinguished; missing values are not treated as zeros. No absent evaluator or unmatched construct was substituted.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_020_flab_antibody_developability_ranking/reference.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/benchmark_comparison.csv",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_020_flab_antibody_developability_ranking/comparison.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/report.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/run.json"
+      ],
+      "uncertainty": "Published values are two-decimal table aggregates; no sample-level published data were available to recompute them. Checkpoint provenance/runtime deviations are disclosed as reproduction limitations, not biological conclusions.",
+      "severity": "info",
+      "affected_stages": [
+        "benchmark_comparison",
+        "claim_scope",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "next_action": "None."
+    },
+    {
+      "finding_id": "REV-07-carried-identity-swap",
+      "claim": "Prior warning er2_result.7 (benchmark_analyst_leaf.json native_run_id / parent_native_run_id swapped) is carried forward unchanged; it is a handoff-identity hygiene issue, not a science or result-file defect, and does not block the seven deliverables. Not re-adjudicated here beyond noting it remains in the prior leaf.",
+      "basis": "source_reported",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/research/evidence_reviewer_v2_result_review_leaf.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/research/benchmark_analyst_leaf.json"
+      ],
+      "uncertainty": "I did not re-open the analyst leaf body; this finding relies on the prior leaf's record. Whether a downstream receipt consumed the wrong value cannot be established from these artifacts.",
+      "severity": "warning",
+      "affected_stages": [
+        "handoff_reconciliation",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "next_action": "Record an explicit disposition (correct the two fields or mark inapplicable) as the prior leaf requested."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/run.json",
+      "sha256": "af971ae32814dd1c380b3167eecba264d48752b7ad9967a24f3af700267cab1b"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/report.md",
+      "sha256": "efe199576f550e1912b9d85cbb4ccd9f5a0b51cf945d9c0791f7f14f056a65bb"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/candidates.csv",
+      "sha256": "db6872cfbc8cd16797e1e62557f1dc9e11e52e47042995200ebd941409c06a63"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/shortlist.csv",
+      "sha256": "fadf68f09022c8b9c1baea79317c1dfa821a37974d0d775ce9aff729f11e0a71"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/sequences.fasta",
+      "sha256": "5c1d6342c414398150e72bb51c37aa7004d5176135c860b9c7825c577480725c"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/metrics.csv",
+      "sha256": "72693468f81090c82dce226e5643dc94012d7371a17a17421c96e6709cef1452"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/benchmark_comparison.csv",
+      "sha256": "ecdb7229b9bfb5853f80c8de76c7c1bf672f0c9945996d1b30ea402dc7da2c15"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_020_flab_antibody_developability_ranking/comparison.md",
+      "sha256": "77b9b38074f4e323fa3d66809fc519d5af96588851039e950fafc813f77890ef"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_020_flab_antibody_developability_ranking/figures/results_comparison.png",
+      "sha256": "c7b7bc8197b29b349b0f84008eab8b9e50a0a926bd2de8145c2a6bcf933f91fb"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_020_flab_antibody_developability_ranking/reference.md",
+      "sha256": "669070085bf802bc88cd3e3b859bcf0de6e6e1816a2dbd7684eb5f6522cbd7b2"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_020_flab_antibody_developability_ranking.md",
+      "sha256": "395545bc04384817d8bf8e719d96443e31e5fd3bfe7ba12af691b79b7691b517"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/raw/evaluation_native.json",
+      "sha256": "1334b2ecf1a6c097bc4cb38720e46ecc6a17195aa3b43637e75747ca56cee0df"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/results/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/raw/ranking_freeze_manifest.json",
+      "sha256": "8292d4a16f84990d03d0c1d3eba8bd3a0f8b2661863c01de3e5d37f958a6475d"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/src/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/code/method_freeze.json",
+      "sha256": "605d986b4395573024a0a906fe0f0d32d415d26d342e358a88bc9fc22e94fe24"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/src/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/code/build_comparison.py",
+      "sha256": "ad05e9a2acf8ae0c5c58c478162c1f2e3efce6005e6c4de2e56e10ec1c7f56ab"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129T105945Z/research/evidence_reviewer_v2_result_review_leaf.json",
+      "sha256": "9726deaf80514f76afab5f742eafd24ba936068693b6070ac0efa924a19172e9"
+    }
+  ],
+  "child_returns": [],
+  "blockers": [],
+  "next_action": "Fresh independent result review delivered. The single prior BLOCKING finding er2_result.6 is genuinely closed in its three declared surfaces (verified by actual digests and content); no new blocking defect found. Two non-blocking residuals remain (REV-02 stale 'with CIs' prose + stale build_comparison.py generator; REV-07 carried identity swap) for MAIN's hygiene disposition. Seven deliverables, six correlations, label isolation, matched population and benchmark scope are verified. Transport/review completion is separate from scientific completion; no science was executed. MAIN may record this leaf and finalize."
+}

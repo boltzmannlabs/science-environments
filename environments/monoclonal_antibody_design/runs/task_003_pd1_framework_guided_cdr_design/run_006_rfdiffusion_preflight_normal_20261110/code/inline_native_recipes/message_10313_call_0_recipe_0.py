@@ -1,0 +1,2 @@
+from sci_tools import terminal
+r=terminal("grep -Rni '^import deepspeed\|from deepspeed' /home/boltzmann10/.sci/cache/scratch/tfold_repo/tfold | sed -n '1,120p'; grep -Rni '^import' /home/boltzmann10/.sci/cache/scratch/tfold_repo/tfold/model | sed -n '1,120p'",timeout=120); print(r['output'])

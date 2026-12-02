@@ -1,0 +1,63 @@
+{
+  "schema_version": "2.0",
+  "status": "completed",
+  "task_id": "task_009_trem2_scfv_design",
+  "run_id": "run_005",
+  "phase": "research",
+  "findings": [
+    {
+      "finding_id": "research-r5-001",
+      "claim": "The matched benchmark protocol for anti-TREM2 reference-guided scFv optimization is defined: identical Boltz2 2.2.1 complex prediction and scoring settings for reference and candidates, with fixed target construct, CDR mask, chain roles, seed, samples and refinement.",
+      "evidence": "Benchmark plan written at /home/boltzmann10/new_agent_scienece_env/antibody_design/task_009_trem2_scfv_design/research/benchmark_plan.md. Matched control values from comparison.md: reference ipTM 0.8987, pTM 0.9316, complex pLDDT 0.9424 (raw 0-1), PDE 0.3989. Prior best candidate cand067 ipTM 0.8618 (IgDesign R2). Published catalog reference: ipTM 0.9009589553, pTM 0.9327809811, complex pLDDT 0.928986609, PDE 0.3970271945.",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_009_trem2_scfv_design/reference.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_009_trem2_scfv_design/comparison.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_009_trem2_scfv_design/src/inputs/cdr_mask.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_009_trem2_scfv_design/src/inputs/verify_report.json"
+      ],
+      "affected_stages": ["benchmark"],
+      "owner": "MAIN",
+      "uncertainty": "Research phase only; no models executed. Matched protocol must be frozen in full_config.json before execution. If the reference positive control fails or is evaluated under a different protocol, the matched comparison is blocked."
+    },
+    {
+      "finding_id": "research-r5-002",
+      "claim": "The exact benchmark_comparison.csv schema is defined with 15 columns: metric_id, metric, scope, reference_value, reference_scope, reference_source, candidate_id, candidate_value, candidate_scope, candidate_source, difference, units, direction, comparison_scope, comparability_note.",
+      "evidence": "Schema written in benchmark_plan.md. Each row is one metric per candidate plus one row per metric for the reference. reference_source is matched_execution_control or published_catalog; candidate_source is executed, source_reported or unavailable. difference is candidate_value minus reference_value. Units and direction are recorded per row.",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_009_trem2_scfv_design/research/benchmark_plan.md"
+      ],
+      "affected_stages": ["benchmark"],
+      "owner": "MAIN",
+      "uncertainty": "Schema is a contract for MAIN execution. If a metric is not computed under the matched protocol, candidate_value and difference must be null, not zero."
+    },
+    {
+      "finding_id": "research-r5-003",
+      "claim": "Endpoint/argument contracts are defined for each metric: endpoint_id, endpoint_name, scope, units, direction, calculator, arguments (version, target_construct, scFv_sequence, cdr_mask, chain_roles, seed, num_samples, refinement), native_output_path, raw_value, reference_value, difference, uncertainty, missing_evidence_consequence.",
+      "evidence": "Contract JSON written in benchmark_plan.md. Arguments must be identical across all molecules for a given endpoint; any difference invalidates the matched comparison for that endpoint.",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_009_trem2_scfv_design/research/benchmark_plan.md"
+      ],
+      "affected_stages": ["benchmark"],
+      "owner": "MAIN",
+      "uncertainty": "Contracts are for MAIN execution. If an endpoint is not available from the matched protocol, it is reported as unavailable, not substituted with a non-matched value."
+    },
+    {
+      "finding_id": "research-r5-004",
+      "claim": "Controls and positive control are defined: the unmodified reference scFv evaluated under identical settings is the primary control. Matched control values are ipTM 0.8987, pTM 0.9316, complex pLDDT 0.9424, PDE 0.3989. Published catalog values are external context only.",
+      "evidence": "Controls written in benchmark_plan.md. If the reference positive control fails, is unavailable, or is evaluated under a different protocol, the matched benchmark comparison is blocked. A failed positive control blocks its comparison.",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_009_trem2_scfv_design/comparison.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_009_trem2_scfv_design/research/benchmark_plan.md"
+      ],
+      "affected_stages": ["benchmark"],
+      "owner": "MAIN",
+      "uncertainty": "The prior benchmark had a negative outcome: all four routes' best candidates were below the matched reference control on ipTM. A new run must use a distinct scientific hypothesis."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_009_trem2_scfv_design/research/benchmark_plan.md",
+      "sha256": "92f4cc616e9cdf34bacfcab6ad9ac598797e18ee5e6c86ba2d7a394de95964d9"
+    }
+  ]
+}

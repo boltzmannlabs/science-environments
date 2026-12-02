@@ -1,0 +1,105 @@
+{
+  "record_version": "v1",
+  "phase": "PHASE-1 BM11-03 benchmark source reconciliation",
+  "worker": "monoclonal-benchmark-analyst",
+  "task_id": "task_011_il17a_igdesign_cdr_redesign",
+  "authorization": "research/review only; no model runs, submissions, uploads, installs or state writes",
+  "scope": [
+    "Verify released CSV transcription against pinned reference.md values",
+    "Define the matched comparison required for any new native-vs-candidate scRMSD claim",
+    "State which released values remain context-only",
+    "Keep source-reported, executed, threshold and unavailable endpoints separate",
+    "Give a concrete MAIN-executable protocol checklist"
+  ],
+  "sources": {
+    "pinned_reference": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_011_il17a_igdesign_cdr_redesign/reference.md",
+    "issue_report": "/home/boltzmann10/MONOCLONAL_SUBAGENT/benchmark_issues_4_5_10_11_20261125T124319Z/BENCHMARK_ISSUES.md",
+    "recovery_spec": "/home/boltzmann10/MONOCLONAL_SUBAGENT/benchmark_recovery_4_5_10_11_20261126T050919Z/task11_subagent/recovery.json",
+    "original_task": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_011_il17a_igdesign_cdr_redesign.md",
+    "released_csv_local_copy": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/Afasevikumab-IL17A.csv",
+    "released_csv_second_copy": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_011_il17a_igdesign_cdr_redesign/run_001_full_stack/inputs/Afasevikumab-IL17A.csv",
+    "executed_metrics": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/run_001_full_stack/raw/boltz2_metrics_v3.json",
+    "executed_comparison_table": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/benchmark_comparison.csv",
+    "executed_report": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/run_001_full_stack/report.md"
+  },
+  "verification": {
+    "read_access": "All listed local source files were readable by this worker; the coordinator's prior denial of the issue-report path did not recur. Upstream GitHub raw CSV fetch was not possible: web_extract backend is search-only (firecrawl/tavily/keenable/exa/parallel required). Verification used the two local copies with matching declared SHA-256.",
+    "csv_sha256_measured": "71aeb8448410ddadd9ca65c126b7663399a5357eb51ffc80918c01071d24dd44",
+    "csv_sha256_matches_pinned_reference": true,
+    "two_local_copies_identical": true,
+    "reference_table_values_checked": 20,
+    "reference_table_values_matching_at_4dp": 20,
+    "mismatches": [],
+    "positive_control_row": {
+      "Target": "IL17A",
+      "Reference Ab": "Afasevikumab",
+      "Method": "Positive Control",
+      "HCDR1": "GFTFDDYA",
+      "HCDR2": "INWSSGGI",
+      "HCDR3": "ARDIGGFGEFYWNFGL"
+    },
+    "per_predictor_matches": {
+      "ABB2": {"rounded4": [0.4138, 0.4536, 0.5041, 0.4705, 0.4109], "match": true},
+      "ABB3": {"rounded4": [0.4568, 0.3973, 1.5672, 1.1488, 0.7100], "match": true},
+      "ABB3-LM": {"rounded4": [0.5392, 0.4715, 1.1320, 0.8769, 0.6760], "match": true},
+      "ESMFold": {"rounded4": [1.0242, 2.6093, 3.6162, 2.9159, 1.5575], "match": true}
+    },
+    "region_order": ["HCDR1", "HCDR2", "HCDR3", "HCDR123", "Fv"],
+    "csv_scope_facts": {
+      "data_rows": 179,
+      "methods": {"Inverse Folding": 128, "SAbDab": 50, "Positive Control": 1},
+      "target_label_all_rows": "IL17A",
+      "note": "The Target=IL17A label is a source label, not antigen verification (BM11-01); no structural antigen identity can be established from this CSV alone."
+    },
+    "benchmark_comparison_csv_rows": 41,
+    "executed_native_control": {
+      "source": "boltz2_metrics_v3.json results.native_reference",
+      "protocol": "6PPG experimental Fv (H 1-123, L 1-108), backbone N/CA/C/O; single Kabsch fit on VH+VL framework excluding CDRs; scRMSD per region in fitted frame",
+      "HCDR1": 0.38, "HCDR2": 0.4165, "HCDR3": 0.4902, "HCDR123": 0.4468, "Fv": 0.6316,
+      "scope": "executed measurement, antigen-free, Boltz2 predictor"
+    }
+  },
+  "matched_comparison_requirements": [
+    "Same predictor: reference/control and candidates scored by the identical predictor and revision; Boltz2 here, ABB2/ABB3/ABB3-LM/ESMFold are different predictors.",
+    "Same preparation: identical input structures, MSA/template settings, construct boundaries, VH/VL pairing and numbering map.",
+    "Same reference complex and atom set: e.g. 6PPG experimental Fv H 1-123/L 1-108, backbone N/CA/C/O, with the same reference coordinates for control and candidates.",
+    "Same alignment: identical superposition procedure (single Kabsch fit on VH+VL framework excluding CDRs and VL 24-34/50-56/89-97) and the same fitted frame for all regions.",
+    "Same region definitions and units: HCDR1/HCDR2/HCDR3/HCDR123/Fv scRMSD in Angstrom, lower better; CDR numbering and edit scope (HCDR3-only vs HCDR123) kept separate.",
+    "Same sampling conditions: candidate seeds, sample count, selection rule and held-out native sequence in evaluator identical between control and candidates.",
+    "Recompute the native/positive control under that exact protocol in the same run; cross-run or cross-predictor control values are not substitutes.",
+    "Only then interpret a native-vs-candidate difference as a matched structural-consistency comparison; it remains antigen-free geometry unless an IL-17A-conditioned reference is verified."
+  ],
+  "context_only_values": {
+    "predictors": ["ABB2", "ABB3", "ABB3-LM", "ESMFold"],
+    "reason": "released CSV positive-control values from different predictors/protocols; benchmark_comparison.csv rows 10-29 explicitly label them 'different predictor/protocol; reference context only'",
+    "rule": "Never compare a Boltz2 candidate directly to these values or average/select the favorable predictor; preserve predictor disagreement (e.g. ABB2 Fv 0.4109 vs Boltz2 native Fv 0.6316; ABB3 HCDR3 1.5672 vs Boltz2 native HCDR3 0.4902).",
+    "AAR": "IgDesign preprint aggregate AAR values are not per-case CSV values; report executed 1-shot and best-of-100 AAR separately with their sampling rule."
+  },
+  "endpoint_categories": {
+    "source_reported": "20 CSV positive-control scRMSD values transcribed into reference.md; published aggregate AAR claims; all labeled by source scope.",
+    "executed": "IgDesign AAR (HCDR3 0.5/0.6875; HCDR123 0.75/0.75/0.4375 and 0.875/1.0/0.6875); AntiBMPNN 40+40 sequences (jobs 6b05a35db5e9e7e2abe1d025, 6b05a36d7fb17f3eac9cb5b6); Boltz2 13-member panel native Fv 0.6316 A, best candidate igdesign_hcdr3_top1 Fv 0.8161 A; 41-row benchmark_comparison.csv.",
+    "directions": "AAR higher is better; scRMSD lower is better. These are directions, not pass/fail thresholds.",
+    "unavailable_or_not_applicable": [
+      "No calibrated predictive KD or universal 0-100 composite is required or available.",
+      "DockQ/interface metrics require a suitable native/reference complex with valid chain maps; not available for this antigen-free Fv evaluation.",
+      "Experimental affinity/function/immunogenicity were not measured; scRMSD and pLDDT are not experimental evidence.",
+      "IL-17A-conditioned comparison unavailable: 6PPG chain F/G are IL-17F and Boltz2 evaluation was antigen-free (BM11-01/02).",
+      "Per-case published AAR values are not present in the released CSV."
+    ]
+  },
+  "main_protocol_checklist": [
+    "1. Freeze the exact IL-17A construct, Afasevikumab VH/VL pair, chain roles, residue map and reference complex with hashes before any new design/evaluation; otherwise record the input-identity blocker.",
+    "2. Declare edit scope (HCDR3-only or HCDR123), protected mask, allowed loop lengths and native-held-in-evaluator rule; keep scopes separately labelled.",
+    "3. Run reference/control and candidates through one predictor revision and one preparation pipeline, with identical seeds/sampling/selection and recorded candidate count.",
+    "4. Score with one declared reference complex/atom set and one alignment; verify sequence identity of every model to its submitted VH/VL before scoring.",
+    "5. Produce raw artifacts per member: structures, per-region scRMSD, confidence, masks, units and a native/positive control recomputed in that same run.",
+    "6. Write a matched comparison table with executed values, same-protocol control and per-candidate differences; keep released CSV/predictor values in a separate context-only table.",
+    "7. Preserve failed/discordant predictors, negatives and excluded jobs; do not pick a favorable predictor or relax a frozen rule.",
+    "8. Obtain post-validation independent review of the new artifacts; do not certify the old completed ledger as recovery completion."
+  ],
+  "blockers": [
+    "Upstream GitHub raw CSV could not be fetched with the configured search-only web backend; transcription verified against two local copies whose SHA-256 matches the pinned value, not against a fresh remote fetch.",
+    "Any native-vs-candidate claim under an IL-17A-conditioned protocol is blocked pending a verified IL-17A construct/reference input (BM11-01/02); this worker did not run or procure one."
+  ],
+  "next_owner": "MAIN (scientific execution) / monoclonal-research-coordinator (handoff)"
+}

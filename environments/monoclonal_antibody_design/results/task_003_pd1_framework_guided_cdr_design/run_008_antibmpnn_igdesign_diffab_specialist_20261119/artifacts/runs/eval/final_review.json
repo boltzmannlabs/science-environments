@@ -1,0 +1,73 @@
+{
+ "review_id": "final_review_task_003",
+ "reviewer": "antibody-evidence-reviewer (sa-0-f0bcca5a)",
+ "audited_run": "sa-0-9ac55c76",
+ "date_utc": "2026-11-20",
+ "method": "direct inspection of deliverables and raw EV artifacts; programmatic cross-checks (FASTA parsing, Table-1 FR substring identity on all 82 records, CSV joins, JSON parse, mtime ordering)",
+ "checks": {
+  "a_designed_sequences.fasta": {
+   "verdict": "confirmed",
+   "evidence": "82 candidate records, 164 headers (VH+VL per record, |chain|workflow labels), 82 unique VH/VL pairs, canonical-AA only, 0 comparator records; framework byte-identity vs research/sources/derived_sequences_and_analysis.json framework_table1 (FR-H1..H4, FR-L1..L4 as substrings) verified for ALL 82 records (spot list: W1_cand_s01, W1_cand_s16, W2_007, W2_008, w3_diffab_001, w3_diffab_013), 0 violations"
+  },
+  "b_metrics_json": {
+   "verdict": "confirmed",
+   "evidence": "parses as JSON; 82 per-candidate entries each with workflow+label; 46 cap-pool entries carry full metric set, 36 non-cap entries carry explicit status 'no structure prediction'; boltz2 marked 'not_run (shortlist-only scope)' on non-shortlist cap-pool entries; AAR absent (0 mentions, correct - W2 lane has no AAR); experimental metrics absent from all candidate rows; seeds (101/102/103 x5) recorded in evaluation.protocol",
+   "minor_note": "seeds are protocol-level, not repeated per candidate entry; per-candidate per-seed ipTM traceable via provenance -> ev_protenix_scores.csv columns iptm_seed101/102/103"
+  },
+  "c_shortlist_csv": {
+   "verdict": "confirmed",
+   "evidence": "10 data rows; lanes W1:3 / W2:4 / W3:3 (max-4 cap respected); 0 comparator rows; n_liability_flags=0 on all rows; spot-check 3 rows (w3_diffab_013, W2_008, W1_cand_s16): protenix_best_iptm, epitope_overlap_fraction, protenix_best_plddt byte-identical to ev_protenix_scores.csv / ev_iface.csv raw rows"
+  },
+  "d_benchmark_comparison_csv": {
+   "verdict": "confirmed",
+   "evidence": "99 data rows: 92 candidate_individual (ipTM + overlap only), 3 comparator (H965 ipTM 0.6498, D12 ipTM 0.6184, H965 published_KD 81.6 nM), 4 panel_aggregate (AUROC 0.76, EF1% 7.41, AUC 0.95, AAR 0.317) all labelled panel_aggregate with 'never assignable to any single candidate' notes; regex sweep found 0 AUROC/EF/AUC/AAR values on any non-panel row; 81.6 appears ONLY on the comparator_H965 published_KD row with 'NOT measured for any candidate here' note"
+  },
+  "e_report_md": {
+   "verdict": "corrected",
+   "confirmed_subchecks": [
+    "competition-hypothesis wording present (section 'Competition hypothesis', 'not a demonstrated PD-L1 blocking function; no competition assay was run')",
+    "computational vs experimental distinction explicit (Limitations: 'No binding, competition, expression or stability measurement exists for any candidate')",
+    "Bolt2 discordance disclosed (18/45, 0.40 sign agreement, ordering reversal, 'reported as evidence, not resolved')",
+    "no affinity claims for new candidates ('ipTM differences are NOT affinity differences')",
+    "H965 framed as matched-condition Protenix confidence, KD labelled comparator-only experimental value"
+   ],
+   "defects": [
+    {
+     "severity": "major",
+     "file": "runs/report.md",
+     "line": 18,
+     "issue": "'33 of 46 candidates exceed H965's Protenix ipTM; all exceed D12's.' - the second clause is false: w3_diffab_000 (0.6080) and w3_diffab_017 (0.6115) are BELOW D12's 0.6184 (44/46 exceed D12)",
+     "fix": "replace 'all exceed D12's' with '44 of 46 exceed D12's (exceptions w3_diffab_000, w3_diffab_017)'"
+    },
+    {
+     "severity": "major",
+     "file": "runs/report.md",
+     "section": "Limitations",
+     "issue": "missing frozen-rule disclosure that W2 IgDesign CDRs are Gly/Ser-rich (disclosed only in runs/W2_igdesign/w2_summary.json line 39); the final report carries no W2 composition caveat",
+     "fix": "add one Limitations bullet: W2 IgDesign CDRs are Gly/Ser-rich (e.g. GGGGGGGDY), expected model behavior reconstructing from the neutral G/S placeholder backbones - a developability caveat for the 4 W2 shortlisted candidates"
+    }
+   ]
+  },
+  "f_traceability": {
+   "verdict": "confirmed",
+   "evidence": "w3_diffab_013: ipTM 0.8012 = ev_protenix_scores.csv row 43 (seed 102 best) = ev_iface.csv row 43; overlap 0.2308, plddt 91.92 match. W2_008: ipTM 0.7944 = scores row 21 (seed 101) = iface row 21; overlap 0.1538, plddt 90.22 match. Bolt2 values match ev_boltz2_summary.json (0.6352/0.8012-run, 0.6518/0.7944-run). No invented numbers found"
+  },
+  "g_freeze_before_inspection": {
+   "verdict": "unverifiable",
+   "severity": "minor",
+   "evidence": "freeze 2026-11-19T21:00:48Z recorded identically in ev_select_report.json, ev_summary.json, metrics.json. Aggregation artifacts postdate the freeze (ev_scores.py mtime 21:22, ev_protenix_scores.csv 23:53:25, ev_select_report.json 23:54:43), consistent with the claim. HOWEVER earliest raw per-pose confidence JSONs (runs/EVAL/protenix/W1_cand_s01/.../seed_101/*summary_confidence*.json) have mtime 20:57:31, i.e. ~3 min BEFORE the freeze timestamp: raw ipTM values existed on disk before the freeze was recorded. No artifact shows they were read before 21:00:48, but file timestamps alone cannot prove non-inspection; the claim rests on process discipline"
+  }
+ },
+ "frozen_rule_enforcement": {
+  "comparators_never_shortlisted": "pass (0 comparator rows in shortlist.csv; comparators labelled in benchmark_comparison.csv and ev_select_report.json)",
+  "aggregates_only_panel_rows": "pass (0 candidate-row aggregates)",
+  "competition_hypothesis_wording": "pass",
+  "framework_identity_matches_sequences": "pass (82/82 byte-identical FR segments)",
+  "freeze_before_outcome_inspection": "consistent-but-unprovable (see check g)",
+  "no_invented_scores": "pass (all spot-checked values trace to EV CSVs/raw outputs)",
+  "unique_paired_candidates": "pass (82/82)"
+ },
+ "verdict_counts": {"confirmed": 6, "corrected": 1, "unverifiable": 1},
+ "findings_by_severity": {"blocker": 0, "major": 2, "minor": 2},
+ "fitness_statement": "Data deliverables (designed_sequences.fasta, metrics.json, shortlist.csv, benchmark_comparison.csv) and all supporting EV artifacts are internally consistent and traceable; zero blockers. report.md requires two text corrections (false 'all exceed D12' claim, line 18; missing W2 Gly/Ser-rich caveat in Limitations) before the bundle is returned as the final task_003 deliverable. With those two edits applied, fit to return."
+}

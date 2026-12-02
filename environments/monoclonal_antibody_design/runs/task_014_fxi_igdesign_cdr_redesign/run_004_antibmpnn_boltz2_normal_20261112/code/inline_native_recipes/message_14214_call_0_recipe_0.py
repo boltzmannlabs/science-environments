@@ -1,0 +1,12 @@
+import json
+rs = json.load(open('config/monoclonal_reference/request.schema.json'))
+defs = rs.get('$defs', {})
+print("request $defs:", list(defs.keys()))
+ab = defs.get('antibody', {})
+print("\n=== antibody def ===")
+print(json.dumps(ab, indent=None)[:900])
+dm = rs['properties'].get('design_mode', {})
+print("\n=== design_mode ===")
+print(json.dumps(dm)[:400])
+print("\nschema_version const:", rs['properties'].get('schema_version', {}).get('const'), rs['properties'].get('schema_version'))
+print("knowledge_cutoff:", rs['properties'].get('knowledge_cutoff'))
