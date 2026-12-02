@@ -19,23 +19,25 @@ Preserve input snapshots or immutable source references with SHA-256 checksums. 
 
 | Location | Contract |
 |---|---|
-| `tasks/<task_id>/task.md` | Objective, target, input requirements, workflow, metrics and acceptance criteria |
-| `config/tasks/<task_id>/<run_id>.json` | Task/run profile linked to exact execution settings |
-| `runs/<task_id>/<run_id>/` | Canonical run record, resolved settings, input manifest, code and logs |
-| `results/<task_id>/<run_id>/` | Actual scientific outputs, `REPORT.md` and `provenance.json` |
+| `tasks/<TASK-ID>-<slug>/task.md` | Objective, target, input requirements, workflow, metrics and acceptance criteria |
+| `config/tasks/<TASK-ID>.json` | Reusable task-level profile with configuration identity and version |
+| `runs/<TASK-ID>/<RUN-ID>/` | Canonical run record, resolved settings, input manifest, code and logs |
+| `results/<TASK-ID>/<RUN-ID>/` | Actual scientific outputs, `REPORT.md` and `provenance.json` |
 | `src/` | Reusable scientific implementation |
 | `scripts/` | Shared command-line preparation, analysis and reporting utilities |
 | `skills/` | Reusable execution and review instructions |
-| `benchmark/definitions/<task_id>/reference.md` | Published measurements, molecular scope and comparison requirements |
+| `benchmark/definitions/<BENCHMARK-ID>/reference.md` | Published measurements, molecular scope and comparison requirements |
 | `benchmark/reference_data/` | Source-derived reference records with provenance |
-| `benchmark/evaluation/<task_id>/<run_id>/` | Evaluations linked to actual runs and source artifacts |
+| `benchmark/evaluation/<TASK-ID>/<RUN-ID>/` | Evaluations linked to actual runs and source artifacts |
 | `tests/` | Documentation, technical-contract and scientific-validation checks as implemented |
 
 The [environment README](README.md) and folder guides provide navigation. Guide-only directories describe contribution contracts; they do not represent implemented executors or completed runs.
 
 ## Identity and configuration
 
-Every execution belongs to one stable `task_id` and one task-scoped `run_id`. Configuration, run, result and evaluation records carry the same identities. Record the configuration version/hash, actual software revisions, model/checkpoint identities, seeds, finite budget and declared selection rule. Preserve exact effective settings in `runs/<task_id>/<run_id>/resolved_config.json`.
+Task IDs are `TASK-001`–`TASK-005`; descriptive slugs appear only in task-directory names. Benchmark IDs are `BM-001`–`BM-005`, with explicit task IDs in their definitions. The [task catalogue](tasks/README.md) records the initial-to-stable ID migration.
+
+Reusable profiles belong in `config/tasks/<TASK-ID>.json`, with `config_id`, `task_id` and configuration version. Every execution belongs to one stable `task_id` and one task-scoped `run_id`. Configuration, run, result and evaluation records carry the same identities. Record the configuration version/hash, actual software revisions, model/checkpoint identities, seeds, finite budget and declared selection rule. Preserve exact effective settings in `runs/<TASK-ID>/<RUN-ID>/resolved_config.json`.
 
 When agent execution metadata is available, record observed model/agent identities and usage scope. Keep requested settings distinct from observed execution. Unknown timestamps, versions, token counts and measurements remain explicitly unavailable.
 

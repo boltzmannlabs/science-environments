@@ -1,8 +1,10 @@
 # Benchmark: Orthogonal CH1–Cκ Pairing
 
-**Task ID:** `task_004_egfr_il12_il23_chain_pairing`
+**Benchmark ID:** `BM-004`
 
-**Task:** [EGFR × IL-12/IL-23 heavy/light-chain pairing](../../../tasks/task_004_egfr_il12_il23_chain_pairing/task.md)
+**Task ID:** `TASK-004`
+
+**Task:** [EGFR × IL-12/IL-23 heavy/light-chain pairing](../../../tasks/TASK-004-egfr-il12-il23-chain-pairing/task.md)
 
 ## Published Results
 

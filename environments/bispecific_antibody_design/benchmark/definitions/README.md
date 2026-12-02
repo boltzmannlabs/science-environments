@@ -1,13 +1,13 @@
 # Benchmark Definitions
 
-Each `definitions/<task_id>/reference.md` identifies the source paper, published measurements, molecular scope and evaluation criteria.
+Each `definitions/<BENCHMARK-ID>/reference.md` identifies the source paper, published measurements, molecular scope and evaluation criteria.
 
 | Task | Published reference |
 |---|---|
-| 001 | [TNF-α × IL-23 tandem VHH](task_001_tnf_il23_tandem_vhh_design/reference.md) |
-| 002 | [TNF-α × IL-6R tandem scFv](task_002_tnf_il6r_tandem_scfv_optimization/reference.md) |
-| 003 | [EGFR-arm mutation effects](task_003_egfr_met_arm_optimization/reference.md) |
-| 004 | [Orthogonal CH1–Cκ pairing](task_004_egfr_il12_il23_chain_pairing/reference.md) |
-| 005 | [Fc heterodimer structural agreement](task_005_fc_heterodimer_design/reference.md) |
+| TASK-001 / BM-001 | [TNF-α × IL-23 tandem VHH](BM-001/reference.md) |
+| TASK-002 / BM-002 | [TNF-α × IL-6R tandem scFv](BM-002/reference.md) |
+| TASK-003 / BM-003 | [EGFR-arm mutation effects](BM-003/reference.md) |
+| TASK-004 / BM-004 | [Orthogonal CH1–Cκ pairing](BM-004/reference.md) |
+| TASK-005 / BM-005 | [Fc heterodimer structural agreement](BM-005/reference.md) |
 
 [Reference data](../reference_data/README.md) · [Evaluation](../evaluation/README.md)

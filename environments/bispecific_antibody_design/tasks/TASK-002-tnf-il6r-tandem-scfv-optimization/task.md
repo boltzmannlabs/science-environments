@@ -1,4 +1,10 @@
-# Task: task_002_tnf_il6r_tandem_scfv_optimization
+# TASK-002 — TNF-α × IL-6R Tandem scFv Optimization
+
+## Metadata
+
+- Task ID: TASK-002
+- Environment: bispecific_antibody_design
+- Status: planned
 
 ## Description
 
@@ -27,12 +33,12 @@ Optimize TNF-α × IL-6R tandem-scFv architecture while preserving parental reco
 | Architecture compatibility | Per-head contacts, clashes, connectivity and target access | Assess the complete construct and identify each evaluated state. |
 | Design comparison | Candidate–reference differences | Use matched controls; lower RMSD alone does not establish affinity improvement. |
 
-Published values and detailed protocol: [task benchmark](../../benchmark/definitions/task_002_tnf_il6r_tandem_scfv_optimization/reference.md). Source: [Heravi et al., Fig. 3 and Supplementary Table S6](https://doi.org/10.1007/s00253-025-13596-x).
+Published values and detailed protocol: [task benchmark](../../benchmark/definitions/BM-002/reference.md). Source: [Heravi et al., Fig. 3 and Supplementary Table S6](https://doi.org/10.1007/s00253-025-13596-x).
 
 ## Expected Output
 
 **Format:** `bispecific_assessment_bundle`\
-**Directory:** `results/task_002_tnf_il6r_tandem_scfv_optimization/<run_id>/`
+**Directory:** `results/TASK-002/<RUN-ID>/`
 
 - Eight-architecture inventory, complete sequences, `candidates.csv`, `metrics.csv` and modeled complexes.
 - `benchmark_comparison.csv`, `REPORT.md` and `provenance.json`, identifying modeled, docked and simulated states.

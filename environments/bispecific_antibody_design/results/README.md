@@ -5,8 +5,8 @@ Scientific outputs belong under their task and run IDs:
 ```text
 results/
 ├── README.md
-└── <task_id>/
-    └── <run_id>/
+└── <TASK-ID>/
+    └── <RUN-ID>/
         ├── REPORT.md
         ├── provenance.json
         └── available scientific outputs

@@ -1,4 +1,10 @@
-# Task: task_004_egfr_il12_il23_chain_pairing
+# TASK-004 — EGFR × IL-12/IL-23 Chain Pairing
+
+## Metadata
+
+- Task ID: TASK-004
+- Environment: bispecific_antibody_design
+- Status: planned
 
 ## Description
 
@@ -27,12 +33,12 @@ Engineer orthogonal CH1–Cκ interfaces for an EGFR × IL-12/IL-23 bispecific. 
 | Rank agreement | Signed Spearman ρ versus LC-MS labels | Match SID/DID panels, score components, sampling, orientation and eligible counts. |
 | Design preservation | Protected-sequence and full-Fab checks | Retain parental recognition domains and assembly context. |
 
-Published values, RHS equation and detailed protocol: [task benchmark](../../benchmark/definitions/task_004_egfr_il12_il23_chain_pairing/reference.md). Source: [Barlow et al.](https://doi.org/10.1080/19420862.2025.2479531).
+Published values, RHS equation and detailed protocol: [task benchmark](../../benchmark/definitions/BM-004/reference.md). Source: [Barlow et al.](https://doi.org/10.1080/19420862.2025.2479531).
 
 ## Expected Output
 
 **Format:** `bispecific_pairing_design_bundle`\
-**Directory:** `results/task_004_egfr_il12_il23_chain_pairing/<run_id>/`
+**Directory:** `results/TASK-004/<RUN-ID>/`
 
 - `pairing_states.csv`, source-panel predictions, component/mutation maps, `candidates.csv`, `metrics.csv` and native scores/models.
 - `benchmark_comparison.csv`, frozen rankings, `REPORT.md` and `provenance.json`.

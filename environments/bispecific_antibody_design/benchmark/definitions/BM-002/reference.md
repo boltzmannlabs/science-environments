@@ -1,8 +1,10 @@
 # Benchmark: TNF-α × IL-6R Tandem scFv Architecture
 
-**Task ID:** `task_002_tnf_il6r_tandem_scfv_optimization`
+**Benchmark ID:** `BM-002`
 
-**Task:** [TNF-α × IL-6R tandem scFv optimization](../../../tasks/task_002_tnf_il6r_tandem_scfv_optimization/task.md)
+**Task ID:** `TASK-002`
+
+**Task:** [TNF-α × IL-6R tandem scFv optimization](../../../tasks/TASK-002-tnf-il6r-tandem-scfv-optimization/task.md)
 
 ## Published Results
 

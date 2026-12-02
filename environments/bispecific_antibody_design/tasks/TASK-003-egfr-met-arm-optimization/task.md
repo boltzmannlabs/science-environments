@@ -1,4 +1,10 @@
-# Task: task_003_egfr_met_arm_optimization
+# TASK-003 — EGFR × MET Arm Optimization
+
+## Metadata
+
+- Task ID: TASK-003
+- Environment: bispecific_antibody_design
+- Status: planned
 
 ## Description
 
@@ -27,12 +33,12 @@ Tune the EGFR-recognition arm of an EGFR × MET bispecific. Score the published 
 | Assay agreement | Pearson r, Spearman ρ, MAE and sign agreement | Use five finite mutants or six rows including WT; report the mask, counts and WT policy. |
 | Bispecific preservation | MET arm, topology and allowed-edit audit | Arm scores do not establish joint binding or cell selectivity. |
 
-Published values and detailed protocol: [task benchmark](../../benchmark/definitions/task_003_egfr_met_arm_optimization/reference.md). Source: [Sellmann et al., Table 1](https://doi.org/10.1074/jbc.M116.753491).
+Published values and detailed protocol: [task benchmark](../../benchmark/definitions/BM-003/reference.md). Source: [Sellmann et al., Table 1](https://doi.org/10.1074/jbc.M116.753491).
 
 ## Expected Output
 
 **Format:** `bispecific_arm_optimization_bundle`\
-**Directory:** `results/task_003_egfr_met_arm_optimization/<run_id>/`
+**Directory:** `results/TASK-003/<RUN-ID>/`
 
 - Complete-panel `predictions.csv`, `candidates.csv`, `metrics.csv`, mutation maps, structures and native scores.
 - `benchmark_comparison.csv`, `REPORT.md` and `provenance.json`; retain experimental labels and the evaluation mask separately.

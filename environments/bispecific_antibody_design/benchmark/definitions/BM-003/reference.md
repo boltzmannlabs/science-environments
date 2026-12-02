@@ -1,8 +1,10 @@
 # Benchmark: EGFR-Arm Optimization in EGFR × MET Bispecifics
 
-**Task ID:** `task_003_egfr_met_arm_optimization`
+**Benchmark ID:** `BM-003`
 
-**Task:** [EGFR × MET arm optimization](../../../tasks/task_003_egfr_met_arm_optimization/task.md)
+**Task ID:** `TASK-003`
+
+**Task:** [EGFR × MET arm optimization](../../../tasks/TASK-003-egfr-met-arm-optimization/task.md)
 
 ## Published Results
 
