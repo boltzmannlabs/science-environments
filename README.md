@@ -51,12 +51,13 @@ science-environments/
 │       │
 │       ├── tasks/
 │       │   ├── README.md
-│       │   └── <task-id>/
+│       │   └── <task-id>-<slug>/
 │       │       └── task.md
 │       │
 │       ├── runs/
 │       │   └── <task-id>/
 │       │       └── <run-id>/
+│       │           └── run.json
 │       │
 │       ├── results/
 │       │   └── <task-id>/
@@ -85,7 +86,7 @@ science-environments/
 4. `results/` contains outputs produced by a run. Each result directory must be traceable to its task and run.
 5. `benchmark/` contains benchmark definitions, reference datasets or documented references, evaluation protocols, and benchmark registries. Benchmark execution outputs should also have run-level identity and provenance; do not mix benchmark definitions with unrelated task outputs.
 6. Keep historical records. Reorganize them through traceable migrations; do not silently delete, overwrite, or relabel scientific evidence.
-7. Use lowercase directory names and consistent identifiers. Avoid case-only differences such as `Results/` and `results/`, which behave differently across operating systems.
+7. Use lowercase descriptive directory names and preserve the recorded case of identifiers. Avoid case-only differences such as `Results/` and `results/`, which behave differently across operating systems.
 
 ## Directory responsibilities
 
@@ -178,7 +179,7 @@ The human-readable task slug may change only through a documented migration. The
 
 The examples below are illustrative templates. Replace placeholder values with verified environment-specific values. Do not copy sample model versions, hashes, measurements, or statuses as if they were real.
 
-### 1. Task definition — `tasks/TASK-001/task.md`
+### 1. Task definition — `tasks/TASK-001-retroaldolase-design/task.md`
 
 ```markdown
 # TASK-001 — <Task title>
@@ -431,7 +432,7 @@ execution receives a unique run identifier.
 ```text
 environments/sample_environment/
 ├── tasks/
-│   └── TASK-EXAMPLE-001/
+│   └── TASK-EXAMPLE-001-sequence-analysis/
 │       └── task.md
 ├── config/
 │   └── tasks/
@@ -455,7 +456,7 @@ The task folder defines the scientific objective. The configuration describes th
 The run folder records one execution. The result folder stores the outputs produced by that
 execution. The task and run identifiers must match across the folder structure and metadata.
 
-### 2. Task definition — `tasks/TASK-EXAMPLE-001/task.md`
+### 2. Task definition — `tasks/TASK-EXAMPLE-001-sequence-analysis/task.md`
 
 ```markdown
 # TASK-EXAMPLE-001 — Example sequence analysis
@@ -748,11 +749,14 @@ All contributions must follow [`CONTRIBUTING.md`](CONTRIBUTING.md). Significant 
 |---|---|---|
 | Environment directory | lowercase kebab-case or established legacy name | `enzyme-design/` |
 | Task ID | stable, unique ID | `TASK-001` |
-| Task directory | ID plus descriptive slug | `TASK-001-retroaldolase-design/` |
-| Config | task-linked and versioned | `TASK-001.yaml` |
+| Task definition | `tasks/<task-id>-<slug>/task.md` | `tasks/TASK-001-retroaldolase-design/task.md` |
+| Task configuration | `config/tasks/<task-id>.<ext>`, with a version in the file | `config/tasks/TASK-001.yaml` |
 | Run ID | unique, sortable identifier | `RUN-20261127-001` |
+| Run record | `runs/<task-id>/<run-id>/run.json` | `runs/TASK-001/RUN-20261127-001/run.json` |
 | Result directory | same task and run identity | `results/TASK-001/RUN-20261127-001/` |
 | Benchmark ID | stable identifier | `BM-001` |
+
+Use lowercase kebab-case for the descriptive slug. Use the stable task ID as recorded in configuration filenames, run and result directories, and metadata.
 
 For existing environments, preserve established identifiers during migration unless a mapping is recorded. Do not rename historical records without retaining their old path/ID in a migration map.
 
@@ -795,6 +799,7 @@ Normalized repository filename:
 
 The example illustrates normalization only. Contributors must not invent missing IDs, timestamps,
 model identifiers, or parameter values. Use verified values from the execution record.
+For missing fields in historical exports, record the fallback and the environment maintainer's approval. See the [contributor naming rules](CONTRIBUTING.md#3-before-and-after-example).
 
 **Character and formatting rules**
 
@@ -836,10 +841,14 @@ the on-disk filename if it contains characters unsupported by a contributor's op
 **Directory and filename relationship**
 
 ```text
+runs/
+└── TASK-014/
+    └── RUN-20261116-001/
+        └── run.json
+
 results/
 └── TASK-014/
     └── RUN-20261116-001/
-        ├── run_metadata.json
         ├── provenance.json
         └── artifacts/
             └── 6afb145e_antibmpnn_20261116T143406Z_2465ae_model020_n0.0_t0.1.fa
