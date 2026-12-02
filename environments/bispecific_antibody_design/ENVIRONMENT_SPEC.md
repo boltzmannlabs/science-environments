@@ -20,7 +20,7 @@ Preserve input snapshots or immutable source references with SHA-256 checksums. 
 | Location | Contract |
 |---|---|
 | `tasks/<task-name>/task.md` | Objective, target, input requirements, workflow, metrics and acceptance criteria |
-| `config/tasks/<task-name>.json` | Reusable task-level profile with configuration identity and version |
+| `config/tasks/<task-name>/<RUN-ID>.json` | Task/run profile with task, run and configuration identities |
 | `runs/<task-name>/<RUN-ID>/` | Canonical run record, resolved settings, input manifest, code and logs |
 | `results/<task-name>/<RUN-ID>/` | Actual scientific outputs, `REPORT.md` and `provenance.json` |
 | `src/` | Reusable scientific implementation |
@@ -35,9 +35,9 @@ The [environment README](README.md) and folder guides provide navigation. Guide-
 
 ## Identity and configuration
 
-Task names are shared across task directories, configuration filenames, runs, results and benchmark folders. Metadata retains stable task IDs `TASK-001`–`TASK-005` and the corresponding run IDs. Benchmark references identify the associated task. The [task catalogue](tasks/README.md) records the initial-to-stable ID migration.
+Task names are shared across task directories, configuration task folders, runs, results and benchmark folders. Metadata retains stable task IDs `TASK-001`–`TASK-005` and the corresponding run IDs. Benchmark references identify the associated task. The [task catalogue](tasks/README.md) records the initial-to-stable ID migration.
 
-Reusable profiles belong in `config/tasks/<task-name>.json`, with `config_id`, `task_id` and configuration version. Every execution belongs to one stable `task_id` and one task-scoped `run_id`. Configuration, run, result and evaluation records carry the same identities. Record the configuration version/hash, actual software revisions, model/checkpoint identities, seeds, finite budget and declared selection rule. Preserve exact effective settings in `runs/<task-name>/<RUN-ID>/resolved_config.json`.
+Profiles belong in `config/tasks/<task-name>/<RUN-ID>.json`, with `config_id`, `task_id`, `run_id` and configuration version. The filename and metadata identify the same run. Every execution belongs to one stable `task_id` and one task-scoped `run_id`. Configuration, run, result and evaluation records carry the same identities. Record the configuration version/hash, actual software revisions, model/checkpoint identities, seeds, finite budget and declared selection rule. Preserve exact effective settings in `runs/<task-name>/<RUN-ID>/resolved_config.json`.
 
 When agent execution metadata is available, record observed model/agent identities and usage scope. Keep requested settings distinct from observed execution. Unknown timestamps, versions, token counts and measurements remain explicitly unavailable.
 

@@ -94,20 +94,23 @@ def validate(root):
         require("evaluation/<task-name>/<RUN-ID>/" in markdown[root / name], f"Missing task-name evaluation layout: {name}")
 
     for name in ("README.md", "ENVIRONMENT_SPEC.md", "config/README.md"):
-        require("config/tasks/<task-name>.json" in markdown[root / name], f"Missing task-level configuration contract: {name}")
+        require("config/tasks/<task-name>/<RUN-ID>.json" in markdown[root / name], f"Missing task/run configuration contract: {name}")
     for name in ("ENVIRONMENT_SPEC.md", "config/README.md"):
         require("runs/<task-name>/<RUN-ID>/resolved_config.json" in markdown[root / name], f"Missing resolved run configuration contract: {name}")
-    require("Profiles are not keyed by run ID" in markdown[root / "config/README.md"], "Task and run configurations are not distinguished")
-    require(not re.search(r"config/tasks/<task-name>/", "\n".join(markdown.values())), "Run-scoped configuration path remains")
+    require("filename matches the run ID in its metadata" in markdown[root / "config/README.md"], "Configuration filename/run identity contract missing")
+    require("config/tasks/<task-name>.json" not in "\n".join(markdown.values()), "Flat task configuration path remains")
     require("<TASK-ID>" not in "\n".join(markdown.values()), "ID-based path placeholder remains")
     config_dir = root / "config/tasks"
     task_ids_by_name = {slug: task_id for task_id, (slug, _) in TASKS.items()}
     if config_dir.exists():
-        for path in config_dir.iterdir():
-            require(path.is_file() and path.stem in task_ids_by_name and path.suffix == ".json", f"Invalid task configuration location: {path}")
-            config = json.loads(path.read_text())
-            require(config.get("task_id") == task_ids_by_name[path.stem], f"Configuration task ID mismatch: {path}")
-            require(bool(config.get("config_id")) and bool(config.get("config_version")), f"Missing configuration identity/version: {path}")
+        for task_dir in config_dir.iterdir():
+            require(task_dir.is_dir() and task_dir.name in task_ids_by_name, f"Invalid configuration task folder: {task_dir}")
+            for path in task_dir.iterdir():
+                require(path.is_file() and path.suffix == ".json", f"Invalid run configuration location: {path}")
+                config = json.loads(path.read_text())
+                require(config.get("task_id") == task_ids_by_name[task_dir.name], f"Configuration task ID mismatch: {path}")
+                require(config.get("run_id") == path.stem, f"Configuration run ID mismatch: {path}")
+                require(bool(config.get("config_id")) and bool(config.get("config_version")), f"Missing configuration identity/version: {path}")
 
     csv_path = root / "benchmark/reference_data/published_metrics.csv"
     with csv_path.open(newline="", encoding="utf-8") as handle:
@@ -162,7 +165,7 @@ def main():
         print(f"FAIL: {exc}", file=sys.stderr)
         return 1
     print("PASS: 5 task/benchmark pairs; task metadata, migration map and naming")
-    print("PASS: task-level configuration layout and run-specific resolved settings")
+    print("PASS: task-name/run-ID configuration layout and run-specific resolved settings")
     print(f"PASS: {markdown} Markdown files; {links} resolving relative links; portable paths")
     print(f"PASS: {rows} published-reference records from 5 DOIs; values, fields and evidence labels")
     print("PASS: Task 005 structure mappings and example/aggregate population distinction")

@@ -9,7 +9,7 @@ bispecific_antibody_design/
 ├── STATUS.md
 ├── MODELS_AND_TOOLS.md
 ├── tasks/<task-name>/task.md
-├── config/tasks/<task-name>.json
+├── config/tasks/<task-name>/<RUN-ID>.json
 ├── runs/<task-name>/<RUN-ID>/
 ├── results/<task-name>/<RUN-ID>/
 ├── src/
@@ -25,7 +25,7 @@ bispecific_antibody_design/
 | Folder | Purpose |
 |---|---|
 | [tasks](tasks/README.md) | Scientific objectives, molecular inputs, constraints and required outputs |
-| [config](config/README.md) | Reusable task profiles; exact resolved settings remain with each run |
+| [config](config/README.md) | Task/run profiles; exact resolved settings remain with each run |
 | [runs](runs/README.md) | Execution metadata, input manifests, code, original settings and logs |
 | [results](results/README.md) | Candidate sequences, structures, measurements, reports and provenance |
 | [src](src/README.md) | Reusable scientific implementation |
@@ -34,7 +34,7 @@ bispecific_antibody_design/
 | [benchmark](benchmark/README.md) | Published computational references, source data and comparisons |
 | [tests](tests/README.md) | Environment validation and scientific tests |
 
-Use the same task name across task directories, configuration filenames, runs, results and benchmark folders. Records retain the associated stable task ID (`TASK-001`–`TASK-005`) and run ID for traceability. The tree defines the layout; run-specific files are created during actual executions. [ENVIRONMENT_SPEC.md](ENVIRONMENT_SPEC.md) defines the scientific contract, [STATUS.md](STATUS.md) records current coverage, and [MODELS_AND_TOOLS.md](MODELS_AND_TOOLS.md) describes method selection.
+Use the same task name across task directories, configuration task folders, runs, results and benchmark folders. Records retain the associated stable task ID (`TASK-001`–`TASK-005`) and run ID for traceability. The tree defines the layout; run-specific files are created during actual executions. [ENVIRONMENT_SPEC.md](ENVIRONMENT_SPEC.md) defines the scientific contract, [STATUS.md](STATUS.md) records current coverage, and [MODELS_AND_TOOLS.md](MODELS_AND_TOOLS.md) describes method selection.
 
 Follow the [contribution guide](../../CONTRIBUTING.md) for artifact naming and provenance.
 

@@ -10,7 +10,7 @@ Each `tasks/<task-name>/task.md` defines its target, inputs, design constraints,
 | [EGFR × IL-12/IL-23](egfr-il12-il23-chain-pairing/task.md) | CH1–Cκ heavy/light-chain pairing | [Reference](../benchmark/definitions/egfr-il12-il23-chain-pairing/reference.md) |
 | [Fc heterodimer](fc-heterodimer-design/task.md) | Intended versus competing Fc assembly | [Reference](../benchmark/definitions/fc-heterodimer-design/reference.md) |
 
-Use stable IDs `TASK-001`–`TASK-005` in configuration, run, result and benchmark metadata. Use the same task name in configuration filenames, run/result paths and benchmark folders. Reference assessment preserves source identities; new designs follow the task's permitted edits and use matched controls.
+Use stable IDs `TASK-001`–`TASK-005` in configuration, run, result and benchmark metadata. Use the same task name in configuration task folders, run/result paths and benchmark folders. Reference assessment preserves source identities; new designs follow the task's permitted edits and use matched controls.
 
 [Configuration](../config/README.md) · [Runs](../runs/README.md) · [Results](../results/README.md) · [Benchmarks](../benchmark/README.md)
 
