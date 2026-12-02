@@ -33,12 +33,12 @@ Optimize TNF-α × IL-6R tandem-scFv architecture while preserving parental reco
 | Architecture compatibility | Per-head contacts, clashes, connectivity and target access | Assess the complete construct and identify each evaluated state. |
 | Design comparison | Candidate–reference differences | Use matched controls; lower RMSD alone does not establish affinity improvement. |
 
-Published values and detailed protocol: [task benchmark](../../benchmark/definitions/BM-002/reference.md). Source: [Heravi et al., Fig. 3 and Supplementary Table S6](https://doi.org/10.1007/s00253-025-13596-x).
+Published values and detailed protocol: [task benchmark](../../benchmark/definitions/tnf-il6r-tandem-scfv-optimization/reference.md). Source: [Heravi et al., Fig. 3 and Supplementary Table S6](https://doi.org/10.1007/s00253-025-13596-x).
 
 ## Expected Output
 
 **Format:** `bispecific_assessment_bundle`\
-**Directory:** `results/TASK-002/<RUN-ID>/`
+**Directory:** `results/tnf-il6r-tandem-scfv-optimization/<RUN-ID>/`
 
 - Eight-architecture inventory, complete sequences, `candidates.csv`, `metrics.csv` and modeled complexes.
 - `benchmark_comparison.csv`, `REPORT.md` and `provenance.json`, identifying modeled, docked and simulated states.

@@ -33,12 +33,12 @@ Optimize domain order and linker architecture for a TNF-α × IL-23 tandem VHH. 
 | Construct integrity | Connectivity, clashes and head-specific target access | Evaluate the complete tandem. |
 | Joint geometry | Ternary contacts and clashes, if calculated | Report separately from binary binding estimates. |
 
-Published values and detailed protocol: [task benchmark](../../benchmark/definitions/BM-001/reference.md). Source: [Bai et al., Tables 4–5](https://doi.org/10.1016/j.csbj.2022.12.021).
+Published values and detailed protocol: [task benchmark](../../benchmark/definitions/tnf-il23-tandem-vhh-design/reference.md). Source: [Bai et al., Tables 4–5](https://doi.org/10.1016/j.csbj.2022.12.021).
 
 ## Expected Output
 
 **Format:** `bispecific_assessment_bundle`\
-**Directory:** `results/TASK-001/<RUN-ID>/`
+**Directory:** `results/tnf-il23-tandem-vhh-design/<RUN-ID>/`
 
 - Complete `sequences.fasta`, `candidates.csv`, `metrics.csv` and structural/domain maps.
 - `benchmark_comparison.csv`, `REPORT.md` and `provenance.json`, with all nine pair outcomes and candidate/control differences.

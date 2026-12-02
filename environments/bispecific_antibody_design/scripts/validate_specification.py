@@ -48,6 +48,7 @@ def validate(root):
     for path, text in markdown.items():
         require("\ufffd" not in text and "\x00" not in text, f"Invalid text: {path}")
         require(not re.search(r"monoclonal", text, re.I), f"Unrelated terminology: {path}")
+        require("**Benchmark ID:**" not in text, f"Separate benchmark identifier: {path}")
         require(len(re.findall(r"^```", text, re.M)) % 2 == 0, f"Unclosed code fence: {path}")
         if path != root / "tasks/README.md":
             require(not re.search(r"task_\d{3}_", text), f"Legacy task ID outside migration map: {path}")
@@ -59,49 +60,53 @@ def validate(root):
             require((path.parent / unquote(parsed.path)).resolve().exists(), f"Broken link: {path}: {target}")
             links += 1
 
-    expected_dirs = {f"{task_id}-{slug}" for task_id, (slug, _) in TASKS.items()}
+    expected_dirs = {slug for slug, _ in TASKS.values()}
     actual_dirs = {p.name for p in (root / "tasks").iterdir() if p.is_dir()}
-    require(actual_dirs == expected_dirs, "Task folders must match TASK-ID and lowercase kebab-case slug")
-    expected_benchmarks = {task_id.replace("TASK", "BM") for task_id in TASKS}
+    require(actual_dirs == expected_dirs, "Task folders must use the descriptive task names")
+    expected_benchmarks = {slug for slug, _ in TASKS.values()}
     actual_benchmarks = {p.name for p in (root / "benchmark/definitions").iterdir() if p.is_dir()}
-    require(actual_benchmarks == expected_benchmarks, "Benchmark folders must match BM-001 through BM-005")
+    require(actual_benchmarks == expected_benchmarks, "Benchmark folders must use task names only")
     references = {}
     for task_id, (slug, _) in TASKS.items():
-        task = (root / "tasks" / f"{task_id}-{slug}" / "task.md").read_text()
+        task = (root / "tasks" / slug / "task.md").read_text()
         require(task.startswith(f"# {task_id} — "), f"Task title mismatch: {task_id}")
         require(re.findall(r"^## (.+)$", task, re.M) == list(TASK_SECTIONS), f"Task sections: {task_id}")
         for field in (f"- Task ID: {task_id}", "- Environment: bispecific_antibody_design", "- Status: planned"):
             require(field in task.split("## Description", 1)[0], f"Missing task metadata: {task_id}: {field}")
-        require(f"results/{task_id}/<RUN-ID>/" in task, f"Result task ID mismatch: {task_id}")
-        bm_id = task_id.replace("TASK", "BM")
-        reference = (root / "benchmark/definitions" / bm_id / "reference.md").read_text()
-        require(f"**Benchmark ID:** `{bm_id}`" in reference, f"Benchmark ID mismatch: {bm_id}")
-        require(f"**Task ID:** `{task_id}`" in reference, f"Benchmark task mismatch: {bm_id}")
-        require(re.findall(r"^## (.+)$", reference, re.M) == ["Published Results", "Evaluation Criteria"], f"Benchmark sections: {bm_id}")
-        require(f"../../../tasks/{task_id}-{slug}/task.md" in reference, f"Benchmark task link mismatch: {bm_id}")
-        require(f"../../benchmark/definitions/{bm_id}/reference.md" in task, f"Task benchmark link mismatch: {task_id}")
+        require(f"results/{slug}/<RUN-ID>/" in task, f"Result task name mismatch: {task_id}")
+        reference = (root / "benchmark/definitions" / slug / "reference.md").read_text()
+        require(f"**Task ID:** `{task_id}`" in reference, f"Benchmark task mismatch: {slug}")
+        require(re.findall(r"^## (.+)$", reference, re.M) == ["Published Results", "Evaluation Criteria"], f"Benchmark sections: {slug}")
+        require(f"../../../tasks/{slug}/task.md" in reference, f"Benchmark task link mismatch: {slug}")
+        require(f"../../benchmark/definitions/{slug}/reference.md" in task, f"Task benchmark link mismatch: {task_id}")
         references[task_id] = reference
 
     migration = markdown[root / "tasks/README.md"]
-    recorded = set(re.findall(r"\| `(task_\d{3}_\w+)` \| `(TASK-\d{3})` \| `(BM-\d{3})` \|", migration))
+    recorded = set(re.findall(r"\| `(task_\d{3}_\w+)` \| `(TASK-\d{3})` \|", migration))
     expected = {
-        (f"task_{task_id[-3:]}_{slug.replace('-', '_')}", task_id, task_id.replace("TASK", "BM"))
+        (f"task_{task_id[-3:]}_{slug.replace('-', '_')}", task_id)
         for task_id, (slug, _) in TASKS.items()
     }
     require(recorded == expected, "Incomplete or incorrect task ID migration map")
+    for name in ("README.md", "ENVIRONMENT_SPEC.md", "benchmark/README.md", "benchmark/definitions/README.md"):
+        require("<task-name>/reference.md" in markdown[root / name], f"Missing task-name benchmark layout: {name}")
+    for name in ("README.md", "ENVIRONMENT_SPEC.md"):
+        require("evaluation/<task-name>/<RUN-ID>/" in markdown[root / name], f"Missing task-name evaluation layout: {name}")
 
     for name in ("README.md", "ENVIRONMENT_SPEC.md", "config/README.md"):
-        require("config/tasks/<TASK-ID>.json" in markdown[root / name], f"Missing task-level configuration contract: {name}")
+        require("config/tasks/<task-name>.json" in markdown[root / name], f"Missing task-level configuration contract: {name}")
     for name in ("ENVIRONMENT_SPEC.md", "config/README.md"):
-        require("runs/<TASK-ID>/<RUN-ID>/resolved_config.json" in markdown[root / name], f"Missing resolved run configuration contract: {name}")
+        require("runs/<task-name>/<RUN-ID>/resolved_config.json" in markdown[root / name], f"Missing resolved run configuration contract: {name}")
     require("Profiles are not keyed by run ID" in markdown[root / "config/README.md"], "Task and run configurations are not distinguished")
-    require(not re.search(r"config/tasks/<TASK-ID>/", "\n".join(markdown.values())), "Run-scoped configuration path remains")
+    require(not re.search(r"config/tasks/<task-name>/", "\n".join(markdown.values())), "Run-scoped configuration path remains")
+    require("<TASK-ID>" not in "\n".join(markdown.values()), "ID-based path placeholder remains")
     config_dir = root / "config/tasks"
+    task_ids_by_name = {slug: task_id for task_id, (slug, _) in TASKS.items()}
     if config_dir.exists():
         for path in config_dir.iterdir():
-            require(path.is_file() and path.stem in TASKS and path.suffix == ".json", f"Invalid task configuration location: {path}")
+            require(path.is_file() and path.stem in task_ids_by_name and path.suffix == ".json", f"Invalid task configuration location: {path}")
             config = json.loads(path.read_text())
-            require(config.get("task_id") == path.stem, f"Configuration task ID mismatch: {path}")
+            require(config.get("task_id") == task_ids_by_name[path.stem], f"Configuration task ID mismatch: {path}")
             require(bool(config.get("config_id")) and bool(config.get("config_version")), f"Missing configuration identity/version: {path}")
 
     csv_path = root / "benchmark/reference_data/published_metrics.csv"

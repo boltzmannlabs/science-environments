@@ -8,17 +8,17 @@ bispecific_antibody_design/
 ├── ENVIRONMENT_SPEC.md
 ├── STATUS.md
 ├── MODELS_AND_TOOLS.md
-├── tasks/<TASK-ID>-<slug>/task.md
-├── config/tasks/<TASK-ID>.json
-├── runs/<TASK-ID>/<RUN-ID>/
-├── results/<TASK-ID>/<RUN-ID>/
+├── tasks/<task-name>/task.md
+├── config/tasks/<task-name>.json
+├── runs/<task-name>/<RUN-ID>/
+├── results/<task-name>/<RUN-ID>/
 ├── src/
 ├── scripts/
 ├── skills/
 ├── benchmark/
-│   ├── definitions/<BENCHMARK-ID>/reference.md
+│   ├── definitions/<task-name>/reference.md
 │   ├── reference_data/published_metrics.csv
-│   └── evaluation/<TASK-ID>/<RUN-ID>/
+│   └── evaluation/<task-name>/<RUN-ID>/
 └── tests/
 ```
 
@@ -34,7 +34,7 @@ bispecific_antibody_design/
 | [benchmark](benchmark/README.md) | Published computational references, source data and comparisons |
 | [tests](tests/README.md) | Environment validation and scientific tests |
 
-Use stable task IDs `TASK-001`–`TASK-005` and benchmark IDs `BM-001`–`BM-005`. Task folders append a descriptive slug; configuration filenames and run/result directories use the stable task ID. Use matching task/run IDs across configuration, execution records, results and evaluation. The tree defines the layout; run-specific files are created during actual executions. [ENVIRONMENT_SPEC.md](ENVIRONMENT_SPEC.md) defines the scientific contract, [STATUS.md](STATUS.md) records current coverage, and [MODELS_AND_TOOLS.md](MODELS_AND_TOOLS.md) describes method selection.
+Use the same task name across task directories, configuration filenames, runs, results and benchmark folders. Records retain the associated stable task ID (`TASK-001`–`TASK-005`) and run ID for traceability. The tree defines the layout; run-specific files are created during actual executions. [ENVIRONMENT_SPEC.md](ENVIRONMENT_SPEC.md) defines the scientific contract, [STATUS.md](STATUS.md) records current coverage, and [MODELS_AND_TOOLS.md](MODELS_AND_TOOLS.md) describes method selection.
 
 Follow the [contribution guide](../../CONTRIBUTING.md) for artifact naming and provenance.
 

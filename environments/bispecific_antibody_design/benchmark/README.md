@@ -4,11 +4,11 @@
 benchmark/
 ├── README.md
 ├── definitions/
-│   └── <BENCHMARK-ID>/reference.md
+│   └── <task-name>/reference.md
 ├── reference_data/
 │   └── published_metrics.csv
 └── evaluation/
-    └── <TASK-ID>/<RUN-ID>/
+    └── <task-name>/<RUN-ID>/
 ```
 
 [Definitions](definitions/README.md) contain published computational values, molecular scope and concise comparison criteria. [Reference data](reference_data/README.md) contains 26 numerical records from five source papers. [Evaluation](evaluation/README.md) holds comparisons supported by actual scientific runs.

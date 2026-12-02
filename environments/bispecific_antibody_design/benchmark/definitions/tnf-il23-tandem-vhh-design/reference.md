@@ -1,10 +1,8 @@
 # Benchmark: TNF-α × IL-23 Tandem VHH Architecture
 
-**Benchmark ID:** `BM-001`
-
 **Task ID:** `TASK-001`
 
-**Task:** [TNF-α × IL-23 tandem VHH design](../../../tasks/TASK-001-tnf-il23-tandem-vhh-design/task.md)
+**Task:** [TNF-α × IL-23 tandem VHH design](../../../tasks/tnf-il23-tandem-vhh-design/task.md)
 
 ## Published Results
 

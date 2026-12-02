@@ -5,7 +5,7 @@ Record each execution under its task and run IDs:
 ```text
 runs/
 ├── README.md
-└── <TASK-ID>/
+└── <task-name>/
     └── <RUN-ID>/
         ├── run.json
         ├── resolved_config.json
