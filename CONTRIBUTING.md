@@ -219,7 +219,7 @@ through a reviewed mapping rather than renamed silently.
 
 ### 1. General filename rules
 
-- Use lowercase for directory names and normalized filename components.
+- Use lowercase for descriptive directory names and normalized filename components. Preserve the recorded case of task and run IDs.
 - Use underscores (`_`) between components in generated artifact filenames.
 - Do not use spaces in filenames.
 - Never use Windows-invalid characters: `< > : " / \ | ? *`.
@@ -267,7 +267,7 @@ The normalized example is illustrative. Contributors must derive every component
 
 ### 4. Task, run, and result directory names
 
-Use stable identifiers and descriptive slugs:
+Place each task definition at `tasks/<task-id>-<slug>/task.md` with a lowercase kebab-case slug. Use the stable task ID in `config/tasks/<task-id>.<ext>` and as the first directory under `runs/` and `results/`. Store execution metadata at `runs/<task-id>/<run-id>/run.json` and report and provenance files under `results/<task-id>/<run-id>/`.
 
 ```text
 tasks/
@@ -289,8 +289,6 @@ results/
 ```
 
 A task can have multiple runs. Every run must point to one stable task ID. Every result and artifact must point to the run that produced it. Do not infer this relationship from a descriptive folder name alone.
-
-Task directories use the ID plus a descriptive slug, as shown above; examples that abbreviate the path to `tasks/TASK-001/` are illustrative only. Run records are named `run.json`.
 
 ### 5. Preserve original tool names for provenance
 
@@ -394,7 +392,7 @@ Possible changed files:
 environments/<environment-name>/
 ├── README.md
 └── tasks/
-    └── TASK-001/
+    └── TASK-001-retroaldolase-design/
         └── task.md
 ```
 
@@ -476,7 +474,7 @@ environments/<environment-name>/
 │       └── TASK-002.yaml
 ├── tasks/
 │   ├── README.md
-│   └── TASK-002/
+│   └── TASK-002-enzyme-variant-design/
 │       └── task.md
 └── README.md
 ```
