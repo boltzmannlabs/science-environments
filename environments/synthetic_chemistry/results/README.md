@@ -21,3 +21,7 @@ Every output for Task 01 is under `task-01-fluorinated-quinoline-retrosynthesis/
 ## Task 05 — microwave catalytic amidation
 
 [Outputs and comparisons](task-05-microwave-catalytic-amidation/README.md) · [Task](../tasks/task-05-microwave-catalytic-amidation/README.md) · [Benchmark](../benchmarks/task-05-microwave-catalytic-amidation/README.md). Condition audit, literature comparison and catalytic design campaigns; no measured yields or experimental superiority.
+
+## Task 06 — green-solvent Suzuki–Miyaura optimization
+
+[Saved outputs and limitations](task-06-green-solvent-suzuki-optimization/README.md) · [Task](../tasks/task-06-green-solvent-suzuki-optimization/README.md) · [Benchmark](../benchmarks/task-06-green-solvent-suzuki-optimization/README.md) · [Validation receipt](task-06-green-solvent-suzuki-optimization/validation_receipt.md). Recorded predictions, a 480-candidate design space and a 12-condition batch; no validated solvent ranking, measured yield or experimental superiority.

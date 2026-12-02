@@ -33,3 +33,9 @@ Seventeen structures validated; 55 retrosynthesis routes with the correct top ro
 ## Limitations
 
 Available yield models do not encode solvent, temperature or time; the Boltzmann condition tool accepts only SMILES; no curated experimental recipe matched the exact pair; no reviewed laboratory measurements exist for Bayesian fitting; hazard classification and mass-balance data are incomplete; full blinding was compromised by user-reported yields disclosed before the runs. Raw service exports, signed URLs, credentials and personal paths are not redistributed.
+
+## Historical execution provenance and filenames
+
+[task_record.json](task_record.json) inventories the retained service job IDs, campaign IDs and local execution labels. Full historical run IDs, original execution manifests, exact model/checkpoint identities and most timestamps are unavailable. Job IDs and campaign reservations do not establish a full execution record; packaging commits identify publication source only.
+
+The [filename audit](../../ARTIFACT_NAMING.md) and [path mapping](../../artifact_naming_audit.json) record retained names, verified metadata and missing naming components. Exceptions require environment-maintainer agreement; approval is not inferred from this documentation.

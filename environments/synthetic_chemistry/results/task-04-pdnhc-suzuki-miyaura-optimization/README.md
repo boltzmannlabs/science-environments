@@ -24,3 +24,9 @@ The top-ranked forward prediction matched the structural target exactly (model s
 ## Limitations
 
 No experimental yield, matched literature yield, MAE, loading-retention value or best-catalyst validation exists. The frozen yield advisor ignores loading, so it cannot support reduced-loading retention claims. Parrot predictions lacked Pd and were not adopted. Model scores are not experimental probabilities. Raw service exports, personal paths and signed URLs are not redistributed.
+
+## Historical execution provenance and filenames
+
+[task_record.json](task_record.json) inventories the retained service job IDs, campaign IDs and local execution labels. Full historical run IDs, original execution manifests, exact model/checkpoint identities and most timestamps are unavailable. Job IDs and campaign reservations do not establish a full execution record; packaging commits identify publication source only.
+
+The [filename audit](../../ARTIFACT_NAMING.md) and [path mapping](../../artifact_naming_audit.json) record retained names, verified metadata and missing naming components. Exceptions require environment-maintainer agreement; approval is not inferred from this documentation.

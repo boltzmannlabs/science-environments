@@ -8,4 +8,6 @@ The matching task folders below contain the literature catalogs and evaluation c
 - [Task 04 — Pd-NHC Suzuki–Miyaura optimization](task-04-pdnhc-suzuki-miyaura-optimization/README.md): general catalyst-family references, baseline models, achieved metrics and evaluation boundaries.
 - [Task 05 — microwave catalytic amidation](task-05-microwave-catalytic-amidation/README.md): verified contextual amidation sources, baseline comparators, achieved software metrics and evaluation boundaries.
 
+- [Task 06 — green-solvent Suzuki–Miyaura optimization](task-06-green-solvent-suzuki-optimization/README.md): solvent/DES comparison criteria, literature context and explicit limits on solvent-blind predictions.
+
 [Task index](../tasks/README.md) · [Results index](../results/README.md) · [Historical benchmark index](task-01-fluorinated-quinoline-retrosynthesis/legacy_index.md) · [Folder standard](../TASK_STRUCTURE.md)
