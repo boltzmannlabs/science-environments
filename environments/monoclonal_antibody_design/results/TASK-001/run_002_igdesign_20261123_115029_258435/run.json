@@ -1,0 +1,123 @@
+{
+  "task_id": "TASK-001",
+  "run_id": "run_002_igdesign_20261123_115029_258435",
+  "workflow_id": "wf-a-igdesign-codesign",
+  "paths": {
+    "src": "runs/TASK-001/run_002_igdesign_20261123_115029_258435",
+    "results": "results/TASK-001/run_002_igdesign_20261123_115029_258435",
+    "runs": "runs/TASK-001/run_002_igdesign_20261123_115029_258435"
+  },
+  "preparation": {
+    "construct": "full HER2 ECD 607-aa SEQRES (UniProt 23-629), 581 modelled",
+    "source_pdb": "1n8z.pdb sha256 ed934d36...",
+    "namespace": "1n8z_deposited_sequential",
+    "edit_scope": "mask (a): VH 26-33,51-58,97-109; VL 27-32,50-52,89-97 (47 positions)"
+  },
+  "stages": [
+    {
+      "id": "S0_prep_freeze",
+      "tool": "local python",
+      "outputs": [
+        "inputs/prep_manifest.json",
+        "inputs/mask_declaration.json"
+      ]
+    },
+    {
+      "id": "S1_generate_igdesign",
+      "tool": "platform igdesign doc 6b00316e0d6c3e1e11b891fc (reused)",
+      "outputs": [
+        "raw/prior_platform_igdesign/ig_output.csv"
+      ]
+    },
+    {
+      "id": "S2_candidate_qc",
+      "tool": "local assert suite",
+      "outputs": [
+        "inputs/candidates_verified.json"
+      ]
+    },
+    {
+      "id": "S3_ev0_reference_lane",
+      "tool": "local boltz2 trimer (gate)",
+      "outputs": [
+        "inputs/ev0_gate_result_v2.json"
+      ]
+    },
+    {
+      "id": "S5_structure_candidates",
+      "tool": "local boltz2 trimer x8",
+      "outputs": [
+        "raw/metrics_confidence_energy.json"
+      ]
+    },
+    {
+      "id": "S6_confidence_energy",
+      "tool": "boltz confidence + prodigy-prot",
+      "outputs": [
+        "raw/metrics_confidence_energy.json"
+      ]
+    },
+    {
+      "id": "S7_retention_geometry",
+      "tool": "task-owned structural metrics",
+      "outputs": [
+        "raw/metrics_retention_geometry.json"
+      ]
+    },
+    {
+      "id": "S8_benchmark_shortlist_bundle",
+      "tool": "local assembly",
+      "outputs": [
+        "her2_results"
+      ]
+    },
+    {
+      "id": "S9_publish_env_package",
+      "tool": "local packaging",
+      "outputs": [
+        "this tree"
+      ]
+    }
+  ],
+  "inputs_supplied": [
+    "1n8z.pdb (pinned)",
+    "task md 7705b662...",
+    "benchmark reference.md 8079220f..."
+  ],
+  "parameters": {
+    "seed": 20261123,
+    "recycling_steps": 3,
+    "sampling_steps": 200,
+    "diffusion_samples": 1,
+    "candidates_evaluated": 8,
+    "reference_included": true
+  },
+  "outputs": {
+    "shortlist": "her2_results/shortlist.csv",
+    "metrics": "her2_results/metrics.json",
+    "benchmark_comparison": "her2_results/benchmark_comparison.csv",
+    "sequences": "her2_results/designed_sequences.fasta",
+    "report": "her2_results/report.md"
+  },
+  "outcome": "completed: 7/8 gate-passing ranked candidates; best T001-D-008 mean dG -9.30 (delta -0.75 kcal/mol vs matched reference)",
+  "artifact_links": [
+    "structures/ (9 trimer models)",
+    "raw/ (metrics, prodigy pairs, igdesign library)"
+  ],
+  "environment_id": "monoclonal_antibody_design",
+  "migration": {
+    "environment_path_before": "environments/antibody_design",
+    "environment_path_after": "environments/monoclonal_antibody_design",
+    "scientific_data_recomputed": false,
+    "canonical_run_record": "runs/task_001_her2_trastuzumab_interaction_optimization/run_002_igdesign_codesign/run.json"
+  },
+  "agent_settings": "config/tasks/TASK-001/run_002_igdesign_20261123_115029_258435.json",
+  "config_id": "TASK-001/run_002_igdesign_20261123_115029_258435",
+  "started_at": "2026-11-23T11:50:32.491497Z",
+  "completed_at": "2026-11-25T12:50:17.786300Z",
+  "timing": {
+    "estimated": true,
+    "basis": "estimated_from_linked_session",
+    "scope": "Estimated scientific-run window using its verified source chat; the chat may include other workflows, waits and reviews."
+  }
+}

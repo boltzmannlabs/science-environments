@@ -5,7 +5,7 @@ Store outputs under their task and execution IDs:
 ```text
 results/
 ├── README.md
-└── <task_id>/
+└── <task-id>/
     └── <run_id>/
         ├── REPORT.md
         ├── provenance.json

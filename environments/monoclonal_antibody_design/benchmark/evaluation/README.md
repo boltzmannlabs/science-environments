@@ -5,17 +5,15 @@ Comparisons are organized by task:
 ```text
 evaluation/
 ├── README.md
-└── <task_id>/
-    └── cross_run/
+└── <task-id>/
+    └── comparisons/
         ├── specialist_vs_reference.md
         ├── agent_scientist_vs_reference.md
-        ├── agent_scientist_vs_specialist.md
-        ├── figures/
-        └── supporting tables and provenance
+        └── agent_scientist_vs_specialist.md
 ```
 
-Include Agent Scientist and cross-mode reports where the task has recorded scientific runs in both modes. The task folder also contains source references, run coverage, reusable report sections and artifact checksums.
+Include Agent Scientist and cross-mode reports where the task has recorded scientific runs in both modes. Source run configurations and results are linked within each report.
 
-Keep molecular outputs in `results/<task_id>/<run_id>/` and execution records in `runs/<task_id>/<run_id>/`.
+Keep molecular outputs in `results/<task-id>/<run_id>/` and execution records in `runs/<task-id>/<run_id>/`.
 
 [Benchmark structure](../README.md) · [Result structure](../../results/README.md)

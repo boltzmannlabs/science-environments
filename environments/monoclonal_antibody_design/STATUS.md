@@ -1,15 +1,12 @@
 # Monoclonal Antibody Design Status
 
-The environment contains monoclonal antibody tasks, configurations, execution records, source code, scientific outputs and benchmark comparisons, organized by task and run.
-
-| Area | Available contents |
+| Area | Coverage |
 |---|---|
-| Tasks | 23 task definitions covering design, CDR reconstruction, optimization, developability and candidate assessment |
-| Configurations | 118 concise task/run profiles with recorded model and subagent settings |
-| Scientific runs | 66 recorded computational workflows with execution metadata and supporting artifacts |
-| Results | Task/run reports, candidate files, metrics, structures and provenance |
-| Benchmarks | 23 reference definitions and specialist comparisons; Agent Scientist and cross-mode comparisons for 14 tasks |
-| Source code | Reusable implementation and run-specific code alongside its inputs and logs |
-| Documentation | Folder guides, environment specification and model/tool guidance |
+| Task definitions | 23 stable TASK-XXX IDs with descriptive task-definition folders |
+| Configuration profiles | 118 compact task/run profiles with reasoning effort set to high |
+| Scientific execution records | 66: 60 marked completed and 6 partial |
+| Conversation-evidence records | 52, distinctly labelled |
+| Results | 117 packages |
+| Benchmark comparisons | 23 specialist/reference; 14 normal/reference and 14 cross-mode reports |
 
-Follow the [task](tasks/README.md), [configuration](config/README.md), [run](runs/README.md), [result](results/README.md) and [benchmark](benchmark/README.md) folders to review a workflow. Each run report records its outcome and supporting evidence.
+Execution status does not establish a favorable scientific outcome or experimental validation. Task/run reports preserve actual findings. This migration does not repeat scientific work.

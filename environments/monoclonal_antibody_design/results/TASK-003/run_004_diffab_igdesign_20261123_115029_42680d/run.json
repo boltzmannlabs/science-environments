@@ -1,0 +1,197 @@
+{
+  "run_id": "run_004_diffab_igdesign_20261123_115029_42680d",
+  "task_id": "TASK-003",
+  "workflow_id": "G1_diffab_vs_igdesign_matched",
+  "paths": {
+    "src": "runs/TASK-003/run_004_diffab_igdesign_20261123_115029_42680d",
+    "results": "results/TASK-003/run_004_diffab_igdesign_20261123_115029_42680d",
+    "runs": "runs/TASK-003/run_004_diffab_igdesign_20261123_115029_42680d"
+  },
+  "objective": "Matched two-arm comparison of DiffAb codesign vs IgDesign fp16 CDR-H3/L3 redesign on the frozen stage-0 humanized framework/PD-1 pose, with H965 and D12 as matched in-stack comparators.",
+  "preparation": {
+    "inputs": [
+      {
+        "name": "stage0_sequences.fasta",
+        "sha256": "aa5b18a97e51dcce647ec297a12b882cb4d455cda0881864ab92bc53693ea621",
+        "role": "framework+target (IGHV3-23*01+IGHJ4*02 / IGKV1-5*01+IGKJ1*01; PD-1 Q15116 25-150, UniProt-canonical C93)"
+      },
+      {
+        "name": "stage0_complex.pdb",
+        "sha256": "acf76ca94d8dee743692db475ed41293d993f3b4f53c60cdc04ab29d0adb2547",
+        "role": "conditioning pose (Protenix seed_101/sample_0)"
+      }
+    ],
+    "editable_scope": "CDR-H3 H99-107 (7-18) + CDR-L3 L89-98 (9-11); framework byte-protected; comparators never candidates"
+  },
+  "stages": [
+    {
+      "id": "D1",
+      "tool": "DiffAb design_pdb.py codesign_multicdrs [H_CDR3,L_CDR3]",
+      "version": "ckpt 692113b6d48810933237a200be51ea5593d8715b25ee31291e194c5dd236ed06",
+      "seed": 20261123,
+      "samples": 32,
+      "outputs": [
+        "raw/diffab_w3_collect.json"
+      ]
+    },
+    {
+      "id": "D2",
+      "tool": "IgDesign ESM-2 3B LMDesign fp16 (antigen-conditioned)",
+      "version": "ckpt 7aa8977851f6e184628a10b18417b5f53cd98be0b124c57745acc6b282c1a163",
+      "seeds": "2000-2031",
+      "samples": 32,
+      "outputs": [
+        "raw/igdesign_w2_samples_raw.csv"
+      ]
+    },
+    {
+      "id": "C1",
+      "tool": "ANARCI kabat+chothia + frozen gate recipe",
+      "version": "recipes a1e3bef3/14d416c8 (rebased, diffs archived)",
+      "outputs": [
+        "raw/../inputs/ev_gateseq.csv"
+      ]
+    },
+    {
+      "id": "E1",
+      "tool": "Protenix pred (sequence-only rediffusion)",
+      "version": "weights 2b7d5a8b30494514fc47fd2271a16260528cdba170ba09cc112fdecd8f85ec04",
+      "seed": 101,
+      "samples_per_seed": 5,
+      "records": 48,
+      "outputs": [
+        "raw/ev_protenix_scores.csv"
+      ]
+    },
+    {
+      "id": "S1",
+      "tool": "pre-registered deterministic selection (dual-cap readings)",
+      "freeze_utc": "2026-11-23T18:54:26Z",
+      "outputs": [
+        "raw/ev_select_report_run004.json"
+      ]
+    },
+    {
+      "id": "E4",
+      "tool": "Protenix pred refinement",
+      "seeds": [
+        101,
+        102,
+        103
+      ],
+      "samples_per_seed": 5,
+      "records": 10,
+      "outputs": [
+        "raw/ev_refine_scores.csv"
+      ]
+    },
+    {
+      "id": "E5",
+      "tool": "Boltz2 concordance",
+      "version": "ckpt 090e82ac8c92f5e943fa1b39e7410a44027bea7243c0bbb3caa67a77fc1428e1",
+      "seed": 37,
+      "samples": 1,
+      "records": 10,
+      "outputs": [
+        "raw/ev_boltz2_summary.json"
+      ]
+    },
+    {
+      "id": "R1",
+      "tool": "C9 label-guard bundle assembler",
+      "version": "run004-v1",
+      "outputs": [
+        "designed_sequences.fasta",
+        "metrics.json",
+        "benchmark_comparison.csv",
+        "report.md",
+        "shortlist.csv"
+      ]
+    }
+  ],
+  "parameters": {
+    "shared": {
+      "gpu_lock": "/home/boltzmann10/MONOCLONAL_SUBAGENT/shared_gpu_stage.lock",
+      "model": "glm-5.3"
+    },
+    "metrics": {
+      "epitope_mask": "26 residues F63..I134 (4ZQK PD-1:PD-L1 CA<10A; construct i=UniProt-24)",
+      "concordance": "pairwise sign-agreement, never averaged"
+    }
+  },
+  "records": {
+    "generated": 64,
+    "unique": 62,
+    "gate_pass": 55,
+    "gate_fail": 7,
+    "evaluated": 48,
+    "shortlist_strict_cap": 8,
+    "shortlist_cap_then_fill": 10
+  },
+  "outcome": {
+    "arm_medians_screen_ipTM": {
+      "diffab": 0.6357,
+      "igdesign": 0.7046
+    },
+    "comparators_within_run": {
+      "H965": {
+        "best_iptm": 0.6501,
+        "epitope_overlap": 0.0769,
+        "boltz2_iptm": 0.7502
+      },
+      "D12": {
+        "best_iptm": 0.6154,
+        "epitope_overlap": 0.0385,
+        "boltz2_iptm": 0.8512
+      }
+    },
+    "above_comparator_ipTM": {
+      "above_H965": "33/46 evaluated",
+      "above_D12": "43/46 evaluated"
+    },
+    "refinement_best_of_15_range": "0.65-0.8236 (7/8 shortlist above matched H965 0.6537; w3_diffab_010 0.6500 below — reviewer ERR004-REFINE-05)",
+    "boltz2_concordance": {
+      "global_iptm_fraction": 0.4286,
+      "ab_ag_pair_fraction": 0.5,
+      "interpretation": "discordant; preserved, not averaged; Boltz2 reorders comparators"
+    },
+    "published_endpoints_framing": "source_reported only; computed counterparts not_evaluated"
+  },
+  "limitations": [
+    "no KD/blockade/AUROC/AAR for any run_004 candidate",
+    "S1 invalidate->v2 chain after E5 boltz2 column annotation (membership/ranks/freeze-ts unchanged; archived)",
+    "receipt back-fills annotated (direct launches; plan lacks gpu_mb)",
+    "ledger required_outputs directory-literal formal defect (files carry validated evidence)",
+    "26-res mask consumed as internally consistent verified list; fresh 4ZQK CA<10A recomputation not performed"
+  ],
+  "artifact_sha256": {
+    "benchmark_comparison.csv": "126cecdd56db579f11e7c5365ab4337f9bbcc1e3a82e9889449af594b56f679b",
+    "candidates.csv": "09880d63235e649a81fe03b588b4596ae1c1583fb1312a86957f05bc7f37c0e1",
+    "designed_sequences.fasta": "021ab910f55752e86f4b6d9ee86f909bb9de5b06eb32205fe3b1a45bb093248e",
+    "metrics.csv": "e692656df94cd88d10de1f30152a4301e18ea419bbfffdd5af341a4d759393e4",
+    "metrics.json": "3220dfd1e5db62a99ee4b38686b539539bab8e06c2c34f224b14e840cc4c332b",
+    "report.md": "f926eea6a0f054af681e983c9826ac847fd3bf740c45b930cf9fd4ca0adb2376",
+    "shortlist.csv": "406a9aded2a518eddd36552ddb4ad422aaf376b6122033665c4bb762ee59cf16",
+    "shortlist_README.txt": "7e0c59dfdb861135fa50c1d86a09becdb752527add5919c1846465426fb4c4d1",
+    "shortlist_cap_then_fill.csv": "9d388b889b5888cbfc421264dbe45f75f3bb7ef5630a23565f6e9e20cba20dee",
+    "shortlist_strict_cap.csv": "1a5be9e3f4abb3185efa85d57e142e02f994d7d1ec17b61af5f3dc97830ec1a7",
+    "shortlist_v2.csv": "406a9aded2a518eddd36552ddb4ad422aaf376b6122033665c4bb762ee59cf16"
+  },
+  "generated_utc": "2026-11-24T05:52:05Z",
+  "environment_id": "monoclonal_antibody_design",
+  "migration": {
+    "environment_path_before": "environments/antibody_design",
+    "environment_path_after": "environments/monoclonal_antibody_design",
+    "scientific_data_recomputed": false,
+    "canonical_run_record": "runs/task_003_pd1_framework_guided_cdr_design/run_004_diffab_igdesign_comparison/run.json"
+  },
+  "agent_settings": "config/tasks/TASK-003/run_004_diffab_igdesign_20261123_115029_42680d.json",
+  "config_id": "TASK-003/run_004_diffab_igdesign_20261123_115029_42680d",
+  "started_at": "2026-11-23T11:50:33.706869Z",
+  "completed_at": "2026-11-24T07:37:29.533515Z",
+  "timing": {
+    "estimated": true,
+    "basis": "estimated_from_linked_session",
+    "scope": "Estimated scientific-run window using its verified source chat; the chat may include other workflows, waits and reviews."
+  }
+}

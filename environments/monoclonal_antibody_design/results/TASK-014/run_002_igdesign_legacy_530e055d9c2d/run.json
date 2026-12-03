@@ -1,0 +1,157 @@
+{
+  "schema_version": "compact-run-config-v2",
+  "task_id": "TASK-014",
+  "run_id": "run_002_igdesign_legacy_530e055d9c2d",
+  "workflow_id": "igdesign_masked_native_reconstruction",
+  "status": "completed",
+  "paths": {
+    "src": "runs/TASK-014/run_002_igdesign_legacy_530e055d9c2d",
+    "results": "results/TASK-014/run_002_igdesign_legacy_530e055d9c2d",
+    "runs": "runs/TASK-014/run_002_igdesign_legacy_530e055d9c2d"
+  },
+  "preparation": {
+    "description": "Same Osocimab VH/VL and masks as run_001. The saved YAML configurations specify separate 1-shot and 100-sample executions for HCDR3 and HCDR123.",
+    "original_configuration": "@run/inputs/execution_records/full_config.json",
+    "submitted_requests": "@run/inputs/submitted_requests"
+  },
+  "stages": [
+    {
+      "purpose": "Generate samples",
+      "state": "completed",
+      "tools": [
+        {
+          "name": "IgDesign; 1 + 100 samples per scope",
+          "outputs": {
+            "recorded_result": "202 samples"
+          }
+        }
+      ],
+      "depends_on": []
+    },
+    {
+      "purpose": "Verify and deduplicate",
+      "state": "completed",
+      "tools": [
+        {
+          "name": "Native framework/VL preservation and sequence identity",
+          "outputs": {
+            "recorded_result": "158 unique sequences"
+          }
+        }
+      ],
+      "depends_on": [
+        "Generate samples"
+      ]
+    },
+    {
+      "purpose": "Measure native recovery",
+      "state": "completed",
+      "tools": [
+        {
+          "name": "Position-aligned designed-scope AAR",
+          "outputs": {
+            "recorded_result": "1-shot and best-of-100 endpoints"
+          }
+        }
+      ],
+      "depends_on": [
+        "Verify and deduplicate"
+      ]
+    },
+    {
+      "purpose": "Evaluate geometry",
+      "state": "completed",
+      "tools": [
+        {
+          "name": "Five designs per scope; Boltz2; Cα framework fit",
+          "outputs": {
+            "recorded_result": "10 candidate models + native control"
+          }
+        }
+      ],
+      "depends_on": [
+        "Measure native recovery"
+      ]
+    }
+  ],
+  "outcome": {
+    "status": "completed",
+    "counts": {
+      "samples_generated": 202,
+      "unique_candidates": 158,
+      "evaluated_structurally": 10,
+      "shortlist": 10,
+      "controls": 1
+    },
+    "headline": {
+      "hcdr3_best100_best_AAR": 0.8461538461538461,
+      "hcdr123_best100_best_AAR": {
+        "hcdr1": 0.75,
+        "hcdr2": 0.75,
+        "hcdr3": 0.846
+      },
+      "best_boltz2_scrmsd_A": {
+        "candidate": "t014r002_hcdr3_best100_012",
+        "hcdr3": 1.314,
+        "fv": 0.438
+      },
+      "hcdr123_best100_joint_AAR": 0.7931034482758621,
+      "hcdr123_best100_best_AAR_scope": "per-CDR values of the one sequence with best joint AAR"
+    },
+    "summary": "Designed-scope AAR is 0.6923/0.8462 for HCDR3 1-shot/best-of-100 and 0.7241/0.7931 for HCDR123. t014r002_hcdr3_best100_012 has HCDR3 deviation 1.3144 Å and Fv deviation 0.4382 Å from the predicted native Fv."
+  },
+  "evidence": {
+    "tool_details": "@git/0155b1948e355ed1993b1548c42ffda59d9fcb16",
+    "activity_log": "@run/logs/agent_scientist_log.md",
+    "execution_summary": "@run/logs/execution_summary.md",
+    "full_config": "@git/7c3faa49f3b65aed248ca4b3071aac55cf0bbdc0",
+    "full_config_sha256": "2338ed3f250f2bcb0028cc7d2e710b7f7872e939364476412507f0fd6a330591",
+    "run_files_inventory": "@git/6625f72f36f9f40a6a62809b88588cc096ecf5c6",
+    "log_semantics": "Retrospective scientific summaries of the retained completed execution; no reconstructed timestamps.",
+    "agent_config_file": "config/tasks/TASK-014/run_002_igdesign_legacy_530e055d9c2d.json",
+    "agent_config_sha256": "74d74bba5bff4671a057f8712d0f82623ef225c0b95b59323fdb70c34367d9f3",
+    "public_documentation": "Methods and logs summarize the final saved scientific execution. Signed download query strings and superseded operational/layout copies are omitted."
+  },
+  "artifact_links": {
+    "workflow_md": "@run/workflow.md",
+    "report_md": "results/TASK-014/run_002_igdesign_legacy_530e055d9c2d/scientific_report.md",
+    "candidates_csv": "results/TASK-014/run_002_igdesign_legacy_530e055d9c2d/candidates.csv",
+    "shortlist_csv": "results/TASK-014/run_002_igdesign_legacy_530e055d9c2d/shortlist.csv",
+    "designed_sequences_fasta": "results/TASK-014/run_002_igdesign_legacy_530e055d9c2d/sequences.fasta",
+    "metrics_csv": "results/TASK-014/run_002_igdesign_legacy_530e055d9c2d/metrics.csv",
+    "metrics_json": "results/TASK-014/run_002_igdesign_legacy_530e055d9c2d/metrics.json",
+    "benchmark_comparison_csv": "results/TASK-014/run_002_igdesign_legacy_530e055d9c2d/benchmark_comparison.csv",
+    "structures": "results/TASK-014/run_002_igdesign_legacy_530e055d9c2d/structures",
+    "raw": "results/TASK-014/run_002_igdesign_legacy_530e055d9c2d/raw",
+    "run_json": "results/TASK-014/run_002_igdesign_legacy_530e055d9c2d/run.json",
+    "report": "results/TASK-014/run_002_igdesign_legacy_530e055d9c2d/scientific_report.md",
+    "candidates": "results/TASK-014/run_002_igdesign_legacy_530e055d9c2d/candidates.csv",
+    "shortlist": "results/TASK-014/run_002_igdesign_legacy_530e055d9c2d/shortlist.csv",
+    "sequences": "results/TASK-014/run_002_igdesign_legacy_530e055d9c2d/sequences.fasta",
+    "metrics": "results/TASK-014/run_002_igdesign_legacy_530e055d9c2d/metrics.csv",
+    "benchmark_comparison": "results/TASK-014/run_002_igdesign_legacy_530e055d9c2d/benchmark_comparison.csv",
+    "workflow": "@run/workflow.md"
+  },
+  "lineage": {
+    "parent": null,
+    "retry_of": null,
+    "source_runs": [],
+    "relationship": "Independent completed generation run"
+  },
+  "environment_id": "monoclonal_antibody_design",
+  "migration": {
+    "environment_path_before": "environments/antibody_design",
+    "environment_path_after": "environments/monoclonal_antibody_design",
+    "scientific_data_recomputed": false,
+    "canonical_run_record": "runs/task_014_fxi_igdesign_cdr_redesign/run_002_igdesign_native_reconstruction/run.json"
+  },
+  "agent_settings": "config/tasks/TASK-014/run_002_igdesign_legacy_530e055d9c2d.json",
+  "config_id": "TASK-014/run_002_igdesign_legacy_530e055d9c2d",
+  "started_at": "2026-11-14T12:18:41.676247Z",
+  "completed_at": "2026-11-15T05:38:26.586694Z",
+  "timing": {
+    "estimated": true,
+    "basis": "estimated_from_related_chats",
+    "scope": "Low-confidence archive-time reference using median same-task chat bounds; no originating chat is established and this does not establish this legacy workflow's actual execution date or duration."
+  }
+}

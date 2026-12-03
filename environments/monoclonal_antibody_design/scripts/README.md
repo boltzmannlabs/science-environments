@@ -1,3 +1,3 @@
 # Scripts
 
-Shared preparation, execution and analysis scripts can be added here. Task-specific scripts belong under `runs/<task_id>/<run_id>/code/`.
+No environment-wide scripts are currently included. Run-specific preparation, design and analysis code is retained under `runs/<task-id>/<run-id>/code/`.

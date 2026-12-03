@@ -1,3 +1,3 @@
 # Tests
 
-Environment validation and test files can be added here.
+No environment-wide test suite is currently included. Any retained run-specific checks remain with the corresponding run code.

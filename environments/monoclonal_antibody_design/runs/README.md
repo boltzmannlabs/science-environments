@@ -1,24 +1,22 @@
 # Runs
 
-Execution records use the following structure:
-
 ```text
-runs/
-├── README.md
-└── <task_id>/
-    └── <run_id>/
-        ├── run.json
-        ├── resolved_config.json
-        ├── input_manifest.json
-        ├── workflow.md
-        ├── code/
-        ├── inputs/
-        │   └── execution_records/
-        └── logs/
+runs/<task-id>/<run-id>/
+├── input_manifest.json
+├── workflow.md
+├── inputs/
+│   ├── raw/
+│   └── processed/
+├── code/
+└── logs/
 ```
 
-`run.json` identifies the task, configuration, execution status and result location. `resolved_config.json` preserves the original settings. The input manifest records source files and checksums; `workflow.md` describes the executed method.
+Include only input groups containing real files. `inputs/raw/` holds original scientific inputs; `inputs/processed/` holds final prepared inputs used by the workflow. Ambiguous or intermediate input files are removed rather than relocated into logs.
 
-Keep run-specific implementation in `code/`, preparation and supporting records in `inputs/`, and activity logs in `logs/`. Native conversation and delegation records, where present, belong under `inputs/execution_records/`.
+`input_manifest.json` identifies the retained inputs and checksums. `workflow.md` explains the performed workflow. `code/` retains scientific scripts, static code configuration and package directories with their relative imports intact. Existing execution logs remain in their previous `logs/` structure. Scientific outputs belong in `results/<task-id>/<run-id>/`.
 
-The same task/run IDs connect the [configuration](../config/README.md) and [results](../results/README.md).
+Compact configurations under `config/tasks/<task-id>/<run-id>.json` identify the task, run, model and subagent mode. Execution status and scientific findings are recorded with the results.
+
+Run names keep their short tool label and verified date/time/session suffix.
+
+[Configuration](../config/README.md) · [Results](../results/README.md)

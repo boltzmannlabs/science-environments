@@ -1,0 +1,183 @@
+{
+  "schema_version": "compact-run-config-v2",
+  "task_id": "TASK-011",
+  "run_id": "run_001_igdesign_antibmpnn_20261124_111938_b27932",
+  "workflow_id": "wf_il17a_full_stack",
+  "status": "completed_computational_execution_review_pending",
+  "paths": {
+    "src": "runs/TASK-011/run_001_igdesign_antibmpnn_20261124_111938_b27932",
+    "results": "results/TASK-011/run_001_igdesign_antibmpnn_20261124_111938_b27932",
+    "runs": "runs/TASK-011/run_001_igdesign_antibmpnn_20261124_111938_b27932"
+  },
+  "preparation": {
+    "description": "Afasevikumab VH(123)/VL(108) from 6PPG chains H/L (exact CSV prefixes; verified); antigen chain F (IL-17F functional antigen by contact analysis 198/209 pairs<5A; chain G crystal-packing only); complex_hlf_6ppg.pdb 2567 atoms.",
+    "original_configuration": "@run/inputs/execution_records/full_config.json",
+    "submitted_requests": "@run/inputs/submitted_requests"
+  },
+  "stages": [
+    {
+      "purpose": "IgDesign HCDR3 masked native reconstruction",
+      "state": "completed",
+      "tools": [
+        {
+          "name": "IgDesign rev 70431eef local fp16",
+          "outputs": {
+            "recorded_result": "1-shot AAR 0.5000; best-of-100 0.6875; 101 samples"
+          }
+        }
+      ],
+      "depends_on": []
+    },
+    {
+      "purpose": "IgDesign HCDR123 masked native reconstruction",
+      "state": "completed",
+      "tools": [
+        {
+          "name": "IgDesign rev 70431eef local fp16",
+          "outputs": {
+            "recorded_result": "1-shot 0.75/0.75/0.4375; best-of-100 0.875/1.000/0.6875"
+          }
+        }
+      ],
+      "depends_on": []
+    },
+    {
+      "purpose": "AntiBMPNN HCDR3 redesign",
+      "state": "completed",
+      "tools": [
+        {
+          "name": "Boltzmann AntiBMPNN antibmpnn_020 (doc 6b05a35db5e9e7e2abe1d025)",
+          "outputs": {
+            "recorded_result": "40 sequences, masks verified"
+          }
+        }
+      ],
+      "depends_on": []
+    },
+    {
+      "purpose": "AntiBMPNN HCDR123 redesign",
+      "state": "completed",
+      "tools": [
+        {
+          "name": "Boltzmann AntiBMPNN antibmpnn_020 (doc 6b05a36d7fb17f3eac9cb5b6)",
+          "outputs": {
+            "recorded_result": "40 sequences, masks verified"
+          }
+        }
+      ],
+      "depends_on": []
+    },
+    {
+      "purpose": "Boltz2 Fv structural-consistency evaluation",
+      "state": "completed",
+      "tools": [
+        {
+          "name": "Boltz-2 x13 remote jobs",
+          "outputs": {
+            "recorded_result": "13 models sequence-verified; native control Fv 0.6316 A; best candidate 0.8161 A"
+          }
+        }
+      ],
+      "depends_on": [
+        "IgDesign HCDR3",
+        "IgDesign HCDR123",
+        "AntiBMPNN HCDR3",
+        "AntiBMPNN HCDR123"
+      ]
+    },
+    {
+      "purpose": "Benchmark comparison",
+      "state": "completed",
+      "tools": [
+        {
+          "name": "local analysis",
+          "outputs": {
+            "recorded_result": "41 comparison rows with scope labels"
+          }
+        }
+      ],
+      "depends_on": [
+        "Boltz2 evaluation",
+        "AAR analyses"
+      ]
+    }
+  ],
+  "inputs": {
+    "input_files": [
+      "Afasevikumab-IL17A.csv",
+      "6ppg.pdb",
+      "complex_hlf_6ppg.pdb",
+      "masks.json",
+      "native_cdrs.json"
+    ]
+  },
+  "outputs": {
+    "raw_files": [
+      "antibmpnn_hcdr123_manifest.json",
+      "antibmpnn_hcdr123_metrics.csv",
+      "antibmpnn_hcdr123_sequences.csv",
+      "antibmpnn_hcdr3_manifest.json",
+      "antibmpnn_hcdr3_metrics.csv",
+      "antibmpnn_hcdr3_sequences.csv",
+      "boltz2_download_links.json",
+      "boltz2_job_map.json",
+      "boltz2_metrics.json",
+      "boltz2_panel.json",
+      "boltz2_payloads.json",
+      "igdesign_hcdr123_100.csv",
+      "igdesign_hcdr123_100_config.pkl",
+      "igdesign_hcdr123_1shot.csv",
+      "igdesign_hcdr123_1shot_config.pkl",
+      "igdesign_hcdr123_aar.json",
+      "igdesign_hcdr123_samples.json",
+      "igdesign_hcdr3_100.csv",
+      "igdesign_hcdr3_100_config.pkl",
+      "igdesign_hcdr3_1shot.csv",
+      "igdesign_hcdr3_1shot_config.pkl",
+      "igdesign_hcdr3_aar.json",
+      "igdesign_hcdr3_samples.json"
+    ],
+    "structures": "results/TASK-011/run_001_igdesign_antibmpnn_20261124_111938_b27932/structures"
+  },
+  "outcome": {
+    "status": "completed_computational_execution",
+    "summary": "Native recovery HCDR3-only 0.5000/0.6875 (1-shot/best-of-100); HCDR123 1-shot 0.75/0.75/0.4375, best-of-100 0.875/1.000/0.6875. Boltz2 Fv scRMSD: native control 0.6316 A; 12 candidates 0.8161-1.4761 A; best igdesign_hcdr3_top1. Independent review pending (specialist snapshot blocker; see execution_records/specialist_dispatch_blocker.json)."
+  },
+  "artifact_links": {
+    "workflow_md": "@run/workflow.md",
+    "config_json": "config/tasks/TASK-011/run_001_igdesign_antibmpnn_20261124_111938_b27932.json",
+    "report_md": "results/TASK-011/run_001_igdesign_antibmpnn_20261124_111938_b27932/scientific_report.md",
+    "candidates": "results/TASK-011/run_001_igdesign_antibmpnn_20261124_111938_b27932/candidates.csv",
+    "shortlist": "results/TASK-011/run_001_igdesign_antibmpnn_20261124_111938_b27932/shortlist.csv",
+    "sequences": "results/TASK-011/run_001_igdesign_antibmpnn_20261124_111938_b27932/sequences.fasta",
+    "metrics": "results/TASK-011/run_001_igdesign_antibmpnn_20261124_111938_b27932/metrics.csv",
+    "benchmark_comparison": "results/TASK-011/run_001_igdesign_antibmpnn_20261124_111938_b27932/benchmark_comparison.csv",
+    "structures": "results/TASK-011/run_001_igdesign_antibmpnn_20261124_111938_b27932/structures",
+    "raw": "results/TASK-011/run_001_igdesign_antibmpnn_20261124_111938_b27932/raw",
+    "workflow": "@run/workflow.md",
+    "logs": [
+      "@run/logs/agent_scientist_log.md",
+      "@run/logs/execution_summary.md"
+    ]
+  },
+  "evidence": {
+    "tool_details": "@git/ee4bd3d801d19d3bea840320c939e876e985be5c",
+    "usage_basis": "session-level approximate attribution"
+  },
+  "environment_id": "monoclonal_antibody_design",
+  "migration": {
+    "environment_path_before": "environments/antibody_design",
+    "environment_path_after": "environments/monoclonal_antibody_design",
+    "scientific_data_recomputed": false,
+    "canonical_run_record": "runs/task_011_il17a_igdesign_cdr_redesign/run_001_full_stack/run.json"
+  },
+  "agent_settings": "config/tasks/TASK-011/run_001_igdesign_antibmpnn_20261124_111938_b27932.json",
+  "config_id": "TASK-011/run_001_igdesign_antibmpnn_20261124_111938_b27932",
+  "started_at": "2026-11-24T11:19:38.905062Z",
+  "completed_at": "2026-11-26T06:22:07.770512Z",
+  "timing": {
+    "estimated": true,
+    "basis": "estimated_from_linked_session",
+    "scope": "Estimated scientific-run window using its verified source chat; the chat may include other workflows, waits and reviews."
+  }
+}

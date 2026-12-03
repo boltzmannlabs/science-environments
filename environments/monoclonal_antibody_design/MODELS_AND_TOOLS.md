@@ -35,7 +35,7 @@ These capabilities describe the intended tool roles. A single model need not cov
 | Glycan-aware interface assessment | Target modification context, structural mapping and a reference or candidate complex. | Preservation of the declared target context and explicit assumptions when assessing accessibility and interface compatibility. |
 | Reconstruction benchmarking | A controlled design input and independently retained reference. | Separation of design inputs from held-out evaluation evidence, with matching sequence, structure and interface metric definitions. |
 
-The [environment specification](ENVIRONMENT_SPEC.md) defines the scientific scope. Task requirements are stored in [`tasks/<task_id>/task.md`](tasks/README.md).
+The [environment specification](ENVIRONMENT_SPEC.md) defines the scientific scope. Task requirements are stored in [`tasks/<task-id>-<slug>/task.md`](tasks/README.md).
 
 ## Selection Criteria
 
@@ -51,17 +51,42 @@ Consider established and newly released methods using the same criteria. Popular
 
 Where multiple approaches are requested, propose up to five distinct, feasible workflow options and prioritize them using comparable evidence, input readiness and resource requirements. Present fewer options when the evidence does not support five. Keep published benchmark performance separate from expectations for the new task.
 
-## Model and Tool Records
+## Tools used across tasks 001–023
 
-Each proposed integration should document:
+From the saved [run records](runs/README.md), with one row per tool.
 
-| Record | Required information |
+| Tool | Use |
 | --- | --- |
-| Identity | Model or tool name, primary source, software revision and model-weight version where applicable. |
-| Applicability | Supported formats, target context, input assumptions and known exclusions. |
-| Access | Provider or execution mode, license, dependencies and resource requirements. |
-| Inputs and outputs | Accepted data types, chain and residue conventions, output artifacts and metric definitions. |
-| Evidence | Relevant benchmark population, evaluation conditions, uncertainty and comparison evaluation scope. |
-| Integration status | Whether the method is proposed, connected or verified for a specified use case, with supporting evidence. |
-
-Record the actual method revisions and settings used in each run. Installation, successful execution and scientific suitability are separate aspects of integration readiness.
+| AntiBMPNN | Design — propose antibody sequences on a fixed backbone. |
+| ProteinMPNN | Design / prediction — generate or score backbone-conditioned sequences. |
+| RFdiffusion / RF-antibody workflow | Design — generate backbone and sequence proposals through the recorded platform workflow. |
+| AgCDR (Antibody RFD3) | Design — generate antigen-conditioned CDR backbone proposals. |
+| DiffAb | Design — jointly propose antibody CDR sequences and structures. |
+| IgDesign | Design — redesign antibody CDR sequences while retaining the supplied framework. |
+| AbFlow | Design — generate antibody CDR sequences and loop structures. |
+| Epitope-AbGen | Design — propose epitope-conditioned antibody CDR structures. |
+| PPIFlow | Design — generate antibody or nanobody backbone proposals. |
+| IgGM | Design — jointly generate antibody sequences and complex structures. |
+| Boltz-2 | Prediction — model antibody–antigen complexes and their confidence scores. |
+| Protenix | Prediction — model antibody–antigen complex structures. |
+| ESMFold | Prediction — estimate antibody or scFv structures from sequences. |
+| ABodyBuilder2 | Prediction — model paired antibody variable-domain structures. |
+| ABodyBuilder3 | Prediction — assess antibody variable-domain structures, including retained predictions. |
+| ColabFold / AlphaFold2-Multimer | Prediction — model antibody–antigen multimer structures. |
+| PRODIGY | Prediction — estimate binding affinity from complex structures. |
+| ipSAE | Prediction support — score confidence in predicted protein interfaces. |
+| Antibody_Prediction (AB_PROP) | Prediction — obtain antibody property scores through the platform. |
+| BioPhi / OASis | Prediction support — score antibody humanness. |
+| Aggrescan3D | Prediction — estimate structure-based aggregation propensity. |
+| Peptides | Prediction support — calculate sequence-property descriptors. |
+| ESM-IF1 | Prediction — score sequence compatibility with a supplied structure. |
+| AntiFold | Prediction — score antibody sequence–structure compatibility. |
+| ProGen2-Small | Prediction — score sequence likelihood for expression-panel assessment. |
+| ESM-2 | Prediction — score masked residue likelihoods for sequence ranking. |
+| GearBind / BindDDG | Prediction — estimate mutation effects on protein–protein binding. |
+| ThermoMPNN | Prediction — estimate mutation effects on protein stability. |
+| FreeSASA | Prediction support — calculate solvent-accessibility baselines. |
+| FoldX | Prediction — assess archived binding-energy predictions. |
+| STATIUM | Prediction — assess archived statistical binding-energy scores. |
+| Rosetta | Prediction — assess archived Rosetta binding-energy scores. |
+| Discovery Studio | Prediction — assess archived binding-energy predictions. |

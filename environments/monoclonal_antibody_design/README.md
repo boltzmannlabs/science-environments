@@ -1,37 +1,30 @@
 # Monoclonal Antibody Design
 
-Environment structure for monoclonal antibody design, optimization and evaluation.
+Recorded monoclonal antibody tasks, scientific inputs, workflows, results and benchmark comparisons. Full descriptive task names appear under `tasks/`; other sections use stable IDs such as `TASK-001`.
 
 ```text
 monoclonal_antibody_design/
-├── README.md
-├── ENVIRONMENT_SPEC.md
-├── STATUS.md
-├── MODELS_AND_TOOLS.md
-├── tasks/<task_id>/task.md
-├── config/tasks/<task_id>/<run_id>.json
-├── runs/<task_id>/<run_id>/
-├── results/<task_id>/<run_id>/
-├── src/
-├── scripts/
-├── skills/
+├── tasks/TASK-001-her2-trastuzumab-interaction-optimization/task.md
+├── config/tasks/TASK-001/<run-id>.json
+├── runs/TASK-001/<run-id>/
+│   ├── input_manifest.json
+│   ├── workflow.md
+│   ├── inputs/
+│   │   ├── raw/
+│   │   └── processed/
+│   ├── code/
+│   └── logs/
+├── results/TASK-001/<run-id>/
 ├── benchmark/
-│   ├── definitions/<task_id>/reference.md
-│   ├── reference_data/<task_id>/
-│   └── evaluation/<task_id>/cross_run/
+│   ├── definitions/TASK-001/reference.md
+│   ├── reference_data/<task-id>/
+│   └── evaluation/TASK-001/comparisons/
+├── scripts/
 └── tests/
 ```
 
-| Folder | Purpose |
-|---|---|
-| [tasks](tasks/README.md) | Scientific objectives, inputs and acceptance criteria |
-| [config](config/README.md) | Concise task/run configuration profiles |
-| [runs](runs/README.md) | Execution metadata, original settings, inputs, code and logs |
-| [results](results/README.md) | Reports, candidate outputs, metrics and provenance |
-| [src](src/README.md) | Reusable implementation |
-| [scripts](scripts/README.md) | Shared automation scripts |
-| [skills](skills/README.md) | Reusable agent instructions |
-| [benchmark](benchmark/README.md) | Reference definitions, source data and comparisons |
-| [tests](tests/README.md) | Environment tests |
+Input groups are included only when real files are available. `inputs/raw/` contains original scientific inputs; `inputs/processed/` contains final prepared inputs. Retained scripts and package directories stay in `code/`, and existing execution logs stay in `logs/`.
 
-Use the same task ID and run ID across configuration, execution records and results. [ENVIRONMENT_SPEC.md](ENVIRONMENT_SPEC.md) defines the contract; [STATUS.md](STATUS.md) describes scientific coverage; [MODELS_AND_TOOLS.md](MODELS_AND_TOOLS.md) describes dependencies.
+Compact configurations contain task/run IDs, model, subagent and token fields. Execution status is recorded with the results. The same run ID is used in its filename, run folder, result folder and benchmark references.
+
+Start with the [tasks](tasks/README.md), [configurations](config/README.md), [runs](runs/README.md), [results](results/README.md) and [benchmarks](benchmark/README.md). The [specification](ENVIRONMENT_SPEC.md), [status](STATUS.md) and [model/tool guide](MODELS_AND_TOOLS.md) describe scope and dependencies.

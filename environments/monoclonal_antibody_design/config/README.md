@@ -1,15 +1,9 @@
 # Configuration
 
-Store each run profile at:
-
 ```text
-config/
-├── README.md
-└── tasks/
-    └── <task_id>/
-        └── <run_id>.json
+config/tasks/<TASK-ID>/<run-id>.json
 ```
 
-Profiles contain task/run IDs, one model name, subagent names and flags, recorded input/output token counts, and available reasoning or budget settings. Omit unknown or empty values.
+Each compact profile contains its configuration, task and run IDs, model, subagent flags/names and input/output token fields. The filename uses the same run ID as its run and result folders. Existing token values are retained; overlapping conversation and scientific views should not be summed as independent usage.
 
-Use matching IDs in `runs/<task_id>/<run_id>/` and `results/<task_id>/<run_id>/`. Original settings and their hashes are recorded with the [run](../runs/README.md).
+[Run structure](../runs/README.md) · [Task catalogue](../tasks/README.md)
