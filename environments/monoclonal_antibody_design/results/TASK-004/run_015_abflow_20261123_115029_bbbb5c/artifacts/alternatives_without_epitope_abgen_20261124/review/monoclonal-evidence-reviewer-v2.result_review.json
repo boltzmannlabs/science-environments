@@ -1,0 +1,208 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_004_lcat_reference_fab_cdrh3_reconstruction",
+  "run_id": "1795530001901359560",
+  "phase": "result_review",
+  "worker": "monoclonal-evidence-reviewer-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "native_run_id": "sa-0-83486f26",
+  "parent_native_run_id": "sa-0-4bd6aafb",
+  "child_returns": [],
+  "findings": [
+    {
+      "finding_id": "evr-deliv-001",
+      "claim": "All five required deliverables exist under the task root and their measured sha256 digests are stable; designed_sequences.fasta contains exactly 32 records (the 32 AntiBMPNN samples, 20 unique H3 sequences — disclosed in freeze manifest and report); shortlist.csv has 32 data rows whose h3_sha256 values equal sha256 of the corresponding FASTA sequences (32/32 verified) and whose H3 windows match the raw job FASTA full chains at positions 96-114 (32/32 verified); benchmark_comparison.csv has 8 metric rows.",
+      "basis": "artifact_observed",
+      "sources": [
+        "lcat_results/designed_sequences.fasta",
+        "lcat_results/metrics.json",
+        "lcat_results/shortlist.csv",
+        "lcat_results/benchmark_comparison.csv",
+        "lcat_results/report.md",
+        "runs/s4_freeze/freeze_manifest.json",
+        "runs/s3_realize/out_v2/antibmpnn_artifacts/model_output/seqs/6b059ec98b9d410520f99fee_AntiBMPNN - 20261124-142718Z - c08a35|antibmpnn_020|N-0.0|T-0.1.fa"
+      ],
+      "affected_stages": ["s3-realize-csp-v2", "s4-freeze", "s6-package"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Accept deliverables as count-complete (32 samples / 20 unique, disclosed); no correction needed.",
+      "uncertainty": "Counts and hashes verified directly; no biological quality implied."
+    },
+    {
+      "finding_id": "evr-contract-002",
+      "claim": "Metric definitions in metrics.json and report.md are faithful to the frozen eval contract (../runs/s3_evalcontract/evalcontract_freeze.json, sha256 dbc895eb5fb399940d67cdb840d71c974b12e6b3622f23a36b15308911848045 — byte-identical to the hash recorded by the preflight reviewer): EP1 AAR /19, EP2 CAAR over 12 native contact positions at 6.6 A, EP3a/b/c as separately labeled RMSD variants, EP4 TM-score, EP5 lDDT backbone, EP6 DockQ v1 recorded UNAVAILABLE-by-construction (never zeroed), EP8 zero out-of-window edits by construction with L4F/N5D preserved. No endpoint was silently redefined and no control weakened.",
+      "basis": "artifact_observed",
+      "sources": [
+        "lcat_results/metrics.json",
+        "lcat_results/report.md",
+        "../runs/s3_evalcontract/evalcontract_freeze.json",
+        "runs/s5_eval/metrics_summary.json"
+      ],
+      "affected_stages": ["s5-evaluate", "s6-package"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "None; contract fidelity confirmed.",
+      "uncertainty": "Definition fidelity checked textually against the freeze file; numeric recomputation from coordinates was not in review scope."
+    },
+    {
+      "finding_id": "evr-freeze-003",
+      "claim": "Freeze-before-unseal is verified by ledger event ordering: s4-freeze validated at t=1795530691 (event 72, freeze_manifest frozen_utc 2026-11-24T14:31:15Z, sha256 d69b49f91490ded49719557ce71eb1753988f19cecc40c78353a0104d61d52e9 matches my recomputation) precedes s5-evaluate validation at t=1795530819 (event 73); the native held-out H3 sequence (AREGAAVRSFYYSYYGMDV) appears only in s5 evaluation outputs (runs/s5_eval/struct_shared.json h3_nat) and in the pep-cache provenance inspection, never in generation inputs.",
+      "basis": "artifact_observed",
+      "sources": [
+        ".execution/ledger.sqlite3 (events 66-75)",
+        "runs/s4_freeze/freeze_manifest.json",
+        "runs/s5_eval/struct_shared.json"
+      ],
+      "affected_stages": ["s4-freeze", "s5-evaluate"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "None; ordering verified.",
+      "uncertainty": "Timestamps are ledger-recorded wall-clock values; consistent across manifest and events."
+    },
+    {
+      "finding_id": "evr-noleak-004",
+      "claim": "No-leak compliance holds: grep of all generation inputs (bridge_complex_5bv7.pdb, 5bv7.pdb, both test_bridge_complex jsonl variants) and both fold outputs finds zero occurrence of the native H3 sequence; the bridge input carries a verified 19-consecutive-GLY run in chain C (poly-GLY placeholder = glybridge v6 antibody sha256 597fe83c4920d34094928c16bde3fd692468bfa7b6da2815c10a5ff074ca62ff); smoke.log confirms no --pep_file; the released test.pkl 5bv7 pep entry is reference-derived and was NOT used (S_equals_native=false recorded); antigen-side surface conditioning from released test_surf.pkl is disclosed in surf_conditioning_qualification.json, csp_assessment.json, report.md and comparison.md as reference-derived antigen-side (no H3 information); the wf2_diffab historical pool is labeled native-H3-backbone-conditioned and INELIGIBLE for reuse; epitope_abgen excluded with jobs 6b044b2f8e07760a3d1b018f (failed) and 6b053046e20bc548f6f4fe16 (accepted/unknown) preserved as historical evidence, never relabeled or resubmitted.",
+      "basis": "artifact_observed",
+      "sources": [
+        "runs/s7_csp/input/bridge_complex_5bv7.pdb",
+        "runs/s7_csp/smoke/smoke.log",
+        "runs/s7_csp/pep_cache_inspection.json",
+        "runs/s7_csp/surf_conditioning_qualification.json",
+        "runs/s7_csp/csp_assessment.json",
+        "issues/exclusion_record.json",
+        "issues/pool_eligibility.json",
+        "lcat_results/report.md"
+      ],
+      "affected_stages": ["s7-csp-assess", "s3-realize-csp-v2", "s4-freeze"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "None; isolation contract maintained.",
+      "uncertainty": "Sequence-level grep plus placeholder geometry check; coordinate-level identity of the antigen surface to native is disclosed rather than hidden."
+    },
+    {
+      "finding_id": "evr-negatives-005",
+      "claim": "Honest negatives and unavailability labels are preserved and correctly separated from computed values: agcdr_diff job 6b056214c45f4015f0eb3825 succeeded at service level but produced no CDR-H3 (gap discarded by renumbering) — preserved in pilot_verdict.json, wfb_negative.json, out_manifest.json (14 files hashed) and ledger blocked events 59-63; failed AntiBMPNN attempt 6b059dbb7fb17f3eac9cb40e (icode-parse) preserved as a failed ledger job and in freeze/out manifests; EP6/EP7 and EP5 all-atom recorded UNAVAILABLE (string labels, never numeric zeros); Fab1-not-27C3 identity disclosure present in metrics.json fab_identity_note and report.md with the no-agonist caveat.",
+      "basis": "artifact_observed",
+      "sources": [
+        "runs/s2_agcdr/pilot_verdict.json",
+        "issues/wfb_negative.json",
+        "runs/s2_agcdr/out_manifest.json",
+        ".execution/ledger.sqlite3 (jobs, events 57-70)",
+        "lcat_results/metrics.json",
+        "lcat_results/report.md"
+      ],
+      "affected_stages": ["s2-agcdr-submit", "s3-realize-csp", "s5-evaluate", "s6-package"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "None; negatives retained as required.",
+      "uncertainty": "None material."
+    },
+    {
+      "finding_id": "evr-ledger-006",
+      "claim": "Ledger integrity verified by direct query: meta.plan_sha256 65c867cb964b75d71e025a5f67daccbf758501dfa3a4ce537b0ec25ed6862 equals the sha256 of the stored plan string (recomputed byte-exact); findings table holds exactly 45 rows, all dispositioned (42 incorporated / 3 inapplicable, none undecided); jobs table has 3 entries matching the claimed IDs and terminal states; stage states reconcile with the evidence (s0/s4/s5/s7/s6 completed; s2 chain completed via terminal-manifest with honestly-recorded negative outcome; s3 realized via s3-realize-csp-v2 after the preserved failure). Note: execution/plan.json on disk (sha256 f7c6ca610647e66f...) is a differently-serialized but JSON-identical copy of the stored plan — no content discrepancy.",
+      "basis": "artifact_observed",
+      "sources": [
+        ".execution/ledger.sqlite3 (meta, stages, findings, jobs, events)",
+        "execution/plan.json"
+      ],
+      "affected_stages": ["ledger", "s6-package"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "None; if a canonical on-disk plan file is desired for closure, re-export the stored plan string byte-exact — cosmetic only.",
+      "uncertainty": "Plan-string hash matches; serialization difference is formatting-only (verified JSON-equal)."
+    },
+    {
+      "finding_id": "evr-packaging-007",
+      "claim": "Environment packaging contract satisfied: run_006_agcdr_diff_gap_input_h3 and run_007_abflow_csp_ddg_selection_h3 directories exist under the environment root in configs/, src/ and results/; benchmark/.../task_004.../comparison.md carries the appended 2026-11-24 continuation section consistent with the task results (negative run_006, run_007 route-b metrics, wf2_diffab ineligibility, Fab1 correction, no-reproduction framing); git status shows all new task_004 material untracked with the last commit predating 2026-11-24 — no commits or pushes occurred.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/configs/task_004_lcat_reference_fab_cdrh3_reconstruction/",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_004_lcat_reference_fab_cdrh3_reconstruction/",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_004_lcat_reference_fab_cdrh3_reconstruction/",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_004_lcat_reference_fab_cdrh3_reconstruction/comparison.md"
+      ],
+      "affected_stages": ["s6-package"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "None; keep files uncommitted per the no-commit constraint.",
+      "uncertainty": "Config/src file contents were existence-checked, not line-audited."
+    },
+    {
+      "finding_id": "evr-compare-008",
+      "claim": "Comparability framing is strictly computational: benchmark_comparison.csv labels every row single-case context band only with explicit no-reproduction-claim notes, separates Table1/Table2 scopes, marks RMSD variants by definition, and records DockQ as unavailable-by-construction; report.md and comparison.md carry the Fab1-not-27C3 identity correction and state that reconstruction accuracy does not establish LCAT binding or agonism; no experimental binding claim appears anywhere in the deliverables.",
+      "basis": "artifact_observed",
+      "sources": [
+        "lcat_results/benchmark_comparison.csv",
+        "lcat_results/report.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_004_lcat_reference_fab_cdrh3_reconstruction/comparison.md"
+      ],
+      "affected_stages": ["s6-package", "result_review"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "None; framing compliant.",
+      "uncertainty": "None."
+    },
+    {
+      "finding_id": "evr-interpretation-009",
+      "claim": "Scientific interpretation is honest and matches the measured records: run_007 route b is a single deterministic CSP whole-Fv refold of a placeholder-bridged complex with collapsed H3 geometry; structural agreement with native is low as measured (EP3a 54.41 A, TM 0.109, lDDT-bb 0.667) and sequence recovery (AAR mean 0.2665, CAAR 0.1667) sits below the published 60-case aggregate bands; the report presents these as evaluated single-case results with the single-fold diversity caveat and claims no reproduction. Under the frozen EP1-EP9 computational objective this is a completed, honestly-reported evaluation, not a success claim; the designed H3 pool's retained GGGGG core reflects AntiBMPNN recovery on the GLY-placeholder fold backbone (disclosed), which limits sequence-space exploration actually achieved.",
+      "basis": "interpretation",
+      "sources": [
+        "lcat_results/metrics.json",
+        "lcat_results/report.md",
+        "runs/s7_csp/csp_assessment.json",
+        "runs/s5_eval/metrics_summary.json"
+      ],
+      "affected_stages": ["s5-evaluate", "s6-package", "result_review"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Close the continuation with the low-agreement framing intact; do not re-run or top up generation (pool already frozen and evaluated).",
+      "uncertainty": "Interpretation of measured values; no recomputation performed by reviewer."
+    },
+    {
+      "finding_id": "evr-scope-010",
+      "claim": "Review-scope limitations: this audit verified file existence, hashes, ledger queries, sequence/cross-manifest consistency and disclosure completeness; it did not recompute EP1-EP9 values from coordinates (evaluator rerun belongs to MAIN) and did not line-audit packaged config/src files; deliverable FASTA stores the 19-residue H3 windows (full 126-res designed chains remain in the raw job FASTA and freeze-manifest full_chain_sha256 entries), which matches the H3-reconstruction deliverable intent.",
+      "basis": "interpretation",
+      "sources": [
+        "review/monoclonal-evidence-reviewer-v2.result_review.json",
+        "runs/s3_realize/out_v2/antibmpnn_artifacts/model_output/seqs/6b059ec98b9d410520f99fee_AntiBMPNN - 20261124-142718Z - c08a35|antibmpnn_020|N-0.0|T-0.1.fa",
+        "runs/s4_freeze/freeze_manifest.json"
+      ],
+      "affected_stages": ["result_review"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Treat numeric endpoint values as MAIN-computed and now consistency-verified; no re-derivation required for closure.",
+      "uncertainty": "Numeric truth of EP values rests on MAIN's evaluator execution; schema/hash/consistency layer independently verified here."
+    }
+  ],
+  "artifacts": [
+    {"path": "lcat_results/designed_sequences.fasta", "sha256": "7834141d529c35c6e12a4ef69af2a8ae6e4c0d32544477920fb63cce9375494a"},
+    {"path": "lcat_results/metrics.json", "sha256": "ffc74e44e296137d098d3a9f757c448c6c5dcd7d9a52e96e6ca6e63f7fa851d1"},
+    {"path": "lcat_results/shortlist.csv", "sha256": "4038cfb170ffb2922937bc43c1449f40a0fc2195d1c851fab75ffad980530908"},
+    {"path": "lcat_results/benchmark_comparison.csv", "sha256": "794b345a59a1615ae0552eae3be1dbced7c1511145e678c294ebfd8446f39b33"},
+    {"path": "lcat_results/report.md", "sha256": "4a54c2a02b9973c3e1a190cfe0fbb1625270d4f2934865971c3b7256664ec2bf"},
+    {"path": "USER_REQUEST.md", "sha256": "4b17d1ba85354a1c7e713d5484fbd3a945b1a77c6855bf496cef2441d4f4c5ef"},
+    {"path": "runs/s0_reuse/reuse_manifest.json", "sha256": "a8061bde34928a808739ab13ac4010139480acd4c7e0f5d1f58a3c38f459eb29"},
+    {"path": "runs/s2_agcdr/pilot_verdict.json", "sha256": "d68035cfa6f3836834ba3af38f3d3f0ff60e738b2fe72d0b8c65beb4764cd5cc"},
+    {"path": "runs/s2_agcdr/out_manifest.json", "sha256": "0eb42cb70a3893e1d1c0bba1403b0d8f298200e4e8a6c5bbe1098574de6b090d"},
+    {"path": "runs/s2_agcdr/postproc/terminal_manifest_v2.json", "sha256": "bed424e570c227834740f7ea959826b091a59c9297d5d613c398ccef6cae392a"},
+    {"path": "runs/s3_realize/out_v2/out_manifest.json", "sha256": "c5e284961b99809279be107d6ad4f39429051f974e46bab0c5f5dc5fb769298a"},
+    {"path": "runs/s3_realize/out_v2/antibmpnn_results.csv", "sha256": "7c75e058a6f926e479c49af0df62832a32889b01eb8e43c396cd462bad92bd80"},
+    {"path": "runs/s4_freeze/freeze_manifest.json", "sha256": "d69b49f91490ded49719557ce71eb1753988f19cecc40c78353a0104d61d52e9"},
+    {"path": "runs/s5_eval/metrics_per_candidate.json", "sha256": "0aba0d2e88e48ad9c0f723f673255e13d381df11bd5c1394364229e398bd8364"},
+    {"path": "runs/s5_eval/metrics_summary.json", "sha256": "cef34bc583a6e96d00d7d5dad21f39907b5980ea956ae13c35da3fe4a0c5943d"},
+    {"path": "runs/s5_eval/struct_shared.json", "sha256": "2e468c23c0169d56a509921b0e024d02a9b7955abc5636dbc503646f247ef289"},
+    {"path": "runs/s7_csp/smoke/5bv7.pdb", "sha256": "8883c0f915d8de1b3c4bd889d980563ae228445130bff81b5580eade7100033b"},
+    {"path": "runs/s7_csp/pep_cache_inspection.json", "sha256": "83a828a433eb04b075d6969c12109e60f7315f251e299c12397d2d946704fe6a"},
+    {"path": "runs/s7_csp/surf_conditioning_qualification.json", "sha256": "1d152ac55676c16f21d5fabc0f8724dc8b2f2a2c22242fef3b38ca671753a61d"},
+    {"path": "runs/s7_csp/csp_assessment.json", "sha256": "a3b1cf654ce6329a10065dacefc5987487e6c650fd31baa0ee8185aa86a64859"},
+    {"path": "../runs/s3_evalcontract/evalcontract_freeze.json", "sha256": "dbc895eb5fb399940d67cdb840d71c974b12e6b3622f23a36b15308911848045"},
+    {"path": "issues/exclusion_record.json", "sha256": "4da314197a46c512272d32bcd47d37b557a57f8c6a8c62b38e90d08edad43435"},
+    {"path": "issues/wfb_negative.json", "sha256": "50c3fea9c156b6aaf5199159dd2e715b2cc438d01c7847c9e9f3dcbdc7b307a1"},
+    {"path": "issues/pool_eligibility.json", "sha256": "d4511f4fd78374dbe3ac59dfa5b7834a385e7e2e1824692be3f71d5aaff8598f"},
+    {"path": ".execution/ledger.sqlite3", "sha256": "6973702e80e8cfb1eb151c3af033c93e66b1c74cf24d970a93b3266716bc855b"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_004_lcat_reference_fab_cdrh3_reconstruction/comparison.md", "sha256": "4b0b6966791de1de925a08a798b525bf6dd1eea9dc0b40dc05d0fc0b13d71b08"}
+  ],
+  "blockers": [],
+  "next_action": "MAIN: accept this completed final result review, record the review return in the ledger, run check-complete/closure for the epitope_abgen-excluded continuation with the honest low-agreement framing intact; no corrections, resubmissions or top-up jobs are required by this audit."
+}

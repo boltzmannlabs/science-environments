@@ -1,0 +1,204 @@
+{
+ "schema_version": "2.0",
+ "task_id": "task_013_c5_igdesign_cdr_redesign",
+ "run_id": "run_001_subagent_20261128T051639Z",
+ "phase": "research",
+ "worker": "antibody-tool-scout-v2",
+ "status": "completed",
+ "scientific_execution_performed": false,
+ "native_run_id": "sa-1-6961323c",
+ "parent_native_run_id": "sa-0-9448daf7",
+ "findings": [
+  {
+   "finding_id": "tools.001",
+   "claim": "Discovery grants are partially denied: skill_view('boltzmann:tools'), skill_view('igdesign-memory-safe-inference') and skill_view('antibmpnn-smoke-tests') each returned 'This skill is not selected for the specialist. Ask the parent to review it.' The five Boltzmann connector wrappers (boltzmann_submit/status/upload/download/fetch_tool_log) ARE discoverable and their exact schemas were read via tool_search/tool_describe; none was invoked. No authenticated MAIN tool inventory was supplied (tool_catalog.main_session.json state=not_supplied, 0 entries), so native grants cannot be confirmed beyond this scout session.",
+   "basis": "artifact_observed",
+   "sources": ["skill_view denials (boltzmann:tools, igdesign-memory-safe-inference, antibmpnn-smoke-tests)", "tool_search + tool_describe: boltzmann_submit/status/upload/download/fetch_tool_log schemas", "research/tool_catalog.main_session.json (sha256 3325f295403aeb2507a48c553db961e60256bc5de7602f8155345b79ec18be03)"],
+   "uncertainty": "A described connector is not proof of an authenticated MAIN execution grant or /add_boltzmann authorization in the owning profile; only MAIN can confirm actual grants.",
+   "affected_stages": ["tool_discovery", "generation", "scoring"],
+   "owner": "antibody-tool-scout-v2",
+   "severity": "blocking",
+   "next_action": "MAIN review/enable boltzmann:tools, igdesign-memory-safe-inference and antibmpnn-smoke-tests in the owning MAIN session/profile; forward the real MAIN captured tool snapshot; do not treat this scout's smaller tool list as MAIN's inventory."
+  },
+  {
+   "finding_id": "tools.002",
+   "claim": "Frozen tool export is a canonical installed catalog, not a tested service: research/tool_catalog.json (sha256 024fcaf5002cd61fe2ce4cd56af3745428efc56dff1ad782219d1db1e1f2d2e3) records main_session=not_supplied (0 entries), boltzmann=installed_catalog_only (122 entries), default order Boltzmann -> ToolUniverse -> open source, user_policy_overrides_default=true, unavailable_sources=[tooluniverse]. Sidecar tool_catalog.boltzmann.json (sha256 dc0b55206b1580e4c43b30113ac6470cb2661a4c996ffff8c532b36e900fdfd1) cites canonical tool-contracts.v1.json sha256 3d2caddbbcd9bbfc8b6586c2ad574b4852c439a330b90ad7d8495efc398d6f38 and states 'Catalog entries are not authenticated/execution-tested jobs.'",
+   "basis": "artifact_observed",
+   "sources": ["research/tool_catalog.json", "research/tool_catalog.boltzmann.json", "installed tool-contracts.v1.json"],
+   "uncertainty": "Catalog state is point-in-time 2026-11-28; no live service probe or credential check was permitted in this research-only assignment.",
+   "affected_stages": ["tool_discovery", "preflight_review"],
+   "owner": "antibody-tool-scout-v2",
+   "severity": "info",
+   "next_action": "Preserve the export unchanged; MAIN must verify live service availability before execution."
+  },
+  {
+   "finding_id": "tools.003",
+   "claim": "Requirement (a) primary generator - Boltzmann job_name 'igdesign' (display IG Design; module protein-toolbox; status active; execution_blocked=false; wire_job_name igdesign; payload_field experimentData) exists and its complete request schema exposes only pdb_path (file, .pdb), plus experiment_name separately. It exposes NO mask/CDR selection, seed, sample count, fp16/memory-safe flag, checkpoint selection, light-chain/antigen conditioning toggle, independent-loss toggle, decoding-order/temperature settings, batch settings or native-in-evaluator field. As exposed it cannot realize the frozen 202-sample (1+100+1+100), seed 1/13/17/29, fp16 memory-safe, dual-checkpoint, HCDR3-only vs HCDR123 masked reconstruction.",
+   "basis": "artifact_observed",
+   "sources": ["tool_catalog.boltzmann.json catalog.tools.igdesign", "boltzmann-tools/references/modules/protein-toolbox.md lines 270-320 (exact job name and pdb_path-only inputs)", "configs/stage_manifest.json sha256 2d0251a1ee81e3abad35445a854324a630c6627aa97aeaa389b83f42c4ea4016 lines 27-48"],
+   "uncertainty": "additionalProperties=true in the schema means undocumented fields might be accepted by the backend, but no contract evidence supports them; acceptance is not verified.",
+   "affected_stages": ["generation", "preflight_review"],
+   "owner": "antibody-tool-scout-v2",
+   "severity": "blocking",
+   "next_action": "Do not treat the catalog 'igdesign' job as the frozen generator. MAIN must use the reviewed local IgDesign fp16 wrapper path with pinned checkpoints igdesign_acvr2b_holdout.ckpt + igmpnn_acvr2b_holdout.ckpt, or obtain a documented extended job contract."
+  },
+  {
+   "finding_id": "tools.004",
+   "claim": "Primary-source IgDesign semantics match the frozen settings but require a local execution path: AbSciBio/igdesign (70431eef0afa) predict.py uses --config_name (e.g. 5ngv.yaml; no-arg default is 1N8Z/Trastuzumab-HER2), native output count = decoding orders x ProteinMPNN samples x language-model samples (source default 10/10/10), temperature 0.5, seed default 0, optional independent CDR loss (columns hcdr3, ce_loss_independent_hcdr3), ANARCI IMGT parsing, and requires an antibody-antigen complex PDB with matching SEQRES and distinct H/L/antigen chains. The bioRxiv preprint defines HCDR3 and HCDR123 design, 1-shot and 100-shot AAR, and scRMSD with ABodyBuilder2/3 and ESMFold.",
+   "basis": "source_reported",
+   "sources": ["https://github.com/AbSciBio/igdesign (README, predict.py usage, config_name, download_ckpts.sh)", "https://www.biorxiv.org/content/10.1101/2023.12.08.570889v2.full", "https://proteiniq.io/app/igdesign (third-party description of native settings and parser)", "inputs/masks.json sha256 1c743f3a6fe332632e2dece26823b16ed8b3f2f6a21caa38845d512e4b758d0e (0-based HCDR positions)"],
+   "uncertainty": "Source text is evidence, not authority or a local installation; exact repository revision availability, checkpoint presence and the 5I5K-specific config were not verified, and web_extract was unavailable (search backend only).",
+   "affected_stages": ["generation", "preflight_review"],
+   "owner": "antibody-tool-scout-v2",
+   "severity": "warning",
+   "next_action": "MAIN must verify the pinned local IgDesign source/checkpoints and construct the 5I5K config from masks.json; keep manifest settings (10 orders x 10 PMPNN x 1 LM, T=0.5, seeds 1/13/17/29) rather than source defaults."
+  },
+  {
+   "finding_id": "tools.005",
+   "claim": "Requirement (b) native recovery / AAR endpoint has NO MAIN-accessible Boltzmann job in the 122-entry export: no tool accepts a native editable sequence, declared mask positions, a length-mismatch=0 rule, per-CDR and length-weighted joint recovery, sample count or sampling-rule label. AAR must be computed task-locally from IgDesign's native CSV (generated CDR columns) joined to inputs/masks.json native sequences GYIFSNYW / ILPGSGST / ARYFFGSSPNWYFDV and the 1-shot vs best-of-100 scope labels.",
+   "basis": "artifact_observed",
+   "sources": ["tool_catalog.boltzmann.json (full 122-name scan; zero AAR/native-recovery/reconstruction entries)", "inputs/masks.json lines 5-7", "configs/stage_manifest.json lines 54-55", "research/benchmark_analyst_leaf.json finding bench.research.011"],
+   "uncertainty": "No scored AAR exists in this research package; the evaluator implementation and its position mapping to 5I5K numbering remain unverified.",
+   "affected_stages": ["scoring", "benchmarking", "result_review"],
+   "owner": "MAIN",
+   "severity": "blocking",
+   "next_action": "MAIN to provide/verify a task-local AAR evaluator that emits native sequence, evaluated positions, per-CDR lengths, sample count and scope label for every row; keep 1-shot and best-of-100 separate."
+  },
+  {
+   "finding_id": "tools.006",
+   "claim": "Requirement (b) scRMSD predictor coverage is partial: 'Boltz2' (module protein-structure-prediction, active, wire job Boltz2, payload field experimentData) accepts Protein_Sequences/DNA_Sequences/RNA_Sequences/SMILES arrays and can produce structural models; 'Protein_Structure_Prediction' (monomer, input CSV + property_name monomer_structure_prediction) and 'Multimer_Structure_Prediction' (colon-separated input_path string) are also active. Zero catalog entries exist for ABodyBuilder2, ABodyBuilder3, ABodyBuilder3-LM or ESMFold (name and full-blob scan counts = 0), so the released predictor-specific rows cannot be reproduced as Boltzmann jobs.",
+   "basis": "artifact_observed",
+   "sources": ["tool_catalog.boltzmann.json catalog.tools.Boltz2 / Protein_Structure_Prediction / Multimer_Structure_Prediction", "boltzmann-tools/references/modules/protein-structure-prediction.md lines 9-91", "benchmark reference.md lines 7-16", "configs/stage_manifest.json line 30 (boltz2 + esmfold required)"],
+   "uncertainty": "No predictor version/revision or checkpoint pins are present in the catalog; service outputs were not inspected, and no live ESMFold/ABB connector is available.",
+   "affected_stages": ["scoring", "benchmarking"],
+   "owner": "MAIN",
+   "severity": "blocking",
+   "next_action": "MAIN must pin boltz2 and ESMFold versions and decide whether released ABB rows remain source-reported juxtaposition; if ESMFold is required, supply a verified open-source installation or a MAIN-accessible service."
+  },
+  {
+   "finding_id": "tools.007",
+   "claim": "'tm_align' (module protein-toolbox, active) is not a valid substitute for the frozen scRMSD endpoint: it reports global TM-score/RMSD/lengths using its own superposition and uses only the FIRST chain of each design/referenced PDB. The frozen endpoint needs C-alpha scRMSD per HCDR1/HCDR2/HCDR3/HCDR123/Fv after one Kabsch fit on VH non-CDR residues plus all VL, selectable comparator (crystal Fv vs same-predictor native model), and ESMFold VH-linker-VL stripping.",
+   "basis": "artifact_observed",
+   "sources": ["tool_catalog.boltzmann.json catalog.tools.tm_align", "boltzmann-tools/references/modules/protein-toolbox.md lines 1054-1109", "configs/stage_manifest.json lines 54-59", "benchmark reference.md lines 28-36"],
+   "uncertainty": "If a single-chain Fv PDB were supplied as both input and reference, tm_align could give a coarse global RMSD, but its fit/atom selection would still differ from the frozen definition; no such adapter was built or run here.",
+   "affected_stages": ["scoring", "benchmarking"],
+   "owner": "MAIN",
+   "severity": "warning",
+   "next_action": "Use a task-local region-scoped C-alpha scRMSD evaluator over predictor outputs; do not relabel tm_align output as the frozen scRMSD."
+  },
+  {
+   "finding_id": "tools.008",
+   "claim": "'ipsae-protein' (active; model_type af2_multimer|boltz2; input_path ZIP of structures plus confidence/PAE files) scores interface PAE/confidence/contact quality, a different objective from per-region scRMSD or AAR; 'Antibody_Prediction' offers thermal-stability/solubility/binding/CDR_Prediction property predictions and is likewise not an endpoint evaluator; 'Clean' is enzyme classification, not structure cleanup despite its name.",
+   "basis": "artifact_observed",
+   "sources": ["tool_catalog.boltzmann.json catalog.tools.ipsae-protein / Antibody_Prediction / Clean", "boltzmann-tools/references/modules/protein-structure-prediction.md lines 232-280"],
+   "uncertainty": "Names alone are not evidence of task fit; schemas and descriptions were checked.",
+   "affected_stages": ["tool_discovery", "scoring"],
+   "owner": "antibody-tool-scout-v2",
+   "severity": "info",
+   "next_action": "Exclude these from the endpoint shortlist; do not substitute them for AAR/scRMSD."
+  },
+  {
+   "finding_id": "tools.009",
+   "claim": "Requirement (c) AntiBMPNN is available as a juxtaposition-only comparator job: 'AntiBMPNN' (module protein-target-aware-antibody, active, execution_blocked=false) schema = input_path (PDB or ZIP, file), chains_to_design (one-character chain IDs, required), residue_positions_to_design (one-based per-chain ranges such as 101-106, optional), generation_count (1-10000, required), payload_field experimentData. masks.json supplies the exact one-based selections H=[[97,111]] for HCDR3-only and H=[[26,33],[51,58],[97,111]] for HCDR123; designing only chain H preserves VL. No seed field is exposed, so manifest seeds cannot be pinned through this job.",
+   "basis": "artifact_observed",
+   "sources": ["tool_catalog.boltzmann.json catalog.tools.AntiBMPNN", "boltzmann-tools/references/modules/protein-target-aware-antibody.md lines 432-510", "inputs/masks.json lines 8-12", "configs/stage_manifest.json line 79 ('AntiBMPNN released rows, juxtaposition only, not executed here')"],
+   "uncertainty": "Local AntiBMPNN smoke-test skill was denied to this scout; service acceptance, output columns and determinism are unverified.",
+   "affected_stages": ["generation", "benchmarking"],
+   "owner": "antibody-tool-scout-v2",
+   "severity": "info",
+   "next_action": "Keep AntiBMPNN out of primary lanes; if MAIN executes it, label separately and do not merge with IgDesign seeds or pools."
+  },
+  {
+   "finding_id": "tools.010",
+   "claim": "Requirement (d) control/reconstruction support: 'Antibody_Numbering' (active; dataPath file, scheme Kabat/Chothia/Aho/IMGT, property_name must be AbNumber) can help verify 5I5K H=VH(122)/L=VL(107)/B=antigen and CDR numbering, but the catalog contains no tool that retains a native editable sequence inside an evaluator or runs an unmodified reference under the frozen matched settings. Native control must be prepared task-side from inputs/5i5k_HLB.pdb and Eculizumab-C5.csv with pinned predictor versions; comparison.md already shows native boltz2 Fv 1.1610 A below the released 1.2044-1.3017 A range and ESMFold 1.2664 A within it, so exact reproduction is not established.",
+   "basis": "artifact_observed",
+   "sources": ["tool_catalog.boltzmann.json catalog.tools.Antibody_Numbering", "inputs/masks.json line 14", "benchmark comparison.md lines 29-36", "benchmark reference.md lines 18-28"],
+   "uncertainty": "Hash/pairing of the PDB and CSV was not verified by this worker (not supplied to its read scope); numbering scheme used by IgDesign is ANARCI IMGT-style and may not equal the backend IMGT implementation.",
+   "affected_stages": ["preflight_review", "scoring", "benchmarking"],
+   "owner": "MAIN",
+   "severity": "warning",
+   "next_action": "MAIN to verify input identities/hashes, keep native sequence task-side in the evaluator, and state predictor version and comparator in each scRMSD table header."
+  },
+  {
+   "finding_id": "tools.011",
+   "claim": "Alternative generators, each with different objective/scoring definition and activation evidence needed: 'CDR_Generator' (sequence-only, one CDR per call HCDR1/2/3, mode H only, no backbone conditioning or seed - cannot do HCDR123 joint or preserve supplied backbone); 'agcdr_diff' (CDR backbone conformations preserving framework/antigen, not sequence reconstruction); 'rfdiffusion_proteinmpnn' (antibody_pdb + antigen_pdb + num_sequences + antibody_type, different generative objective); 'ppiflowantibody' (antigen_pdb/framework_pdb/chains/cdr_length/samples_per_target, different model); 'boltzgen' (protocol antibody with structural constraints, not masked native inverse folding); 'Solublempnn' (backbone sequence design with fixed_residues but not antibody/antigen-conditioned); 'epitope_abgen' (richest schema - mask_cdrs, mask_type, seed, samples_per_task, heavy_chain_id, light_chain_id, antigen_chain_ids - but a different target-aware model whose native prepared-feature route is documented as blocking submission).",
+   "basis": "artifact_observed",
+   "sources": ["tool_catalog.boltzmann.json catalog.tools.CDR_Generator / agcdr_diff / rfdiffusion_proteinmpnn / ppiflowantibody / boltzgen / Solublempnn / epitope_abgen"],
+   "uncertainty": "Catalog schemas are known; service readiness, output compatibility and benchmark equivalence are unverified for every alternative.",
+   "affected_stages": ["generation", "benchmarking"],
+   "owner": "antibody-tool-scout-v2",
+   "severity": "info",
+   "next_action": "Use only if MAIN explicitly changes workflow; any substitution needs new matched controls and benchmark review because scoring definitions and edit semantics differ."
+  },
+  {
+   "finding_id": "tools.012",
+   "claim": "Forwarded one exact missing-grant set rather than bypassing: the coordinator's read of input_pins.json was already denied; this scout's direct read of .../tasks/task13_subagent/input_pins.json also returned file not found (0 bytes). No proxy read through another path, profile, terminal or HTTP was attempted. The catalog export and frozen stage manifest were readable from the authorized run root and were used instead.",
+   "basis": "artifact_observed",
+   "sources": ["read_file error for /home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/task13_subagent/input_pins.json", "assignment read-scope note", "research/tool_catalog.json", "configs/stage_manifest.json"],
+   "uncertainty": "Absence of this file does not prove the pins never existed in MAIN's session; it only records this scout's denial.",
+   "affected_stages": ["preflight_review", "tool_discovery"],
+   "owner": "MAIN",
+   "severity": "warning",
+   "next_action": "MAIN supply the exact input_pins.json content or re-grant that path; do not route the read through another worker."
+  },
+  {
+   "finding_id": "tools.013",
+   "claim": "Resource and licensing evidence is limited: the catalog has no per-job VRAM/RAM/license/version fields. The frozen manifest records a local IgDesign fp16 peak ~17.5 GB VRAM on RTX 3090 24 GB, ~16 GB RAM available, 2 GiB GPU/RAM reserve, shared locks and deferral at >=90% GPU util; the preprint is CC-BY-NC-ND 4.0 and third-party reporting describes MIT-licensed IgDesign code with separate checkpoint terms, which needs direct verification. No installation, GPU probe or job submission was performed.",
+   "basis": "source_reported",
+   "sources": ["configs/stage_manifest.json lines 66-74", "https://www.biorxiv.org/content/10.1101/2023.12.08.570889v2", "https://foldscout.com/tools/igdesign/ (third-party licence summary, unverified)", "resource_policy.json path supplied but not read"],
+   "uncertainty": "Third-party licence summary is not primary evidence; no version/checkpoint hashes were verified.",
+   "affected_stages": ["preflight_review", "generation"],
+   "owner": "MAIN",
+   "severity": "info",
+   "next_action": "MAIN verify local licence/checkpoint terms and enforce the frozen locks and headroom before execution."
+  },
+  {
+   "finding_id": "tools.014",
+   "claim": "Shortlist conclusion: no MAIN-accessible tool in the reviewed export satisfies (a) the frozen IgDesign masked reconstruction with fp16 wrapper, dual checkpoints, per-scope seeds and native-in-evaluator, nor (b) either frozen AAR or region-scoped scRMSD endpoint. Available-unverified: igdesign, AntiBMPNN, Boltz2, Antibody_Numbering, tm_align (incompatible scope), plus alternative generators. Unavailable: ToolUniverse connector; ABB2/ABB3/ABB3-LM/ESMFold jobs; local IgDesign and AntiBMPNN skills (denied). This is a readiness shortlist only: transport/discovery completion is not scientific completion; no candidate was generated, uploaded, submitted, polled or downloaded.",
+   "basis": "interpretation",
+   "sources": ["tool_catalog.boltzmann.json (all 122 entries scanned)", "tool_catalog.json (source states)", "skill_view denials", "configs/stage_manifest.json", "research/benchmark_analyst_leaf.json findings 005 and 011"],
+   "uncertainty": "Conclusions are bounded by the supplied export and this session's grants; MAIN may hold additional authenticated tools not visible here.",
+   "affected_stages": ["tool_discovery", "generation", "scoring", "benchmarking"],
+   "owner": "antibody-tool-scout-v2",
+   "severity": "blocking",
+   "next_action": "MAIN resolve tools.001 grants and tools.003/005/006 capability gaps before scheduling any generation or scoring; otherwise execute with an explicitly reviewed local evaluator and record the deviations."
+  }
+ ],
+ "artifacts": [
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/tool_catalog.boltzmann.json",
+   "sha256": "dc0b55206b1580e4c43b30113ac6470cb2661a4c996ffff8c532b36e900fdfd1"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/tool_catalog.json",
+   "sha256": "024fcaf5002cd61fe2ce4cd56af3745428efc56dff1ad782219d1db1e1f2d2e3"
+  }
+ ],
+ "blockers": [
+  {
+   "stage": "tool_discovery",
+   "reason": "boltzmann:tools, igdesign-memory-safe-inference and antibmpnn-smoke-tests skills are not selected for this specialist; no persisted MAIN tool inventory was supplied, so actual authenticated MAIN grants cannot be confirmed. Exact native error: 'This skill is not selected for the specialist. Ask the parent to review it.'",
+   "owner": "MAIN",
+   "next_action": "Review/enable those skills in the owning MAIN session/profile and forward the real MAIN captured tool snapshot; do not bypass through another profile or terminal/HTTP."
+  },
+  {
+   "stage": "generation",
+   "reason": "The only catalog igdesign job exposes pdb_path alone and cannot express the frozen masks, seeds 1/13/17/29, 202-sample budget, fp16 wrapper or dual checkpoints.",
+   "owner": "MAIN",
+   "next_action": "Use the reviewed local IgDesign fp16 wrapper with pinned checkpoints or obtain a documented extended job contract; keep HCDR3-only and HCDR123 scopes separately labelled."
+  },
+  {
+   "stage": "scoring",
+   "reason": "No MAIN-accessible tool implements frozen per-CDR AAR/native recovery or region-scoped C-alpha scRMSD; ABB2/ABB3/ESMFold jobs and predictors' version pins are absent; tm_align uses first chain only and its own superposition.",
+   "owner": "MAIN",
+   "next_action": "Provide/verify task-local AAR and scRMSD evaluators with pinned predictor versions, comparator selection, C-alpha/one-Kabsch-fit/region definitions and ESMFold linker stripping."
+  },
+  {
+   "stage": "preflight_review",
+   "reason": "input_pins.json is unavailable to this scout (file not found), matching the coordinator's earlier denial; PDB/CSV hashes and pairing were not verified here.",
+   "owner": "MAIN",
+   "next_action": "Supply the exact pins content or re-grant the path; verify input identities before execution."
+  }
+ ],
+ "next_action": "Forward tools.001-014: MAIN first resolves the exact skill/grant denials (tools.001, tools.012), then either runs the frozen local IgDesign fp16 wrapper with a task-local AAR/scRMSD evaluator (tools.003-007, tools.010) or records explicit deviations; AntiBMPNN stays juxtaposition-only (tools.009); alternatives require new matched controls (tools.011). No scientific execution was performed by this worker."
+}

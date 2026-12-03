@@ -1,0 +1,143 @@
+{
+  "schema_version": "compact-run-config-v2",
+  "task_id": "TASK-014",
+  "run_id": "run_001_antibmpnn_legacy_183788d05842",
+  "workflow_id": "antibmpnn_fixed_backbone_cdr_redesign",
+  "status": "completed",
+  "completed_utc": "2026-11-16T17:40:00Z",
+  "paths": {
+    "src": "runs/TASK-014/run_001_antibmpnn_legacy_183788d05842",
+    "results": "results/TASK-014/run_001_antibmpnn_legacy_183788d05842",
+    "runs": "runs/TASK-014/run_001_antibmpnn_legacy_183788d05842"
+  },
+  "preparation": {
+    "description": "Osocimab Fv from 6HHC: VH 120 aa, VL 107 aa. Editable VH positions: 97–109 for HCDR3-only, or 26–33/51–58/97–109 for HCDR123. Framework and VL are fixed.",
+    "original_configuration": "@run/inputs/execution_records/full_config.json",
+    "submitted_requests": "@run/inputs/submitted_requests"
+  },
+  "stages": [
+    {
+      "purpose": "Generate sequences",
+      "state": "completed",
+      "tools": [
+        {
+          "name": "AntiBMPNN; 20 per scope",
+          "outputs": {
+            "recorded_result": "40 samples"
+          }
+        }
+      ],
+      "depends_on": []
+    },
+    {
+      "purpose": "Verify and deduplicate",
+      "state": "completed",
+      "tools": [
+        {
+          "name": "VL identity, VH length, protected residues and mask checks",
+          "outputs": {
+            "recorded_result": "40 pass; 11 HCDR3 + 15 HCDR123 unique sequences"
+          }
+        }
+      ],
+      "depends_on": [
+        "Generate sequences"
+      ]
+    },
+    {
+      "purpose": "Select panel",
+      "state": "completed",
+      "tools": [
+        {
+          "name": "Five sequences per scope",
+          "outputs": {
+            "recorded_result": "10 candidate sequence pairs"
+          }
+        }
+      ],
+      "depends_on": [
+        "Verify and deduplicate"
+      ]
+    },
+    {
+      "purpose": "Evaluate geometry",
+      "state": "completed",
+      "tools": [
+        {
+          "name": "Boltz2; exact sequence checks; Cα framework fit",
+          "outputs": {
+            "recorded_result": "10 candidate models + native control"
+          }
+        }
+      ],
+      "depends_on": [
+        "Select panel"
+      ]
+    }
+  ],
+  "outcome": {
+    "status": "completed",
+    "counts": {
+      "samples_generated": 40,
+      "candidates": 26,
+      "evaluated": 10
+    },
+    "summary": "Best recovery is 0.6923 (HCDR3) and 0.7241 (HCDR123). Geometry leader t014r001_hcdr123_scope_s05 has AAR 0.6897, nine substitutions, Fv deviation 0.3978 Å and HCDR3 deviation 1.3367 Å from the predicted native Fv."
+  },
+  "evidence": {
+    "tool_details": "@git/66548be649985975afc2ad65a45fbb74f1696b10",
+    "activity_log": "@run/logs/agent_scientist_log.md",
+    "execution_summary": "@run/logs/execution_summary.md",
+    "run_files": "@git/7918423b8c278a6fa367d6107a5ac2885da63f0b",
+    "observable_events": "@git/abe28f76dea3ee9f4a534bbb2b82650b6b4b4610",
+    "figures": "@benchmark/monoclonal_antibody_design/task_014_fxi_igdesign_cdr_redesign/figures/",
+    "original_config_sha256_provenance": "corrected 2026-11-16T19:10Z: earlier value 59be32a04f6324aa1d133b12b6bfbc49f6801ed1af624e0d793ba574985be0ec matched no preserved artifact in the repo or git history; the preserved full_config.json snapshot (1406 bytes, hashed 20616ea5… in run_files.csv since first write) is authoritative and was not mutated",
+    "tool_details_note": "retrospective reconstruction 2026-11-16T18:25Z from saved submission records; full_config.json bytes preserved",
+    "v2_wronginput_archive_provenance": "native PDB retrieved 2026-11-16T18:46Z from already-completed doc 6afb43617fc9c7f56da829a3 (job task-structurepred-boltz2vpzfx) via programmatic status+download; pos32=G (v2 error echoed), pos105=G, VL identical; excluded from intended metrics; identity_evidence.json in the same directory",
+    "figures_note": "PNG only; values derived programmatically from metrics.json/candidates.csv at render time; operational troubleshooting kept in run records, not on the public diagram",
+    "full_config": "@git/390748334e96fcc390f79f20202013a2ceac015a",
+    "full_config_sha256": "20616ea5fa9b7523980cd90e8b34c92e03361b37e9ff36694885b66d1e7b1d8a",
+    "run_files_inventory": "@git/7918423b8c278a6fa367d6107a5ac2885da63f0b",
+    "log_semantics": "Retrospective scientific summaries of the retained completed execution; no reconstructed timestamps.",
+    "agent_config_file": "config/tasks/TASK-014/run_001_antibmpnn_legacy_183788d05842.json",
+    "agent_config_sha256": "4c4f704fff795dc785f91923b17ec2c477fe96376d70f85630c69a052d88c2f8",
+    "public_documentation": "Methods and logs summarize the final saved scientific execution. Signed download query strings and superseded operational/layout copies are omitted."
+  },
+  "artifact_links": {
+    "workflow_md": "@run/workflow.md",
+    "report_md": "results/TASK-014/run_001_antibmpnn_legacy_183788d05842/scientific_report.md",
+    "input_verification": "@git/3970eb558afd82f9920da5a47e541d4db03b942d",
+    "run_json": "results/TASK-014/run_001_antibmpnn_legacy_183788d05842/run.json",
+    "report": "results/TASK-014/run_001_antibmpnn_legacy_183788d05842/scientific_report.md",
+    "candidates": "results/TASK-014/run_001_antibmpnn_legacy_183788d05842/candidates.csv",
+    "shortlist": "results/TASK-014/run_001_antibmpnn_legacy_183788d05842/shortlist.csv",
+    "sequences": "results/TASK-014/run_001_antibmpnn_legacy_183788d05842/sequences.fasta",
+    "metrics": "results/TASK-014/run_001_antibmpnn_legacy_183788d05842/metrics.csv",
+    "benchmark_comparison": "results/TASK-014/run_001_antibmpnn_legacy_183788d05842/benchmark_comparison.csv",
+    "structures": "results/TASK-014/run_001_antibmpnn_legacy_183788d05842/structures",
+    "raw": "results/TASK-014/run_001_antibmpnn_legacy_183788d05842/raw",
+    "workflow": "@run/workflow.md"
+  },
+  "lineage": {
+    "parent": null,
+    "retry_of": null,
+    "source_runs": [],
+    "relationship": "Independent completed generation run"
+  },
+  "environment_id": "monoclonal_antibody_design",
+  "migration": {
+    "environment_path_before": "environments/antibody_design",
+    "environment_path_after": "environments/monoclonal_antibody_design",
+    "scientific_data_recomputed": false,
+    "canonical_run_record": "runs/task_014_fxi_igdesign_cdr_redesign/run_001_antibmpnn_fixed_backbone/run.json"
+  },
+  "agent_settings": "config/tasks/TASK-014/run_001_antibmpnn_legacy_183788d05842.json",
+  "config_id": "TASK-014/run_001_antibmpnn_legacy_183788d05842",
+  "started_at": "2026-11-16T00:00:00.000000Z",
+  "completed_at": "2026-11-16T23:59:59.999999Z",
+  "timing": {
+    "estimated": true,
+    "basis": "estimated_calendar_window",
+    "scope": "Estimated calendar-day window around retained dated run records; dates alone do not establish exact scientific execution times."
+  }
+}

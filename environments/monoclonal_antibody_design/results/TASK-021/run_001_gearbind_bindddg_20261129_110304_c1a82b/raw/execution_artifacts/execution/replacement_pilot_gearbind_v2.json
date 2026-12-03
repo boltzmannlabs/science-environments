@@ -1,0 +1,50 @@
+{
+  "id": "s3-pilot-gearbind-v2",
+  "workflow": "wf01-clean-native",
+  "operation": "Cheap scorer pilot on prepared 5GGS/6XKR complex (no labels)",
+  "tool": "GearBind BindDDG (local open-source)",
+  "version": "gearbind_gpu env + bindddg0-4.pth, s03_gearbind_score.py",
+  "inputs": [
+    {
+      "path": "src/task_021_abdesign_antibody_binding_retention/run_001_subagent_20261129T105945Z/inputs/structures/5GGS_VH_VL_PD1.pdb",
+      "sha256": "b1884ffc70f99fa913cf1cf3ddc5dff131d36e6d495e0e72035890297b444edf"
+    }
+  ],
+  "parameters": {
+    "chain": "A",
+    "mutations": [
+      "R98Y",
+      "R98W",
+      "Y100H"
+    ],
+    "num_mutations": 3,
+    "purpose": "sign/schema pilot"
+  },
+  "seed": null,
+  "depends_on": [
+    "s1-qc",
+    "s2-freeze"
+  ],
+  "outputs": [
+    {
+      "path": "src/task_021_abdesign_antibody_binding_retention/run_001_subagent_20261129T105945Z/raw/gearbind_pilot/scores.json"
+    }
+  ],
+  "required_endpoints": [],
+  "kind": "local",
+  "command": [
+    "/home/boltzmann10/anaconda3/envs/gearbind_gpu/bin/python",
+    "code/s03_gearbind_score.py",
+    "--parent",
+    "5GGS",
+    "--limit",
+    "3"
+  ],
+  "cwd": ".",
+  "resources": {
+    "cpu": 2,
+    "ram_mb": 4096,
+    "gpu": true,
+    "gpu_mb": 2048
+  }
+}

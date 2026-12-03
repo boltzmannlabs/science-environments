@@ -1,0 +1,1 @@
+print(open("/tmp/tc01_next.txt").read().strip())

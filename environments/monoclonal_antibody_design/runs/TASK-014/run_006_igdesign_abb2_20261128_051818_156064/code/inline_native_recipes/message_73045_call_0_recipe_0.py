@@ -1,0 +1,3 @@
+from sci_tools import terminal
+print(terminal("find /home/boltzmann10/anaconda3/envs/rl_structure/lib/python3.10/site-packages/ImmuneBuilder -type f -printf '%p %s\\n' | head -40")["output"])
+print(terminal("find /home/boltzmann10 -maxdepth 6 -type d -iname 'ABodyBuilder2*' 2>/dev/null | head -10; find /home/boltzmann10 -maxdepth 7 -iname '*abodybuilder2*weights*' -o -iname 'ABodyBuilder2_weights*' 2>/dev/null | head -10")["output"])

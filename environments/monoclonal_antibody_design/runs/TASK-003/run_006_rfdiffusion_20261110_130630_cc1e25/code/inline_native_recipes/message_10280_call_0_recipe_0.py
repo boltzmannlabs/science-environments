@@ -1,0 +1,3 @@
+from sci_tools import terminal
+cmd="printf '%s\n' '--- README benchmark mentions ---'; grep -n -i -E '745|AUROC|enrichment|AAR|DesignAb|PD-1|benchmark|design' /home/boltzmann10/.sci/cache/scratch/tfold_repo/README.md | sed -n '1,240p'; printf '%s\n' '--- tfold_ab predict ---'; sed -n '1,260p' /home/boltzmann10/.sci/cache/scratch/tfold_repo/projects/tfold_ab/predict.py; printf '%s\n' '--- design example ---'; sed -n '1,220p' /home/boltzmann10/.sci/cache/scratch/tfold_repo/examples/design_example.json; printf '%s\n' '--- test ab ---'; sed -n '1,240p' /home/boltzmann10/.sci/cache/scratch/tfold_repo/tests/test_tfold_ab.py"
+r=terminal(cmd,timeout=120); print(r['output'])

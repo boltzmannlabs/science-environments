@@ -1,0 +1,68 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_015_il36r_igdesign_cdr_redesign",
+  "run_id": "20261128_051909_472466",
+  "phase": "research",
+  "worker": "antigen-researcher-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "antigen.01",
+      "claim": "Target/construct/chain identity verified against the exact inputs. 6U6U header: 'IL36R EXTRACELLULAR DOMAIN IN COMPLEX WITH BI655130 FAB', X-ray diffraction, resolution 2.31 A. Spesolimab = BI655130; the CSV positive control is IL36R/Spesolimab with native HCDRs GYSFTSSW / INPGNVRT / TVVFYGEPYFPY, KD 0.964 nM, Binder=True. In the DERIVED evaluation file complex_hlr_6u6u.pdb (sha256 0c41871ea7e8fdeaa9d77e83d9636d50d9697783a8cc496358bc7538b1f9a7a0) chains are H=221 residues (VH+CH1), L=214 (VL+CL), R=197 (IL-36R D1D2, author 21-217), all contiguous with no insertion codes or hetero residues. IMPORTANT precision: the 221/214/197 counts belong to this trimmed file, NOT the deposited raw 6u6u.pdb (sha256 0394e403b0bea88fb6b38f96b489214a39446a99ca4e0b5060ed1643464b0d5b), which contains the same Fab/receptor plus solvent/glycan with author numbering H 1-484, L 1-349, R 21-456 and chain A = 2 NAG. Native VH119 (chain H residues 1-119) and native VL108 (chain L residues 1-108) from the raw PDB match the frozen sequences EXACTLY (119/119 and 108/108 identity). CSV and 6u6u.pdb hashes match the frozen brief/contract; Spesolimab-IL36R.csv sha256 5ee0782ad74cd0a5b955403ee5ee9fd374df6503be964f25a559a9c6670244ca.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/inputs/6u6u.pdb",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/inputs/complex_hlr_6u6u.pdb",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/inputs/Spesolimab-IL36R.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/alternatives_brief.md"
+      ],
+      "uncertainty": "The brief's shorthand '6u6u.pdb H=VH+CH1 221 aa, L=VL+CL 214 aa, R=197 aa' is literally true only of the derived trimmed file, not the deposited raw PDB. CSV KD/scRMSD values are source-reported context; their predictor protocols were not independently reproduced here. No biological absence is inferred from missing modeled residues.",
+      "affected_stages": ["preflight_review", "result_analysis"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Freeze one exact experimental reference file in phase configs and use the same chain/residue map for every predictor; do not mix raw and trimmed files."
+    },
+    {
+      "finding_id": "antigen.02",
+      "claim": "CDR/editable masks map cleanly with no blocking residue-level ambiguity: in native VH, 0-based indices 25-32, 50-57, 96-107 yield exactly GYSFTSSW, INPGNVRT, TVVFYGEPYFPY; these equal PDB author residues 26-33, 51-58, 97-108 (1-based) on chain H. Author numbering in the variable domain is contiguous from 1 through 108 with NO insertion codes, so positional index and author number agree after the +1 offset. No insertion codes exist in any chain of either PDB file. Chain H variable domain ends at residue 119, chain L at 108; framework, whole VL and antigen R are outside the edit masks. Remaining caution is file-level, not residue-level: raw 6u6u.pdb (solvent/glycan, author gaps after ~300) and trimmed complex_hlr_6u6u.pdb (contiguous 1-221/1-214/21-217) must not be mixed when mapping predicted structures to the reference.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/inputs/6u6u.pdb",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/inputs/complex_hlr_6u6u.pdb",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T170632Z/research/alternatives_brief.md"
+      ],
+      "uncertainty": "The CDR boundaries are the frozen task definition, not an independently re-derived IMGT/Kabat assignment; matched evaluation requires the same boundaries for all arms. Predicted-model residue numbering must be mapped by sequence alignment, not by trusting author numbers from a different file.",
+      "affected_stages": ["preflight_review", "result_analysis"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Declare 0-based 25-32/50-57/96-107 (auth 26-33/51-58/97-108) as the only editable regions; assert zero outside-mask edits and native VL/antigen preservation in each design arm before scoring."
+    },
+    {
+      "finding_id": "antigen.03",
+      "claim": "There is NO valid 'improve on native self-zero under a predicted-native reference' endpoint. The prior native gate is a REPRODUCTION CONTROL only: local ABB2 whole-Fv backbone RMSD to EXPERIMENTAL 6U6U, native Fv 0.4611 A (prior 13-member panel; all 12 designed candidates worse, best 0.5210 A) — a retained valid negative, not an optimization target. The native self-RMSD=0 referenced in the intake is the Task14 ABB3 PREDICTED-native reference, valid only as prediction-to-prediction consistency and explicitly unable to demonstrate improvement over experimental native accuracy. The correct prospective endpoint is whole-Fv backbone RMSD to the EXPERIMENTAL 6U6U structure using the frozen N/CA/C/O Kabsch protocol (amendment_E3_frozen.json, reproduction tolerance 0.50/0.30 A), with region masks HCDR1/HCDR2/HCDR3/HCDR123/Fv, fixed framework, VL protected, matched predictor/reference/atoms/alignment, no threshold retuning, and native kept as a separate baseline rather than an eligible designed winner.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/alternatives_20261128T170632Z/research_intake.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/alternatives_brief.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/inputs/Spesolimab-IL36R.csv"
+      ],
+      "uncertainty": "CSV positive-control ABB2 Fv scRMSD 0.37767 A is a source-reported value under an unspecified protocol and is NOT interchangeable with the locally computed 0.4611 A; do not average or mix predictors. Scientific improvement cannot be guaranteed; a negative result must be retained honestly.",
+      "affected_stages": ["result_analysis", "result_review"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "Prohibit any predicted-native self-zero improvement claim; evaluate every arm and the native control against experimental 6U6U with the frozen Kabsch/region-mask protocol and report old/new/native values separately."
+    }
+  ],
+  "artifacts": [
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/inputs/6u6u.pdb", "sha256": "0394e403b0bea88fb6b38f96b489214a39446a99ca4e0b5060ed1643464b0d5b"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/inputs/complex_hlr_6u6u.pdb", "sha256": "0c41871ea7e8fdeaa9d77e83d9636d50d9697783a8cc496358bc7538b1f9a7a0"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/inputs/Spesolimab-IL36R.csv", "sha256": "5ee0782ad74cd0a5b955403ee5ee9fd374df6503be964f25a559a9c6670244ca"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/alternatives_brief.md", "sha256": "880d9e883bcdf6b3ba9fb9786319318c9263924012d2763c9d4d6ba38989ce96"},
+    {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/alternatives_20261128T170632Z/research_intake.md", "sha256": "3ddcd60042b28339deb7d2d99cba6acf9e88e85672b2b3527d49357f9121e35f"}
+  ],
+  "blockers": [],
+  "next_action": "MAIN: use this verified identity/chain/CDR map as the frozen reference contract for the alternatives phase; design arms may edit only VH 0-based 25-32/50-57/96-107 (author 26-33/51-58/97-108) with whole VL, framework and antigen protected. Evaluate every arm plus native against EXPERIMENTAL 6U6U whole-Fv backbone (N/CA/C/O Kabsch, region masks), never against a predicted-native self-zero reference; report old/new/native honestly and preserve the 28 accepted jobs.",
+  "native_run_id": "sa-0-8ff5967c",
+  "parent_native_run_id": "sa-0-63fc2ba3"
+}

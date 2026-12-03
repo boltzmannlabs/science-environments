@@ -1,0 +1,205 @@
+{
+  "schema_version": "2.0",
+  "task_id": "15",
+  "run_id": "run_001_subagent_20261128T051639Z",
+  "phase": "result_review",
+  "worker": "monoclonal-evidence-reviewer-v2",
+  "native_run_id": "sa-0-4e9886d5",
+  "parent_native_run_id": "sa-0-85a1f01c",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "reviewed_at": "2026-11-28T14:27:21Z",
+  "scope": "Independent final result review of the completed, frozen result bundle at the task root. Read-only review plus arithmetic/integrity checks from supplied numbers. No scientific execution, job submission/cancellation, upload, DB/flag edit or answer substitution.",
+  "findings": [
+    {
+      "finding_id": "EVR-RR-001",
+      "claim": "All five required deliverables exist, are readable (26 FASTA records = 13 VH + 13 VL; 14-line shortlist; 12 ABB2 candidate blocks + native control; 107 benchmark rows; 100-line report), and every sha256 matches research/result_manifest_final.json. Final manifest sha256 = 3005e13ab184b17d2a02fc9e6bd5d5edcbd73fda86af30af7552ab343807c8b6 (claimed prefix 3005e13a). Frozen and final manifests carry identical deliverables and key_evidence blocks; canonical hashes equal archived-copy hashes; task-root il36r_results is a relative symlink -> results/il36r_results.",
+      "basis": "artifact_observed",
+      "sources": [
+        "research/result_manifest_final.json sha256=3005e13ab184b17d2a02fc9e6bd5d5edcbd73fda86af30af7552ab343807c8b6: deliverables.designed_sequences.fasta.sha256=f01b74817ef9f485d8dab523e0771c16c7ae59234194120a8044fa830530164d",
+        "results/il36r_results/designed_sequences.fasta sha256=f01b74817ef9f485d8dab523e0771c16c7ae59234194120a8044fa830530164d (independent sha256sum)",
+        "results/il36r_results/shortlist.csv sha256=5617bac2fadf45a0dcb012e34ce6e7406a5c873d6b91dfc77ad0ef2cead4886d",
+        "results/il36r_results/metrics.json sha256=4f9d1e8d3784072da9ef3442aa4915d7ed579340f77fab3f7cfd23d9720aba58",
+        "results/il36r_results/benchmark_comparison.csv sha256=4a1e51873633a5a1c3347c2ae6dedcd9b80e44c7f0457e10b35f65fbcb1e7c63",
+        "results/il36r_results/report.md sha256=d5ac8669151019e045cd0cb81f6a8d25b6b57b1bb950ec469a56db093675e970",
+        "research/result_manifest_frozen.json sha256=a3aec2462f749fd0774dc7256ff180d4c7610233929aa27c13e5cf8ada244018; python comparison: deliverables identical=True, key_evidence identical=True, canonical==archived=True",
+        "before_alias_repair_il36r_results_20261128T140000Z/ (all five files independently hashed to the same five digests); readlink il36r_results='results/il36r_results'"
+      ],
+      "uncertainty": "Hashes independently recomputed with sha256sum under the granted read scope; no mutation performed. Manifest internal consistency checked on parsed JSON with python.",
+      "affected_stages": ["PACKAGE_R3", "result_review"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "None. Use these recomputed digests; do not retype from parent prose."
+    },
+    {
+      "finding_id": "EVR-RR-002",
+      "claim": "E1-E4 evidence chain is complete with native_reference controls, and identity is consistent across the task-root records. The two-tier identity is documented and coherent: specialist campaign records carry task_id='15'/run_id='sa-0-3ac27459' and their import_* counterparts in the task root carry task_id='task_015_il36r_igdesign_cdr_redesign'/run_id='run_001_subagent_20261128T051639Z'. E1 at W3/W4/W5, E2 at W1_100_R1/W2_100_R2, E3 at W5_ABB2, E4 at PACKAGE_R3 all have status=computed, control_id=native_reference and an evidence_path.",
+      "basis": "artifact_observed",
+      "sources": [
+        "monitor/latest.json sha256=5aac816d8448d3aa50efff935ba5402a2903206ce663b5919c5e94a49912044c: ledger.endpoint_results stages W3_ANTIBMPNN/W4_ANTIBMPNN E1_sequence_validity; W1_100_R1/W2_100_R2 E2_native_recovery value=0.8333333333333334; W5_ABB2 E1+E3 value=0.4611; PACKAGE_R3 E4 value='13-member ranked panel; 12 distinct candidates + native control'",
+        "research/qualification/import_evidence_reviewer_preflight_record_20261128T140858Z.json sha256=b7b4336182869c9de427bb90fbc697d36ae5dd16a79fc7116118043ad4bddd0d: task_id='task_015_il36r_igdesign_cdr_redesign', run_id='run_001_subagent_20261128T051639Z', phase='preflight_review', status='completed', scientific_execution_performed=false",
+        "research/W5_ABB2_stage.json sha256=c799aef651337a745fa7091d038919bef61eb05a87343708a0d0ada302de04df: required_endpoints=['E1_sequence_validity','E3_structural_consistency'], inputs include amendment_E3_frozen.json c0a4836b...",
+        "research/PACKAGE_R3_stage.json sha256=71fe95f171685054fd7c5134499552603d5c5e8d589957cab6baf517296f9513: id='PACKAGE_R3', state completed in ledger stage list"
+      ],
+      "uncertainty": "Identity reconciliation between campaign-scoped and task-scoped IDs is inferred from the import_* records; specialist-side native receipts (sa-0-3ac27459) were not re-read beyond the imported copies.",
+      "affected_stages": ["PREP", "W1_100_R1", "W2_100_R2", "W3_ANTIBMPNN", "W4_ANTIBMPNN", "W5_ABB2", "PACKAGE_R3"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "None beyond recording this consumed native final-review return in the ledger."
+    },
+    {
+      "finding_id": "EVR-RR-003",
+      "claim": "Native ABB2 control gate PASSES within the genuinely pre-frozen tolerance, and the executed protocol is predictor-specific with a matched reference control. Independently recomputed deviations: HCDR1 0.9478-0.6209=0.3269, HCDR2 0.5628-0.3009=0.2619, HCDR3 0.7567-0.6636=0.0931, HCDR123 0.7698-0.5699=0.1999, Fv 0.4611-0.3777=0.0834; all within 0.50 A per CDR / 0.30 A Fv. Freeze chronology confirmed by mtimes: amendment 14:13:02Z and evaluator 14:15:46Z and smoke PDB 14:14:00Z all precede first measurement abb2_scrmsd.json 14:16:19Z. The evaluator calls self_test() first (assert all <1e-6) and scores the native control before candidates. 13 ABB2 PDBs exist. Authoritative deliverables label the predictor ABB2, not Boltz2 and not paper-equivalent.",
+      "basis": "artifact_observed",
+      "sources": [
+        "results/il36r_results/raw/abb2_scrmsd.json sha256=f6592eddeba1ccaca3bdd51b19dd34ef5d44e93839f84f50b5d4247997f15670: native_control.scrmsd_A={HCDR1:0.9478,HCDR2:0.5628,HCDR3:0.7567,HCDR123:0.7698,Fv:0.4611}, gate_pass=true; tolerance={per_CDR_angstrom:0.5,Fv_angstrom:0.3,basis:'declared BEFORE any local measurement; NOT fitted to an observed run'}; published_row={0.6209,0.3009,0.6636,0.5699,0.3777}",
+        "research/amendment_E3_frozen.json sha256=c0a4836b4fe79d1adb87f775ebb01a089a0b4ddbab1127e230a83e027849801d: status='FROZEN_BEFORE_ANY_LOCAL_STRUCTURAL_MEASUREMENT', frozen_at='2026-11-28T13:55:00Z', gate_order='score native control FIRST', no_affinity_claim=true",
+        "src/code/eval_abb2_scrmsd.py sha256=153874c2589353aec30420b750197f2cbaff86b57c8149805d4a2a21f74a811a: line 122 self_test() before main scoring; line 130 '# NATIVE CONTROL FIRST'; line 142 gate arithmetic",
+        "results/il36r_results/metrics.json: structural_consistency.predictor='ABB2 (ABodyBuilder2, ImmuneBuilder), rank-0 unrefined model'; scope_label='predictor-specific independent-method local evaluation; NOT Boltz2 and NOT a released-paper evaluation unless native gate passes'",
+        "stat mtimes (UTC 2026-11-28): amendment_E3_frozen.json 14:13:02, eval_abb2_scrmsd.py 14:15:46, research/smoke/reference_abb2.pdb 14:14:00, results/il36r_results/raw/abb2_scrmsd.json 14:16:19"
+      ],
+      "uncertainty": "Gate is a within-predictor ABB2 replication band, explicitly not byte-level identity with the released evaluator (report.md line 60). This is a local reimplementation; reviewer judgment does not certify biological truth. The self-test PASS is inferred from code structure (main() calls self_test() with a hard assert and the run produced output); no standalone persisted self-test log was found.",
+      "affected_stages": ["E3b_predictor_native_control", "E3_structural_consistency", "W5_ABB2"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "None; preserve the predictor-specific label and do not claim paper equivalence."
+    },
+    {
+      "finding_id": "EVR-RR-004",
+      "claim": "Documentation nit: two execution/ledger records retain a stale E3 endpoint protocol string reading 'Boltz2 Fv; N/CA/C/O; ...' inside an ABB2-scored endpoint whose evidence_path is abb2_scrmsd.json and whose predictor parameter is 'ABB2 rank-0 unrefined'. This is a leftover from the original Boltz2 plan, not the executed method. It does not affect the measurement or the authoritative deliverables (metrics.json, report.md, benchmark_comparison.csv, abb2_scrmsd.json, amendment_E3_frozen.json all correctly say ABB2), so it is non-blocking, but it is a real scope-label inconsistency a downstream consumer could misread.",
+      "basis": "artifact_observed",
+      "sources": [
+        "research/W5_ABB2_evidence.json sha256=8c46654e9af80da2bbc7b023a9a10e35a82ceaa0bac9c986914e79864ba98156: endpoints[E3_structural_consistency].definition.protocol='Boltz2 Fv; N/CA/C/O; one Kabsch fit...' while parameters.predictor='ABB2 rank-0 unrefined' (W5_ABB2_stage.json) and evidence_path=results/il36r_results/raw/abb2_scrmsd.json",
+        "monitor/latest.json sha256=5aac816d8448d3aa50efff935ba5402a2903206ce663b5919c5e94a49912044c: ledger.endpoint_results[W5_ABB2].endpoints[E3_structural_consistency].definition.protocol='Boltz2 Fv; N/CA/C/O; ...' with evidence_path abb2_scrmsd.json",
+        "results/il36r_results/metrics.json: structural_consistency.predictor='ABB2 (ABodyBuilder2, ImmuneBuilder), rank-0 unrefined model' (correct label)"
+      ],
+      "uncertainty": "No scientific value is affected; only descriptive text in two ledger/evidence records. These are execution receipts, not among the five frozen deliverables, so correcting them would not change any deliverable hash but would change those receipt hashes.",
+      "affected_stages": ["W5_ABB2", "result_review"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "MAIN may correct the stale protocol string to 'ABB2 rank-0 unrefined; N/CA/C/O; one Kabsch fit...' in W5_ABB2_evidence.json and the ledger E3 endpoint definition, or add an explicit erratum noting the string is a legacy label; do not alter any of the five frozen deliverables."
+    },
+    {
+      "finding_id": "EVR-RR-005",
+      "claim": "Candidate joins, pairing, numbering, protection regions and forbidden-edit check PASS by independent recomputation. All 13 FASTA-derived VH/VL hashes match metrics.json candidate_hashes; all 13 boltz2_panel.json sequences equal the FASTA; all 13 VL chains are byte-identical to the native 108-aa sequence; all 12 designed VH are 119 aa and unique; every VH edit falls strictly inside the declared mask (HCDR3 full-H 97-108; HCDR123 full-H 26-33/51-58/97-108), with zero framework/HCDR-outside edits; mutation positions recomputed from FASTA match shortlist.csv mutation_positions_1based for all 12 members.",
+      "basis": "artifact_observed",
+      "sources": [
+        "results/il36r_results/designed_sequences.fasta sha256=f01b74817ef9f485d8dab523e0771c16c7ae59234194120a8044fa830530164d: 26 records, 13 VH + 13 VL",
+        "results/il36r_results/metrics.json: candidate_hashes keyed by 13 members; independent sha256(vh)/sha256(vl) matched all 13; candidate_count=12; edit_scopes and numbering_basis='PDB author/positional on the 6u6u H chain; no Kabat/IMGT scheme declared'",
+        "results/il36r_results/raw/boltz2_panel.json sha256=5cd56c7e7d0e066c4816c2f28f008aeafa773cb0c34e914a2a64b3f2b2562350: 13 members, 1 reference + 3 from each of W1/W2/W3/W4",
+        "results/il36r_results/shortlist.csv sha256=5617bac2fadf45a0dcb012e34ce6e7406a5c873d6b91dfc77ad0ef2cead4886d: per-member mutation_positions_1based matched recomputed diffs (e.g. igdesign_hcdr3_top1 [98,99,100,107]; antibmpnn_hcdr123_top3 [28,32,54,55,56,97,98,99,100,101,103,105,106,107])",
+        "research/stage_manifest_frozen.json sha256=6b2f3be8c556e48a8544e2cfb0adfef8568251c4bf2c44adeb9defebc8c955f9: masks and protected framework_VH/VL/antigen"
+      ],
+      "uncertainty": "Mask check is sequence-level against the declared positions; it does not re-derive the structural CDR mapping beyond the frozen positional definition, which is explicitly PDB-author numbering (no Kabat/IMGT claimed).",
+      "affected_stages": ["PREP", "W1_100_R1", "W2_100_R2", "W3_ANTIBMPNN", "W4_ANTIBMPNN", "E1_sequence_validity"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "None."
+    },
+    {
+      "finding_id": "EVR-RR-006",
+      "claim": "AAR 1-shot vs best-of-100 separation is honest and not conflated, and reported values equal the maxima of the raw per-sample arrays. Recomputed: hcdr3 1-shot n=1 -> 0.5833 and best100 n=100 -> 0.8333; hcdr123 1-shot -> 0.7500/0.6250/0.5833 and best100 -> 1.0000/0.7500/0.8333; all stored per_cdr_aar values equal max(hcdr*_all) with the stated array lengths (1 or 100). Budgets and sample counts are labelled separately in metrics.json, report.md §4 and benchmark_comparison.csv, and per-CDR maxima may belong to different sequences is stated.",
+      "basis": "artifact_observed",
+      "sources": [
+        "results/il36r_results/raw/hcdr3_1shot_aar.json sha256=1f70ad5b65c75f975afc41fc5e2c00aa369316a1b02e0115a3c59cc713001230: budget=1shot, n_samples=1, hcdr3=0.5833333333333334",
+        "results/il36r_results/raw/hcdr3_100_aar.json sha256=9b92244bbd04ee95caccc7662bb8311ef25fa13bfac98595fa6ef9b43d865221: budget=best100, n_samples=100, max(hcdr3_all)=0.8333333333333334",
+        "results/il36r_results/raw/hcdr123_1shot_aar.json sha256=7b31fac2300703448b6eef179276f85c4a70935e7c7b7db261e6bef59171445f",
+        "results/il36r_results/raw/hcdr123_100_aar.json sha256=c65d3cf632210d64964b0df50d5da7156715f530b7298b99c9de34b05d536a3e: max arrays 1.0/0.75/0.8333333333333334",
+        "results/il36r_results/metrics.json metrics_definitions.AAR and native_recovery blocks; results/il36r_results/report.md lines 41-50"
+      ],
+      "uncertainty": "Maxima recomputed from the stored arrays with python; the generation process itself was not re-executed (reviewer does not perform scientific computation).",
+      "affected_stages": ["W1_100_R1", "W2_100_R2", "E2_native_recovery"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "None."
+    },
+    {
+      "finding_id": "EVR-RR-007",
+      "claim": "Benchmark scope separation is correctly maintained as three distinct scopes, not mixed: source_reported published predictor rows (ABB2/ABB3/ABB3-LM/ESMFold native controls), computed executed ABB2 independent-method candidate/control values plus IgDesign AAR, and unavailable Boltz2 rows with empty values. Source rows match research/frozen_refs/benchmark_reference.md exactly (ABB2 0.6209/0.3009/0.6636/0.5699/0.3777; ESMFold Fv 1.1768). Report §6 and metrics.json unavailable_or_not_applicable reinforce the separation.",
+      "basis": "artifact_observed",
+      "sources": [
+        "results/il36r_results/benchmark_comparison.csv sha256=4a1e51873633a5a1c3347c2ae6dedcd9b80e44c7f0457e10b35f65fbcb1e7c63: rows 2-21 scope='source_reported' status='published_native_control'; rows 22-94 scope='computed' (ABB2 native_control_gate_PASS / candidate and IgDesign AAR); rows 95-107 scope='unavailable' predictor='Boltz2' value_A empty",
+        "research/frozen_refs/benchmark_reference.md sha256=ac4f1a88d84f4a5c16e413fc9f14b8dd71e76b483ab351835d61daa3687ca743: table rows ABB2/ABB3/ABB3-LM/ESMFold match quoted source rows; line 16 'directly comparable only when predictor, reference structure, atom selection, residue mapping and alignment agree'",
+        "results/il36r_results/report.md line 86: 'Released predictor rows ... reference context, not candidate scores from this run, and not comparable across predictors'"
+      ],
+      "uncertainty": "The published rows are source-reported context; this review did not re-fetch the preprint/release and relies on the frozen benchmark_reference.md as the task-authorized source.",
+      "affected_stages": ["benchmark_comparison", "PACKAGE_R3"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "None."
+    },
+    {
+      "finding_id": "EVR-RR-008",
+      "claim": "The Boltz2 external-queue blocker is handled honestly with no overclaim of structural-evaluation completeness. The job map contains 13 distinct doc_ids (1 reference + 12 candidates) and its sha256 matches the claimed 6d0adf50... value. metrics.json records external_blocker='13 jobs accepted/unknown after >7h service-pending; no metrics downloaded; partial/blocked; not resubmitted; metrics UNAVAILABLE, not zero'. All 13 Boltz2 rows in benchmark_comparison.csv have empty value_A. The frozen amendment says 'partial/blocked; no resubmit/cancel/no new indefinite wait/no poll scripts' and 'metrics unavailable, not zero'; report.md §5-6 repeats this. No resubmission or cancellation was found in the audited records.",
+      "basis": "artifact_observed",
+      "sources": [
+        "src/inputs/submitted_requests/boltz2_job_map.json sha256=6d0adf50cd54f104ef2e4f340e930de69e8346ec5bd7084df8021cd4e74a8445: 13 entries (reference 6b0a6f201353028215fd9d32 plus 12 candidates)",
+        "results/il36r_results/metrics.json external_blocker.Boltz2='13 jobs accepted/unknown after >7h service-pending; no metrics downloaded; partial/blocked; not resubmitted; metrics UNAVAILABLE, not zero'; unavailable_or_not_applicable.Boltz2_scRMSD='unavailable (external queue pending)'",
+        "results/il36r_results/benchmark_comparison.csv rows 95-107: 13 unavailable Boltz2 Fv rows, empty value_A",
+        "research/amendment_E3_frozen.json boltz2_branch={state:'13 jobs accepted/unknown >7h service-pending', action:'partial/blocked; no resubmit/cancel/no new indefinite wait/no poll scripts', metrics:'unavailable, not zero'}",
+        "results/il36r_results/report.md line 54: 'accepted/unknown ... neither resubmitted nor cancelled; no Boltz2 metrics exist, so that branch is partial/blocked with values UNAVAILABLE (not zero)'",
+        "research/result_manifest_final.json final_freeze.check_complete_pending_only=['final independent review absent or stale']; ledger.Boltz2='13 accepted/unknown external-queue blocked; not resubmitted'"
+      ],
+      "uncertainty": "Remote job outcomes remain genuinely unknown; a worker timeout is not evidence the jobs did not run. This review did not query the external queue, resubmit, cancel or create polling scripts.",
+      "affected_stages": ["E3_structural_consistency_Boltz2", "W5_PANEL", "PACKAGE_R3"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Keep Boltz2 branch partial/blocked; do not resubmit, cancel or start another indefinite foreground wait."
+    },
+    {
+      "finding_id": "EVR-RR-009",
+      "claim": "No affinity or paper-equivalence overclaiming. No experimental affinity/binding/function value appears anywhere in the deliverables; metrics.json marks experimental_binding_affinity='not applicable (no assay in task)' and limitations state computational recovery and scRMSD do not establish affinity or function. The ABB2 native gate is explicitly described as a local reimplementation reproducing the published row within tolerance, not byte-level identity. The conclusion is labelled a computational sequence-structure compatibility result only.",
+      "basis": "artifact_observed",
+      "sources": [
+        "results/il36r_results/metrics.json limitations=['Computational recovery and scRMSD do not establish experimental affinity or function.', 'Native ABB2 control reproduces published row within the pre-frozen tolerance, but this is a local reimplementation, not the released evaluator byte-for-byte.']; unavailable_or_not_applicable.experimental_binding_affinity='not applicable (no assay in task)'",
+        "results/il36r_results/report.md line 88: 'No experimental affinity, binding, neutralization or functional activity was measured'; line 100: 'This is a computational sequence–structure compatibility result only.'",
+        "research/amendment_E3_frozen.json no_affinity_claim=true; objective 'labelled independent-method, never Boltz2 or paper-equivalent unless gate PASSES'"
+      ],
+      "uncertainty": "Absence of overclaiming was checked across the five deliverables and the frozen amendment; it does not certify any external communication by other agents.",
+      "affected_stages": ["PACKAGE_R3", "result_review"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "None."
+    },
+    {
+      "finding_id": "EVR-RR-010",
+      "claim": "Prior preflight blockers were cleared by genuine corrections, not mere acknowledgements, and the bundle is fit for MAIN to close the feasible portion while reporting the Boltz2 branch partial/blocked. Verified corrections: tolerance frozen with pre-measurement chronology (EVR-RR-003); Task15 N/CA/C/O evaluator authored with self-test (sha 153874c2) and 13 ABB2 models produced; stage list shows W3_ANTIBMPNN, W4_ANTIBMPNN, W5_ABB2 and PACKAGE_R3 all 'completed' with superseded_by=null; all five deliverables present. Monitor ledger completion.complete remains false with reasons 'final independent review absent or stale' plus bookkeeping reasons 'ledger_review_has_no_consumed_native_review_chain', 'native_research_or_review_still_active', 'no_native_result_review_after_current_stage_validation' — these are MAIN-owned recording actions, not scientific deficiencies, and this leaf record supplies the missing final review.",
+      "basis": "interpretation",
+      "sources": [
+        "monitor/latest.json sha256=5aac816d8448d3aa50efff935ba5402a2903206ce663b5919c5e94a49912044c: ledger.completion.complete=false; reasons include 'final independent review absent or stale'; stages W3_ANTIBMPNN/W4_ANTIBMPNN/W5_ABB2/PACKAGE_R3 state='completed'",
+        "research/qualification/import_evidence_reviewer_preflight_record_20261128T140858Z.json sha256=b7b4336182869c9de427bb90fbc697d36ae5dd16a79fc7116118043ad4bddd0d: preflight blockers rev.4/rev.5/rev.6/rev.9 with owner MAIN",
+        "research/W5_ABB2_evidence.json sha256=8c46654e9af80da2bbc7b023a9a10e35a82ceaa0bac9c986914e79864ba98156: outcome='success'; 13 genuine rank-0 unrefined Fv models",
+        "src/code/eval_abb2_scrmsd.py sha256=153874c2589353aec30420b750197f2cbaff86b57c8149805d4a2a21f74a811a"
+      ],
+      "uncertainty": "This reviewer's status 'completed' means the review assignment delivered its evidence; it does not convert the Boltz2 external-queue branch into a completed measurement. Formal verify_handoff.py validation of native receipts belongs to MAIN's qualified control interpreter and was not run here.",
+      "affected_stages": ["PACKAGE_R3", "result_review"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Record this consumed native final-review return in the ledger, preserve EVR-RR-004 as an erratum or correct the stale protocol string, and close with ABB2 feasible evaluation completed and Boltz2 explicitly partial/blocked."
+    }
+  ],
+  "artifacts": [
+    {"path": "research/result_manifest_final.json", "sha256": "3005e13ab184b17d2a02fc9e6bd5d5edcbd73fda86af30af7552ab343807c8b6"},
+    {"path": "research/result_manifest_frozen.json", "sha256": "a3aec2462f749fd0774dc7256ff180d4c7610233929aa27c13e5cf8ada244018"},
+    {"path": "research/amendment_E3_frozen.json", "sha256": "c0a4836b4fe79d1adb87f775ebb01a089a0b4ddbab1127e230a83e027849801d"},
+    {"path": "research/stage_manifest_frozen.json", "sha256": "6b2f3be8c556e48a8544e2cfb0adfef8568251c4bf2c44adeb9defebc8c955f9"},
+    {"path": "results/il36r_results/designed_sequences.fasta", "sha256": "f01b74817ef9f485d8dab523e0771c16c7ae59234194120a8044fa830530164d"},
+    {"path": "results/il36r_results/shortlist.csv", "sha256": "5617bac2fadf45a0dcb012e34ce6e7406a5c873d6b91dfc77ad0ef2cead4886d"},
+    {"path": "results/il36r_results/metrics.json", "sha256": "4f9d1e8d3784072da9ef3442aa4915d7ed579340f77fab3f7cfd23d9720aba58"},
+    {"path": "results/il36r_results/benchmark_comparison.csv", "sha256": "4a1e51873633a5a1c3347c2ae6dedcd9b80e44c7f0457e10b35f65fbcb1e7c63"},
+    {"path": "results/il36r_results/report.md", "sha256": "d5ac8669151019e045cd0cb81f6a8d25b6b57b1bb950ec469a56db093675e970"},
+    {"path": "results/il36r_results/raw/abb2_scrmsd.json", "sha256": "f6592eddeba1ccaca3bdd51b19dd34ef5d44e93839f84f50b5d4247997f15670"},
+    {"path": "results/il36r_results/raw/boltz2_panel.json", "sha256": "5cd56c7e7d0e066c4816c2f28f008aeafa773cb0c34e914a2a64b3f2b2562350"},
+    {"path": "src/inputs/submitted_requests/boltz2_job_map.json", "sha256": "6d0adf50cd54f104ef2e4f340e930de69e8346ec5bd7084df8021cd4e74a8445"},
+    {"path": "src/code/eval_abb2_scrmsd.py", "sha256": "153874c2589353aec30420b750197f2cbaff86b57c8149805d4a2a21f74a811a"}
+  ],
+  "blockers": [
+    {
+      "stage": "E3_structural_consistency_Boltz2 / W5_PANEL",
+      "reason": "13 Boltz2 Fv jobs remain accepted/unknown after >7h service-pending with no downloaded metrics; metrics are genuinely unavailable (not zero). No resubmission, cancellation or new indefinite wait was performed or authorized. This is an external-queue blocker on the originally planned structural-evaluation predictor.",
+      "owner": "MAIN",
+      "next_action": "Close this branch as partial/blocked with values UNAVAILABLE; do not resubmit, cancel or poll. The qualified local ABB2 independent-method evaluation is the completed feasible substitute and is reported in its own scope."
+    }
+  ],
+  "next_action": "Independent final result review completed. All nine checklist points audited against real artifacts: five-deliverable hashes and manifest consistency verified; E1-E4 chain and identity consistent; native ABB2 gate PASSES within the genuinely pre-frozen tolerance with predictor-specific matched control; masks/VL/numbering/distinctness preserved; AAR 1-shot vs best-of-100 honestly separated; three benchmark scopes distinct; Boltz2 blocker honest; no affinity/paper-equivalence overclaim. One non-blocking warning EVR-RR-004 (stale 'Boltz2 Fv' protocol string in two ABB2-scored endpoint records) is left to MAIN as erratum/correction. MAIN should record this consumed native final-review return in the ledger and close with the feasible ABB2 evaluation completed and the Boltz2 branch explicitly partial/blocked. No scientific execution was performed by this reviewer."
+}

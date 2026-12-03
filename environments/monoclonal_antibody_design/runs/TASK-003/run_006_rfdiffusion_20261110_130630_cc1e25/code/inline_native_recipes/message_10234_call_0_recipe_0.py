@@ -1,0 +1,3 @@
+from sci_tools import terminal
+cmd="python3 - <<'PY'\nimport urllib.request,json\nbase='https://api.github.com/repos/TencentAI4S/tfold/git/trees/7de0a752edf6f2e71a7fc953710f49ae9dea2dee?recursive=1'\ndata=json.load(urllib.request.urlopen(base,timeout=60))\nfor x in data.get('tree',[]):\n p=x['path'].lower()\n if any(k in p for k in ['benchmark','designab','sabadab','pd1','pd-1','test','eval','data']): print(x['path'])\nprint('truncated',data.get('truncated'),'count',len(data.get('tree',[])))\nPY"
+r=terminal(cmd,timeout=120); print(r['output'])

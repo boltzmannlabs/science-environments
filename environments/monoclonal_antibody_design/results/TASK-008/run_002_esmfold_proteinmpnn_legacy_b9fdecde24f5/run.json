@@ -1,0 +1,143 @@
+{
+  "status": "completed",
+  "lineage": {
+    "parent": null,
+    "retry_of": null,
+    "source_runs": [
+      "run_001_antibmpnn_matched"
+    ],
+    "relationship": "Shared evaluation of recorded source-run candidates"
+  },
+  "paths": {
+    "src": "runs/TASK-008/run_002_esmfold_proteinmpnn_legacy_b9fdecde24f5",
+    "results": "results/TASK-008/run_002_esmfold_proteinmpnn_legacy_b9fdecde24f5",
+    "runs": "runs/TASK-008/run_002_esmfold_proteinmpnn_legacy_b9fdecde24f5"
+  },
+  "preparation": {
+    "description": "The six selected sequences from run_001 and its native reference, each a 241-residue VH–linker–VL scFv. This run evaluates the supplied panel without generating new designs.",
+    "original_configuration": "@run/inputs/execution_records/full_config.json",
+    "submitted_requests": "@run/inputs/submitted_requests"
+  },
+  "stages": [
+    {
+      "purpose": "Prepare panel",
+      "state": "completed",
+      "tools": [
+        {
+          "name": "Saved FASTA and run_001 shortlist",
+          "outputs": {
+            "recorded_result": "7 sequences"
+          }
+        }
+      ],
+      "depends_on": []
+    },
+    {
+      "purpose": "Predict scFv structures",
+      "state": "completed",
+      "tools": [
+        {
+          "name": "ESMFold",
+          "outputs": {
+            "recorded_result": "7 accepted single-chain models"
+          }
+        }
+      ],
+      "depends_on": [
+        "Prepare panel"
+      ]
+    },
+    {
+      "purpose": "Score sequences",
+      "state": "completed",
+      "tools": [
+        {
+          "name": "ProteinMPNN score-only on each sequence’s own ESMFold backbone",
+          "outputs": {
+            "recorded_result": "Negative log likelihood; lower is preferred"
+          }
+        }
+      ],
+      "depends_on": [
+        "Predict scFv structures"
+      ]
+    },
+    {
+      "purpose": "Summarize",
+      "state": "completed",
+      "tools": [
+        {
+          "name": "Whole-scFv confidence and sequence properties",
+          "outputs": {
+            "recorded_result": "Seven-row metrics table"
+          }
+        }
+      ],
+      "depends_on": [
+        "Score sequences"
+      ]
+    }
+  ],
+  "outputs": {
+    "metrics": "results/TASK-008/run_002_esmfold_proteinmpnn_legacy_b9fdecde24f5/metrics.csv",
+    "benchmark_comparison": "results/TASK-008/run_002_esmfold_proteinmpnn_legacy_b9fdecde24f5/benchmark_comparison.csv",
+    "sequences": "results/TASK-008/run_002_esmfold_proteinmpnn_legacy_b9fdecde24f5/sequences.fasta",
+    "structures": "results/TASK-008/run_002_esmfold_proteinmpnn_legacy_b9fdecde24f5/structures",
+    "raw": "results/TASK-008/run_002_esmfold_proteinmpnn_legacy_b9fdecde24f5/raw"
+  },
+  "outcome": {
+    "evaluated": 7,
+    "reference_plddt": 85.4,
+    "reference_mpnn": 1.4692,
+    "best_plddt": "cet_008_r1_s02",
+    "best_mpnn": "cet_008_r1_s18",
+    "summary": "Candidate ESMFold pLDDT 85.07–85.84; reference 85.40. Lowest candidate own-backbone ProteinMPNN NLL: cet_008_r1_s18, 1.4510; reference 1.4692."
+  },
+  "artifact_links": {
+    "report": "results/TASK-008/run_002_esmfold_proteinmpnn_legacy_b9fdecde24f5/scientific_report.md",
+    "metrics": "results/TASK-008/run_002_esmfold_proteinmpnn_legacy_b9fdecde24f5/metrics.csv",
+    "sequences": "results/TASK-008/run_002_esmfold_proteinmpnn_legacy_b9fdecde24f5/sequences.fasta",
+    "benchmark_comparison": "results/TASK-008/run_002_esmfold_proteinmpnn_legacy_b9fdecde24f5/benchmark_comparison.csv",
+    "structures": "results/TASK-008/run_002_esmfold_proteinmpnn_legacy_b9fdecde24f5/structures",
+    "raw": "results/TASK-008/run_002_esmfold_proteinmpnn_legacy_b9fdecde24f5/raw",
+    "candidates": "results/TASK-008/run_002_esmfold_proteinmpnn_legacy_b9fdecde24f5/candidates.csv",
+    "shortlist": "results/TASK-008/run_002_esmfold_proteinmpnn_legacy_b9fdecde24f5/shortlist.csv",
+    "workflow": "@run/workflow.md"
+  },
+  "evidence": {
+    "tool_details": "@git/d4bca533df5f68e30a0b832bc71be8ea5ff24840",
+    "logs": [
+      "@run/logs/agent_scientist_log.md",
+      "@run/logs/execution_summary.md"
+    ],
+    "usage_basis": "Approximate (~) per-run share of the session LLM usage recorded by the hosting chat; exact per-run token split was not instrumented. Chat totals differ from per-run attribution.",
+    "agent_config_file": "config/tasks/TASK-008/run_002_esmfold_proteinmpnn_legacy_b9fdecde24f5.json",
+    "agent_config_sha256": "38e30dfc3ff9a5570f22b04d514e439590144154f1bef9e66ebba0790de0c388",
+    "full_config": "@git/cf3dc8f2d3906ca1b138a392bee7b1c4c1a18656",
+    "full_config_sha256": "932edec7d80de62ddeaf548a79f04e73c8f4f66bcd99ea004a20a5180dacda59",
+    "activity_log": "@run/logs/agent_scientist_log.md",
+    "execution_summary": "@run/logs/execution_summary.md",
+    "run_files_inventory": "@git/2fe1259b90eadde4892c0b64a70ad40adf324e5d",
+    "log_semantics": "Retrospective scientific summaries of the retained completed execution; no reconstructed timestamps.",
+    "public_documentation": "Methods and logs summarize the final saved scientific execution. Signed download query strings and superseded operational/layout copies are omitted."
+  },
+  "task_id": "TASK-008",
+  "run_id": "run_002_esmfold_proteinmpnn_legacy_b9fdecde24f5",
+  "workflow_id": "Benchmark-matched open-source evaluation: ESMFold pLDDT + ProteinMPNN score (recorded fallback lane)",
+  "environment_id": "monoclonal_antibody_design",
+  "migration": {
+    "environment_path_before": "environments/antibody_design",
+    "environment_path_after": "environments/monoclonal_antibody_design",
+    "scientific_data_recomputed": false,
+    "canonical_run_record": "runs/task_008_egfr_scfv_design/run_002_esmfold_proteinmpnn_evaluation/run.json"
+  },
+  "agent_settings": "config/tasks/TASK-008/run_002_esmfold_proteinmpnn_legacy_b9fdecde24f5.json",
+  "config_id": "TASK-008/run_002_esmfold_proteinmpnn_legacy_b9fdecde24f5",
+  "started_at": "2026-11-14T11:08:11.043153Z",
+  "completed_at": "2026-11-16T22:40:19.800603Z",
+  "timing": {
+    "estimated": true,
+    "basis": "estimated_from_related_chats",
+    "scope": "Low-confidence archive-time reference using median same-task chat bounds; no originating chat is established and this does not establish this legacy workflow's actual execution date or duration."
+  }
+}

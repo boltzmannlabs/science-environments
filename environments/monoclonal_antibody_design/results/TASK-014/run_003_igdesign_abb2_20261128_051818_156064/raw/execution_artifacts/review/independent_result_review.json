@@ -1,0 +1,130 @@
+{
+  "reviewer": "monoclonal-evidence-reviewer-v2",
+  "task_id": "TASK14",
+  "run_id": "run_001_subagent_20261128T051639Z",
+  "phase": "result_review",
+  "phase_root": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z",
+  "native_run_id": "sa-0-80504105",
+  "verdict": "accept_with_notes",
+  "scientific_execution_performed": false,
+  "review_basis": "Independent recomputation of sha256 over frozen bytes and independent arithmetic/logic checks. No model, prediction, benchmark or upload was launched. No frozen file was edited or rehashed to make a check pass.",
+  "computed_hashes": {
+    "review/phase_manifest.json": "2777abe7fe9e4abe6d47ace115f788e01d1b7db25502f69e547ec55a3c1621ca",
+    "results/fxi_results/designed_sequences.fasta": "205f60b1b6c4cf347e5be64efbb57d8e53125cefd2571a0b798929927915c9dc",
+    "results/fxi_results/shortlist.csv": "2c5a0509a43a081f453734062ca227865d8dd33f5d00ecffe4b24293a1343a5c",
+    "results/fxi_results/metrics.json": "bc5cbc1a0566d14bfa320917c34dbc060c047e34e6cbf2c7994a092ef200658b",
+    "results/fxi_results/benchmark_comparison.csv": "dc0933e59f56b6099b5e1eea53238b57fda2ec09fe0c3f0cfb3dae98e43c0e09",
+    "results/fxi_results/report.md": "d64ea8aab94330387cb4cb8346aa9284d657a16ad159f0bdd17c9e33fa74a80e",
+    "results/scrmsd_6hhc_phase.json": "26cd2c9343ad485bce2a2c870565947529e0ec20a976cdb3fe111c0861b5f1ed",
+    "results/panel_phase.json": "5449e12644f80fc627a5f7e5d1c991cf053b1c255d461e99df6add5d68611d12",
+    "src/results/control_checks.json": "cdb022e06aad2a9dbd6426f3385c511bb8ad9548823307fdb3f28e883a0c309d",
+    "configs/phase_plan.json": "2b4df34f2f9981c94d56a024795e218dfcc9de71bb6cb07b27b18c8caeba77fd",
+    "configs/freeze_timestamp_erratum.json": "78a2b662393a990b942e3df8acb9d1385049a7f40fb6eccae5e1d9a71151d8b6"
+  },
+  "manifest_recorded_fields": {
+    "plan_sha256": "203c5bbce16e468d18c65aac814bdb126e2d1497c976f1e8b7664f23243eb360",
+    "results_sha256": "33e3f91bf5a4b56d88e0336f6ca0c7170214278d506c5660acfae4e6ee8fb504"
+  },
+  "items": [
+    {
+      "item": 1,
+      "topic": "All manifest hashes and composite fields",
+      "outcome": "pass",
+      "evidence": "Recomputed sha256 for phase_manifest.json itself and all 10 files in its files map. Manifest self-hash = 2777abe7... equals the frozen-contract value. Every file hash matches both the manifest record and the frozen-contract value (10/10). Note: the recorded composite fields plan_sha256 (203c5bbc...) and results_sha256 (33e3f91b...) could not be independently re-derived from the granted frozen bytes: a probe of canonical-JSON plan variants, all 1024 subsets of the 10 files under four concatenation schemes, and simple per-file identities produced neither digest. plan_sha256 is internally consistent: it appears verbatim in configs/freeze_timestamp_erratum.json:authoritative_timestamps.plan_sha256 and is distinct from the phase_plan.json file hash (2b4df34f...), indicating a plan-identity digest whose defining source event file (actual-plan-freeze-events.json) is not among the granted artifacts. This is a documentation/derivation limitation only; it does not affect per-file integrity, which is fully validated.",
+      "paths": [
+        "review/phase_manifest.json",
+        "review/phase_manifest.json files map (10 files)",
+        "configs/freeze_timestamp_erratum.json"
+      ],
+      "pass": true
+    },
+    {
+      "item": 2,
+      "topic": "Calculator controls and frozen tolerances",
+      "outcome": "pass",
+      "evidence": "control_checks.json: rigid-only max_abs = 8.80145014160287e-15 A (~8.8e-15), within tol 1e-6. Independently computed 7/sqrt(13) = 1.9414506867883021, exactly equal to expected_hcdr3_rmsd; observed hcdr3 = 1.9414506867883026 (abs error 4.44e-16 <= 1e-6). framework_rmsd = 4.44939890824852e-15 <= 1e-12. sequence_chain_echo: n_chains=2, A=120, B=107, heavy_seq_matches_panel=true, light_seq_matches_panel=true. tolerances_frozen present with note 'No threshold retuning after observing native/candidate values.' disposition_legacy_bench_005_008 records the pure-rigid nonzero-RMSD claim as mathematically wrong (~0 after Kabsch), legacy artifact preserved unchanged, superseded for this phase only. Identical control/tolerance values appear in results/scrmsd_6hhc_phase.json.",
+      "paths": [
+        "src/results/control_checks.json",
+        "results/scrmsd_6hhc_phase.json"
+      ],
+      "pass": true
+    },
+    {
+      "item": 3,
+      "topic": "Arm A blind / Arm B parent-aware scope labels",
+      "outcome": "pass",
+      "evidence": "Across all 21 candidates in scrmsd_6hhc_phase.json, every ALT_A_RESELECT candidate carries exactly 'min summed independent CDR CE, deterministic row-ID tie-break; evaluator-only AAR' (blind deterministic row-ID, evaluator-only AAR), and every ALT_B_PARENTAWARE candidate carries exactly 'PARENT-AWARE OPTIMIZATION: lower parent Hamming tie-break (known-parent objective; NOT blind reconstruction)'. Programmatic label check found zero swaps/conflations (no PARENT-AWARE on an A candidate, no deterministic-row-ID blind label on a B candidate). panel_phase.json, shortlist.csv and phase_plan.json:selection_scope corroborate the same labels.",
+      "paths": [
+        "results/scrmsd_6hhc_phase.json",
+        "results/panel_phase.json",
+        "results/fxi_results/shortlist.csv",
+        "configs/phase_plan.json"
+      ],
+      "pass": true
+    },
+    {
+      "item": 4,
+      "topic": "Experimental 6HHC matched scoring and honest negative",
+      "outcome": "pass",
+      "evidence": "protocol: reference 'EXPERIMENTAL 6HHC Fv CA (rcsb_6hhc_raw.pdb)', fit 'single Kabsch on 198 framework CA, no regional refit', atoms CA, units angstrom, value_class executed_computed. native phase_native Fv = 0.8405489281921306 A; best designed Fv = 0.8643278092175416 A (altA_hcdr3_r065, ALT_A_RESELECT). Minimum design Fv over all 20 designed candidates = 0.8643... A > native 0.8405... A; zero candidates beat native. manifest expected.beats_native=false; shortlist beats_native_fv=False with exclusion reason 'whole-Fv RMSD >= native control (valid negative)'. protocol.not_improvement_oracle note present. No threshold/gate relaxed; no search repeated to force a pass.",
+      "paths": [
+        "results/scrmsd_6hhc_phase.json",
+        "results/fxi_results/shortlist.csv",
+        "results/fxi_results/metrics.json",
+        "review/phase_manifest.json"
+      ],
+      "pass": true
+    },
+    {
+      "item": 5,
+      "topic": "Prior predicted-native and published ABB2 values scoped non-comparable",
+      "outcome": "pass",
+      "evidence": "New results/fxi_results/benchmark_comparison.csv: published ABB2 positive-control rows carry comparator_label 'non_comparable' with note 'different predictor/reference/fit; context only'; all prior_run_computed rows carry comparator_label 'non_comparable' with note 'prior run used predicted-native self reference, not experimental 6HHC'. New report.md: prior ABB3-vs-predicted-native best Fv 0.0000 A is 'NON-COMPARABLE to these experimental-geometry values. Published ABB2 values are context only.' Prior-run metrics.json protocol.non_comparable lists published ABB2/ABB3/ABB3-LM/ESMFold, pending Boltz2 and 6HHC crystal; prior report.md calls values 'ABB3-local computed values, NOT Boltz2 and NOT paper-equivalent'; prior scrmsd_abb3_local.json reference is 'ABB3 prediction of unmodified Osocimab Fv (G1 freeze)' with self_check 0.0. No predicted-native or ABB2 value is used as an improvement oracle.",
+      "paths": [
+        "results/fxi_results/benchmark_comparison.csv",
+        "results/fxi_results/report.md",
+        "run-root/fxi_results/metrics.json",
+        "run-root/fxi_results/report.md",
+        "run-root/results/scrmsd_abb3_local.json"
+      ],
+      "pass": true
+    },
+    {
+      "item": 6,
+      "topic": "15 original Boltz2 jobs accepted/unknown with no invented values",
+      "outcome": "pass",
+      "evidence": "inputs/execution_records/boltz2_doc_ids.json has panel_size 15 and exactly 15 doc_ids. execution/G1_freeze_abb3_local.json records 'Boltz2 jobs accepted/unknown; no resubmit, cancel, poll script, or indefinite foreground wait'. New results/fxi_results/metrics.json boltz2_pending = {n_jobs:15, status:'accepted_unknown', no_values:true}. Prior benchmark_comparison.csv row 89 records Boltz2 value_class 'unavailable', comparator_note '15 jobs accepted/unknown after service pending; no results; no resubmit'. Prior report.md: 'No Boltz2 structural values appear here.' All new numeric scRMSD values are ABB3 executed_computed against experimental 6HHC; none attributed to Boltz2. No predicted scores fabricated from the pending jobs.",
+      "paths": [
+        "run-root/inputs/execution_records/boltz2_doc_ids.json",
+        "run-root/execution/G1_freeze_abb3_local.json",
+        "results/fxi_results/metrics.json",
+        "run-root/fxi_results/benchmark_comparison.csv"
+      ],
+      "pass": true
+    },
+    {
+      "item": 7,
+      "topic": "Five phase bundle files and erratum/transparency",
+      "outcome": "pass",
+      "evidence": "All five new bundle files exist under results/fxi_results/ with hashes matching the frozen manifest/contract: designed_sequences.fasta 205f60b1..., shortlist.csv 2c5a0509..., metrics.json bc5cbc1a..., benchmark_comparison.csv dc0933e5..., report.md d64ea8aa... (full 64-hex in computed_hashes). configs/freeze_timestamp_erratum.json transparently corrects the prospective label frozen_utc=2026-11-28T17:45:00Z in phase_plan.json against genuine authoritative plan_imported=2026-11-28T17:29:08.407990+00:00, with matching plan_sha256=203c5bbc... and a note that plan bytes are unchanged and no science rerun occurred. resource_policy_gap.armB_generation discloses that Arm B IgDesign held only the GPU lock, not the RAM lock, measured free RAM >=16 GiB, so no admission violation and no process interrupted; subsequent stages hold both locks with 2 GiB reserve rechecked.",
+      "paths": [
+        "results/fxi_results/designed_sequences.fasta",
+        "results/fxi_results/shortlist.csv",
+        "results/fxi_results/metrics.json",
+        "results/fxi_results/benchmark_comparison.csv",
+        "results/fxi_results/report.md",
+        "configs/freeze_timestamp_erratum.json"
+      ],
+      "pass": true
+    }
+  ],
+  "unresolved_required": [],
+  "notes": [
+    "All 7 requested verification items pass against the actual frozen bytes; per-file integrity, calculator arithmetic, scope labels, honest-negative experimental result and transparency disclosures are all confirmed independently.",
+    "Single documentation caveat (non-blocking): the manifest's composite plan_sha256 and results_sha256 values are internally consistent across frozen artifacts but their derivation formula is not reproducible from the granted frozen bytes. All 11 concrete file hashes (manifest self + 10 files) do recompute exactly. Owner MAIN: if independent recomputation of these two composite fields is required, supply the defining bundle/source-event spec or document the concatenation rule; otherwise no action needed.",
+    "Consistent with the reviewer role, this is a negative experimental result that honestly completes its objective (no designed variant beats native whole-Fv). It is not a claim of improved computational accuracy, binding or affinity.",
+    "No scientific execution, job submission, upload or profile/permission change was performed; no frozen file was modified."
+  ],
+  "blockers": [],
+  "next_action": "Accept the phase result as an honest negative with the one non-blocking composite-hash derivation note. No scientific rerun required. Coordinator should relay to MAIN; MAIN may record final acceptance."
+}

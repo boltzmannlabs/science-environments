@@ -1,0 +1,52 @@
+{
+  "run_id": "sa-0-97944b3f",
+  "assignment_id": "ea7051fa97d04c84a86c4308c2341abb",
+  "task": "task_003_pd1_framework_guided_cdr_design",
+  "workflow": "W2 local IgDesign (ESM-2 3B LMDesign antigen-conditioned CDR redesign on stage-0 complex)",
+  "state": "completed",
+  "substep": "done",
+  "started_utc": "2026-11-19T19:26:00Z",
+  "completed_utc": "2026-11-19T20:05:00Z",
+  "route": "local igdesign repo /home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign, env igdesign (torch 2.15.0+cu132, transformers 4.44.2, PL 2.0.9), ckpts igdesign_acvr2b_holdout.ckpt + igmpnn_acvr2b_holdout.ckpt (no download), ESM2_t36_3B_UR50D from local HF cache (offline)",
+  "counts": {"raw_samples": 32, "unique_candidates": 29, "duplicates_removed": 3, "framework_violations": 0},
+  "framework_check": {
+    "result": "PASS",
+    "rule": "outputs differ from stage-0 construct ONLY within CDR-H3 [98,107) / CDR-L3 [88,98) 0-based; byte-identity asserted outside",
+    "evidence": "w2_collect.py output in w2_collect.json; violations list empty"
+  },
+  "mask_mapping": {
+    "verified_via": "dataset's own PDBParserAnnotator + annotate_chain (ANARCI IMGT), inputs/w2_region_map.json",
+    "light": "tool imgt_cdr3 [88,98) == contract L3 placeholder exactly",
+    "heavy": "tool imgt_cdr3 [96,107) includes 2 FR residues (A97,K98; Chothia-FR3 41aa vs IMGT-FWR3 39aa surplus); mask restricted to [98,107) per frozen contract, decision in inputs/w2_region_map_decision.json"
+  },
+  "sampling_protocol": {
+    "samples": 32, "mode": "sequential seed scopes 1000-1031 (S3 rule)",
+    "temperatures": "T_pmpnn 0.5, T_lm 0.5 (repo main.py platform defaults; declared protocol)",
+    "conditioning": "condition_on_antigen=true; predict_light_chain=true forced by lcdr3 in region_order (condition_on_light_chain auto-flipped false by tool); heavy+light framework both byte-protected post-run"
+  },
+  "ranking": {
+    "ce_loss": "per-region independent CE losses recorded exactly as returned (w2_cdr_table.csv); derived means used only for ordering, flagged _derived",
+    "aar": "NOT returned by this tool version; not invented"
+  },
+  "gpu": {
+    "resource_check_pre": "runs/W2_igdesign/resource_check_pre.json (9 MiB used, 0% util, no compute apps; RAM 15Gi avail)",
+    "peak_note": "not sampled during the 64 s inference window; nvidia-smi before/after: 9-27 MiB; process exited cleanly, GPU released"
+  },
+  "fallbacks_used": "none at design stage (no OOM); driver-fix retries below",
+  "deviations": [
+    "attempt1 failed pre-GPU: torch>=2.6 weights_only default flip -> added weights_only=False for trusted local ckpt (recipe written for torch 2.0.x); log logs/design_run_attempt1_weightsonly_fail.log",
+    "attempts 2-4 failed pre-sampling on the P4 fp16 walker (cyclic ref recursion; immutable-type setattr; NamedTuple reconstruction); fixed in driver only, no repo source modified; logs preserved (attempt2_recursion, attempt3_setattr, attempt4_namedtuple)",
+    "sampled CDRs are Gly/Ser-rich (e.g. GGGGGGGDY) - expected model behavior reconstructing from the neutral G/S placeholder CDR backbones; disclosed, not a failure (S3: consistent substitutions are model behavior)"
+  ],
+  "artifacts": {
+    "candidates_fasta": "runs/W2_igdesign/w2_candidates.fasta (58 records = 29 x VH/VL)",
+    "cdr_table": "runs/W2_igdesign/w2_cdr_table.csv",
+    "collect_json": "runs/W2_igdesign/w2_collect.json",
+    "raw_samples": "runs/W2_igdesign/outputs/w2_samples_raw.csv",
+    "region_map": "runs/W2_igdesign/inputs/w2_region_map.json + w2_region_map_decision.json",
+    "scripts": "runs/W2_igdesign/w2_prep_verify.py, w2_design_driver.py (sha256 00709973bc8ea928cbfe6f6c23636e23d4d9bb1c68dc6baa3c48e5102576f7aa), w2_collect.py",
+    "logs": "runs/W2_igdesign/logs/ (design_run.log final + 4 failed-attempt logs, prep_verify.log, free_pre.txt)",
+    "input": "runs/W2_igdesign/inputs/stage0_complex.pdb (sha256 420b2c9d42a62c5e1751543d7f3f7cbfd5d1c8ce96d9e0189b6b0aaf4)"
+  },
+  "notes": "computational designs, not experimentally validated binders; CE loss is model confidence, not affinity"
+}

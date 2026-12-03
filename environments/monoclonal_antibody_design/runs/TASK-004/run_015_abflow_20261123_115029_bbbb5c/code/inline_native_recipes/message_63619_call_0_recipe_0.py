@@ -1,0 +1,17 @@
+import json, hashlib, subprocess
+R='/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z'
+L='/home/boltzmann10/MONOCLONAL_SUBAGENT/main_execution_architecture/execution_runtime/ledger.py'
+def sha(p): return hashlib.sha256(open(p,'rb').read()).hexdigest()
+rep=json.load(open(R+'/execution/rep_s1.json'))
+plan=json.load(open(R+'/execution/plan.json'))
+orig=[s for s in plan['stages'] if s['id']=='r-s1-injection'][0]
+rep['outputs']=[dict(o) for o in orig['outputs']]  # same output count+slots
+rep['parameters']=dict(orig['parameters']); rep['parameters']['metadata_note']='5bv7_ filename key repair'
+json.dump(rep,open(R+'/execution/rep_s1.json','w'),indent=1)
+r=subprocess.run(['python3',L,'--root',R,'replace-stage','--stage','r-s1-injection','--file','execution/rep_s1.json','--reason','rv.tr4.09 metadata-only repair: original outputs regenerated with surf-cache-compatible 5bv7_ prefix; 32 candidates/H3 content unchanged; same output roles; no science rerun'],capture_output=True,text=True,cwd=R)
+print('rep:',r.stdout.strip() or r.stderr.strip()[-300:])
+ev={'outcome':'success','summary':'S1 metadata repair: 32 injected complexes, 0 failures, 5bv7_ filename key, only H3 residue names changed.',
+ 'artifacts':[{'path':'src/injected/injection_verification.json','sha256':sha(R+'/src/injected/injection_verification.json')},{'path':'src/injected/injection_verification_v2.json','sha256':sha(R+'/src/injected/injection_verification_v2.json')}],'endpoints':[]}
+json.dump(ev,open(R+'/execution/ev_s1v2.json','w'))
+r=subprocess.run(['python3',L,'--root',R,'validate','--stage','r-s1-injection-v2','--evidence','execution/ev_s1v2.json'],capture_output=True,text=True,cwd=R)
+print('validate:',r.stdout.strip() or r.stderr.strip()[-300:])

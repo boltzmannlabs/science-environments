@@ -1,0 +1,49 @@
+{
+  "id": "s3-score-5ggs-gearbind",
+  "workflow": "wf01-clean-native",
+  "operation": "Score all 51 5GGS HCDR3 mutants",
+  "tool": "GearBind BindDDG (local open-source)",
+  "version": "gearbind_gpu env + bindddg0-4.pth, s03_gearbind_score.py",
+  "inputs": [
+    {
+      "path": "src/task_021_abdesign_antibody_binding_retention/run_001_subagent_20261129T105945Z/inputs/structures/5GGS_VH_VL_PD1.pdb",
+      "sha256": "b1884ffc70f99fa913cf1cf3ddc5dff131d36e6d495e0e72035890297b444edf"
+    }
+  ],
+  "parameters": {
+    "chain": "A",
+    "full_panel": 51,
+    "preparation": "cleaned_native_reference",
+    "scorer": "GearBind BindDDG"
+  },
+  "seed": null,
+  "depends_on": [
+    "s1-qc",
+    "s2-freeze",
+    "s3-pilot"
+  ],
+  "outputs": [
+    {
+      "path": "src/task_021_abdesign_antibody_binding_retention/run_001_subagent_20261129T105945Z/raw/scores_5GGS.json"
+    }
+  ],
+  "required_endpoints": [
+    "EP01-pearson",
+    "EP02-spearman",
+    "EP05-top10"
+  ],
+  "kind": "local",
+  "command": [
+    "/home/boltzmann10/anaconda3/envs/gearbind_gpu/bin/python",
+    "code/s03_gearbind_score.py",
+    "--parent",
+    "5GGS"
+  ],
+  "cwd": ".",
+  "resources": {
+    "cpu": 2,
+    "ram_mb": 4096,
+    "gpu": true,
+    "gpu_mb": 2048
+  }
+}

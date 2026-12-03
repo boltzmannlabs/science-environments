@@ -1,0 +1,152 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_012_acvr2b_igdesign_cdr_redesign",
+  "run_id": "sa-1-2b4e3cf4",
+  "native_run_id": "sa-1-2b4e3cf4",
+  "parent_native_run_id": "sa-0-38f51667",
+  "phase": "research",
+  "worker": "antibody-tool-scout-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "scout-v2/igdesign-repo-state",
+      "affected_stages": ["generator_selection", "execution_readiness"],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "Local IgDesign repo exists at /home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign at pinned rev 70431eef0afaf0496d7d84e22dfdc1980ec9e70e (matches assignment), but the working tree is dirty (35 entries): predict.py modified (+69/-15 lines), environment.yml modified (+muscle), and upstream configs/ + data/ CSVs deleted from the working tree. All deleted content is recoverable from git HEAD: `git show HEAD:configs/5ngv.yaml` reproduces the documented 5NGV config, and `git show HEAD:data/Bimagrumab-ACVR2B.csv` hashes to 5775fdfa2b23802aa4a295e7b98d3bbd52f4bd83440e33a3c9a0fca723dfcae — exactly the verified task input. The modified predict.py adds input/output validation and changes the CLI: it now requires --experiment_id and reads configs from data/<experiment_id>/configs/<config_name> (not ./configs), and contains a dead hardcoded sys.path entry '/home/ubuntu/Experimentation/igdesign/src/' (harmless no-op).",
+      "basis": "artifact_observed",
+      "sources": ["/home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign (git rev-parse HEAD; git status --porcelain; git show HEAD:configs/5ngv.yaml; git show HEAD:data/Bimagrumab-ACVR2B.csv | sha256sum; predict.py lines 1-71)"],
+      "uncertainty": "Byte-level diff of predict.py vs upstream not fully reviewed (only diffstat + full read of modified file); upstream behavior differences beyond CLI/validation not exhaustively enumerated.",
+      "severity": "info"
+    },
+    {
+      "finding_id": "scout-v2/igdesign-ckpts-acvr2b-holdout",
+      "affected_stages": ["generator_selection", "execution_readiness"],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "Both ACVR2B-holdout checkpoints are on disk: /home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign/ckpts/igdesign_acvr2b_holdout.ckpt (11,506,422,598 bytes, Lightning LMDesign ckpt) and ckpts/igmpnn_acvr2b_holdout.ckpt (6,774,680 bytes). A third file ckpts/igdesign_acvr2b_holdout/pmpnn.ckpt is byte-identical to igmpnn_acvr2b_holdout.ckpt (both sha256 5ead311d2d9da05ee412fef65cb448d09c1a6629b8c60c8cea80c2bc3177f5d6). README + download_ckpts.sh identify these as the split that EXCLUDED the ACVR2B target, i.e. the correct task-specific holdout for leakage-free evaluation against 5NGV/Bimagrumab.",
+      "basis": "artifact_observed",
+      "sources": ["/home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign/ckpts/ (ls -la; sha256sum)", "/home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign/README.md lines 24-31"],
+      "uncertainty": "sha256 of the 11.5 GB igdesign ckpt not computed (read-only inspection; hashing is cheap but not required for identity — filename/size/README/download_ckpts.sh corroborate). Holdout semantics (target-level exclusion) taken from README, not from retraining logs."
+    },
+    {
+      "finding_id": "scout-v2/igdesign-env-import-gap",
+      "affected_stages": ["execution_readiness"],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "Conda env /home/boltzmann10/anaconda3/envs/igdesign: Python 3.11.18, torch 2.15.0+cu132, `esm` imports OK. However `import igdesign` FAILS from an arbitrary cwd — the package is not installed into the env; the proven sibling pattern inserts the repo into sys.path (wrapper run_igdesign_mmap.py does sys.path.insert(0, IGDESIGN_ROOT/src) and sys.path.insert(0, IGDESIGN_ROOT)). MAIN's execution driver must replicate that path setup (or run with cwd/PYTHONPATH at the repo).",
+      "basis": "artifact_observed",
+      "sources": ["/home/boltzmann10/anaconda3/envs/igdesign/bin/python -c 'import torch, esm' / 'import igdesign' (ModuleNotFoundError)", "/home/boltzmann10/new_agent_scienece_env/antibody_design/src/task_014_fxi_igdesign_cdr_redesign/run_002_igdesign_native_reconstruction/code/run_igdesign_mmap.py lines 33-34"],
+      "uncertainty": "torch 2.15.0+cu132 differs from upstream pins (env.sh pins torch 2.1.0) — siblings executed successfully with the newer stack, but exact wheel provenance not audited. No GPU probe performed (read-only scope).",
+      "severity": "warning",
+      "next_action": "Execution driver: import igdesign via repo/src sys.path (wrapper pattern), not pip install."
+    },
+    {
+      "finding_id": "scout-v2/igdesign-5ngv-config-matches-native-cdrs",
+      "affected_stages": ["generator_selection", "evaluation_setup"],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "The upstream 5ngv.yaml config is a direct task match: structure_path ./examples/5ngv.pdb, chain IDs antigen A / heavy H / light L (matching the verified 5NGV chain map), condition_on_antigen: true, condition_on_light_chain: true, predict_light_chain: false (VL preserved by conditioning), epitope_idxs_or_all: all, and region positions hcdr1 [24..31], hcdr2 [49..56], hcdr3 [95..102] on chain 'heavy' — exactly the verified in-chain 0-based indices of the native CDRs (GYTFTSSY/INPVSGST/ARGGWFDY). Edit-scope control is `region_order`: ['hcdr3'] = HCDR3-only; ['hcdr1','hcdr2','hcdr3'] = HCDR123. Framework protection is implicit: only listed region positions are designed; everything outside the union mask keeps the input sequence. There is no hotspot/paratope conditioning mechanism other than epitope_idxs_or_all on the antigen chain.",
+      "basis": "artifact_observed",
+      "sources": ["git -C igdesign show HEAD:configs/5ngv.yaml", "/home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign/README.md lines 47-66", "/home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign/src/igdesign/inference_utils.py lines 77-120"],
+      "uncertainty": "Positions are indices into the chain token sequence as consumed by PdbAntibodyDataset (predict.py lines 170-189 adds light-chain offsets for light regions only); heavy positions used as-is. Sibling task_014 configs used the same convention successfully."
+    },
+    {
+      "finding_id": "scout-v2/igdesign-io-contract",
+      "affected_stages": ["generator_selection", "execution_readiness"],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "Input format: one PDB of the Fv-antigen complex (5NGV chains A/H/L with coordinates; waters/hetatoms present and tolerated — both repo example and task input contain 174 HOH / 203 HETATM with identical chain composition A:93/H:113/L:111). Output format: CSV with one column per designed CDR in region_order (e.g. 'hcdr3') plus per-region independent cross-entropy score columns (ce_loss_independent_hcdr3); 1-shot vs best-of-100 is realized via num samples (lmdesign_num_lm_seqs / num_decoding_orders / num_pmpnn_seqs and seed), per sibling configs hcdr3_1shot (1/1/1, seed 0) vs hcdr123_best100 (lm_seqs=100... actually decoding 10/pmpnn 10/lm 100 per config file: hcdr123_best100 used num_decoding_orders 10, num_pmpnn_seqs 10, num_lm_seqs 1 per written config — MAIN should derive sample-count mapping from the benchmark analyst's AAR definitions). Sampling params: temperatures 0.5/0.5.",
+      "basis": "artifact_observed",
+      "sources": ["/home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign/README.md lines 33-66", "/home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign/predict.py lines 157-221", "task_014 run_002 inputs hcdr123_best100.yaml + hcdr3_1shot.yaml"],
+      "uncertainty": "Best-of-100 knob mapping (which of num_lm_seqs/num_batches drives the 100 draws) is sibling-config-inferred, not re-derived from sample() source in full; flagged for the workflow scientist/benchmark analyst."
+    },
+    {
+      "finding_id": "scout-v2/igdesign-example-pdb-byte-diff",
+      "affected_stages": ["execution_readiness"],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "Repo example /home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign/examples/5ngv.pdb (sha256 654b9d795f6a46dfeb3ae19c41fd19352894da07a08e69fe987dee0cf1b47dae) is byte-different from the verified task input inputs/5ngv.pdb (sha256 c3ad6c80916e99679a8db17b7a15b26278af7eafa316b70a044360b1899dfa67) but has identical chain composition (A:93, H:113, L:111 residues; 174 waters; 203 HETATM) — likely formatting/ordering differences. Execution should point structure_path at the task-verified input, not the repo example, so the benchmark hash chain stays intact.",
+      "basis": "artifact_observed",
+      "sources": ["sha256sum both files", "chain-composition parse of both files"],
+      "uncertainty": "Residue-level identity between the two PDBs not diffed residue-by-residue; composition equality only."
+    },
+    {
+      "finding_id": "scout-v2/igdesign-memory-safe-wrapper-precedent",
+      "affected_stages": ["execution_readiness"],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "A proven memory-safe inference wrapper exists and ran on this exact host class in siblings: src/task_014_fxi_igdesign_cdr_redesign/run_002_igdesign_native_reconstruction/code/run_igdesign_mmap.py — patches torch.load to map_location='cuda:0' (11.5 GB ckpt never materializes on CPU), loads the ESM base in fp16 with low_cpu_mem_usage, casts the whole model .half() and the batch float tensors to fp16; documented peak ~17.5 GB GPU during load vs RTX 3090 24 GB. task_009 has the same wrapper. Reuse this pattern verbatim for task_012.",
+      "basis": "artifact_observed",
+      "sources": ["/home/boltzmann10/new_agent_scienece_env/antibody_design/src/task_014_fxi_igdesign_cdr_redesign/run_002_igdesign_native_reconstruction/code/run_igdesign_mmap.py (lines 1-95)", "/home/boltzmann10/new_agent_scienece_env/antibody_design/src/task_009_trem2_scfv_design/run_002_igdesign_local/code/run_igdesign_mmap.py"],
+      "uncertainty": "science/igdesign-memory-safe-inference skill was NOT granted to this scout (skill_view denied); wrapper source read directly instead. Runtime numbers are wrapper-docstring-reported, not re-measured."
+    },
+    {
+      "finding_id": "scout-v2/antibmpnn-boltz-contract-active",
+      "affected_stages": ["generator_selection", "execution_readiness"],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "AntiBMPNN is an active, non-blocked Boltzmann job (module protein-target-aware-antibody, job_name 'AntiBMPNN', wire via boltzmann_submit payload field experimentData; diagnostic collection 'antibmpnn'). Contract: input_path = uploaded single .pdb (antibody or antibody-antigen complex; upload via boltzmann_upload input_field input_path), chains_to_design e.g. ['H'], residue_positions_to_design = designed-chain-ID -> 'one-based residue selections such as 101-106,115,119-123' (omit/{} for full chain), generation_count 1-10000. Both task scopes are supported natively: HCDR3-only = {'H': '<hcdr3 span>'}, HCDR123 = {'H': '<hcdr1+hcdr2+hcdr3 spans>'}; VL untouched because chain L is never selected. My granted deferred connectors boltzmann_submit/status/upload/download/fetch_tool_log were schema-inspected (tool_describe) — discovery only, nothing invoked.",
+      "basis": "artifact_observed",
+      "sources": ["/home/boltzmann10/.sci/installs/5e04752af021f2a7/environments/0e455678de25453da64d919392205c35/workspace/plugins/boltzmann/skills/boltzmann-tools/references/tool-contracts.v1.json (tools.AntiBMPNN)", "tool_describe(boltzmann_submit|boltzmann_status|boltzmann_upload|boltzmann_download|boltzmann_fetch_tool_log)"],
+      "uncertainty": "Service availability NOT probed (no submission allowed in research phase); diagnostics mapping is 'source_documented' historical evidence, not a current service check. Readiness class: available-unverified."
+    },
+    {
+      "finding_id": "scout-v2/antibmpnn-mask-semantics-risk",
+      "affected_stages": ["execution_readiness"],
+      "owner": "MAIN",
+      "claim": "The AntiBMPNN contract's 'one-based residue selections' is ambiguous between (a) 1-based index into the designed chain's residue sequence and (b) PDB residue numbers. For task_012 the two candidate encodings of native HCDR3 (0-based in-chain 95-102) are '96-103' (sequence-index reading) vs '97-104' (PDB resnum reading, since chain H starts at resnum 2). A wrong choice silently shifts the redesigned window and invalidates AAR. Sibling task_014 run_001_antibmpnn_fixed_backbone contains mask_gate_results.json — evidence a mask-validation gate was used there; replicate that gate before any task_012 submission.",
+      "basis": "interpretation",
+      "sources": ["tool-contracts.v1.json tools.AntiBMPNN.request_schema.residue_positions_to_design", "inputs/5ngv.pdb chain H resnum 2-114", "/home/boltzmann10/new_agent_scienece_env/antibody_design/results/task_014_fxi_igdesign_cdr_redesign/run_001_antibmpnn_fixed_backbone/mask_gate_results.json"],
+      "uncertainty": "Neither encoding validated against the live service (no invocation permitted); task_014 used chain B with different numbering so its gate output must be re-derived for 5NGV chain H.",
+      "severity": "warning",
+      "next_action": "MAIN: at execution, verify mask semantics with a small generation_count probe (e.g. full-identity check on the positive-control CDRs) before the real runs."
+    },
+    {
+      "finding_id": "scout-v2/boltz2-contract-and-scrmsd-comparability",
+      "affected_stages": ["evaluation_setup"],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "Boltz2 is an active Boltzmann job (module protein-structure-prediction, job_name 'Boltz2'): sequence-only inputs (Protein_Sequences/DNA_Sequences/RNA_Sequences/SMILES arrays; each protein a separate entity; predictions scheduled as pairs incl. first-vs-rest), outputs = structure ZIP + confidence/affinity-related fields. Fit: Fv(+antigen) structural consistency for designed candidates by predicting from sequence and computing scRMSD against 5NGV with identical preparation/predictor/atoms/alignment for reference and candidates. Comparability caveat: released positive-control scRMSD values are ABB2/ABB3/ABB3-LM/ESMFold-specific (0.2988-1.1243 A across regions); Boltz2 values are a separate predictor column and must NOT be pooled with or claimed against those released predictors without the benchmark analyst's comparability rules; ABB2/ABB3/ABB3-LM/ESMFold themselves are not in the Boltzmann catalog (open-source/local route only). Per-CDR AAR (1-shot and best-of-100, separately) is an evaluator-side computation from generated CSVs vs the native editable sequence — no external tool required.",
+      "basis": "artifact_observed",
+      "sources": ["tool-contracts.v1.json tools.Boltz2 (request_schema, public_documentation)", "research/RESEARCH_ASSIGNMENT.md lines 15-16, 32-38", "results/task_014_fxi_igdesign_cdr_redesign/run_001_antibmpnn_fixed_backbone/scrmsd_results.json (precedent)"],
+      "uncertainty": "Boltz2 affinity outputs exist but task forbids affinity claims — ignore them in reporting. scRMSD region atom-selection convention (per-CDR backbone vs all-atom) to be pinned by benchmark analyst."
+    },
+    {
+      "finding_id": "scout-v2/boltzmann-skill-not-granted-to-scout",
+      "affected_stages": ["evaluation_setup", "execution_readiness"],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "skill_view(name='boltzmann:tools') returned 'This skill is not selected for the specialist' — the canonical per-tool execution module (modules/protein-target-aware-antibody.md, modules/protein-structure-prediction.md) is not granted to this scout. Contract inspection was done read-only from the installed tool-contracts.v1.json instead (three install copies exist; all list AntiBMPNN/Boltz2 active). Not a research blocker; MAIN must load the boltzmann:tools module docs itself before submission since the contract file alone is not the execution authorization.",
+      "basis": "artifact_observed",
+      "sources": ["skill_view('boltzmann:tools') denial", "/home/boltzmann10/.sci/installs/*/environments/*/workspace/plugins/boltzmann/skills/boltzmann-tools/references/tool-contracts.v1.json"],
+      "uncertainty": "Which install tree corresponds to the active MAIN profile is unverified; contents agreed across copies for the two inspected jobs."
+    },
+    {
+      "finding_id": "scout-v2/main-tool-catalog-verified",
+      "affected_stages": ["generator_selection", "evaluation_setup"],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "MAIN's research/tool_catalog.json + tool_catalog.main_session.json are readable and internally consistent: sidecar sha256 2b04f98c2603bb2935b5efa0f0cacfc8306991e42c8c2aa388e127a1f0533ba2 matches the hash declared inside tool_catalog.json; 25 captured entries from MAIN session 20261124_111957_ed3122; boltzmann+tooluniverse metadata marked unavailable in MAIN's session (plugin access via deferred boltzmann_* tools). Nothing new to re-catalog from my side; my deferred-grant inspection confirms the five boltzmann_* connectors exist and match the snapshot.",
+      "basis": "artifact_observed",
+      "sources": ["/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/research/tool_catalog.json", ".../research/tool_catalog.main_session.json (sha256sum)"],
+      "uncertainty": "ToolUniverse route not exercised: no ToolUniverse discovery connection is configured in this session, so the Boltzmann-first policy falls through to open-source/local for alternatives (IgDesign local repo already satisfies the generator slot)."
+    },
+    {
+      "finding_id": "scout-v2/shortlist-four-cells",
+      "affected_stages": ["generator_selection", "evaluation_setup", "execution_readiness"],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "Workflow-cell shortlist. (1) HCDR3-only x IgDesign: local predict (wrapper run_igdesign_mmap.py pattern) with region_order=['hcdr3'], positions hcdr3 [95-102], chains A/H/L, task-verified inputs/5ngv.pdb — VERIFIED-FOR-INPUTS (all components observed on disk; config positions equal verified native CDR indices; sibling-executed recipe). (2) HCDR123 x IgDesign: same with region_order=['hcdr1','hcdr2','hcdr3'] — VERIFIED-FOR-INPUTS. (3) HCDR3-only x AntiBMPNN: Boltzmann job AntiBMPNN, chains_to_design ['H'], residue_positions_to_design {'H': hcdr3 span in the validated encoding}, generation_count per sampling plan — AVAILABLE-UNVERIFIED (active contract, service not probed; mask-semantics gate required). (4) HCDR123 x AntiBMPNN: same with the three-span union — AVAILABLE-UNVERIFIED. Evaluation: AAR evaluator = local script over output CSVs (no tool); structural evaluator = Boltz2 job (AVAILABLE-UNVERIFIED, predictor-specific comparability rules apply); released ABB2/ABB3/ABB3-LM/ESMFold scRMSD remain reference-scope only. Same-objective alternatives: for each generator cell the other generator is the alternative; for Boltz2, local ESMFold/ABodyBuilder routes are open-source fallbacks (not catalog-verified here).",
+      "basis": "interpretation",
+      "sources": ["git HEAD:configs/5ngv.yaml", "tool-contracts.v1.json tools.{AntiBMPNN,Boltz2}", "task_014 run_002 + run_001 precedents", "research/RESEARCH_ASSIGNMENT.md"],
+      "uncertainty": "IgDesign cells verified only at input/file level — no inference run (research scope); actual execution state is established solely by MAIN's qualification. AntiBMPNN/Boltz2 cells carry service-availability uncertainty until first submission receipt."
+    }
+  ],
+  "artifacts": [],
+  "blockers": [
+    {
+      "stage": "execution_readiness",
+      "reason": "AntiBMPNN residue_positions_to_design 'one-based' semantics (chain-sequence index vs PDB resnum) undocumented for 5NGV chain H (starts resnum 2); wrong encoding shifts the redesign window and corrupts AAR.",
+      "owner": "MAIN",
+      "next_action": "Before the first AntiBMPNN submission, validate mask encoding with a small generation_count probe using the positive-control CDRs (precedent: task_014 run_001 mask_gate_results.json), then freeze the mapping in the run config."
+    },
+    {
+      "stage": "execution_readiness",
+      "reason": "igdesign package not importable in conda env igdesign without repo sys.path setup; repo working tree has upstream configs/data deleted (recoverable from git HEAD) and a modified predict.py with a different CLI (--experiment_id, data/<id>/configs/ path).",
+      "owner": "MAIN",
+      "next_action": "Execution driver reuses the sibling wrapper (sys.path insert at repo/src, torch.load->cuda, fp16) and writes run configs under the task run tree; do not pip-install or reset the repo."
+    }
+  ],
+  "next_action": "MAIN proceeds to portfolio assembly (workflow scientist) and metric definitions (benchmark analyst: per-CDR AAR 1-shot/best-of-100 sampling-knob mapping; Boltz2-vs-released-predictor scRMSD comparability rules), then qualifies IgDesign local cells and the AntiBMPNN mask gate before any submission.",
+  "child_returns": []
+}

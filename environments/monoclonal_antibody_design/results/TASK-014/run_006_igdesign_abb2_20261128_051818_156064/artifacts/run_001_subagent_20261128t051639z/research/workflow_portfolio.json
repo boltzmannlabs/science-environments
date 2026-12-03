@@ -1,0 +1,239 @@
+{
+  "record_type": "monoclonal_workflow_portfolio",
+  "schema_version": "2.0",
+  "task_id": "task_014_fxi_igdesign_cdr_redesign",
+  "run_id": "run_001_subagent_20261128T051639Z",
+  "phase": "research",
+  "worker": "antibody-workflow-scientist-v2",
+  "native_run_id": "sa-0-d28d9bf3",
+  "scientific_execution_performed": false,
+  "purpose": "Combine three completed leaf returns into distinct, compatible workflow alternatives with ordered dependency graphs for MAIN execution. Proposal only: no model runs, submissions, uploads, installs or permission changes were performed.",
+  "original_task_constraints_preserved": [
+    "Osocimab-derived anti-human-FXI paired VH/VL; reference-backbone-conditioned heavy-chain CDR redesign",
+    "HCDR3-only vs HCDR123 masks declared separately; preserve entire VL and all protected VH residues; fixed loop lengths",
+    "Masked native reconstruction retains native editable sequence in evaluator",
+    "1-shot and best-of-100 AAR reported separately",
+    "Matched predictor/atoms/alignment/reference geometry for scRMSD",
+    "Ranked nonduplicate shortlist with changes and exclusion reasons",
+    "Published reference scRMSD kept separate from newly computed values",
+    "Freeze sampling budget, seeds, prospective model ranking and exact evaluation/control settings before generation",
+    "Parallel workflows requested where feasible",
+    "Tool preference Boltzmann -> ToolUniverse -> open source is a policy, not an accuracy ranking"
+  ],
+  "leaf_records": [
+    {
+      "worker": "antigen-researcher-v2",
+      "native_run_id": "sa-0-961325c7",
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/antigen_dossier.json",
+      "sha256": "68ac52e943799d1e4121ecbaa8334f745f76dc16a57dc639dc0d0c6f93e080e9",
+      "finding_ids": ["ANTIGEN-001", "ANTIGEN-002", "ANTIGEN-003", "ANTIGEN-004", "ANTIGEN-005", "ANTIGEN-006", "ANTIGEN-007", "ANTIGEN-008", "ANTIGEN-009"]
+    },
+    {
+      "worker": "antibody-tool-scout-v2",
+      "native_run_id": "sa-1-b140e119",
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/tool_shortlist_scout_v2.json",
+      "sha256": "8ad7d13f95a0c606b5373c3b48259f0ccc4e770484a03a012f8cfdcafc555530",
+      "finding_ids": ["SCOUT-001", "SCOUT-002", "SCOUT-003", "SCOUT-004", "SCOUT-005", "SCOUT-006", "SCOUT-007", "SCOUT-008", "SCOUT-009"]
+    },
+    {
+      "worker": "monoclonal-benchmark-analyst",
+      "native_run_id": "sa-2-c2c9101f",
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/benchmark_protocol.md",
+      "sha256": "4b515b6aa518bcb652145be735412559b30e2fdc576d79283b8b7536b6ef4376",
+      "finding_ids": ["BENCH-001", "BENCH-002", "BENCH-003", "BENCH-004", "BENCH-005", "BENCH-006", "BENCH-007", "BENCH-008"]
+    }
+  ],
+  "stage_catalog": {
+    "PREP-INPUT": "Verify task file sha256 d7055de943e5768baf73db705feffed843abf032936f57e7e13b5c252265e4b5, benchmark bundle hashes (BENCH-001), VH=120aa/VL=107aa sequences and input_verification.json consistency (ANTIGEN-001/006). Shared across all branches.",
+    "PREP-MASK": "Declare masks separately: HCDR3-only zero-based 96-108 (13 positions); HCDR123 zero-based 25-32/50-57/96-108 (29 positions). Sequential 120-aa VH indexing only; no IMGT/Kabat mixing. Apply to prepared Fv chain A (A=VH 120, B=VL 107, no chain C), not raw 6HHC remap A=VL/B=VH/C=FXI (ANTIGEN-002/003). Preserve entire VL and all protected VH residues; fixed loop lengths; document relabelling.",
+    "PREP-FREEZE": "MAIN-only gate: freeze sampling budget, explicit seed list, prospective checkpoint ranking, AAR key and scRMSD protocol and selection rules BEFORE any generation or outcome inspection (task constraint, BENCH-006). No seed values exist in supplied evidence; they must not be invented.",
+    "CTRL-SELF": "Unmodified reference identity/self-anchor: AAR=1.0 and scRMSD=0.0 by construction; label 'self' (BENCH-002). Validates evaluator plumbing, not design performance.",
+    "CTRL-NATIVE": "Masked native reconstruction with native answer key retained in evaluator; run 1-shot (n=1) and best-of-100 (n=100) as separate rows (BENCH-002/003). A generator-aware control: where the generator cannot perform native reconstruction, mark unavailable and rely on CTRL-SELF, labelling the gap.",
+    "DESIGN-A3": "Local IgDesign, HCDR3-only region_order ['hcdr3'], mask 96-108.",
+    "DESIGN-A123": "Local IgDesign, HCDR123 region_order ['hcdr1','hcdr2','hcdr3'], masks 25-32/50-57/96-108.",
+    "DESIGN-B": "Hosted igdesign (protein-toolbox) design stage; scope semantics unresolved (SCOUT-002).",
+    "DESIGN-C": "AntiBMPNN fixed-backbone design stage; one-based masks 97-109 and 26-33,51-58,97-109 (SCOUT-003).",
+    "EVAL-AAR": "Position-aligned fraction vs native key held in evaluator; equal-length assertion; per-CDR and length-weighted joint; denominators 13 (HCDR3) and 29 (HCDR123), never pooled; 1-shot=first sample; best-of-n=max length-weighted overall recovery; separate rows per scope (SCOUT-005, BENCH-003).",
+    "EVAL-SCRMSD": "Matched Boltz2 predictor: one model per [VH,VL]; Boltz2-predicted unmodified Osocimab Fv as reference; CA atoms; single Kabsch fit on VH non-CDR + all VL (227 residues), no refit; positional echo check; regions 25-32/50-57/96-108/union/all; self-check 0.000 A (SCOUT-004, BENCH-004).",
+    "BUNDLE": "Ranked nonduplicate shortlist (dedup by hash, changes and exclusion reasons), metrics.json and benchmark_comparison.csv with exact field contracts, report.md, all under fxi_results/ (BENCH-006/007).",
+    "REVIEW": "Post-execution verification: hashes unchanged, identity/key/mask/units, self-check=0.0, distinct 1-shot/best-of-100 rows, region separation, no out-of-mask/VL/framework changes, no affinity claim; use exact job IDs and paths of this run (BENCH-007)."
+  },
+  "freeze_gate_before_generation": {
+    "owner": "MAIN",
+    "sampling_budget": {"one_shot": "1x1x1 (n=1)", "best_of_100": "10x10x1 (n=100)", "observed_from": "SCOUT-001"},
+    "seeds": "UNAVAILABLE in supplied evidence; MAIN must record explicit seed list before generation. Do not invent seed values.",
+    "prospective_model_ranking": {"primary_checkpoint": "igdesign_acvr2b_holdout.ckpt (~11.5GB)", "alternative_checkpoint": "igmpnn_acvr2b_holdout.ckpt (~6.8MB)", "status": "source-reported preference from SCOUT-001, not a measured performance claim; MAIN freezes order before inspecting outcomes"},
+    "evaluation_controls_to_freeze": ["EVAL-AAR key and aggregation rule", "EVAL-SCRMSD predictor version, atoms, fit set, regions and echo check", "CTRL-SELF and CTRL-NATIVE definition and pass criteria", "scope separation HCDR3-only vs HCDR123", "dedup and exclusion-reason rules", "selection rule for any discriminating pilot"],
+    "reason": "Task constraint plus BENCH-006; prevents post-hoc criterion changes and protects the control arms."
+  },
+  "workflows": [
+    {
+      "id": "WF-A",
+      "name": "Local IgDesign reference-conditioned reconstruction and redesign (primary)",
+      "scientific_hypothesis": "A local, reference-backbone-conditioned IgDesign run conditioned on light chain and antigen can (i) reconstruct the native CDR sequence under a masked native control and (ii) generate structurally compatible heavy-chain CDR redesigns under both HCDR3-only and HCDR123 masks; conditioning and checkpoint identity are testable variables.",
+      "depends_on_finding_ids": ["SCOUT-001", "SCOUT-005", "SCOUT-006", "ANTIGEN-001", "ANTIGEN-002", "ANTIGEN-003", "ANTIGEN-004", "ANTIGEN-006", "BENCH-002", "BENCH-003", "BENCH-004", "BENCH-006"],
+      "stage_graph": [
+        {"stage": "PREP-INPUT", "depends_on": []},
+        {"stage": "PREP-MASK", "depends_on": ["PREP-INPUT"]},
+        {"stage": "PREP-FREEZE", "depends_on": ["PREP-MASK"]},
+        {"stage": "CTRL-SELF", "depends_on": ["PREP-FREEZE"]},
+        {"stage": "CTRL-NATIVE", "depends_on": ["PREP-FREEZE", "PREP-MASK"]},
+        {"stage": "DESIGN-A3", "depends_on": ["PREP-FREEZE", "PREP-MASK", "CTRL-SELF"]},
+        {"stage": "DESIGN-A123", "depends_on": ["PREP-FREEZE", "PREP-MASK", "CTRL-SELF"]},
+        {"stage": "EVAL-AAR", "depends_on": ["CTRL-NATIVE", "DESIGN-A3", "DESIGN-A123"]},
+        {"stage": "EVAL-SCRMSD", "depends_on": ["CTRL-SELF", "DESIGN-A3", "DESIGN-A123"]},
+        {"stage": "BUNDLE", "depends_on": ["EVAL-AAR", "EVAL-SCRMSD"]},
+        {"stage": "REVIEW", "depends_on": ["BUNDLE"]}
+      ],
+      "tools_and_config": {
+        "execution": "conda env igdesign; PYTHONPATH=<root>/src:<root> python code/run_igdesign_mmap.py <config.yaml> (source: predict.py --config_name <cfg>) - exact absolute paths observed only as placeholders and must be confirmed by MAIN",
+        "structure_path": "prepared 6hhc_seqres.pdb, VH=B / VL=A / antigen=C (SCOUT-001); distinct from prepared fv_osocimab.pdb A=VH/B=VL/no C (ANTIGEN-003) - document relabelling and hash the consumed file",
+        "checkpoints": ["igdesign_acvr2b_holdout.ckpt ~11.5GB", "igmpnn_acvr2b_holdout.ckpt ~6.8MB"],
+        "region_order": {"DESIGN-A3": ["hcdr3"], "DESIGN-A123": ["hcdr1", "hcdr2", "hcdr3"]},
+        "masks_zero_based": {"HCDR3_only": "96-108", "HCDR123": "25-32/50-57/96-108"},
+        "sampling": {"one_shot": "1x1x1", "best_of_100": "10x10x1"},
+        "conditioning": "condition_on_light_chain=true, condition_on_antigen=true, predict_light_chain=false",
+        "outputs": "CSV per config plus CE losses"
+      },
+      "adapters": ["Confirm whether structure_path is 6hhc_seqres.pdb (VH=B/VL=A/antigen=C) or fv_osocimab.pdb (A=VH/B=VL); apply masks to VH in whichever file is consumed and record chain mapping", "Native editable sequence retained in evaluator for CTRL-NATIVE only"],
+      "controls": ["CTRL-SELF identity self-anchor (AAR=1.0, scRMSD=0.0 by construction)", "CTRL-NATIVE masked native reconstruction, n=1 and n=100 separate", "VH protected-residue and VL identity QC (SCOUT-006)"],
+      "parallelism": "DESIGN-A3 and DESIGN-A123 are independent configs (different region_order) and can overlap on separate GPUs or sequentially on one 24GB card; CTRL-NATIVE arms independent of design arms; EVAL-AAR and EVAL-SCRMSD share one frozen evaluator implementation across all design arms.",
+      "endpoints": ["AAR per scope, 1-shot and best-of-100 separate", "matched Boltz2 scRMSD per HCDR1/HCDR2/HCDR3/HCDR123/Fv", "CE losses from IgDesign CSV", "ranked nonduplicate shortlist"],
+      "deliverables": ["fxi_results/designed_sequences.fasta", "fxi_results/shortlist.csv", "fxi_results/metrics.json", "fxi_results/benchmark_comparison.csv", "fxi_results/report.md"],
+      "resources": "RTX 3090 24GB; ~17.5GB documented peak (SCOUT-001) but not RTX-3090-benchmarked - memory headroom unverified.",
+      "stopping_conditions": ["Failed positive control (CTRL-SELF or CTRL-NATIVE) blocks dependent comparisons (BENCH-002)", "Out-of-memory or invalid checkpoint output: preserve objective and propose compatible replacement, do not delete endpoint", "No loop-length or framework/VL violations allowed in shortlist", "A valid negative result is a scientific outcome, not a tool-failure trigger"],
+      "same_operation_alternatives": ["Checkpoint variant igmpnn_acvr2b_holdout.ckpt is a same-operation alternative, not a separate workflow", "Seed changes are not a distinct workflow"],
+      "uncertainties": ["Absolute tool/config paths unavailable", "GPU memory fit unverified", "Seeds unfrozen", "scRMSD endpoints are Fv-only sequence-structure compatibility, not binding/interface fidelity (ANTIGEN-004)"]
+    },
+    {
+      "id": "WF-B",
+      "name": "Hosted igdesign cross-implementation comparative arm",
+      "scientific_hypothesis": "A hosted IgDesign implementation can reproduce reference-conditioned design under a different backend, testing implementation portability and providing a fallback if local GPU/checkpoint access is denied; without an explicit scope selector it is a comparative arm, not a self-contained benchmark.",
+      "depends_on_finding_ids": ["SCOUT-002", "SCOUT-001", "ANTIGEN-003", "ANTIGEN-004", "BENCH-002", "BENCH-004"],
+      "stage_graph": [
+        {"stage": "PREP-INPUT", "depends_on": []},
+        {"stage": "PREP-MASK", "depends_on": ["PREP-INPUT"]},
+        {"stage": "PREP-FREEZE", "depends_on": ["PREP-MASK"]},
+        {"stage": "ADAPTER-COMPLEX", "depends_on": ["PREP-MASK"], "note": "build and hash complex PDB heavy=B / light=A / antigen=C with zero-based fixed CDR positions"},
+        {"stage": "CTRL-SELF", "depends_on": ["PREP-FREEZE"]},
+        {"stage": "DESIGN-B", "depends_on": ["PREP-FREEZE", "ADAPTER-COMPLEX", "CTRL-SELF"]},
+        {"stage": "EVAL-AAR", "depends_on": ["DESIGN-B"]},
+        {"stage": "EVAL-SCRMSD", "depends_on": ["DESIGN-B", "CTRL-SELF"]},
+        {"stage": "BUNDLE", "depends_on": ["EVAL-AAR", "EVAL-SCRMSD"]},
+        {"stage": "REVIEW", "depends_on": ["BUNDLE"]}
+      ],
+      "tools_and_config": {
+        "submission": "boltzmann_submit(job_name='igdesign', experiment_data={'pdb_path': <uploaded PDB>}) via boltzmann_upload (SCOUT-002)",
+        "required_input": "complex PDB with heavy=B / light=A / antigen=C and zero-based fixed CDR positions",
+        "scope_selector": "NOT explicit in public schema (SCOUT-002) - HCDR3-only vs HCDR123 scope control unverified",
+        "native_reconstruction": "not documented in public schema; share local CTRL-NATIVE from WF-A or mark unavailable"
+      },
+      "adapters": ["Construct complex PDB from Fv plus FXI catalytic domain (remap chain C resSeq 388-623, 229 residues, IVGGTASVRGEW...; ANTIGEN-004) and relabel heavy=B/light=A/antigen=C", "Confirm exact zero-based position semantics with tool_describe before submission", "Document construct and hash; MAIN owns upload"],
+      "controls": ["Shared CTRL-SELF identity self-anchor", "Shared CTRL-NATIVE from WF-A if generator permits, else label unavailable", "Same EVAL-AAR and EVAL-SCRMSD implementation as WF-A"],
+      "parallelism": "Can overlap with WF-A design arms as an independent hosted job; cannot substitute for local controls; one shared matched evaluator across branches.",
+      "endpoints": ["AAR per scope if scope control verified, otherwise a single undeclared-scope row labelled scope-unavailable", "matched Boltz2 scRMSD", "shortlist with exclusion reasons"],
+      "deliverables": ["same fxi_results/ bundle contract as WF-A, with branch-labelled rows"],
+      "resources": "Hosted GPU; no local GPU consumption; service availability and upload grants unverified.",
+      "stopping_conditions": ["If scope selector cannot be verified, do not fabricate HCDR3-only/HCDR123 separation", "If complex adapter cannot be built from permitted inputs, mark DESIGN-B unavailable", "Failed shared positive control blocks dependent comparisons"],
+      "same_operation_alternatives": "Different upload of the same construct is not a distinct workflow",
+      "uncertainties": ["Public schema incomplete (SCOUT-009); full module contracts not reviewed", "ToolUniverse unavailable (SCOUT-008)", "Scope and control gaps make standalone claims unsupported"]
+    },
+    {
+      "id": "WF-C",
+      "name": "AntiBMPNN fixed-backbone redesign (distinct method-family hypothesis)",
+      "scientific_hypothesis": "A structure-conditioned message-passing fixed-backbone generator (AntiBMPNN) under one-based CDR masks produces a different sequence distribution than IgDesign and can be tested for matched structural compatibility under the same Boltz2 evaluator; method-family diversity, not a renamed seed, is the distinguishing variable.",
+      "depends_on_finding_ids": ["SCOUT-003", "SCOUT-006", "ANTIGEN-002", "ANTIGEN-003", "ANTIGEN-004", "BENCH-002", "BENCH-003", "BENCH-004"],
+      "stage_graph": [
+        {"stage": "PREP-INPUT", "depends_on": []},
+        {"stage": "PREP-MASK", "depends_on": ["PREP-INPUT"], "note": "translate zero-based task masks into one-based AntiBMPNN strings 97-109 and 26-33,51-58,97-109"},
+        {"stage": "PREP-FREEZE", "depends_on": ["PREP-MASK"]},
+        {"stage": "ADAPTER-CHAINS", "depends_on": ["PREP-MASK"], "note": "reconcile chains_to_design=['A'] with chosen PDB: A=VH in prepared Fv, but A=VL in raw remap / hosted complex"},
+        {"stage": "CTRL-SELF", "depends_on": ["PREP-FREEZE"]},
+        {"stage": "DESIGN-C", "depends_on": ["PREP-FREEZE", "ADAPTER-CHAINS", "CTRL-SELF"]},
+        {"stage": "QC-LOOP", "depends_on": ["DESIGN-C"], "note": "post-hoc verify_mask/verify_echo for loop length, VL identity and protected VH residues"},
+        {"stage": "EVAL-AAR", "depends_on": ["QC-LOOP"]},
+        {"stage": "EVAL-SCRMSD", "depends_on": ["QC-LOOP", "CTRL-SELF"]},
+        {"stage": "BUNDLE", "depends_on": ["EVAL-AAR", "EVAL-SCRMSD"]},
+        {"stage": "REVIEW", "depends_on": ["BUNDLE"]}
+      ],
+      "tools_and_config": {
+        "submission": "boltzmann_submit(job_name='AntiBMPNN', experiment_data={'input_path': <PDB/ZIP>, 'chains_to_design': ['A'], 'residue_positions_to_design': {'A': '97-109'}, 'generation_count': 20}) (SCOUT-003)",
+        "masks_one_based": {"HCDR3_only": "97-109", "HCDR123": "26-33,51-58,97-109"},
+        "generation_count": 20,
+        "native_reconstruction": "not supported by this endpoint (SCOUT-003); use shared CTRL-SELF and WF-A CTRL-NATIVE and label the generator-specific control gap",
+        "loop_length": "no explicit guarantee; QC-LOOP stage is mandatory"
+      },
+      "adapters": ["One-based vs zero-based mask translation with documented off-by-one check", "Chain-role resolution for chains_to_design", "Native answer key retained in evaluator for AAR"],
+      "controls": ["Shared CTRL-SELF identity self-anchor", "Shared CTRL-NATIVE from WF-A with explicit label that it was generated by a different method", "Same frozen EVAL-AAR and EVAL-SCRMSD; generator identity is part of the hypothesis, not a confounder to average away"],
+      "parallelism": "DESIGN-C is an independent hosted job and can overlap WF-A/WF-B; its QC-LOOP and matched evaluator are shared implementations.",
+      "endpoints": ["AAR per declared scope, 1-shot and best-of-100 separate", "matched Boltz2 scRMSD per region and Fv", "ranked nonduplicate shortlist with loop-length exclusion reasons"],
+      "deliverables": ["branch-labelled rows in the same fxi_results/ bundle"],
+      "resources": "Hosted GPU; generation_count=20 per arm (prior reuse used 20+20 samples, BENCH-008); no local GPU.",
+      "stopping_conditions": ["Any sequence failing loop-length, VL-identity or protected-residue QC is excluded with reason, not overwritten", "Missing native-reconstruction control means endpoint claims are limited and labelled", "Do not average AntiBMPNN and IgDesign scores into one affinity-like metric"],
+      "same_operation_alternatives": "Additional generation_count with identical settings is a budget change, not a distinct workflow",
+      "uncertainties": ["No loop-length guarantee", "No native-reconstruction control", "One-based mask semantics must be verified against the chosen PDB"]
+    },
+    {
+      "id": "WF-D",
+      "name": "Control-only / verification-first conditional path",
+      "scientific_hypothesis": "If design-tool prerequisites are denied or unverified, the defensible contribution is a fully verified control and verification package: establish evaluator validity (identity self-check 0.0, AAR=1.0), validate masks, keys, chain roles and units, freeze the evaluation contract, and register every not-executed design arm with reasons - without claiming design performance.",
+      "depends_on_finding_ids": ["ANTIGEN-001", "ANTIGEN-002", "ANTIGEN-003", "ANTIGEN-004", "ANTIGEN-006", "ANTIGEN-008", "SCOUT-004", "SCOUT-005", "SCOUT-006", "SCOUT-008", "SCOUT-009", "BENCH-001", "BENCH-002", "BENCH-003", "BENCH-004", "BENCH-006", "BENCH-007"],
+      "stage_graph": [
+        {"stage": "PREP-INPUT", "depends_on": []},
+        {"stage": "PREP-MASK", "depends_on": ["PREP-INPUT"]},
+        {"stage": "PREP-FREEZE", "depends_on": ["PREP-MASK"]},
+        {"stage": "CTRL-SELF", "depends_on": ["PREP-FREEZE"]},
+        {"stage": "CTRL-NATIVE", "depends_on": ["PREP-FREEZE", "PREP-MASK"], "note": "only if a generator grant exists; otherwise unavailable"},
+        {"stage": "EVAL-AAR-CONTRACT", "depends_on": ["PREP-FREEZE"], "note": "freeze key, denominators 13/29, 1-shot vs best-of-100 rule"},
+        {"stage": "EVAL-SCRMSD-CONTRACT", "depends_on": ["PREP-FREEZE"], "note": "freeze matched Boltz2 protocol and echo/self-check"},
+        {"stage": "NOT-EXECUTED-REGISTRY", "depends_on": ["PREP-FREEZE"], "note": "list each denied/unavailable design arm with concrete reason"},
+        {"stage": "REVIEW", "depends_on": ["CTRL-SELF", "EVAL-AAR-CONTRACT", "EVAL-SCRMSD-CONTRACT", "NOT-EXECUTED-REGISTRY"]}
+      ],
+      "tools_and_config": {
+        "local_QC": "verify_mask.py / verify_echo.py (SCOUT-006); evaluate_aar.py evaluator shape (SCOUT-005)",
+        "identity_check": "AAR=1.0 and scRMSD=0.0 by construction for unmodified reference; one Boltz2 identity job only if submission is permitted",
+        "no_design_submissions": true
+      },
+      "adapters": ["Chain-relabel documentation (ANTIGEN-003)", "Construct description limited to FXI catalytic domain only (ANTIGEN-004)"],
+      "controls": ["CTRL-SELF is the deliverable", "CTRL-NATIVE conditional on a generator grant", "Published Osocimab/ABB2 values labelled source_reported and non-comparable (ANTIGEN-007, BENCH-005)"],
+      "parallelism": "Input verification, mask declaration and evaluator-contract drafting are independent local steps and can overlap; no GPU contention.",
+      "endpoints": ["verified control bundle and frozen evaluation contract", "not-executed registry with reasons", "no new design performance values"],
+      "deliverables": ["verification/control subset of fxi_results/ with metrics.json and report.md clearly labelled control-only"],
+      "resources": "CPU only for identity arithmetic and QC; at most one permitted Boltz2 identity job.",
+      "stopping_conditions": ["A denied grant stays blocked until the normal approval is repaired; do not route around it", "Do not invent seed values or metrics for unexecuted arms", "Missing values are unavailable, not zero"],
+      "same_operation_alternatives": "None required",
+      "uncertainties": "Activation is conditional on actual grant outcomes, which are unavailable to this research role."
+    }
+  ],
+  "parallelism_and_resources": {
+    "shared_qualified_preparation": ["PREP-INPUT", "PREP-MASK", "PREP-FREEZE", "CTRL-SELF"],
+    "shared_evaluator": "One frozen EVAL-AAR and one frozen EVAL-SCRMSD implementation reused by all design branches; identical input identity, tool version and settings qualify as the same operation and must not be counted as multiple distinct workflows.",
+    "overlappable": ["DESIGN-A3 vs DESIGN-A123 (separate region_order configs)", "WF-A local design vs WF-B/WF-C hosted jobs", "CTRL-NATIVE arms vs design arms", "QC-LOOP vs evaluator preparation"],
+    "not_parallel_equivalents": "Multiple chats, prediction seeds or outstanding service records are not parallel distinct workflows.",
+    "resource_evidence": {"local_gpu": "RTX 3090 24GB per project context", "igdesign_peak": "~17.5GB documented, not RTX-3090-benchmarked (SCOUT-001)", "hosted": "service availability and upload grants unverified", "tooluniverse": "unavailable (SCOUT-008)"}
+  },
+  "prioritization": {
+    "rank_1": "WF-A - best task/format/context fit, native reconstruction control, matched masks, local matched evaluator; cross-implementation check available if needed.",
+    "rank_2": "WF-B - cross-implementation replication and hosted fallback; comparative only until scope selector and controls are verified.",
+    "rank_3": "WF-C - genuine method-family diversity; qualified by loop-length and native-control gaps.",
+    "fallback": "WF-D - activates if local or hosted prerequisites are denied.",
+    "rule": "Ranking is by task/format/context fit, endpoint evidence, useful diversity, adapter maturity, resources and ability to distinguish hypotheses; it is not a scientific winner claim.",
+    "bounded_discriminating_pilot": "If evidence cannot decide between WF-A checkpoint variants or between WF-A/WF-B/WF-C, run a bounded 1-shot HCDR3-only pilot with frozen settings and selection rule, compare AAR and matched scRMSD only within identical protocol, then commit the 100-sample budget to the selected arm(s). MAIN freezes the rule before inspecting pilot outcomes."
+  },
+  "defensible_reduction": "Four workflows are not mandatory. With WF-A fully available in both scopes plus its controls, WF-A alone satisfies a valid benchmark of the primary method; HCDR3-only, HCDR123 and native-reconstruction arms are parallel same-method configurations, not separate workflows. WF-B and WF-C are justified only when cross-implementation or cross-method-family discrimination is part of the question. If both hosted job_names are denied, only WF-A (if local grants hold) and WF-D remain. If local GPU/checkpoints are denied and hosted is available, WF-B plus WF-D's shared controls are the minimum defensible set. Do not force a count or a winner where evidence is incomparable.",
+  "benchmark_boundaries": {
+    "non_comparable": "Released ABB2/ABB3/ABB3-LM/ESMFold scRMSD values (ABB2 HCDR1 0.3017, HCDR2 0.4394, HCDR3 1.9335, HCDR123 1.3245, Fv 0.5759 A) use a different predictor, ensemble, reference and fit and must be context-only, labelled non-comparable (BENCH-005, ANTIGEN-007).",
+    "prior_reuse": "IgDesign AAR 0.6923/0.8462 (HCDR3) and 0.7241/0.7931 (HCDR123); AntiBMPNN 20+20 samples with lowest Fv deviation 0.3978 A and lowest HCDR3 1.3144 A are prior reuse-only values and must not be merged into this run (BENCH-008).",
+    "scope": "All scRMSD endpoints are Fv-only sequence-structure compatibility; no binding, interface, affinity or developability claim is supported (ANTIGEN-004, BENCH-005).",
+    "fit": "Single Kabsch on VH non-CDR + all VL (227 residues), no refit; positional echo check; self-check 0.000 A (SCOUT-004)."
+  },
+  "uncertainties": [
+    "No scientific execution, submission, upload, install or permission change was performed by this worker.",
+    "Seeds and final model ranking are unfrozen and unavailable in supplied evidence; MAIN must freeze them before generation.",
+    "Exact absolute tool/config paths observed only in placeholder form (SCOUT-001).",
+    "Hosted igdesign scope selector and native-reconstruction support undocumented (SCOUT-002/009).",
+    "AntiBMPNN loop-length and chain-role semantics unverified (SCOUT-003).",
+    "ToolUniverse unavailable; primary evidence is artifact- and source-reported, not independently re-downloaded (SCOUT-008, ANTIGEN-009).",
+    "No independent primary coordinate re-download; construct facts derive from supplied artifacts and search-result text."
+  ]
+}

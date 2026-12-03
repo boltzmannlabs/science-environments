@@ -1,0 +1,2 @@
+from sci_tools import terminal
+r=terminal("rm -rf /home/boltzmann10/.sci/cache/scratch/tfold_repo && git clone --depth 1 https://github.com/TencentAI4S/tfold.git /home/boltzmann10/.sci/cache/scratch/tfold_repo >/tmp/tfold_clone.log 2>&1 && printf 'cloned\n' && find /home/boltzmann10/.sci/cache/scratch/tfold_repo -maxdepth 3 -type f | sort | sed -n '1,240p'",timeout=180); print(r['output'])

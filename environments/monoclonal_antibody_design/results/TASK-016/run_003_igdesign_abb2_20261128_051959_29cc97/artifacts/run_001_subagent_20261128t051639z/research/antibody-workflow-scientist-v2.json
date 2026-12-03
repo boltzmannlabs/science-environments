@@ -1,0 +1,234 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_016_tslp_igdesign_cdr_redesign",
+  "run_id": "run_001_subagent_20261128T051639Z",
+  "phase": "research",
+  "worker": "antibody-workflow-scientist-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "native_run_id": "sa-0-de78b615",
+  "parent_native_run_id": "sa-0-61e9988c",
+  "findings": [
+    {
+      "finding_id": "workflow.graphA.01",
+      "claim": "WF-A 'locked-crystal-reference, direct' graph (both mandated scope arms). Nodes/edges: S0 identity/numbering lock (5J13 A=TSLP/B=VL-lambda/C=VH; mature-VH zero-based HCDR1 25-32, HCDR2 50-57, HCDR3 96-110; lengths 8/8/15; VH=C/VL=B) -> S1 reference prep + hash manifest on 5J13.cif (sha256 438291af87290feaf94ed02c76401eeb14dea352cec680f268bcb9161f587827) and CSV positive-control context -> S2 masked native reconstruction retaining native editable sequence -> parallel arms S3 generation_HCDR3 (mask 96-110 only) and S4 generation_HCDR123 (mask 25-32+50-57+96-110), each IgDesign commit 70431eef 5ngv-style config with region_order [hcdr1,hcdr2,hcdr3], 10 decoding orders x 10 PMpNN x 1 LM = 100 samples, seed 0, pmpnn/output temp 0.5/0.5, independent_loss=true, condition_on_light_chain=true, condition_on_antigen=true, predict_light_chain=false, batch_size=1, epitope=all, chain IDs remapped A=antigen H=heavy L=light -> S5 V-01 validity -> S6 A-01 AAR (1-shot and best-of-100 separate) -> S7 total-independent-CE score -> S8 CDR dedup + top-5 per scope plus separately carried native control -> S9 S-01 four-predictor scRMSD (ABB2/ABB3/ABB3-LM/ESMFold) against the deposited 5J13 crystal geometry under one frozen prep/atoms/Kabsch-Calpha/region protocol -> S10 R-01 shortlist and final rank by mean HCDR123 scRMSD across the four predictors -> S11 benchmark comparison -> S12 report. No generated structure is used as its own reference. Frozen settings are declared before S3/S4 and not changed after outcomes are seen.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/antibody-tool-scout-v2.json (scout.003, scout.005)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/monoclonal-benchmark-analyst.json (bench.ved.01, bench.aar.01, bench.scrmsd.01, bench.shortlist.01, bench.selection.01)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/antigen-researcher-v2.json (antigen.3, antigen.5)",
+        "task:/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_016_tslp_igdesign_cdr_redesign.md sha256=f50425ed706e1115af3b264da886906f62a96028f2e029b033567915cdb83226"
+      ],
+      "uncertainty": "The released scRMSD values' exact atom selection and alignment implementation are not published; if MAIN's frozen protocol differs, WF-A new-run values are conditionally comparable to the released positive-control row, not matched. Reference-structure selection and the index anchor remain MAIN inputs.",
+      "affected_stages": ["S0", "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10", "S11", "S12"],
+      "owner": "antibody-workflow-scientist-v2",
+      "severity": "info",
+      "next_action": "MAIN import these stable stage IDs into the task ledger and freeze the evaluation protocol at S0/S1 before starting S3/S4."
+    },
+    {
+      "finding_id": "workflow.graphB.02",
+      "claim": "WF-B 'pilot-gated, predictor-matched self-reference' graph (both mandated scope arms, identical masked generation settings and sampling budget to WF-A). Nodes/edges: S0 identity lock -> S1 reference prep for region/flank/atom definitions only -> S2 masked native reconstruction -> P0 bounded discriminating pilot (10 samples per scope, same settings/seed/temps) -> gates G1 ABB3 weight re-fetch/hash verification, G2 memory-safe load test of IgDesign and ABB3-LM on RTX 3090 24GB with batch_size 1, G3 freeze CE definition plus dedup key/diversity measure plus index anchor -> S3/S4 full 100-sample arms -> S5/S6/S7/S8 as in WF-A -> S9b S-01 scRMSD where each predictor's own prediction of the unmodified native sequence is that predictor's Kabsch/Calpha target, applied identically to every candidate, so systematic predictor bias cancels; deposited 5J13 remains the atom/region definition and a cross-check target -> S10/S11b/S12 with S11b labelling WF-B scores non-comparable to the released crystal-referenced values while internally matched across candidates and predictors. This changes the independent validation approach and the sampling strategy (pilot gate before full commit), not the generator.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/antibody-tool-scout-v2.json (scout.003, scout.004, scout.005, scout.007)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/monoclonal-benchmark-analyst.json (bench.scrmsd.01, bench.comparability.01, bench.controls.01)",
+        "https://biorxiv.org/content/10.1101/2023.12.08.570889v2.full (Methods: four-predictor Fv preparation and Kabsch C-alpha alignment)"
+      ],
+      "uncertainty": "Predictor-self-reference is a legitimate convergence measure but is not the released benchmark convention; WF-B cannot be numerically compared to the source-reported positive-control row without an explicit label, and no winner between WF-A and WF-B is asserted because their endpoints measure different reference conventions.",
+      "affected_stages": ["S0", "S1", "S2", "P0", "G1", "G2", "G3", "S3", "S4", "S5", "S6", "S7", "S8", "S9b", "S10", "S11b", "S12"],
+      "owner": "antibody-workflow-scientist-v2",
+      "severity": "info",
+      "next_action": "MAIN decide whether the bias-cancelling self-reference endpoint is wanted in addition to WF-A; keep both scope arms and the 100-sample budget unchanged."
+    },
+    {
+      "finding_id": "workflow.fallback.03",
+      "claim": "Conditional replacement branch WF-C (not a peer of WF-A/WF-B): if the G2 memory-safe load test fails for IgDesign on 24GB or ckpt/commit verification fails, preserve the redesign objective rather than deleting the endpoint. Candidate method family is a structure-conditioned HCDR3 generator such as AntiBMPNN (scout.008) with its own native reference, its own V-01/A-01/S-01-equivalent controls and an explicitly new scorer definition; because it cannot express LM-Design+IgMPNN conditioning or the four-predictor released protocol it is non-comparable under bench.comparability.01 and must be labelled a prospective protocol amendment, not a silent substitution. HCDR123 redesign would also need a generator that can edit multiple CDRs.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/antibody-tool-scout-v2.json (scout.008, scout.004)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/monoclonal-benchmark-analyst.json (bench.comparability.01)"
+      ],
+      "uncertainty": "No alternative generator was invoked or benchmarked; feasibility of AntiBMPNN for this construct is unqualified. Inclusion is a documented fallback only, contingent on an actual G2/G1 failure, not a recommended path.",
+      "affected_stages": ["G2", "S3", "S4", "S9", "S11", "S12"],
+      "owner": "antibody-workflow-scientist-v2",
+      "severity": "warning",
+      "next_action": "MAIN activate WF-C only on a recorded G1/G2 failure; otherwise leave it inactive and do not mix its metrics with WF-A/WF-B outputs."
+    },
+    {
+      "finding_id": "workflow.shared_prep.04",
+      "claim": "Shared qualified preparation is explicit and reused by identity across both graphs: S0 identity/numbering/construct lock, S1 reference structure prep and hash manifest, S2 masked native reconstruction with native editable sequence retained in the evaluator, and the four-predictor loader/atoms/Kabsch-Calpha/region implementation. S3/S4 generation configs are reused byte-identically between WF-A and WF-B so only the validation/reference convention differs. Two scope arms are not two copies of one operation: their masks and design hypotheses differ (96-110 only versus 25-32+50-57+96-110), so they remain separately labelled; identical scientific operations are not duplicated under new IDs or seeds. Antigen construct is exact 5J13 chain A (tag and Delta127-131 kept as deposited), and signal peptide/His tag are stripped from redesignable VH/VL domains.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/antigen-researcher-v2.json (antigen.1, antigen.3, antigen.4, antigen.5, antigen.6)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/antibody-tool-scout-v2.json (scout.003)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/monoclonal-benchmark-analyst.json (bench.aar.02, bench.identity.01)"
+      ],
+      "uncertainty": "Axis mismatch remains to be closed by MAIN: IgDesign config uses antigen=A, heavy=H, light=L while 5J13 uses A/B/C; cropped zero-based positions must be re-verified after chain remap (antigen.5 warning, scout.003 warning).",
+      "affected_stages": ["S0", "S1", "S2", "S3", "S4", "S5", "S6", "S9", "S9b"],
+      "owner": "antibody-workflow-scientist-v2",
+      "severity": "warning",
+      "next_action": "MAIN emit one machine-readable mask/protected-residue manifest and one config template per scope, then reuse them unchanged in both graphs."
+    },
+    {
+      "finding_id": "workflow.difference.05",
+      "claim": "The graphs differ consequentially, not cosmetically: WF-A tests absolute structural fidelity to the deposited crystal (matched to the released convention in spirit), WF-B tests predictor-relative convergence with a pilot gate that can stop an infeasible full run. Seeds, sample budgets, generator settings and scope labels are identical and are not the difference. No ranking between WF-A and WF-B is imposed: their scRMSD references differ, so a numerical winner would be an incomparable comparison. A bounded pilot is the appropriate discriminating instrument while the CE definition, index anchor, reference mapping and ABB3 weight/VRAM questions remain unresolved.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/monoclonal-benchmark-analyst.json (bench.scrmsd.01, bench.comparability.01, bench.controls.01)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/antibody-tool-scout-v2.json (scout.003, scout.007)"
+      ],
+      "uncertainty": "If MAIN freezes the deposited crystal as the only acceptable reference, WF-B becomes an additional diagnostic rather than a peer workflow; that is a task decision, not a scientific finding.",
+      "affected_stages": ["P0", "S9", "S9b", "S10", "S11", "S11b"],
+      "owner": "antibody-workflow-scientist-v2",
+      "severity": "info",
+      "next_action": "MAIN either adopt WF-A alone as the deliverable protocol and run WF-B as labelled diagnostic, or run both with separate reference columns; do not merge their scRMSD columns."
+    },
+    {
+      "finding_id": "workflow.frozen_endpoints.06",
+      "claim": "Frozen endpoint/control definitions declared before generation, reusing reviewed findings: V-01 validity = edits only inside declared mask, scope fixed before generation, all protected VH framework residues, entire VL and antigen unchanged, VH=C/VL=B pairing preserved; out-of-mask edits rejected not scored (bench.ved.01). A-01 = fresh per-CDR AAR on declared masked reconstruction with native editable sequence retained in evaluator, 1-shot and best-of-100 in separate columns, sampling count recorded as 100 per scope (10x10x1), higher better, new-run value not released (bench.aar.01/02, antigen.7). S-01 = predictor- and protocol-matched ABB2/ABB3/ABB3-LM/ESMFold, same unmodified native reference re-run under identical prep, atom selection, Kabsch C-alpha alignment and regions HCDR1/2/3/123/Fv, Angstrom, lower better, drop missing framework residues, ABB2 closest-to-mean of 4 models from 10 trainings, ESMFold H+L via 25-Gly linker removed (scout.005, bench.scrmsd.01). R-01 = ranked nonduplicate shortlist with CDR-position diffs, geometry and sequence diversity, constraint-preservation evidence and exclusion reasons (bench.shortlist.01). Selection = top-5 per scope by total independent CE after CDR dedup plus native control carried separately, final rank by mean HCDR123 scRMSD across all four predictors, all four reported even when discordant (bench.selection.01, bench.controls.01).",
+      "basis": "source_reported",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/monoclonal-benchmark-analyst.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/antibody-tool-scout-v2.json (scout.005)",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_016_tslp_igdesign_cdr_redesign/reference.md sha256=e10c869fab43ebe083d3149ba8ae657cdac05352f370179041309ce86990713e"
+      ],
+      "uncertainty": "Three inputs to these definitions are still undefined by the task/benchmark and must be supplied by MAIN before generation or selection: total independent CE formulation, AAR aggregation granularity (residue-wise fraction vs exact-match, fraction vs percent), and CDR dedup key / diversity measure.",
+      "affected_stages": ["S0", "S2", "S5", "S6", "S7", "S8", "S9", "S9b", "S10", "S11", "S11b"],
+      "owner": "antibody-workflow-scientist-v2",
+      "severity": "warning",
+      "next_action": "MAIN freeze these definitions in metrics.json/config before S3/S4 and do not relax them after seeing outcomes."
+    },
+    {
+      "finding_id": "workflow.preflight.07",
+      "claim": "Preflight readiness verdict: CONDITIONAL, not ready for full execution until MAIN closes the listed gates. Ready in principle: verified reference artifacts are present (5J13.cif 438291af87290feaf94ed02c76401eeb14dea352cec680f268bcb9161f587827; Tezepelumab-TSLP.csv 2cc6eaac6b6c97211549cb91d34b51056c448e0f4680b740e3b2a724fddc1ef0; Q969D9.txt 8cbe7a6ac2f66fcd829d7a61c752bb460b6993c3291b1cef5eb0b2cf16799ce9), the exact generation settings map to IgDesign 70431eef 5ngv-style config, conda env /home/boltzmann10/anaconda3/envs/igdesign and both ACVR2B-holdout ckpt files exist, ABB2 is present in conda rl_structure and ESMFold v0 in conda igdesign. Not verified: installed commit/ckpt hashes; memory-safe IgDesign loading on RTX 3090 24GB (published hardware is A100/H100 class, ABB3-LM reported to need L40S 48GB) - must load with batch_size 1 and actually test before full sampling; ABB3 weights need re-fetch from Zenodo 11354577 (~440.8 MB) and hash verification; predictor versions; prediction of whether all four fit the 24GB device. Boltzmann and ToolUniverse are UNAVAILABLE in this session and the Boltzmann igdesign job schema cannot express the required settings, so MAIN must authorize the local route.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/antibody-tool-scout-v2.json (scout.001, scout.002, scout.004, scout.007)",
+        "https://github.com/AbSciBio/igdesign/tree/70431eef0afaf0496d7d84e22dfdc1980ec9e70e (Hardware compatibility, download_ckpts.sh)",
+        "https://zenodo.org/records/11354577"
+      ],
+      "uncertainty": "File presence is not a load test and no GPU probe, weight fetch, predictor run or version check was performed under this research-only assignment; VRAM figures are source-reported, not measured here.",
+      "affected_stages": ["S0", "S1", "P0", "G1", "G2", "G3", "S3", "S4", "S9", "S9b"],
+      "owner": "antibody-workflow-scientist-v2",
+      "severity": "warning",
+      "next_action": "MAIN run G1/G2/G3 as explicit preflight stages; do not assume headroom from the published hardware list and do not submit Boltzmann igdesign as a substitute."
+    },
+    {
+      "finding_id": "workflow.resources.08",
+      "claim": "Resource classification and honest parallelism: S0/S1/S2/S5/S6/S7/S8/S10/S11/S11b/S12 are CPU/RAM-light and can overlap across the two scope arms; S3/S4 generation and S9/S9b four-predictor scRMSD are GPU-bound with batch_size 1 on the single identified RTX 3090 24GB, so the two GPU generation arms cannot be claimed as simultaneous on one device and should be serialized while CPU endpoints of one arm overlap the GPU stage of the other. Multiple chats, prediction seeds or pending service records are not parallel distinct workflows. The pool does not include an independent second GPU, so 'parallel workflows where feasible' means parallel CPU/GPU staging and two separately labelled scope arms, not two concurrent 100-sample IgDesign jobs.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/antibody-tool-scout-v2.json (scout.004, scout.007)",
+        "/home/boltzmann10/CLAUDE.md (RTX 3090 24GB GPU available)"
+      ],
+      "uncertainty": "MAIN may have additional compute not visible to this worker; if a second suitable GPU is confirmed, S3 and S4 can genuinely overlap. No GPU inventory probe was run here.",
+      "affected_stages": ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S9b", "S12"],
+      "owner": "antibody-workflow-scientist-v2",
+      "severity": "warning",
+      "next_action": "MAIN schedule CPU stages to overlap GPU stages and record the actual device per job; do not report two GPU arms as concurrent without evidence."
+    },
+    {
+      "finding_id": "workflow.ranking.09",
+      "claim": "Prospective stage ranking with rationale: (1) S0 identity/mask/index-anchor lock - cheap CPU, blocks every downstream metric (bench.identity.01, antigen.5); (2) G1 ABB3 weight re-fetch/hash verification and predictor version capture - independent of S0, can overlap; (3) G2 memory-safe load test on 24GB - gate before any full generation, can overlap with S0/S1 on CPU-side setup; (4) S1 reference prep/hash manifest and S2 masked native reconstruction - shared, cheap, feed both arms; (5) G3 freeze CE definition, AAR granularity, dedup/diversity key and scRMSD protocol - must precede S7/S8 scoring, can be resolved in parallel with P0; (6) P0 bounded pilot - resolves unresolved uncertainties before committing the 100-sample full run; (7) S3/S4 full generation arms - GPU-heavy, serialized on one 3090; (8) S5/S6 validity and AAR - CPU, overlap with the other arm's GPU generation; (9) S7/S8 CE and dedup/top-5 with native control - CPU, requires G3; (10) S9/S9b four predictors - GPU-heavy, frozen protocol identical to native control; (11) S10/S11/S11b/S12 shortlist, comparison and report. Ranking is by dependency and blocking power, not by expected result quality.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/monoclonal-benchmark-analyst.json (bench.identity.01, bench.aar.01, bench.scrmsd.01, bench.selection.01)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/antibody-tool-scout-v2.json (scout.004, scout.007)"
+      ],
+      "uncertainty": "Ordering assumes one GPU and no external service grants; MAIN may reorder independent CPU gates but must not move S7/S8/S9 ahead of their frozen definitions or native controls.",
+      "affected_stages": ["S0", "G1", "G2", "S1", "S2", "G3", "P0", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S9b", "S10", "S11", "S12"],
+      "owner": "antibody-workflow-scientist-v2",
+      "severity": "info",
+      "next_action": "MAIN freeze the evaluation and selection rules at G3 before inspecting any outcome from S3/S4."
+    },
+    {
+      "finding_id": "workflow.stopconditions.10",
+      "claim": "Stop/fallback conditions: stop a graph if the positive-control native recovery fails under the frozen evaluator, if V-01 rejects all candidates because the mask/anchor was mis-set, if a predictor produces invalid or missing outputs after its declared replacement attempt, or if G2 shows the 24GB device cannot load the generator/predictor in memory-safe mode; preserve the objective and propose a qualified replacement (WF-C) rather than deleting the endpoint. A valid negative result (no qualifying designs) is a scientific outcome, not a tool failure demanding a favourable replacement. Do not resubmit an unknown accepted job, regenerate successful stages, change frozen criteria, or average unrelated predictor scores into an invented affinity; keep raw metrics and predictor disagreement. Zero designs still requires an actual applicable evaluation, and missing values are unavailable/not-applicable, never zero. KD/Binder remain source-reported for the released panel and unavailable for new designs.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/monoclonal-benchmark-analyst.json (bench.controls.01, bench.experimental.01, bench.comparability.01)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/antigen-researcher-v2.json (antigen.8)"
+      ],
+      "uncertainty": "These are prospective rules; no execution outputs or failed controls exist yet in this research phase.",
+      "affected_stages": ["G2", "S2", "S5", "S6", "S9", "S9b", "S10", "S11", "S11b", "S12"],
+      "owner": "antibody-workflow-scientist-v2",
+      "severity": "warning",
+      "next_action": "MAIN encode these as ledger stop conditions and preserve all raw predictor outputs, including discordant ones."
+    },
+    {
+      "finding_id": "workflow.blockers.11",
+      "claim": "Unresolved blockers that must be owned and closed by MAIN before or during the graphs: (a) total independent CE definition - formulation, CDR aggregation, producing model and 'independence' are unspecified, blocking S7/S8 selection; (b) index anchor and reference structure mapping - mature-VH zero-based 25-32/50-57/96-110 must be verified after IgDesign chain-ID remap A/H/L versus 5J13 A/B/C, and the exact reference coordinate file and chain/residue map recorded, blocking S0/S2/S5/S9; (c) ABB3 weight re-fetch from Zenodo 11354577 plus hash verification and ABB3-LM fit on 24GB, blocking G1/G2/S9; (d) AAR aggregation granularity and percent-vs-fraction, blocking S6; (e) CDR dedup key and geometry/sequence diversity measure, blocking S8/S10; (f) authorization of the local IgDesign and local four-predictor route because Boltzmann/ToolUniverse are unavailable and the Boltzmann igdesign schema cannot express the settings, blocking S3/S4; (g) a single frozen scRMSD prep/atoms/alignment/region implementation, blocking S9/S9b. None of these were resolved by research or by running a tool.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/monoclonal-benchmark-analyst.json (bench.selection.01, bench.identity.01, bench.aar.01, bench.shortlist.01, bench.scrmsd.01) and its blockers",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/antibody-tool-scout-v2.json (scout.001, scout.002, scout.004, scout.007) and its blockers",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/antigen-researcher-v2.json (antigen.5)"
+      ],
+      "uncertainty": "Blocker ownership is assigned to MAIN because these are execution/configuration decisions or authorizations, not research findings that this worker may supply.",
+      "affected_stages": ["S0", "G1", "G2", "G3", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S9b", "S10"],
+      "owner": "antibody-workflow-scientist-v2",
+      "severity": "blocking",
+      "next_action": "MAIN resolve and record each blocker in the run record before the corresponding stage; report any still-open item as an affected-stage blocker rather than filling it with a default."
+    },
+    {
+      "finding_id": "workflow.comparability.12",
+      "claim": "Comparability contract applied to every graph: WF-A new-run scRMSD is 'matched' only if the frozen prep/atoms/alignment/region reproduce the released protocol, otherwise 'conditionally comparable'; released positive-control values (ABB2 0.3149/0.5185/0.5838/0.5098/0.3738; ABB3 0.6294/0.6500/2.2169/1.6091/0.7503; ABB3-LM 0.8363/0.6691/2.3307/1.7101/0.7559; ESMFold 0.7065/1.1262/4.6754/3.3217/1.3585 Angstrom for HCDR1/2/3/123/Fv, full precision in CSV) stay in a separate source_reported_positive_control column and are context, not an optimization target. WF-B self-reference scores are internally matched across candidates/predictors but 'non-comparable' to released crystal-referenced values. WF-C, if activated, is non-comparable. AAR in both graphs is computed (new-run), never source-reported; released KD/Binder are measured-experimental for the released panel only and unavailable for new designs; DockQ is not-applicable; failed controls make a comparison unavailable rather than a positive result. No universal predicted KD or 0-100 composite is valid.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/monoclonal-benchmark-analyst.json (bench.scrmsd.02, bench.scrmsd.03, bench.experimental.01, bench.dockq.01, bench.comparability.01)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/antigen-researcher-v2.json (antigen.7)"
+      ],
+      "uncertainty": "Final labels depend on MAIN's executed protocol details, which are not yet available; this is the prospective contract, not an observed comparison.",
+      "affected_stages": ["S6", "S9", "S9b", "S11", "S11b", "S12"],
+      "owner": "antibody-workflow-scientist-v2",
+      "severity": "info",
+      "next_action": "MAIN attach comparability label and value class to every row of benchmark_comparison.csv and metrics.json, and state single-case reproduction limits in report.md."
+    }
+  ],
+  "artifacts": [],
+  "blockers": [
+    {
+      "stage": "S7/S8 selection",
+      "reason": "'Total independent CE' used by the declared top-5-per-scope selection is undefined: formulation, CDR aggregation, producing model and how independence is achieved are unspecified (bench.selection.01).",
+      "owner": "MAIN",
+      "next_action": "Supply and record the exact total-independent-CE definition and computation in metrics.json before any selection."
+    },
+    {
+      "stage": "S0/S2/S5/S9 index anchor and reference mapping",
+      "reason": "Mature-VH zero-based mask 25-32/50-57/96-110 must be verified after IgDesign A/H/L chain remap against 5J13 A/B/C (PDB author = index+4), and the exact reference coordinate file/chain-residue map recorded (antigen.5, scout.003, bench.identity.01).",
+      "owner": "MAIN",
+      "next_action": "Fix and reuse one index anchor and structure map across mask, validity, AAR and scRMSD; do not remap mid-run."
+    },
+    {
+      "stage": "G1/G2/S9 ABB3 weights and VRAM",
+      "reason": "ABB3 weights require re-fetch from Zenodo 11354577 (~440.8 MB) and hash verification; IgDesign and ABB3-LM memory fit on RTX 3090 24GB is unverified (published A100/H100, ABB3-LM reported L40S 48GB).",
+      "owner": "MAIN",
+      "next_action": "Re-fetch/verify weights, verify predictor versions, and perform a batch_size 1 memory-safe load test before full sampling; record actual device and outcome."
+    },
+    {
+      "stage": "S3/S4 generation authorization",
+      "reason": "Boltzmann and ToolUniverse are unavailable in this session, the Boltzmann igdesign job schema cannot express the required sampling/conditioning settings, and no matched scRMSD job exists (scout.001, scout.002, scout.007).",
+      "owner": "MAIN",
+      "next_action": "Authorize and execute the reviewed local IgDesign config and local four-predictor protocol; record unavailable providers; do not substitute the Boltzmann igdesign job."
+    },
+    {
+      "stage": "S6 AAR granularity",
+      "reason": "No released AAR exists and the task does not specify residue-wise fraction versus exact-sequence match or percent versus fraction (bench.aar.01).",
+      "owner": "MAIN",
+      "next_action": "Freeze the AAR definition, evaluated positions, native editable sequence retention and sampling count before computing 1-shot and best-of-100 columns."
+    },
+    {
+      "stage": "S8/S10 dedup and diversity",
+      "reason": "CDR dedup key and geometry/sequence diversity measure are unspecified (bench.shortlist.01).",
+      "owner": "MAIN",
+      "next_action": "Define and record the dedup key and diversity measure before ranking; report exclusion reasons."
+    },
+    {
+      "stage": "S9/S9b scRMSD protocol freeze",
+      "reason": "Exact atom selection, alignment and CDR flank definitions used by the released scores are not published; the native reference must be re-run under the identical frozen protocol (bench.scrmsd.01, scout.005).",
+      "owner": "MAIN",
+      "next_action": "Freeze one prep/atoms/Kabsch-Calpha/region implementation, apply it identically to native control and candidates, and label any deviation."
+    }
+  ],
+  "next_action": "Research/preflight portfolio delivered; no science was executed. MAIN should import WF-A as the primary two-scope graph, treat WF-B as the pilot-gated predictor-self-reference alternative with separately labelled non-comparable scRMSD, keep WF-C inactive unless G1/G2 actually fail, and close the seven recorded blockers before generation/selection. WF-A and WF-B both retain the mandated HCDR3-only and HCDR123 parallel arms and the exact IgDesign 100-sample settings; no winner is asserted between them."
+}

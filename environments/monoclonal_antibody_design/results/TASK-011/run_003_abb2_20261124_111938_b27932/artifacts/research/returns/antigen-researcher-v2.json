@@ -1,0 +1,241 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_011_il17a_igdesign_cdr_redesign",
+  "run_id": "sa-0-47123660",
+  "phase": "research",
+  "worker": "antigen-researcher-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "antigen-identity-6ppg-il17f",
+      "affected_stages": [
+        "antigen_contract_verification",
+        "generation_antigen_conditioning",
+        "final_reporting"
+      ],
+      "owner": "antigen-researcher-v2",
+      "claim": "The only deposited Afasevikumab (Fab MCAF5352A) complex, PDB 6PPG (X-ray 2.75 A), has an IL-17F antigen: PDB TITLE 'CRYSTAL STRUCTURE OF IL17FF BOUND TO FAB FRAGMENTS OF MCAF5352A', COMPND MOLECULE 'INTERLEUKIN-17F' CHAIN F,G, GENE IL17F, DBREF 6PPG F 1 133 UNP Q96PD4 (IL17F_HUMAN). Antigen chains F and G form the IL-17FF homodimer; no IL-17A antigen chain exists in the file. Antibody chains are A/L (light) and B/H (heavy), with H+L the Fab of interest. This is the depositor's structural annotation read directly from the artifact, not an inference.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/6ppg.pdb",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/report.md",
+        "research/evidence_snapshot/benchmark_reference_task011.md"
+      ],
+      "uncertainty": "High confidence in the deposited molecule identity. Missing coordinates for an IL-17A complex in these inputs is not proof that no IL-17A Afasevikumab complex could exist elsewhere; no external structure search beyond the supplied task artifacts and benchmark was performed.",
+      "severity": "info"
+    },
+    {
+      "finding_id": "antigen-task-contract-mismatch",
+      "affected_stages": [
+        "antigen_contract_verification",
+        "generation_antigen_conditioning",
+        "binding_claim_interpretation",
+        "final_reporting"
+      ],
+      "owner": "antigen-researcher-v2",
+      "claim": "The task contract demands 'Human IL-17A, exact supplied reference construct' and every row of inputs/Afasevikumab-IL17A.csv is labelled Target=IL17A, but the only supplied reference structure is IL-17F (6PPG chains F/G). The CSV 'IL17A' label is released-dataset provenance metadata, not a supplied IL-17A antigen sequence or structure. No exact IL-17A target construct is present anywhere in the supplied inputs. This is an unresolved scope limitation: execution cannot satisfy the literal exact-IL-17A target clause with the deposited material.",
+      "basis": "artifact_observed",
+      "sources": [
+        "research/evidence_snapshot/task_definition_task011.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/Afasevikumab-IL17A.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/6ppg.pdb",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/report.md"
+      ],
+      "uncertainty": "The mismatch is certain from the artifacts. Whether IL-17A cross-reactivity of Afasevikumab (an IL-17A/F dual-specific antibody) makes the IL-17F-conditioned geometry a reasonable proxy for IL-17A is a biological question not answered by these files and not settled here.",
+      "severity": "blocking",
+      "next_action": "MAIN must carry the mismatch as an explicit unresolved scope limitation in the final bundle; do not report or imply verified IL-17A binding, affinity, or target-conditioned improvement."
+    },
+    {
+      "finding_id": "antigen-available-and-used",
+      "affected_stages": [
+        "antigen_contract_verification",
+        "generation_antigen_conditioning"
+      ],
+      "owner": "antigen-researcher-v2",
+      "claim": "Exactly one antigen-bearing structure was available and used: inputs/6ppg.pdb (SHA-256 7f7a19d...a93f). inputs/prep_complex.py extracted chains H (VH 1-123), L (VL 1-108) and F (IL-17F, 109 residues) into inputs/complex_hlf_6ppg.pdb (SHA-256 cf30af10...a9eb1); it asserts the CSV VH/VL equal 6PPG H/L 1-based prefixes and the native CDRs, and that assertion passed when the prepared complex was produced. No separate IL-17A complex file exists under inputs/.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/prep_complex.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/complex_hlf_6ppg.pdb",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/native_cdrs.json"
+      ],
+      "uncertainty": "Scope is the task root inputs/ and results/; other local or remote IL-17A structures were not searched, consistent with the read-only, task-scoped assignment.",
+      "severity": "info"
+    },
+    {
+      "finding_id": "antigen-chain-f-selection-rationale",
+      "affected_stages": [
+        "generation_antigen_conditioning",
+        "final_reporting"
+      ],
+      "owner": "antigen-researcher-v2",
+      "claim": "Chain F was selected as the antigen-conditioning chain because it is the antigen chain that engages the Fv in this crystal: an independent heavy-atom check on 6ppg.pdb found 72/873 chain-F atoms within 5 A of chains H+L versus 25/900 for chain G (direction: F has substantially more Fv contacts), consistent with report.md's statement that F is the functional antigen and G makes largely crystal-packing contacts. Chain G is the second protomer of the IL-17FF homodimer, not a distinct target.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/6ppg.pdb",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/report.md"
+      ],
+      "uncertainty": "My recomputed counts (72 vs 25 atoms within 5 A) do not numerically reproduce report.md's '198/209 heavy-atom contacts <5 A' figure; that figure uses a different, undocumented counting/atom-selection convention. The qualitative conclusion (F is the engaging antigen chain) is robust under both counts, but the exact quoted number should not be restated as independently verified. The 5 A cutoff is a contact heuristic, not a binding-energy measure.",
+      "severity": "info"
+    },
+    {
+      "finding_id": "antigen-igdesign-conditioned-on-il17f",
+      "affected_stages": [
+        "generation_antigen_conditioning",
+        "binding_claim_interpretation"
+      ],
+      "owner": "antigen-researcher-v2",
+      "claim": "All four IgDesign generation configs (hcdr3_1shot, hcdr3_100, hcdr123_1shot, hcdr123_100) set structure_path to complex_hlf_6ppg.pdb, condition_on_antigen: true, antigen_chain_id: 'F', epitope_idxs_or_all: all. Antigen-conditioned generation therefore used IL-17F chain F as the conditioning antigen. Any 'antigen-conditioned' claim from these runs is IL-17F-conditioned, not IL-17A-conditioned.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/code/hcdr3_1shot.yaml",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/code/hcdr3_100.yaml",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/code/hcdr123_1shot.yaml",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/code/hcdr123_100.yaml",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/code/run_igdesign.py"
+      ],
+      "uncertainty": "Configs and the run wrapper were inspected directly; no claim is made about the internal IgDesign model's use of antigen beyond the declared conditioning flag and chain ID.",
+      "severity": "warning"
+    },
+    {
+      "finding_id": "antigen-boltz2-eval-antigen-free",
+      "affected_stages": [
+        "structural_evaluation",
+        "binding_claim_interpretation",
+        "final_reporting"
+      ],
+      "owner": "antigen-researcher-v2",
+      "claim": "The Boltz2 structural-consistency evaluation submitted no antigen: all 13 members of results/raw/boltz2_payloads.json contain exactly two Protein_Sequences (the candidate VH and the fixed VL) and none contains an antigen chain. The only 'IL-17A' text in that file is the label 'source: Afasevikumab-IL17A.csv positive control'. Consequently Fv/HCDR scRMSD is backbone self-consistency against the experimental 6PPG Fv geometry and is antigen-independent; it is not evidence of binding to IL-17A or IL-17F, and the native control (Fv 0.6316 A) and best candidate (igdesign_hcdr3_top1, Fv 0.8161 A) must be interpreted as geometry only.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/raw/boltz2_payloads.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/raw/boltz2_job_map.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/raw/boltz2_structures_manifest_v3.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/report.md"
+      ],
+      "uncertainty": "Payload and manifest inspection is definitive for what was submitted and scored. The existing manifest already carries the same qualification ('Fv-backbone scRMSD is antigen-independent self-consistency; target-conditioned evidence is NOT IL-17A'), which this finding independently confirms.",
+      "severity": "warning"
+    },
+    {
+      "finding_id": "antigen-no-il17a-conditioned-evidence",
+      "affected_stages": [
+        "binding_claim_interpretation",
+        "final_reporting"
+      ],
+      "owner": "antigen-researcher-v2",
+      "claim": "Negative search with defined scope: across the task file, benchmark, CSV, both PDB inputs, native_cdrs.json, all four IgDesign YAMLs, run_igdesign.py, all 13 Boltz2 payloads, the job map, both structure manifests, metrics.json, report.md and benchmark_comparison.csv, no exact IL-17A antigen sequence or structure was used as a generation-conditioning input or an evaluation input. Target-conditioned evidence that exists is IL-17F chain F (generation only); structural evaluation was antigen-free. No affinity, cross-reactivity or functional IL-17A measurement was found. This absence is scoped to the supplied and executed artifacts, not a biological negative.",
+      "basis": "interpretation",
+      "sources": [
+        "research/evidence_snapshot/task_definition_task011.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/Afasevikumab-IL17A.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/6ppg.pdb",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/code/hcdr3_1shot.yaml",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/raw/boltz2_payloads.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/metrics.json"
+      ],
+      "uncertainty": "The negative is limited to files under the authorized task root plus the named task/benchmark files; it does not exclude IL-17A evidence in external databases, other task trees, or unexecuted plans.",
+      "severity": "blocking",
+      "next_action": "MAIN must not promote any executed result to an IL-17A binding claim; if exact-IL-17A conditioning is required, it is a new execution prerequisite needing an IL-17A antigen structure/construct and a fresh approved task scope."
+    },
+    {
+      "finding_id": "antigen-reference-pair-verified",
+      "affected_stages": [
+        "antigen_contract_verification",
+        "sequence_validity"
+      ],
+      "owner": "antigen-researcher-v2",
+      "claim": "The reference antibody is verified as Afasevikumab (MCAF5352A): the CSV positive-control CDRs HCDR1 GFTFDDYA, HCDR2 INWSSGGI, HCDR3 ARDIGGFGEFYWNFGL match the native_cdrs.json VH, and prep_complex.py asserts the CSV VH/VL are exact 1-based prefixes of 6PPG chains H/L (assertions passed). CSV SHA-256 matches the benchmark-recorded 71aeb844...dd44. This confirms binder identity and VH/VL pairing independently of the target-name mismatch.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/Afasevikumab-IL17A.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/native_cdrs.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/prep_complex.py",
+        "research/evidence_snapshot/benchmark_reference_task011.md"
+      ],
+      "uncertainty": "Prefix identity was verified by the existing prep script's assertions and my re-check of the CSV CDR strings; I did not re-run the generator or any design model.",
+      "severity": "info"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "research/evidence_snapshot/task_definition_task011.md",
+      "sha256": "b673de898a44d03dc559edfa462d4da8ee31f77e84fca1b3d4b51eb15c0e4f89"
+    },
+    {
+      "path": "research/evidence_snapshot/benchmark_reference_task011.md",
+      "sha256": "0595419aff6dddd08b8ddfd33870b9923cc59d01c41ade3557ad3c89ffc499ec"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/Afasevikumab-IL17A.csv",
+      "sha256": "71aeb8448410ddadd9ca65c126b7663399a5357eb51ffc80918c01071d24dd44"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/6ppg.pdb",
+      "sha256": "7f7a19d44452c1e5014586cd208b7c587af152af8fe7abbbfd161f79a512a93f"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/complex_hlf_6ppg.pdb",
+      "sha256": "cf30af10e02f3df8e7edbfb2989c3ae316464f1897fb9b92c5f75094a72a9eb1"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/prep_complex.py",
+      "sha256": "8017630bee279c624df6c6bcc75d59d198349a6a8c90ba8dddfc61ddd3dd1667"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/native_cdrs.json",
+      "sha256": "defc9987c6fbf5f029b71f7e769889aced4b8c446349cc14b76a2a88a5b1a31e"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/code/hcdr3_1shot.yaml",
+      "sha256": "28f396c86396fe103a492513d611bf82e3704da75972452f66ae4c4e96f184d4"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/code/hcdr3_100.yaml",
+      "sha256": "5977cd403626c6c4753aaf430ce615dfd7983e6a6db4411f96b599a0acc0f967"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/code/hcdr123_1shot.yaml",
+      "sha256": "7922ea77f3d0182f228a34b1e19df0a5d5eec89ae368ba0f09856f242072ab3b"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/code/hcdr123_100.yaml",
+      "sha256": "1d994af24fb2221e4a52f475b6219521c82f9ba9ec7a2631e1df074dd9ee9ce1"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/raw/boltz2_payloads.json",
+      "sha256": "dd3b4f5279f680a70d874754b3904fd97c23769d12ed1abc985a8d7db0522df9"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/raw/boltz2_job_map.json",
+      "sha256": "d834f8eafc49c987f649844155dd7778a9cd1913717ab26f5bd2162f3977229d"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/raw/boltz2_structures_manifest_v3.json",
+      "sha256": "e0898a18a23f4a27f18b5992aaf58ac98398fce806582454a08a1d4b1a7776e0"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/metrics.json",
+      "sha256": "784e24e12635c8aa2c3b4561f5d4f1bfdb9e2d5bb76df5a821bb442ae2028ffc"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/report.md",
+      "sha256": "f02d12c1ee9f10793dd4fe221ea4312a964a5a984f3fd4c15c9446dc1b185411"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/benchmark_comparison.csv",
+      "sha256": "323ce6cb5aec477200455b36e86c24b63b18ac9f115fd8545b600736824e98f0"
+    }
+  ],
+  "blockers": [
+    {
+      "stage": "IL-17A target-conditioned interpretation and final binding-related reporting",
+      "reason": "The task's exact-IL-17A target clause cannot be satisfied by the deposited material: 6PPG chains F/G are IL-17F, IgDesign generation was conditioned on IL-17F chain F, and Boltz2 structural evaluation contained no antigen at all. Fv/HCDR scRMSD is antigen-independent geometry, not IL-17A (or IL-17F) binding evidence. No exact-IL-17A target-conditioned evidence exists in the executed artifacts.",
+      "owner": "MAIN",
+      "next_action": "Record the IL-17A-vs-IL-17F mismatch as an unresolved scope limitation in the final bundle; restrict conclusions to sequence recovery and geometry; never report verified IL-17A binding or target-conditioned improvement. Exact-IL-17A conditioning would require a new IL-17A antigen input and a freshly approved execution scope."
+    }
+  ],
+  "next_action": "Coordinator/MAIN: import the eight antigen-* findings unchanged; keep the exact-IL-17A mismatch as a blocking scope limitation through result review and final reporting; do not convert geometry or IL-17F-conditioned generation into IL-17A binding claims. No further antigen research action is pending from this worker.",
+  "native_run_id": "sa-0-47123660",
+  "parent_native_run_id": "sa-0-a678fadf"
+}

@@ -1,0 +1,180 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_011_il17a_igdesign_cdr_redesign",
+  "run_id": "sa-2-621a39e9",
+  "phase": "research",
+  "worker": "monoclonal-benchmark-analyst",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "bench-001",
+      "affected_stages": ["matched_benchmark_audit"],
+      "owner": "monoclonal-benchmark-analyst",
+      "claim": "The 41-row results/benchmark_comparison.csv (sha256 323ce6cb5aec477200455b36e86c24b63b18ac9f115fd8545b600736824e98f0) was audited row by row. All 20 released-comparator rows (4 predictors ABB2/ABB3/ABB3-LM/ESMFold x 5 regions HCDR1/HCDR2/HCDR3/HCDR123/Fv) transcribe the positive-control row of inputs/Afasevikumab-IL17A.csv exactly to 4 decimal places, with zero transcription errors; e.g. ABB3 HCDR3 1.5672 matches source 1.5671552419662476.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/benchmark_comparison.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/Afasevikumab-IL17A.csv"
+      ],
+      "uncertainty": "Transcription verified at 4 dp (CSV rounding of source float values); source CSV hash matches the frozen contract value 71aeb844...dd44. No uncertainty in the equality itself.",
+      "severity": "info"
+    },
+    {
+      "finding_id": "bench-002",
+      "affected_stages": ["matched_benchmark_audit", "result_review"],
+      "owner": "monoclonal-benchmark-analyst",
+      "claim": "Endpoint definitions and directions are internally correct: 8 AAR (amino-acid recovery) rows are 'higher' (native-sequence reconstruction, executed IgDesign only); 33 scRMSD rows are 'lower' (Angstrom backbone deviation). Reference-value cells for the AAR rows are literal strings 'not published per-case in CSV' / 'IgDesign preprint aggregate', not numbers.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/benchmark_comparison.csv"
+      ],
+      "uncertainty": "Direction labels unambiguous and consistent across all 41 rows; no ambiguity.",
+      "severity": "info"
+    },
+    {
+      "finding_id": "bench-003",
+      "affected_stages": ["matched_benchmark_audit", "result_review"],
+      "owner": "monoclonal-benchmark-analyst",
+      "claim": "Executed Boltz2 native-control scRMSD values in the CSV are 0.38 / 0.4165 / 0.4902 / 0.4468 / 0.6316 A for HCDR1/HCDR2/HCDR3/HCDR123/Fv (report.md rounds these to 0.38/0.42/0.49/0.45/0.63). The whole-Fv 0.6316 value traces directly to /results/native_reference/fv_scrmsd in results/raw/boltz2_metrics.json (sha256 d9244af53c3d2c12b9d54406901c17cee07f46760de5ab002b15a9afbf750656).",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/benchmark_comparison.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/report.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/raw/boltz2_metrics.json"
+      ],
+      "uncertainty": "Values are computed executed outputs, not experimental measurements; report rounding is consistent with CSV precision.",
+      "severity": "info"
+    },
+    {
+      "finding_id": "bench-004",
+      "affected_stages": ["matched_comparison_interpretation", "result_review"],
+      "owner": "monoclonal-benchmark-analyst",
+      "claim": "Released rows are reference-context only, not a head-to-head method comparison. Their reference_scope explicitly states 'different predictor/protocol; reference context only' and the values come from ABB2/ABB3/ABB3-LM/ESMFold applied to the released positive control, not from the executed Boltz2/IgDesign/AntiBMPNN pipeline. No claim that new designs beat or match these numbers is supported.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/benchmark_comparison.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/report.md"
+      ],
+      "uncertainty": "Predictor and protocol differences are documented in the CSV scope strings; cross-predictor magnitude comparison is not scientifically controlled.",
+      "severity": "warning"
+    },
+    {
+      "finding_id": "bench-005",
+      "affected_stages": ["matched_comparison_interpretation"],
+      "owner": "monoclonal-benchmark-analyst",
+      "claim": "The 8 executed AAR rows have no matched numeric comparator: their reference_value is 'not published per-case in CSV' (IgDesign aggregate). These are executed reconstruction results with per-case aggregate context only; they cannot be framed as improvement over a published per-molecule value.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/benchmark_comparison.csv"
+      ],
+      "uncertainty": "Absence of a per-case published comparator is explicit in the source; missing reference values are not zeros and not failures.",
+      "severity": "warning"
+    },
+    {
+      "finding_id": "bench-006",
+      "affected_stages": ["matched_comparison_interpretation", "result_review"],
+      "owner": "monoclonal-benchmark-analyst",
+      "claim": "The 13 candidate Fv scRMSD rows form the one valid same-protocol matched comparison: all compared by Boltz2 against the same experimental 6PPG Fv frame with the native control as reference. All 12 designs have larger whole-Fv deviation than the native control (0.6316 A); range 0.8161-1.4761 A, best design igdesign_hcdr3_top1 0.8161 A, worst antibmpnn_hcdr123_top3 1.4761 A. The native_reference row (0.6316 vs 0.6316) is a self-control, not a design.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/benchmark_comparison.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/report.md"
+      ],
+      "uncertainty": "Matched only on geometry protocol; per-candidate variability exists but this is an antigen-independent structural-consistency metric, not affinity. n=13 models, no replicate uncertainty reported.",
+      "severity": "info"
+    },
+    {
+      "finding_id": "bench-007",
+      "affected_stages": ["matched_benchmark_audit", "result_review"],
+      "owner": "monoclonal-benchmark-analyst",
+      "claim": "The Kabsch-correction incident is documented in report.md line 68: an early transposed-rotation implementation inflated all scRMSDs ~20x, was caught by the native-control sanity check, corrected, and all 13 members re-scored; corrected native control 0.63 A is stated as consistent with the family protocol scale. code/analyze_boltz2.py implements a single Kabsch fit on the VH+VL framework excluding CDRs.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/report.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/code/analyze_boltz2.py"
+      ],
+      "uncertainty": "Documentation is present and internally consistent; the pre-correction inflated values are retained as incident evidence, not used in the benchmark table.",
+      "severity": "info"
+    },
+    {
+      "finding_id": "bench-008",
+      "affected_stages": ["result_review"],
+      "owner": "monoclonal-benchmark-analyst",
+      "claim": "report.md benchmark section numbers cross-check cleanly against the CSV: native control 0.38/0.42/0.49/0.45/0.63; ABB2 0.414/0.454/0.504/0.471/0.411; ABB3 0.457/0.397/1.567/1.149/0.710; ABB3-LM 0.539/0.472/1.132/0.877/0.676; ESMFold 1.024/2.609/3.616/2.916/1.558; all AAR values (0.5000/0.6875; 0.75/0.75/0.4375; 0.875/1.000/0.6875); row count 41. No numeric discrepancy found.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/report.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/benchmark_comparison.csv"
+      ],
+      "uncertainty": "Report uses rounded values; all consistent with CSV at stated precision.",
+      "severity": "info"
+    },
+    {
+      "finding_id": "bench-009",
+      "affected_stages": ["matched_comparison_interpretation", "binding_evidence_claim"],
+      "owner": "monoclonal-benchmark-analyst",
+      "claim": "Scope limitation affecting binding claims: the task contract demands an exact IL-17A target, but report.md records that only PDB 6PPG (IL-17FF homodimer, chains F/G) is deposited and chain F (IL-17F) was used as antigen conditioning; no IL-17A complex exists. Fv-backbone scRMSD is antigen-independent geometry and is NOT IL-17A binding evidence, and no affinity or activity was measured for the new designs.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/report.md"
+      ],
+      "uncertainty": "Antigen identity statement is source-reported in report.md; conclusion that geometry is not binding evidence is interpretive but direct. This blocks any binding/improvement claim, not the geometry audit itself.",
+      "severity": "warning",
+      "next_action": "MAIN/coordinator: restrict conclusions to same-protocol geometry and resolve the IL-17F-vs-IL-17A target-contract conflict before asserting any IL-17A binding result."
+    },
+    {
+      "finding_id": "bench-010",
+      "affected_stages": ["matched_comparison_interpretation"],
+      "owner": "monoclonal-benchmark-analyst",
+      "claim": "The source CSV contains KD (nM), Binding Replicates and Binder columns with source-reported released values (e.g. positive control KD 1.2625 nM; several Inverse Folding rows with KD and Binder=True). These are source-reported released values for the reference antibody panel, categorically separate from the newly computed predictions and from any experimental measurement of the new designs; do not assign them to a new molecule.",
+      "basis": "source_reported",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/Afasevikumab-IL17A.csv"
+      ],
+      "uncertainty": "Values are as deposited in the released CSV; their assay provenance was not independently verified in this audit.",
+      "severity": "info"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/inputs/Afasevikumab-IL17A.csv",
+      "sha256": "71aeb8448410ddadd9ca65c126b7663399a5357eb51ffc80918c01071d24dd44"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/benchmark_comparison.csv",
+      "sha256": "323ce6cb5aec477200455b36e86c24b63b18ac9f115fd8545b600736824e98f0"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/report.md",
+      "sha256": "f02d12c1ee9f10793dd4fe221ea4312a964a5a984f3fd4c15c9446dc1b185411"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/metrics.csv",
+      "sha256": "88a843dac3db01e4af745149ca156f8bcb406aa09eb77bc260a79ef3f96249b5"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/raw/boltz2_metrics.json",
+      "sha256": "d9244af53c3d2c12b9d54406901c17cee07f46760de5ab002b15a9afbf750656"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/raw/boltz2_job_map.json",
+      "sha256": "d834f8eafc49c987f649844155dd7778a9cd1913717ab26f5bd2162f3977229d"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/code/analyze_boltz2.py",
+      "sha256": "50690f5890bddaa1b3b21c82afe5f2e6327fb6c1e2f3446123714fbaf21fbc45"
+    }
+  ],
+  "blockers": [
+    {
+      "stage": "binding_evidence_claim",
+      "reason": "Target-contract conflict (task demands exact IL-17A; only 6PPG IL-17FF/chain-F IL-17F is deposited) plus absence of any measured affinity/activity means no IL-17A binding or improvement claim can be supported; Fv-backbone scRMSD is geometry only.",
+      "owner": "MAIN",
+      "next_action": "Resolve the IL-17F-vs-IL-17A contract conflict or explicitly restrict all reporting to same-protocol structural geometry; do not label any result as IL-17A binding evidence."
+    }
+  ],
+  "next_action": "No further scientific calculation is required from this leaf. Coordinator/MAIN: retain the released rows as reference context only, use the same-protocol native-control comparison (bench-006) as the sole valid matched benchmark, apply the bench-009/binding_evidence_claim scope restriction before any binding claim, and reconcile this record in the consolidated handoff.",
+  "native_run_id": "sa-2-621a39e9",
+  "parent_native_run_id": "sa-0-a678fadf"
+}

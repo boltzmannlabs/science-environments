@@ -1,0 +1,205 @@
+{
+  "schema_version": "2.0",
+  "task_id": "15",
+  "run_id": "sa-0-3ac27459",
+  "phase": "research",
+  "worker": "monoclonal-benchmark-analyst",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "native_run_id": "sa-1-eec60c21",
+  "parent_native_run_id": "sa-0-3ac27459",
+  "findings": [
+    {
+      "finding_id": "bench.1",
+      "claim": "Comparability verdicts: local Boltz2 backbone-atom scRMSD (N/CA/C/O, single framework Kabsch, 6U6U Fv) is NON-COMPARABLE to the released ABB2/ABB3/ABB3-LM/ESMFold Spesolimab rows (different predictor, atom set and alignment; frozen manifest protocol separation). Task16 TSLP predictor values are NON-COMPARABLE (5J13 crystal, CA-only over 230 Fv atoms, VH122/VL108, HCDR3 [96,111) vs task015 VH119/VL108, HCDR3 0-based 96-107) and must not be copied or threshold-inherited. A local predictor run is only CONDITIONALLY COMPARABLE to the released row if predictor+checkpoint, reference geometry, atom selection, residue map and alignment/region bounds all match AND the local native control reproduces the published row. Boltz2 metrics are UNAVAILABLE (13 accepted/unknown jobs, no downloaded scores) - not zero. benchmark_comparison.md values are SOURCE-REPORTED context, not MAIN-repair measurements. Never call a local score Boltz2 or paper-equivalent.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/stage_manifest_frozen.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/frozen_refs/benchmark_reference.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/frozen_refs/benchmark_comparison.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/compute_scrmsd.py"
+      ],
+      "uncertainty": "Predictor evaluator internals and exact checkpoint identity for the released rows are Not documented in supplied artifacts; conditional comparability cannot be confirmed until the scout supplies exact code/checkpoint/atom/alignment details. No Boltz2 scores exist to compare.",
+      "affected_stages": [
+        "W5_PANEL",
+        "PACKAGE",
+        "E3_structural_consistency"
+      ],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "Freeze predictor-specific protocol separation in benchmark_comparison.csv; keep source-reported and new values in separate scopes."
+    },
+    {
+      "finding_id": "bench.2",
+      "claim": "Target-matched protocol for any E3 amendment: reference 6u6u.pdb chains H/L/R with IL-36R D1D2 context; paired native Spesolimab VH119/VL108; CDRs HCDR1 0-based 25-32, HCDR2 50-57, HCDR3 96-107 (full-H 1-based 26-33/51-58/97-108); masks HCDR3-only and HCDR123; native VL and framework protected; frozen E3 atoms N/CA/C/O; single Kabsch fit on VH+VL framework excluding VH CDRs and VL 24-34/50-56/89-97; regions measured in common frame without refit; units angstrom, lower; regions HCDR1/HCDR2/HCDR3/HCDR123/Fv; record exact predictor/checkpoint/code/env/versions/seeds per predictor.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/stage_manifest_frozen.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/repair_brief.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/inputs/6u6u.pdb"
+      ],
+      "uncertainty": "Whether any local predictor evaluator can exactly reproduce the released 6U6U-based control is unverified; scout must supply predictor-specific atom/alignment details before amendment freeze.",
+      "affected_stages": [
+        "W5_PANEL",
+        "E3_structural_consistency"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Freeze this protocol as a prospective amendment with matched native control before executing any qualified alternative."
+    },
+    {
+      "finding_id": "bench.3",
+      "claim": "Valid native-control pass/fail gate before MAIN executes: score unmodified Spesolimab VH/VL under the exact candidate protocol. PASS only if it reproduces the released native row for that predictor within a tolerance frozen in advance; then candidate-vs-paper comparison is permitted. FAIL or non-reproducible reference geometry BLOCKS paper-comparable comparison (only within-run candidate-vs-local-control allowed). A failed positive control blocks its comparison; preserve discordant predictors rather than selecting a favorable one.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/frozen_refs/benchmark_reference.md",
+        "/home/boltzmann10/.sci/skills/monoclonal-benchmark-analysis/references/comparison-guidance.md"
+      ],
+      "uncertainty": "Tolerance not yet frozen; must be set by MAIN from source evaluator definition, not invented from a single observed run.",
+      "affected_stages": [
+        "W5_PANEL",
+        "E3_structural_consistency"
+      ],
+      "owner": "MAIN",
+      "severity": "blocking",
+      "next_action": "Require native-control PASS receipt under identical settings before any predictor-specific candidate scoring is accepted as comparable."
+    },
+    {
+      "finding_id": "bench.4",
+      "claim": "AntiBMPNN ledger reconciliation WITHOUT resubmission: W3_ANTIBMPNN and W4_ANTIBMPNN rows are 'planned' with empty evidence but are genuinely executed. Flip evidence: antibmpnn_jobs.json upload_receipt 8d740dd14c8f4c7aa957e0e37a45de90, s3_path users/680f678c1b1d883c92aa706c/1795844989112/complex_hlr_6u6u.pdb, W3 doc_id 6b0a6b8e1505444128c173e8 (experiment 20261128-055003Z-252c6f, mask 97-108), W4 doc_id 6b0a6b9cf6e78e99d59f7937 (experiment 20261128-055017Z-2ff2c5, mask 26-33,51-58,97-108); run manifests (W3 sha256 9d707c2c61961b62b4ee14e2b018a2372df4dda764a54805475268b32e7fa599; W4 sha256 f768edd81f061ac924f4e63571b19ec3c67252d6c8db70336a9f796f23398a5e) record model antibmpnn_020, temp 0.1, backbone_noise 0.0, seed 37, design H, fixed L/R, 40 sequences; logs confirm 40 generated. Result CSVs antibmpnn_hcdr3_results.csv sha256 bab3cf42e74e602eea511b0273f9c9d5b497a6a648f8178010276082847fcc72 and antibmpnn_hcdr123_results.csv sha256 bad1e93c150bc3964de0fb7a6618c2374678390c914bf152e0c05095d48b8b89. Repair brief records mask integrity 0 outside-mask edits, 40/40 native VL, all VH 119 aa. Do NOT invoke schedule against these already-executed commands.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/.execution/ledger.sqlite3",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/inputs/submitted_requests/antibmpnn_jobs.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/il36r_results/raw/antibmpnn_hcdr3/run_manifest.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/il36r_results/raw/antibmpnn_hcdr123/run_manifest.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/il36r_results/raw/antibmpnn_hcdr3_results.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/il36r_results/raw/antibmpnn_hcdr123_results.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/repair_brief.md"
+      ],
+      "uncertainty": "Mask-integrity counts (0 outside-mask edits, 40/40 native VL, VH 119 aa) are source-reported in the repair brief, not independently recomputed here (no metric computation permitted). Ledger flip itself is a MAIN-owned write not performed by this worker.",
+      "affected_stages": [
+        "W3_ANTIBMPNN",
+        "W4_ANTIBMPNN"
+      ],
+      "owner": "MAIN",
+      "severity": "blocking",
+      "next_action": "Reconcile W3/W4 to completed with the real receipts above; do not resubmit AntiBMPNN jobs."
+    },
+    {
+      "finding_id": "bench.5",
+      "claim": "W5_PANEL is PARTIALLY executed, not planned-complete: panel construction is real (boltz2_panel.json sha256 5cd56c7e7d0e066c4816c2f28f008aeafa773cb0c34e914a2a64b3f2b2562350, 13 members = 1 reference + 3 each W1/W2/W3/W4) and 13 Boltz2 jobs accepted per boltz2_job_map.json (reference doc_id 6b0a6f201353028215fd9d32 plus 12 candidates), but declared output boltz2_metrics.json does not exist and no structural scores were downloaded. W5 flips to completed only on real Boltz2 outputs/metrics with E1/E3 receipts, exact sequence echo and native-control pass. PACKAGE is correctly planned: none of the five required deliverables exist at results/il36r_results/ top level; flip only when all five exist with verified hashes plus E4 receipt and authentic post-validation review. Keep Boltz2 branch pending/blocked; do not resubmit or cancel.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/.execution/ledger.sqlite3",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/inputs/submitted_requests/boltz2_job_map.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/il36r_results/raw/boltz2_panel.json"
+      ],
+      "uncertainty": "Remote Boltz2 job outcomes are accepted/unknown after >7h service-pending; no result files to inspect. Task16 results are information leads only - no assumed compatibility, copied values or execution.",
+      "affected_stages": [
+        "W5_PANEL",
+        "PACKAGE"
+      ],
+      "owner": "MAIN",
+      "severity": "blocking",
+      "next_action": "Preserve Boltz2 jobs; prepare qualified alternative E3; do not mark W5/PACKAGE executed without real artifacts."
+    },
+    {
+      "finding_id": "bench.6",
+      "claim": "Tool-discovery benchmark requirements to forward to scout: (1) endpoint scRMSD Å lower for HCDR1/HCDR2/HCDR3/HCDR123/Fv, no composite/KD/affinity claim; (2) exact repo commit, checkpoint file + sha256, inference code + sha256, conda env + versions for each of ABB2/ABB3/ABB3-LM/ESMFold and which are runnable NOW under shared 2GiB-reserve locks; (3) reference must be 6U6U Fv VH119/VL108 with exact chain/residue map; (4) declare source atom selection (frozen E3 N/CA/C/O; Task16 CA-only) and do not substitute; (5) declare source fit set/alignment and region bounds (task015 0-based 25-32/50-57/96-107); (6) paired VH119/VL108, native VL fixed, declared masks, state antigen conditioning; (7) native control under identical settings with reproduce-published-row pass gate; (8) declare seeds/models/aggregation and freeze before execution; (9) commands + exact paths; label reimplementations as such. Task16 env leads: ABB2 in rl_structure; ABB3/ABB3-LM/ESMFold in igdesign; code run_{abb2,abb3,abb3lm,esmfold}_lib.py, run_predictors.py, compute_scrmsd.py.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/bench_protocol_task15.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/compute_scrmsd.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/run_predictors.py"
+      ],
+      "uncertainty": "Predictor availability, cached weights and protocol match are unverified by this worker; scout must supply runnable recipes and exact versions. Paths outside task015 were read-only lead inspection, not assumed compatibility.",
+      "affected_stages": [
+        "research",
+        "W5_PANEL",
+        "E3_structural_consistency"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "severity": "info",
+      "next_action": "Forward these nine requirements to the scout; receive exact runnable recipe and compatibility verdict before MAIN freezes amendment."
+    },
+    {
+      "finding_id": "bench.7",
+      "claim": "Sampling budget/seeds/ranking are prospective requirements, NOT measurements. Frozen generation: IgDesign seed 0, 1-shot (1) and best-of-100 (100) samples, orders x pmpnn x lm = 1x1x1 / 10x10x1, temp 0.5, fp16, on_light+on_antigen, predict_light false; AntiBMPNN seed 37, 40 sequences each, temp 0.1, noise 0.0, model antibmpnn_020. Prospective E3 amendment must declare per-predictor seeds/models, aggregation and score native control with the same seed set; quantify variability. Ranking: top-3 distinct per route; IgDesign ascending CE loss; AntiBMPNN descending reported generation score. AntiBMPNN score is a negative log-likelihood (lower preferred); frozen panel labels follow descending reported score and identify the fixed evaluated panel, NOT best-likelihood sequences - preserve this, do not invert. Native VL, preserved framework, unique designed VH; 1-shot/best-of-100 AAR kept separate.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/stage_manifest_frozen.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/il36r_results/raw/boltz2_panel.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/il36r_results/raw/antibmpnn_hcdr3/run_manifest.json"
+      ],
+      "uncertainty": "No prospective predictor seed set or aggregation has been frozen yet; these are requirements only and no new measurements exist.",
+      "affected_stages": [
+        "W5_PANEL",
+        "PACKAGE",
+        "E4_candidate_selection"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Freeze prospective seeds/aggregation/selection with MAIN before any amendment execution; do not relax frozen rules."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/bench_protocol_task15.md",
+      "sha256": "625966b77f42720492c9920b51a853c845a5faa531945996883829189f1afcae"
+    },
+    {
+      "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/repair_20261128T134526Z/task15/repair_packet.json",
+      "sha256": "18bf4d2f96779723d84e638477aa721a07453fa45410bfed785278a5e87fed32"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/stage_manifest_frozen.json",
+      "sha256": "6b2f3be8c556e48a8544e2cfb0adfef8568251c4bf2c44adeb9defebc8c955f9"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/frozen_refs/benchmark_reference.md",
+      "sha256": "ac4f1a88d84f4a5c16e413fc9f14b8dd71e76b483ab351835d61daa3687ca743"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/il36r_results/raw/boltz2_panel.json",
+      "sha256": "5cd56c7e7d0e066c4816c2f28f008aeafa773cb0c34e914a2a64b3f2b2562350"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/inputs/submitted_requests/antibmpnn_jobs.json",
+      "sha256": "7d5413adfa3fef1c17574d6316662f91a9c1b2b7a99288a1a72abe8027b41f51"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/inputs/submitted_requests/boltz2_job_map.json",
+      "sha256": "6d0adf50cd54f104ef2e4f340e930de69e8346ec5bd7084df8021cd4e74a8445"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/il36r_results/raw/antibmpnn_hcdr3_results.csv",
+      "sha256": "bab3cf42e74e602eea511b0273f9c9d5b497a6a648f8178010276082847fcc72"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/il36r_results/raw/antibmpnn_hcdr123_results.csv",
+      "sha256": "bad1e93c150bc3964de0fb7a6618c2374678390c914bf152e0c05095d48b8b89"
+    }
+  ],
+  "blockers": [
+    {
+      "stage": "W5_PANEL / E3_structural_consistency",
+      "reason": "13 Boltz2 jobs accepted/unknown after >7h service-pending; no downloaded metrics, so structural-consistency endpoint is unavailable. Cannot resubmit or cancel.",
+      "owner": "MAIN",
+      "next_action": "Keep branch partial/blocked; prepare and freeze qualified predictor-specific amendment with matched native control, then execute under shared locks."
+    },
+    {
+      "stage": "W3_ANTIBMPNN / W4_ANTIBMPNN ledger",
+      "reason": "Rows remain 'planned' with empty evidence despite genuine executed results; ledger flip is a MAIN-owned DB write not performed by this research worker.",
+      "owner": "MAIN",
+      "next_action": "Reconcile to completed using the real receipts listed in bench.4; do not re-run AntiBMPNN or invoke schedule on executed commands."
+    },
+    {
+      "stage": "PACKAGE",
+      "reason": "All five required deliverables absent at results/il36r_results/; no genuine post-validation result review recorded.",
+      "owner": "MAIN",
+      "next_action": "Package only after real metrics exist; freeze result manifest and obtain authentic post-validation review."
+    }
+  ],
+  "next_action": "Forward bench.6 scout requirements; MAIN freezes target-matched E3 amendment with native-control pass gate and reconciles W3/W4 ledger from real receipts; keep Boltz2 branch pending, do not resubmit."
+}

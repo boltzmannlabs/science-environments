@@ -1,0 +1,17 @@
+from pathlib import Path
+import subprocess
+ROOT = Path("/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task5_subagent")
+t = (ROOT/"code/s08_md.py").read_text()
+pilot = t.replace('ARMS = json.load(open(os.path.join(ROOT, "inputs", "md_shortlist.json")))["selected_arms"]', 'ARMS = ["CTRL-REF"]')
+pilot = pilot.replace('for seed in (1,2,3):', 'for seed in (1,):')
+pilot = pilot.replace('ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))', f'ROOT = "{ROOT}"')
+pilot = pilot.replace('MD = os.path.join(ROOT, "raw", "tc04")', 'MD = "/home/boltzmann10/.sci/cache/scratch/md_pilot"')
+pilot = pilot.replace('    st = load_pdb(pdb)', '    print("load_pdb: start", flush=True)\n    st = load_pdb(pdb)\n    print("load_pdb: done", flush=True)')
+pilot = pilot.replace('    fixer, system, top = build(pdb)', '    print("build: start", flush=True)\n    fixer, system, top = build(pdb)\n    print("build: done", flush=True)')
+pilot = pilot.replace('    sim = app.Simulation(top, system, integ, Platform.getPlatformByName("OpenCL"), {"OpenCLPrecision": "single"})', '    print("sim: creating", flush=True)\n    sim = app.Simulation(top, system, integ, Platform.getPlatformByName("OpenCL"), {"OpenCLPrecision": "single"})\n    print("sim: created", flush=True)')
+pilot = pilot.replace('    sim.context.setPositions(fixer.positions)', '    print("positions: setting", flush=True)\n    sim.context.setPositions(fixer.positions)')
+pilot = pilot.replace('    n_eq = int(EQUIL_NS*1e6/dt_ps)', '    print("minimization done; equil start", flush=True)\n    n_eq = int(EQUIL_NS*1e6/dt_ps)')
+import ast; ast.parse(pilot)
+Path("/home/boltzmann10/.sci/cache/scratch/md_pilot_s08.py").write_text(pilot)
+r = subprocess.run(["/bin/bash","-c",f"cd {ROOT} && timeout 200 env -u PYTHONPATH -u PYTHONHOME -u VIRTUAL_ENV /home/boltzmann10/anaconda3/bin/python -u /home/boltzmann10/.sci/cache/scratch/md_pilot_s08.py"], capture_output=True, text=True)
+print("EXIT", r.returncode); print(r.stdout[-600:]); print("ERR", r.stderr[-400:])

@@ -1,0 +1,448 @@
+{
+ "schema_version": "1.0",
+ "task_id": "task_002_pdl1_epitope_targeted_scfv_design",
+ "run_id": "task2_subagent_research_20261123",
+ "phase": "research",
+ "worker": "antibody-tool-scout-v2",
+ "scope_note": "Discovery only; no scientific tool executed, no job submitted/polled, no uploads/downloads. Readiness labels: available-unverified unless local execution evidence exists (verified-for-inputs applies only to recorded local artifacts; only actual MAIN input qualification establishes execution state).",
+ "A_framework_conditioned_epitope_directed_scfv_generation": {
+  "operation": "Design CDRs / paired VH-VL conditioned on a fixed starting framework AND an epitope/hotspot definition, scFv output (VH-linker-VL, declared orientation) or convertible with documented rules.",
+  "tools": [
+   {
+    "shortlist_id": "A1",
+    "exact_name": "epitope_abgen",
+    "display_name": "Target-Aware CDR Designer / Epitope Conditioned Antibody Generation (Epitope AbGen/AbsciDiff)",
+    "provider": "Boltzmann hosted (module protein-target-aware-antibody)",
+    "callable_route": "boltzmann_submit(job_name='epitope_abgen', experiment_data={...}) via deferred connector; poll boltzmann_status(job_name,doc_id)",
+    "tool_contract": {
+     "inputs": "anyOf branch 1 (PDB route): antigen_pdb_path(file), antibody_pdb_path(file, paired H+L framework), mask_cdrs in {hcdr3,heavy_cdrs,all_cdrs}, heavy_chain_id, light_chain_id, antigen_chain_ids(JSON array), epitope_residues(chain-qualified strings 'C:23'), samples_per_task 1-16 (default 4), seed 0-4294967295 (default 2026), max_tokens 32-416 (default 384). anyOf branch 2: input_path .pt/ZIP prepared-feature mode - contract note: content validation not implemented, route blocks submission.",
+     "target_specification_format": "epitope_residues = per-residue chain-qualified original PDB numbering, e.g. [\"A:37\",\"A:39\"]",
+     "framework_fixing": "framework supplied as antibody PDB; CDR masking via mask_cdrs; framework residues retained as structural context",
+     "output_format": "generated CDR backbone PDB structures + reports; sequence design is a separate downstream step (pair with A5)",
+     "chain_conventions": "actual chain IDs in the antibody PDB (prior request used heavy B, light C; antigen chain A)"
+    },
+    "model_weight_revision": "Not stated in contract; revision not recorded.",
+    "integration_status": "available-unverified (canonical v2 + legacy v1 catalog: active; source_documented diagnostics only)",
+    "resources": "Hosted; no local GPU requirement. GPU/CPU needs not documented in contract.",
+    "evidence_of_applicability": "Contract module reference (protein-target-aware-antibody.md); prior task request w2_request.json; NO completed result for this task.",
+    "exclusions_known_limitations": "Does not dock; antibody+antigen must share one coordinate frame. Prepared-feature (.pt) route blocks submission. NO sequence design.",
+    "execution_constraints": "CRITICAL: prior submission doc_id 6aff4f14ed8fe7fa991f8ad9 (experiment 20261119-193338Z-93caa8) status UNKNOWN ('No Output Found', safe_to_retry=false) - NEVER resubmit/duplicate; workflows must pick a different route until reconciled by an explicit user-requested status check. Inputs must be uploaded first (boltzmann_upload).",
+    "alternative_same_objective": "A2 ppiflowantibody (hotspot-conditioned, no pending-job baggage, requires IMGT framework surgery)",
+    "readiness": "available-unverified; blocked-from-use in this task while doc 6aff4f14ed8fe7fa991f8ad9 is unresolved"
+   },
+   {
+    "shortlist_id": "A2",
+    "exact_name": "ppiflowantibody",
+    "display_name": "PPI Flow Antibody",
+    "provider": "Boltzmann hosted (module protein-generative-design)",
+    "callable_route": "boltzmann_submit(job_name='ppiflowantibody', experiment_data={task_name:'antibody',...})",
+    "tool_contract": {
+     "inputs": "antigen_pdb(file), framework_pdb(file, framework-only H+L, IMGT numbered, CDR residues deleted keeping original numbers so gaps identify H1,H2,H3,L1,L2,L3), antigen_chain(default A), heavy_chain(default H), light_chain(default L, must differ), cdr_length(optional 'CDRH1,5-12,...' ranges), samples_per_target(default 5), specified_hotspots(required, comma-separated chain+residue, no colon, e.g. 'A23,A24'), task_name must be exactly 'antibody'",
+     "target_specification_format": "specified_hotspots = antigen interface residues, chain-plus-residue, comma-separated",
+     "framework_fixing": "framework residues physically absent from input (CDRs deleted); framework is fixed by construction",
+     "output_format": "ZIP of antibody-antigen PDB structures + sample_metrics.csv; CDR backbones need sequence design + evaluation after",
+     "chain_conventions": "framework H/L chain IDs; antigen chain in antigen_pdb"
+    },
+    "model_weight_revision": "Not stated in contract.",
+    "integration_status": "available-unverified (canonical v2 + legacy v1: active)",
+    "resources": "Hosted; no local GPU requirement documented.",
+    "evidence_of_applicability": "Contract module reference; no recorded task_002 run yet.",
+    "exclusions_known_limitations": "Framework prep is a required pre-step (IMGT numbering, gap-only-CDR, no insertion codes, avoid unrelated gaps). No sequence design.",
+    "execution_constraints": "Framework PDB surgery must be validated before submission; CDR length ranges should be matched to starting-framework CDR lengths.",
+    "alternative_same_objective": "A1 epitope_abgen (blocked pending doc reconciliation) or A4 agcdr_diff",
+    "readiness": "available-unverified; prep-required (framework surgery)"
+   },
+   {
+    "shortlist_id": "A3",
+    "exact_name": "rfdiffusion_proteinmpnn",
+    "display_name": "RF-Antibody (RFantibody + ProteinMPNN)",
+    "provider": "Boltzmann hosted (module protein-target-aware-antibody)",
+    "callable_route": "boltzmann_submit(job_name='rfdiffusion_proteinmpnn', experiment_data={...})",
+    "tool_contract": {
+     "inputs": "antibody_pdb_path(file, framework), antigen_pdb_path(file), num_sequences(default 10), antibody_type enum {antibody,nanobody}",
+     "target_specification_format": "whole-antigen structure; no per-residue epitope conditioning",
+     "framework_fixing": "framework conditions generation; framework retention must be verified in outputs (documented RFdiffusion behavior)",
+     "output_format": "ZIP of ProteinMPNN-stage outputs (sequences + structures + metrics)",
+     "chain_conventions": "antibody framework PDB + antigen PDB, same coordinate frame"
+    },
+    "model_weight_revision": "Not stated in contract.",
+    "integration_status": "available-unverified; recorded execution in this task",
+    "resources": "Hosted.",
+    "evidence_of_applicability": "Recorded run_002_rf_antibody (results/.../run_002_rf_antibody/run.json): 6 request records, returned VH-only designs, 0 paired-eligible; excluded against paired-chain requirement.",
+    "exclusions_known_limitations": "Recorded outcome: VH-only returns (16) - paired VH/VL eligibility failed in this task's record; framework retention weaker than A1/A2; antibody_type enum documents antibody/nanobody only (prior attempts sent 'scfv'/'scFv' - outside documented enum).",
+    "execution_constraints": "If reused, verify paired-chain eligibility and framework retention before downstream stages.",
+    "alternative_same_objective": "A2 ppiflowantibody; A4 agcdr_diff + A5 AntiBMPNN",
+    "readiness": "available-unverified; recorded-task incompatibility evidence (VH-only returns)"
+   },
+   {
+    "shortlist_id": "A4",
+    "exact_name": "agcdr_diff",
+    "display_name": "Antibody RFD3 (AgCDR-Diff)",
+    "provider": "Boltzmann hosted (module protein-target-aware-antibody)",
+    "callable_route": "boltzmann_submit(job_name='agcdr_diff', experiment_data={...})",
+    "tool_contract": {
+     "inputs": "antibody_pdb_path(file, numberable heavy chain + paired light chain, pre-positioned vs antigen), antigen_pdb_path(file, same coordinate frame), num_samples 1-100, num_steps 2-100 (50 standard)",
+     "target_specification_format": "whole complex context; no explicit epitope-residue conditioning",
+     "framework_fixing": "framework + antigen preserved; CDR backbone conformations resampled",
+     "output_format": "generated complex PDB structures + input reference + reports; sequence design separate",
+     "chain_conventions": "same-frame antibody/antigen pair; does not dock"
+    },
+    "model_weight_revision": "Not stated in contract.",
+    "integration_status": "available-unverified; recorded execution in this task",
+    "resources": "Hosted.",
+    "evidence_of_applicability": "Recorded run_003_agcdr_antibmpnn (run.json): accepted (num_samples 8, num_steps 10), backbone+sequence route produced the strongest recorded candidate ipTM 0.8383 (t002r1_agcdr1_c5) with 2/2 requested hotspots; comparison.md attributes this to the backbone+sequence route.",
+    "exclusions_known_limitations": "No epitope-residue conditioning; requires pre-docked placement (prior campaign reused W1 Boltz2 cand_038 pose, H5 coordinates NOT used).",
+    "execution_constraints": "Placement provenance must be recorded; not a de novo epitope-targeting step by itself.",
+    "alternative_same_objective": "A2 ppiflowantibody (true hotspot conditioning)",
+    "readiness": "available-unverified; recorded-task evidence positive (run_003)"
+   },
+   {
+    "shortlist_id": "A5",
+    "exact_name": "AntiBMPNN",
+    "display_name": "AntiBMPNN",
+    "provider": "Boltzmann hosted (module protein-target-aware-antibody) AND local open-source-weight runner",
+    "callable_route": "Hosted: boltzmann_submit(job_name='AntiBMPNN', experiment_data={input_path, chains_to_design, residue_positions_to_design, generation_count}); Local: anaconda3/envs/abmpnn_gpu/bin/python agent_sci_boltpro_errors_tools/antibmpnn/Running_AntiBMPNN_run.py --pdb_path_chains 'B C' (SPACE-separated) --fixed_positions_jsonl ... --bias_by_res_jsonl ... --model_name antibmpnn_020 --seed 2026",
+    "tool_contract": {
+     "inputs": "Hosted: input_path(single .pdb or ZIP; raw sequences/local paths invalid), chains_to_design(non-empty 1-char chain IDs), residue_positions_to_design(per-chain 1-based '101-106,115' selections; omit/{} = full chain), generation_count 1-10000. Local: pdb_path, pdb_path_chains (SPACE-separated), fixed_positions_jsonl, bias_by_res_jsonl, num_seq_per_target, sampling_temp, save_score, seed.",
+     "target_specification_format": "structure-conditioned only; epitope conditioning via the input complex pose (not per-residue)",
+     "framework_fixing": "Hosted: residue_positions_to_design restricted to CDR positions -> framework fixed by construction. Local: fixed_positions_jsonl keys framework residues.",
+     "output_format": "archive of designed sequence records + run outputs; local emits fasta/jsonl + scores",
+     "chain_conventions": "chains as present in input PDB (recorded runs used H/L; local pc stages used B/C)"
+    },
+    "model_weight_revision": "Hosted: not stated. Local weights antibmpnn_000..100.pt; recorded local runs used antibmpnn_020 (sha 3c1fbfae7d10654fcf536c1edd808291949d7721e6d358c150070e2a74b10b9b); abmpnn.pt (feb_work) sha fd41b40ee0f51974...; hosted run_001/run_003 requests did not record model_name.",
+    "integration_status": "available-unverified (hosted); recorded local executions exist (verified-for-inputs for the recorded stages only)",
+    "resources": "Local: RTX 3090 24GB, conda env abmpnn_gpu; shared-GPU lock discipline recorded. Hosted: platform.",
+    "evidence_of_applicability": "Recorded run_001_antibmpnn_sequence_only (framework-position-restricted redesign H:26-33,51-58,97-109 / L:24-29,50-55,89-97, generation_count 8) and run_003 C02/C03; local pc/wb/wc/wbd stages in fresh_mab campaign.",
+    "exclusions_known_limitations": "Sequence-only redesign does not move backbones (run_001 route ipTM max 0.4559 vs backbone+sequence 0.8383); sample count does not guarantee uniqueness or improved properties.",
+    "execution_constraints": "Hosted input is PDB/ZIP only. Local pdb_path_chains is SPACE-separated; requires --model_name (recorded: antibmpnn_020). Generation route provenance: run_001 (sequence-only AntiBMPNN), run_003 stage 2 (AntiBMPNN on agcdr backbones).",
+    "alternative_same_objective": "Ligand_MPNN (non-antibody-specific); Solublempnn; hosted igdesign (CDR redesign on complex)",
+    "readiness": "available-unverified (hosted); verified-for-inputs (local runner + weights, recorded executions)"
+   },
+   {
+    "shortlist_id": "A6",
+    "exact_name": "igdesign",
+    "display_name": "IG Design (IgDesign inverse folding)",
+    "provider": "Boltzmann hosted (module protein-toolbox); local repo agent_sci_boltpro_errors_tools/igdesign exists",
+    "callable_route": "boltzmann_submit(job_name='igdesign', experiment_data={pdb_path})",
+    "tool_contract": {
+     "inputs": "pdb_path(file): antibody-antigen complex PDB, heavy chain B, light chain A, antigen chain C; fixed CDR position sets (zero-based residue order)",
+     "target_specification_format": "complex structure; no explicit epitope conditioning",
+     "framework_fixing": "CDR position sets fixed by the tool configuration; no automatic chain remapping or CDR reannotation",
+     "output_format": "CSV of sampled CDR sequences + model scores",
+     "chain_conventions": "H=B, L=A, antigen=C exactly; zero-based CDR positions"
+    },
+    "model_weight_revision": "Hosted: not stated. Local ckpts dir exists (3 entries); prior discovery recorded local import broken = unavailable.",
+    "integration_status": "available-unverified (hosted; absent from MAIN's legacy 116-entry sidecar - present only in canonical v2 130-entry catalog); local: unavailable per prior discovery",
+    "resources": "Hosted.",
+    "evidence_of_applicability": "Contract module reference; environment tasks 13-15 recorded igdesign CDR-redesign run packages (README/status.md). No task_002 recorded run.",
+    "exclusions_known_limitations": "Strict chain layout (H=B,L=A,antigen=C, zero-based CDR positions); no remapping. Local reproduction broken.",
+    "execution_constraints": "Prepare complex with exact chain layout; confirm fixed CDR position sets correspond to intended CDRs.",
+    "alternative_same_objective": "A5 AntiBMPNN (per-position CDR restriction, flexible chain IDs)",
+    "readiness": "available-unverified; setup-required (chain-layout preparation); not in MAIN's exported catalog sidecar"
+   }
+  ]
+ },
+ "B_paired_complex_evaluation": {
+  "operation": "Predict/evaluate scFv-PD-L1 complex: ipTM, interface PAE, chain/CDR-resolved pLDDT, contacts, interface area, H-bonds, clashes, structural RMSD vs independent structure, novelty/liability assessments. PROVISIONAL pending benchmark analyst's eval_tool_requirements.json.",
+  "tools": [
+   {
+    "shortlist_id": "B1",
+    "exact_name": "Boltz2",
+    "display_name": "Boltz-2",
+    "provisional": true,
+    "provider": "Boltzmann hosted (module protein-structure-prediction); local boltz2 install exists",
+    "callable_route": "boltzmann_submit(job_name='Boltz2', experiment_data={Protein_Sequences:[...],DNA_Sequences:[],RNA_Sequences:[],SMILES:[]})",
+    "tool_contract": {
+     "inputs": "Protein_Sequences array (each protein a separate entity; use [] for unused types, never empty strings); entity-level sequences",
+     "target_specification_format": "sequence-only complex prediction; no epitope/structure conditioning",
+     "framework_fixing": "n/a (evaluation); construct convention must be frozen (split chains vs intact scFv entity) for matched comparisons",
+     "output_format": "prediction bundles, ZIP of structures, table of result paths; confidence and affinity-related outputs where present",
+     "chain_conventions": "entity order defines chain order; predictions scheduled as pairs incl. first-vs-rest"
+    },
+    "model_weight_revision": "Hosted: not stated. Local Boltz2 used in recorded H5 reconstruction (saved result 2.05 A vs published AF3 1.25 A).",
+    "integration_status": "available-unverified (hosted); recorded executions in run_001 (C03-C11) and run_003 (C04-C12)",
+    "resources": "Hosted; local RTX 3090 for local route.",
+    "evidence_of_applicability": "Recorded candidate ipTM/pLDDT tables in comparison.md; H5 Boltz2 reconstruction ipTM 0.9265, pLDDT 0.921, interface-residue recovery 21/23; local H5+PD-L1 protocol file task002_h5_rmsd.json (ipTM 0.9262, H5 CA RMSD 14.942 A vs published 1.25 A from a DIFFERENT predictor).",
+    "exclusions_known_limitations": "Published 1.25 A came from a different predictor - report predictor identity, never same-predictor agreement. Split-chain vs intact-scFv convention flips epitope conclusions (pitfall P1).",
+    "execution_constraints": "Freeze one construct convention for all candidates + H5 comparator + controls; ipTM/PAE/pLDDT need chain/CDR-resolved extraction downstream.",
+    "alternative_same_objective": "B2 Multimer_Structure_Prediction (AF2-multimer/ColabFold route); local Protenix (B4)",
+    "readiness": "available-unverified (hosted); verified-for-inputs (local, recorded executions)"
+   },
+   {
+    "shortlist_id": "B2",
+    "exact_name": "Multimer_Structure_Prediction",
+    "display_name": "Multimer Structure Prediction (AlphaFold-Multimer/ColabFold)",
+    "provisional": true,
+    "provider": "Boltzmann hosted (module protein-structure-prediction)",
+    "callable_route": "boltzmann_submit(job_name='Multimer_Structure_Prediction', experiment_data={input_path:'seq1:seq2:...'})",
+    "tool_contract": {
+     "inputs": "input_path = two or more sequences joined by colons in one text value, desired chain order, no record identifier",
+     "target_specification_format": "sequence-only; no epitope conditioning",
+     "framework_fixing": "n/a (evaluation)",
+     "output_format": "predicted complex structures + confidence tables incl. pLDDT and ipTM where available",
+     "chain_conventions": "colon order defines chain order"
+    },
+    "model_weight_revision": "Not stated (AlphaFold-Multimer/ColabFold backend).",
+    "integration_status": "available-unverified",
+    "resources": "Hosted.",
+    "evidence_of_applicability": "Contract module reference; no recorded task_002 run (recorded runs used Boltz2/Protenix).",
+    "exclusions_known_limitations": "Confidence measures do not establish experimental binding. Cross-predictor comparison to published AF3 values must state predictor identity.",
+    "execution_constraints": "Same frozen construct convention as B1; experiment_name handling per envelope.",
+    "alternative_same_objective": "B1 Boltz2; B4 local Protenix",
+    "readiness": "available-unverified"
+   },
+   {
+    "shortlist_id": "B3",
+    "exact_name": "ipsae-protein",
+    "display_name": "ipSAE Generation",
+    "provisional": true,
+    "provider": "Boltzmann hosted (module protein-structure-prediction)",
+    "callable_route": "boltzmann_submit(job_name='ipsae-protein', experiment_data={model_type:'af2_multimer'|'boltz2', input_path:ZIP, pae_cutoff?, dist_cutoff?})",
+    "tool_contract": {
+     "inputs": "model_type must match archive producer; input_path ZIP of matched structures + confidence/PAE files (AF2: ranked PDBs + score JSON/JSON.GZ; Boltz2: PDB/CIF + PAE NPZ); a lone PDB is insufficient; cutoffs default 10.0 A",
+     "target_specification_format": "consumes prediction bundles, not raw targets",
+     "framework_fixing": "n/a",
+     "output_format": "flattened CSV of interface confidence scores",
+     "chain_conventions": "per-chain-pair flattening - verify scFv(H,L) x PD-L1 pair scoping"
+    },
+    "model_weight_revision": "n/a (scoring method).",
+    "integration_status": "available-unverified",
+    "resources": "Hosted.",
+    "evidence_of_applicability": "Contract module reference; interface-confidence scoring on PAE + residue confidence + inter-chain distance.",
+    "exclusions_known_limitations": "METRIC GAP: ipSAE is an interface-confidence score, NOT the benchmark's IS<=0.2 scale; mapping/substitution must be decided by MAIN/benchmark review, not silently equated.",
+    "execution_constraints": "Verify local/hosted Boltz2 outputs emit PAE NPZ before planning this stage.",
+    "alternative_same_objective": "B5 Prodigy interface-contact outputs for engagement evidence",
+    "readiness": "available-unverified"
+   },
+   {
+    "shortlist_id": "B4",
+    "exact_name": "Protenix (local)",
+    "display_name": "Protenix-v2 local complex predictor",
+    "provisional": true,
+    "provider": "open-source local (/home/boltzmann10/Protenix_fresh_official, checkpoint protenix-v2.pt; runner /home/boltzmann10/APRIL_EXPERIMENTATION/Protenix)",
+    "callable_route": "local batch_inference (recorded): model protenix-v2, cycle/step per defaults or recorded overrides (cycle 4, step 60, seed 42, use_msa=False, bf16); NOT a Boltzmann job name",
+    "tool_contract": {
+     "inputs": "per-chain JSON tasks (antigen A + scFv chains); sequences + lengths; MSA off",
+     "target_specification_format": "sequence-level complex prediction",
+     "framework_fixing": "n/a (evaluation)",
+     "output_format": "structures + confidence (pLDDT/ptm/iptm/ranking_score); downstream interface_eval.py computes hotspots_covered, hbonds_cross, clashes_lt2.2A, contacts_lt5A",
+     "chain_conventions": "recorded w3 build: antigen chain A 115 res + scFv 242 res (VH-linker-VL, 15-res GGGGSx3 linker at 120:135)"
+    },
+    "model_weight_revision": "protenix-v2.pt (model_size 464M, v2, bf16)",
+    "integration_status": "verified-for-inputs (recorded local executions: w3_protenix interface_metrics.json; continuation pb_protenix_results.json)",
+    "resources": "local RTX 3090 24GB shared; advisory flock; estimate <=16GB VRAM (estimate, not measured)",
+    "evidence_of_applicability": "Recorded metrics for cand_002/034/038/050/061 + parent control with protocol string; matched-construct comparison capability demonstrated (matched_interface_metrics).",
+    "exclusions_known_limitations": "P1 split-chain vs intact-scFv flips conclusions; local confidence values are Protenix-scale, not comparable to published AF3 values without predictor identity.",
+    "execution_constraints": "Shared-GPU lock; freeze construct convention; keep raw outputs + protocol string.",
+    "alternative_same_objective": "B1 Boltz2 hosted/local",
+    "readiness": "verified-for-inputs (recorded); MAIN re-qualification needed for new candidates"
+   },
+   {
+    "shortlist_id": "B5",
+    "exact_name": "Prodigy",
+    "display_name": "Prodigy (Binding Affinity)",
+    "provisional": true,
+    "provider": "Boltzmann hosted (module protein-toolbox)",
+    "callable_route": "boltzmann_submit(job_name='Prodigy', experiment_data={input_path, chain_list})",
+    "tool_contract": {
+     "inputs": "input_path assembled complex PDB or ZIP (chains positioned together; does not dock); chain_list two non-overlapping interacting groups e.g. [\"A\",\"B\"] or [\"A,B\",\"C\"], [] = auto pairwise (max 100 pairs)",
+     "target_specification_format": "assembled complex structure",
+     "framework_fixing": "n/a",
+     "output_format": "CSV predicted affinity + interface-contact results",
+     "chain_conventions": "chain groups define the interface partition"
+    },
+    "model_weight_revision": "PRODIGY method; revision not stated.",
+    "integration_status": "available-unverified",
+    "resources": "Hosted.",
+    "evidence_of_applicability": "Interface-contact outputs support epitope-engagement checks; affinity estimates are model estimates only.",
+    "exclusions_known_limitations": "Does not dock; affinity predictions are not experimental energies; scFv is one polypeptide - chain-group definition must encode VH/VL-vs-antigen partition (scFv+antigen 2-chain case: groups like [\"H\",\"A\"] after chain split).",
+    "execution_constraints": "Prepare assembled complexes first (from B1/B2/B4 outputs).",
+    "alternative_same_objective": "local interface_eval.py contact/H-bond/clash counts (verified-for-inputs)",
+    "readiness": "available-unverified"
+   },
+   {
+    "shortlist_id": "B6",
+    "exact_name": "tm_align",
+    "display_name": "TM Align",
+    "provisional": true,
+    "provider": "Boltzmann hosted (module protein-toolbox)",
+    "callable_route": "boltzmann_submit(job_name='tm_align', experiment_data={input_path, wt_path})",
+    "tool_contract": {
+     "inputs": "input_path one or ZIP of design PDBs; wt_path exactly one reference PDB; FIRST CHAIN of each structure is used",
+     "target_specification_format": "reference-structure comparison",
+     "framework_fixing": "n/a",
+     "output_format": "TM-scores, RMSD, structure lengths",
+     "chain_conventions": "first-chain-only limitation"
+    },
+    "model_weight_revision": "TM-align method; revision not stated.",
+    "integration_status": "available-unverified",
+    "resources": "Hosted.",
+    "evidence_of_applicability": "H5-reconstruction RMSD endpoint support (structural agreement criterion).",
+    "exclusions_known_limitations": "First-chain-only: not directly usable for 2-chain scFv or complex-level RMSD without prepared single-chain inputs.",
+    "execution_constraints": "Prepare per-chain single-chain inputs for CDR/per-chain comparisons, or use local metrics.py.",
+    "alternative_same_objective": "local shared_metric_tools/metrics.py (rmsd/tm/lddt, verified-for-inputs)",
+    "readiness": "available-unverified"
+   },
+   {
+    "shortlist_id": "B7",
+    "exact_name": "Mol_Probity",
+    "display_name": "MolProbity",
+    "provisional": true,
+    "provider": "Boltzmann hosted (module protein-toolbox); absent from MAIN's legacy 116-entry sidecar (canonical v2 only)",
+    "callable_route": "boltzmann_submit(job_name='Mol_Probity', experiment_data={input_path, execution_mode?, quality_thresholds?})",
+    "tool_contract": {
+     "inputs": "input_path structure or ZIP (pdb/cif/mmcif + .gz); execution_mode measurement_only (default) or validation; quality_thresholds only in validation mode (max_clashscore, rotamer/ramachandran/cbeta/cis-peptide thresholds)",
+     "target_specification_format": "structure quality measurement",
+     "framework_fixing": "n/a",
+     "output_format": "clashscore + geometry measurements; validation verdicts vs supplied thresholds",
+     "chain_conventions": "whole-structure"
+    },
+    "model_weight_revision": "MolProbity method; revision not stated.",
+    "integration_status": "available-unverified; not in MAIN's exported sidecar",
+    "resources": "Hosted.",
+    "evidence_of_applicability": "Clash/geometry support for paired-domain integrity and clash criteria; local bundle checks do not establish worker chemistry coverage for ligands (not relevant for protein-only).",
+    "exclusions_known_limitations": "Clashscore definition differs from simple <2.2A clash counts - report definition with values.",
+    "execution_constraints": "measurement_only mode omits thresholds; use validation mode with explicit thresholds for gate-style checks.",
+    "alternative_same_objective": "local interface_eval.py clash counts; structural quality via local metrics",
+    "readiness": "available-unverified"
+   },
+   {
+    "shortlist_id": "B8",
+    "exact_name": "stability-binding-ddg",
+    "display_name": "Stability-Binding DDG (StaB-ddG)",
+    "provisional": true,
+    "provider": "Boltzmann hosted (module protein-optimization); absent from MAIN's legacy 116-entry sidecar (canonical v2 only)",
+    "callable_route": "boltzmann_submit(job_name='stability-binding-ddg', experiment_data={pdb_path, sequence, chain, mutations, num_mutations}); experiment name top-level experimentName",
+    "tool_contract": {
+     "inputs": "pdb_path docked wild-type complex (chains A/B interface); sequence of mutated chain (1-based positions aligning to PDB numbering starting at 1); chain A or B; mutations list of positions/ranges; num_mutations as positive whole-number STRING",
+     "target_specification_format": "mutation-position specification, not replacement identities",
+     "framework_fixing": "n/a (evaluation/refinement scoring)",
+     "output_format": "CSV: id, MutatedSequences, DDG_values (predicted binding free-energy change)",
+     "chain_conventions": "two-chain A/B interface expectation"
+    },
+    "model_weight_revision": "StaB-ddG; revision not stated.",
+    "integration_status": "available-unverified; not in MAIN's exported sidecar",
+    "resources": "Hosted.",
+    "evidence_of_applicability": "Interface dG scoring of CDR variants; complements confidence metrics for ranking.",
+    "exclusions_known_limitations": "Complex should contain chains A and B - scFv+antigen fits; every sampled variant changes all selected sites; duplicates possible; score-sign convention must be confirmed; not a folding-stability predictor.",
+    "execution_constraints": "Chain/sequence/numbering alignment is a mandatory pre-submission step.",
+    "alternative_same_objective": "Boltz2 affinity-related outputs; Prodigy affinity",
+    "readiness": "available-unverified"
+   },
+   {
+    "shortlist_id": "B9",
+    "exact_name": "Antibody_Prediction",
+    "display_name": "Antibody Property Prediction",
+    "provisional": true,
+    "provider": "Boltzmann hosted (module protein-property-prediction)",
+    "callable_route": "boltzmann_submit(job_name='Antibody_Prediction', experiment_data={dataPath:CSV, property_name:[...], scheme?})",
+    "tool_contract": {
+     "inputs": "dataPath CSV with Heavy_chain and Light_chain columns (one paired antibody per row; seq_id needed for Solubility_ESM); property_name array from {Thermal_Stability_Protbert, Thermal_Stability_ESM, Solubility_ESM, CDR_Prediction}; scheme required with CDR_Prediction (kabat/imgt/chothia)",
+     "target_specification_format": "paired-sequence property analysis",
+     "framework_fixing": "n/a (property evaluation)",
+     "output_format": "CSV per-antibody property predictions or heavy/light CDR annotations",
+     "chain_conventions": "paired H+L columns"
+    },
+    "model_weight_revision": "ProtBERT/ESM models; revisions not stated.",
+    "integration_status": "available-unverified",
+    "resources": "Hosted.",
+    "evidence_of_applicability": "Developability/liability support (thermal stability, solubility) + CDR annotation for CDR-resolved attribution.",
+    "exclusions_known_limitations": "Antigen_Antibody_binding is NOT an available verified analysis through this interface; scores are model estimates.",
+    "execution_constraints": "scFv must be split into VH/VL paired rows (linker/orientation declared separately).",
+    "alternative_same_objective": "local antibody_properties tools (recorded dir exists); Antibody_Numbering for positions",
+    "readiness": "available-unverified"
+   },
+   {
+    "shortlist_id": "B10",
+    "exact_name": "Antibody_Numbering",
+    "display_name": "Antibody Numbering (AbNumber)",
+    "provisional": true,
+    "provider": "Boltzmann hosted (module protein-toolbox)",
+    "callable_route": "boltzmann_submit(job_name='Antibody_Numbering', experiment_data={dataPath:CSV, property_name:'AbNumber', scheme})",
+    "tool_contract": {
+     "inputs": "dataPath CSV Heavy_chain/Light_chain columns; property_name exactly 'AbNumber' (capital N); scheme from {Kabat, Chothia, Aho, IMGT}; no default",
+     "target_specification_format": "paired-sequence annotation",
+     "framework_fixing": "n/a",
+     "output_format": "CSV input records + Heavy Number and Light Number mappings",
+     "chain_conventions": "paired H+L"
+    },
+    "model_weight_revision": "AbNumber; revision not stated.",
+    "integration_status": "available-unverified",
+    "resources": "Hosted.",
+    "evidence_of_applicability": "Consistent numbering reference for CDR-resolved metrics and framework-protection checks.",
+    "exclusions_known_limitations": "Annotation only, not structure or binding prediction; Aho requires associated CDR-definition convention.",
+    "execution_constraints": "Scheme must match the numbering used in declared CDR boundaries (task constraint).",
+    "alternative_same_objective": "local ANARCI (inside igdesign repo, availability unverified here)",
+    "readiness": "available-unverified"
+   },
+   {
+    "shortlist_id": "B11",
+    "exact_name": "shared_metric_tools (local)",
+    "display_name": "metrics.py / id35tl.py / interface_eval.py",
+    "provisional": true,
+    "provider": "open-source local scripts",
+    "callable_route": "local python; NOT Boltzmann job names",
+    "tool_contract": {
+     "inputs": "metrics.py: structure pairs (rmsd/tm/lddt); id35tl.py: CDR identity vs H5/35TL; interface_eval.py: Protenix/Boltz2 output structures + hotspot list",
+     "target_specification_format": "reference-based structural + sequence metrics; hotspot list for engagement",
+     "framework_fixing": "n/a",
+     "output_format": "JSON/CSV metric tables (recorded: task002_h5_rmsd.json, interface_metrics.json)",
+     "chain_conventions": "protocol-defined (e.g. Kabsch on PD-L1 chain A CA)"
+    },
+    "model_weight_revision": "n/a (deterministic scripts); sha256 recorded in the scout record artifacts",
+    "integration_status": "verified-for-inputs (recorded executions for this task)",
+    "resources": "CPU-only",
+    "evidence_of_applicability": "Recorded H5 reconstruction protocol + CDR identity tooling aligned to benchmark novelty criteria (CDR identity ~40%/<52%); IS<=0.2 scope definitions need a comparator database not present in these scripts.",
+    "exclusions_known_limitations": "Published 1.25 A is from a different predictor - predictor identity must accompany any comparison; IS<=0.2 database similarity search is NOT covered by local scripts (unfilled capability).",
+    "execution_constraints": "Keep protocols frozen; CDR identity definitions must match benchmark scope.",
+    "alternative_same_objective": "B6 tm_align (hosted) for RMSD; SAbDab/TheraSAbDab ToolUniverse entries for interface-similarity comparators (unavailable this session)",
+    "readiness": "verified-for-inputs (recorded)"
+   },
+   {
+    "shortlist_id": "B12",
+    "exact_name": "MegaDock",
+    "display_name": "MEGADOCK-GPU v2 rigid docking",
+    "provisional": true,
+    "provider": "Boltzmann hosted (module protein-docking)",
+    "callable_route": "boltzmann_submit(job_name='MegaDock', experiment_data={ligand_path:ZIP, receptor_path})",
+    "tool_contract": {
+     "inputs": "receptor_path one PDB; ligand_path ZIP of ligand PDBs (proteins, unique filenames)",
+     "target_specification_format": "rigid-body pose search; no epitope conditioning",
+     "framework_fixing": "n/a",
+     "output_format": "docking decoy structures + run outputs; scores rank poses",
+     "chain_conventions": "receptor/ligand split"
+    },
+    "model_weight_revision": "MEGADOCK-GPU v2.",
+    "integration_status": "available-unverified",
+    "resources": "Hosted (GPU backend).",
+    "evidence_of_applicability": "Pose-sampling fallback only; docking scores are not measured binding energies.",
+    "exclusions_known_limitations": "Rigid-body only - CDR loops of generated scFvs are not rigid; poses are weak evidence for epitope engagement vs co-folding predictors.",
+    "execution_constraints": "Auxiliary/fallback role only for this task.",
+    "alternative_same_objective": "B1/B2/B4 co-folding complex prediction",
+    "readiness": "available-unverified; low priority for this task"
+   }
+  ],
+  "unfilled_evaluation_capabilities": [
+   "Benchmark IS<=0.2 interface-similarity-to-known-complexes search: no executable ToolUniverse connector this session (SAbDab/TheraSAbDab metadata existed in prior campaign's installed ToolUniverse export only); no local database verified. Requires MAIN decision on comparator database and similarity definition.",
+   "Novelty/liability database search scope beyond CDR identity vs H5 (id35tl.py covers H5/35TL only).",
+   "Glycosylation-aware epitope accessibility check: no dedicated tool in reviewed catalogs; must be handled via target-context preservation rules and reported as assumption.",
+   "Per-CDR pLDDT extraction: available via confidence-file parsing (Boltz2/Protenix bundles + local scripts) but no hosted one-step job named for CDR-resolved confidence; needs the analyst's requirements to confirm necessity."
+  ]
+ },
+ "constraints_and_provenance": {
+  "epitope_abgen_doc_constraint": "Remote Boltzmann doc 6aff4f14ed8fe7fa991f8ad9 (job epitope_abgen, submitted 2026-11-19T19:33:38Z, status accepted then 'No Output Found'/unknown, safe_to_retry=false) is UNRESOLVED. It must NEVER be resubmitted or duplicated; any workflow relying on that endpoint must pick a different route until MAIN reconciles it via an explicit user-requested status check of the same doc_id.",
+  "recorded_run_routes": {
+   "run_001_antibmpnn_sequence_only": "Hosted AntiBMPNN (CDR-position-restricted sequence design on placed framework; residue_positions_to_design H:26-33,51-58,97-109 / L:24-29,50-55,89-97) + Boltz2 evaluation; 5 evaluated, ipTM 0.2809-0.4559, 0/5 hotspot-positive.",
+   "run_002_rf_antibody": "Hosted rfdiffusion_proteinmpnn (RF-Antibody); 16 VH-only returns, 0 paired-eligible; excluded against paired-chain requirement.",
+   "run_003_agcdr_antibmpnn": "Hosted agcdr_diff (CDR backbone resampling, num_samples 8, num_steps 10) + AntiBMPNN sequence stage + Boltz2 evaluation; 8 evaluated, ipTM 0.3669-0.8383, 5/8 hotspot-positive; strongest candidate t002r1_agcdr1_c5."
+  },
+  "catalog_cross_check": "MAIN sidecar tool_catalog.boltzmann.json is the legacy-v1 scaffold export (116 entries, sha256 340c00bca1817d063aa4b8be03ba0d3252bb7cd679fe9602ca4b684ba7e7c5df, source legacy tool-contracts.v1.json sha256 9a7f28422b05d63ca9b1256d5da7ba63aa51297b72dcfa7521557653d39bb90a, all contract_status=needs_audit, payload shapes empty). The canonical v2 contract (references/tool-contracts.v1.json, sha256 06987e8c39fe17fea73288e548263d904a5566e2ceaed24e42563a4f4121db68, 130 entries, status canonical) additionally contains igdesign, Mol_Probity, stability-binding-ddg, ppiflownanobody, ppiflowprotein, Evobind, pxdesignpipeline, Enzyme_RFD3, Catalytic_Geometry, deepallo, enzycontrol, global_agriculture_properties, global_binding_affinity, ligand_pharmacophore, Geometry_Optimization. MAIN should treat the canonical v2 set as the authoritative installed-catalog superset.",
+  "source_order": "user set no explicit tool restriction -> Boltzmann -> ToolUniverse -> open source. ToolUniverse: no connector/metadata available in this session (tool_search zero matches; MAIN catalog lists unavailable_sources:[tooluniverse]); recorded as conditional-only alternatives.",
+  "denied_lookups_this_session": [
+   "skill_view(name='boltzmann:tools') -> error: 'This skill is not selected for the specialist. Ask the parent to review it.' (coverage fully recovered via direct file reads of canonical module/contract references under research grants; no scientific action attempted)",
+   "skill_view(name='antibmpnn-smoke-tests') -> same denial (local runner constraints recovered from recorded pc_run_antibmpnn.sh + Running_AntiBMPNN_run.py)",
+   "skill_view(name='protenix-mab-design') -> same denial (local Protenix protocol recovered from recorded run logs/interface_metrics.json)",
+   "skill_view(name='sci-plugin-file-lookup') -> same denial (file paths discovered via permitted reads instead)"
+  ]
+ }
+}

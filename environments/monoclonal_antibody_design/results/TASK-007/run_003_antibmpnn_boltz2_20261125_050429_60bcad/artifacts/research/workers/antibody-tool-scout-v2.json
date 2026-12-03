@@ -1,0 +1,169 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_007_huj3_gp120_fixed_framework_design",
+  "run_id": "20261124_144106_4b9a2f",
+  "phase": "research",
+  "worker": "antibody-tool-scout-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "TS-01",
+      "claim": "AntiBMPNN is installed locally with weights and full fixed-position CDR design capability, including a huJ3 chain-B precedent, and is the primary generator for both the CDR1 26-33 and CDR3 {97,101,103-106} masks with all other residues (incl. protected 98-100) fixed via --chain_id_jsonl/--fixed_positions_jsonl (design-only position lists built with make_fixed_positions_dict.py --specify_non_fixed).",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/agent_sci_boltpro_errors_tools/antibmpnn/Running_AntiBMPNN_run.py",
+        "/home/boltzmann10/agent_sci_boltpro_errors_tools/antibmpnn/example/example_scripts.sh",
+        "/home/boltzmann10/agent_sci_boltpro_errors_tools/antibmpnn/example/sample_test_huj3/fixed_pdbs.jsonl",
+        "/home/boltzmann10/agent_sci_boltpro_errors_tools/antibmpnn_model_weights/ (11 ckpts)",
+        "/home/boltzmann10/anaconda3/envs/abmpnn_gpu/ (conda-meta listing)"
+      ],
+      "uncertainty": "Static verification only: never executed here. abmpnn_gpu env (python 3.10.20, torch 2.5.1+cu121) satisfies imports by metadata but runtime behavior unconfirmed; the repo example activates mlfold instead. Mask files must be regenerated against the 121-aa parent one-based numbering (the sample huJ3 masks use the ~130-residue 7RI1-chainB numbering).",
+      "affected_stages": [
+        "generation",
+        "preflight_review"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "At execution time, regenerate parsed/assigned/fixed jsonl from the frozen parent model with design-only position lists 26-33 and 97,101,103-106, then run Running_AntiBMPNN_run.py per the documented example command."
+    },
+    {
+      "finding_id": "TS-02",
+      "claim": "ProteinMPNN upstream CLI is installed at /home/boltzmann10/feb_work/ProteinMPNN with identical fixed-position semantics, but its model_weights dir contains only abmpnn.pt; vanilla v_48_0xx weights exist elsewhere on disk and must be passed explicitly via --path_to_model_weights.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/feb_work/ProteinMPNN/protein_mpnn_run.py",
+        "/home/boltzmann10/feb_work/ProteinMPNN/model_weights/ (abmpnn.pt only, sha256 fd41b40e...)",
+        "/home/boltzmann10/agent_sci_boltpro_errors_tools/thermompnn/vanilla_model_weights/v_48_020.pt",
+        "/home/boltzmann10/anaconda3/envs/proteinmpnn/ (conda-meta listing)"
+      ],
+      "uncertainty": "Which vanilla checkpoint (v_48_002/010/020/030) matches prior task_007 ProteinMPNN runs is not recorded in readable artifacts; never executed here. The proteinmpnn env also carries a broken editable boltz .pth (target /home/boltzmann10/nagajyothi/boltz/src deleted) \u2014 harmless for standalone-script use.",
+      "affected_stages": [
+        "generation"
+      ],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "If ProteinMPNN is used for the CDR3 scope, pass --path_to_model_weights explicitly (e.g. thermompnn/vanilla_model_weights) and record the chosen checkpoint hash in run records."
+    },
+    {
+      "finding_id": "TS-03",
+      "claim": "IgDesign CDR mode (repo git main @ 70431eef0afaf0496d7d84e22dfdc1980ec9e70e, ckpts present incl. 11.5 GB igdesign_acvr2b_holdout.ckpt) is setup-required: its editable install in the igdesign conda env points to a pruned scratch path so bare 'import igdesign' fails, and the documented dataset contract requires light+antigen chains, so VHH-only input is an unverified adaptation.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/anaconda3/envs/igdesign/lib/python3.11/site-packages/__editable__.igdesign-1.0.0.pth",
+        "/home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign/ (README.md, predict.py, src/igdesign/, ckpts/)",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_015_il36r_igdesign_cdr_redesign/run_001_igdesign_hcdr3_native_reconstruction/code/run_igdesign.py",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_015_il36r_igdesign_cdr_redesign/run_001_igdesign_hcdr3_native_reconstruction/code/hcdr3_1shot.yaml"
+      ],
+      "uncertainty": "Whether the PdbAntibodyDataset accepts a no-light-chain VHH entry was not testable without a launch; the working wrapper pattern (sys.path insert of <repo>/src, fp16 adaptation) is proven for Fab H/L/Ag inputs on this host only.",
+      "affected_stages": [
+        "generation"
+      ],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "Keep IgDesign as conditional alternative; if activated, reuse the documented run_igdesign.py wrapper pattern and first verify dataset acceptance of a light-chain-free VHH config."
+    },
+    {
+      "finding_id": "TS-04",
+      "claim": "For building the sequence-matched parent backbone, Boltz-2 monomer prediction in the struct-filter env is the one route verified on this host for exactly this task (prior run: huJ3 monomer predicted with Boltz-2 then frozen); ESMFold code exists (igdesign env, bin/esm-fold) but folding-trunk weights are absent locally (only the ESM2-3B PLM is cached) so it would need network; IgFold/ColabFold absent; RFantibody repo+weights present but its conda env is empty and it is not a fixed sequence-matched parent-backbone tool.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_007_huj3_gp120_fixed_framework_design \u2014 Results.md (source_reported prior-run route)",
+        "/home/boltzmann10/anaconda3/envs/struct-filter/lib/python3.10/site-packages/boltz-2.2.1.dist-info/METADATA",
+        "/home/boltzmann10/anaconda3/envs/igdesign/lib/python3.11/site-packages/esm/esmfold/v1/pretrained.py",
+        "/home/boltzmann10/.cache/huggingface/hub/models--facebook--esm2_t36_3B_UR50D/",
+        "/home/boltzmann10/anaconda3/envs/rfantibody/ (conda-meta: 35 pkgs, no ML deps)"
+      ],
+      "uncertainty": "Prior-run Boltz-2 execution is source_reported (historical record), not re-verified; ESMFold trunk weight absence is based on a filename search over non-pruned home dirs (torch-hub cache absent).",
+      "affected_stages": [
+        "input_preparation",
+        "preflight_review"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Use Boltz-2 (struct-filter env, boltz2_conf.ckpt) for the parent monomer; freeze its output as canonical backbone before generation; treat ESMFold as network-gated fallback requiring approval."
+    },
+    {
+      "finding_id": "TS-05",
+      "claim": "peptides==0.5.0 is installed and byte-identical in both the igdesign and mlfold conda envs (peptides/__init__.py sha256 c3680ec81c96e485f1d5fe6290ca6b62cbe378523feb9cbd3dc9d81a5a686375) and provides the exact endpoints: Peptide(seq).physical_descriptors() -> PD1 (volume-related) and PD2 (hydrophilicity-related) averaged per-residue from tables.PHYSICAL_DESCRIPTORS, and Peptide(seq).charge(pH=7.4, pKscale='Lehninger') for PD3; Python API only, no CLI entry points.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/anaconda3/envs/igdesign/lib/python3.11/site-packages/peptides/__init__.py",
+        "/home/boltzmann10/anaconda3/envs/igdesign/lib/python3.11/site-packages/peptides/tables/__init__.py",
+        "/home/boltzmann10/anaconda3/envs/mlfold/lib/python3.11/site-packages/peptides-0.5.0.dist-info/METADATA",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_007_huj3_gp120_fixed_framework_design/reference.md (prior-run convention)"
+      ],
+      "uncertainty": "pKscale choice and terminal-group treatment were not explicitly pinned in readable prior-run configs; they must be declared before recomputation so parent and candidates stay matched. Values not recomputed here (no launches).",
+      "affected_stages": [
+        "property_calculation",
+        "result_analysis"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Compute PD1/PD2/PD3 with peptides 0.5.0 (igdesign or mlfold env) on CDR1 26-33 and full CDR3 94-110 segments, declaring pKscale='Lehninger', pH 7.4 and terminal treatment up front."
+    },
+    {
+      "finding_id": "TS-06",
+      "claim": "Boltz-2 structural scoring is available via the struct-filter env console script (boltz 2.2.1, click CLI 'boltz predict', all checkpoints present in ~/.boltz incl. boltz2_conf.ckpt 2.29 GB); expected outputs are ranked structure models plus confidence json/npz carrying ptm/iptm/plddt (computed in boltz/model/modules/confidence*.py); local main.py is patched with an optional fcntl GPU lock honoring BOLTZ_GPU_LOCK, consistent with MAIN's shared GPU lock discipline.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/anaconda3/envs/struct-filter/bin/boltz",
+        "/home/boltzmann10/anaconda3/envs/struct-filter/lib/python3.10/site-packages/boltz/main.py",
+        "/home/boltzmann10/.boltz/ (boltz2_conf.ckpt, boltz2_aff.ckpt, ccd.pkl, mols.tar)",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_006_vhh_ha_rsv_fixed_framework_design \u2014 Results.md (output naming precedent)"
+      ],
+      "uncertainty": "Optional stage per assignment; never launched here. ipTM/pTM are Boltz-2 endpoints and must not be numerically substituted for the paper's AF3 ranking_score (benchmark evaluation rule). Proteinmpnn env's boltz is a broken editable \u2014 use struct-filter.",
+      "affected_stages": [
+        "structure_assessment",
+        "result_analysis"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "If structural scoring is activated, run 'boltz predict' from the struct-filter env on the VHH:gp120 complex YAML/FASTA with MAIN-held GPU/RAM locks, and report ipTM/pTM/pLDDT as Boltz-2 endpoints."
+    },
+    {
+      "finding_id": "TS-07",
+      "claim": "Catalog cross-check: the 25-entry MAIN session tool snapshot contains only agent/session tools (no scientific execution tools), research/tool_catalog.json records boltzmann and tooluniverse as unavailable sources with user policy overriding the default source order, so open-source local tools are the sanctioned executable route and all scientific execution remains MAIN-owned.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/tool_catalog.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/tool_catalog.main_session.json"
+      ],
+      "uncertainty": "Boltzmann plugin deferred tools were not activated in this session; platform AntiBMPNN/Boltz-2 services with prior doc_ids remain reachable only through MAIN with proper authorization.",
+      "affected_stages": [
+        "research",
+        "preflight_review"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN proceeds with local open-source execution path (or re-authorizes platform tools in its own session) per user policy."
+    },
+    {
+      "finding_id": "TS-08",
+      "claim": "Resource feasibility: the RTX 3090 24 GB / ~21 GB RAM host has documented precedents for every shortlisted heavy step on this exact hardware (IgDesign fp16+streaming adaptation for the 11.5 GB ckpt; Boltz-2 monomer and VHH:gp120 complex runs; AntiBMPNN/ProteinMPNN sampling), so no stage is resource-blocked.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_015_il36r_igdesign_cdr_redesign/run_001_igdesign_hcdr3_native_reconstruction/code/run_igdesign.py (fp16 adaptation notes)",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_007_huj3_gp120_fixed_framework_design \u2014 Results.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_013_c5_igdesign_cdr_redesign/run_001_antibmpnn_matched/inputs/execution_records/tool_details.json"
+      ],
+      "uncertainty": "Precedents are historical records (source_reported), not guarantees for new runs; MAIN must still acquire the shared GPU/RAM locks at execution time and monitor memory.",
+      "affected_stages": [
+        "generation",
+        "input_preparation",
+        "structure_assessment"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN sequences GPU stages under the shared locks as in prior campaign runs."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antibody_tool_scout_v2_tools.md",
+      "sha256": "6fa7bdfba1c08677440b8182880f29301405f086fe8276da356681deeabe96cf"
+    }
+  ],
+  "blockers": [],
+  "next_action": "MAIN proceeds to execution using AntiBMPNN (abmpnn_gpu env) and/or ProteinMPNN (proteinmpnn env + explicit vanilla weights path) on a Boltz2-built frozen parent backbone, with peptides 0.5.0 PD1/PD2/PD3 as the declared endpoints; no discovery blocker remains."
+}

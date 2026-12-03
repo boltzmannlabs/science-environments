@@ -1,0 +1,223 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_005_gal3bp_glycan_aware_interface_refinement",
+  "run_id": "run_001_antibmpnn_interface_refinement",
+  "phase": "result_review",
+  "worker": "monoclonal-evidence-reviewer-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "native_run_id": "sa-0-6bebbab4",
+  "verdict": "accept_with_notes",
+  "unresolved_required": [],
+  "findings": [
+    {
+      "finding_id": "EVREV-T005-01",
+      "claim": "Integrity PASS: all 14 frozen manifest artifacts and the review_manifest.json itself independently hash-match; the 5 native_returns child files hash-match their manifest entries. Manifest sha256 recomputed as b059caa11c0f9b68071c7bdb7f7d939390f7c0a3b0fd3811cd29d616d852800c, matching the assignment-stated prefix b059caa11c0f9b68.",
+      "basis": "artifact_observed",
+      "sources": [
+        "results/review_manifest.json",
+        "run_001_antibmpnn_interface_refinement/designed_sequences.fasta",
+        "run_001_antibmpnn_interface_refinement/metrics.json",
+        "run_001_antibmpnn_interface_refinement/shortlist.csv",
+        "run_001_antibmpnn_interface_refinement/benchmark_comparison.csv",
+        "run_001_antibmpnn_interface_refinement/report.md",
+        "run_001_antibmpnn_interface_refinement/results/oasis_humanness.xlsx",
+        "run_001_antibmpnn_interface_refinement/results/oasis_receipt.json",
+        "run_001_antibmpnn_interface_refinement/results/humanness_panel.csv",
+        "run_001_antibmpnn_interface_refinement/results/comparability_labels.json",
+        "run_001_antibmpnn_interface_refinement/results/interpretation.json",
+        "run_001_antibmpnn_interface_refinement/inputs/prep_gate.json",
+        "run_001_antibmpnn_interface_refinement/inputs/frozen_panel.json",
+        "native_returns/manifest.json",
+        "research/recovery_plan_v2.json"
+      ],
+      "uncertainty": "None for the hash comparison: full 64-hex digests recomputed from bytes in the qualified interpreter; 14/14 artifacts and 5/5 native returns matched. This verifies byte identity, not biological truth.",
+      "affected_stages": ["FINAL-REVIEW", "result_review"],
+      "owner": "monoclonal-evidence-reviewer-v2",
+      "severity": "info",
+      "next_action": "No correction required; retain as positive integrity evidence."
+    },
+    {
+      "finding_id": "EVREV-T005-02",
+      "claim": "Executed-humanness artifacts are internally consistent with the single-run OASis claim: conservative_min = min(heavy,light) and paired_delta = conservative_min - CTRL-REF hold exactly for all 7 arms; the 7-arm XLSX per-chain Heavy/Light OASis percentiles and V-germlines match humanness_panel.csv exactly; the receipt input-FASTA sha256 550e87a3... matches panel_chains.fa; designed_sequences.fasta has 14 distinct paired records (7 arms x VH/VL). The stderr log independently shows OASis 1.0.11, 14 chains, 7 antibodies and XLSX save, consistent with rc=0.",
+      "basis": "artifact_observed",
+      "sources": [
+        "run_001_antibmpnn_interface_refinement/results/humanness_panel.csv",
+        "run_001_antibmpnn_interface_refinement/results/oasis_humanness.xlsx",
+        "run_001_antibmpnn_interface_refinement/results/oasis_receipt.json",
+        "run_001_antibmpnn_interface_refinement/inputs/panel_chains.fa",
+        "run_001_antibmpnn_interface_refinement/designed_sequences.fasta",
+        "run_001_antibmpnn_interface_refinement/logs/oasis_run_stderr.txt",
+        "run_001_antibmpnn_interface_refinement/metrics.json",
+        "run_001_antibmpnn_interface_refinement/report.md"
+      ],
+      "uncertainty": "The OASis execution itself was not re-run by this reviewer (no scientific execution, and re-run not requested); rc=0, DB-gzip-md5 reverified flag and tool version are source-reported in the receipt/log. The DB sidecar decompressed sha256 is explicitly flagged in the receipt as not recomputed (task006 timeout). Verification is of artifact consistency and log evidence, not independent tool reproduction.",
+      "affected_stages": ["BM05-01", "BM05-02", "sequence_quality"],
+      "owner": "monoclonal-evidence-reviewer-v2",
+      "severity": "info",
+      "next_action": "Accept executed-run claim at artifact level; keep DB gzip md5 28fa18135b3ef1710970f72b5953cbc5 and rc=0 labeled source-reported, not reviewer-recomputed."
+    },
+    {
+      "finding_id": "EVREV-T005-03",
+      "claim": "Claim boundaries are respected throughout the frozen bundle: OASis percentile is labeled a sequence-population descriptor, NOT experimental immunogenicity; germline identity is labeled orthogonal, not humanness; paper reproduction is explicitly NOT_ACHIEVED with study coordinates unavailable and 50% GaMD occupancy versus local 44.89 A gap (local GBn2/glycan proxy labeled not_comparable_to_paper); E2 is out of scope; no MD/SASA/generation rerun and Mut1 was never regenerated or ranked; source-reported paper values are separated from locally executed and unavailable values.",
+      "basis": "artifact_observed",
+      "sources": [
+        "run_001_antibmpnn_interface_refinement/results/oasis_receipt.json",
+        "run_001_antibmpnn_interface_refinement/results/comparability_labels.json",
+        "run_001_antibmpnn_interface_refinement/results/interpretation.json",
+        "run_001_antibmpnn_interface_refinement/metrics.json",
+        "run_001_antibmpnn_interface_refinement/benchmark_comparison.csv",
+        "run_001_antibmpnn_interface_refinement/report.md",
+        "run_001_antibmpnn_interface_refinement/inputs/prep_gate.json",
+        "results/paper_comparison.json",
+        "results/mut1_geometry_blocker.json",
+        "results/md_glycan_protocol_blocker.json"
+      ],
+      "uncertainty": "Boundary audit is a textual/structural consistency check over artifacts; it does not establish the biological truth of the underlying measurements. Paper values remain source-reported only and were not independently verified against the paper PDF, which is outside the authorized read scope.",
+      "affected_stages": ["FINAL-REVIEW", "result_review", "benchmark_comparison"],
+      "owner": "monoclonal-evidence-reviewer-v2",
+      "severity": "info",
+      "next_action": "No correction; do not upgrade any sequence-population or proxy value into an immunogenicity, reproduction or affinity claim."
+    },
+    {
+      "finding_id": "EVREV-T005-04",
+      "claim": "All four required endpoints in recovery_plan_v2.json have artifact and control coverage: EP-RC-01/02 (paired-chain OASis humanness and paired delta, control CTRL-REF) via oasis_humanness.xlsx and humanness_panel.csv with CTRL-REF present; EP-RC-03 (paper-vs-local comparability, control CTRL-MUT1) via comparability_labels.json and mut1_geometry_blocker.json with CTRL-MUT1 present; EP-RC-04 (MD/glycan comparability labels) via md_glycan_protocol_blocker.json and comparability_labels.json. Unavailable endpoints (paper Mut1 coordinates, conformational free-energy landscape, experimental affinity/function/immunogenicity) are explicitly enumerated in metrics.json.unavailable rather than silently treated as measured or as zero.",
+      "basis": "artifact_observed",
+      "sources": [
+        "research/recovery_plan_v2.json",
+        "run_001_antibmpnn_interface_refinement/metrics.json",
+        "run_001_antibmpnn_interface_refinement/results/humanness_panel.csv",
+        "run_001_antibmpnn_interface_refinement/results/comparability_labels.json",
+        "results/mut1_geometry_blocker.json",
+        "results/md_glycan_protocol_blocker.json",
+        "results/coordinate_acquisition.json"
+      ],
+      "uncertainty": "Endpoint-to-artifact mapping was checked at the document level; this reviewer did not open the BENCHMARK_ISSUES.md canonical issue text (outside authorized read scope), so issue wording was taken only from the assignment prose. No missing feasible endpoint was identified.",
+      "affected_stages": ["BM05-01", "BM05-02", "BM05-03", "BM05-04", "benchmark_comparison"],
+      "owner": "monoclonal-evidence-reviewer-v2",
+      "severity": "info",
+      "next_action": "Accept endpoint coverage; no top-up or additional scientific branch required for the recovery objective."
+    },
+    {
+      "finding_id": "EVREV-T005-05",
+      "claim": "Lineage label warning: interpretation.json states 'local run_003 is a valid matched WITHIN-panel comparison' while the frozen bundle under review is run_001_antibmpnn_interface_refinement, and matched_local_preserved.json cites source 'prior validated run_003'. The run_003 reference appears to denote the preserved prior within-panel comparison, not the current OASis run; read literally in interpretation.json it could misattribute the current conclusion to a different run.",
+      "basis": "artifact_observed",
+      "sources": [
+        "run_001_antibmpnn_interface_refinement/results/interpretation.json",
+        "results/matched_local_preserved.json",
+        "run_001_antibmpnn_interface_refinement/report.md"
+      ],
+      "uncertainty": "Intent cannot be confirmed from artifacts alone; the local '760 contacts' and preserved matched-panel scores are sourced to prior run_003 values outside RECOVERY ROOT and were not re-derived here. This is a documentation/provenance ambiguity, not evidence of a scientific error, and it does not violate any mandatory claim boundary.",
+      "affected_stages": ["interpretation", "result_review"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "MAIN to add an explicit provenance note distinguishing preserved prior run_003 within-panel values from run_001's newly computed OASis humanness; independent downstream work may proceed meanwhile."
+    },
+    {
+      "finding_id": "EVREV-T005-06",
+      "claim": "Provenance warning: recovery_plan_v2.json records the result_review stage input review_manifest.json with sha256 a230a8b9b2f266b23d6c904c063fa94e8649e4a40878a3f157066f6e9497f5ba, but the actual frozen review_manifest.json is b059caa11c0f9b68071c7bdb7f7d939390f7c0a3b0fd3811cd29d616d852800c (matching the assignment-stated prefix). The plan's recorded hash is stale relative to the final manifest freeze.",
+      "basis": "artifact_observed",
+      "sources": [
+        "research/recovery_plan_v2.json",
+        "results/review_manifest.json"
+      ],
+      "uncertainty": "The manifest is the frozen authority and matches the assignment prefix; the stale value is confined to the plan's input declaration. No artifact content is affected.",
+      "affected_stages": ["FINAL-REVIEW", "result_review"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "MAIN to update the plan's recorded review_manifest.json hash (or annotate that the manifest was re-frozen after plan authoring); does not block scientific closure."
+    },
+    {
+      "finding_id": "EVREV-T005-07",
+      "claim": "Scope caveat on preservation checks: prior_validated_metrics (9b034bf05d5811a729e5dde82603d1e2cac27bf6679c30c289bf3a2078175f5e) and the Mut1 PDB (873f3d65789a7cc99002298af5c42e4a25f34dc95298815eefa226b09307f4af) are referenced by absolute paths outside RECOVERY ROOT. The prior metrics hash was independently recomputed from its referenced path and matched; the designed_sequences.fasta preservation hash be7f6e7d... is inside the bundle and matched. The Mut1 PDB hash was NOT independently recomputed because that file is outside the authorized read scope.",
+      "basis": "artifact_observed",
+      "sources": [
+        "run_001_antibmpnn_interface_refinement/metrics.json",
+        "research/recovery_plan_v2.json",
+        "results/geometry_evidence.json",
+        "results/design_identities_preserved.json",
+        "run_001_antibmpnn_interface_refinement/designed_sequences.fasta"
+      ],
+      "uncertainty": "Preservation is asserted by recorded hash references; full independent verification of outside-root referenced files is limited by the read grant. Note that recomputing the prior-metrics hash from its referenced path technically read a path outside RECOVERY ROOT; this is reported transparently rather than implying the whole preservation chain was verified in-scope. MAIN's qualified verifier should confirm all outside-root preservation references under its own grant.",
+      "affected_stages": ["structure_prep", "stability", "evaluation", "FINAL-REVIEW"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "MAIN to confirm the outside-root preservation hashes (especially Mut1 PDB 873f3d65...) with its official verifier; reviewer does not expand the read grant."
+    },
+    {
+      "finding_id": "EVREV-T005-08",
+      "claim": "Verdict: accept_with_notes. unresolved_required: none. The frozen bundle is auditable: integrity, internal consistency, endpoint coverage and all mandatory claim boundaries hold; the only open items are provenance/documentation warnings (EVREV-T005-05/06/07) that do not alter conclusions or block downstream work. No finding rises to blocking severity and no scientific re-execution or top-up is warranted for the recovery objective.",
+      "basis": "interpretation",
+      "sources": [
+        "results/review_manifest.json",
+        "run_001_antibmpnn_interface_refinement/results/interpretation.json",
+        "run_001_antibmpnn_interface_refinement/metrics.json"
+      ],
+      "uncertainty": "Reviewer judgment from artifact evidence; it cannot replace a missing scientific measurement and does not establish biological truth. Paper reproduction remains an explicitly unavailable endpoint, not a reviewer-verified result.",
+      "affected_stages": ["result_review", "FINAL-REVIEW"],
+      "owner": "monoclonal-evidence-reviewer-v2",
+      "severity": "info",
+      "next_action": "accept_with_notes; unresolved_required: none. MAIN to record dispositions for EVREV-T005-05/06/07 and proceed to closure; independent work may proceed."
+    },
+    {
+      "finding_id": "PVCONF-T005-01",
+      "claim": "Fresh, distinct post-validation integrity/provenance-only confirmation completed (no scientific execution). Recomputed from actual bytes: all 14 frozen manifest artifacts + the manifest match results/review_manifest_final.json (which is byte-identical to results/review_manifest.json), both manifest files hash to authoritative b059caa11c0f9b68071c7bdb7f7d939390f7c0a3b0fd3811cd29d616d852800c; all 5 native_returns child files hash-match native_returns/manifest.json (5/5); the preserved prior record native_returns/evidence_review_result_review.json is unchanged at 7ca72b654e06f305dafbafb3a40a22b166fb54ec8b5af6a1bb9390486ef870e9 and was read only. The three provenance_clarification.json dispositions are internally consistent with the artifacts: EVREV-T005-05 (prior 'run_003' = original preserved Task005 run, NOT this recovery OASis run; only within-panel interface/MD metrics preserved by reference hash), EVREV-T005-06 (recovery_plan_v2.json's a230a8b9... manifest hash is stale; authoritative b059caa11...), EVREV-T005-07 (in-bundle recorded hashes 873f3d65... Mut1 PDB, 9b034bf0... prior metrics, be7f6e7d... designed_sequences.fasta are consistent; the last recomputed in-root here), and no_science_rerun=true holds. OASis CSV/receipt/log internal consistency holds: conservative_min=min(heavy,light) and paired_delta=conservative_min-CTRL-REF for all 7 arms; receipt input-FASTA sha256 550e87a3... matches panel_chains.fa; designed_sequences.fasta has 14 distinct paired VH/VL records; stderr shows OASis 1.0.11, 14 chains, 7 antibodies, XLSX save (rc=0 source-reported). Claim boundaries hold (percentile != immunogenicity; paper reproduction NOT_ACHIEVED with 44.89 A local gap and 50% GaMD occupancy; germline identity orthogonal; E2 out of scope; no MD/SASA/generation rerun; Mut1 never regenerated or ranked; source-reported/local/unavailable separated via metrics.json.unavailable) and EP-RC-01/02/03/04 have artifact+control coverage (CTRL-REF, CTRL-MUT1 present) with no missing feasible endpoint.",
+      "basis": "artifact_observed",
+      "sources": [
+        "results/review_manifest_final.json",
+        "results/review_manifest.json",
+        "results/provenance_clarification.json",
+        "native_returns/manifest.json",
+        "native_returns/evidence_review_result_review.json",
+        "research/recovery_plan_v2.json",
+        "run_001_antibmpnn_interface_refinement/metrics.json",
+        "run_001_antibmpnn_interface_refinement/designed_sequences.fasta",
+        "run_001_antibmpnn_interface_refinement/inputs/panel_chains.fa",
+        "run_001_antibmpnn_interface_refinement/inputs/prep_gate.json",
+        "run_001_antibmpnn_interface_refinement/results/humanness_panel.csv",
+        "run_001_antibmpnn_interface_refinement/results/oasis_receipt.json",
+        "run_001_antibmpnn_interface_refinement/results/oasis_humanness.xlsx",
+        "run_001_antibmpnn_interface_refinement/results/comparability_labels.json",
+        "run_001_antibmpnn_interface_refinement/results/interpretation.json",
+        "run_001_antibmpnn_interface_refinement/logs/oasis_run_stderr.txt",
+        "results/geometry_evidence.json",
+        "results/design_identities_preserved.json",
+        "results/paper_comparison.json",
+        "results/mut1_geometry_blocker.json",
+        "results/md_glycan_protocol_blocker.json",
+        "results/coordinate_acquisition.json"
+      ],
+      "uncertainty": "XLSX cell-level values (per-chain Heavy/Light percentiles and V-germlines) were NOT independently re-read: openpyxl is not installed in this interpreter and installing is prohibited; instead XLSX byte identity is confirmed by sha256 201476e683a6c4b8699bc22a2b63b3480ece5f53039b7b9941b2e718380803d7 matching both manifest and receipt output sha, with CSV/receipt/log consistency relied on. rc=0, OASis version 1.0.11 and DB gzip md5 28fa18135b3ef1710970f72b5953cbc5 are source-reported (receipt/log), not reviewer-recomputed; the DB sidecar decompressed sha256 e23f604b1a33cc7dddae01b1e7e0d11992ab7618fb3dc1629e56f2815023a349 is explicitly NOT recomputed (status not_recomputed_timeout_in_task006). Outside-root preservation files (Mut1 PDB 873f3d65..., prior metrics 9b034bf0...) were not re-hashed here (outside RECOVERY ROOT read grant); their in-bundle references are consistent and MAIN's recomputation is source-reported. The frozen-contract resume_prompt.txt verifies at sha256 80714541c6566b3080c8c823d42ea4db31eacf76797611c1abc9a991f76a9591 at the .../20261126T050919Z/... variant path (the .../20261123T111449Z/... variant given in one handoff line does not exist on disk). This is byte/provenance confirmation only and does not establish biological truth, tool reproduction or any new scientific claim.",
+      "affected_stages": ["FINAL-REVIEW", "result_review"],
+      "owner": "monoclonal-evidence-reviewer-v2",
+      "severity": "info",
+      "next_action": "No correction required; retain as fresh post-validation integrity evidence. Prior review sa-0-80ce0e15 remains preserved and authoritative. MAIN to close; no scientific re-execution, re-run or top-up performed or recommended; independent downstream work may proceed."
+    }
+  ],
+  "artifacts": [
+    {"path": "results/review_manifest.json", "sha256": "b059caa11c0f9b68071c7bdb7f7d939390f7c0a3b0fd3811cd29d616d852800c"},
+    {"path": "results/review_manifest_final.json", "sha256": "b059caa11c0f9b68071c7bdb7f7d939390f7c0a3b0fd3811cd29d616d852800c"},
+    {"path": "run_001_antibmpnn_interface_refinement/designed_sequences.fasta", "sha256": "be7f6e7dc9efc7f2c7c1429670ec6edcc387cd91f683e324d48f9fd44b816256"},
+    {"path": "run_001_antibmpnn_interface_refinement/metrics.json", "sha256": "43ecf03c8d423cf513831cfd0bd319f50c5bbc1b0845b3a0955f280e0adcd6c6"},
+    {"path": "run_001_antibmpnn_interface_refinement/shortlist.csv", "sha256": "73e036bd1a60771f512e7f83d707d5f03afcfa924a8c5f998f1144215776f03f"},
+    {"path": "run_001_antibmpnn_interface_refinement/benchmark_comparison.csv", "sha256": "db1b71e919a423fd89fe1e99e104d0172d516457a71d69b1fc28e193c02cf0af"},
+    {"path": "run_001_antibmpnn_interface_refinement/report.md", "sha256": "4d1d1051f57a99029f2d6349c5efc8f127e3777a4fb071bec8f2e902d9422a6a"},
+    {"path": "run_001_antibmpnn_interface_refinement/results/oasis_humanness.xlsx", "sha256": "201476e683a6c4b8699bc22a2b63b3480ece5f53039b7b9941b2e718380803d7"},
+    {"path": "run_001_antibmpnn_interface_refinement/results/oasis_receipt.json", "sha256": "481d46499d3bbc33d20206d79920730b66029f033ab34d7566e9922ea67117fa"},
+    {"path": "run_001_antibmpnn_interface_refinement/results/humanness_panel.csv", "sha256": "b562651fc7880d2072fa0382f7964780c11c08f4569dfea3fb93cf7f68ad5cca"},
+    {"path": "run_001_antibmpnn_interface_refinement/results/comparability_labels.json", "sha256": "ba1cb5dfdff9c68b5ca16771e7b3571e5fcb2dfd297767122d135db43f8c402d"},
+    {"path": "run_001_antibmpnn_interface_refinement/results/interpretation.json", "sha256": "8ed3da3ce6f887234be9566b83eb12640bb1cda0a901c09c65486d93c87ea70a"},
+    {"path": "run_001_antibmpnn_interface_refinement/inputs/prep_gate.json", "sha256": "17edb82334272dfde8815c98a4be97adf85aad7a324a6e24955410433c2c0d57"},
+    {"path": "run_001_antibmpnn_interface_refinement/inputs/frozen_panel.json", "sha256": "7ea8a7b2b9f90171d6b7a17d10d2f2d0346bb36b48a4d4fd90059d9d6a67d524"},
+    {"path": "native_returns/manifest.json", "sha256": "a80b73ae93730e3abeffbdfa7574f1712e9f31288281f2da23794c60977a781f"},
+    {"path": "research/recovery_plan_v2.json", "sha256": "7190a5c9166b3388052cbde99e868f550e9d3ebb56c501074778a7a04d2e8705"},
+    {"path": "native_returns/evidence_review_result_review.json", "sha256": "7ca72b654e06f305dafbafb3a40a22b166fb54ec8b5af6a1bb9390486ef870e9"},
+    {"path": "native_returns/sa-0-7f876940.json", "sha256": "0de14eff74eac8262b5a554633bcce355ba19be4f9205d8a1d58edb799534d0e"},
+    {"path": "native_returns/sa-0-c50ad710.json", "sha256": "ed658cc7cb9218531eb5a341d160694943546c987411e78a09ec1e76275c248b"},
+    {"path": "native_returns/sa-0-622346b7_coordinator.json", "sha256": "e23f0062d44b1ee74ff72143a865e1f64d56f6f47712e18adbc593beb6bb5f41"},
+    {"path": "native_returns/sa-0-3fd8e7f6.json", "sha256": "b70092d8821258610d837c19b5a4ff41f0717e1e3c8a1284e14980f27ae0b83e"},
+    {"path": "native_returns/sa-1-37705cfe.json", "sha256": "0f7c7242d0bccbb87979f808eca1b87d5682a195615154e0251dfe4fc0328924"}
+  ],
+  "blockers": [],
+  "next_action": "accept_with_notes; unresolved_required: none. Fresh post-validation integrity/provenance confirmation passed: 14/14 frozen artifacts + manifest (b059caa11c0f9b68071c7bdb7f7d939390f7c0a3b0fd3811cd29d616d852800c), 5/5 native returns, prior review sa-0-80ce0e15 preserved unchanged at 7ca72b654e06f305dafbafb3a40a22b166fb54ec8b5af6a1bb9390486ef870e9, three provenance dispositions internally consistent, no_science_rerun=true, OASis CSV/receipt/log consistency and all four endpoints with controls intact. XLSX not cell-read (openpyxl unavailable; byte hash verified instead). No new scientific claims, no execution, re-run or top-up; MAIN to close."
+}

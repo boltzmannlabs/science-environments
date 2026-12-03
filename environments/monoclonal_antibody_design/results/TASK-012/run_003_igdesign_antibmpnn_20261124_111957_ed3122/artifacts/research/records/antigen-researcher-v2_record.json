@@ -1,0 +1,161 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_012_acvr2b_igdesign_cdr_redesign",
+  "run_id": "sa-0-64213dca",
+  "native_run_id": "sa-0-64213dca",
+  "parent_native_run_id": "sa-0-38f51667",
+  "phase": "research",
+  "worker": "antigen-researcher-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "antigen-r2/acvr2b-target-identity",
+      "affected_stages": ["target_identity", "workflow_design", "execution_readiness"],
+      "owner": "antigen-researcher-v2",
+      "severity": "info",
+      "claim": "ACVR2B target identity confirmed: activin receptor type-2B, Homo sapiens (taxid 9606), gene ACVR2B, UniProt Q13705 (AVR2B_HUMAN, SV3, 512 aa, EC 2.7.11.30). PDB 5NGV chain A DBREF maps residues 24-117 identity-mapped to UniProt Q13705 24-117; local 5ngv.pdb chain A has 93 modeled ATOM residues at resnum 25-117, contiguous with 0 gaps, and its sequence equals UniProt Q13705 residues 25-117 exactly (computed alignment, 93/93). The construct is the ECD ligand-binding domain with an N-terminal expression tag GPKAM at PDB A19-23 (SEQADV EXPRESSION TAG) not resolved in the model.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/inputs/5ngv.pdb (sha256 c3ad6c80916e99679a8db17b7a15b26278af7eafa316b70a044360b1899dfa67)",
+        "https://files.rcsb.org/download/5NGV.pdb",
+        "https://rest.uniprot.org/uniprotkb/Q13705.fasta",
+        "https://www.rcsb.org/structure/5NGV"
+      ],
+      "uncertainty": "UniProt sequence retrieved 2026-11-24 (SV3); RCSB entry is v2.2 (REVDAT through 2024-10-09) and the local file's header matches the current deposition. PDB chain A numbering is author numbering identity-mapped to UniProt, so no offset correction is needed."
+    },
+    {
+      "finding_id": "antigen-r2/ecd-scope-vs-full-ecd",
+      "affected_stages": ["target_identity", "workflow_design"],
+      "owner": "antigen-researcher-v2",
+      "severity": "info",
+      "claim": "5NGV chain A covers only the ligand-binding-domain core of the ACVR2B ECD (residues 25-117 modeled; DBREF 24-117). The full ECD is larger: signal-peptide-removed proteoform is UniProt 19-512 (PRO PR:000046259) and patent US20160075772A1 describes ECD 19-137 with activin-receptor domain 27-117. The ECD tail ~118-137 is absent from the structural construct. This is a scope note only; the task benchmark is defined on the 5NGV Fv-LBD complex.",
+      "basis": "source_reported",
+      "sources": [
+        "https://rest.uniprot.org/uniprotkb/Q13705.fasta",
+        "https://proconsortium.org/cgi-bin/entry_pro?id=PR%3A000046259",
+        "https://patents.google.com/patent/US20160075772A1/en",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/inputs/5ngv.pdb"
+      ],
+      "uncertainty": "ECD boundary definitions differ between sources (19-137 in the cited patent vs the PRO proteoform convention); none of the definitions contradict the 5NGV chain A content."
+    },
+    {
+      "finding_id": "antigen-r2/5ngv-chain-map-verified",
+      "affected_stages": ["target_identity", "execution_readiness", "result_analysis"],
+      "owner": "antigen-researcher-v2",
+      "severity": "info",
+      "claim": "Released structure chain map verified from local inputs/5ngv.pdb ATOM records (standard residues, first altLoc): chain H = Bimagrumab VH, 113 aa, contiguous resnum 2-114, 0 gaps; chain L = VL, 111 aa, resnum 2-112, 0 gaps; chain A = ACVR2B ECD, 93 aa, resnum 25-117, 0 gaps. SEQRES declares H 121 / L 119 / A 99 residues; the extra deposited residues are pyroglutamate PCA at H1/L1 (modified residue, parent GLN) and a C-terminal His6-tag on H (SEQRES 115-121), all outside the modeled 2-114/2-112 ranges. Assembly is a 1:1:1 hetero-trimeric Fv-LBD complex (PISA biological assembly). All stated chain-map facts in the assignment are confirmed (computed).",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/inputs/5ngv.pdb (sha256 c3ad6c80916e99679a8db17b7a15b26278af7eafa316b70a044360b1899dfa67)",
+        "https://www.ebi.ac.uk/msd-srv/pisa/cgi-bin/piserver?qi=5ngv"
+      ],
+      "uncertainty": "Counting excluded HETATM (waters, PG4 ligand, PCA) and non-standard residues; if PCA were counted as residue 1 the chains would be 114/112 modeled positions with resnum 1-114/1-112. The 113/111/93 standard-residue counts match the assignment's convention."
+    },
+    {
+      "finding_id": "antigen-r2/hcdr-indices-verified",
+      "affected_stages": ["execution_readiness", "result_analysis"],
+      "owner": "antigen-researcher-v2",
+      "severity": "info",
+      "claim": "Native heavy-chain CDRs verified in the local 5ngv.pdb chain H sequence at the stated 0-based indices: HCDR1 [24-31] = GYTFTSSY, HCDR2 [49-56] = INPVSGST, HCDR3 [95-102] = ARGGWFDY, each identical to the released CSV native/positive-control CDR strings. Over the contiguous resnum 2-114 numbering, 0-based index i corresponds to author resnum i+2, so the CDRs sit at resnums 26-33, 51-58, 97-104. The same three CDR strings appear in the SEQRES-derived full VH (computed).",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/inputs/5ngv.pdb (sha256 c3ad6c80916e99679a8db17b7a15b26278af7eafa316b70a044360b1899dfa67)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/inputs/Bimagrumab-ACVR2B.csv (sha256 5775fdfa2b23802aa4a295e7b98d3bbd52f4bd83440e33a3c9a0fca723dfcae9)"
+      ],
+      "uncertainty": "Index-to-resnum mapping assumes the contiguous 2-114 ATOM numbering used by the task; the mapping would shift by one if PCA H1 were included as index 0. The 0-based CSV convention is verified against the 113-aa contiguous chain exactly as the assignment defines it."
+    },
+    {
+      "finding_id": "antigen-r2/bimagrumab-identity",
+      "affected_stages": ["target_identity", "workflow_design"],
+      "owner": "antigen-researcher-v2",
+      "severity": "info",
+      "claim": "Bimagrumab reference antibody identity confirmed from authoritative sources: INN bimagrumab (INN 9711, WHO proposed list 108 2012 / recommended list 70 2013), common name BYM338, a fully human anti-ActRIIA/ActRIIB monoclonal antibody generated from the MorphoSys HuCAL phage-display library (IMGT/mAb-DB AbId 456). Structurally and functionally characterized in Rondeau et al., PNAS 114:12448 (2017), PMID 29109273, which deposited PDB 5NHW (unliganded Fab, 1.78 A), 5NH3 (ActRIIA complex), 5NHR (ActRIIB cubic form, 3.35 A) and 5NGV (ActRIIB orthorhombic form, 2.00 A). The 5NGV VH framework (VQLVQSGAEVKKPGASVKVSCKAS...) is VH1-family and the VL framework is kappa IGKV1-family by sequence motif (computed).",
+      "basis": "source_reported",
+      "sources": [
+        "https://imgt.org/mAb-DB/mAbcard?AbId=456",
+        "https://www.pnas.org/doi/10.1073/pnas.1707925114",
+        "https://www.rcsb.org/structure/5NGV",
+        "https://files.rcsb.org/download/5NGV.pdb",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC3911487"
+      ],
+      "uncertainty": "Exact germline gene calls (e.g., IGHV1-x vs IGKV1-y alleles) were NOT determined: no IMGT/V-QUEST or equivalent numbering tool was run in this read-only phase, HuCAL master genes are family consensus frameworks rather than single germline genes, and the cited publications do not state the exact germline assignments. Framework family labels are sequence-motif interpretations, not database assignments."
+    },
+    {
+      "finding_id": "antigen-r2/vl-kappa-confirmed",
+      "affected_stages": ["target_identity", "execution_readiness"],
+      "owner": "antigen-researcher-v2",
+      "severity": "info",
+      "claim": "Light chain is kappa, consistent with the assignment: chain L framework SALTQPASVSGSPGQSITISC... and FR4 ...GTKLTVL are IGKV1-family kappa motifs (computed from the local PDB), no lambda features present, and the assignment/CSV both label L as VL-kappa. VL is fully modeled (111 aa, resnum 2-112) and is a fully preserved (non-designed) chain under the task constraints.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/inputs/5ngv.pdb (sha256 c3ad6c80916e99679a8db17b7a15b26278af7eafa316b70a044360b1899dfa67)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/research/RESEARCH_ASSIGNMENT.md (sha256 3130ca7f04e6fc1b88744aac877e177044cfa3ba675e395f4155debe806bdfab)"
+      ],
+      "uncertainty": "Kappa family assignment is motif-based; exact IGKV germline/allele not determined (see antigen-r2/bimagrumab-identity)."
+    },
+    {
+      "finding_id": "antigen-r2/csv-structure-consistent",
+      "affected_stages": ["execution_readiness", "result_analysis"],
+      "owner": "antigen-researcher-v2",
+      "severity": "info",
+      "claim": "Released task inputs verified internally consistent (computed): inputs/Bimagrumab-ACVR2B.csv sha256 5775fdfa... equals the benchmark-declared hash; 212 data rows = 145 Inverse Folding + 66 SAbDab + 1 Positive Control; 'HCDRs Designed' scopes: HCDR3 = 143 rows (77 IF + 66 SAbDab), HCDR123 = 68 rows (all IF), matching the assignment's stated counts. Positive-control row CDRs equal the structure-derived native CDRs. All 20 released positive-control scRMSD values (ABB2/ABB3/ABB3-LM/ESMFold x HCDR1/HCDR2/HCDR3/HCDR123/Fv) match CSV row 2 exactly. Row 144 (Inverse Folding, HCDR3 scope, native HCDR3 ARGGWFDY) carries scRMSD values numerically identical to the positive-control row across all 20 scRMSD columns; only Method/scope/KD/replicate metadata differ - consistent with a native-recovery evaluation of the same Fv. scRMSD values are source-reported released measurements, not recomputed here.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/inputs/Bimagrumab-ACVR2B.csv (sha256 5775fdfa2b23802aa4a295e7b98d3bbd52f4bd83440e33a3c9a0fca723dfcae9)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/research/RESEARCH_ASSIGNMENT.md"
+      ],
+      "uncertainty": "Column-level semantics (e.g., what 'Replicates' counts, predictor versions behind ABB2/ABB3/ABB3-LM) are undocumented in the released CSV; treated as opaque released reference values."
+    },
+    {
+      "finding_id": "antigen-r2/kd-unit-conflict",
+      "affected_stages": ["result_analysis", "benchmark_comparison"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "claim": "Source conflict flagged: the released CSV 'KD (nM)' column is nanomolar-scale (positive control 1.907; native-recovery row 1.907), whereas published measured-experimental Kd values for bimagrumab binding ActRIIB are picomolar-scale (1.7 pM for clone MOR08159 in patent US8388968 / GtoPdb pKd 11.8; 16 pM Biacore in PNAS 2017). The CSV KD column's assay basis and unit provenance are undocumented in the released file, so the factor ~1000 discrepancy is unresolved (possible pM-vs-nM unit mislabel, different assay, or different construct). Per task constraints no affinity claims are made; KD must not be used as a computational endpoint.",
+      "basis": "source_reported",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/inputs/Bimagrumab-ACVR2B.csv (sha256 5775fdfa2b23802aa4a295e7b98d3bbd52f4bd83440e33a3c9a0fca723dfcae9)",
+        "https://www.guidetopharmacology.org/GRAC/LigandDisplayForward?ligandId=8086",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC3911487",
+        "https://www.pnas.org/doi/10.1073/pnas.1707925114"
+      ],
+      "uncertainty": "Published values themselves differ (1.7 pM vs 16 pM, different methods/clones as described in PNAS 2017 and GtoPdb); the CSV KD column cannot be reconciled with either without its assay documentation. No affinity interpretation is offered."
+    },
+    {
+      "finding_id": "antigen-r2/5ngv-structural-context",
+      "affected_stages": ["workflow_design", "result_analysis"],
+      "owner": "antigen-researcher-v2",
+      "severity": "info",
+      "claim": "Structural context for the redesign benchmark: 5NGV is an Fv-only (VH+VL) complex with the ActRIIB LBD at 2.00 A, space group I 2 2 2, Rfree 0.198. PNAS 2017 reports the epitope on the concave ligand-binding face overlapping the myostatin/activin site, involving all six CDRs with H-CDR3 central (epitope residues incl. Trp78, Asp80, Phe82, Asn83, Glu52, Phe101; salt bridge Glu52-Arg98 H-CDR3), and a mainly rigid lock-and-key binding mode (unliganded Fab 5NHW overlay). All heavy-CDR redesign scopes (HCDR3-only and HCDR123) therefore touch paratope residues in this complex; comparisons against full-Fab or IgG forms must account for the Fv-only scope of the reference coordinates.",
+      "basis": "source_reported",
+      "sources": [
+        "https://www.pnas.org/doi/10.1073/pnas.1707925114",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/inputs/5ngv.pdb (sha256 c3ad6c80916e99679a8db17b7a15b26278af7eafa316b70a044360b1899dfa67)",
+        "https://www.rcsb.org/structure/5NGV"
+      ],
+      "uncertainty": "Epitope/paratope details are literature-reported interpretations of the crystal structure, not recomputed contacts in this phase (PISA interface listing was consulted but no distance-based contact analysis was run)."
+    },
+    {
+      "finding_id": "antigen-r2/read-grants-and-verification-scope",
+      "affected_stages": ["execution_readiness"],
+      "owner": "antigen-researcher-v2",
+      "severity": "info",
+      "claim": "All three granted reads succeeded (no denied probes): research/RESEARCH_ASSIGNMENT.md (sha256 3130ca7f04e6fc1b88744aac877e177044cfa3ba675e395f4155debe806bdfab), inputs/Bimagrumab-ACVR2B.csv (sha256 5775fdfa2b23802aa4a295e7b98d3bbd52f4bd83440e33a3c9a0fca723dfcae9, equals benchmark-declared hash), inputs/5ngv.pdb (sha256 c3ad6c80916e99679a8db17b7a15b26278af7eafa316b70a044360b1899dfa67, equals assignment-stated hash). Verification used read-only parsing plus public database/literature retrieval; no scientific execution, no locks, no installs, no job submissions. The ACVR2B holdout checkpoints (igdesign_acvr2b_holdout.ckpt, igmpnn_acvr2b_holdout.ckpt) were not inspected in this phase (execution-phase concern, owned by antibody-tool-scout-v2/MAIN).",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/research/records/antigen-researcher-v2_5ngv_verification.json (sha256 d98227f3b7f9cdbe4d66bd0c32756fb185bae1711b8c6c2831c3ae731ab67fd4)"
+      ],
+      "uncertainty": "Hashes were recomputed once at verification time (2026-11-24); no source-control history for the released CSV origin was available."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/research/records/antigen-researcher-v2_5ngv_verification.json",
+      "sha256": "d98227f3b7f9cdbe4d66bd0c32756fb185bae1711b8c6c2831c3ae731ab67fd4"
+    }
+  ],
+  "blockers": [],
+  "child_returns": [],
+  "next_action": "MAIN: proceed with the four sibling research returns and readiness review; no antigen-side blocker. Carry the KD-unit conflict (antigen-r2/kd-unit-conflict) into benchmark-analyst scope so released KD values are excluded from computational endpoints; exact IGHV/IGKV germline calls remain undetermined (optional IMGT/V-QUEST run if germline labelling is ever required for reporting)."
+}

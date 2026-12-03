@@ -1,0 +1,68 @@
+{
+  "run_id": "sa-0-55bb29b3",
+  "assignment_id": "ea7051fa97d04c84a86c4308c2341abb",
+  "task": "task_003_pd1_framework_guided_cdr_design",
+  "workflow": "W3 local DiffAb SE(3) diffusion codesign_multicdrs [H_CDR3, L_CDR3] on stage-0 complex",
+  "state": "completed",
+  "substep": "done",
+  "started_utc": "2026-11-19T20:00:00Z",
+  "completed_utc": "2026-11-19T20:20:00Z",
+  "route": "diffab repo /home/boltzmann10/Dileep_kumar/Rabies/design_setup/tool_repos/diffab, env diffab, design_pdb.py multiple_cdrs mode, ckpt codesign_multicdrs.pt (sha256 692113b6d48810933237a200be51ea5593d8715b25ee31291e194c5dd236ed06, matches tool_evidence.json; no downloads)",
+  "counts": {
+    "raw_samples": 32,
+    "unique_candidates": 32,
+    "duplicates_removed": 0,
+    "framework_sequence_violations": 0,
+    "out_of_window_flagged": 0,
+    "in_window_clean": 32,
+    "candidates_in_fasta": 32,
+    "fasta_records": 64,
+    "unique_h3": 32,
+    "unique_l3": 32,
+    "unique_pairs": 32
+  },
+  "framework_check": {
+    "result": "PASS",
+    "reference": "tool's own observed construct (MultipleCDRs/REF1.pdb)",
+    "sequence_identity_outside_cdrs": "32/32 byte-identical (Chothia-token aligned); 0 violations",
+    "framework_ca_rmsd_A": {"max_H": 0.0, "max_L": 0.0, "max_antigen": 0.0},
+    "structural_drift_note": "DiffAb codesign regenerates only masked CDR residues; framework+antigen context is byte/coordinate-identical by construction and verified post-run (rigid context; no drift)",
+    "observed_vs_full_construct": "VL terminal framework K107 cropped by DiffAb parser convention (max_resseq=106, Chothia end of light Fv; REF1 identical); restored from stage-0 construct for paired FASTA only - documented adapter, raw PDBs unmodified. VH not truncated (118/118)."
+  },
+  "length_windows": {"H3": "9 aa (window 7-18): 32/32 PASS", "L3": "10 aa (window 9-11): 32/32 PASS",
+                     "note": "codesign_multicdrs regenerates the masked span at the input mask's fixed residue count; length stays at placeholder lengths"},
+  "prep": {
+    "chothia_renumbering": "diffab.tools.renumber (abnumber chothia); H/L renumbered, PD-1 chain A passed through; CA coords preserved exactly",
+    "cdr_spans_verified": "H_CDR3 = Chothia 95-102 incl 100A (9 aa, GGGSGGGSS placeholder confirmed); L_CDR3 = Chothia 89-97 incl 95A (10 aa, GGGSGGGSGS); via diffab.datasets.custom.preprocess_antibody_structure + find_cdrs (tool's own numbering path)",
+    "numbering_map": "inputs/w3_numbering_map.json",
+    "config": "inputs/w3_h3l3_codesign.yml (seed 20261119, 32 samples, sample_structure+sequence true)"
+  },
+  "design": {
+    "command": "design_pdb.py inputs/stage0_complex.pdb --heavy H --light L -c w3_h3l3_codesign.yml -o out_h3l3_n32 -s 20261119 -b 8 -t h3l3",
+    "log": "logs/design_run.log",
+    "wall_clock": "~57 s sampling (4 batches x 8)",
+    "metadata": "out_h3l3_n32/.../metadata.json confirms cdrs [H_CDR3, L_CDR3]"
+  },
+  "gpu": {
+    "resource_check_pre": "resource_check_pre.json (12 MiB / 0% util; W2 confirmed exited; RAM 16Gi avail)",
+    "peak": "5963 MiB, 97% util (logs/gpu_peak.log sampler at 2 s)",
+    "post": "logs/gpu_post.txt; process exited cleanly, no OOM, no fallback halving needed"
+  },
+  "fallbacks_used": "none (primary codesign_multicdrs path succeeded on first attempt; no OOM)",
+  "deviations": [
+    "w3_prep.py: 2 checker-side fixes before pass (seqmap key location; AA-enum->1-letter map) - tool-side annotation was correct throughout",
+    "w3_collect.py v1 wrongly compared against the FULL prep construct and reported 32 framework violations; root-caused to DiffAb parser cropping VL terminal K107 (max_resseq=106, also absent in tool's own REF1 reference); v2 verifies against the tool's own observed construct + restores K107 from stage-0 for FASTA only. Failed v1 log preserved at logs/collect_run.log (overwritten by v2 stdout; v1 counts recorded in this summary)"
+  ],
+  "artifacts": {
+    "candidates_fasta": "runs/W3_diffab/w3_candidates.fasta (64 records = 32 pairs)",
+    "cdr_table": "runs/W3_diffab/w3_cdr_table.csv (32 rows, per-candidate CDR extract + all gate columns)",
+    "collect_json": "runs/W3_diffab/w3_collect.json",
+    "prep_report": "runs/W3_diffab/w3_prep_report.json",
+    "raw_outputs": "runs/W3_diffab/out_h3l3_n32/ (32 designed complex PDBs + REF1 + reference + log + metadata)",
+    "inputs": "runs/W3_diffab/inputs/ (stage0 native+chothia copies, config yml, manifest, numbering map)",
+    "scripts": "runs/W3_diffab/w3_prep.py, w3_design.sh, w3_collect.py",
+    "logs": "runs/W3_diffab/logs/ (prep_run.log, design_run.log, gpu_peak.log, gpu_post.txt, collect_run.log)"
+  },
+  "notes": "computational designs, not experimentally validated binders; W3 is the third distinct method class (SE(3) diffusion, backbone-moving within masked CDR spans); EV stage not started per assignment",
+  "next_required_decision": "coordinator may start EV pooling (W1 21 + W2 29 + W3 32 = 82 candidates)"
+}

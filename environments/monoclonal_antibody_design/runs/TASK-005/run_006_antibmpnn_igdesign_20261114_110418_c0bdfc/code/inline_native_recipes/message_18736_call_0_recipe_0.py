@@ -1,0 +1,11 @@
+# sanity: sequence slice for each CDR window vs IMGT CDR sequences from ANARCI
+vh="QVQLVQSGAEVKKPGSSVKVSCRASGDSFSRKYGISWVRQAPGQGFEWMGTIMPIVGLTTSAQKFQGRVTITADKSTSTAHMELNSLTSEDTAIYYCARDEIIGARPHWFDSWGQGTLVTVS"
+vl="EIVMTQSPAIMSVSPGKRATLSCRASQSVSSNLAWYQRKPGQAPRLLIYGSSTRATGIPARFSGSGSGTEFTLTISSLQSEDFAVYYCLQYYNWPRTFGQGTKVEI"
+# ANARCI IMGT CDRs: H1 27-38 incl gaps -> actual residues from anarci_out
+# From the earlier ANARCI dump: H1 IMGT27-38 -> "SGDSFSRKYG" region... verify by position math
+print("VH[26:38] (1-based 27-38):", vh[26:38])
+print("VH[55:65] (1-based 56-65):", vh[55:65])
+print("VH[104:119] (1-based 105-119):", vh[104:119])
+print("VL[26:38] (1-based 27-38):", vl[26:38])
+print("VL[54:61] (1-based 55-61):", vl[54:61])
+print("VL[104:106] (1-based 105-106):", vl[104:106])

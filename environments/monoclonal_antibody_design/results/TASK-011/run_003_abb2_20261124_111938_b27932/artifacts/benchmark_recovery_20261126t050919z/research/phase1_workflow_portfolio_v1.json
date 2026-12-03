@@ -1,0 +1,194 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_011_il17a_igdesign_cdr_redesign",
+  "worker": "antibody-workflow-scientist-v2",
+  "phase": "PHASE-1 versioned target-compliant workflow portfolio / recovery plan",
+  "run_id": "sa-0-84df76f3",
+  "authorization_at": "2026-11-26T05:09:19.947726+00:00",
+  "record_version": "v1",
+  "status": "completed",
+  "scope": "RESEARCH/PROPOSAL ONLY. No model runs, design generation, prediction, property evaluation, benchmark execution, job submissions, uploads, installs, provider/profile/permission changes, state.db writes, or regeneration of completed science. This artifact is a versioned recovery PLAN for MAIN to execute; producing it does not make any downstream arm scientifically complete.",
+  "task_identity": {
+    "task_id": "task_011_il17a_igdesign_cdr_redesign",
+    "original_task_root": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign",
+    "recovery_root": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/benchmark_recovery_20261126T050919Z",
+    "frozen_spec": "/home/boltzmann10/MONOCLONAL_SUBAGENT/benchmark_recovery_4_5_10_11_20261126T050919Z/task11_subagent/recovery.json",
+    "frozen_spec_sha256": "0df96dcb5917fb458c81306c48ced34b89cd3f2a33d3aefc8c6b19b4d5e04ed6"
+  },
+  "input_leaf_records": [
+    {
+      "worker": "antigen-researcher-v2",
+      "run_id": "sa-0-70f2a3f5",
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/benchmark_recovery_20261126T050919Z/research/phase1_identity_gate_v1/phase1_identity_gate_record_v1.json",
+      "sha256": "2ac6a25c91d4792e55346cc44fbda84040f6633601d8928268a6e995cb5c1cef"
+    },
+    {
+      "worker": "antibody-tool-scout-v2",
+      "run_id": "sa-1-526ed3fb",
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/benchmark_recovery_20261126T050919Z/research/tool_scout_phase1_v1.json",
+      "sha256": "4038c7edaac50837152e31f1c46c3c4a099d2777db8ce0bf7417fa8537b05da5"
+    },
+    {
+      "worker": "monoclonal-benchmark-analyst",
+      "run_id": "sa-2-693252d5",
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/benchmark_recovery_20261126T050919Z/research/bm11_03_source_reconciliation_v1.json",
+      "sha256": "e255767403a3f614e4d406fdbdbd277151fecb2b3b522d25eb75109d84ace4b2"
+    }
+  ],
+  "invariants_preserved": [
+    "Original CDR masks: HCDR3 97-112 (1-based H) and HCDR123 26-33,51-58,97-112; native VL and framework protected; no edits outside declared mask.",
+    "No silent target switch, no guessed isoform/pose, no relabelling of old scores.",
+    "Old executed results preserved as-is under honest scope: IgDesign HCDR3 AAR 0.5/0.6875; HCDR123 0.75/0.75/0.4375 and 0.875/1.0/0.6875; AntiBMPNN 40+40 (jobs 6b05a35db5e9e7e2abe1d025, 6b05a36d7fb17f3eac9cb5b6); Boltz2 13-member panel native Fv 0.6316 A and best igdesign_hcdr3_top1 Fv 0.8161 A; 41-row benchmark_comparison.csv.",
+    "Old generation conditioned on 6PPG chain F/G = IL-17F; old Boltz2 evaluation antigen-free. These labels are retained, never upgraded to IL-17A.",
+    "Any predicted/modelled IL-17A complex must be explicitly labelled predicted, carry its own native control, and never be presented as the published experimental reference.",
+    "Any new comparison must match predictor, preparation, reference, atom set, alignment, region/units and sampling with raw artifacts and independent review.",
+    "No pass/fail threshold, KD or composite was supplied; scRMSD lower-better and AAR higher-better are directions, not thresholds."
+  ],
+  "recovery_plan_summary": "Four versioned graphs are defined, deliberately differing in method family, structural context, validation endpoint and feasibility. WF-A1 (scope erratum + benchmark-source reconciliation) is READY now and requires no model inference. WF-B1 (matched-predictor scRMSD reproduction on the 6PPG/IL-17F geometry) is CONDITIONAL on MAIN qualifying a matched predictor revision and is an antigen-free structural-consistency repair, not an IL-17A claim. WF-C1 (predicted IL-17A+afasevikumab complex, antigen-conditioned IgDesign redesign, matched evaluation) is a distinct structural-context/design arm that is BLOCKED until the owner authorizes a predicted-complex arm and its native-control protocol; even then it stays labelled predicted and is not the published reference. WF-D1 (exact experimental IL-17A arm) is HARD BLOCKED on the single missing item: an authoritative IL-17A+Afasevikumab VH/VL experimental complex with chain IDs, residue map and exact IL-17A construct boundaries/isoform. No winner is forced among incomparable branches; WF-A1 and WF-B1 are the only arms that can advance without new target input. Shared qualified preparation is factored out so MAIN can reuse identical operations across branches and serialize heavy GPU work under the shared locks.",
+  "graphs": [
+    {
+      "workflow_id": "WF-A1",
+      "title": "Scope erratum + benchmark-source reconciliation (evidence/integrity arm)",
+      "scientific_question": "Can the BM11-01/02/03 benchmark issues be resolved from primary sources and versioned artifacts without any model inference, so that old results are honestly scoped and released values are correctly marked context-only?",
+      "scope_label": "Documentation/evidence arm. Operates on the released CSV, pinned reference, preprint Table 2 and deposited 6PPG. Produces no structure prediction and no new biological metric.",
+      "feasibility_status": "READY",
+      "feasibility_gate": "Artifact-write grant under recovery_root/research/ only and an approved independent-review handoff. No target input, predictor, GPU or job contract required.",
+      "inputs_and_maps": [
+        "released Afasevikumab-IL17A.csv sha256 71aeb8448410ddadd9ca65c126b7663399a5357eb51ffc80918c01071d24dd44 (179 rows)",
+        "pinned reference.md and task spec; IgDesign preprint Table 2 (6PPG B/A/G)",
+        "6PPG.cif chain map: F/G=IL-17F (Q96PD4, modeled 9-129/9-130), B/H=VH (EVQLVESGGG...), A/L=VL (EIVLTQSP...)"
+      ],
+      "dependencies": ["SHARED-01 input-identity freeze/erratum", "SHARED-02 independent hash verification"],
+      "stage_ids": ["WF-A1-01 erratum draft", "WF-A1-02 context-only table", "WF-A1-03 independent review"],
+      "tools_versions": "None beyond read_file/write_file and sha256; no scientific tool invoked.",
+      "adapters": "None. Source text is evidence, not authority; cross-check preprint Table 2 against deposited coordinates and SAbDab/Thera-SAbDab labels.",
+      "controls": "Primary-source triangulation: RCSB entry/coordinates + UniProt Q16552 vs Q96PD4 + preprint Table 2 + two identical local CSV copies. Predictor disagreement preserved (ABB2 Fv 0.4109 vs Boltz2 native Fv 0.6316 A; ABB3 HCDR3 1.5672 vs Boltz2 native HCDR3 0.4902 A).",
+      "endpoints": "Versioned scope erratum stating 'IL17A' is an assay label; 20/20 CSV transcription verified at 4dp; released ABB2/ABB3/ABB3-LM/ESMFold values tagged context-only; old IL-17F-conditioned/antigen-free results retain their scope.",
+      "resource_class": "CPU-only, negligible RAM, no GPU.",
+      "stopping_conditions": "Stop if artifact write grant denied, if a source cannot be re-verified, or if independent review is refused; do not promote a context-only value to an executed value.",
+      "same_operation_alternatives": "Erratum may be drafted as a standalone markdown or folded into the recovery report; hash check via sha256sum or hashlib is equivalent.",
+      "expected_artifacts": ["recovery_root/research/.../scope_erratum_v1.md", "recovery_root/research/.../context_only_values_v1.json", "review manifest with real hashes"],
+      "validation": "Independent review of the new artifacts only; do not certify the old completed ledger as recovery completion.",
+      "linked_findings": ["ANTIGEN.001", "ANTIGEN.002", "ANTIGEN.006", "ANTIGEN.007", "SCOUT.005", "SCOUT.010", "BENCH.CSV-TRANSCRIPTION-01", "BENCH.CONTEXT-01"]
+    },
+    {
+      "workflow_id": "WF-B1",
+      "title": "Matched-predictor scRMSD reproduction on 6PPG (antigen-free geometry repair)",
+      "scientific_question": "Can the released positive-control scRMSD values be converted from context-only to executed-under-matched-protocol by folding with the SAME predictor/revision, preparation, reference, atom set and alignment, with a native control recomputed in-run?",
+      "scope_label": "Honest scope: IL-17F reference (6PPG Fv H 1-123/L 1-108), backbone N/CA/C/O, antigen-free geometry. This is a structural-consistency measurement, NOT an IL-17A binding or affinity claim and NOT the published experimental reference.",
+      "feasibility_status": "CONDITIONAL",
+      "feasibility_gate": "MAIN must install/qualify one matched predictor revision (ABodyBuilder2/3/3-LM or ESMFold) with weights, verify VRAM/RAM under shared_gpu_stage.lock + shared_ram_stage.lock with 2 GiB reserve, and freeze the protocol before inspecting outcomes. No IL-17A input needed because evaluation is antigen-free.",
+      "inputs_and_maps": [
+        "positive control row: HCDR1 GFTFDDYA, HCDR2 INWSSGGI, HCDR3 ARDIGGFGEFYWNFGL",
+        "reference Fv 6PPG H 1-123/L 1-108; native control executed values HCDR1 0.38, HCDR2 0.4165, HCDR3 0.4902, HCDR123 0.4468, Fv 0.6316 A (Boltz2, antigen-free)",
+        "released context values: ABB2 0.4138/0.4536/0.5041/0.4705/0.4109; ABB3 0.4568/0.3973/1.5672/1.1488/0.7100; ABB3-LM 0.5392/0.4715/1.1320/0.8769/0.6760; ESMFold 1.0242/2.6093/3.6162/2.9159/1.5575"
+      ],
+      "dependencies": ["SHARED-02 hash verification", "SHARED-03 protocol freeze", "WF-B1-01 predictor qualification (gate)"],
+      "stage_ids": ["WF-B1-01 predictor qualification", "WF-B1-02 native control recompute in-run", "WF-B1-03 candidate fold + Kabsch align + per-region scRMSD", "WF-B1-04 matched comparison table + raw artifacts"],
+      "tools_versions": "One declared predictor: ImmuneBuilder/ABodyBuilder2, Exscientia or prescient-ibex ABodyBuilder3, or ESMFold; pinned commit/hash recorded by MAIN. Boltz2 native control may be recomputed only as its own matched row, never pooled with ABB rows.",
+      "adapters": "ESMFold: concatenate H+25Gly+L then split into two chains; Kabsch-align predicted Fv C-alpha to reference antibody; compute C-alpha RMSD on HCDR1/2/3/HCDR123/full Fv excluding missing framework and VL 24-34/50-56/89-97.",
+      "controls": "Native/positive control recomputed in the SAME run under the SAME predictor; verify every model's sequence identity to its submitted VH/VL before scoring; no favorable-predictor selection.",
+      "endpoints": "Per-region scRMSD in Angstrom (lower better); matched native-vs-candidate table; predictor identity/version recorded; released values kept in a separate context-only table.",
+      "resource_class": "Predictor folding = GPU-heavy (single serialized stage); alignment/metrics = CPU/RAM moderate; reporting = CPU-only.",
+      "stopping_conditions": "Stop if the matched predictor cannot be installed/qualified within resource budget; do NOT substitute a different predictor and call it matched; preserve released values as context-only. Stop if compute>=90% or unavailable; defer rather than kill a healthy job.",
+      "same_operation_alternatives": "ABB2 via ImmuneBuilder; ABB3 via abodybuilder3 or ibex; ESMFold for the ESMFold row. Each is a different predictor and must be reported separately, never averaged or pooled. DockQ is not applicable (no IL-17A-conditioned reference geometry).",
+      "expected_artifacts": ["predictor qualification record with hash", "per-member structures + per-region scRMSD JSON", "in-run native control recompute", "matched comparison table", "raw logs and failed/discordant predictor records"],
+      "validation": "Post-validation independent review of the new matched artifacts; freeze review manifest after execution.",
+      "linked_findings": ["SCOUT.007", "SCOUT.009", "BENCH.MATCH-01", "BENCH.CONTEXT-01", "BENCH.METRICS-01"]
+    },
+    {
+      "workflow_id": "WF-C1",
+      "title": "Predicted IL-17A + afasevikumab complex with antigen-conditioned CDR redesign (distinct structural-context/design arm)",
+      "scientific_question": "If only a predicted IL-17A complex is available, can antigen-conditioned HCDR3/HCDR123 redesign be executed under the declared masks with a native control, and how do results compare to the IL-17F-conditioned historical run — strictly as a predicted-complex experiment?",
+      "scope_label": "PREDICTED/MODELLED IL-17A complex. The complex is not a deposited experimental structure and must never be presented as the published benchmark reference or as original IL-17A task completion. All results are predicted-context computational metrics only.",
+      "feasibility_status": "BLOCKED-on-authorization-and-predicted-label",
+      "feasibility_gate": "Owner must explicitly authorize a predicted-complex arm; MAIN must build/qualify a predicted IL-17A+Afasevikumab VH/VL complex, freeze its hash, and attach its own in-run native control before any design; Boltzmann canonical job contracts are inaccessible to the scout (SCOUT.003) so IgDesign open-source route or a MAIN-granted Boltzmann contract is required.",
+      "inputs_and_maps": [
+        "Afasevikumab VH (EVQLVESGGG...) and VL (EIVLTQSP...) from 6PPG chains B/A; IL-17A Q16552 (mature 24-155) sequence — target construct/isoform must be declared by owner, not guessed",
+        "predicted complex PDB with declared chain IDs and residue map; native control on same predicted reference",
+        "custom IgDesign YAML (no IL-17A config shipped; only 1n8z.yaml and 5ngv.yaml at pinned commit)"
+      ],
+      "dependencies": ["SHARED-01 input-identity freeze", "SHARED-03 protocol freeze", "WF-C1-01 predicted complex build + hash freeze (gate)", "WF-C1-02 native control"],
+      "stage_ids": ["WF-C1-01 predicted complex build", "WF-C1-02 native control", "WF-C1-03 custom IgDesign config + antigen-conditioned design", "WF-C1-04 masked reconstruction AAR (1-shot/best-of-100)", "WF-C1-05 matched predictor evaluation"],
+      "tools_versions": "IgDesign github AbSciBio/igdesign @70431eef0afa (MIT); design endpoint python predict.py --config_name <custom.yaml> with lmdesign_checkpoint/pmpnn_checkpoint; complex prediction by an explicitly named predictor; evaluation via WF-B1 matched-predictor endpoint.",
+      "adapters": "YAML fields: structure_path, region_order, regions.<CDR>.positions+chain, condition_on_light_chain=true, condition_on_antigen=true, antigen_chain_id=predicted IL-17A chain, heavy_chain_id, light_chain_id, epitope_idxs_or_all, lmdesign_num_decoding_orders/num_pmpnn_seqs/num_lm_seqs. Enforce masks HCDR3 97-112 or HCDR123 26-33,51-58,97-112; native VL and framework protected; reject any edit outside mask.",
+      "controls": "Own native control on the predicted reference; native editable CDR sequence carried into evaluator (not regenerated); independent per-CDR amino-acid recovery at declared positions;antigen-conditioning ablated arm (condition_on_antigen=false) as same-operation control where feasible.",
+      "endpoints": "AAR reported separately as 1-shot and best-of-100 with sampling rule; structural scRMSD under matched predictor; no affinity/KD/composite claimed.",
+      "resource_class": "Complex prediction and IgDesign generation = GPU-heavy serialized; AAR accounting CPU-only; evaluation GPU per WF-B1.",
+      "stopping_conditions": "Stop immediately if owner does not authorize a predicted arm, if construct/isoform is guessed, if native control cannot be attached, or if the predicted complex is presented as experimental reference. Do not relabel historical IL-17F scores as IL-17A results.",
+      "same_operation_alternatives": "Design: IgDesign (task-native) vs AntiBMPNN (already executed historically, do not regenerate) vs Boltzmann antibody-generation (contract blocked, SCOUT.003). Complex prediction: any named predicted method, all labelled predicted. Evaluation: WF-B1 matched predictors.",
+      "expected_artifacts": ["predicted complex + hash manifest", "custom YAML config", "design CSV + CE-loss columns", "AAR tables 1-shot/best-of-100", "matched scRMSD table", "scope label 'predicted' on every artifact"],
+      "validation": "Post-validation independent review with explicit predicted-vs-experimental scope check.",
+      "linked_findings": ["ANTIGEN.004", "ANTIGEN.007", "SCOUT.005", "SCOUT.006", "SCOUT.008", "SCOUT.010", "BENCH.MATCH-01", "BENCH.METRICS-01"]
+    },
+    {
+      "workflow_id": "WF-D1",
+      "title": "Exact experimental IL-17A target-compliant arm (declared original task)",
+      "scientific_question": "Can the original declared IL-17A arm proceed to completion under the supplied inputs?",
+      "scope_label": "Declared target-compliant arm. Cannot be executed under current inputs.",
+      "feasibility_status": "HARD-BLOCKED",
+      "feasibility_gate": "Single missing item: an authoritative experimental IL-17A + Afasevikumab verified VH/VL complex with specified chain IDs, residue mapping, and exact IL-17A construct boundaries/isoform. Not present in pinned IgDesign release, PDB or SAbDab (ANTIGEN.003/004/007).",
+      "inputs_and_maps": ["Requires a verified IL-17A reference complex; none exists. 6PPG is IL-17FF; released CSV 'IL17A' is only an assay label."],
+      "dependencies": ["SHARED-01 input-identity gate (fails closed)"],
+      "stage_ids": ["WF-D1-00 blocker record — no design/evaluation stage authorized"],
+      "tools_versions": "None; no tool may be qualified against a non-existent reference.",
+      "adapters": "None.",
+      "controls": "Fail-closed identity gate; no silent target switch, no guessed isoform/pose, no relabelled old scores.",
+      "endpoints": "Precise unresolved input/scope blocker recorded, satisfying recovery.json completion_criteria item 1.",
+      "resource_class": "None.",
+      "stopping_conditions": "Stop now. Do not proceed to any design or comparison. Continue only independent ready work (WF-A1, WF-B1).",
+      "same_operation_alternatives": "Other IL-17A antibodies (2VXS/8DY5/8DY1/9SFX/7WKX/9SG0/8B7W/7Z2M) are not afasevikumab and cannot substitute; re-scoping to IL-17F requires explicit owner re-authorization, not a silent switch.",
+      "expected_artifacts": ["blocker record with source evidence and exact missing item"],
+      "validation": "Coordinator/MAIN records disposition; no scientific completion claimed.",
+      "linked_findings": ["ANTIGEN.002", "ANTIGEN.003", "ANTIGEN.004", "ANTIGEN.007", "SCOUT.005", "BENCH.BLOCKER-01"]
+    }
+  ],
+  "shared_preparation": {
+    "SHARED-01": "input-identity freeze/erratum: declare target, construct boundaries, VH/VL pair, chain roles, residue map and hashes; fails closed for IL-17A.",
+    "SHARED-02": "independent hash verification of frozen inputs and released CSV (two local copies, sha256 71aeb844...dd44).",
+    "SHARED-03": "protocol freeze: declare edit scope (HCDR3-only vs HCDR123), protected mask, predictor revision, reference/atom set, alignment, sampling and selection BEFORE inspecting any outcome.",
+    "reuse_rule": "Identical scientific operations (same input/tool/settings identity) are performed once and reused by hash across branches; WF-B1 evaluation is reused by WF-C1 for its matched scoring. Multiple chats, seeds or outstanding service records do not constitute parallel distinct workflows.",
+    "scheduling": "WF-A1 is CPU-only and can overlap any branch. WF-B1 and WF-C1 GPU-heavy stages are serialized under shared_gpu_stage.lock and shared_ram_stage.lock with 2 GiB reserve; defer if compute>=90%."
+  },
+  "finding_to_stage_map": {
+    "ANTIGEN.001": ["SHARED-01", "WF-A1-01"],
+    "ANTIGEN.002": ["SHARED-01", "WF-A1-01", "WF-D1-00"],
+    "ANTIGEN.003": ["SHARED-01", "WF-D1-00"],
+    "ANTIGEN.004": ["WF-C1-01", "WF-D1-00"],
+    "ANTIGEN.005": ["SHARED-01", "WF-B1-03"],
+    "ANTIGEN.006": ["WF-A1-01"],
+    "ANTIGEN.007": ["WF-D1-00", "WF-C1-01 gate"],
+    "ANTIGEN.008": ["WF-A1-03 handoff integrity"],
+    "SCOUT.001": ["SHARED-02"],
+    "SCOUT.002": ["tool-access notes for all execution stages"],
+    "SCOUT.003": ["WF-C1-01 gate", "alternative Boltzmann design"],
+    "SCOUT.004": ["alternative-evaluation notes"],
+    "SCOUT.005": ["SHARED-01", "WF-D1-00"],
+    "SCOUT.006": ["WF-C1-03"],
+    "SCOUT.007": ["WF-B1-03", "WF-C1-05"],
+    "SCOUT.008": ["WF-C1-04"],
+    "SCOUT.009": ["WF-B1-01 same-operation alternatives"],
+    "SCOUT.010": ["SHARED-02", "WF-A1-02"],
+    "BENCH.CSV-TRANSCRIPTION-01": ["WF-A1-02"],
+    "BENCH.MATCH-01": ["SHARED-03", "WF-B1-04", "WF-C1-05"],
+    "BENCH.CONTEXT-01": ["WF-A1-02", "WF-B1-04"],
+    "BENCH.METRICS-01": ["WF-B1-04", "WF-C1-04"],
+    "BENCH.BLOCKER-01": ["WF-D1-00"]
+  },
+  "conditional_priority": "Priority is by readiness and hypothesis-discriminating power, not by a forced winner among incomparable branches: (1) WF-A1 is unconditionally ready and closes the source-integrity issues; (2) WF-B1 is next because it repairs the matched-comparison defect under honest IL-17F/antigen-free scope and needs no new target input, only predictor qualification; (3) WF-C1 is valuable and scientifically distinct (antigen-conditioned design on a different structural context) but requires owner authorization for a predicted arm and a native control; (4) WF-D1 is blocked and cannot be prioritized into execution. A bounded discriminating pilot is WF-B1: if the in-run native control under one matched predictor reproduces its own released row, that predictor/protocol is qualified for WF-C1 evaluation; if not, preserve the negative as a finding and qualify an alternative matched predictor without pooling results.",
+  "transport_vs_scientific": "Transport/authorization: this research/proposal assignment completed; all three input records were read under the worker's grant and the frozen spec hash verified from the supplied contract. Scientific completion: none claimed for the original IL-17A task; WF-A1 ready, WF-B1 conditional, WF-C1 blocked on authorization/predicted label, WF-D1 hard blocked on missing input. EXECUTION belongs to MAIN; no model, job, upload, install or state write was performed here.",
+  "blockers": [
+    "WF-D1 HARD BLOCKER: no authoritative experimental IL-17A + Afasevikumab VH/VL complex with chain/residue map and exact IL-17A construct boundaries/isoform exists in the declared inputs, PDB or SAbDab; 6PPG is IL-17FF.",
+    "WF-C1 gate: predicted-complex arm requires explicit owner authorization and an in-run native control; Boltzmann canonical job contracts were inaccessible to the scout (SCOUT.003), so MAIN must grant the contract or use the IgDesign open-source route.",
+    "WF-B1 gate: no matched predictor revision is yet qualified locally; open-source ABB2/ABB3/ESMFold candidates are unverified and none installed (SCOUT.009).",
+    "ToolUniverse is absent from native deferred sources (SCOUT.004); it cannot serve as an alternative evaluation route in this session."
+  ],
+  "next_actions": [
+    "MAIN: mark the exact IL-17A arm (WF-D1) blocked on the missing verified reference complex and preserve old IL-17F-conditioned/antigen-free results under their actual scope.",
+    "MAIN: execute WF-A1 immediately (scope erratum + context-only table) with independent hash verification and independent review; no target input required.",
+    "MAIN: qualify one matched predictor revision for WF-B1, freeze the protocol before outcomes, recompute the native control in-run, and keep released ABB/ESMFold rows in a separate context-only table.",
+    "MAIN: hold WF-C1 pending explicit owner authorization for a predicted-complex arm; if authorized, label every artifact predicted, attach a native control and use the WF-B1 matched evaluator.",
+    "Coordinator/owner: request either an authoritative IL-17A+Afasevikumab experimental complex input or explicit re-scoping to an IL-17F task before any original-task completion claim.",
+    "Do not certify the old completed ledger as recovery completion; obtain post-validation independent review of only the new artifacts."
+  ]
+}

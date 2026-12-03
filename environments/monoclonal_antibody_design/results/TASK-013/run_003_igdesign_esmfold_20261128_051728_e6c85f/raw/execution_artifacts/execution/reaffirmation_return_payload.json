@@ -1,0 +1,214 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_013_c5_igdesign_cdr_redesign",
+  "run_id": "run_001_subagent_20261128T051639Z",
+  "native_run_id": "sa-0-41d1507e",
+  "phase": "research",
+  "worker": "antigen-researcher-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "antigen.001",
+      "claim": "Antigen identity verified at sequence level: chain B of the supplied 5I5K file is human complement C5 (UniProt P01031, CO5_HUMAN, 1676 aa, reviewed, last annotation update 2026-11-04). All 1634 observed chain-B residues match UniProt P01031 at the same auth numbering; RCSB entity 1 is Complement C5 (chains A,B; 1676 aa) mapped to UniProt P01031. The task therefore targets the exact supplied C5 construct, not a homolog or isolated domain invented by inference.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/.sci/cache/scratch/uniprot_P01031.json",
+        "/home/boltzmann10/.sci/cache/scratch/rcsb_5i5k_entity_1.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/5i5k_HLB.pdb",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_013_c5_igdesign_cdr_redesign.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/configs/stage_manifest.json"
+      ],
+      "uncertainty": "Sequence identity is verified for observed residues only; 24 numbered residues are unobserved (antigen.004). UniProt and RCSB JSON records were retrieved 2026-11-28 from live REST endpoints; no local snapshot pin was supplied for them.",
+      "affected_stages": [
+        "preflight_review",
+        "generation",
+        "evaluation"
+      ],
+      "owner": "antigen-researcher-v2",
+      "severity": "info"
+    },
+    {
+      "finding_id": "antigen.002",
+      "claim": "Reference structure identity: RCSB 5I5K, 'Structure of complement C5 in complex with eculizumab', X-ray diffraction at 4.2 A; deposited 2016-02-15, released 2016-03-16, revised 2024-10-09 (major 2 / minor 2). The full entry has 6 deposited polymer instances and 0 non-polymer instances; entities are C5 (A,B), eculizumab heavy-chain variable domain (H,X, 230 aa entity length) and light-chain variable domain (L,Y, 214 aa entity length). The supplied prepared PDB is a one-Fab/one-C5 subset containing only chains H, L and B; it is a preparation of the experimental coordinates, not the full entry and not a full IgG.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/.sci/cache/scratch/rcsb_5i5k_entry.json",
+        "/home/boltzmann10/.sci/cache/scratch/rcsb_5i5k_entity_1.json",
+        "/home/boltzmann10/.sci/cache/scratch/rcsb_5i5k_entity_2.json",
+        "/home/boltzmann10/.sci/cache/scratch/rcsb_5i5k_entity_3.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/5i5k_HLB.pdb",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/configs/stage_manifest.json"
+      ],
+      "uncertainty": "4.2 A resolution limits side-chain and loop confidence. Prepared-file provenance beyond the assignment text and in-run masks.json provenance note ('sha256 a5cac42b...') was not independently verified; the full hash string is not present in masks.json.",
+      "affected_stages": [
+        "preflight_review",
+        "evaluation",
+        "benchmarking"
+      ],
+      "owner": "antigen-researcher-v2",
+      "severity": "info"
+    },
+    {
+      "finding_id": "antigen.003",
+      "claim": "Antibody pair and edit map are internally consistent: full heavy chain 221 aa with prepared VH domain 122 aa, full light chain 213 aa with prepared VL domain 107 aa. Native heavy CDRs are HCDR1 GYIFSNYW (VH 26-33, 0-based 25-32), HCDR2 ILPGSGST (51-58, 0-based 50-57), HCDR3 ARYFFGSSPNWYFDV (97-111, 0-based 96-110). These agree across PDB SEQRES/ATOM, masks.json, stage_manifest.json, benchmark reference.md and the positive-control row of Eculizumab-C5.csv.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/5i5k_HLB.pdb",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/masks.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/configs/stage_manifest.json",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_013_c5_igdesign_cdr_redesign/reference.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/Eculizumab-C5.csv"
+      ],
+      "uncertainty": "Two numbering namespaces coexist: masks.json/stage_manifest use 0-based indices in a truncated IMGT-style variable domain; masks.json antiBMPNN block uses 1-based full-chain H positions (26-33, 51-58, 97-111). Interchanging them shifts every position by one and must not occur in evaluator or generator inputs.",
+      "affected_stages": [
+        "preflight_review",
+        "generation",
+        "evaluation"
+      ],
+      "owner": "antigen-researcher-v2",
+      "severity": "info"
+    },
+    {
+      "finding_id": "antigen.004",
+      "claim": "Antigen construct coverage is incomplete and unglycosylated in the supplied coordinates: chain B spans auth 20-1676 with three numbering gaps (671-678, 1388-1396, 1517-1522; 24 residues unobserved), and the file contains no HETATM records, waters or glycan atoms. UniProt P01031 annotates N-linked glycosylation at N741, N911, N1115 and N1630; N911 falls inside the 200-residue antigen crop and near the 10 A antibody-contact set (residues ~851-920). Missing coordinates do not prove biological absence of these glycans or loops.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/5i5k_HLB.pdb",
+        "/home/boltzmann10/.sci/cache/scratch/uniprot_P01031.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/ag_crop.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/masks.json"
+      ],
+      "uncertainty": "Crop indices are 0-based into the 1634-residue parsed B chain (ag_crop.json); the interface_10A list was mapped through observed residues. Glycan occupancy in the crystallized sample is not established by these files.",
+      "affected_stages": [
+        "preflight_review",
+        "evaluation",
+        "interpretation"
+      ],
+      "owner": "antigen-researcher-v2",
+      "severity": "warning",
+      "next_action": "Keep the crop reversible to auth numbering and state that glycan and missing-loop context is absent from the structural input."
+    },
+    {
+      "finding_id": "antigen.005",
+      "claim": "Epitope and mechanism are source-supported but only at the level of the primary report: eculizumab Fab contacts the C5 MG7 macroglobulin domain through five CDRs; a 66-residue CDR mutational scan identified 28 residues important for binding, and a subset of mutants showed reduced membrane-attack-complex inhibition in a hemolysis assay. Proposed mechanism is steric blockade of C5 binding to convertases. The ag_crop.json 10 A contact set maps to C5 residues S851-K920, overlapping MG7 and the polymorphism position 885.",
+      "basis": "source_reported",
+      "sources": [
+        "/home/boltzmann10/.sci/cache/scratch/pubmed_27194791.txt",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/ag_crop.json",
+        "/home/boltzmann10/.sci/cache/scratch/rcsb_5i5k_entry.json"
+      ],
+      "uncertainty": "PMID 27194791 abstract retrieved from PubMed; the full mutational-scan table and per-residue contact list were not inspected, so no residue-level claim beyond the abstract is made. 4.2 A structure and Fab (not full IgG) limit atomic interpretation; in vitro hemolysis is not in vivo efficacy.",
+      "affected_stages": [
+        "interpretation",
+        "benchmarking",
+        "result_review"
+      ],
+      "owner": "antigen-researcher-v2",
+      "severity": "info"
+    },
+    {
+      "finding_id": "antigen.006",
+      "claim": "Source conflict retained: the released Eculizumab-C5.csv positive-control row carries native HCDR1/HCDR2/HCDR3 (GYIFSNYW / ILPGSGST / ARYFFGSSPNWYFDV), but its SAbDab and Inverse Folding HCDR123 rows use non-native HCDR1/HCDR2 (e.g. GYTFTSYW with IHPGSGYT, IKPGSGYT, IQPGSGYT or IHPGSGET). Those rows are scaffolded reference/control sequences, not masked native-reconstruction controls, and their HCDR1/HCDR2 scRMSD and AAR must not be reported as native recovery for this task.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/Eculizumab-C5.csv",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_013_c5_igdesign_cdr_redesign/reference.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/masks.json",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_013_c5_igdesign_cdr_redesign/comparison.md"
+      ],
+      "uncertainty": "Direct read of all 199 CSV data rows; no inference about why the alternate CDR1/2 were chosen. benchmark reference.md reproduces only the positive-control row.",
+      "affected_stages": [
+        "evaluation",
+        "benchmarking",
+        "result_review"
+      ],
+      "owner": "antigen-researcher-v2",
+      "severity": "warning",
+      "next_action": "Label released CSV HCDR123 rows as juxtaposition-only controls; confine native-recovery denominators to declared native HCDR sequences."
+    },
+    {
+      "finding_id": "antigen.007",
+      "claim": "Source version conflict retained: IgDesign preprint v1 text names the five equal-or-higher-affinity antigens only as 'antigen 1,2,6,7,8', whereas v2 explicitly names the three poor-affinity targets as C5, TSLP and IL17A, with designed binders 2+ orders of magnitude below reference affinity. AAR and scRMSD from this task are computational recovery/geometry endpoints; they do not establish affinity or functional improvement, and the source literature itself reports weak functional performance for C5.",
+      "basis": "source_reported",
+      "sources": [
+        "https://biorxiv.org/content/10.1101/2023.12.08.570889v2.full",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_013_c5_igdesign_cdr_redesign.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_013_c5_igdesign_cdr_redesign/reference.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_013_c5_igdesign_cdr_redesign/comparison.md"
+      ],
+      "uncertainty": "Only abstract-level v1/v2 text was retrieved; per-antigen SPR tables/figures were not independently inspected. v1 and v2 wording differs, so the C5-specific functional statement is taken from v2.",
+      "affected_stages": [
+        "interpretation",
+        "result_review"
+      ],
+      "owner": "antigen-researcher-v2",
+      "severity": "warning",
+      "next_action": "Keep affinity claims out of the report unless an experimental binding assay is executed and reported separately."
+    },
+    {
+      "finding_id": "antigen.008",
+      "claim": "Specificity-relevant variation is annotated in the primary antigen record: UniProt P01031 lists natural variants at C5 position 885 (dbSNP rs373359894 and rs56040400) as risk factors for poor eculizumab response in PNH patients. Position 885 is within the 10 A antibody-contact set derived from ag_crop.json. This supports a consequence for clinical response interpretation but does not establish cross-reactivity or binding loss for the designed variants.",
+      "basis": "source_reported",
+      "sources": [
+        "/home/boltzmann10/.sci/cache/scratch/uniprot_P01031.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/ag_crop.json"
+      ],
+      "uncertainty": "Curated UniProt annotation, not a measurement performed here; effect size, allele frequency and structural consequence were not retrieved. Similarity or annotation alone is not binding evidence.",
+      "affected_stages": [
+        "interpretation",
+        "result_review"
+      ],
+      "owner": "antigen-researcher-v2",
+      "severity": "info"
+    },
+    {
+      "finding_id": "antigen.009",
+      "claim": "Released positive-control scRMSD values in benchmark reference.md match the Eculizumab-C5.csv positive-control row exactly (ABB2 Fv 1.2950 A / HCDR3 2.2289 A; ABB3 1.3017 / 2.3998; ABB3-LM 1.2441 / 1.8354; ESMFold 1.2044 / 1.6620). These are source-reported released values under the source evaluator and are not measurements of this run.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/Eculizumab-C5.csv",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_013_c5_igdesign_cdr_redesign/reference.md"
+      ],
+      "uncertainty": "Comparison performed by direct numeric read; comparability requires identical predictor, reference geometry, atom selection, residue mapping and alignment, as stated in reference.md and the frozen stage manifest.",
+      "affected_stages": [
+        "benchmarking",
+        "result_review"
+      ],
+      "owner": "antigen-researcher-v2",
+      "severity": "info"
+    },
+    {
+      "finding_id": "antigen.010",
+      "claim": "Read-scope limitation preserved: input_pins.json and tool_catalog.json were denied to the coordinator as unsupplied references and were not read or routed around in this worker. Source provenance in this dossier therefore rests on the assignment text, pinned task/benchmark files with verified hashes, in-run inputs/configs, and primary records retrieved from their public services on 2026-11-28.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_013_c5_igdesign_cdr_redesign.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_013_c5_igdesign_cdr_redesign/reference.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_013_c5_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/configs/stage_manifest.json"
+      ],
+      "uncertainty": "Inability to read those files is a scope fact, not evidence about their content; no substituted local dataset was used.",
+      "affected_stages": [
+        "preflight_review"
+      ],
+      "owner": "antigen-researcher-v2",
+      "severity": "warning",
+      "next_action": "MAIN/coordinator should supply an explicit grant for those exact paths if those records are required for independent provenance verification."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "research/antigen_researcher_reaffirmation_leaf.json",
+      "sha256": "15b647a3412b5dcbdf020f48457cd1cef70b2ecc9ad5e527318ee0879a7b6450"
+    }
+  ],
+  "blockers": [
+    {
+      "stage": "preflight_review",
+      "reason": "Independent provenance verification of input_pins.json and tool_catalog.json could not be performed because those references were denied as unsupplied; research proceeded on assignment text, hash-pinned task/benchmark files, in-run inputs/configs and live primary records only.",
+      "owner": "MAIN / monoclonal-research-coordinator",
+      "next_action": "Supply an explicit read grant for those exact paths if provenance verification is required; do not route around the denial."
+    }
+  ],
+  "next_action": "Use this dossier as the antigen/input identity component of the fresh research readiness package. Proceed only with MAIN-owned execution: preserve chain B / UniProt P01031 numbering, the two named 0-based edit scopes and protected VL/framework; keep CSV HCDR123 scaffold rows labelled as juxtaposition-only controls; state the 4.2 A / missing-loop / no-glycan structural context and the absence of any affinity or functional endpoint in this run."
+}

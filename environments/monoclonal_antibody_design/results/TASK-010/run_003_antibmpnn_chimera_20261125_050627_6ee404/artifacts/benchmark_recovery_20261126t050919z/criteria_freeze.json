@@ -1,0 +1,52 @@
+{
+  "task_id": "task_010_chimera_epitope_conditioned_cdr_design",
+  "recovery_id": "benchmark_recovery_20261126T050919Z",
+  "frozen_at": "2026-11-26T05:30:00Z",
+  "freeze_precedence": "This criteria file is authored and hashed BEFORE any corrected ranking/selection artifact is produced or any outcome value is inspected for the recovery. It is not a retrospective or backdated freeze of the 2026-11-24 original run.",
+  "purpose": "Acceptance criteria for WF-RECOVER-A (documentation/ranking-integrity repair). No new generation or comparator execution is authorized in this pass (WF-B and WF-C remain held).",
+  "criteria": {
+    "C1_ranking_integrity": {
+      "rule": "No ranking computed from held-out native-reference metrics (AAR/CAAR/Fnat/DockQ/epitopeF1/referenceRMSD) may be labeled prospective model selection or generator top1.",
+      "prospective_rank_availability": {
+        "W1_DiffAb": "UNAVAILABLE: num_samples=1, design_score=None in all 75 prediction records; no per-case generator score to order on.",
+        "W2_AntiBMPNN": "UNAVAILABLE as a per-case ordering set: one designed sample per case with generator score in FASTA header, but no within-case top-1 selection was performed."
+      },
+      "required_artifacts": [
+        "generator_top1 column marked UNAVAILABLE with reason",
+        "retrospective_best_of_K ranking named explicitly as retrospective and reference-derived",
+        "across_case_summary ranking named explicitly as retrospective",
+        "PARENT-0001 perturbation check: prospective ordering unchanged under alteration/withholding of held-out metrics; since no prospective ordering exists, check records N/A with reason and demonstrates no leaky ordering is presented as prospective"
+      ]
+    },
+    "C2_comparator_equivalence": {
+      "rule": "No direct superiority claim unless subset, split, K, selection rule, conditioning and evaluator version match.",
+      "declared_equivalence": {
+        "executed_W1": "Tier A 75-subset, 74 structurally evaluated, K=1, DiffAb co-design, pinned harness",
+        "executed_W2": "Tier A 75-subset, 75 evaluated, K=1, AntiBMPNN fixed-backbone, pinned harness",
+        "published": "full 292 test set, best-of-K, source-default K undeclared, source-reported"
+      },
+      "declared_outcome": "NO MATCHED WIN: different estimands; comparison remains contextual with scope labels."
+    },
+    "C3_source_reconciliation": {
+      "rule": "Keep dual-source MEAN rows with provenance; do not average or cherry-pick favorable rows.",
+      "epitope_group_H3_MEAN_Fnat": {
+        "repo_leaderboard_and_paper_table3": "0.48 +/- 0.31",
+        "task_local_mean_results_csv": "0.03 +/- 0.04",
+        "status": "unresolved provenance/scope; both retained, neither silently selected"
+      },
+      "local_metrics_py": "byte-identical to pinned commit c0ada2ff045e (sha 38e1afee...), so 4A-vs-8A metric-version skew is excluded as explanation"
+    },
+    "C4_conditioning_separation": {
+      "rule": "W2 AntiBMPNN fixed-native-backbone geometry (RMSD~2.28e-07 A, Fnat/DockQ~0.92, epitope F1=1.0) is by construction and must be a separate conditioning track, never independent prediction accuracy.",
+      "denominators": "W1 n=74 with 7kmh_A_B_C length-change case sequence-only; W2 n=75; both retained with exact exclusions."
+    },
+    "C5_preservation": {
+      "rule": "Original validated bundle, raw metrics, controls, accepted jobs, 3 genuine Boltz2 pilots and 75 retired invalid markers remain untouched; recovery outputs versioned under recovery_root only."
+    }
+  },
+  "feasible_scope": {
+    "WF-RECOVER-A": "READY: CPU/documentation repair reading raw sources by hash; implement C1-C5 in versioned recovery bundle.",
+    "WF-RECOVER-B": "HELD: prospective masked-input generation arm requires explicit MAIN approval for new generation.",
+    "WF-RECOVER-C": "HELD: matched comparator arm requires clone/env/weights and declared K; exact blocker recorded."
+  }
+}

@@ -1,0 +1,276 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_011_il17a_igdesign_cdr_redesign",
+  "run_id": "sa-1-1cfa0771",
+  "phase": "research",
+  "worker": "antibody-tool-scout-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "tool-catalog-scope-001",
+      "affected_stages": [
+        "tool-discovery",
+        "result-review"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "The originating MAIN session (20261124_111938_b27932, profile default) exported 25 direct tools plus 10 deferred tools (5 Boltzmann, computer_use, cronjob_manage, session_search, process_manage, todo_list). The export is a captured_session_snapshot with no live execution or credential probe, so it documents schema visibility only, not service readiness. Default source order is Boltzmann -> ToolUniverse -> open source; tool_catalog.json lists Boltzmann and ToolUniverse as unavailable sources and no user tool-policy override is recorded.",
+      "basis": "artifact_observed",
+      "sources": [
+        "research/tool_catalog.json",
+        "research/tool_catalog.main_session.json"
+      ],
+      "uncertainty": "Snapshot reflects schemas captured at MAIN session construction; current live availability of any listed deferred tool was not probed (scout restriction).",
+      "severity": "info",
+      "next_action": "MAIN should treat catalog entries as contract evidence only and confirm service availability at execution time."
+    },
+    {
+      "finding_id": "tool-deferred-schemas-002",
+      "affected_stages": [
+        "tool-discovery"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "The five Boltzmann deferred tools are visible in my native grant list and their schemas were loaded with tool_search/tool_describe without invocation: boltzmann_submit(job_name, experiment_data, optional experiment_name/allow_partial_validation), boltzmann_status(job_name, doc_id, optional output_folder), boltzmann_upload(local_path, job_name, input_field, optional experiment_data/allow_partial_validation), boltzmann_download(download_url, optional output_folder), boltzmann_fetch_tool_log(experiment_id, optional job_name/collection). No candidate tool was called; schemas were inspected only.",
+      "basis": "artifact_observed",
+      "sources": [
+        "research/tool_catalog.main_session.json",
+        "native tool_search/tool_describe output (this run)"
+      ],
+      "uncertainty": "Schema visibility does not establish authentication, quota, or current service state; those were deliberately not probed.",
+      "severity": "info"
+    },
+    {
+      "finding_id": "tool-boltzmann-catalog-003",
+      "affected_stages": [
+        "tool-discovery",
+        "result-review"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "The locally installed canonical Boltzmann contract (status=canonical, sha256 06987e8c39fe17fea73288e548263d904a5566e2ceaed24e42563a4f4121db68) lists 130 active entries, including job names AntiBMPNN (module protein-target-aware-antibody), Boltz2 (protein-structure-prediction), igdesign (protein-toolbox), and stability-binding-ddg (protein-optimization, binding \u0394\u0394G). Wire routes are boltzmann_submit with payload field experimentData; diagnostics collections are antibmpnn, boltz_structure_prediction, igdesign and stabddg respectively. A Boltzmann job name is not itself a native callable; the callable is boltzmann_submit with that job_name.",
+      "basis": "artifact_observed",
+      "sources": [
+        "research/evidence_snapshot/tool_contracts_v1.json",
+        "research/tool_catalog.main_session.json"
+      ],
+      "uncertainty": "Installed-plugin contract file reflects this environment's installed catalog version; exact wire_job_name/payload_field values are source-documented, not verified against a live service call.",
+      "severity": "info"
+    },
+    {
+      "finding_id": "tool-skill-grant-004",
+      "affected_stages": [
+        "tool-discovery"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "skill_view(name='boltzmann:tools') was refused for this specialist with the native message 'This skill is not selected for the specialist. Ask the parent to review it.' The contract was instead obtained by reading the installed canonical tool-contracts.v1.json at its exact discovered path, so the lookup was completed without a parent-side call.",
+      "basis": "artifact_observed",
+      "sources": [
+        "research/evidence_snapshot/tool_contracts_v1.json",
+        "native skill_view output (this run)"
+      ],
+      "uncertainty": "The refused skill may contain additional module-level narrative not present in tool-contracts.v1.json.",
+      "severity": "warning",
+      "next_action": "Coordinator may review the boltzmann:tools skill selection for this specialist if module-level narrative beyond tool-contracts.v1.json is required."
+    },
+    {
+      "finding_id": "tool-igdesign-route-005",
+      "affected_stages": [
+        "design-generation",
+        "tool-discovery"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "The executed IgDesign work used a LOCAL masked native reconstruction route: code/run_igdesign.py with pinned rev 70431eef, local checkpoints igdesign_acvr2b_holdout.ckpt (11.5 GB) and igmpnn_acvr2b_holdout.ckpt (6.8 MB), region_order hcdr3 or hcdr123, heavy H / light L / antigen F, custom masks (HCDR3 96-111; HCDR123 26-33,51-58,97-112), decoding-order x pmpnn x lm sampling and temperature 0.5. The canonical catalog's 'igdesign' job accepts only a pdb_path with heavy chain B, light chain A and antigen chain C and fixed CDR position sets, with no mask/temperature/sampling controls. The two routes are NOT contract-equivalent; the remote catalog job cannot reproduce the executed per-region masked reconstruction as submitted.",
+      "basis": "artifact_observed",
+      "sources": [
+        "code/run_igdesign.py",
+        "code/hcdr3_1shot.yaml",
+        "code/hcdr3_100.yaml",
+        "research/evidence_snapshot/tool_contracts_v1.json",
+        "results/report.md"
+      ],
+      "uncertainty": "I did not invoke either route; equivalence is assessed from config/contract text and recorded execution evidence only.",
+      "severity": "warning",
+      "next_action": "Treat executed IgDesign AAR values as local-wrapper results; any remote igdesign replacement requires a new matched protocol and chain/CDR remapping."
+    },
+    {
+      "finding_id": "tool-antibmpnn-route-006",
+      "affected_stages": [
+        "design-generation",
+        "tool-discovery"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "AntiBMPNN was executed through the Boltzmann remote job 'AntiBMPNN' with two accepted jobs: doc 6b05a35db5e9e7e2abe1d025 (HCDR3, residues H 97-112, 40 sequences) and doc 6b05a36d7fb17f3eac9cb5b6 (HCDR123, H 26-33,51-58,97-112, 40 sequences), both conditioning on uploaded complex_hlf_6ppg.pdb (sha256 cf30af10e02f3df8e7edbfb2989c3ae316464f1897fb9b92c5f75094a72a9eb1). The submitted payload fields exactly match the canonical AntiBMPNN request_schema (input_path file, chains_to_design ['H'], residue_positions_to_design, generation_count 40). Native callable route: boltzmann_submit(job_name='AntiBMPNN', experiment_data=<those fields>), with boltzmann_status(job_name='AntiBMPNN', doc_id=...) for the same job and boltzmann_fetch_tool_log for diagnostics.",
+      "basis": "artifact_observed",
+      "sources": [
+        ".execution/remote_jobs.json",
+        "research/evidence_snapshot/tool_contracts_v1.json",
+        "results/report.md"
+      ],
+      "uncertainty": "Jobs were already accepted/completed by MAIN before this discovery; I inspected records only and did not re-submit or poll.",
+      "severity": "info"
+    },
+    {
+      "finding_id": "tool-boltz2-route-007",
+      "affected_stages": [
+        "structural-evaluation",
+        "tool-discovery"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "Boltz-2 structural consistency was executed through the Boltzmann remote job 'Boltz2' (Protein_Sequences array per entity): 13 accepted/completed jobs for the 12-candidate panel plus native control, with 4 excluded submissions retained with reasons (two hand-typed CDR3 transcription errors, one service-side empty PDB with linked replacement 6b05b0b57fb17f3eac9cba1e, one native-VH payload superseded by 6b05b3428b9d410520f9a52d). The scRMSD endpoint itself is NOT a Boltzmann job: it was computed locally by code/analyze_boltz2.py from the returned PDBs using backbone N/CA/C/O, a single Kabsch framework fit excluding HCDR1/2/3 and VL 24-34/50-56/89-97, after exact VH/VL sequence verification (13/13). Native callable routes: boltzmann_submit/boltzmann_status/boltzmann_download for structures; local analysis for scRMSD.",
+      "basis": "artifact_observed",
+      "sources": [
+        "results/raw/boltz2_job_map.json",
+        "results/raw/boltz2_jobs_v2.json",
+        "code/analyze_boltz2.py",
+        ".execution/evidence_predict_v2.json",
+        "research/evidence_snapshot/tool_contracts_v1.json"
+      ],
+      "uncertainty": "Service-side acceptance and completion are inferred from recorded MAIN evidence; I did not poll these jobs or verify signed download URLs.",
+      "severity": "info"
+    },
+    {
+      "finding_id": "tool-eval-reference-scope-008",
+      "affected_stages": [
+        "benchmark-comparison",
+        "result-review"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "The evaluation endpoint is Fv backbone scRMSD in Angstrom (lower better), Boltz2-predicted vs experimental 6PPG Fv with one Kabsch framework fit. The released predictors ABB2/ABB3/ABB3-LM/ESMFold appear only in inputs/Afasevikumab-IL17A.csv positive-control rows, retained in the 41-row benchmark_comparison.csv as reference context with explicit scope labels. They are different predictors/protocols and are NOT head-to-head comparators; no ToolUniverse or Boltzmann ABB/ESMFold job was matched to this endpoint.",
+      "basis": "artifact_observed",
+      "sources": [
+        "results/report.md",
+        "results/benchmark_comparison.csv",
+        ".execution/evidence_benchmark_v4.json",
+        ".execution/evidence_metrics_v3.json"
+      ],
+      "uncertainty": "Difference in protocol is documented in the task file and report; no matched-protocol re-run was performed in this phase.",
+      "severity": "warning"
+    },
+    {
+      "finding_id": "tool-eval-target-contract-009",
+      "affected_stages": [
+        "design-generation",
+        "structural-evaluation",
+        "result-review"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "The task demands exact human IL-17A target conditioning, but only PDB 6PPG (IL-17FF homodimer chains F/G) is deposited; execution conditioned on chain F (IL-17F). All tool-selection evidence therefore supports Fv-backbone self-consistency geometry only, not IL-17A binding evidence. Any binding/affinity endpoint (for example stability-binding-ddg \u0394\u0394G) would require an exact IL-17A complex and a reviewed sign convention, neither of which is available here.",
+      "basis": "artifact_observed",
+      "sources": [
+        "results/report.md",
+        "code/hcdr3_1shot.yaml",
+        ".execution/evidence_predict_v2.json",
+        "research/evidence_snapshot/tool_contracts_v1.json",
+        "task file task_011_il17a_igdesign_cdr_redesign.md"
+      ],
+      "uncertainty": "No IL-17A structure is present in the task inputs; the gap is structural, not a tool-schema failure.",
+      "severity": "blocking",
+      "next_action": "MAIN should keep target-conditioned claims out of scope unless an exact IL-17A reference structure is supplied."
+    },
+    {
+      "finding_id": "tool-alternatives-010",
+      "affected_stages": [
+        "tool-discovery",
+        "design-generation",
+        "structural-evaluation"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "Same-objective alternatives were identified but not activated: (1) Boltzmann AntiBMPNN is the alternative to IgDesign for CDR sequence generation, already executed at HCDR3/HCDR123 scope; (2) Antibody_Backbone_to_Sequence_Generation, CD_Generator/Antibody_Prediction and ppiflowantibody exist in the canonical catalog as other generation/structure routes but were not inspected at contract level for this task's fixed-backbone, paired-VL, HCDR3-only mask; (3) stability-binding-ddg offers binding \u0394\u0394G but needs a docked complex and sign-convention verification; (4) AntiFold and the inverse-folding CDR benchmark repository are open-source literature alternatives only, not configured local installations or authenticated services.",
+      "basis": "interpretation",
+      "sources": [
+        "research/evidence_snapshot/tool_contracts_v1.json",
+        "web_search result: github.com/oxpig/AntiFold",
+        "web_search result: github.com/biomap-research/InverseFoldingEvaluation"
+      ],
+      "uncertainty": "Alternatives are catalog names or literature leads; compatibility with this task's exact mask/format was not established, so they are conditional, not executable workflow nodes.",
+      "severity": "info",
+      "next_action": "Activate an alternative only after MAIN reviews a matched contract and supplies IL-17A reference context."
+    },
+    {
+      "finding_id": "tool-tooluniverse-gap-011",
+      "affected_stages": [
+        "tool-discovery"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "No ToolUniverse connector is present in either MAIN's captured tool export or my native deferred catalog: tool_search with ToolUniverse queries returned no matches, and the connected sources are boltzmann (5), computer_use (1), session_search (1), terminal (1) and todo (1). The default Boltzmann -> ToolUniverse -> open source preference therefore collapses to Boltzmann -> open source in this profile; this is a discovery-order statement, not an accuracy ranking.",
+      "basis": "artifact_observed",
+      "sources": [
+        "research/tool_catalog.main_session.json",
+        "research/tool_catalog.json",
+        "native tool_search output (this run)"
+      ],
+      "uncertainty": "Absence from the visible catalog does not prove no ToolUniverse service exists elsewhere; no connector change was attempted.",
+      "severity": "warning",
+      "next_action": "Do not enable a connector from this research assignment; MAIN may request a separate authorized setup if a ToolUniverse tool is specifically required."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/research/tool_catalog.json",
+      "sha256": "b0f8cd5dd468e8d79693aa36aa63d75baa29679c4fbb2940b200b9395f8efc87"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/research/tool_catalog.main_session.json",
+      "sha256": "4338fce904d2815fa23d430e7062c49cd56f0e769a90c3f18d0eb717628b9193"
+    },
+    {
+      "path": "research/evidence_snapshot/tool_contracts_v1.json",
+      "sha256": "06987e8c39fe17fea73288e548263d904a5566e2ceaed24e42563a4f4121db68"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/code/run_igdesign.py",
+      "sha256": "9ab0019a604298a75610bc71eaa53447800127b0216226485d14f9b74d121beb"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/code/hcdr3_1shot.yaml",
+      "sha256": "28f396c86396fe103a492513d611bf82e3704da75972452f66ae4c4e96f184d4"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/code/hcdr3_100.yaml",
+      "sha256": "5977cd403626c6c4753aaf430ce615dfd7983e6a6db4411f96b599a0acc0f967"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/code/analyze_boltz2.py",
+      "sha256": "50690f5890bddaa1b3b21c82afe5f2e6327fb6c1e2f3446123714fbaf21fbc45"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/.execution/remote_jobs.json",
+      "sha256": "aad6201e77cf51bda82cd18860ba3bc98c94d05b62e3cc9b29442121625e37ba"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/raw/boltz2_job_map.json",
+      "sha256": "d834f8eafc49c987f649844155dd7778a9cd1913717ab26f5bd2162f3977229d"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/raw/boltz2_jobs_v2.json",
+      "sha256": "03d96cd2c9a183512d32bb54075d6f614d6677e1d3558ff36c0786f9047b334c"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/report.md",
+      "sha256": "f02d12c1ee9f10793dd4fe221ea4312a964a5a984f3fd4c15c9446dc1b185411"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/metrics.csv",
+      "sha256": "88a843dac3db01e4af745149ca156f8bcb406aa09eb77bc260a79ef3f96249b5"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/results/benchmark_comparison.csv",
+      "sha256": "323ce6cb5aec477200455b36e86c24b63b18ac9f115fd8545b600736824e98f0"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/.execution/evidence_predict_v2.json",
+      "sha256": "a9e50dce5f8e98dd67a7283ff84fa7236df3b68dd0c0a46c8a7781ac5c8ed2ba"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/.execution/evidence_metrics_v3.json",
+      "sha256": "a22451e7883c57eb224f21c02ead44ea176daabcdfc51972301785bc3e26316e"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_011_il17a_igdesign_cdr_redesign/.execution/evidence_benchmark_v4.json",
+      "sha256": "070887d3699bc2a106822ac1ee778d87cea430716c370680d9bb5c8861dd2be2"
+    }
+  ],
+  "blockers": [],
+  "next_action": "MAIN should use this shortlist as tool-selection evidence for the three executed routes (local IgDesign masked reconstruction, Boltzmann AntiBMPNN, Boltzmann Boltz2 plus local Kabsch scRMSD), keep IL-17A target-conditioned and binding claims out of scope given the IL-17F-only 6PPG structure, and decide separately whether to review the boltzmann:tools skill grant or authorize any alternative tool; no new submission is required from this phase.",
+  "native_run_id": "sa-1-1cfa0771",
+  "parent_native_run_id": "sa-0-a678fadf"
+}

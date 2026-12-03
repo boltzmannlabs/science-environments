@@ -1,0 +1,10 @@
+import yaml, json
+c = yaml.safe_load(open('config/environment.yaml'))
+print("=== generic_evidence_domain_groups ===")
+print(json.dumps(c['generic_evidence_domain_groups'], indent=1))
+print("=== required_rule_groups ===")
+print(c['required_rule_groups'])
+print("=== protocol schema (compact) ===")
+ps = json.load(open('config/monoclonal_reference/protocol.schema.json'))
+print("required:", ps.get('required'))
+print(json.dumps(ps.get('properties'), indent=0)[:2600])

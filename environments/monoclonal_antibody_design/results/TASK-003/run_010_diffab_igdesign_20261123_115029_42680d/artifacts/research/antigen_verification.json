@@ -1,0 +1,93 @@
+{
+  "task_identity": {
+    "campaign": "fresh_mab_campaign_20261120T071458Z",
+    "task": "task_003_pd1_framework_guided_cdr_design",
+    "phase": "RESEARCH",
+    "specialist": "antigen-researcher-v2",
+    "prior_run": "sa-0-945afb29 (verification complete; truncated before artifact write)",
+    "redelivery_run": "sa-0-255b7dab",
+    "evidence_log": "/home/boltzmann10/.sci/cache/delegation/live/deleg_f45c9e36/task-0.log",
+    "sources_root_as_recorded_in_log": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_003_pd1_framework_guided_cdr_design/research/sources"
+  },
+  "verified": [
+    {
+      "claim": "UniProt Q15116 (PDCD1_HUMAN) full length 288 aa; the stage0 PD-1 antigen fasta (mature 25-150, 126 aa) is identical to UniProt Q15116 residues 25-150.",
+      "evidence_file": "Q15116.txt; stage0_sequences.fasta",
+      "evidence_detail": "Log: 'UniProt Q15116 len=288; mature 25-150 len=126' and 'PD1 fasta len=126; == UniProt 25-150: True'. UniProt entry version 209, sequence version 3 (DT 04-NOV-2026)."
+    },
+    {
+      "claim": "4ZQK is a PD-1/PD-L1 complex: entity 1 = PD-L1 (canonical seq 115 aa), entity 2 = PD-1 (canonical seq 118 aa); asym A->entity1, B->entity2. Primary citation Structure (Zak, Dubin, Holak).",
+      "evidence_file": "rcsb_4ZQK_entry.json; 4ZQK.cif",
+      "evidence_detail": "Log gemmi entity extraction: 'entity 1: Programmed cell death 1 ligand 1 | can_seq(115)', 'entity 2: Programmed cell death protein 1 | can_seq(118)'; entry JSON audit_author and citation fields."
+    },
+    {
+      "claim": "4ZQK PD-1 construct = UniProt window 33-150 with a single S93C substitution relative to UniProt.",
+      "evidence_file": "4ZQK.cif; Q15116.txt",
+      "evidence_detail": "Log: '4ZQK: len=118 window=UniProt 33-150 mismatches=[(93, S, C)]'. Atom-record check: '4ZQK B 93: SER' (observed residue SER at auth position 93 while canonical entity sequence carries C at 93)."
+    },
+    {
+      "claim": "The 26-residue 4ZQK interface mask F63..I134 is exact in UniProt Q15116 numbering and reproduces exactly under independent CA<10 A contact recomputation.",
+      "evidence_file": "pd1_interface_residues.json; 4ZQK.cif; Q15116.txt",
+      "evidence_detail": "Log: 'all 26 4ZQK residues (F63..I134) match UniProt Q15116 numbering exactly'; corrected recomputation pass: '4ZQK and 6UMT masks verified exactly'. Mask file contains 6 masks total (see 5GGS entries below)."
+    },
+    {
+      "claim": "6UMT interface mask verified exactly (CA<10 A recomputation). 6UMT PD-1 entity carries a 19-aa leader (MGWSCIILFLVATATGVHS) plus a 121-aa core.",
+      "evidence_file": "pd1_interface_residues.json; 6UMT.cif",
+      "evidence_detail": "Log: '6UMT: len=140 window=UniProt None-None mismatches=0' for full entity; '6UMT PD-1: leader(19)=MGWSCIILFLVATATGVHS; core len=121; core starts NPPTFSPALL'; masks verified exactly in corrected pass."
+    },
+    {
+      "claim": "8AS0 interface mask verified exactly after correcting the chain-selection basis: the 8AS0 mask is recorded in UniProt-consistent numbering while 8AS0 auth numbering includes tag segments.",
+      "evidence_file": "pd1_interface_residues.json; 8AS0.cif",
+      "evidence_detail": "Log: '8AS0 mask is in UniProt-consistent numbering while auth numbering includes tags'; after corrected pass: 'All interface masks now verified exactly'. 8AS0 entity len=168, mismatches=0 vs UniProt window."
+    },
+    {
+      "claim": "5GGS empty-mask entries correspond to non-contact Fab pairings; the two real PD-1/Fab contact pairs verify exactly: PD-1 Y with Fab C+D (n=35 contacts) and PD-1 Z with Fab A+B (n=36 contacts).",
+      "evidence_file": "pd1_interface_residues.json; 5GGS.cif",
+      "evidence_detail": "Log: '5GGS label->auth: {A:A, B:B, C:C, D:D, E:Y, F:Z, ...}'; '5GGS PD1(E->Y) vs Fab(A+B): n=0', '5GGS PD1(E->Y) vs Fab(C+D): n=35 exact_vs_mask=True extra=[] missing=[]', '5GGS PD1(F->Z) vs Fab(A+B): n=36 exact_vs_mask=True'. 5GGS PD-1 construct = UniProt 26-148 with S93C; atom records Y93/Z93 observed SER."
+    },
+    {
+      "claim": "3RRQ PD-1 construct = UniProt window 32-160 (129 aa) with an A132L substitution relative to UniProt; auth chain A residue 132 observed LEU.",
+      "evidence_file": "3RRQ.cif; Q15116.txt",
+      "evidence_detail": "Log: '3RRQ: len=129 window=UniProt 32-160 mismatches=[(132, L, A)]'; '3RRQ A 132: LEU'."
+    },
+    {
+      "claim": "8AS0 D12 heavy chain (225 aa) starts EVQLLESGGGLVQPGGSLRLSCA... identical to stage0_VH.",
+      "evidence_file": "8AS0.cif; stage0_sequences.fasta",
+      "evidence_detail": "Log: 'D12_VH(225): EVQLLESGGGLVQPGGSLRLSCA...' and prior note 'the 8AS0 D12 heavy chain starts identically to stage0_VH'."
+    },
+    {
+      "claim": "stage0_VH and stage0_VL framework segments match germline_references.fasta IGHV3-23*01 and IGKV1-5*01 exactly through the conserved framework regions, with placeholder CDR3s (VH GGGSGGGSS, VL GGGSGGGSGS) and FR4 segments WGQGTLVTVSS / FGQGTKVEIK; consistent with derived_sequences_and_analysis.json framework_table1.",
+      "evidence_file": "germline_references.fasta; stage0_sequences.fasta; derived_sequences_and_analysis.json",
+      "evidence_detail": "stage0_VH residues 1-98 (EVQLLESGGGLVQPGGSLRLSCAAS...TAVYYCAK) identical to IGHV3-23*01 germline record; stage0_VL residues 1-88 (DIQMTQSPSTLSASVGDRVTITC...FATYYC) identical to IGKV1-5*01 germline record (both read in log); framework_table1 FR segments agree."
+    }
+  ],
+  "assumed": [
+    "Interface-mask provenance and original derivation method are undocumented in the preserved evidence; masks were accepted after independent CA<10 A recomputation, not by reproducing the mask author's method.",
+    "stage0 fasta header annotations (framework=IGHV3-23*01 / IGKV1-5*01, CDR3=placeholder) treated as annotations; the sequence content itself was verified against germline references.",
+    "Antibody identities for 3RRQ / 5GGS / 6UMT beyond the structure records themselves were not established in the preserved evidence and are not asserted here.",
+    "6UMT.cif and 8AS0.cif sha256 lines were partially/not visible in the preserved log display (elided); not re-derived per redelivery rules (no re-verification permitted)."
+  ],
+  "uncertainties": [
+    "4ZQK/5GGS S93C: canonical entity sequence carries C93 but atom records show SER at position 93 (construct vs observed residue ambiguity; unresolved in preserved evidence).",
+    "6UMT PD-1 121-aa core shows multiple mismatches vs UniProt 33-153 (positions 49, 58, 74, 76, 93, 116, 132, 151-153), i.e. a variant/engineered construct; impact on its verified mask is nil within its own numbering but affects direct residue transfer to UniProt numbering.",
+    "8AS0 numbering duality (UniProt-consistent mask vs tagged auth numbering) must be handled explicitly when mapping the D12 comparator.",
+    "Preserved log display elides parts of some tool results ('+N chars'); findings above are limited to the visible portions."
+  ],
+  "source_hashes": {
+    "note": "sha256 + size lines copied verbatim from the HASHES block of the preserved evidence log (sources root as recorded in log); 6UMT.cif line partially elided in log display, 8AS0.cif line not visible.",
+    "lines": [
+      "66affc79120ec3580f2684a55e81c3b89be93a18cb8e68699850a5f0b0280d13 35140 Q15116.txt",
+      "f5012ba58d76099ba77ce992562e7df4afead12632678548d4d4f00c268b485f 380653 4ZQK.cif",
+      "40115ab090f37cf40c7f43fe31761610d81e9ebb41b0ad9e6cbf7f728ded9522 222941 3RRQ.cif",
+      "9fa3febc15076e0893bbe9c4750794a301158ac8291daa30a0de85da094c642f 1721774 5GGS.cif",
+      "59e870b3704265d0d81bab6ee2c223ce5d3b24088c6d... [elided in log display] 6UMT.cif"
+    ]
+  },
+  "blockers": [],
+  "next_main_actions": [
+    "Proceed to workflow selection/MAIN execution using the verified stage0 PD-1 antigen (UniProt Q15116 mature 25-150, 126 aa) and the verified 26-residue 4ZQK mask F63..I134 (UniProt numbering) as the design target region.",
+    "When using the 8AS0 D12 comparator (heavy chain starts identical to stage0_VH), map residues via UniProt-consistent numbering, not auth tag numbering.",
+    "Account for construct differences S93C (4ZQK, 5GGS) and A132L (3RRQ) when interpreting interface geometry or transferring residues between structures.",
+    "At next source touch, record complete sha256 lines for 6UMT.cif and 8AS0.cif (elided in the preserved log)."
+  ]
+}

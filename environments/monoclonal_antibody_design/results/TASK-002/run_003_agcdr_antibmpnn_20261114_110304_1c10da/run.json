@@ -1,0 +1,270 @@
+{
+  "schema_version": "compact-run-config-v2",
+  "task_id": "TASK-002",
+  "run_id": "run_003_agcdr_antibmpnn_20261114_110304_1c10da",
+  "workflow_id": "wf_agcdr_antibmpnn",
+  "status": "completed",
+  "paths": {
+    "src": "runs/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da",
+    "results": "results/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da",
+    "runs": "runs/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da"
+  },
+  "preparation": {
+    "objective": "framework-conditioned, epitope-directed design of paired VH/VL candidates (scFv output) against human PD-L1 with H5/35TL as comparator only",
+    "inputs": "@run/inputs",
+    "inventory": "@git/9bbf26f0a09d33931d01eb65c8494919353d40a2"
+  },
+  "stages": [
+    {
+      "stage_id": "W4_generation_and_evaluation",
+      "purpose": "Backbone-generation alternative and evaluation",
+      "status": "completed",
+      "tools": [
+        {
+          "tool": "agcdr_diff",
+          "source": "boltzmann",
+          "records": [
+            "C01"
+          ],
+          "inputs": {
+            "saved_request": "@git/5db71a84dcc713854affe02ad41146fe2caaf1fa",
+            "antibody_pdb_path": "users/68d12a5de5b6a2fdc0e3c443/1794655276746/antibody_framework_placed.pdb",
+            "antigen_pdb_path": "users/68d12a5de5b6a2fdc0e3c443/1794655271659/antigen_pdl1_Vdomain.pdb"
+          },
+          "parameters": {
+            "num_samples": 8,
+            "num_steps": 10
+          },
+          "outputs": {
+            "saved_artifacts": [
+              "results/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da/raw/recovered_native/agcdr_raw"
+            ]
+          },
+          "states": {
+            "accepted": 1
+          }
+        },
+        {
+          "tool": "AntiBMPNN",
+          "source": "boltzmann",
+          "records": [
+            "C02",
+            "C03"
+          ],
+          "inputs": {
+            "by_record": {
+              "C02": {
+                "saved_request": "@git/8b74f66f12466bca7e91cec8a58ee594d4ba1aaa",
+                "input_path": "users/68d12a5de5b6a2fdc0e3c443/1794655276746/antibody_framework_placed.pdb"
+              },
+              "C03": {
+                "saved_request": "@git/77ef56828ff7e26afa1d490d2962a053cdaa2d9d",
+                "input_path": "users/680f678c1b1d883c92aa706c/1794674148445/agcdr_sample1_design_input.pdb"
+              }
+            }
+          },
+          "parameters": {
+            "chains_to_design": [
+              "H",
+              "L"
+            ],
+            "generation_count": 8,
+            "residue_positions_to_design": {
+              "H": "26-33,51-58,97-109",
+              "L": "24-29,50-55,89-97"
+            }
+          },
+          "outputs": {
+            "saved_artifacts": [
+              "results/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da/raw/generation_sequences.csv",
+              "results/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da/raw/recovered_native/agcdr1_bmpnn_raw"
+            ]
+          },
+          "states": {
+            "accepted": 2
+          }
+        },
+        {
+          "tool": "Boltz2",
+          "source": "boltzmann",
+          "records": [
+            "C04",
+            "C05",
+            "C06",
+            "C07",
+            "C08",
+            "C09",
+            "C10",
+            "C11",
+            "C12"
+          ],
+          "inputs": {
+            "common": {
+              "DNA_Sequences": [],
+              "RNA_Sequences": [],
+              "SMILES": []
+            },
+            "by_record": {
+              "C04": {
+                "saved_request": "@git/3e207ed7f78ab918186e23c86758e0c0215e89dd",
+                "Protein_Sequences": {
+                  "value_ref": "C04#/parameters/Protein_Sequences",
+                  "sequence_lengths": [
+                    114,
+                    242
+                  ]
+                }
+              },
+              "C05": {
+                "saved_request": "@git/f9cbf7e285df7056b3ab887af2adc3ea29d55953",
+                "Protein_Sequences": {
+                  "value_ref": "C05#/parameters/Protein_Sequences",
+                  "sequence_lengths": [
+                    114,
+                    242
+                  ]
+                }
+              },
+              "C06": {
+                "saved_request": "@git/47289463495240f940565510c82c13ff25568a0c",
+                "Protein_Sequences": {
+                  "value_ref": "C06#/parameters/Protein_Sequences",
+                  "sequence_lengths": [
+                    114,
+                    242
+                  ]
+                }
+              },
+              "C07": {
+                "saved_request": "@git/b6626f800fbb9cb692a26a1ba835194a90d2c575",
+                "Protein_Sequences": {
+                  "value_ref": "C07#/parameters/Protein_Sequences",
+                  "sequence_lengths": [
+                    114,
+                    242
+                  ]
+                }
+              },
+              "C08": {
+                "saved_request": "@git/060d0426bc608d12b65e2fa34c19d218a0829033",
+                "Protein_Sequences": {
+                  "value_ref": "C08#/parameters/Protein_Sequences",
+                  "sequence_lengths": [
+                    114,
+                    241
+                  ]
+                }
+              },
+              "C09": {
+                "saved_request": "@git/f338e931f4cd9d9127303e58a27ea5ceb6fd9df5",
+                "Protein_Sequences": {
+                  "value_ref": "C09#/parameters/Protein_Sequences",
+                  "sequence_lengths": [
+                    114,
+                    242
+                  ]
+                }
+              },
+              "C10": {
+                "saved_request": "@git/e2bc7d77fda8202123365300ed4710ddee2691a4",
+                "Protein_Sequences": {
+                  "value_ref": "C10#/parameters/Protein_Sequences",
+                  "sequence_lengths": [
+                    114,
+                    242
+                  ]
+                }
+              },
+              "C11": {
+                "saved_request": "@git/b3713a2a78b93980fb11fbe206ba9cbb4f65ce30",
+                "Protein_Sequences": {
+                  "value_ref": "C11#/parameters/Protein_Sequences",
+                  "sequence_lengths": [
+                    114,
+                    242
+                  ]
+                }
+              },
+              "C12": {
+                "saved_request": "@git/8f218129df6fbe67427f4fd7361f1f3aa718f12b",
+                "Protein_Sequences": {
+                  "value_ref": "C12#/parameters/Protein_Sequences",
+                  "sequence_lengths": [
+                    114,
+                    242
+                  ]
+                }
+              }
+            }
+          },
+          "parameters": {},
+          "outputs": {
+            "saved_artifacts": [
+              "results/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da/raw/recovered_native/eval_agcdr1_cand0_raw",
+              "results/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da/raw/recovered_native/eval_agcdr1_cand1_raw",
+              "results/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da/raw/recovered_native/eval_agcdr1_cand2_raw",
+              "results/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da/raw/recovered_native/eval_agcdr1_cand3_raw",
+              "results/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da/raw/recovered_native/eval_agcdr1_cand4_raw",
+              "results/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da/raw/recovered_native/eval_agcdr1_cand4b_raw",
+              "results/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da/raw/recovered_native/eval_agcdr1_cand5_raw",
+              "results/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da/raw/recovered_native/eval_agcdr1_cand6_raw",
+              "results/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da/raw/recovered_native/eval_agcdr1_cand7_raw"
+            ]
+          },
+          "states": {
+            "accepted": 9
+          }
+        }
+      ]
+    }
+  ],
+  "outcome": {
+    "status": "completed",
+    "reason": "Alternative workflow completed with saved generated and evaluated outputs. It is a different implementation from W1; comparative limitations remain in the historical report.",
+    "inventory_rows": 8,
+    "historical_submission_attempts_recovered": 12
+  },
+  "evidence": {
+    "tool_details": "@git/3ae1532a7c79b0866c7422b7fd3aa8ab0f3aed84",
+    "activity_log": "@run/logs/agent_scientist_log.md",
+    "execution_summary": "@run/logs/execution_summary.md",
+    "original_config": "@run/inputs/execution_records/full_config.json",
+    "original_config_sha256": "9404ba3fe8aaf2e149fb3d5af86e5a01875e80f0b7b0368c65cb0c9c4c7d56e7"
+  },
+  "artifact_links": {
+    "workflow_md": "@run/workflow.md",
+    "report_md": "results/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da/scientific_report.md",
+    "candidates_csv": "results/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da/candidates.csv",
+    "shortlist_csv": "results/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da/shortlist.csv",
+    "metrics_csv": "results/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da/metrics.csv",
+    "benchmark_comparison_csv": "results/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da/benchmark_comparison.csv",
+    "structures": "results/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da/structures",
+    "raw": "results/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da/raw",
+    "run_json": "results/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da/run.json"
+  },
+  "lineage": {
+    "parent": null,
+    "historical_components": [
+      "run1_epitope_abgen"
+    ],
+    "relationship": "Retrospective separation of the four workflows explicitly declared in the combined workflow plan; no new execution.",
+    "historical_config": "src/task_002_pdl1_epitope_targeted_scfv_design/run1_epitope_abgen/inputs/historical_provenance/combined_config.json",
+    "retrospective_workflow_id": "W4"
+  },
+  "environment_id": "monoclonal_antibody_design",
+  "migration": {
+    "environment_path_before": "environments/antibody_design",
+    "environment_path_after": "environments/monoclonal_antibody_design",
+    "scientific_data_recomputed": false,
+    "canonical_run_record": "runs/task_002_pdl1_epitope_targeted_scfv_design/run_003_agcdr_antibmpnn/run.json"
+  },
+  "agent_settings": "config/tasks/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da.json",
+  "config_id": "TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da",
+  "started_at": "2026-11-14T16:33:15.090181Z",
+  "completed_at": "2026-11-14T16:54:53.733116Z",
+  "timing": {
+    "estimated": true,
+    "basis": "estimated_from_recorded_activity",
+    "scope": "Estimated execution window from the earliest and latest retained run activity; endpoints are not independently confirmed job start/completion."
+  }
+}

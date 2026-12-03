@@ -1,0 +1,6 @@
+# Agent-Scientist log — run_002_igdesign_codesign
+
+- 2026-11-23: fresh MAIN session (glm-5.3) with monoclonal-main-execution skill. Research phase dispatched through antibody-specialist-v2 -> coordinator -> five approved workers (native run IDs sa-0-13eeb670, sa-2-70f8dcf6, sa-1-6f7568c3, sa-0-3106166c, sa-0-3f0a7c5d); 68 findings imported and dispositioned; plan frozen (2d53c9e9...).
+- 2026-11-23: S0 prep frozen (hash manifest, mask (a), ANARCI cross-check); S1 reused accepted platform igdesign job 6b00316e0d6c (input identity verified: ATOM/SEQRES/HETATM byte-identical to pinned copy); S2 QC verified 990 eligible unique, 8 selected T001-D-001..008.
+- 2026-11-23: EV-0 local trimer attempts 1-2 failed pre-model (FASTA header format; missing MSA) - preserved. GPU approval timeout ended the turn (no science lost).
+- 2026-11-24: continuation. Attempt 3 (YAML msa:empty, prior-campaign flag set) succeeded: recall_A = 1.000, gate PASSED; S3 spec output-anchoring repaired via block+replace (same operation/deps/endpoints). S5 spec repaired likewise before execution. 8 candidate trimers predicted under shared GPU lock. S6/S7 metrics computed (pair ipTM numeric-key fix; crystal-derived loop map fix; metric-D transform correction). S8 bundle assembled; S9 published to the environment tree.

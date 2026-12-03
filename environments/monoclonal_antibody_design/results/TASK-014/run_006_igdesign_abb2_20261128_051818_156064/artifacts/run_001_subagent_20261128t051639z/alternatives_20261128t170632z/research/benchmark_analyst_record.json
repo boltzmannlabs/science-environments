@@ -1,0 +1,183 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_014_fxi_igdesign_cdr_redesign",
+  "run_id": "run_001_subagent_20261128T051639Z",
+  "phase": "research",
+  "worker": "monoclonal-benchmark-analyst",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "bench-001",
+      "affected_stages": ["alternatives.protocol_freeze", "alternatives.result_interpretation"],
+      "owner": "monoclonal-benchmark-analyst",
+      "severity": "warning",
+      "claim": "PRIOR NEGATIVE AUDIT: the frozen endpoint G1_abb3_local_task014_v1 (G1_freeze_abb3_local.json, sha256 f0f6286c9a8927be5dc2389a958c5374aee883180c459774b27a7ebbbfc79fd2) scores candidate-versus-ABB3-predicted-native agreement, NOT accuracy against experimental 6HHC. Primary scored reference = ABB3 onehot plddt-loss prediction of the unmodified Osocimab Fv; native self scRMSD=0.0 A by construction; native AAR=1.0. In scrmsd_abb3_local.json (sha256 a11fdd5b8e2d0eaa6eb3defa8d7a519c4608894bb1a3bbb250d7cdf86b94e50a) all 14 non-native panel members have Fv>0 (best t014sub_ig_hcdr3_best100_s084 Fv=0.2496 A, HCDR3=0.3791 A) while the native control row is exactly 0.0 A on all five regions. Because the reference is a predictor output of the same native sequence, this endpoint can only measure model-to-model agreement and a redesigned variant cannot, by construction, beat the identity (native) reference. It therefore cannot demonstrate improvement over experimental-native structural accuracy. The negative is valid for what it measured and is retained honestly; it is not evidence of superiority or inferiority versus the crystal.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/execution/G1_freeze_abb3_local.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/scrmsd_abb3_local.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/fxi_results/report.md"
+      ],
+      "uncertainty": "Stable: reference identity and native-zero construction are explicitly documented in the frozen artifact. The predicted-native endpoint is deterministic given the checkpoint, so the negative is robust within that protocol; its interpretation scope is strictly model agreement.",
+      "next_action": "MAIN: retain this negative as a separately-labelled predicted-native agreement result; do not relabel it as experimental accuracy."
+    },
+    {
+      "finding_id": "bench-002",
+      "affected_stages": ["alternatives.protocol_freeze", "alternatives.structural_evaluation"],
+      "owner": "monoclonal-benchmark-analyst",
+      "severity": "warning",
+      "claim": "A NEW matched endpoint is required to test the user's actual question: score the common selected panel AND the exact experimental native against the SAME experimental reference geometry (6HHC) under one prospectively frozen protocol. Only a crystallographic reference can show whether a redesign is closer to the experimentally observed Fv/CDR geometry than the unmodified native. The prior predicted-native agreement number must be kept as a separate, correctly-labelled result, never substituted for experimental accuracy.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/alternatives_20261128T170632Z/research_intake.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_014_fxi_igdesign_cdr_redesign/reference.md",
+        "/home/boltzmann10/.sci/skills/monoclonal-benchmark-analysis/references/comparison-guidance.md"
+      ],
+      "uncertainty": "Protocol choice is well-supported; whether any redesign actually beats experimental native is unknown until MAIN executes. No improvement is promised or guaranteed.",
+      "next_action": "MAIN: adopt the frozen experimental-6HHC endpoint below as the primary new completion contract."
+    },
+    {
+      "finding_id": "bench-003",
+      "affected_stages": ["alternatives.protocol_freeze", "alternatives.generation", "alternatives.structural_evaluation"],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "COMMON SELECTED PANEL (prospective ceiling): 24 distinct variants + the native control per target (Task14), all scored together with the exact experimental native. This is the intake-suggested ceiling (research_intake.md item 3); the currently frozen prior panel has n=15 (1 native + 14 distinct; panel.json sha256 3025865a983853991bb05e6cb9e04ccd55b936f14ff08cb975e45d9f2c081b19). MAIN must freeze the exact selected member list before any structural scoring, deduplicated across generation arms by sequence hash, and justify any amendment BEFORE scoring. The native is a separate reference baseline, NOT an eligible designed winner. If fewer than 24 distinct eligible designs exist at freeze, score exactly those available and record the shortfall rather than padding the panel.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/alternatives_20261128T170632Z/research_intake.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/panel.json"
+      ],
+      "uncertainty": "24 is a ceiling, not a guaranteed count; final eligible count depends on the designs MAIN actually generates and deduplicates. Panel composition not yet frozen by MAIN.",
+      "next_action": "MAIN: freeze and record the exact selected panel members before scoring; amend only with a pre-scoring justification."
+    },
+    {
+      "finding_id": "bench-004",
+      "affected_stages": ["alternatives.protocol_freeze", "alternatives.structural_evaluation"],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "FROZEN GEOMETRY CONTRACT (carried from the G1 fit/slices/length freezes, extended to the experimental reference): Fv = VH(120) + VL(107) = 227 CA. Prepared Fv chains A=VH(120), B=VL(107); raw 6HHC remap A=VL, B=VH, C=FXI. Resolve VH/VL roles by sequence identity AND length before fitting; do NOT trust bare chain letters. VH zero-based CDR slices: HCDR1=range(25,33)=GFTFSQYG (8), HCDR2=range(50,58)=IGPSGGST (8), HCDR3=range(96,109)=TRGGPYYYYGMDV (13), HCDR123 union=29 positions; reject range(96,108). Framework = 198 CA = VH indices 0..119 excluding {25..32,50..57,96..108} (91) + all VL (107). Fit: ONE global Kabsch on the 198 framework CA per predictor per panel member; NO per-region refit; apply that single transform to ALL 227 Fv CA before taking regional slices. Atoms=CA, units=angstrom, lower=better. Report hcdr1, hcdr2, hcdr3, hcdr123, fv. Reject a 227-CA whole-Fv fit (numerically different, not notation-equivalent).",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/execution/G1_freeze_abb3_local.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/fxi_results/report.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_014_fxi_igdesign_cdr_redesign/reference.md"
+      ],
+      "uncertainty": "Mapping must be verified against the actual 6HHC coordinates before fitting; if CDR boundary or chain identity cannot be confirmed, the affected region endpoints are unavailable, not zero.",
+      "next_action": "MAIN: encode these slices, 198-CA framework set, single-fit rule and chain remap into the versioned scoring script; log the verified map."
+    },
+    {
+      "finding_id": "bench-005",
+      "affected_stages": ["alternatives.structural_evaluation", "alternatives.result_interpretation"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "claim": "REQUIRED CONTROLS, evaluate the native FIRST: (1) identity check native-vs-itself = 0.0 A analytic; (2) NONTRIVIAL Kabsch validation - copy the native coordinates, apply a known rigid rotation+translation, refit with the same 198-CA framework Kabsch and confirm the recovered regional RMSD equals the expected nonzero value under a pre-frozen tolerance. This proves the fit code is not trivially zero. A failed identity or nontrivial control BLOCKS all dependent comparisons. Native self-zero is a code check, NEVER an improvement endpoint. NO threshold/tolerance retuning after observing candidate values. Published ABB2/ABB3/ABB3-LM/ESMFold numbers (reference.md) are source-reported context only and remain NON-COMPARABLE unless predictor, reference structure, atom selection, mapping, ensemble/refinement status and alignment ALL match.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/alternatives_20261128T170632Z/research_intake.md",
+        "/home/boltzmann10/.sci/skills/monoclonal-benchmark-analysis/references/comparison-guidance.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_014_fxi_igdesign_cdr_redesign/reference.md"
+      ],
+      "uncertainty": "Control tolerances must be chosen before running; published-range magnitudes are not valid acceptance thresholds for a different protocol.",
+      "next_action": "MAIN: freeze control tolerances, run native-first, and block dependent comparisons if any control fails."
+    },
+    {
+      "finding_id": "bench-006",
+      "affected_stages": ["alternatives.evaluation_tool_selection", "alternatives.structural_evaluation"],
+      "owner": "antibody-specialist-v2/scout",
+      "severity": "info",
+      "claim": "EVALUATION-TOOL REQUIREMENTS FOR THE SCOUT / PREDICTOR MATCHING: prefer matched local ABB2 AND ABB3 scoring of the identical common panel and exact native, with IDENTICAL settings between panel and native. Keep predictor variants strictly separate: ABB2 refined vs unrefined (the prior local wrapper is rank0 UNREFINED - do not silently treat it as refined), ABB3 onehot vs language-model (LM) routes, and refinement on/off. Report each predictor's scRMSD values separately (Pareto/consensus); DO NOT average across predictors into a calibrated composite score - no such calibrated score is established. If a predictor is unavailable, record exact coverage (which of panel/native was scored) and have MAIN execute a feasible independent alternative, explicitly labelled. scRMSD here is geometry agreement, not experimental affinity or function.",
+      "basis": "source_reported",
+      "sources": [
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/alternatives_20261128T170632Z/research_intake.md",
+        "https://github.com/oxpig/ImmuneBuilder",
+        "https://www.nature.com/articles/s42003-023-04927-7",
+        "https://github.com/Exscientia/ABodyBuilder3",
+        "https://arxiv.org/abs/2405.20863"
+      ],
+      "uncertainty": "Availability of matched ABB2/ABB3 refinement variants and weights in the installed environment is unverified; no predictor/endpoint is promised. Coverage gaps must be recorded, not filled with guessed values.",
+      "next_action": "Scout: qualify which matched predictor routes (+checkpoints and refined/unrefined status) are actually available; MAIN scores panel and native identically per route."
+    },
+    {
+      "finding_id": "bench-007",
+      "affected_stages": ["alternatives.generation", "alternatives.protocol_freeze"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "claim": "PROSPECTIVE CANDIDATE-SELECTION RULE, frozen before generation: no evaluator-native recovery oracle for ranking or selection; native AAR stays EVALUATOR-ONLY and is used solely to score masked native reconstruction, not to pick winners. Do NOT reuse the prior 100-sample pool as a new independent 100 (best-of-100 maxima at AAR 0.8462 HCDR3 / 0.7931 HCDR123 belong to the prior pool; a new arm must generate its own draws). Deduplicate across arms by sequence hash. Count and report separately: draws, unique sequences, eligible, selected, structurally-evaluated. Before generation MAIN must freeze seeds, sample budgets, edit mask (HCDR3-only 13 positions vs HCDR123 29 positions), allowed loop lengths, protected-region/VL constraints, and conditioning settings. Sparse/local variants must be declared optimization, not independent de-novo recovery or best-100 reconstruction.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/alternatives_20261128T170632Z/research_intake.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/aar_metrics.json"
+      ],
+      "uncertainty": "Actual draw/eligible counts depend on generation outcomes; the rule is prospective and cannot be tuned after seeing evaluator results.",
+      "next_action": "MAIN: freeze seeds, budgets, mask, protected regions and control constraints before generating any new designs; publish the five counts."
+    },
+    {
+      "finding_id": "bench-008",
+      "affected_stages": ["alternatives.protocol_freeze", "alternatives.structural_evaluation", "alternatives.result_interpretation"],
+      "owner": "monoclonal-benchmark-analyst",
+      "severity": "info",
+      "claim": "ENDPOINT TABLE (MAIN completion contract; report files alone cannot satisfy missing calculations). REQUIRED: EP-EXP-FV whole-Fv CA scRMSD vs experimental 6HHC (angstrom, lower better; paired VH/VL Fv; reference=experimental native; data=per-member predicted model + 6HHC CA with validated map; calculator=MAIN versioned scRMSD script; aggregation=one global 198-CA Kabsch; uncertainty=per-sample values and range; match=predictor/map/atoms/fit identical across panel and native; missing=>not available, not zero). EP-EXP-HCDR1, EP-EXP-HCDR2, EP-EXP-HCDR3, EP-EXP-HCDR123 same definition on their slices (required). CONTROLS: CTL-NATIVE-ID (identity=0) and CTL-KABSCH-NONTRIVIAL (transformed copy gives expected nonzero), required; a failure blocks comparisons. OPTIONAL: EP-CONF pLDDT/predictor confidence (predictor-reported, not experimental); EP-DEV developability/humanness/liability estimates (tool-dependent, reference-population limits). INAPPLICABLE: EP-AAR as an improvement endpoint (evaluator-only masked reconstruction); EP-BIND affinity/function (Fv predictors, antigen absent); EP-DOCKQ docking accuracy (needs model and native complexes with valid chain/residue maps; Fv predictions lack antigen). Zero qualifying designs requires actual applicable evaluation; missing evidence is neither failure nor a favorable zero.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/.sci/skills/monoclonal-benchmark-analysis/references/comparison-guidance.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/execution/G1_freeze_abb3_local.json"
+      ],
+      "uncertainty": "Endpoint applicability is conditional on actual tool availability and map validity; optional endpoints may remain unavailable without invalidating required ones.",
+      "next_action": "MAIN: adopt this table as the phase completion contract and record computed/measured/source-reported/missing values separately."
+    },
+    {
+      "finding_id": "bench-009",
+      "affected_stages": ["alternatives.structural_evaluation", "alternatives.result_interpretation"],
+      "owner": "monoclonal-benchmark-analyst",
+      "severity": "info",
+      "claim": "SCOPE LIMIT: all predictions are Fv-only (antigen FXI absent from predictor input). These endpoints are geometry and sequence-compatibility proxies. They do NOT evaluate antigen binding, affinity, neutralization or function; no such claim is supported. Optional native-frame antigen clash/contact checks are geometry proxies only. The unmodified native is a separate reference baseline, never an eligible designed winner. Compare candidates against both the experimental native and prior evaluated variants; report a valid improvement or an honest negative without repeated search until a pass occurs.",
+      "basis": "source_reported",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_014_fxi_igdesign_cdr_redesign.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_014_fxi_igdesign_cdr_redesign/reference.md"
+      ],
+      "uncertainty": "No functional or affinity inference is possible from these endpoints under any predictor; claims must remain strictly structural.",
+      "next_action": "MAIN: keep interpretation within structural-proxy scope in the final report."
+    },
+    {
+      "finding_id": "bench-010",
+      "affected_stages": ["main.read_grant", "alternatives.structural_evaluation"],
+      "owner": "MAIN",
+      "severity": "blocking",
+      "claim": "READ-GRANT BLOCKER: the experimental geometry inputs/fv_osocimab.pdb (sha256 c59de3b4361ffe29d336329a2bd4e8efe564eb8e5b25ca013e3be3d6176dc100) and inputs/6hhc_seqres.pdb (sha256 630e6532f5b28511aa861511adb39da621a1727f5ec9f08240e74348a647981f) are recorded in alternatives_20261128T170632Z/research/phase_inventory.json but are NOT in the frozen assignment.inputs list. They were confirmed present and matching those inventory hashes by a read-only sha256sum, but presence on disk is not the same as a formal assignment input grant. Do NOT assume scoring access. MAIN must add both exact paths to assignment.inputs (and tasks.artifacts where required) before any experimental-reference scoring; this worker did not treat them as granted inputs and performed no structural scoring.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/phase_inventory.json",
+        "task_014_fxi_igdesign_cdr_redesign frozen assignment.inputs contract"
+      ],
+      "uncertainty": "Grant state is determined by the frozen contract, not by file readability; until MAIN amends the grant, the experimental-reference endpoint is blocked for the scoring role.",
+      "next_action": "MAIN: add the two exact paths to the read grant before dispatching experimental-reference scoring."
+    },
+    {
+      "finding_id": "bench-011",
+      "affected_stages": ["alternatives.result_interpretation"],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "15 Boltz2 jobs remain accepted/unknown (inputs/execution_records/boltz2_doc_ids.json sha256 5dc5ebef2783ddb2d0fc9712f58ba2798c30f6bd90ceb4e2b4b024d679f3983b). Original accepted jobs are preserved: no resubmit, cancel, poll script or indefinite foreground wait. No Boltz2 structural values are available, so those jobs remain NON-COMPARABLE context until real artifacts return. A worker timeout or empty summary is not evidence the jobs did not execute, and cost/count must not be inferred to be zero.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/execution_records/boltz2_doc_ids.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/fxi_results/report.md"
+      ],
+      "uncertainty": "Remote job outcomes are genuinely unknown; this finding records status only and does not forecast artifacts.",
+      "next_action": "MAIN: preserve job IDs; do not resubmit or cancel; keep this branch separate from the new experimental-reference endpoint."
+    }
+  ],
+  "artifacts": [],
+  "blockers": [
+    {
+      "stage": "alternatives.experimental_reference_scoring",
+      "reason": "Experimental geometry files inputs/fv_osocimab.pdb and inputs/6hhc_seqres.pdb are in phase_inventory but not in the frozen assignment.inputs grant; the scoring role cannot lawfully consume them as reference inputs until MAIN amends the grant.",
+      "owner": "MAIN",
+      "next_action": "Add both exact paths to assignment.inputs (and tasks.artifacts where required) before dispatching experimental-reference scoring."
+    }
+  ],
+  "next_action": "MAIN: (1) add the two experimental geometry files to the read grant; (2) freeze the common selected panel (<=24 distinct + native) and the full endpoint table/controls before generation; (3) pass the evaluation-tool requirements to the scout (ABB2 refined/unrefined and ABB3 onehot/LM plus refinement, all matched native/panel, values kept separate); (4) execute native-first with identity and nontrivial-Kabsch controls and no post-hoc threshold retuning; (5) score against experimental 6HHC and report valid matched per-predictor differences while retaining the prior predicted-native negative as a separate result; (6) preserve the 15 accepted Boltz2 jobs without resubmission.",
+  "native_run_id": "sa-2-eaadde79"
+}

@@ -1,0 +1,153 @@
+{
+  "schema_version": "compact-run-config-v2",
+  "task_id": "TASK-015",
+  "run_id": "run_003_antibmpnn_legacy_6cf9f0b4e755",
+  "workflow_id": "wf_il36r_antibmpnn_hcdr3_redesign",
+  "status": "completed",
+  "paths": {
+    "src": "runs/TASK-015/run_003_antibmpnn_legacy_6cf9f0b4e755",
+    "results": "results/TASK-015/run_003_antibmpnn_legacy_6cf9f0b4e755",
+    "runs": "runs/TASK-015/run_003_antibmpnn_legacy_6cf9f0b4e755"
+  },
+  "preparation": {
+    "description": "Prepared Spesolimab–IL-36R complex from 6U6U. Editable VH positions 97–108; native light chain, framework and HCDR1/2 remain fixed.",
+    "original_configuration": "@run/inputs/execution_records/full_config.json",
+    "submitted_requests": "@run/inputs/submitted_requests"
+  },
+  "stages": [
+    {
+      "purpose": "Prepare complex",
+      "state": "completed",
+      "tools": [
+        {
+          "name": "Saved H/L/antigen structure and declared edit mask",
+          "outputs": {
+            "recorded_result": "Exact native-chain mapping"
+          }
+        }
+      ],
+      "depends_on": []
+    },
+    {
+      "purpose": "Generate sequences",
+      "state": "completed",
+      "tools": [
+        {
+          "name": "AntiBMPNN; 40 samples",
+          "outputs": {
+            "recorded_result": "40 native output rows"
+          }
+        }
+      ],
+      "depends_on": [
+        "Prepare complex"
+      ]
+    },
+    {
+      "purpose": "Record evaluation panel",
+      "state": "completed",
+      "tools": [
+        {
+          "name": "Three sequences selected in descending reported score order",
+          "outputs": {
+            "recorded_result": "Fixed panel; lower NLL is preferred"
+          }
+        }
+      ],
+      "depends_on": [
+        "Generate sequences"
+      ]
+    },
+    {
+      "purpose": "Evaluate panel",
+      "state": "completed",
+      "tools": [
+        {
+          "name": "Shared Boltz2 evaluation",
+          "outputs": {
+            "recorded_result": "See run_005"
+          }
+        }
+      ],
+      "depends_on": [
+        "Record evaluation panel"
+      ]
+    }
+  ],
+  "inputs": {
+    "input_files": [
+      "complex_hlr_6u6u.pdb",
+      "6u6u.pdb",
+      "Spesolimab-IL36R.csv"
+    ],
+    "hashes": "@git/65d792007ba7a1700508a4f543cb5b5160976612"
+  },
+  "outputs": {
+    "raw_files": [
+      "antibmpnn_results.csv",
+      "antibmpnn_generation_metrics.csv",
+      "run_manifest.json"
+    ],
+    "structures": "results/TASK-015/run_003_antibmpnn_legacy_6cf9f0b4e755/structures"
+  },
+  "outcome": {
+    "status": "completed",
+    "summary": "Three recorded sequence pairs were evaluated in run_005. The selection used descending AntiBMPNN score, while the tool score is a negative log likelihood for which lower is preferred. Historical panel identifiers are retained; they do not indicate best-likelihood sequences."
+  },
+  "artifact_links": {
+    "workflow_md": "@run/workflow.md",
+    "config_json": "config/tasks/TASK-015/run_003_antibmpnn_legacy_6cf9f0b4e755.json",
+    "report_md": "results/TASK-015/run_003_antibmpnn_legacy_6cf9f0b4e755/scientific_report.md",
+    "logs": [
+      "@run/logs/agent_scientist_log.md",
+      "@run/logs/execution_summary.md"
+    ],
+    "report": "results/TASK-015/run_003_antibmpnn_legacy_6cf9f0b4e755/scientific_report.md",
+    "structures": "results/TASK-015/run_003_antibmpnn_legacy_6cf9f0b4e755/structures",
+    "raw": "results/TASK-015/run_003_antibmpnn_legacy_6cf9f0b4e755/raw",
+    "candidates": "results/TASK-015/run_003_antibmpnn_legacy_6cf9f0b4e755/candidates.csv",
+    "shortlist": "results/TASK-015/run_003_antibmpnn_legacy_6cf9f0b4e755/shortlist.csv",
+    "sequences": "results/TASK-015/run_003_antibmpnn_legacy_6cf9f0b4e755/sequences.fasta",
+    "metrics": "results/TASK-015/run_003_antibmpnn_legacy_6cf9f0b4e755/metrics.csv",
+    "benchmark_comparison": "results/TASK-015/run_003_antibmpnn_legacy_6cf9f0b4e755/benchmark_comparison.csv",
+    "workflow": "@run/workflow.md"
+  },
+  "evidence": {
+    "tool_details": "@git/e79a7b7191d109634f3a5b53f822a9fa84bb976f",
+    "agent_scientist_log": "@run/logs/agent_scientist_log.md",
+    "execution_summary": "@run/logs/execution_summary.md",
+    "usage_basis": "session-scoped approximate attribution: chat-level totals for the 2026-11-16 GLM session split evenly across the five task_015 runs; marked ~ because per-run token metering is not exposed by the runtime",
+    "full_config": "@git/0aa3d72f068161bc2e4c78461b8769ae647891fa",
+    "full_config_sha256": "98ba1c44215aa42fcf8a4f1a31e19fcdc7014b51a60a1fc3f26f8c115ecfc473",
+    "activity_log": "@run/logs/agent_scientist_log.md",
+    "standard_table_provenance": "Standard candidate/sequence/metric views were transcribed from preserved native CSV/JSON outputs during package arrangement. Reassembled IgDesign variable domains use only the saved native framework and declared CDR placements. No generation, model prediction, ranking policy or measured endpoint was rerun. Generation-run shortlists point to the existing evaluation run; they do not represent additional predictions.",
+    "run_files_inventory": "@git/db963df9fb47720f5412a854d4022811b7a79427",
+    "log_semantics": "Retrospective scientific summaries of the retained completed execution; no reconstructed timestamps.",
+    "agent_config_file": "config/tasks/TASK-015/run_003_antibmpnn_legacy_6cf9f0b4e755.json",
+    "agent_config_sha256": "98ba1c44215aa42fcf8a4f1a31e19fcdc7014b51a60a1fc3f26f8c115ecfc473",
+    "public_documentation": "Methods and logs summarize the final saved scientific execution. Signed download query strings and superseded operational/layout copies are omitted."
+  },
+  "lineage": {
+    "parent": null,
+    "retry_of": null,
+    "source_runs": [],
+    "relationship": "Independent completed generation run",
+    "evaluated_in": "run_005_boltz2_fv_structural_consistency"
+  },
+  "environment_id": "monoclonal_antibody_design",
+  "migration": {
+    "environment_path_before": "environments/antibody_design",
+    "environment_path_after": "environments/monoclonal_antibody_design",
+    "scientific_data_recomputed": false,
+    "canonical_run_record": "runs/task_015_il36r_igdesign_cdr_redesign/run_003_antibmpnn_hcdr3_redesign/run.json"
+  },
+  "agent_settings": "config/tasks/TASK-015/run_003_antibmpnn_legacy_6cf9f0b4e755.json",
+  "config_id": "TASK-015/run_003_antibmpnn_legacy_6cf9f0b4e755",
+  "started_at": "2026-11-14T12:24:02.996584Z",
+  "completed_at": "2026-11-15T03:38:58.620303Z",
+  "timing": {
+    "estimated": true,
+    "basis": "estimated_from_related_chats",
+    "scope": "Low-confidence archive-time reference using median same-task chat bounds; no originating chat is established and this does not establish this legacy workflow's actual execution date or duration."
+  }
+}

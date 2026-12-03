@@ -1,0 +1,3 @@
+from sci_tools import terminal
+cmd="sed -n '1,280p' /home/boltzmann10/.sci/cache/scratch/tfold_repo/docs/INSTALL.md; printf '%s\n' '--- README setup/model ---'; grep -n -A12 -B4 -i -E 'install|download|checkpoint|hub|model' /home/boltzmann10/.sci/cache/scratch/tfold_repo/README.md | sed -n '1,260p'; printf '%s\n' '--- pretrain ---'; sed -n '1,280p' /home/boltzmann10/.sci/cache/scratch/tfold_repo/tfold/model/pretrain.py"
+r=terminal(cmd,timeout=120); print(r['output'])

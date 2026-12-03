@@ -1,0 +1,98 @@
+{
+ "artifacts": [
+  {
+   "path": "execution/S05/metrics.json",
+   "sha256": "94a8bdbc3c1388f0f63993d1383d9daf4ab8cca8e90a639e540482e817ba37bf"
+  },
+  {
+   "path": "execution/S05/metrics_raw.json",
+   "sha256": "94a8bdbc3c1388f0f63993d1383d9daf4ab8cca8e90a639e540482e817ba37bf"
+  },
+  {
+   "path": "execution/S05/novelty_vs_h5.json",
+   "sha256": "01ca67b05863a766aecab18c34f07c5e8e76b7c7bd2bbaa058e87af434523629"
+  },
+  {
+   "path": "execution/S05/run_metrics.py",
+   "sha256": "06aad9dcf521e6f8bb8d2d239d8a8fd27cef70c49411897d2311026e350335ab"
+  }
+ ],
+ "outcome": "success",
+ "summary": "E2/E3/E5 computed on 17 Boltz-2 predictions (16 candidates + parent control). Best candidate t002r4_diffab_11 ipTM 0.8796 vs parent control 0.6644; 7/16 candidates recover all 5 requested hotspots; coverage range 0.0-0.833. CDR identity to H5 comparator 0.0-6.5% (mean per-candidate). IS explicitly unavailable. Parent control shows engagement (cov 0.5, ipTM 0.6644) - see report interpretation: the control bound a different pose region (see benchmark report), consistent with the prior campaign's parent-control finding.",
+ "endpoints": [
+  {
+   "id": "E2",
+   "status": "computed",
+   "value": {
+    "best_iptm": 0.8796,
+    "best_candidate": "t002r4_diffab_11",
+    "iptm_range": [
+     0.6188,
+     0.8796
+    ],
+    "mean_complex_plddt": 0.9212,
+    "parent_control_iptm": 0.6644,
+    "per_cdr_plddt_available": true,
+    "interface_pae": "full matrices in archives; per-pair means in metrics_raw.json where parsed"
+   },
+   "definition": {
+    "metric": "interface_confidence",
+    "unit": "ipTM 0-1 (predictor-native); interface PAE angstrom; per-CDR pLDDT 0-1",
+    "scope": "predicted candidate/target complex, frozen split-entity convention; per-CDR via residue-index mapping",
+    "protocol": "Boltz2 hosted primary (alt local 2.2.1 seed 37); WF3 Protenix primary + Boltz2 confirm, both labelled, never averaged"
+   },
+   "control_id": "h5_control",
+   "evidence_path": "execution/S05/metrics_raw.json"
+  },
+  {
+   "id": "E3",
+   "status": "computed",
+   "value": {
+    "best_epitope_coverage_6": 0.667,
+    "candidates_with_full_5hotspot_recovery": 7,
+    "coverage_range": [
+     0.0,
+     0.833
+    ],
+    "parent_control_coverage": 0.5,
+    "hbonds_AB_range": [
+     0,
+     25
+    ],
+    "clash_max_range_A": [
+     0.0,
+     1.71
+    ]
+   },
+   "definition": {
+    "metric": "epitope_engagement",
+    "unit": "hotspot contacts count (0-5), interface area A^2, hydrogen bonds count, clashes count",
+    "scope": "6-residue frozen epitope set A37/A39/A40/A41/A96/A98 (Germinal numbering; UNP +17)",
+    "protocol": "pa_interface_analysis.py frozen P-A definitions on predicted complexes; full target context retained"
+   },
+   "control_id": "parent_control",
+   "evidence_path": "execution/S05/metrics_raw.json"
+  },
+  {
+   "id": "E5",
+   "status": "computed",
+   "value": {
+    "mean_cdr_identity_to_h5_pct_range": [
+     0.0,
+     6.5
+    ],
+    "comparator_scope": "H5 variable domains only (recovered h5_sequences.json); per-CDR positional identity over frozen windows",
+    "liability_counts": "in integrity_report.json (reporting-only)",
+    "interface_similarity_IS": "unavailable (ET-06: study implementation iAlign over Foldseek-Multimer PDB matches not MAIN-accessible; analyst allowance: explicit unavailable rows, no substitution)"
+   },
+   "definition": {
+    "metric": "novelty_and_liabilities",
+    "unit": "CDR identity % vs comparator database; sequence-liability flag count",
+    "scope": "declared comparator scope id35tl H5-only arm or MMseqs2 conditional; frozen liability rule list from ET-07",
+    "protocol": "id35tl.py vs H5 CDRs + local liability scan; interface similarity IS rows explicitly 'unavailable' (iAlign not installed; analyst allowance cited); novelty never presented as binding evidence"
+   },
+   "control_id": "h5_control",
+   "evidence_path": "execution/S05/novelty_vs_h5.json"
+  }
+ ]
+}

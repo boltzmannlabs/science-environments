@@ -1,0 +1,199 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_004_lcat_reference_fab_cdrh3_reconstruction",
+  "run_id": "tr4_rec_research_antigen_20261126T050919Z",
+  "phase": "research",
+  "worker": "antigen-researcher-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "scope": "Read-only antigen/target, chain-mapping, mask-boundary and provenance research for BM04-01 mapping and BM04-04 single-case framing. No model inference, job submission, upload/download, install or profile change performed.",
+  "findings": [
+    {
+      "finding_id": "antigen.tr4.fab1-chain-mapping",
+      "claim": "The benchmark reference Fab for 5bv7 is the crystallization TOOL Fab 'Fab1' (kappa light chain, native chains C heavy / B light), NOT the agonistic mAb 27C3 (native chains H/L, lambda). 5BV7 contains both Fabs; the primary paper (Gunawardane et al., JBC 2016, PMC4742745) states the LCAT-27C3 complex did not crystallize and that Fab1 (PDB 4XX1) was added as a crystallization partner. The released heavy_chain_seq matches native chain C exactly (126/126), not chain H; the reconstructed H3 is Fab1's. Dataset-to-deposition roles verified by coordinate identity: heavy=C, light=B, antigen=A, numbering=imgt, pre_numbered=true. Chain C dataset heavy spans native C residues 2-127; chain B light spans native B 1-109; antigen A is native A 4-399 (377 residues). Prepared chain IDs coincide with native IDs but numbering does not (native 5BV7 chain C has no insertion codes; dataset carries 111A-C/112A-C).",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_004_lcat_reference_fab_cdrh3_reconstruction.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/rabd_test.json",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/5BV7.pdb",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/dataset_5bv7.pdb",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/pmc4742745.html",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/4XX1.pdb",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/antigen_researcher_v2.research_original_preserved.json"
+      ],
+      "uncertainty": "Fab1 provenance beyond 'previously discovered tool Fab' (Piper et al. 2015) was not independently re-retrieved; Fab1 functional status is uncharacterized in retained sources. Coordinate identity was read from retained files, not re-derived this session.",
+      "affected_stages": ["task_framing", "masked_input_build", "evaluation", "reporting", "benchmark_comparison"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "Record the Fab1-vs-27C3 distinction in report.md reference-exposure section; do not attribute agonist activity or LCAT-activation claims to the reconstructed CDR-H3; keep chain roles C/B/A."
+    },
+    {
+      "finding_id": "antigen.tr4.legal-h3-mask-boundary",
+      "claim": "Legal CDR-H3 mask for BM04-01 mapping: dataset chain C IMGT position tokens 105-117 INCLUDING insertion codes 111A/111B/111C and 112A/112B/112C = 19 residues (withheld native window sequence AREGAAVRSFYYSYYGMDV as recorded in native_cdrh3_record.json), flanked by anchors C104 CYS and C118 TRP. The entry's cdrh3_pos [95,113] are 0-based indices into the 126-residue heavy_chain_seq (heavy_chain_seq[95:114]), NOT IMGT/Kabat positions. In the IMGT source file the 112 group appears in FILE ORDER 112C,112B,112A,112 (insertions precede the base), so the mask must select by position token, not ordinal range. For the byte-identical source dataset_5bv7.pdb (sha256 bfaa5a0e6993aa5405d1e825c7fe4ae0e3c74e8c06a4ed0e7e774d94c5fe1783) the mask removes 19 residues / 155 ATOM rows; masked-input sha256 cd5ddffc7b39a096479283450b73fb421df7f095077d10b199d01af72d3c96d1, mask gate sha256 60e504dad5fa2b35f476bd11602c5fab08010733ed5827ebb73ddea7e147e898 (all checks pass).",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/rabd_test.json",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/phase3_eval/native_cdrh3_record.json",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/dataset_5bv7.pdb",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/s0_reuse/reuse_manifest.json",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/antigen_researcher_v2.research_original_preserved.json"
+      ],
+      "uncertainty": "The 155-atom-row count holds only for the byte-identical source; any re-derived or ANARCI-renumbered source must reproduce the same 19 position tokens and row set before masking is accepted. Never mask the deposited-numbering 5BV7.pdb (no insertion codes).",
+      "affected_stages": ["masked_input_build", "generation", "sequence_recovery_metrics", "interface_metrics"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Rebuild/verify masked input fresh under recovery_root (row-filter of chain C IMGT 105-117 incl. insertions), gate-check L4F/N5D and byte preservation, and map native C97-115 <-> dataset C105-117 explicitly; do not copy historical masked files as new-run artifacts."
+    },
+    {
+      "finding_id": "antigen.tr4.dataset-deposition-correspondence",
+      "claim": "Atom/residue correspondence for scoring is IMGT-numbered dataset space, not native deposition numbering: every dataset chain C (126) and chain B (109) CA coordinate matches native 5BV7 chains C/B exactly, and dataset chain A (377) equals native chain A; the prepared file is variable-region-truncated (heavy = native C 2-127; light = native B 1-109) and IMGT-renumbered (framework gaps at IMGT 10, 31-34, 60-61, 73). Native chain C97-115 corresponds to dataset C105-117; native B 1-109 corresponds to dataset B 1-129. Scoring against the native file requires explicit residue maps; ordinal/token comparison across IMGT vs native or Chothia numbering is confounded unless re-verified.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/dataset_5bv7.pdb",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/5BV7.pdb",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/lcat_results/report.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/antigen_researcher_v2.research_original_preserved.json"
+      ],
+      "uncertainty": "If MAIN re-derives the dataset PDB from the authors' datasets.zip it must re-verify file hashes and coordinate identity before masking; a prior cross-numbering framework check was confounded and corrected only via ordinal-index matching in an earlier campaign.",
+      "affected_stages": ["masked_input_build", "evaluation", "interface_metrics"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Score against the IMGT-numbered dataset reference; declare atom set, correspondence, alignment and evaluated region for every structural metric."
+    },
+    {
+      "finding_id": "antigen.tr4.full-atom-correspondence-requirements",
+      "claim": "BM04-01 atom/residue correspondence requirement: the task asks candidate-specific full-atom structures plus DockQ, interface contacts and clashes against the held-out complex with explicit chain mapping and metric version. The frozen EP contract defines EP3a whole-Fv in-place CA RMSD, EP3b Kabsch-on-H3-then-complex CA RMSD, EP3c H3 in-place CA RMSD, EP4 TM-score merged Fv CA, EP5 lDDT Fv backbone (all-atom variant declared but unavailable in run_007), EP6 DockQ v1-lineage cdrh3-only pseudo-complex (v2 has no executable endpoint, recorded UNAVAILABLE, failure=record-and-exclude-never-0), EP7 contacts/clashes, EP8 out-of-mask edits, EP9 freeze manifest. The executed CSP/AntiBMPNN route produced 32 sequence-level candidates on ONE shared whole-Fv fold: EP3a/b/c/EP4/EP5-bb are backbone-level and identical across candidates by construction; EP5 all-atom and EP6/EP7 were recorded unavailable-by-construction. Such sequence-only/shared-fold outputs are NOT candidate-specific full-atom complexes.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/s3_evalcontract/evalcontract_freeze.json",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/runs/s5_eval/struct_shared.json",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/lcat_results/metrics.json",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/lcat_results/report.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/benchmark_issues_4_5_10_11_20261125T124319Z/BENCHMARK_ISSUES.md"
+      ],
+      "uncertainty": "Metric implementations are generator-agnostic and defined against the held-out native reference; EP3b script path sits under a prior campaign directory (relocation by unchanged sha256 0ee4ec57... is a provenance note, not an endpoint change). lDDT reference agreement is distinct from pLDDT confidence.",
+      "affected_stages": ["evaluation", "interface_metrics", "execution", "result_analysis"],
+      "owner": "MAIN",
+      "severity": "blocking",
+      "next_action": "Qualify a MAIN-accessible route producing candidate-specific full-atom paired complexes with legal mask and verified atom/residue identity, then compute EP5 all-atom, EP6 DockQ and EP7 contacts/clashes on real coordinates; otherwise retain the precise capability blocker without waiving endpoints."
+    },
+    {
+      "finding_id": "antigen.tr4.native-reference-exposure-provenance",
+      "claim": "Honest provenance: 5BV7 is a public 2015 PDB deposition (released 2015-12-16) and the task/benchmark explicitly state the case is NOT inherently blind; no claim that the agent was blind is warranted. In the completed prior run the native held-out H3 was unsealed ONLY after candidate freeze (freeze manifest d69b49f91490ded49719557ce71eb1753988f19cecc40c78353a0104d61d52e9, reference recorded WITHHELD at freeze, unsealed only at s5 evaluation); the native window sequence and per-candidate scores are recorded in retained artifacts. The prior chat therefore had reference exposure at the record level. During this recovery research the native H3 sequence/pose must be treated as a withheld boundary for evaluation and must NOT be fed into any generation-tool input or copied into a new design. A copied reference is not a new design.",
+      "basis": "source_reported",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_004_lcat_reference_fab_cdrh3_reconstruction.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/target_dossier.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/runs/s4_freeze/freeze_manifest.json",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/lcat_results/report.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/benchmark_recovery_4_5_10_11_20261126T050919Z/task4_subagent/recovery.json"
+      ],
+      "uncertainty": "Third-party SAbDab-derived training corpora cannot be enumerated; exposure must be recorded per tool rather than assumed absent. No live re-fetch of primary sources was performed this session.",
+      "affected_stages": ["generation", "candidate_freeze", "evaluation", "reporting"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "Record the prior-chat reference exposure and training-overlap caveat verbatim in report.md/metrics provenance; enforce masked-file-only generation inputs; freeze candidates before any native scoring; do not relabel retrospective reference-derived ordering as prospective."
+    },
+    {
+      "finding_id": "antigen.tr4.single-case-framing",
+      "claim": "BM04-04 framing: this is ONE LCAT/Fab1 case (5bv7). Published Table 1 values (AAR 0.4234+/-0.1334, TM 0.9736+/-0.0090, lDDT 0.8522+/-0.0216, CAAR 0.2824+/-0.2037, RMSD 8.25+/-4.55 A, DockQ 0.423+/-0.161) and Table 2 endpoints are 60-case aggregates (mean+/-SD), not published 5bv7 candidate scores; published 5bv7 values do not exist. No 60-case reproduction or mean/SD can be established from one case. Table 1 and Table 2 RMSDs must not be merged; the paper's RMSD definition differs between Section 5.2 and Appendix C (atom selection/alignment) and remains unresolved. A matched single-case baseline or correctly aligned broader benchmark is needed for any direct superiority claim.",
+      "basis": "source_reported",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_004_lcat_reference_fab_cdrh3_reconstruction/reference.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_004_lcat_reference_fab_cdrh3_reconstruction/comparison.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/benchmark_issues_4_5_10_11_20261125T124319Z/BENCHMARK_ISSUES.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/target_dossier.md"
+      ],
+      "uncertainty": "Exact atom selection/alignment behind the paper's Table 1 RMSD cannot be reconstructed from retained text; comparator values must be labeled by source/split/protocol. Prior-run single-case values are context bands only.",
+      "affected_stages": ["benchmark_comparison", "reporting", "evaluation"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "Label every local row as single-case; seek a matched single-case baseline if available, otherwise retain the single-case vs 60-case aggregate distinction; never claim a 60-case reproduction."
+    },
+    {
+      "finding_id": "antigen.tr4.construct-and-structural-context",
+      "claim": "Antigen construct and presentation context for interpretation: the deposited construct is LCAT L4F/N5D (SEQADV PHE A4 vs UniProt LEU28, ASP A5 vs ASN29; PDB A4/A5 = UniProt 28/29 after signal peptide 1-24), retained in the dataset (first modelled residues A4 PHE, A5 ASP) and >=62.2 A from the nearest heavy-chain atom including the masked window, so the mask cannot perturb them. Native 5BV7 carries NAG sites on chain A (tokens 501, 509) plus a free NAG/MAN glycan on chain D, but the prepared dataset and masked input strip ALL HETATM/waters: the design input is glycan-free and glycan positions must not be assumed during evaluation. Fab1 epitope is LCAT residues 40-78 (21 residues via heavy C, plus 48/49/68/69 via light B), distinct from the 27C3 epitope (255-374 behind catalytic D345). Literature describes 5BV7 LCAT as open-lid conformation (lid ~225-248) with a crystal-contact caveat. Reconstruction accuracy does not establish LCAT binding or agonism.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/5BV7.pdb",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/uniprot_p04180.txt",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/dataset_5bv7.pdb",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/pmc4742745.html",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/target_dossier.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/runs/s7_csp/surf_conditioning_qualification.json"
+      ],
+      "uncertainty": "Lid/crystal-contact statements are literature-reported, not recomputed; epitope residue lists are 5 A heavy-atom contacts on retained coordinates. Released test_surf.pkl antigen surface is reference-derived antigen-side conditioning (disclosed; no H3 information), not a native-H3 leak.",
+      "affected_stages": ["masked_input_build", "interface_metrics", "reporting"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Gate-check L4F/N5D byte preservation; evaluate on the glycan-free masked input; treat lid-region antigen interpretation as crystal-conditioned."
+    },
+    {
+      "finding_id": "antigen.tr4.historical-negatives-boundary",
+      "claim": "Boundary conditions to preserve as historical negatives, not to repeat unchanged: (1) agcdr_diff gap-input job 6b056214c45f4015f0eb3825 (terminal NEGATIVE, service-level success but the service renumbered the gapped VH contiguously, discarded the 19-residue gap and generated NO CDR-H3 in any of 8 outputs); (2) CSP single-fold route followed by AntiBMPNN (job 6b059ec98b9d410520f99fee, with failed icode-parse attempt 6b059dbb... preserved) produced 32 sequence-level candidates (20 unique H3) on ONE placeholder whole-Fv refold: AAR mean 0.2665, max 0.3158, CAAR@6.6A 0.1667, EP3c H3 in-place CA RMSD ~26.0 A, EP4 TM 0.109, EP5-bb 0.667 — genuine negatives; (3) epitope_abgen EXCLUDED by user: job 6b044b2f8e07760a3d1b018f terminal FAILED, job 6b053046e20bc548f6f4fe16 ACCEPTED/unknown — never resubmit or poll the excluded tool; MAIN must reconcile the accepted/unknown job before any related action.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/lcat_results/report.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/issues/exclusion_record.json",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/RECOVERY_ASSIGNMENT.json",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/benchmark_issues_4_5_10_11_20261125T124319Z/BENCHMARK_ISSUES.md"
+      ],
+      "uncertainty": "A worker timeout is not evidence that external work did not happen; the accepted/unknown epitope_abgen job's current external state was not queried and is not assumed negative. Cross-conditioning AAR/CAAR comparisons to prior tracks remain descriptive only.",
+      "affected_stages": ["generation", "execution", "preflight", "result_analysis"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "Do not retry agcdr_diff gap-discard unchanged or present sequence-only/shared-fold outputs as completed H3 structures; preserve all negative artifacts and hashes; reconcile the accepted/unknown excluded job without resubmission."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/benchmark_recovery_4_5_10_11_20261126T050919Z/task4_subagent/recovery.json",
+      "sha256": "6cf873b68346f0548d1ae4c5fb833383ef33d60b2ed56dc0c2622b71af179ff3"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_004_lcat_reference_fab_cdrh3_reconstruction.md",
+      "sha256": "bc41fada41f74d77d0ad8c34089e5fd5f7743ab57736a95bd5061b71383e800b"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_004_lcat_reference_fab_cdrh3_reconstruction/reference.md",
+      "sha256": "7c8fc8f43e698fcf1b8f78adb46c5cfc2970fbed336e74820f88af878730d403"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_004_lcat_reference_fab_cdrh3_reconstruction/comparison.md",
+      "sha256": "5ceaa5ed525239223ae697613deb62808c83afb3fc44910b495d65c6cb4ae4b1"
+    },
+    {
+      "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/dataset_5bv7.pdb",
+      "sha256": "bfaa5a0e6993aa5405d1e825c7fe4ae0e3c74e8c06a4ed0e7e774d94c5fe1783"
+    },
+    {
+      "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/phase3_eval/native_cdrh3_record.json",
+      "sha256": "11dbad5f7d642bf5053d835065e59049b00e2e7c085570ef7ec7dee4444ae69f"
+    },
+    {
+      "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/s3_evalcontract/evalcontract_freeze.json",
+      "sha256": "dbc895eb5fb399940d67cdb840d71c974b12e6b3622f23a36b15308911848045"
+    }
+  ],
+  "blockers": [
+    {
+      "stage": "full_atom_candidate_structures",
+      "reason": "BM04-01: the executed CSP/AntiBMPNN route yields 32 sequence-level candidates on one shared whole-Fv fold, not candidate-specific full-atom paired complexes; EP5 all-atom, EP6 DockQ and EP7 contacts/clashes remain unavailable-by-construction. Full-atom candidate output and legal-mask/atom identity are not yet verified.",
+      "owner": "MAIN",
+      "next_action": "Qualify and execute a compatible full-atom reconstruction/refold route with legal H3 mask and verified atom/residue identity, or retain a precise capability/input blocker without waiving any required endpoint."
+    },
+    {
+      "stage": "single_case_matched_comparison",
+      "reason": "BM04-04: one 5bv7 case cannot reproduce 60-case aggregates; no published 5bv7 values exist and no matched single-case baseline has been identified; paper RMSD definition discrepancy unresolved.",
+      "owner": "MAIN",
+      "next_action": "Keep single-case vs 60-case labels explicit; obtain a matched single-case baseline if genuinely available, otherwise state the distinction and do not claim reproduction."
+    },
+    {
+      "stage": "excluded_epitope_abgen_reconciliation",
+      "reason": "Excluded tool job 6b053046e20bc548f6f4fe16 is ACCEPTED/unknown and job 6b044b2f8e07760a3d1b018f FAILED; external state was not queried and must be reconciled before any related action; tool remains user-excluded.",
+      "owner": "MAIN",
+      "next_action": "Reconcile the accepted/unknown external job without resubmission or polling of the excluded tool."
+    }
+  ],
+  "next_action": "MAIN: use these verified boundaries for BM04-01 mapping (Fab1 chains C/B/A; IMGT 105-117 incl. 111A-C/112A-C, 19 residues, anchors C104/C118; dataset IMGT reference space; explicit atom/correspondence declarations) and for the honest prior-chat exposure record; keep native H3/pose out of generation inputs; frame all results as one LCAT/Fab1 case with no 60-case reproduction; keep the historical negatives and excluded-job reconciliation intact while qualifying a real full-atom route."
+}

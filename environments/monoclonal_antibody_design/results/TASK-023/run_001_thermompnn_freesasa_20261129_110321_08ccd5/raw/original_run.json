@@ -1,0 +1,93 @@
+{
+  "task_id": "task_023_abagym_antibody_interface_mutation_scoring",
+  "run_id": "run_001_subagent_20261129T105945Z",
+  "format": "antibody_assessment_bundle",
+  "generated_at_utc": "2026-11-29T12:06:35+00:00",
+  "identity": {
+    "target": "human EGFR extracellular domain",
+    "antibody": "cetuximab",
+    "source_experiment": "EGFR_2013_Cetuximab",
+    "reference_complex": "Cetuximab_1yy9 (PDB 1YY9)",
+    "chains": {
+      "antibody": [
+        "H",
+        "L"
+      ],
+      "antigen": "A"
+    }
+  },
+  "inputs": {
+    "pinned_csv_sha256": "41685353264a838f9c3ecfa96bb567dd607d49142f1f4543a52b800ad058a959",
+    "pdb_archive_git_blob": "39a1528770b409044866b71d5508fd7e0854623a",
+    "prepared_pdb_sha256": "b5f2027585201d2868e753aa8c21517de16fc84b9fad82a76bf68c1bfecee2f4",
+    "scoring_panel_sha256": "b7d51d3ca8640f92a0c8741244eb9f0b84d031c8243773fd413dbdbe740b75f2",
+    "numbering_map_sha256": "bbf6bc3a925951c5dbe6aceb86dc241450be9379907bc482381f4417be744917",
+    "population": 659,
+    "metadata_discrepancy": "AbAgym_metadata.csv lists 608; retained in provenance"
+  },
+  "pre_registration": {
+    "file": "@src/inputs/preregistration.json",
+    "sha256": "12fa60524b605924b51f91e8ace3c97b50af84674023c13f1e33e1a811f7a67d",
+    "frozen_at_utc": "2026-11-29T11:43:04+00:00"
+  },
+  "stages": [
+    {
+      "id": "S1_prep",
+      "tool": "ANARCI + Bio.PDB",
+      "output": "numbering map; 659/659 parent residues verified"
+    },
+    {
+      "id": "WF1",
+      "tool": "ThermoMPNN ens1 (local v_48_020 weights)",
+      "raw": "@results/raw/WF1_thermompnn_scores.json",
+      "sha256": "86765cc00c1f19fb6f5b139643b44252ba5741408757195b27d0cafe8a17e3f9",
+      "n_scored": 659
+    },
+    {
+      "id": "WF2",
+      "tool": "freesasa calcCoord (element radii, in-complex RSA)",
+      "raw": "@results/raw/WF2_rsa_scores.json",
+      "sha256": "6928bb3d342875c8fc9612381ad4901559daa2f2f99a798afa962b31f77b0d36",
+      "n_scored": 659
+    },
+    {
+      "id": "WF3",
+      "tool": "pre-registered rank aggregate (0.5/0.5)",
+      "raw": "@results/raw/WF3_rank_aggregate.json",
+      "sha256": "2613c917ced65ac16e0a40241d3ea637c6ae586ffdd1adc4c558fd21f36b40f4",
+      "n_scored": 659
+    },
+    {
+      "id": "S5_freeze",
+      "tool": "frozen_scores.json + sha256 manifest",
+      "sha256": "3d4ac120c2ebf3ebc129f5cb66da5f88d2fba7383d5187fe25455df9b01ab930",
+      "frozen_at_utc": "2026-11-29T12:04:34+00:00",
+      "label_isolation": "no label column read before this barrier"
+    },
+    {
+      "id": "S6_eval",
+      "tool": "scipy spearmanr + sklearn roc_auc_score + bootstrap",
+      "output": "@results/metrics.json",
+      "sha256": "ce8ba85c623ee6febfd311d601f68b23322e1b4a97c7b623d6dca9505258eab2",
+      "label_table": "@results/raw/evaluation_labels_isolated.csv"
+    }
+  ],
+  "outcome": {
+    "primary_pre_registered": {
+      "WF1_thermompnn_stability": 0.4412818278632975,
+      "WF2_rsa_accessibility": 0.5228240875205732,
+      "WF3_rank_aggregate": 0.44636460451156934
+    },
+    "post_hoc_orientation_sensitivity": "@results/orientation_sensitivity.json"
+  },
+  "artifacts": {
+    "report": "@results/report.md",
+    "candidates": "@results/candidates.csv",
+    "shortlist": "@results/shortlist.csv",
+    "sequences": "@results/sequences.fasta",
+    "metrics": "@results/metrics.csv",
+    "benchmark_comparison": "@results/benchmark_comparison.csv",
+    "raw": "@results/raw/",
+    "structures": "@results/structures/"
+  }
+}

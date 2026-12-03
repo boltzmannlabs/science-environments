@@ -1,0 +1,226 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_006_vhh_ha_rsv_fixed_framework_design",
+  "run_id": "research_20261124_bridge",
+  "phase": "research",
+  "worker": "antibody-tool-scout-v2",
+  "native_run_id": "sa-1-d9983214",
+  "parent_native_run_id": "20261124_111636_444612",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "scout-catalog-no-scientific-connectors",
+      "claim": "The exported MAIN catalog (25 tools) contains zero scientific execution connectors; the five boltzmann_* entries are deferred connector wrappers with no installed scientific job contracts in this profile (skill_view(boltzmann:tools) denied; no readable contracts file), and the aggregator lists boltzmann under unavailable_sources. Under the Boltzmann-first policy every stage therefore resolves to local open source; this is a coverage conclusion, not an accuracy ranking.",
+      "basis": "artifact_observed",
+      "sources": [
+        "research/tool_catalog.json",
+        "research/tool_catalog.main_session.json",
+        "tool_describe(boltzmann_submit/status/upload/download/fetch_tool_log) 2026-11-24",
+        "skill_view('boltzmann:tools') -> 'not selected for the specialist'"
+      ],
+      "uncertainty": "The wrappers' schemas were inspectable, but the installed scientific contract catalog could only be probed via the denied skill view; a contract file readable by MAIN but not this specialist cannot be fully excluded.",
+      "affected_stages": [
+        "1-input-prep",
+        "2-cdr-generation",
+        "3-validity",
+        "4-aggregation",
+        "5-humanness",
+        "6-interface-energy",
+        "7-cross-target-specificity"
+      ],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "MAIN ratifies local-only execution, or the user authorizes the Boltzmann profile via /add_boltzmann before any submission."
+    },
+    {
+      "finding_id": "scout-tooluniverse-zero-entries",
+      "claim": "ToolUniverse discovery source has 0 entries (installed metadata only, no tools/source files, execution and credentials unverified), so preference rank 2 offers nothing to select.",
+      "basis": "artifact_observed",
+      "sources": [
+        "research/tool_catalog.tooluniverse.json"
+      ],
+      "uncertainty": "Metadata was read without importing ToolUniverse; a functioning installation elsewhere is not excluded, only not present in this export.",
+      "affected_stages": [
+        "1-input-prep",
+        "2-cdr-generation",
+        "3-validity",
+        "4-aggregation",
+        "5-humanness",
+        "6-interface-energy",
+        "7-cross-target-specificity"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Record the gap; ToolUniverse installation is out of research scope and not required given verified local assets."
+    },
+    {
+      "finding_id": "scout-local-stack-verified",
+      "claim": "Verified-for-inputs local stack (read-only probes, nothing executed): Biopython 1.88 in conda base with ShrakeRupley/SVDSuperimposer/NeighborSearch imports OK; boltz 2.2.1 and prodigy-prot 2.2.4 plus freesasa in env struct-filter (the Boltz2 checkpoint in conda env struct-filter confirmed present by MAIN; path intentionally not recorded); BioPhi 1.0.11 + ANARCI 2026.2.13.2 import-verified in env rl_biophi from its source tree; DiffAb repo clone at commit c3e2966 (2023-03-08) with 4 model .pt files and env diffab (torch 2.14.1+cu130, run from repo root); Aggrescan3D standalone under env aggrescan3d_py27 (Python 2.7.15); ProteinMPNN repo + env proteinmpnn; single RTX 3090 24576 MiB, CUDA 13.0 driver.",
+      "basis": "artifact_observed",
+      "sources": [
+        "conda env listing + per-env interpreter import probes 2026-11-24",
+        "git -C platform_tools/diffab/upstream log (c3e2966)",
+        "nvidia-smi query 2026-11-24",
+        "research/tool_discovery.md"
+      ],
+      "uncertainty": "Version/import verification only; no model inference, checkpoint integrity check, or end-to-end run was performed by the scout.",
+      "affected_stages": [
+        "1-input-prep",
+        "2-cdr-generation",
+        "3-validity",
+        "4-aggregation",
+        "5-humanness",
+        "6-interface-energy",
+        "7-cross-target-specificity"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN uses these as execution-stage candidates; qualify each on first real run."
+    },
+    {
+      "finding_id": "scout-biopython-version-drift",
+      "claim": "MAIN briefing said Biopython 1.84 in conda base; the live interpreter reports 1.88. Records for the execution phase must cite 1.88 as the executed version.",
+      "basis": "artifact_observed",
+      "sources": [
+        "conda base interpreter probe 2026-11-24 (Bio.__version__ == '1.88')"
+      ],
+      "uncertainty": "None material; single read-only probe.",
+      "affected_stages": [
+        "1-input-prep",
+        "3-validity",
+        "4-aggregation"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Cite Biopython 1.88 in run records."
+    },
+    {
+      "finding_id": "scout-oasis-database-missing",
+      "claim": "No OASis peptide database exists anywhere on local disk (system-wide filename search), and a prior sibling-task receipt shows 'biophi oasis' failing with \"Missing option '--oasis-db'\". BioPhi 1.0.11 is installed and importable, so the OASis-family humanness metric (9-mer prevalence >=10% subjects) is blocked solely by the missing 6.5 GB Zenodo 5164685 database (21.5 GiB expanded).",
+      "basis": "artifact_observed",
+      "sources": [
+        "filesystem search for *oasis* 2026-11-24",
+        "MONOCLONAL_SUBAGENT/task_001_.../properties/oasis_blocked_error.txt",
+        "Zenodo record 5164685 (OASis_9mers_v1.db, md5 28fa18135b3ef1710970f72b5953cbc5)"
+      ],
+      "uncertainty": "A database under an unsearchable name cannot be fully excluded, but the prior CLI failure is direct evidence it was absent at task-001 time too.",
+      "affected_stages": [
+        "5-humanness"
+      ],
+      "owner": "MAIN",
+      "severity": "blocking",
+      "next_action": "MAIN decides: download OASis_9mers_v1.db (verify md5) for the BioPhi reference family, build a human-IG 9-mer reference for the whole-VHH fraction family, or approve the promb 10% proxy (pip install, documented as a close but not identical approximation)."
+    },
+    {
+      "finding_id": "scout-rosetta-absent",
+      "claim": "No Rosetta binaries on PATH and no PyRosetta in any probed env (struct-filter, rl_biophi, ab_opt, abagaff, proteinmpnn), so the published Rosetta ddG FastRelax interface-energy definition is not executable locally. PRODIGY 2.2.4 (contact/NIS-based, kcal/mol, RMSE 1.89 on its benchmark) is the selected same-family executable; the two scales are not numerically interchangeable.",
+      "basis": "artifact_observed",
+      "sources": [
+        "PATH probe + per-env pyrosetta find_spec probes 2026-11-24",
+        "github.com/haddocking/prodigy and PRODIGY method page (wenmr.science.uu.nl/prodigy/method)",
+        "benchmark reference.md interface-energy comparability boundary"
+      ],
+      "uncertainty": "Rosetta could be installed later (license + build); until then the published definition stays an unfilled reference-metric capability, not a workflow blocker.",
+      "affected_stages": [
+        "6-interface-energy"
+      ],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "MAIN accepts the PRODIGY kcal/mol family with the definitional boundary recorded, or commissions a Rosetta install for the reference definition."
+    },
+    {
+      "finding_id": "scout-diffab-pose-prerequisite",
+      "claim": "DiffAb conditions on a bound antibody-antigen complex pose; 5VLI and 7LUC contain no antibody chains, and the repo's HDOCK docking route is not configured locally. A stage-1/2 pose construction step (epitope-guided placement of the 3EAK-derived VHH framework near the declared epitope residues) must be planned before any CDR sampling.",
+      "basis": "interpretation",
+      "sources": [
+        "github.com/luost26/diffab README (design_pdb.py usage, HDOCK requirement for antigen-only inputs)",
+        "task inputs_native/3eak.pdb, 5vli.pdb, 7luc.pdb (MAIN-verified chain/residue facts)"
+      ],
+      "uncertainty": "The exact placement method (rigid placement vs local docking substitute) is an execution-phase design choice that MAIN owns.",
+      "affected_stages": [
+        "2-cdr-generation",
+        "1-input-prep"
+      ],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "MAIN defines the pose-construction procedure and records it as a declared preparation choice."
+    },
+    {
+      "finding_id": "scout-gpu-lock-serialization",
+      "claim": "GPU consumers for this task are DiffAb sampling (stage 2) and all Boltz2 predictions (stages 3/7); both fit the RTX 3090 24 GB for VHH+antigen crops but must serialize through /home/boltzmann10/MONOCLONAL_SUBAGENT/shared_gpu_stage.lock shared with sibling tasks 7-12. CPU stages (Biopython, Aggrescan3D, PRODIGY, BioPhi) run under shared_ram_stage.lock; an expanded OASis db (~21.5 GiB) would be the dominant RAM/disk consumer.",
+      "basis": "interpretation",
+      "sources": [
+        "nvidia-smi 2026-11-24 (RTX 3090 24576 MiB)",
+        "assignment lock paths",
+        "Zenodo 5164685 expanded-size documentation"
+      ],
+      "uncertainty": "Actual per-job VRAM/RAM footprints unmeasured; estimates from model/repo scale.",
+      "affected_stages": [
+        "2-cdr-generation",
+        "3-validity",
+        "7-cross-target-specificity",
+        "5-humanness"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Serialize GPU jobs through the lock; budget RAM before any OASis download."
+    },
+    {
+      "finding_id": "scout-per-stage-selection",
+      "claim": "Per-stage selection under the user policy: (1) Biopython 1.88 conda base (+ANARCI alt); (2) DiffAb c3e2966 env diffab with ProteinMPNN as fixed-backbone alternative and task-CDR masking enforced by input construction + stage-3 post-filter (DiffAb uses its own find_cdrs numbering); (3) Biopython SVDSuperimposer framework-RMSD (0.5 A tolerance) + Boltz2 2.2.1 confidence leg; (4) Aggrescan3D 2.0 (SAP family) + Shrake-Rupley/KD filter (workflow family, reference value -1.242 scale), reported separately; (5) BioPhi OASis (blocked on db) with promb/human-IG-collection alternatives; (6) PRODIGY 2.2.4 with GearBind/DeepRankAB as available-unverified alternatives; (7) Boltz2 cross-chain pAE <10 A normalized positive fraction (RF2-pAE analog, predictor identity retained) + PRODIGY energy contrast axis.",
+      "basis": "interpretation",
+      "sources": [
+        "research/tool_discovery.md (full per-stage tables and rationale)",
+        "research/tool_catalog.json (+sidecars)",
+        "benchmark reference.md metric-family precedents"
+      ],
+      "uncertainty": "Selections are readiness-rated verified-for-inputs at best; only MAIN's actual input qualification on first execution establishes execution state. Boltz2 pAE approximates the published RF2 pAE family (different predictor); A3D vs SAP and PRODIGY vs Rosetta ddG are documented as non-interchangeable scales.",
+      "affected_stages": [
+        "1-input-prep",
+        "2-cdr-generation",
+        "3-validity",
+        "4-aggregation",
+        "5-humanness",
+        "6-interface-energy",
+        "7-cross-target-specificity"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN ratifies selections in the workflow portfolio; every evaluation entry carries its metric-family label and approximation notes for the benchmark analyst."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_006_vhh_ha_rsv_fixed_framework_design/research/tool_discovery.md",
+      "sha256": "ab4cf16b153b9f5df951398a6b6b3192b2b91413e00f34f9f5892eca42df9d5a"
+    }
+  ],
+  "blockers": [
+    {
+      "stage": "5-humanness",
+      "reason": "BioPhi OASis route installed but its reference database is absent from the machine; the OASis-family metric cannot run until it is procured or an approved alternative family is chosen.",
+      "owner": "MAIN",
+      "next_action": "Choose one: download OASis_9mers_v1.db (Zenodo 5164685, md5 28fa18135b3ef1710970f72b5953cbc5) into a task-approved location; build a human-IG 9-mer reference collection; or approve promb 1.0.2 as the 10% proxy with its documented deviation."
+    },
+    {
+      "stage": "6-interface-energy",
+      "reason": "Published Rosetta ddG FastRelax definition has no local implementation (no Rosetta CLI, no PyRosetta); PRODIGY kcal/mol is selected as the executable same-family alternative.",
+      "owner": "MAIN",
+      "next_action": "Ratify PRODIGY-family scoring with the non-interchangeability boundary recorded, or commission a Rosetta install before execution."
+    },
+    {
+      "stage": "2-cdr-generation",
+      "reason": "DiffAb requires a bound antibody-antigen pose; neither 5VLI nor 7LUC provides one and the HDOCK route is unconfigured locally.",
+      "owner": "MAIN",
+      "next_action": "Define and record an epitope-guided pose-construction procedure for the 3EAK-derived VHH framework against each target before sampling."
+    },
+    {
+      "stage": "all-stages-provider",
+      "reason": "Boltzmann connector wrappers exist but no scientific job contracts are installed in this profile, and ToolUniverse has 0 entries, so the Boltzmann-first preference rank cannot be exercised anywhere.",
+      "owner": "MAIN",
+      "next_action": "Proceed local open source (recommended, assets verified) or have the user authorize the Boltzmann profile via /add_boltzmann; do not treat wrapper presence as scientific coverage."
+    }
+  ],
+  "next_action": "MAIN ratifies the local-only per-stage selections in research/tool_discovery.md and resolves the humanness-database, Rosetta-definition and pose-construction decisions; record at research/records/tool-scout.json"
+}

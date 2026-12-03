@@ -1,0 +1,233 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_010_chimera_epitope_conditioned_cdr_design",
+  "run_id": "research_001",
+  "phase": "research",
+  "worker": "antibody-tool-scout-v2",
+  "native_run_id": "sa-1-7fe1df34",
+  "parent_native_run_id": "sa-0-a61b0a87",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "TOOL-010-R1-001",
+      "affected_stages": [
+        "research",
+        "design_generation"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "DiffAb is the primary local antigen-conditioned CDR generator, verified-for-inputs: repo /home/boltzmann10/Dileep_kumar/Rabies/design_setup/tool_repos/diffab at commit c3e2966601bf8025025ab87717b31b08fdd4834e (luost26/diffab, 2023-03-08, clean tree), conda env 'diffab' functional (Python 3.8.20, torch 1.12.1+cu11.3, CUDA available), and all four trained weights present: codesign_multicdrs.pt 61402139 B sha256 692113b6d48810933237a200be51ea5593d8715b25ee31291e194c5dd236ed06, codesign_single.pt 61.4 MB sha256 53d1c240020ce87c0d2a8f552accb41415106f1d26a8c8701076d76bde81a21e, fixbb.pt 58059419 B sha256 484c6d85480155ae675e248441e476df4ca78d35b3ddd886f4aec238f22310e4, structure_pred.pt sha256 171edb3ae67f31916ae260a3f3e3be78902a1ed1841af7b0155c91a44e27db11. Entrypoint design_pdb.py must run from the repo root (no site-packages install; module import from other cwd fails).",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/Dileep_kumar/Rabies/design_setup/tool_repos/diffab (git HEAD, env.yaml, trained_models/)",
+        "conda env diffab (python/torch probe, read-only)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/tools/evaluation_tool_notes.md"
+      ],
+      "uncertainty": "No DiffAb execution was performed by the scout (MAIN-qualified readiness only). VRAM/RAM are estimates: prior sibling evidence (task_002 run_004) shows 16 codesign_multicdrs samples in 37 s GPU at batch_size 8 on this RTX 3090; model is ~4 M params so a few GB VRAM / <4 GB RAM is expected, not re-measured here.",
+      "severity": "info",
+      "next_action": "MAIN qualifies and runs DiffAb codesign_multicdrs (and/or codesign_single for H3-only) via design_pdb.py from the repo root under the scheduler-held shared GPU lock."
+    },
+    {
+      "finding_id": "TOOL-010-R1-002",
+      "affected_stages": [
+        "design_generation",
+        "execution"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "GPU/RAM scheduler constraint confirmed: heavy local GPU stages are serialized through /home/boltzmann10/MONOCLONAL_SUBAGENT/shared_gpu_stage.lock and heavy RAM stages through shared_ram_stage.lock; both lock files exist and task_002 run_004 documents a prior double-acquire deadlock that forced stage scripts to not re-acquire the scheduler-held lock. Host at check: RTX 3090 24576 MiB total / 24116 MiB free, RAM 21 Gi total / ~11 Gi available, swap 7.7/8.0 Gi used.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/ (lock files, nvidia-smi, free -h)",
+        "science-environments src/task_002.../run_004_diffab_codesign_local/code/run_diffab.sh",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/tools/evaluation_tool_notes.md"
+      ],
+      "uncertainty": "GPU/RAM snapshot is instantaneous; concurrent siblings may change free memory before MAIN execution. Deadlock lesson is from a prior task's execution summary, not reproduced here.",
+      "severity": "warning",
+      "next_action": "MAIN schedules DiffAb/Boltz2/IgDesign GPU stages through the existing ledger scheduler and never re-acquires the shared locks inside stage scripts."
+    },
+    {
+      "finding_id": "TOOL-010-R1-003",
+      "affected_stages": [
+        "structure_prediction",
+        "evaluation"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "Boltz-2 v2.2.1 is locally ready (verified-for-inputs): executable /home/boltzmann10/anaconda3/envs/struct-filter/bin/boltz with boltz-2.2.1 dist-info in that env, and checkpoint /home/boltzmann10/.boltz/boltz2_conf.ckpt (2286561469 B, sha256 090e82ac8c92f5e943fa1b39e7410a44027bea7243c0bbb3caa67a77fc1428e1) plus boltz2_aff.ckpt, ccd.pkl and mols cache present. Prior sibling drivers ran 'boltz predict --model boltz2 --checkpoint .../boltz2_conf.ckpt --recycling_steps 3 --sampling_steps 200 --diffusion_samples 1 --max_parallel_samples 1' gated on >=18 GiB free VRAM, yielding confidence_*.json (ipTM), plddt npz and full PAE/PDE per candidate.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/anaconda3/envs/struct-filter/bin/boltz",
+        "/home/boltzmann10/.boltz/ (stat + sha256sum)",
+        "science-environments src/task_002.../run_004.../code/run_boltz2.sh",
+        "task_008/task_009 result manifests citing boltz2 outputs",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/tools/evaluation_tool_notes.md"
+      ],
+      "uncertainty": "Feasible within 24 GB VRAM one-complex-at-a-time for Fv/scFv+antigen sized inputs based on prior sibling successes; per-candidate runtime was not measured in this read-only assignment and grows with antigen size. Affinity checkpoint usability (boltz2_aff) unverified.",
+      "severity": "info",
+      "next_action": "MAIN uses Boltz2 conf checkpoint for complex structure prediction/confidence scoring with the single-sample settings and the >=18 GiB free-VRAM gate."
+    },
+    {
+      "finding_id": "TOOL-010-R1-004",
+      "affected_stages": [
+        "design_generation",
+        "execution"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "IgDesign is locally present but only usable with the memory-safe inference pattern: repo /home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign with ckpts/igdesign_acvr2b_holdout.ckpt (11506422598 B, sha256 7aa8977851f6e184628a10b18417b5f53cd98be0b124c57745acc6b282c1a163) and igmpnn_acvr2b_holdout.ckpt (6774680 B, sha256 5ead311d2d9da05ee412fef65cb448d09c1a6629b8c60f8cea80c2bc3177f5d6); conda env 'igdesign' (Python 3.11.18, esm 3.2.1.post1, pytorch_lightning 2.0.9, transformers, anarci) exists, but its editable .pth target was pruned from scratch, so sibling scripts insert the repo root into sys.path. The qualified pattern (task_014 run_002 run_igdesign_mmap.py, reused by task_015) patches torch.load to map_location='cuda:0', builds the ESM base fp16 with low_cpu_mem_usage=True, halves the model and inputs; documented peak ~17.5 GB VRAM with CPU peak kept within ~10 GB free RAM. Plain fp32 torch.load of the 11.5 GB checkpoint would exhaust host RAM.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign (repo, ckpts)",
+        "conda env igdesign site-packages listing",
+        "science-environments src/task_014.../run_002.../code/run_igdesign_mmap.py",
+        "src/task_015 igdesign runs",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/tools/evaluation_tool_notes.md"
+      ],
+      "uncertainty": "No IgDesign inference run here. fp16 parity with fp32 outputs is not established; checkpoint is an ACVR2B-holdout model and its transfer behavior to this task's antigen is uncharacterized. Classification: available-unverified for this task.",
+      "severity": "warning",
+      "next_action": "If MAIN selects IgDesign, run it only through the task_014 mmap/fp16 pattern from the repo root and record fp16 as the memory-safe operating point."
+    },
+    {
+      "finding_id": "TOOL-010-R1-005",
+      "affected_stages": [
+        "benchmark_comparison",
+        "result_analysis"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "MEAN and RAAD, the published CHIMERA-Bench comparators, are NOT locally executable: no repos, weights, dedicated conda envs or CHIMERA-retrained baselines exist on this host (searches negative; local chimera-bench snapshot lacks the baselines/ directory). Upstream (source-reported) MEAN ships RAbD-trained paper checkpoints at THUNLP-MT/MEAN (rabd_cdrh3_mean.ckpt, opt_cdrh3_mean.ckpt) and RAAD at LirongWu/RAAD; activating either requires clone+env+weights download, outside scout scope. Their published comparator values (MEAN AAR 0.42+-0.15 / RMSD 2.01 / DockQ 0.63 / EpiF1 0.67; RAAD 0.38 / 1.95 / 0.64 / 0.67, epitope-group H3 best-of-K) are already available in the task benchmark reference.md and reproduced in the local leaderboard.csv.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/NAGAJYOTHI/audited_benchmarks_20261109/chimera-bench (no baselines/, no weights)",
+        "negative find across /home/boltzmann10 for MEAN/RAAD repos+envs",
+        "https://github.com/THUNLP-MT/MEAN (README, source-reported checkpoints)",
+        "https://arxiv.org/abs/2603.13431",
+        "https://zenodo.org/records/20598827",
+        "https://github.com/mansoor181/chimera-bench",
+        "benchmark/monoclonal_antibody_design/task_010.../reference.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/tools/chimera_bench_metrics_local_snapshot.md"
+      ],
+      "uncertainty": "Web availability of upstream MEAN/RAAD checkpoints is source-reported from repository READMEs, not downloaded or executed. No local readiness is claimed.",
+      "severity": "warning",
+      "next_action": "MAIN either relies on published comparator values in benchmark_comparison.csv (scoping them as source-reported) or approves cloning MEAN/RAAD with their upstream RAbD checkpoints as a separately qualified stage."
+    },
+    {
+      "finding_id": "TOOL-010-R1-006",
+      "affected_stages": [
+        "evaluation",
+        "benchmark_comparison"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "Full CHIMERA metric suite is locally implementable without new installs: the snapshot /home/boltzmann10/NAGAJYOTHI/audited_benchmarks_20261109/chimera-bench provides chimera_bench/metrics.py with aar, caar, perplexity, kabsch_rmsd, tm_score, fnat, interface_rmsd, dockq_score, epitope_metrics, count_liabilities, chimera_s/b and bootstrap_ci (annotation contacts at 4.5 A heavy-atom; interface/epitope metrics at CAPRI-style 8 A Ca), previously importable under a Python 3.12 interpreter (pycache present). Leaderboard.csv rows for mean/raad epitope_group H3 exactly match the task benchmark reference.md. Snapshot is not a git tree, so identity against task-pinned commit c0ada2ff045e1622ef39e4a25db34724813f378a cannot be verified locally; sha256: leaderboard.csv 7df743417cb7e5b05e873ab5610c64095f39b1aeefaaf2eb02f62e345fa7ce8f, environment.yml e06e87fb570e9675dedd2f53285f15c9f691576fe4ae0552b137322981e71488. No pip dockq package exists in any env; reuse metrics.py::dockq_score instead.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/NAGAJYOTHI/audited_benchmarks_20261109/chimera-bench/chimera_bench/metrics.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/tools/chimera_bench_metrics_local_snapshot.md",
+        "conda envs dockq search (negative)"
+      ],
+      "uncertainty": "Commit pin cannot be confirmed without network fetch of the upstream repo (not performed; snapshot is local evidence only). Metric code was not executed in this assignment; MAIN should validate metrics.py import in its chosen interpreter before the evaluation stage.",
+      "severity": "info",
+      "next_action": "MAIN freezes the snapshot's metric definitions for AAR/CAAR/RMSD/Fnat/DockQ/epitope-F1 (matching the benchmark protocol) and verifies import under its control interpreter before scoring."
+    },
+    {
+      "finding_id": "TOOL-010-R1-007",
+      "affected_stages": [
+        "design_generation"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "Same-objective local alternatives exist as conditional options: conda envs abmpnn_gpu (AntiBMPNN), proteinmpnn, rfantibody + rfantibody_env (repo /home/boltzmann10/agent_sci_boltpro_errors_tools/rf_antibody/rfantibody; RFdiffusion-based H3/epitope design), protenix_fresh, seq-filter, rl_igfold and iggm_06abc563 indicate prior local installations; sibling runs used AntiBMPNN (task_002/008/009/013), EpitopeAbGen-style and agcdr patterns. Each needs MAIN qualification (envs probed only for existence; rfantibody env pythons exist). AbMEGD env exists but has no torch/repo found (likely broken). No IgGM repo found despite env name.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/anaconda3/envs listing",
+        "/home/boltzmann10/agent_sci_boltpro_errors_tools/rf_antibody/rfantibody",
+        "science-environments src/task_002/008/009/013 run dirs",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/tools/evaluation_tool_notes.md"
+      ],
+      "uncertainty": "Existence of envs is not execution readiness; no candidate was run. AntiBMPNN fixed-backbone redesign and RFantibody de novo H3 are adjacent but distinct objectives from epitope-conditioned H3 redesign; scoring definitions differ and need benchmark review before use as comparators.",
+      "severity": "info",
+      "next_action": "MAIN may qualify AntiBMPNN (fixed-backbone CDR redesign on a placed complex) or RFantibody as generation alternatives if DiffAb/IgDesign underdeliver, each with matched evaluation."
+    },
+    {
+      "finding_id": "TOOL-010-R1-008",
+      "affected_stages": [
+        "research"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "Discovery order applied: Boltzmann and ToolUniverse were unavailable this session (per the dated MAIN tool-metadata snapshot research/tool_catalog.json checked_at 2026-11-24T11:38:26Z, which lists unavailable_sources=[boltzmann, tooluniverse] and a 25-tool MAIN session 20261124_111910_e8c620 capture of generic agent tools with no scientific-execution or antibody-design connector), so discovery proceeded to open-source/local inspection. This preference order does not establish accuracy ranking. The complete export is forwarded unchanged as artifacts (tool_catalog.json sha256 b133ae7ef75bbb99605b9693200ade4adf9660ed5fe0f4e37af0fbf80a6ac282; tool_catalog.main_session.json sha256 785fc1a7cc36de5658a57927e8b7e4176affba1b2bc1a79a077360edb3dbdd76). The sidecar tool_catalog.tooluniverse.json named in the assignment does not exist on disk (only the two files above are present); recorded as a noted gap, not a denial.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/tool_catalog.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/tool_catalog.main_session.json",
+        "tool_search over deferred catalog (no scientific-execution tools)"
+      ],
+      "uncertainty": "Boltzmann/ToolUniverse unavailability is asserted by the snapshot, not health-probed by the scout (per assignment this snapshot is metadata, not a probe).",
+      "severity": "info",
+      "next_action": "MAIN rechecks Boltzmann/ToolUniverse availability in its own session before execution if remote execution is desired; otherwise proceed with the local open-source portfolio."
+    },
+    {
+      "finding_id": "TOOL-010-R1-009",
+      "affected_stages": [
+        "research"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "Prior-attempt reconciliation: research/tools/ did not exist before this assignment (created 2026-11-24T14:16 by the scout; only tool_catalog.json and tool_catalog.main_session.json, both 11:38Z, predated it). No v2.0 record from prior coordinator attempt sa-0-836a13d9 exists anywhere under the task directory; sibling prepared/dispatch dirs under MONOCLONAL_SUBAGENT contain no tool_scout or tool_catalog artifacts either. Prior attempt therefore left no surviving record: marked lost/none, consistent with the reported HTTP 429 failure, and this record is the fresh canonical output.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/ and research/tools/ listings",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_6_12_* searches (negative)"
+      ],
+      "uncertainty": "The search covered the task directory and the two 6-12 sibling dispatch roots; an artifact outside these locations would not have been seen, but the assignment scoped reconciliation to the task research/tools/ directory, which was verifiably empty.",
+      "severity": "info",
+      "next_action": "Coordinator records sa-0-836a13d9 as lost-no-artifact; this record (native run sa-1-7fe1df34) is the canonical tool-scout return for research_001."
+    },
+    {
+      "finding_id": "TOOL-010-R1-010",
+      "affected_stages": [
+        "structure_prediction",
+        "evaluation"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "claim": "Antibody-structure evaluation side is covered by already-qualified local components: ESMFold reference structures and ProteinMPNN own-backbone scoring appear in sibling manifests (task_008 run_002 mpnn_score.sh, esmfold plddt in task_009), and Boltz2 confidence (ipTM/PAE/PDE) supplies complex-level evidence; biopython 1.78 + numpy in the diffab env cover PDB parsing, Kabsch alignment and contact masks on CPU within <1 GB RAM. No additional docking engine is required for the CHIMERA protocol (DockQ computed from predicted vs native coordinates).",
+      "basis": "artifact_observed",
+      "sources": [
+        "science-environments src/task_008.../run_002_esmfold_proteinmpnn_evaluation/code/mpnn_score.sh",
+        "task_009 result manifests (esmfold_mean_plddt, boltz2 outputs)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/tools/evaluation_tool_notes.md"
+      ],
+      "uncertainty": "Components are evidenced by sibling artifacts, not run here; ESMFold/ProteinMPNN readiness for this task's construct sizes is assumed from those prior successes and should be re-verified by MAIN at execution time.",
+      "severity": "info",
+      "next_action": "MAIN reuses the sibling ESMFold+ProteinMPNN+Boltz2 evaluation pattern for candidate triage before CHIMERA metric scoring."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/tools/evaluation_tool_notes.md",
+      "sha256": "3a6a4cc41823d8f5101701acd138f64f0eb8796f0770b8f88ce2cff94e35b152"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/tools/chimera_bench_metrics_local_snapshot.md",
+      "sha256": "35dcb1b44553c0e891eb481b137a40ab461a7ea131382633d8054d820b4901de"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/tool_catalog.json",
+      "sha256": "b133ae7ef75bbb99605b9693200ade4adf9660ed5fe0f4e37af0fbf80a6ac282"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/tool_catalog.main_session.json",
+      "sha256": "785fc1a7cc36de5658a57927e8b7e4176affba1b2bc1a79a077360edb3dbdd76"
+    }
+  ],
+  "blockers": [
+    {
+      "stage": "benchmark_comparison",
+      "reason": "MEAN/RAAD comparator tools are not locally executable (no repos, weights or CHIMERA-retrained baselines on host); only their published best-of-K values are available.",
+      "owner": "MAIN",
+      "next_action": "Decide between (a) using published comparator values scoped as source-reported in benchmark_comparison.csv, or (b) approving a separately qualified clone+download of THUNLP-MT/MEAN and LirongWu/RAAD with upstream RAbD checkpoints for local rerun."
+    },
+    {
+      "stage": "remote_execution_discovery",
+      "reason": "Boltzmann and ToolUniverse discovery sources were unavailable this session per the dated MAIN snapshot; no scientific-execution connector is discoverable in the scout's deferred catalog.",
+      "owner": "MAIN",
+      "next_action": "Recheck Boltzmann/ToolUniverse availability in the MAIN session (e.g., after /add_boltzmann) if remote execution is desired; otherwise proceed with the local portfolio shortlist."
+    }
+  ],
+  "child_returns": [],
+  "next_action": "MAIN proceeds to preflight/execution with the local portfolio: DiffAb codesign (primary generator) under the scheduler-held GPU lock, Boltz2 2.2.1 complex scoring, IgDesign only via the task_014 memory-safe fp16 pattern if selected, and CHIMERA metrics from the local chimera_bench/metrics.py snapshot; resolve the MEAN/RAAD comparator decision (published values vs approved local rerun) and recheck Boltzmann/ToolUniverse availability before any remote submission."
+}

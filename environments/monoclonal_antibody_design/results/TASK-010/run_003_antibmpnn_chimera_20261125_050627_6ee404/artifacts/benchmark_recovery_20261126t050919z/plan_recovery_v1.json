@@ -1,0 +1,115 @@
+{
+  "task_id": "task_010_chimera_epitope_conditioned_cdr_design",
+  "plan_version": "benchmark_recovery_v1",
+  "created_by": "MAIN",
+  "basis": "benchmark_recovery_20261126T050919Z recovery packet; five genuine specialist returns (47 findings); criteria_freeze.json sha 9af18bccf9b82b7fa5905077f4079860919881f13b498863beb06db907407911 frozen before any corrected artifact was produced",
+  "workflows": [
+    {
+      "id": "RECOVER_A_integrity",
+      "objective": "Repair reference-derived ranking labeling, reconcile dual-source comparator rows, and produce a corrected versioned bundle with honest selection chronology and no unsupported baseline win."
+    },
+    {
+      "id": "SHARED_findings",
+      "objective": "Account for all 47 specialist findings with recorded dispositions and preserve held arms with exact blockers."
+    }
+  ],
+  "endpoints": [
+    {
+      "id": "EP_RANK_CHRONOLOGY",
+      "definition": "Selection chronology evidence: no ranking computed from held-out native-reference metrics is labeled prospective; generator top1 marked UNAVAILABLE with reason; retrospective best-of-K and across-case summary labeled as such; PARENT-0001 perturbation check recorded.",
+      "control_id": "CTRL_FREEZE_CRITERIA",
+      "required": true
+    },
+    {
+      "id": "EP_SOURCE_PROVENANCE",
+      "definition": "Conflicting MEAN/RAAD H3 rows from repo leaderboard/paper Table 3 versus task-local mean/raad CSVs are retained with provenance and not averaged or cherry-picked; metric-version skew excluded by byte-identical local metrics.py.",
+      "control_id": "CTRL_FREEZE_CRITERIA",
+      "required": true
+    },
+    {
+      "id": "EP_COMPARATOR_SCOPE",
+      "definition": "Any comparison states subset/split/K/conditioning/evaluator version; different estimands (75-subset K=1 executed vs 292-set best-of-K published) are labeled contextual with no matched superiority claim.",
+      "control_id": "CTRL_FREEZE_CRITERIA",
+      "required": true
+    },
+    {
+      "id": "EP_CONDITIONING_SEPARATION",
+      "definition": "W2 AntiBMPNN fixed-native-backbone geometry is a separate conditioning track by construction; W1 n=74 and W2 n=75 denominators and the length-change case are preserved.",
+      "control_id": "CTRL_FREEZE_CRITERIA",
+      "required": true
+    },
+    {
+      "id": "CTRL_FREEZE_CRITERIA",
+      "definition": "Control: criteria_freeze.json authored and hashed before any corrected ranking artifact; original validated bundle and raw metrics preserved unchanged by hash.",
+      "control_id": "CTRL_FREEZE_CRITERIA",
+      "required": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "REC_A1_chronology_verify",
+      "workflow": "RECOVER_A_integrity",
+      "operation": "verify_reference_freeze_chronology",
+      "tool": "python3",
+      "version": "stdlib+struct-filter-torch",
+      "parameters": {"task": "verify no genuine pre-reference ordering; record design_score=None and num_samples=1"},
+      "inputs": [
+        {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_010_chimera_epitope_conditioned_cdr_design.md", "sha256": "77d187e06045af6c24f840f35f541fc6d8bb5e9ae81bc055660cc70e6dd58420", "role": "task_definition"},
+        {"path": "criteria_freeze.json", "sha256": "9af18bccf9b82b7fa5905077f4079860919881f13b498863beb06db907407911", "role": "criteria_freeze"}
+      ],
+      "depends_on": [],
+      "outputs": [{"path": "work/chronology_evidence.json", "role": "chronology"}],
+      "required_endpoints": ["EP_RANK_CHRONOLOGY", "CTRL_FREEZE_CRITERIA"],
+      "kind": "local",
+      "command": ["/home/boltzmann10/anaconda3/bin/python", "code/REC_A1_chronology.py"],
+      "cwd": ".",
+      "resources": {"cpu": 2, "ram_mb": 2048, "gpu": false},
+      "seed": 0
+    },
+    {
+      "id": "REC_A2_corrected_bundle",
+      "workflow": "RECOVER_A_integrity",
+      "operation": "build_corrected_recovery_bundle",
+      "tool": "python3",
+      "version": "stdlib",
+      "parameters": {"task": "versioned corrected shortlist/report/metrics with separate retrospective and generator-unavailable columns; dual-source MEAN rows; contextual comparison; conditioning tracks"},
+      "inputs": [
+        {"path": "work/chronology_evidence.json", "from_stage": "REC_A1_chronology_verify", "role": "chronology"},
+        {"path": "criteria_freeze.json", "sha256": "9af18bccf9b82b7fa5905077f4079860919881f13b498863beb06db907407911", "role": "criteria_freeze"}
+      ],
+      "depends_on": ["REC_A1_chronology_verify"],
+      "outputs": [
+        {"path": "chimera_cdr_results/shortlist.csv", "role": "shortlist"},
+        {"path": "chimera_cdr_results/benchmark_comparison.csv", "role": "bench_csv"},
+        {"path": "chimera_cdr_results/metrics.json", "role": "metrics"},
+        {"path": "chimera_cdr_results/report.md", "role": "report"},
+        {"path": "chimera_cdr_results/designed_sequences.fasta", "role": "sequences"}
+      ],
+      "required_endpoints": ["EP_RANK_CHRONOLOGY", "EP_SOURCE_PROVENANCE", "EP_COMPARATOR_SCOPE", "EP_CONDITIONING_SEPARATION"],
+      "kind": "local",
+      "command": ["/home/boltzmann10/anaconda3/bin/python", "code/REC_A2_bundle.py"],
+      "cwd": ".",
+      "resources": {"cpu": 2, "ram_mb": 2048, "gpu": false},
+      "seed": 0
+    },
+    {
+      "id": "REC_A3_findings_disposition",
+      "workflow": "SHARED_findings",
+      "operation": "record_all_finding_dispositions",
+      "tool": "ledger.py",
+      "version": "task-runtime",
+      "parameters": {"task": "decide disposition for every imported finding; retain held arms with precise blockers"},
+      "inputs": [
+        {"path": "work/chronology_evidence.json", "from_stage": "REC_A1_chronology_verify", "role": "chronology"}
+      ],
+      "depends_on": ["REC_A1_chronology_verify"],
+      "outputs": [{"path": "work/findings_disposition.json", "role": "dispositions"}],
+      "required_endpoints": [],
+      "kind": "local",
+      "command": ["/home/boltzmann10/anaconda3/bin/python", "code/REC_A3_dispositions.py"],
+      "cwd": ".",
+      "resources": {"cpu": 2, "ram_mb": 2048, "gpu": false},
+      "seed": 0
+    }
+  ]
+}

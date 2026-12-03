@@ -1,0 +1,170 @@
+{
+  "schema_version": "2.0",
+  "phase": "research",
+  "worker": "antibody-tool-scout-v2",
+  "task_id": "task_014_fxi_igdesign_cdr_redesign",
+  "run_id": "run_001_subagent_20261128T051639Z",
+  "originating_main_session": "20261128_051818_156064",
+  "profile": "default",
+  "check_date": "2026-11-28",
+  "scientific_execution_performed": false,
+  "policy_order": [
+    "boltzmann",
+    "tooluniverse",
+    "open_source"
+  ],
+  "grant_and_catalog_evidence": {
+    "main_tool_snapshot": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/tool_catalog.main_session.json",
+    "main_snapshot_state": "not_persisted; entries=0; MAIN must inspect its own current tools directly",
+    "canonical_catalog": "/home/boltzmann10/.sci/installs/5e04752af021f2a7/environments/0e455678de25453da64d919392205c35/workspace/plugins/boltzmann/skills/boltzmann-tools/references/tool-contracts.v1.json",
+    "canonical_status": "canonical schema_version 2; 130 tools; all active; 0 execution_blocked",
+    "scout_deferred_wrappers_described": [
+      "boltzmann_submit",
+      "boltzmann_status",
+      "boltzmann_upload",
+      "boltzmann_download",
+      "boltzmann_fetch_tool_log"
+    ],
+    "denied_or_missing": [
+      "skill_view(name='boltzmann:tools') refused: 'This skill is not selected for the specialist. Ask the parent to review it.'"
+    ],
+    "tooluniverse_connector": "none discoverable in this session (tool_search exposes only boltzmann/computer_use/session_search/terminal/todo); listing docs are information only",
+    "note": "Wrappers were only described, never invoked. job_name/catalog entries are not native callables."
+  },
+  "shortlist": [
+    {
+      "id": "scout-D1",
+      "objective": "approach (a) corrected likelihood/diversity RE-SELECTION from the existing 242-sample pool (reuse, not new generation)",
+      "tool": "IgDesign local inference CSV outputs (open source, repo 70431eef0afa)",
+      "callable": "PYTHONPATH=<igdesign>/src:<igdesign> python code/run_igdesign_mmap.py <cfg>; entry python predict.py --config_name <cfg>; run_inference(cfg=cfg)",
+      "access": "local install + ckpts verified read-only at /home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign; requires MAIN terminal/execute_code grant",
+      "input_fit": "existing pool CSVs at results/raw/*.csv with ce_loss_independent_hcdr1/hcdr2/hcdr3 columns (lower better; verified header); no new generation needed",
+      "output": "ranked candidate list = model CDR cross-entropy + diversity under a frozen rule; candidate must then be structure-evaluated",
+      "fit": "BEST fit for approach (a); optimization/diversity re-selection, NOT de-novo recovery or best-of-100 reconstruction; no native passthrough",
+      "readiness": "available-unverified; MAIN must grant file reads and compute"
+    },
+    {
+      "id": "scout-D2",
+      "objective": "approach (b) antigen/backbone-conditioned inverse folding with changed sampling hypothesis",
+      "tool": "Boltzmann job AntiBMPNN (hosted)",
+      "callable": "boltzmann_submit(job_name='AntiBMPNN', experiment_data={input_path, chains_to_design, residue_positions_to_design, generation_count}); boltzmann_upload for input_path",
+      "schema": "required input_path, chains_to_design, generation_count; optional residue_positions_to_design one-based e.g. {'A':'97-109'}; generation_count 1-10000",
+      "access": "active, execution_blocked=false in canonical catalog; wrappers describable; not invoked; MAIN execution + profile authorization required",
+      "fit": "fixed-backbone, explicit one-based residue mask; supports conservative restricted-mutation design (approach c) and hypothesis-changed conditioned sampling; prior 40 hosted AntiBMPNN samples exist and must not be re-counted",
+      "readiness": "available-unverified; score direction and uniqueness not guaranteed by sample count",
+      "alternative_to": "scout-D1 (different generator; sequences require matched local structural evaluation)"
+    },
+    {
+      "id": "scout-D2b",
+      "objective": "approach (b) hosted inverse folding, fixed chain layout",
+      "tool": "Boltzmann job igdesign",
+      "callable": "boltzmann_submit(job_name='igdesign', experiment_data={'pdb_path':<uploaded PDB>}); boltzmann_upload input_field=pdb_path",
+      "schema": "required pdb_path only; fixed CDR position sets; chain layout B=VH/A=VL/C=antigen; no exposed HCDR3-only vs HCDR123 selector",
+      "access": "active, execution_blocked=false; wrapper described; not invoked",
+      "fit": "conditional: matches B/A/C layout of prepared 6hhc_seqres.pdb, but mask choice not exposed in public contract; verify module-level contract before MAIN use",
+      "readiness": "available-unverified"
+    },
+    {
+      "id": "scout-D3",
+      "objective": "approach (b) antigen-conditioned CDR BACKBONE sampling (distinct hypothesis)",
+      "tool": "Boltzmann job agcdr_diff (Antibody RFD3)",
+      "callable": "boltzmann_submit(job_name='agcdr_diff', experiment_data={antibody_pdb_path, antigen_pdb_path, num_samples 1-100, num_steps 2-100})",
+      "access": "active, execution_blocked=false; not invoked",
+      "fit": "generates CDR backbone conformations preserving framework+antigen; requires same-frame Ab+Ag PDB; sequence design is a SEPARATE downstream step (e.g. AntiBMPNN)",
+      "readiness": "setup-required for two-stage chain; output is geometry only"
+    },
+    {
+      "id": "scout-D4",
+      "objective": "approach (c) conservative restricted mutation preserving native loop geometry",
+      "tool": "Boltzmann job AntiBMPNN residue_positions_to_design (see scout-D2)",
+      "access": "same as D2",
+      "fit": "one-based residue selections enable sparse mutation sets; must be labelled optimization, not de-novo recovery; no native passthrough",
+      "readiness": "available-unverified"
+    },
+    {
+      "id": "scout-E1",
+      "objective": "matched local experimental-reference structural accuracy endpoint (Fv scRMSD)",
+      "tool": "ABodyBuilder3 local (onehot, plddt-loss ckpt)",
+      "callable": "repo src /home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/abb3_repo/src; ckpt .../abb3_weights/plddt-loss/best_second_stage.ckpt sha256=421aa6c52a5152f781b35007411985146fb520a90286a955161cb8e50584d615, 86999570 bytes; env_python /home/boltzmann10/anaconda3/envs/igdesign/bin/python",
+      "access": "ckpt and src verified read-only; prior wrapper was rank0 UNREFINED; MAIN must grant exact paths and compute",
+      "fit": "Fv-only sequence-structure compatibility; must use SAME experimental reference geometry, 198-CA global Kabsch, slices 25-32/50-57/96-108, CA/A, VH120/VL107; native first with identity + nontrivial Kabsch; no self-zero improvement endpoint; no threshold retuning; no predictor averaging",
+      "readiness": "verified-for-inputs by MAIN prior phase; new endpoint needs new frozen protocol and experimental PDB access"
+    },
+    {
+      "id": "scout-E1b",
+      "objective": "independent second predictor / uncertainty and refinement endpoints",
+      "tool": "ABB3-LM (ProtT5) and ABB2 paired H/L + ensemble; refined vs unrefined; pLDDT",
+      "access": "ABB3-LM ckpt not found; ImmuneBuilder/ABB2 source not found under task env (find returned none); ToolUniverse alphafold_get_prediction explicitly NOT in TU per official QUICK_START",
+      "fit": "different endpoints/scoring definitions; cannot be averaged into a calibrated score; require benchmark review and NEW matched controls before use",
+      "readiness": "setup-required / unavailable locally; literature-only alternatives"
+    },
+    {
+      "id": "scout-E2",
+      "objective": "independent hosted structural comparator (NOT the matched local endpoint)",
+      "tool": "Boltzmann job Boltz2",
+      "callable": "boltzmann_submit(job_name='Boltz2', experiment_data={Protein_Sequences:[...]})",
+      "access": "active, execution_blocked=false; 15 accepted/unknown jobs from prior phase remain accepted/unknown \u2014 NO resubmit/cancel/poll",
+      "fit": "complex structure prediction from sequence; predictions scheduled as pairs; does not implement the frozen experimental-reference CDR scRMSD endpoint",
+      "readiness": "unavailable for new submissions under task constraint; conditional only"
+    },
+    {
+      "id": "scout-E3",
+      "objective": "orthogonal QC / proxy endpoints (do NOT substitute for matched scRMSD)",
+      "tools": {
+        "tm_align": "input_path + wt_path; first chain only; no region/atom/framework-fit control \u2192 NOT protocol-equivalent",
+        "Mol_Probity": "structure quality (measurement_only default or validation)",
+        "Prodigy": "affinity estimate on assembled complex; proxy only, no Fv accuracy",
+        "ipsae-protein": "interface confidence from af2_multimer/boltz2 bundles; not experimental affinity",
+        "stability-binding-ddg": "binding ddG mutants; needs complex PDB + sequence + chain + mutations; sign convention to confirm",
+        "Thermal_MPNN": "stability ddG, not binding",
+        "Antibody_Numbering": "Kabat/Chothia/Aho/IMGT annotation of paired sequences",
+        "Antibody_Prediction": "thermal/solubility/CDR annotation; NO antigen-antibody binding endpoint"
+      },
+      "access": "all active and execution_blocked=false in canonical catalog; wrappers describable; none invoked",
+      "fit": "useful only as separate reported values/Pareto context; different scoring definitions require benchmark review and new matched controls",
+      "readiness": "information-only for this endpoint"
+    },
+    {
+      "id": "scout-Q1",
+      "objective": "annotation / mask / pairing QC",
+      "tool": "Boltzmann Antibody_Numbering + local verify_mask.py/verify_echo.py (observed in prior work)",
+      "access": "catalog active; local scripts observed in prior phase",
+      "fit": "CDR position confirmation under Kabat/Chothia; sequence echo/protected-region verification",
+      "readiness": "available-unverified"
+    },
+    {
+      "id": "scout-U1",
+      "objective": "ToolUniverse source check",
+      "evidence": "https://zitniklab.hms.harvard.edu/ToolUniverse/guide/listing_tools.html and official tooluniverse-antibody-engineering SKILL.md retrieved via web_search",
+      "result": "named tools (SAbDab_search_structures, IMGT_get_sequence, iedb_*, TheraSAbDab_search_by_target) are precedent/annotation/immunogenicity endpoints, not a matched local experimental-reference scRMSD endpoint; alphafold_get_prediction stated NOT in ToolUniverse; no authenticated TU connector discovered",
+      "readiness": "information-only"
+    }
+  ],
+  "blockers": [
+    {
+      "stage": "matched experimental-reference structural evaluation",
+      "reason": "fv_osocimab.pdb (sha256 c59de3b4361ffe29d336329a2bd4e8efe564eb8e5b25ca013e3be3d6176dc100) and 6hhc_seqres.pdb (sha256 630e6532f5b28511aa861511adb39da621a1727f5ec9f08240e74348a647981f) are in phase_inventory but NOT in frozen assignment.inputs; not assumed as granted",
+      "owner": "MAIN",
+      "next_action": "grant exact paths via tasks[].artifacts before any experimental-reference scoring"
+    },
+    {
+      "stage": "Boltzmann tool-contract module + execution",
+      "reason": "skill_view(name='boltzmann:tools') refused for this specialist; deferred wrappers describable but execution/auth belongs to MAIN",
+      "owner": "MAIN / parent",
+      "next_action": "review boltzmann:tools grant for the owning session; MAIN loads module contracts and executes if chosen"
+    },
+    {
+      "stage": "ToolUniverse alternative",
+      "reason": "no authenticated TU connector in this session; listing docs only",
+      "owner": "MAIN",
+      "next_action": "treat TU as information-only unless a connector is granted"
+    },
+    {
+      "stage": "ABB2 refined / ABB3 LM second endpoint",
+      "reason": "no local ABB2/ImmuneBuilder or ABB3-LM weights found under task env; do not install or change provider",
+      "owner": "MAIN",
+      "next_action": "record exact coverage and execute feasible independent local alternative if needed"
+    }
+  ],
+  "next_action": "Choose approach (a) IgDesign-pool likelihood/diversity re-selection as primary (reuse only), with AntiBMPNN one-based restricted mutation as a distinct second approach; score a common panel + exact native with local ABB3 onehot under frozen 198-CA/Kabsch protocol after MAIN grants the two geometry files. Maintain Boltz2 accepted/unknown jobs. Do not invoke shortlisted tools from this worker."
+}

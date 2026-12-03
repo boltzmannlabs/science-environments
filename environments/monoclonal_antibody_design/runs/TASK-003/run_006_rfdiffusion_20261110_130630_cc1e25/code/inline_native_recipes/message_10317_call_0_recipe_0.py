@@ -1,0 +1,2 @@
+from sci_tools import terminal
+r=terminal("sed -n '1,200p' /home/boltzmann10/.sci/cache/scratch/tfold_repo/tfold/model/module/attention/gating_multihead_attention.py; sed -n '1,220p' /home/boltzmann10/.sci/cache/scratch/tfold_repo/tfold/model/build.py; sed -n '1,260p' /home/boltzmann10/.sci/cache/scratch/tfold_repo/tfold/model/arch/ag_model/model.py",timeout=120); print(r['output'])

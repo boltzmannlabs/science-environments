@@ -1,0 +1,36 @@
+{
+  "declared_at": "2026-11-25T07:25:00Z",
+  "declared_before": "final bundle table assembly and shortlist inspection",
+  "task": "task_006_vhh_ha_rsv_fixed_framework_design",
+  "run_id": "run_001_ppiflow_antibmpnn_boltz2",
+  "generation_budget": {
+    "PPIFlow": "10 samples x HA (5VLI B) + 10 samples x RSV (7LUC A305) = 20; RSV-B (B456) run failed at inference (preserved log). CDR3 lengths sampled 5-13.",
+    "AntiBMPNN": "16 frozen-backbone sequences (platform job 6aa5c2, seed 37, temperature 0.1); parent loop lengths 7/6/13 (editable spans 10/6/16).",
+    "parent_control": "3EAK chain A residues 1-127"
+  },
+  "property_definitions": {
+    "aggregation": "Primary: Aggrescan3D 2.0 standalone folded-state per-residue SAP mean (A3D native scale, lower better within scale). Secondary reported separately: exposure-filtered Kyte-Doolittle mean over Shrake-Rupley relative SASA > 0.3; sequence-only KD mean kept distinct. No cross-method pass cutoff is assigned.",
+    "humanness": "BioPhi 1.0.11 OASis Identity under Kabat numbering, relaxed peptide prevalence >= 10% of OAS subjects, OASis_9mers_v1.db (552,687,366 peptide rows, 231 subjects, gzip md5 28fa18135b3ef1710970f72b5953cbc5). Higher = more human-like. Whole-chain scope; CDR-specific germline content retained in native report.",
+    "interface_energy": "PRODIGY 2.2.4 predicted binding affinity (kcal/mol), partner selection A/B (HA) or A/T (RSV), more negative = favorable; identical protocol across the panel. Bound-minus-separated energy definition per benchmark; component/contact details retained in native stdout.",
+    "specificity": "Two-point contrast D = dG(decoy) - dG(intended), kcal/mol; positive favors intended target. Minimum panel both directions: HA campaign decoy = RSV (7LUC A+B+C), RSV campaign decoy = HA (5VLI A+B). PRODIGY no-contact on decoy is recorded as 'undefined_no_decoy_contact' (a valid negative interaction observation, not zero), not used as a fabricated numeric value."
+  },
+  "comparison_panel": {
+    "HA_campaign": "on-target = 5VLI chains A+B (HA2 stem, hotspots B521/B545/B552); decoy = 7LUC chains A+B+C (RSV site III, A305/B456).",
+    "RSV_campaign": "on-target = 7LUC chains A+B+C; decoy = 5VLI chains A+B.",
+    "controls": "parent 3EAK evaluated under identical preparation and partner selection in both panels.",
+    "matched_protocol": "All candidates and controls use the same PRODIGY version, partner selection convention, A3D settings and OASis snapshot; cross-method cutoffs are never applied."
+  },
+  "selection_rule": {
+    "eligibility": "Candidate must be valid (95/95 framework preserved, edits confined to CDR spans 26-35/55-60/102-117, loop lengths within declared bounds) AND have measured SAP, OASis Identity, on-target interface dG and a recorded decoy result in that campaign. Missing properties are not imputed as zero.",
+    "ranking": "Within each campaign separately, compute within-panel percentile rank (1 = best) for each of four properties with these directions: SAP lower better; OASis Identity higher better; interface dG lower (more negative) better; specificity D higher better. Candidates whose decoy has no PRODIGY contacts get the best specificity rank with an explicit 'no_decoy_contact' flag, because no measurable decoy interaction is the strongest observed specificity, and are also shown with undefined numeric D. Score = unweighted mean of the four ranks (equal weight because the four scales are not numerically interchangeable). Lower score is better.",
+    "tie_break": ["specificity D (higher better)", "interface dG (more negative better)"],
+    "shortlist_size": 5,
+    "scope": "Applied separately for HA and RSV campaigns. Pooled summaries are never used for selection. Ineligible candidates are listed as exclusions with reasons."
+  },
+  "units_and_scales": {
+    "SAP": "Aggrescan3D folded-state score (unitless native scale)",
+    "OASis_Identity": "fraction 0-1",
+    "interface_dG": "kcal/mol",
+    "specificity_D": "kcal/mol"
+  }
+}

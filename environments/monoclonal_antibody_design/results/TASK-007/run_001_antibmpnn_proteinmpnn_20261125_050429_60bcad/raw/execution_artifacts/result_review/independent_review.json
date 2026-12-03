@@ -1,0 +1,85 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_007_huj3_gp120_fixed_framework_design",
+  "run_id": "run_001_huj3_cdr_fixed_framework_design",
+  "phase": "result_review",
+  "verdict": "accept_with_notes",
+  "reviewer_report_path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/result_review/independent_review.md",
+  "reviewer_report_sha256": "b05c4b2f39bb7b27375f3017844742371133f8b9fe7112db81064e48ec4531a5",
+  "transport_vs_science": {
+    "transport": "complete: all 7 bundle files and 4 support files recomputed sha256 match review_manifest.json; source FASTAs and frozen model match recorded hashes",
+    "science": "complete: validity, 3 descriptors over S1/S2/S3/S4 for parent and 40 unique candidates, fresh in-batch parent, controls, declared shortlist; benchmark juxtaposition only"
+  },
+  "unresolved_required": [],
+  "findings": [
+    {
+      "finding_id": "RV2-001",
+      "claim": "Manifest integrity: every declared artifact hash matches the on-disk file; no validated artifact was modified.",
+      "evidence_basis": "sha256sum recomputed for 7 bundle files and 4 support files; all equal review_manifest.json values. Manifest sha256 cbc1b471d0f1cd9001342e771c31c638ea00c47a9114757a5cf063a94b296099; task definition b24e936b1920f6ba67b20fb7f64a47ee41a6e2a310d75e8deb8093d7ab370f6d; plan ed50eac3...; results d4737b1b...",
+      "sources": ["review_manifest.json", "08_results/.../run_001_huj3_cdr_fixed_framework_design/*"],
+      "uncertainty": "None for the hash comparison.",
+      "affected_stages": ["S6_report", "transport"],
+      "owner": "MAIN"
+    },
+    {
+      "finding_id": "RV2-002",
+      "claim": "Validity gate passes: 121 aa, in-mask-only edits, 98-100 = STY, framework byte-identity, correct dedupe, parent length preserved.",
+      "evidence_basis": "Independent re-check of all 41 designed_sequences.fasta records: 0 out-of-mask edits, protected STY intact, zero validity violations; 40 unique candidates (G1=4,G2=14,G3=22); source generation FASTAs start with passthrough parent (correctly skipped); source sha256 match recorded values.",
+      "sources": ["designed_sequences.fasta", "03_validity/validity_report.json", "02_generation/*/seqs/*", "01_preparation/freeze_gate.json"],
+      "uncertainty": "Sequence-level checks only; no coordinate-level structural comparison performed (not required by the three endpoints).",
+      "affected_stages": ["S2_generate", "S3_validity"],
+      "owner": "MAIN"
+    },
+    {
+      "finding_id": "RV2-003",
+      "claim": "Three descriptors are the declared peptides 0.5.0 quantities for parent and every unique valid candidate over all four scopes; no substitution.",
+      "evidence_basis": "raw_pd.json has parent 4 scopes and 40 candidates with S1-S4; property_predictions.csv 164 rows (4 parent + 160 candidate), all missing_status=computed, identical scale/units/conditions; methods PD1=.pd1 signed PCA not A^3, PD2=.pd2 not Kyte-Doolittle, PD3=charge(pH 7.4, Lehninger) termini charged in e; C5 self-test constants reproduced across metrics/validity/raw; all CSV deltas match raw at 6 dp (0 mismatches).",
+      "sources": ["property_predictions.csv", "raw_pd.json", "metrics.json", "validity_report.json", "compute_properties.py", "predeclaration.json"],
+      "uncertainty": "Descriptors not recomputed from sequence per assignment constraint; identity pinned by engine/version, self-test constants and cross-artifact consistency.",
+      "affected_stages": ["S4_properties"],
+      "owner": "MAIN"
+    },
+    {
+      "finding_id": "RV2-004",
+      "claim": "Predeclared selection rule applied exactly: mean rank of ascending |dPD1|,|dPD2|,|dPD3| vs fresh parent, top-5 per graph, S1 for G1 and S3 for G2/G3, no beneficial-direction cutoff.",
+      "evidence_basis": "predeclaration.json frozen before generation; independent recomputation from raw_pd.json deltas reproduces every reported top5 and avg rank for G1/G2/G3, matching metrics.json and shortlist.csv; shortlist sequence sha256 all match; signed deltas retained in CSV and report.",
+      "sources": ["predeclaration.json", "raw_pd.json", "metrics.json", "shortlist.csv", "report.md", "compute_properties.py"],
+      "uncertainty": "None for the reported top5; see RV2-006 for a non-impacting tiebreak documentation mismatch.",
+      "affected_stages": ["S5_selection"],
+      "owner": "MAIN"
+    },
+    {
+      "finding_id": "RV2-005",
+      "claim": "Fig 2c published values are juxtaposition only (different sequences); no AF3-vs-Boltz2 metric substitution; no favorable-direction claim.",
+      "evidence_basis": "benchmark_comparison.csv labels published row as different-sequence juxtaposition only; report.md negates replication/improvement and AF3 ranking_score substitution; keyword scan finds beneficial/improvement/replication/favorable only in negating contexts; G1 rows correctly carry parent S3 values because G1 edits CDR1 only.",
+      "sources": ["benchmark_comparison.csv", "report.md", "metrics.json"],
+      "uncertainty": "None.",
+      "affected_stages": ["S6_report"],
+      "owner": "MAIN"
+    },
+    {
+      "finding_id": "RV2-006",
+      "claim": "N1 (low): literal amino-acid coefficient table not reproduced in artifacts; N2 (low): implemented final tiebreak inserts pd1 value before candidate_id vs declared 'fewer subs then generation order'; neither changes any delivered result.",
+      "evidence_basis": "Search for coefficient/normalization terms finds scale, aggregation, version and self-test constants but no literal coefficient table; compute_properties.py line 233-236 adds pd1 to final sort key; recomputation shows only non-shortlisted G3 candidates (c0002/c0005, c0011/c0014) reorder, reported top5 unchanged.",
+      "sources": ["compute_properties.py", "predeclaration.json", "property_predictions.csv", "execution_plan.json"],
+      "uncertainty": "Documentation/implementation detail only; no scientific result affected.",
+      "affected_stages": ["S4_properties", "S5_selection"],
+      "owner": "MAIN"
+    },
+    {
+      "finding_id": "RV2-007",
+      "claim": "Known limitations reported truthfully: low diversity from temp-0.1 sampling, no structural re-scoring of new candidates, late ledger initialization.",
+      "evidence_basis": "report.md lines 30, 69, 74-75; metrics.json counts G1=4/G2=14/G3=22; all stated as observed limitations, not filtered results or completed structural claims.",
+      "sources": ["report.md", "metrics.json", "review_manifest.json"],
+      "uncertainty": "None.",
+      "affected_stages": ["S6_report"],
+      "owner": "MAIN"
+    }
+  ],
+  "blockers": [],
+  "uncertainties": [
+    "Per read-only assignment, descriptors were not recomputed from sequence; verification is consistency-based against recorded native outputs, not an independent reproduction.",
+    "Coefficient-table identity established via pinned engine version and self-test constants rather than a reproduced literal table (N1).",
+    "No experimental affinity, binding, or structural validation exists; all claims are computational descriptor comparisons."
+  ]
+}

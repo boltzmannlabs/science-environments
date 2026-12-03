@@ -1,0 +1,5 @@
+from abnumber import Chain
+seq='EVQLVESGGGLVQPGGSLRLSCAASGFDISLGYIHWVRQAPGKGLEWVARIYAGFSGYTRYADSVKGRFTISADTSKNTAYLQMNSLRAEDTAVYYQAYSSIASAGGGFYAMDYWGQGTL'
+c=Chain(seq,scheme='imgt')
+for p,a in c:
+ print(type(p),repr(p),dir(p)[:50]); break

@@ -1,0 +1,2 @@
+from sci_tools import terminal
+r=terminal("mkdir -p /home/boltzmann10/.sci/cache/scratch/tfold_task003/data && tar -xzf /home/boltzmann10/.sci/cache/scratch/tfold_task003/tFold_test_set.tar.gz -C /home/boltzmann10/.sci/cache/scratch/tfold_task003/data && find /home/boltzmann10/.sci/cache/scratch/tfold_task003/data/test_set -maxdepth 2 -type d -printf '%P\n' | sort",timeout=180); print(r['output'])

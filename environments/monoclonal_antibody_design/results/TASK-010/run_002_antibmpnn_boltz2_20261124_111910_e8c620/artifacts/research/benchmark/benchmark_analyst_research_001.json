@@ -1,0 +1,257 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_010_chimera_epitope_conditioned_cdr_design",
+  "run_id": "research_001",
+  "phase": "research",
+  "worker": "monoclonal-benchmark-analyst",
+  "native_run_id": "sa-2-224d13f5",
+  "parent_native_run_id": "sa-0-a61b0a87",
+  "scientific_execution_performed": false,
+  "status": "completed",
+  "findings": [
+    {
+      "finding_id": "BM-001",
+      "affected_stages": [
+        "research"
+      ],
+      "owner": "monoclonal-research-coordinator",
+      "claim": "No surviving benchmark-analyst record exists from prior coordinator attempt sa-0-836a13d9: research/benchmark/ did not exist at assignment start (prior dispatch lost to HTTP 429 before reaching this worker). This record is the fresh v2.0 leaf record; nothing was overwritten or amended.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/ (directory listing: tool_catalog files only, no benchmark/ subtree)"
+      ],
+      "uncertainty": "None for the local tree state observed at 2026-11-24 ~14:16 UTC; cannot rule out artifacts written elsewhere by the failed attempt, but none under the assigned research/benchmark/ scope.",
+      "severity": "info",
+      "next_action": "Coordinator records reconciliation outcome; no re-dispatch needed for this leaf."
+    },
+    {
+      "finding_id": "BM-002",
+      "affected_stages": [
+        "benchmark_definition"
+      ],
+      "owner": "MAIN",
+      "claim": "Canonical benchmark reference was readable under this worker's grants (parent's direct read was path-denied). reference.md sha256=26a6fc8d6aeec369b020a0c9c56a2dab9b23a455b0be52ade5e2d94eb8759f01; task spec sha256=77d187e06045af6c24f840f35f541fc6d8bb5e9ae81bc055660cc70e6dd58420 matches the frozen assignment contract. Published comparators confirmed: epitope-group test split, CDR-H3, best-of-K mean+/-sd - MEAN AAR 0.42+/-0.15, CAAR 0.21+/-0.23, RMSD 2.01+/-0.89 A, Fnat 0.48+/-0.31, DockQ 0.63+/-0.21, F1 0.67+/-0.29; RAAD 0.38+/-0.13, 0.21+/-0.23, 1.95+/-0.87, 0.49+/-0.30, 0.64+/-0.21, 0.67+/-0.27.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_010_chimera_epitope_conditioned_cdr_design/reference.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_010_chimera_epitope_conditioned_cdr_design.md"
+      ],
+      "uncertainty": "None; hashes computed with sha256sum.",
+      "severity": "info",
+      "next_action": "MAIN uses the verified reference values as source-reported comparators without recomputation."
+    },
+    {
+      "finding_id": "BM-003",
+      "affected_stages": [
+        "benchmark_execution",
+        "evaluation"
+      ],
+      "owner": "MAIN",
+      "claim": "Executable metric mapping frozen in metric_protocol_research_001.md EP-01..EP-09 with exact source-faithful definitions: CDR-H3 AAR = matches/len over CDR-level pred/native loop sequences; CAAR = AAR over native CDR-H3 residues with CA within 8.0 A of any antigen CA; CDR-H3 C-alpha RMSD = Kabsch (SVD, det-corrected) RMSD on the compared CDR coordinates themselves (plus harness >10 A frame pre-alignment), requiring equal loop length; Fnat = |pred CDR contacts AND native CDR contacts|/|native CDR contacts| with residue contacts = symmetric CA-CA <= 8.0 A on pred_ab_full vs native; iRMSD = Kabsch RMSD over concatenated union residues of native CDR contact pairs; LRMSD(source variant) = Kabsch RMSD of full antibody pred_ab_full vs native (not classical receptor-superposed ligand RMSD); DockQ = (Fnat + 1/(1+(iRMSD/1.5)^2) + 1/(1+(LRMSD/8.5)^2))/3; epitope P/R/F1 from CA-CA 8.0 A epitope masks (true from native CDR coords, predicted from pred CDR coords; both-empty edge case scores 1.0); aggregation mean+/-std (ddof=0) with optional bootstrap CI (seed 42, 10k). PRIMARY implementation for published comparability = baselines harness (baselines/chimera_utils.py::evaluate_prediction_full -> per-baseline chimera_evaluate.py -> scripts/build_leaderboard.py), which produced the leaderboard CSVs; source copies preserved under research/benchmark/sources/.",
+      "basis": "interpretation",
+      "sources": [
+        "https://github.com/mansoor181/chimera-bench/tree/c0ada2ff045e1622ef39e4a25db34724813f378a/blob/c0ada2ff045e1622ef39e4a25db34724813f378a/baselines/chimera_utils.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/chimera_utils.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/metrics.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/evaluate.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/build_leaderboard.py"
+      ],
+      "uncertainty": "The pinned repo was not executed here (research-only); formulas were read from retained source copies. pred_ab_full inserts the designed loop into otherwise-native antibody coordinates (framework CA identical by construction) - the source convention, retained, but it means interface metrics mostly reflect designed-loop geometry rather than a re-docked antibody.",
+      "severity": "info",
+      "next_action": "MAIN executes metrics with the harness-path definitions (or validated reimplementation per protocol fallback) in its qualified environment."
+    },
+    {
+      "finding_id": "BM-004",
+      "affected_stages": [
+        "benchmark_execution",
+        "evaluation"
+      ],
+      "owner": "MAIN",
+      "claim": "Cutoff discrepancy resolved: paper v1 section 3.4 and README metadata cite 4.5 A (heavy-atom, dataset paratope/epitope annotation build), while paper v2/v3 section 4.2 and ALL pinned executable code (CA_CUTOFF=8.0 in chimera_utils.py; compute_ca_contacts/epitope defaults 8.0 in metrics.py) use symmetric CA-CA 8.0 A for interface and epitope metrics. Executed definition = CA-CA 8.0 A; the 4.5 A value applies only to stored dataset annotations not used by the scoring path. Mixing them is prohibited.",
+      "basis": "source_reported",
+      "sources": [
+        "https://arxiv.org/html/2603.13431v3",
+        "https://github.com/mansoor181/chimera-bench/tree/c0ada2ff045e1622ef39e4a25db34724813f378a",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/metrics.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/chimera_utils.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/shared_config.yaml"
+      ],
+      "uncertainty": "Low; verified directly in pinned code (CA_CUTOFF=8.0 line 411 of retained chimera_utils.py) and paper v3 text.",
+      "severity": "warning",
+      "next_action": "MAIN pins CA-CA 8.0 A for EP-02/04/05/08 in the evaluator configuration and records it in metrics.json definitions."
+    },
+    {
+      "finding_id": "BM-005",
+      "affected_stages": [
+        "benchmark_execution",
+        "benchmark_comparison"
+      ],
+      "owner": "MAIN",
+      "claim": "Two provenance traps identified and fenced: (1) library CLI chimera_bench/evaluate.py passes FULL concatenated VH+VL sequences to aar() (not CDR-restricted) and recomputes native masks from raw features - it is NOT the path that produced the leaderboard; the baselines harness path must be used for published-number comparability. (2) committed dev CSVs baselines/mean/mean_results.csv and baselines/raad/raad_results.csv disagree with the paper/leaderboard values (e.g. MEAN H3 fnat 0.03+/-0.04 vs leaderboard 0.48+/-0.31; DockQ 0.57+/-0.07 vs 0.63+/-0.21; AAR 0.37+/-0.13 vs 0.42+/-0.15) - comparator = reference.md/leaderboard/paper Table 3, never the dev CSVs.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/evaluate.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/mean_results.csv",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/raad_results.csv",
+        "https://arxiv.org/html/2603.13431v3"
+      ],
+      "uncertainty": "Root cause of the dev-CSV/leaderboard divergence (stale artifacts vs different definitions) is not determinable from the pinned commit alone; treated as non-comparator either way.",
+      "severity": "warning",
+      "next_action": "MAIN runs the harness-path evaluator and reports deltas only against reference.md/leaderboard/paper values."
+    },
+    {
+      "finding_id": "BM-006",
+      "affected_stages": [
+        "design_generation",
+        "evaluation"
+      ],
+      "owner": "MAIN",
+      "claim": "Chain/residue mapping discipline frozen: antibody CA array = concat(heavy_ca, light_ca), antigen separate; VH/VL/antigen roles assigned per target with a recorded mapping table checked before scoring; CDR-H3 boundaries = source per-residue cdr_masks annotation under IMGT (default --numbering-scheme imgt), with the harness auto-fallback to Chothia only when IMGT CDR length does not match prediction length; design outputs must be placed in the same residue order/correspondence before any metric is computed.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/chimera_utils.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/evaluate.py",
+        "https://github.com/mansoor181/chimera-bench/tree/c0ada2ff045e1622ef39e4a25db34724813f378a"
+      ],
+      "uncertainty": "Chothia fallback fires only on length mismatch per pinned code; if a design tool uses a third numbering convention, MAIN must map explicitly to the IMGT mask rather than relying on the fallback.",
+      "severity": "info",
+      "next_action": "MAIN records the per-target chain mapping table and IMGT CDR-H3 mask indices before evaluator invocation."
+    },
+    {
+      "finding_id": "BM-007",
+      "affected_stages": [
+        "design_generation",
+        "benchmark_execution"
+      ],
+      "owner": "MAIN",
+      "claim": "FROZEN pre-scoring selection rule (checkable, protocol section 3): (i) exactly K candidates per target generated before ANY native-reference scoring, with K and seed written to the run record first; (ii) dedup on exact CDR-H3 sequence string identity with removals recorded; (iii) shortlist ordering solely by the design method's own emitted score, ties broken by deterministic generation order; native CDR-H3 sequence/structure, interface metrics or antigen-contact scores against the native complex are barred from ordering (leakage control); (iv) exclusion taxonomy: protected-region edit, loop-length violation, disulfide disruption, clash, duplicate, generation failure - each with recorded reason; (v) K, rules and the ordered candidate list (CDR-H3 sequences + design scores) hashed into a freeze artifact before the evaluator runs. The numeric published K is NOT recoverable from the pinned repo or paper (CONTRIBUTING.md says only 'Write K files per complex'; no K constant in configs, trainer, or paper text).",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/metric_protocol_research_001.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/CONTRIBUTING.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/cfg_mean.yaml",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/cfg_raad.yaml",
+        "https://arxiv.org/html/2603.13431v3"
+      ],
+      "uncertainty": "K-mismatch caveat applies to any delta vs published best-of-K values; MAIN's K choice is legal for internal runs but must be recorded and the caveat carried into benchmark_comparison.csv.",
+      "severity": "info",
+      "next_action": "MAIN freezes K + seed + ordered candidate list and hashes the freeze artifact before scoring."
+    },
+    {
+      "finding_id": "BM-008",
+      "affected_stages": [
+        "benchmark_comparison",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "claim": "Scope-matched comparison plan: compare on the feasibility-filtered target subset (pending from antigen researcher) with the same frozen K and per-metric best-of-K rule, model-ranked top-1 always reported separately. Because published values aggregate the full 292-complex epitope-group test set, EVERY delta vs published mean+/-sd on a filtered subset must be labeled scope-mismatched context, not matched improvement evidence; per-target z-scores vs (mean, sd) are context only; missing subset values are never zeros; best-of-K is per-metric optimum across K designs (not one selected candidate), matching build_leaderboard.py.",
+      "basis": "source_reported",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_010_chimera_epitope_conditioned_cdr_design/reference.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/build_leaderboard.py",
+        "https://arxiv.org/html/2603.13431v3"
+      ],
+      "uncertainty": "Subset composition not yet final (depends on the antigen researcher's feasibility filter); comparison scope cannot be closed until that input arrives.",
+      "severity": "info",
+      "next_action": "MAIN obtains the filtered subset list from the coordinator, then executes the comparison with mandatory scope-mismatch labels."
+    },
+    {
+      "finding_id": "BM-009",
+      "affected_stages": [
+        "design_generation",
+        "benchmark_execution",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "claim": "Risk controls frozen (protocol section 5): native-reference leakage controlled by evaluator-only custody of native CDR-H3 plus the pre-scoring freeze audit; protected-region verification (framework both chains + full VL identical to reference, disulfide Cys preserved, differences confined to CDR-H3 mask); single evaluator invocation over all candidates with identical cutoffs/construction; length-changing designs receive sequence metrics only and are excluded from RMSD/Fnat/DockQ/epitope with recorded reasons; reimplementations (if pinned code cannot run) must be validated against retained source copies + sample_data and labeled 'reimplementation, validated'.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/metric_protocol_research_001.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/chimera_utils.py"
+      ],
+      "uncertainty": "Reimplementation parity can only be asserted after MAIN actually validates against sample_data; until then fallback outputs remain labeled unverified.",
+      "severity": "info",
+      "next_action": "MAIN applies controls during execution; result reviewer audits the freeze artifact and exclusion log."
+    },
+    {
+      "finding_id": "BM-010",
+      "affected_stages": [
+        "design_generation",
+        "evaluation"
+      ],
+      "owner": "MAIN",
+      "claim": "Design validity checks defined per task spec (protocol section 6, EP-10..EP-13): protected edits; CDR-H3 loop length within declared limits AND equal to native for comparator metrics plus canonical closure sanity; steric clash criterion (task-local addition, absent from source repo) = FAIL if any non-hydrogen heavy-atom pair < 2.0 A between antibody and antigen or within the designed structure, excluding same-residue and sequentially adjacent pairs; exact-sequence dedup; edit scope confined to declared CDR-H3 mask. The clash check is explicitly labeled a task-spec addition because the source pipeline uses only CA 8 A residue contacts.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_010_chimera_epitope_conditioned_cdr_design.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/metric_protocol_research_001.md"
+      ],
+      "uncertainty": "2.0 A threshold is a task-local convention chosen to be checkable and strict; it is not a published CHIMERA-Bench criterion and must not be presented as one.",
+      "severity": "info",
+      "next_action": "MAIN implements EP-10..EP-13 as validity gates feeding the exclusion log."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/metric_protocol_research_001.md",
+      "sha256": "10e785d203342df3acd11199095fa15a3464af8950df42e6a8ba2a1a97a692e6"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/metrics.py",
+      "sha256": "38e1afee749dd98b827d76e0e492c6f4489e97e047bb3d8247719b6efe60e8fd"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/evaluate.py",
+      "sha256": "6701358342e47dbab9071b8e4e3468ad0dd3c2b5cf02997f4f81f9ccd1095942"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/chimera_utils.py",
+      "sha256": "bc08a577e8b4c38bb66662ce9fbe90dc5c74404a5a6f43082aed72a36ba2332e"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/mean_chimera_evaluate.py",
+      "sha256": "302e898aa943ddf1666db8c4a0ac2b3069204278e9faff26d55aafeb27076842"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/mean_trainer.py",
+      "sha256": "57c4075f2c551f71688e02ec03cdd06d795b4ec7f5be6a3f05d2987422da307b"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/shared_config.yaml",
+      "sha256": "ba1958090e0c5f1b93e60761adca0fd970c5bf0e830a5affc962af2753777a40"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/cfg_mean.yaml",
+      "sha256": "5c8df09ea9218ed56a0a5f4af6fc31b1e6351bf3c5976141361df5294d0d273b"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/cfg_raad.yaml",
+      "sha256": "f6a13a5bd1683498ffb6768f29a198137e1eab5baf620e90bdc498d4f3b4303e"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/CONTRIBUTING.md",
+      "sha256": "aaa92ef3a9b936a2ca834ca2bc7af1ab4bba7a2834cf7a3032fa804310f36300"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/mean_results.csv",
+      "sha256": "ffc813270da9ce8e270d86c4bc14bc99069ea755907887ccde09cb1b67c84045"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/raad_results.csv",
+      "sha256": "8a1e1d77a3c8e6ea4ada1f9a6bde67c432aa890bf199224e39fd7c985c8fc10e"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/build_leaderboard.py",
+      "sha256": "695737c2a6b5a7cbd221218da7234a9915efdae183e9dc373238a2c72b22cc2a"
+    }
+  ],
+  "blockers": [
+    {
+      "stage": "benchmark_comparison",
+      "reason": "Feasibility-filtered target subset from the antigen researcher is not yet supplied, so the executed comparison scope (and subset-size caveat values) cannot be finalized; protocol itself is complete.",
+      "owner": "monoclonal-research-coordinator",
+      "next_action": "Coordinator forwards the antigen researcher's filtered subset list to MAIN before benchmark_comparison.csv is assembled."
+    }
+  ],
+  "next_action": "MAIN: (1) obtain filtered subset from coordinator; (2) freeze K, seed, ordered candidate list + hash (protocol s3) before any native-reference scoring; (3) execute EP-01..EP-13 per research/benchmark/metric_protocol_research_001.md using the pinned baselines-harness definitions (CA-CA 8.0 A, IMGT masks, harness path - not library-CLI full-sequence AAR, not dev CSVs), or a validated labeled reimplementation; (4) assemble benchmark_comparison.csv with mandatory scope-mismatch and K-mismatch caveats and model-ranked top-1 reported separately."
+}

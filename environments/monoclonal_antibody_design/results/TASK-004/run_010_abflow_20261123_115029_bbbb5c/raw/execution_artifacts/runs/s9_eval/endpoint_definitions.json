@@ -1,0 +1,134 @@
+{
+ "frozen_utc": "2026-11-26T05:34:27.665020+00:00",
+ "status": "PRE-OUTCOME FROZEN \u2014 no candidate metrics inspected before this record",
+ "plan_sha256": "d4b7e56b5180b18477fd324b2ca83cf9efbdc1f238bcac314712423a42724fbd",
+ "endpoints": [
+  {
+   "id": "EP1_AAR",
+   "required": true,
+   "definition": {
+    "metric": "AAR over 19 masked H3 positions",
+    "region": "chain C IMGT 105-117 incl icodes",
+    "protocol": "position-wise, /19, no cyclic matching"
+   },
+   "control_id": "native_reference"
+  },
+  {
+   "id": "EP2_CAAR",
+   "required": true,
+   "definition": {
+    "metric": "CAAR over native H3 contacts",
+    "region": "min heavy-atom dist <6.6 A to antigen",
+    "protocol": "contact set from native computed once; 12 positions"
+   },
+   "control_id": "native_reference"
+  },
+  {
+   "id": "EP3a",
+   "required": true,
+   "definition": {
+    "metric": "whole-Fv in-place CA RMSD",
+    "region": "C+B CA, complex frame",
+    "protocol": "no superposition (released-evaluator variant)"
+   },
+   "control_id": "native_reference"
+  },
+  {
+   "id": "EP3b",
+   "required": true,
+   "definition": {
+    "metric": "RMSD complex @H3-align",
+    "region": "whole complex C+B+A CA",
+    "protocol": "Kabsch on H3 CA then complex RMSD (Sec5.2 variant, fresh impl)"
+   },
+   "control_id": "native_reference"
+  },
+  {
+   "id": "EP3c",
+   "required": true,
+   "definition": {
+    "metric": "H3 in-place CA RMSD",
+    "region": "19-res H3 CA",
+    "protocol": "no Kabsch (AppC variant)"
+   },
+   "control_id": "native_reference"
+  },
+  {
+   "id": "EP4_TM",
+   "required": true,
+   "definition": {
+    "metric": "TM-score Fv",
+    "region": "merged C+B CA",
+    "protocol": "optimal superposition 0-1 normalized"
+   },
+   "control_id": "native_reference"
+  },
+  {
+   "id": "EP5_allatom",
+   "required": true,
+   "definition": {
+    "metric": "lDDT all-atom",
+    "region": "Fv all atoms, superposition-free",
+    "protocol": "lddt -x binary (abflow_benchmark), radius pinned PRE-outcome at 15 A; distinct from prior bb 0.6668"
+   },
+   "control_id": "native_reference"
+  },
+  {
+   "id": "EP6_DockQ",
+   "required": true,
+   "definition": {
+    "metric": "DockQ v1 cdrh3-only",
+    "region": "antigen A vs H3 pseudo-chain",
+    "protocol": "bundled DockQ.py c89dd07e, bak_dockq.py form; failures record+exclude; v2 unavailable"
+   },
+   "control_id": "native_reference"
+  },
+  {
+   "id": "EP7_contacts_clashes",
+   "required": true,
+   "definition": {
+    "metric": "interface contacts + clashes",
+    "region": "H3 vs antigen A heavy atoms",
+    "protocol": "contacts <6.6 A; clashes <2.0 A with denominators; explicit declared script"
+   },
+   "control_id": "native_reference"
+  },
+  {
+   "id": "EP8_constraint",
+   "required": true,
+   "definition": {
+    "metric": "constraint compliance",
+    "region": "candidate vs masked input",
+    "protocol": "out-of-window edits=0; anchors intact; 126-res VH; L4F/N5D preserved"
+   },
+   "control_id": "masked_input"
+  },
+  {
+   "id": "EP9_integrity",
+   "required": true,
+   "definition": {
+    "metric": "evidence integrity",
+    "region": "freeze manifest + exposure",
+    "protocol": "32 frozen seqs, hashes, public-reference exposure, single-case framing"
+   },
+   "control_id": "freeze_manifest"
+  }
+ ],
+ "decisions": {
+  "lddt_radius_A": 15,
+  "lddt_mode": "all-atom (-x), distinct from prior backbone-only 0.6668",
+  "DockQ_version": "v1-lineage bundled DockQ.py sha c89dd07e, cdrh3-only (bak_dockq.py form); v2 not installed -> UNAVAILABLE",
+  "clash_cutoff_A": 2.0,
+  "contact_cutoff_A": 6.6,
+  "RMSD_variants": "EP3a/EP3b/EP3c kept separate; Table1/Table2 never merged",
+  "missing_policy": "UNAVAILABLE as string, never zero; record+exclude DockQ failures",
+  "comparison": "single 5BV7 case vs 60-case aggregates = context bands only; no reproduction claim",
+  "no_leak": "no native H3 sequence/coordinates/pose in generation; public-reference exposure recorded honestly"
+ },
+ "source_hashes": {
+  "cal_metrics.py": "7c4413ee",
+  "DockQ.py": "c89dd07e",
+  "lddt.py": "717ff50d",
+  "complex_structure_prediction.ckpt": "e079d3cf"
+ }
+}

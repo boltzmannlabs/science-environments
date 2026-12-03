@@ -1,0 +1,134 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_001_her2_trastuzumab_interaction_optimization",
+  "run_id": "run_002_igdesign_codesign",
+  "phase": "result_review",
+  "worker": "monoclonal-evidence-reviewer-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "native_run_id": "sa-0-a77d06e1",
+  "findings": [
+    {
+      "finding_id": "FRR-001",
+      "affected_stages": ["S9_publish_env_package"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "claim": "Frozen report.md (sha256 62cfe3e2...) Interpretation still reads: 'Four candidates (D-008, D-001, D-004, D-006) improve both mean Prodigy dG and pair ipTM over the reference.' Independently recomputed from her2_results/metrics.json: mean pair ipTM = (VH-HER2 + VL-HER2)/2 gives D-008 0.480187 vs reference true mean 0.542403 (delta -0.0622; published -0.0606 uses VH-only basis 0.5408). D-008 therefore improves mean dG only and NOT pair ipTM. Only D-001 (+0.1592), D-004 (+0.1198) and D-006 (+0.1025) improve both. The published tables carry correct per-candidate values; the error is confined to report.md interpretation prose. Cross-references RR2-001, independently re-derived here (not copied). The frozen file was intentionally not edited in place; MAIN recorded an additive erratum in RR2_dispositions.md, so the incorrect sentence remains live in the frozen artifact.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_002_igdesign_codesign/report.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_002_igdesign_codesign/her2_results/metrics.json",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task1_subagent/execution/result_review/RR2_dispositions.md"
+      ],
+      "uncertainty": "Prediction-discordance interpretation, not a measurement error; no gate, rank or numeric value changes. Any future reuse of report.md interpretation prose must carry the three-candidate correction.",
+      "next_action": "MAIN retains the additive erratum as the durable correction; do not silently in-place edit the frozen report.md. If republishing, emit a new versioned report with the corrected sentence."
+    },
+    {
+      "finding_id": "FRR-002",
+      "affected_stages": ["S8_benchmark_shortlist_bundle"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "claim": "Reference 'mean pair ipTM' used for all delta_iptm_vs_reference values is the VH-HER2-only record 0.540822, not the true VH/VL mean (0.540822 + 0.543985)/2 = 0.542403. Independently verified all 8 published candidate deltas match delta-vs-VH-only to 4 decimal places, while delta-vs-true-mean is uniformly 0.0016 lower. The bias is uniform across candidates, so ranking (dG is the frozen rank key, ipTM tie-break only, no ties) and the gate are unchanged. Cross-references RR2-002, independently recomputed here.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_002_igdesign_codesign/her2_results/metrics.json",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_002_igdesign_codesign/her2_results/shortlist.csv",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_002_igdesign_codesign/raw/metrics_confidence_energy.json"
+      ],
+      "uncertainty": "Effect bounded at 0.0016 on the reference basis; no ranking or gate consequence. Exact pipeline rationale for choosing VH-only basis is not documented in the read code.",
+      "next_action": "MAIN keeps the RR2-002 basis note with the record; document reference VH 0.5408 / VL 0.5440 / mean 0.5424 on any reuse."
+    },
+    {
+      "finding_id": "FRR-003",
+      "affected_stages": ["S2_candidate_qc", "S8_benchmark_shortlist_bundle"],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "Provenance hashes in her2_results/metrics.json are amino-acid SEQUENCE hashes, not file hashes: reference VH_sha256 8b899870... and VL_sha256 54785c99... equal sha256 of the reference VH/VL sequence strings in designed_sequences.fasta; candidate pair_sha256 equals sha256('VH|VL') (independently confirmed for T001-D-001 = 43e32cc8... and T001-D-008 = 9b02246d...). A naive check against the Prodigy PDB files or trimer models does NOT reproduce them; that is expected, not a defect. File-level provenance hashes (1n8z PDB ed934d36..., mask_declaration 6ab7d38a..., task md 7705b662..., comparison md 26fa31b1..., s0 probe bad4a2ab...) DO match their on-disk files.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_002_igdesign_codesign/her2_results/metrics.json",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_002_igdesign_codesign/her2_results/designed_sequences.fasta",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_002_igdesign_codesign/inputs/1n8z_bac_complex.pdb"
+      ],
+      "uncertainty": "All digests recomputed independently with sha256; sequence-hash interpretation reproduces exactly for the two spot-checked candidates and the reference chains.",
+      "next_action": "None; documentation clarification only so future reviewers do not mis-flag sequence hashes as file-hash mismatches."
+    },
+    {
+      "finding_id": "FRR-004",
+      "affected_stages": ["S0_prep_freeze", "S1_generate_igdesign", "S2_candidate_qc", "S3_ev0_reference_lane", "S5_structure_candidates", "S6_confidence_energy", "S7_retention_geometry", "S8_benchmark_shortlist_bundle", "S9_publish_env_package"],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "Versioned closure ledger verified read-only: meta['plan'] bytes sha256 = 2d53c9e9554be4bc8e8fe2fe024cee6ed03354faf67bd397cafa4f758897289e, an exact match to the frozen plan_sha256; task_sha256 7705b662... matches. Stages: 9 completed (S0,S1,S2,S6,S7,S8,S9 plus v2-replaced S3/S5), with original S3/S5 left in blocked state and superseded by completed S3_ev0_reference_lane_v2 / S5_structure_candidates_v2. Five research returns carry authentic fresh native receipt IDs: sa-0-95a5888e (antigen-researcher-v2), sa-0-20052eb1 (tool-scout-v2), sa-0-58f68669 (benchmark-analyst), sa-0-3106166c (workflow-scientist-v2), sa-0-3f0a7c5d (preflight reviewer) - the three re-attributed returns match the assignment. Rebuilt ledger sha256 f23b4b4e1511dae4109b3c0a88c5f08d6a524116bb33a376a1b4f109b3a2b338; original ledger and its backup are byte-identical at 8d6d1f3edade5a0d29d6e765d551c6d124c75c30d50a0be4d1c219faf596f609.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task1_subagent/execution/execution_closure_v2/.execution/ledger.sqlite3",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task1_subagent/execution/.execution/ledger.sqlite3",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task1_subagent/execution/.execution/backups/ledger.sqlite3.before_return_key_migration_20261125T1205Z"
+      ],
+      "uncertainty": "Read-only sqlite/sha256 readout; no official verify_handoff.py validation run (reviewer constraint), left to MAIN at closure.",
+      "next_action": "MAIN performs official handoff validation and controller closure using this ledger."
+    },
+    {
+      "finding_id": "FRR-005",
+      "affected_stages": ["S9_publish_env_package"],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "The frozen benchmark comparison.md with sha256 prefix 9b95589a resolves to full hash 9b95589a5d1c490c00dc803df656db342040a59e60399baa5c3d04edc8d82267, present in two byte-identical copies under new_agent_scienece_env (antibody_design and science-environments/.../antibody_design benchmark trees); it includes the run_002 additive section and preserves run_001 content. The research_artifacts comparison.md (26fa31b102be8728...) is the pre-addition original referenced by metrics.json preparation_ids and is intentionally a different file. No defect.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_001_her2_trastuzumab_interaction_optimization/comparison.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task1_subagent/execution/execution_closure_v2/research_artifacts/26fa31b102be8728_comparison.md"
+      ],
+      "uncertainty": "None; hashes computed independently over the full tree.",
+      "next_action": "None."
+    },
+    {
+      "finding_id": "FRR-006",
+      "affected_stages": ["S6_confidence_energy", "S7_retention_geometry", "S8_benchmark_shortlist_bundle"],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "Independently confirmed the frozen result facts: mean dG deltas and rank key (D-008 -9.30 / -0.75; D-001 -9.10 / -0.55; D-004 clash-free 0 clashes); 7/8 PASS with T001-D-003 excluded solely on 4 clashes > 3 (retention passed); all shortlist joins consistent across metrics.json, shortlist.csv and raw confidence/retention JSON; REU firewall intact (zero REU in new-result fields; REU only in 4 R2 rows, 1 R3 declaration and descriptive report.md prose); benchmark_comparison.csv = 90 R1 + 4 R2 + 1 R3 + 2 R4 = 97 rows; sequence integrity: 8 pairs + reference, VH 120 / VL 107, zero out-of-mask edits, zero new Cys, disulfides H22/H96/L23/L88 intact. Known limitations remain explicitly disclosed and unresolved (metric-D pose RMSD confound with retention gated on contact sets; StaB-ddG not run, sign blocker B2; humanness unresolved; Mol_Probity/tm_align not run; computational-only completion).",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_002_igdesign_codesign/her2_results/metrics.json",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_002_igdesign_codesign/her2_results/shortlist.csv",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_002_igdesign_codesign/benchmark_comparison.csv",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_002_igdesign_codesign/her2_results/designed_sequences.fasta"
+      ],
+      "uncertainty": "All checks are recomputation from frozen artifacts, not new scientific measurement; computational predictions are not experimental affinity.",
+      "next_action": "None; preserve disclosed limitations in the durable record."
+    },
+    {
+      "finding_id": "FRR-007",
+      "affected_stages": ["S8_benchmark_shortlist_bundle"],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "derived_Kd_M fields of 0.0 / 1e-06 are rounding of exp(dG/RT) (R=0.0019872041, T=298.15 K), explicitly labelled DERIVED in metric_definitions; they are not missing values encoded as zeros and do not violate the 'blanks never zeros' firewall (which concerns published-value contamination of new-result fields).",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_002_igdesign_codesign/her2_results/metrics.json"
+      ],
+      "uncertainty": "exp(dG/RT) at dG ~ -9 kcal/mol is ~2.5e-7 and rounds to 0.0 at published precision; no gate or rank depends on these derived values.",
+      "next_action": "None."
+    }
+  ],
+  "artifacts": [
+    {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_002_igdesign_codesign/run.json", "sha256": "aa11240cca19f7a93b5fea17854cc68765f247890fdde31a41212d64a9afcde0"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_002_igdesign_codesign/her2_results/metrics.json", "sha256": "47675f1ba6588fca15b54d6f5bf9ab4827568f47dd44d0bd1f590cd6b0e2ec8c"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_002_igdesign_codesign/her2_results/shortlist.csv", "sha256": "70b81d0bdf3aae0b5443f331c252d9ac5d32482c6efd8eff7dbc6dbdfdf729b2"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_002_igdesign_codesign/her2_results/benchmark_comparison.csv", "sha256": "ec42d3faa3d9b9bbd82b18f4906dc3332bdd77cf8b3cb591ee078a22e3cdcd02"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_002_igdesign_codesign/her2_results/report.md", "sha256": "62cfe3e20fe8226a2598e9b59a9313c6fffc93d0fe87b0ff5ec3c13294053625"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_002_igdesign_codesign/her2_results/designed_sequences.fasta", "sha256": "52e082596ae3471ca66c6f59f4c8525cad695e48aee78278edebd71e129d7262"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_002_igdesign_codesign/metrics.csv", "sha256": "20905ebc4ea54a5260a79c1c3b8b3111b0df4c6e6a6220dab5e266e27fbaa7fa"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_002_igdesign_codesign/raw/metrics_confidence_energy.json", "sha256": "18e584bcfc97d82e560a22d33662df7852a29d6e5889743bd60960a649a69581"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_002_igdesign_codesign/raw/metrics_retention_geometry.json", "sha256": "18008be7ed9a54380438ec4422b8a9dd499ffe44e4afe2e3be344bec8f1254a6"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_002_igdesign_codesign/inputs/execution_records/full_config.json", "sha256": "7f35cfb4bcec5ab4ed5028c985288f67fe8ebd07bf79f69d78500416fa5fdae7"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_001_her2_trastuzumab_interaction_optimization/comparison.md", "sha256": "9b95589a5d1c490c00dc803df656db342040a59e60399baa5c3d04edc8d82267"},
+    {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task1_subagent/execution/execution_closure_v2/.execution/ledger.sqlite3", "sha256": "f23b4b4e1511dae4109b3c0a88c5f08d6a524116bb33a376a1b4f109b3a2b338"},
+    {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task1_subagent/execution/.execution/ledger.sqlite3", "sha256": "8d6d1f3edade5a0d29d6e765d551c6d124c75c30d50a0be4d1c219faf596f609"},
+    {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task1_subagent/execution/.execution/backups/ledger.sqlite3.before_return_key_migration_20261125T1205Z", "sha256": "8d6d1f3edade5a0d29d6e765d551c6d124c75c30d50a0be4d1c219faf596f609"},
+    {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task1_subagent/execution/result_review/RR2_dispositions.md", "sha256": "84ac381a664e586372446e9abf87738fd73c9d1bd6cf512b5bd1d0f729780c07"}
+  ],
+  "blockers": [],
+  "next_action": "MAIN: record dispositions for FRR-001 (report.md 'Four candidates' sentence remains factually wrong for D-008; additive erratum already logged in RR2_dispositions.md, do not in-place edit frozen file) and FRR-002 (reference ipTM basis documentation note). No scientific correction, rerun or frozen-artifact change is required by this independent review; the two warnings are interpretation/documentation only and do not block computational completion. Preserve the disclosed limitations. Proceed to official handoff validation and controller closure."
+}

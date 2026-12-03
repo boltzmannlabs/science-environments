@@ -1,0 +1,177 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_012_acvr2b_igdesign_cdr_redesign",
+  "run_id": "sa-0-ffd3256c",
+  "native_run_id": "sa-0-ffd3256c",
+  "parent_native_run_id": "sa-0-38f51667",
+  "phase": "research",
+  "worker": "monoclonal-evidence-reviewer-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "reviewer-v2/hash-verification-all-match",
+      "affected_stages": ["preflight_review", "execution_readiness"],
+      "owner": "monoclonal-evidence-reviewer-v2",
+      "severity": "info",
+      "claim": "All 10 declared hashes independently recomputed and MATCH: four leaf records (antigen-researcher-v2 86e6463a..., antibody-tool-scout-v2 c14c7872..., monoclonal-benchmark-analyst 3ba565a0..., antibody-workflow-scientist-v2 c3a1abff...), three supporting artifacts (5ngv_verification.json d98227f3..., benchmark_protocol_task_012.md fc5886dc..., workflow_portfolio_task_012.md e70fc276...), and both task inputs (Bimagrumab-ACVR2B.csv 5775fdfa..., 5ngv.pdb c3ad6c80...) — plus RESEARCH_ASSIGNMENT.md 3130ca7f... recomputed and equal to the antigen leaf's in-record declaration.",
+      "basis": "artifact_observed",
+      "sources": ["/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/research/records/monoclonal-evidence-reviewer-v2_audit_evidence.json"],
+      "uncertainty": "None for hash identity; recomputed once at audit time 2026-11-24.",
+      "next_action": "MAIN anchors SN0 on these verified values."
+    },
+    {
+      "finding_id": "reviewer-v2/schema-spotcheck-pass",
+      "affected_stages": ["preflight_review"],
+      "owner": "monoclonal-evidence-reviewer-v2",
+      "severity": "info",
+      "claim": "All four leaf records pass schema spot-checks: schema_version=2.0, scientific_execution_performed=false, task_id correct, every finding carries finding_id + non-empty unique affected_stages + owner, no duplicate finding_ids, correct parent sa-0-38f51667, status=completed. No affinity assertions found in any claim (KD appears only in the unit-conflict warning and exclusion rules).",
+      "basis": "artifact_observed",
+      "sources": ["research/records/antigen-researcher-v2_record.json", "research/records/antibody-tool-scout-v2_record.json", "research/records/monoclonal-benchmark-analyst_record.json", "research/records/antibody-workflow-scientist-v2_record.json", "research/records/monoclonal-evidence-reviewer-v2_audit_evidence.json"],
+      "uncertainty": "Spot-check programmatic, not full JSON-Schema validation of leaf records (schema file not supplied in this dispatch); structural essentials verified."
+    },
+    {
+      "finding_id": "reviewer-v2/identity-recomputation-independent",
+      "affected_stages": ["preflight_review", "execution_readiness", "result_analysis"],
+      "owner": "monoclonal-evidence-reviewer-v2",
+      "severity": "info",
+      "claim": "Independent re-derivation from inputs/5ngv.pdb ATOM records (standard residues, first altLoc) confirms the full chain map (H 113 aa resnum 2-114 gapless; L 111 aa 2-112 gapless; A 93 aa 25-117 gapless) and all three CDR windows in-chain at 0-based 24-31/49-56/95-102 = GYTFTSSY/INPVSGST/ARGGWFDY, with resnum=index+2 verified at every window edge (26-33/51-58/97-104) and VL sequence byte-identical to the antigen leaf's verification artifact. Independent CSV parse confirms: 212 data rows = 145 IF + 66 SAbDab + 1 Positive Control; HCDR3 scope 143 (77 IF + 66 SAbDab), HCDR123 68 (all IF); all 20 quoted positive-control scRMSD values match CSV row 2 exactly (0 mismatches at 5e-5 tolerance).",
+      "basis": "artifact_observed",
+      "sources": ["inputs/5ngv.pdb", "inputs/Bimagrumab-ACVR2B.csv", "research/records/antigen-researcher-v2_5ngv_verification.json", "research/records/monoclonal-evidence-reviewer-v2_audit_evidence.json"],
+      "uncertainty": "scRMSD values are source-reported released measurements verified at transcription level only, not recomputed."
+    },
+    {
+      "finding_id": "reviewer-v2/cross-record-consistency-confirmed",
+      "affected_stages": ["preflight_review", "workflow_design"],
+      "owner": "monoclonal-evidence-reviewer-v2",
+      "severity": "info",
+      "claim": "Cross-record consistency holds with no contradictions: identical chain map, CDR indices/strings and input hashes across antigen leaf, protocol §0, portfolio §0 and workflow-scientist graphs; AntiBMPNN mask-encoding candidates consistent everywhere (seq-index reading H3 96-103 vs PDB-resnum reading 97-104, differing by exactly one since chain H starts at resnum 2 — both verified arithmetically correct as candidate encodings); scRMSD comparability rules identical between protocol §3 and portfolio §6 (six conditions, cross-predictor rows context-only); VL-protection and framework-protection statements consistent across all records.",
+      "basis": "artifact_observed",
+      "sources": ["research/records/antigen-researcher-v2_5ngv_verification.json", "research/protocols/benchmark_protocol_task_012.md", "research/portfolio/workflow_portfolio_task_012.md", "research/records/antibody-workflow-scientist-v2_record.json", "research/records/antibody-tool-scout-v2_record.json"],
+      "uncertainty": "Consistency verified at declared-fact level; the scout's IgDesign repo/ckpt/env observations were not re-inspected in this audit (single-source, artifact-cited)."
+    },
+    {
+      "finding_id": "reviewer-v2/scout-single-source-observations",
+      "affected_stages": ["preflight_review", "execution_readiness"],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "EVIDENCE-BASIS GAP (not a contradiction): the scout's repo-state, ckpt-presence and env observations (dirty tree at pinned rev 70431eef, both holdout ckpts on disk with igmpnn ckpt sha 5ead311d..., modified predict.py CLI, import gap requiring sys.path wrapper) rest solely on the scout's record with cited but reviewer-unverified paths outside the task root; the 11.5 GB igdesign ckpt sha256 was explicitly not computed by the scout. The two contract-active claims (AntiBMPNN, Boltz2) WERE independently re-verified by this audit against the installed tool-contracts.v1.json (both status=active, 130 tools listed, contracts file sha 06987e8c...) and the tool-catalog sidecar hash 2b04f98c... matches the scout's declaration.",
+      "basis": "artifact_observed",
+      "sources": ["/home/boltzmann10/.sci/installs/5e04752af021f2a7/environments/0e455678de25453da64d919392205c35/workspace/plugins/boltzmann/skills/boltzmann-tools/references/tool-contracts.v1.json", "research/tool_catalog.json", "research/tool_catalog.main_session.json"],
+      "uncertainty": "Repo/ckpt/env facts remain single-source until MAIN's SN1 qualification run, which is already a mandatory portfolio node; hashing the 11.5 GB ckpt at SN1 closes the last provenance gap (C6 requires it).",
+      "next_action": "MAIN's SN1 qualification (already planned) doubles as independent confirmation; record igdesign ckpt sha256 in run.json per C6."
+    },
+    {
+      "finding_id": "reviewer-v2/readiness-verdict-per-cell",
+      "affected_stages": ["execution_readiness"],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "Per-cell readiness: WF-A (HCDR3-only x IgDesign) READY-WITH-CONDITIONS — inputs/config/wrapper/ckpt/env all evidenced; conditions: resolve n=100 knob mapping before seed freeze, SN1 qualification. WF-B (HCDR123 x IgDesign) READY-WITH-CONDITIONS — same two conditions, GPU-serialized after WF-A. WF-C (HCDR3-only x AntiBMPNN) READY-WITH-CONDITIONS — contract active (independently verified) but service unprobed; SN2 mask gate MANDATORY before any submission; no documented seed field (C6-partial via payload hash + job id). WF-D (HCDR123 x AntiBMPNN) READY-WITH-CONDITIONS — as WF-C plus the three-span union must be validated in the SN2 gate, not just HCDR3.",
+      "basis": "interpretation",
+      "sources": ["research/portfolio/workflow_portfolio_task_012.md", "research/records/antibody-tool-scout-v2_record.json", "research/records/monoclonal-benchmark-analyst_record.json", "research/records/monoclonal-evidence-reviewer-v2_audit_evidence.json"],
+      "uncertainty": "No cell is NOT-READY: all four have complete input identity, explicit scope control and compatible alternatives (local/remote twins); remote-cell service availability remains an execution-time fact.",
+      "next_action": "MAIN runs Phase 0/1 (SN0-SN4) then Phase 2 generation per portfolio §7."
+    },
+    {
+      "finding_id": "reviewer-v2/readiness-verdict-per-node",
+      "affected_stages": ["preflight_review", "execution_readiness"],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "Per-shared-node readiness: SN0 READY (hashes verified by this audit — trivial re-run). SN1 READY-WITH-CONDITIONS (wrapper precedent + config recovery from git HEAD evidenced; qualification run pending; igdesign ckpt sha256 to be recorded). SN2 READY-WITH-CONDITIONS (gate is itself the condition — probe design specified, task_014 mask_gate_results.json precedent exists; neither encoding pre-validated). SN3 READY (pure CPU harness authoring from protocol definitions; no external dependency). SN4 READY-WITH-CONDITIONS (Boltz2 contract active verified; native-control execution and tripwire outcome are runtime facts).",
+      "basis": "interpretation",
+      "sources": ["research/portfolio/workflow_portfolio_task_012.md §1", "research/protocols/benchmark_protocol_task_012.md", "research/records/monoclonal-evidence-reviewer-v2_audit_evidence.json"],
+      "uncertainty": "SN1/SN4 outcomes and SN2 encoding resolution are execution-time facts that no research-phase audit can establish."
+    },
+    {
+      "finding_id": "reviewer-v2/blocker-scoping-confirmed",
+      "affected_stages": ["execution_readiness", "result_analysis"],
+      "owner": "monoclonal-evidence-reviewer-v2",
+      "severity": "info",
+      "claim": "Blocker scoping is CORRECT as carried: (1) IgDesign n=100 knob mapping = EXECUTION-GATING for BO100 endpoints of WF-A/WF-B (must be resolved before seed freezing; 1-shot unaffected) — correctly staged execution_readiness by both scout-derived graph nodes and portfolio §10.1; (2) AntiBMPNN mask encoding + absent seed field = EXECUTION-GATING for WF-C/WF-D submissions (SN2 mandatory predecessor; seed absence is a reporting caveat, not a stopper) — correctly staged execution_readiness (§10.2); (3) holdout provenance = INTERPRETATION-ONLY (conditions AAR/scRMSD magnitude interpretation of IgDesign cells; does not gate execution structure) — correctly staged result_analysis (§10.3, bench-analyst finding owner MAIN). No mis-staged blocker found.",
+      "basis": "interpretation",
+      "sources": ["research/portfolio/workflow_portfolio_task_012.md §10", "research/records/monoclonal-benchmark-analyst_record.json (bench-analyst/holdout-provenance-unverified)", "research/records/antibody-workflow-scientist-v2_record.json (wflow-sci-v2/igdesign-sample-knob-mapping-unresolved, wflow-sci-v2/antibmpnn-mask-and-seed-blocking)"],
+      "uncertainty": "Scoping is a judgment on correctly-carried evidence; the underlying facts (knob mapping, mask semantics, holdout split) remain unverified until the gated execution steps run."
+    },
+    {
+      "finding_id": "reviewer-v2/portfolio-no-loss-consolidation",
+      "affected_stages": ["preflight_review", "workflow_design"],
+      "owner": "monoclonal-evidence-reviewer-v2",
+      "severity": "info",
+      "claim": "No lossy or unsupported consolidation detected in the portfolio relative to the leaf records: all five roles' consequential findings are either carried into graph nodes/shared nodes (mask encodings, knob-mapping blocker, comparability rules, KD exclusion, wrapper pattern, holdout condition) or explicitly resolved with stated rationale (bench R5 vs scout catalog: released-predictor endpoints stay source_reported, never substituted — portfolio §9). Portfolio adds structure (SN0-SN4, phase order, 39-prediction Boltz2 budget) without contradicting or silently dropping any leaf finding.",
+      "basis": "artifact_observed",
+      "sources": ["research/portfolio/workflow_portfolio_task_012.md", "research/records/antigen-researcher-v2_record.json", "research/records/antibody-tool-scout-v2_record.json", "research/records/monoclonal-benchmark-analyst_record.json"],
+      "uncertainty": "Lossless check performed at consequential-finding level (45 leaf findings total), not per-sentence."
+    },
+    {
+      "finding_id": "reviewer-v2/path-spelling-variant-note",
+      "affected_stages": ["preflight_review"],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "Audit exception (transport-level, immaterial): the dispatch context spells the task root 'new_agent_scienence_env' (extra 'en') while the actual and record-declared root is '/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/'. All verified paths in this audit use the actual root; no record or artifact uses the misspelled variant.",
+      "basis": "artifact_observed",
+      "sources": ["research/records/monoclonal-evidence-reviewer-v2_audit_evidence.json", "research/portfolio/workflow_portfolio_task_012.md §0"],
+      "uncertainty": "None.",
+      "next_action": "MAIN uses the actual root path in all execution configs."
+    },
+    {
+      "finding_id": "reviewer-v2/igdesign-ckpt-sha-gap",
+      "affected_stages": ["execution_readiness"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "claim": "Only consequential evidence gap found: sha256 of the 11.5 GB igdesign_acvr2b_holdout.ckpt was never computed (scout declined for read-only economy; reviewer bounds audit to declared evidence). C6 provenance requires ckpt hashes in run.json, so this is a mandatory-at-execution measurement, not a research-phase defect. All other consequential claims (identity, contract actives, protocol definitions, CSV transcription) are artifact-backed.",
+      "basis": "interpretation",
+      "sources": ["research/records/antibody-tool-scout-v2_record.json (scout-v2/igdesign-ckpts-acvr2b-holdout)", "research/protocols/benchmark_protocol_task_012.md §4 C6"],
+      "uncertainty": "File identity currently rests on filename + size + README/download_ckpts.sh corroboration; a hash mismatch at SN1 would invalidate the holdout premise and reopen generator selection for WF-A/WF-B.",
+      "next_action": "MAIN computes and records igdesign_acvr2b_holdout.ckpt sha256 during SN1 qualification before generation."
+    },
+    {
+      "finding_id": "reviewer-v2/scrmsd-ensemble-columns-unquoted",
+      "affected_stages": ["result_analysis"],
+      "owner": "MAIN",
+      "severity": "info",
+      "claim": "Audit exception (completeness note): the released CSV also carries 15 Mean/Min/Max Ensemble scRMSD columns beyond the four predictors quoted in the records; the leaves and protocol do not cite them. This creates no inconsistency (no record quotes an ensemble value), and the comparability rules already confine released values to source_reported context rows, so ensemble columns are simply uncited released data outside the defined endpoint set.",
+      "basis": "artifact_observed",
+      "sources": ["inputs/Bimagrumab-ACVR2B.csv", "research/records/monoclonal-evidence-reviewer-v2_audit_evidence.json"],
+      "uncertainty": "None material; noted so MAIN does not mistake the four-predictor quote for the full released column set.",
+      "next_action": "No action required unless MAIN extends released-context reporting, in which case ensemble columns need their own scope labels."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/research/records/monoclonal-evidence-reviewer-v2_audit_evidence.json",
+      "sha256": "94e5fa6d0e3b0921567a11ca1d7c7cef68c7f8540b511889130b85ee0ccada6c"
+    }
+  ],
+  "blockers": [],
+  "child_returns": [
+    {
+      "worker": "antigen-researcher-v2",
+      "native_run_id": "sa-0-64213dca",
+      "status": "completed",
+      "record_path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/research/records/antigen-researcher-v2_record.json",
+      "sha256": "86e6463a847ec8daa53eb645e0a2f8bc04f0c8924ab9d5137d38430e591aaab0"
+    },
+    {
+      "worker": "antibody-tool-scout-v2",
+      "native_run_id": "sa-1-2b4e3cf4",
+      "status": "completed",
+      "record_path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/research/records/antibody-tool-scout-v2_record.json",
+      "sha256": "c14c787295e4f5bc0136223a8c84287942442c6ca789f75e65fb30de3be9cf96"
+    },
+    {
+      "worker": "monoclonal-benchmark-analyst",
+      "native_run_id": "sa-2-67f27c00",
+      "status": "completed",
+      "record_path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/research/records/monoclonal-benchmark-analyst_record.json",
+      "sha256": "3ba565a0f4d473060f0fceaa0650204bab55dae7ccbe222e85bd7d6b7b191640"
+    },
+    {
+      "worker": "antibody-workflow-scientist-v2",
+      "native_run_id": "sa-0-aad488aa",
+      "status": "completed",
+      "record_path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/research/records/antibody-workflow-scientist-v2_record.json",
+      "sha256": "c3a1abff333ad14cf639cf8875e7e00f8d8e4317b437500292a690e2403efded"
+    }
+  ],
+  "next_action": "Research phase is evidence-complete and internally consistent; MAIN proceeds to execution: run Phase 0/1 (SN0 re-hash, SN1 IgDesign env qualification incl. recording the 11.5 GB ckpt sha256, SN2 AntiBMPNN mask-encoding gate incl. the WF-D three-span union, SN3 CPU harness, SN4 Boltz2 native control) and resolve the two execution-gating blockers (IgDesign n=100 knob mapping from pinned-rev source + pilot row-count; frozen mask encoding) before any generation submission; holdout provenance stays interpretation-only conditioning of WF-A/WF-B result magnitudes."
+}

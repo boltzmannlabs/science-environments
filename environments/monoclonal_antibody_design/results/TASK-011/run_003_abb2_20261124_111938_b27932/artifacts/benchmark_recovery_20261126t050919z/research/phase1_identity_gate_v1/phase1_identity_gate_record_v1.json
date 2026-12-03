@@ -1,0 +1,146 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_011_il17a_igdesign_cdr_redesign",
+  "worker": "antigen-researcher-v2",
+  "phase": "phase1_primary_source_identity_gate",
+  "status": "completed",
+  "record_scope": "Research only. No model runs, job submissions, uploads, installs or ledger changes. Answers BM11-01/BM11-02 with primary sources and gives a feasibility decision for an exact IL-17A arm.",
+  "access_date": "2026-11-26",
+  "findings": [
+    {
+      "finding_id": "ANTIGEN.001",
+      "claim": "The released Afasevikumab-IL17A.csv (sha256 71aeb844...dd44, 179 rows) does NOT verify an IL-17A antigen. All 179 rows carry Target='IL17A' as an assay label; the CSV contains no PDB ID, chain ID, antigen sequence or construct. The pinned IgDesign README defines Target as 'the target screened against'. The file is genuine benchmark metadata, but the filename/label is not antigen verification (BM11-01).",
+      "evidence_basis": "Downloaded CSV from pinned AbSciBio/igdesign commit 70431eef0afa; computed sha256 = 71aeb8448410ddadd9ca65c126b7663399a5357eb51ffc80918c01071d24dd44 (matches benchmark reference.md). Parsed all 179 rows: Target label is IL17A in 179/179; columns list only CDR sequences, SPR binding counts and scRMSD values. Pinned README 'Surface Plasmon Resonance (SPR) Data' section: 'Target: The target screened against'. No structure/chain/construct field anywhere.",
+      "sources": [
+        "https://raw.githubusercontent.com/AbSciBio/igdesign/70431eef0afaf0496d7d84e22dfdc1980ec9e70e/data/Afasevikumab-IL17A.csv",
+        "https://github.com/AbSciBio/igdesign/tree/70431eef0afaf0496d7d84e22dfdc1980ec9e70e"
+      ],
+      "artifacts": [
+        "source_snapshots/Afasevikumab-IL17A.csv",
+        "source_snapshots/igdesign_PIN_README.txt"
+      ],
+      "uncertainty": "Verified from the exact hashed released file and pinned repo. The SPR assay itself was not re-executed; only the documented meaning of the label is claimed.",
+      "affected_stages": ["input_identity_gate", "benchmark_source_reconciliation"],
+      "owner": "antigen-researcher-v2",
+      "status": "supported"
+    },
+    {
+      "finding_id": "ANTIGEN.002",
+      "claim": "The IgDesign preprint's own Table 2 assigns the 'IL17A'/Afasevikumab benchmark system to PDB 6PPG with heavy chain B, light chain A and antigen chain G. Chain G is deposited Interleukin-17F (141 residues modeled, residues 9-130), not IL-17A. Hence the published benchmark's 'IL17A' label is a source-level mislabel/assay label; it never constituted structural IL-17A verification. The old executed science's use of chain F/G IL-17F matches the actual deposited structure.",
+      "evidence_basis": "IgDesign bioRxiv preprint (doi 10.1101/2023.12.08.570889), Table 2 row: 'IL17A | Afasevikumab | 6PPG | B | A | G'. Parsed 6PPG.cif downloaded from RCSB: _struct.title = 'Crystal structure of IL17FF bound to Fab fragments of MCAF5352A'; auth chain F/G start 'THR PHE SER MET LYS LEU ASP ILE GLY ILE ASN...' matching IL-17F UniProt Q96PD4 (mature chain 31-163); auth chains B/H start EVQLVESGGG... (Afasevikumab VH), A/L start EIVLTQSP... (VL). RCSB entity 1 = Interleukin-17F, chains A[auth F], F[auth G].",
+      "sources": [
+        "https://www.biorxiv.org/content/10.1101/2023.12.08.570889v2.full.pdf",
+        "https://www.rcsb.org/structure/6PPG",
+        "https://files.rcsb.org/download/6PPG.cif",
+        "https://rest.uniprot.org/uniprotkb/Q96PD4.fasta"
+      ],
+      "artifacts": ["source_snapshots/6PPG.cif"],
+      "uncertainty": "Direct from deposited coordinates and the preprint table. SPR binding to IL-17A in the paper's wet-lab assay may still be real because afasevikumab is genuinely dual-specific; that does not change which antigen is present in 6PPG.",
+      "affected_stages": ["input_identity_gate", "old_result_interpretation"],
+      "owner": "antigen-researcher-v2",
+      "status": "supported"
+    },
+    {
+      "finding_id": "ANTIGEN.003",
+      "claim": "6PPG is still the ONLY deposited afasevikumab/MCAF5352A antibody-antigen complex, and no newer IL-17A + afasevikumab experimental complex exists in the PDB as of 2026-11-26. The older 'only deposited structure' claim remains exhaustive.",
+      "evidence_basis": "RCSB Search API full_text 'MCAF5352A' -> total_count=1, result ['6PPG']; 95% identity sequence search with afasevikumab VH -> only 6PPG; 'IL17FF' -> only 6PPG. Thera-SAbDab Afasevikumab structural summary: '100% seqID Fv Structure 6ppg [Fvs: BA, HL]', '99% seqID Fv Structure None', '95-98% seqID Fv Structure None'. False-positive full-text hits for 'NI-1401' (9FMM, 9RVA) are ACE2/ligand structures, an abbreviation collision, not afasevikumab.",
+      "sources": [
+        "https://search.rcsb.org/rcsbsearch/v2/query (full_text MCAF5352A; sequence 95% VH; full_text IL17FF)",
+        "https://opig.stats.ox.ac.uk/webapps/sabdab-sabpred/therasabdab/therasummary/?INN=Afasevikumab",
+        "https://data.rcsb.org/rest/v1/core/entry/9fmm",
+        "https://data.rcsb.org/rest/v1/core/entry/9rva"
+      ],
+      "artifacts": ["source_snapshots/rcsb_mcaf5352a_query.json", "source_snapshots/therasab.html"],
+      "uncertainty": "RCSB rate-limited some free-text queries (afasevikumab, 'IL-17A AND MCAF5352A') with empty responses; those were not treated as negatives. The convergent MCAF5352A full-text and exact-VH sequence searches plus independent Thera-SAbDab coverage support the uniqueness claim. A source that deliberately withheld a structure could not be detected by these means.",
+      "affected_stages": ["input_identity_gate", "recovery_planning"],
+      "owner": "antigen-researcher-v2",
+      "status": "supported"
+    },
+    {
+      "finding_id": "ANTIGEN.004",
+      "claim": "NO exact IL-17A + Afasevikumab experimental (verified VH/VL) complex exists in the PDB. IL-17A antibody complexes do exist with OTHER antibodies (CAT-2200: 2VXS/8DY5/8DY1; secukinumab: 9SFX; HB0017: 7WKX; CJM112: 9SG0; netakimab VHH: 8B7W; engineered 11.003: 7Z2M), but none uses the afasevikumab VH/VL pair. Afasevikumab's 100%-identical Fv appears only with IL-17F in 6PPG.",
+      "evidence_basis": "RCSB PDB entries listed in sources, retrieved by web search and spot-checked via RCSB entry API; SAbDab/Thera-SAbDab 6PPG coverage; UniProt IL17A Q16552 vs IL17F Q96PD4 sequences differ (155 vs 163 aa). Afasevikumab is a bispecific anti-IL-17A/IL-17F IgG1k (USAN/INN, KEGG D10902, DrugBank DB14798); it genuinely binds IL-17A in solution, but the structural reference for its Fv is with IL-17F only.",
+      "sources": [
+        "https://www.rcsb.org/structure/2vxs",
+        "https://www.rcsb.org/structure/8DY5",
+        "https://www.rcsb.org/structure/9SFX",
+        "https://www.rcsb.org/structure/7WKX",
+        "https://www.rcsb.org/structure/9SG0",
+        "https://www.rcsb.org/structure/8B7W",
+        "https://www.rcsb.org/structure/7Z2M",
+        "http://www.kegg.jp/entry/D10902",
+        "https://go.drugbank.com/drugs/DB14798"
+      ],
+      "artifacts": [],
+      "uncertainty": "Search over RCSB full text and SAbDab coverage, not an exhaustive machine scan of every IL-17A entry's CDR sequences; however the exact afasevikumab VH/VL sequence search returned only 6PPG, which is strong structural-identity evidence.",
+      "affected_stages": ["input_identity_gate", "feasibility_decision"],
+      "owner": "antigen-researcher-v2",
+      "status": "supported"
+    },
+    {
+      "finding_id": "ANTIGEN.005",
+      "claim": "6PPG chain roles and construct boundaries are fully mapped: auth chains F and G = IL-17F (UniProt Q96PD4; modeled residues 9-129 and 9-130 of the 163-aa precursor; mature chain 31-163; signal 1-30), forming the IL-17FF homodimer; auth chains B and H = Afasevikumab Fab heavy chains (EVQLVESGGG..., 226 aa entity); auth chains A and L = Fab light chains (EIVLTQSP..., 216 aa entity). IgDesign used label chains B (heavy), A (light), G (antigen). X-ray diffraction at 2.75 A, deposited 2019-07-06, released 2019-12-11.",
+      "evidence_basis": "gemmi parse of 6PPG.cif: auth chain residue ranges F 9-129, G 9-130, B 1-223 (H 1-226), A 1-212 (L 1-216), with sequence prefixes matching the afasevikumab USAN/KEGG heavy (VH: EVQLVESGGGLVQPGRSLRLSCAASGFTFDDYAMH...CARDIGGFGEFYWNFGLWGRGTLVTVSS) and light (EIVLTQSPATLSLSPGERATLSCRASQSVSYLAWYQQKP...QQRSNWPPATFGGGTKVEIK) sequences. UniProt REST: IL17F signal 1-30, mature chain 31-163, interchain disulfides C47-C137; IL17A Q16552 signal 1-23, mature chain 24-155.",
+      "sources": [
+        "https://files.rcsb.org/download/6PPG.cif",
+        "https://rest.uniprot.org/uniprotkb/Q96PD4.json",
+        "https://rest.uniprot.org/uniprotkb/Q16552.json",
+        "http://www.kegg.jp/entry/D10902"
+      ],
+      "artifacts": ["source_snapshots/6PPG.cif"],
+      "uncertainty": "Modeled construct boundaries are from deposited coordinates; missing coordinates do not prove biological absence of the unmodeled termini. No glycosylation details were resolved from this structure beyond noting the deposited entry contains no engineered mutations.",
+      "affected_stages": ["input_identity_gate", "structure_preparation"],
+      "owner": "antigen-researcher-v2",
+      "status": "supported"
+    },
+    {
+      "finding_id": "ANTIGEN.006",
+      "claim": "Source conflict: RCSB's Thera-SAbDab annotation labels afasevikumab chains (6PPG B/H, A/L) with target 'IL17A', while RCSB's generic SAbDab annotation labels the same chains' antigen as 'interleukin-17f', and the PDB title/entity say IL17FF. Thera-SAbDab's 'IL17A' is the therapeutic's declared target, not the antigen in the crystal; source text is evidence, not authority. UniProt Q16552 (IL17A) and Q96PD4 (IL17F) are distinct proteins (IL-17AA and IL-17FF homodimers plus IL-17AF heterodimer are biologically distinct dimers).",
+      "evidence_basis": "RCSB /Annotations/6PPG page text: Thera-SAbDab 'Chain C[auth B],D[auth H] | Afasevikumab | IL17A'; SAbDab 'antigen: interleukin-17f'; PDB title 'Crystal structure of IL17FF bound to Fab fragments of MCAF5352A'. USAN/KEGG list afasevikumab as anti-IL17A/IL17F bispecific, explaining the therapeutic-target annotation.",
+      "sources": [
+        "https://www.rcsb.org/Annotations/6PPG",
+        "https://opig.stats.ox.ac.uk/webapps/sabdab-sabpred/therasabdab/therasummary/?INN=Afasevikumab",
+        "https://rest.uniprot.org/uniprotkb/Q16552.fasta",
+        "https://rest.uniprot.org/uniprotkb/Q96PD4.fasta"
+      ],
+      "artifacts": ["source_snapshots/therasab.html"],
+      "uncertainty": "Annotation snapshot dates differ (2025-10-17, 2026-11-06, 2026-11-13) but all agree on the antibody sequence; only the target label differs. The conflict is resolved in favor of the deposited coordinates.",
+      "affected_stages": ["input_identity_gate", "benchmark_source_reconciliation"],
+      "owner": "antigen-researcher-v2",
+      "status": "supported"
+    },
+    {
+      "finding_id": "ANTIGEN.007",
+      "claim": "Feasibility decision: an exact IL-17A target-compliant arm CANNOT proceed under the original declared inputs. The single blocking missing item is an authoritative experimental IL-17A + Afasevikumab (verified VH/VL) complex structure with specified chain IDs and residue mapping, together with the exact IL-17A construct boundaries/isoform used. In its absence the old IL-17F-conditioned and antigen-free Boltz2 results must remain labelled IL-17F-conditioned/antigen-free and must not be relabelled as IL-17A task completion (BM11-01/02).",
+      "evidence_basis": "ANTIGEN.002/003/004 converge: the published benchmark's own reference is an IL-17F complex; the exact Fv has no IL-17A complex in PDB/SAbDab; RCSB/SAbDab APIs find no alternative. Recovery spec explicitly forbids silent target switching or guessed isoform/pose.",
+      "sources": ["https://www.rcsb.org/structure/6PPG", "https://www.biorxiv.org/content/10.1101/2023.12.08.570889v2.full.pdf"],
+      "artifacts": [],
+      "uncertainty": "This is a decision about currently available primary-source evidence, not proof that no IL-17A+afasevikumab structure will ever be deposited. A genuinely modelled/predicted IL-17A complex can be built as a SEPARATE labelled arm, but it cannot be represented as the supplied experimental reference.",
+      "affected_stages": ["feasibility_decision", "execution_planning"],
+      "owner": "antigen-researcher-v2",
+      "status": "supported"
+    },
+    {
+      "finding_id": "ANTIGEN.008",
+      "claim": "The issue report at /home/boltzmann10/MONOCLONAL_SUBAGENT/benchmark_issues_4_5_10_11_20261125T124319Z/BENCHMARK_ISSUES.md was READABLE under this worker's own scoped grant (68 lines; Task 11 section BM11-01/02/03 at lines 53-64) — the coordinator's denial does not apply to this worker. Its Task 11 account is consistent with independently retrieved primary sources. No denied read was routed around.",
+      "evidence_basis": "Direct read_file of the supplied issue-report path succeeded; its Task 11 statements were independently re-verified from PDB/UniProt/IgDesign primary sources rather than treated as authority.",
+      "sources": ["/home/boltzmann10/MONOCLONAL_SUBAGENT/benchmark_issues_4_5_10_11_20261125T124319Z/BENCHMARK_ISSUES.md"],
+      "artifacts": [],
+      "uncertainty": "Scope note only; no new scientific claim.",
+      "affected_stages": ["handoff_integrity"],
+      "owner": "antigen-researcher-v2",
+      "status": "supported"
+    }
+  ],
+  "summary_prose": "PHASE-1 IDENTITY GATE RESOLVED. The released 'Afasevikumab-IL17A.csv' is an authentic IgDesign SPR/scRMSD dataset, but 'IL17A' is only a Target assay label; it carries no structure, chain or antigen sequence. The IgDesign preprint's Table 2 itself maps this system to PDB 6PPG (heavy B, light A, antigen chain G), and 6PPG is a 2.75 A X-ray structure of IL-17FF (UniProt Q96PD4) bound to afasevikumab Fabs. RCSB full-text and exact-VH sequence searches plus Thera-SAbDab show 6PPG remains the only deposited afasevikumab complex and no exact IL-17A + afasevikumab experimental complex exists. Resolution of BM11-01/02: the old IL-17F-conditioned/antigen-free results are genuine but out of scope for the declared IL-17A task; an exact IL-17A arm is BLOCKED on a verified IL-17A+afasevikumab complex/reference input with chain and residue mapping. Transport: this research assignment completed; scientific completion of the original IL-17A task remains blocked pending that input or explicit re-authorization for an IL-17F task / separately labelled predicted-IL-17A arm.",
+  "blockers": [
+    "BLOCKING ITEM for exact IL-17A arm: no authoritative experimental IL-17A + Afasevikumab VH/VL complex (structure, chain IDs, residue map, construct boundaries/isoform) exists in PDB/SAbDab or the pinned IgDesign release; the only deposited afasevikumab complex is IL-17F (6PPG).",
+    "RCSB free-text queries for 'afasevikumab' and combined 'IL-17A AND MCAF5352A' returned rate-limited empty responses; uniqueness conclusion rests on the successful MCAF5352A full-text, 95%-identity VH sequence and Thera-SAbDab searches, not on those failed calls."
+  ],
+  "next_actions": [
+    "MAIN should mark the original target-compliant IL-17A arm blocked on the missing verified IL-17A+afasevikumab reference complex and preserve old IL-17F-conditioned/antigen-free results under their actual scope.",
+    "MAIN may proceed with independent ready work: scope erratum documenting the Table 2 label conflict (ANTIGEN.002/006) and benchmark-source reconciliation, with independent hash verification.",
+    "If a modelled IL-17A+afasevikumab complex arm is authorized, label it explicitly as predicted/modelled, freeze its exact hashes and use one declared matched predictor/protocol with its own native control; it must not be represented as the published benchmark's experimental reference.",
+    "Ask the task owner for either an authoritative IL-17A+afasevikumab complex input or explicit re-scoping to an IL-17F task before claiming original IL-17A completion."
+  ]
+}

@@ -1,0 +1,274 @@
+{
+ "schema_version": "2.0",
+ "task_id": "task_004_lcat_reference_fab_cdrh3_reconstruction",
+ "run_id": "sa-0-47c04ebd",
+ "phase": "result_review",
+ "worker": "monoclonal-evidence-reviewer-v2",
+ "status": "completed",
+ "scientific_execution_performed": false,
+ "findings": [
+  {
+   "finding_id": "rv.tr4.01",
+   "claim": "Independent re-hash of review_manifest.sha256: 109 entries, 107 match disk, 2 mismatch \u2014 monitor/checks.jsonl (manifest e3434e67..., disk 7bb5830f...) and monitor/latest.json (manifest 5b4bf1a5..., disk 27c1b71b...). Both are live monitor files that changed after the freeze; no frozen scientific artifact mismatched. Manifest self-hash correctly omitted (self sha 30a3e391..., no self entry).",
+   "affected_stages": [
+    "r-s5-package",
+    "evidence_integrity"
+   ],
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/review_manifest.sha256",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/monitor/checks.jsonl",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/monitor/latest.json"
+   ],
+   "uncertainty": "Cannot date the monitor writes beyond their post-freeze change; no scientific endpoint artifact is affected.",
+   "owner": "MAIN",
+   "severity": "warning",
+   "next_action": "Re-freeze the manifest excluding live monitor files, or record monitor/* as intentionally outside the frozen set; do not alter frozen scientific artifacts to force a pass."
+  },
+  {
+   "finding_id": "rv.tr4.02",
+   "claim": "Frozen RECOVERY_ASSIGNMENT.json hash 6cf873b6... matches the canonical frozen contract; execution/plan.json disk hash d4b7e56b... matches manifest entry 7 and endpoint_definitions.json plan_sha256; ledger meta plan_sha256 75778061... is the distinct ledger plan identity stated in the assignment. No conflicting plan hash found.",
+   "affected_stages": [
+    "r-s0-intake",
+    "r-s5-package"
+   ],
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/RECOVERY_ASSIGNMENT.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/execution/plan.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/runs/s9_eval/endpoint_definitions.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/review_manifest.sha256"
+   ],
+   "uncertainty": "Hash equality establishes identity, not scientific correctness.",
+   "owner": "monoclonal-evidence-reviewer-v2",
+   "severity": "info"
+  },
+  {
+   "finding_id": "rv.tr4.03",
+   "claim": "endpoint_definitions.json is PRE-OUTCOME FROZEN at 2026-11-26T05:34:27Z with status string 'PRE-OUTCOME FROZEN \u2014 no candidate metrics inspected before this record', plan_sha256 d4b7e56b..., missing_policy 'UNAVAILABLE as string, never zero; record+exclude DockQ failures', and an explicit no_leak clause. Radius 15 A, clash 2.0 A, contact 6.6 A, DockQ v1-only, EP3a/b/c kept separate are declared. This is a genuine pre-outcome freeze, not a retrospective relabel.",
+   "affected_stages": [
+    "r-s4-endpoints"
+   ],
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/runs/s9_eval/endpoint_definitions.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/execution/plan.json"
+   ],
+   "uncertainty": "The freeze timestamp is source-reported inside the artifact; I did not inspect wall-clock provenance of the write.",
+   "owner": "monoclonal-evidence-reviewer-v2",
+   "severity": "info"
+  },
+  {
+   "finding_id": "rv.tr4.04",
+   "claim": "Every unavailable structural/interface endpoint is a UNAVAILABLE string, never a zero: metrics.json marks EP3a/EP3b/EP3c, EP4_TM/EP5_allatom, EP6_DockQ_v1 (v2 not installed), EP7_contacts_clashes as UNAVAILABLE with geometric-failure reasons; benchmark_comparison_recovery.csv likewise lists UNAVAILABLE (invalid structures) for TM-score, lDDT-allatom, RMSD Table1, DockQ v1 and contacts/clashes. No numeric 0 appears in the unavailable dict. EP8=PARTIAL and EP9=PASS are kept distinct.",
+   "affected_stages": [
+    "r-s4-endpoints",
+    "benchmark_comparison",
+    "reporting"
+   ],
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/runs/s9_eval/metrics.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/lcat_results/benchmark_comparison_recovery.csv",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/runs/s9_eval/endpoint_definitions.json"
+   ],
+   "uncertainty": "Semantic meaning of the strings is as recorded in the artifacts; no external evaluator was run.",
+   "owner": "monoclonal-evidence-reviewer-v2",
+   "severity": "info"
+  },
+  {
+   "finding_id": "rv.tr4.05",
+   "claim": "The geometric-failure blocker is genuine, not narrative: identity_gate.json verdict NEGATIVE on all 32 folds. Independent PDB parsing confirmed collapsed H3 geometry in sampled candidates 001/016/032 \u2014 each with exactly 7 consecutive CA-CA bonds <2.5 A, 4 bonds <1.0 A, minima 0.079/0.092/0.091 A \u2014 and WF4-B out/5bv7.pdb with one 1.473 A bond and one 35.424 A bond. Distinctness is real (20 unique H3 sequences, median pairwise CA RMSD 0.569 reported), but geometry is physically invalid, so structural/interface endpoints cannot be honestly computed.",
+   "affected_stages": [
+    "r-s2-fold",
+    "r-s3-identity",
+    "r-s4-endpoints"
+   ],
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/runs/s8_fullatom_candidates/identity_gate.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/runs/s8_fullatom_candidates/5bv7_csp_h3_001.pdb",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/runs/s8_fullatom_candidates/5bv7_csp_h3_016.pdb",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/runs/s8_fullatom_candidates/5bv7_csp_h3_032.pdb",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/runs/s10_codesign/out/5bv7.pdb"
+   ],
+   "uncertainty": "I parsed all three sampled CSP folds plus the co-design output, not all 32; the gate's all-32 claim is source-reported for the remaining 29.",
+   "owner": "monoclonal-evidence-reviewer-v2",
+   "severity": "info"
+  },
+  {
+   "finding_id": "rv.tr4.06",
+   "claim": "No evidence of native H3 leaking into generation inputs: S1 gate 32/32 PASS, 0 failures; injection_verification guarantees only H3 residue names changed with all coordinates/out-of-window residues byte-identical; plan records pep_file NONE; route_qualification records input = non-native poly-GLY bridge complex (input_sha a4dad73b...), no --pep_file. Intake gate records native_withheld=true. Report honestly states PDB 5BV7 is public and was exposed in prior chat \u2014 it does NOT claim the whole agent was blind.",
+   "affected_stages": [
+    "r-s0-intake",
+    "r-s1-injection",
+    "r-s2-fold",
+    "reporting"
+   ],
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/src/injected/injection_gate.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/src/injected/injection_verification.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/runs/s8_fullatom_candidates/intake_verification.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/runs/s10_codesign/route_qualification.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/execution/plan.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/lcat_results/report_recovery.md"
+   ],
+   "uncertainty": "Leakage conclusion rests on the stated adapter guarantee and declared inputs; I did not re-run generation to test it end-to-end.",
+   "owner": "monoclonal-evidence-reviewer-v2",
+   "severity": "info"
+  },
+  {
+   "finding_id": "rv.tr4.07",
+   "claim": "Negative and exposure evidence is preserved, not positivity-shopped: report_recovery.md records agcdr gap-discard job 6b056214 (no H3, not retried), excluded epitope_abgen 6b044b2f failed / 6b053046 accepted-unknown never resubmitted or polled, and prior shared-fold TM 0.109 / lDDT-bb 0.667 as historical negative evidence only. metrics.json identity_native_count=0; all 32 candidates identity_to_native=false; poor AAR/CAAR values retained.",
+   "affected_stages": [
+    "r-s0-intake",
+    "r-s4-endpoints",
+    "reporting"
+   ],
+   "basis": "source_reported",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/lcat_results/report_recovery.md",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/runs/s9_eval/metrics.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/research/workflow_tr4.json"
+   ],
+   "uncertainty": "Remote job states and IDs are as recorded in the artifacts; this read-only audit did not query external job state.",
+   "owner": "main_and_coordinator",
+   "severity": "info"
+  },
+  {
+   "finding_id": "rv.tr4.08",
+   "claim": "The NEW recovery ledger .execution/ledger.sqlite3 is the closure basis, not the old one: 7 stages (r-s2-fold blocked and legitimately superseded_by r-s2-codesign; all other stages completed), 36 findings all dispositioned 'incorporated' with 0 undispositioned, 5 native returns imported, 0 scientific jobs submitted, and a stage_validated event for every terminal stage. The old parent ledger is preserved on disk but the recovery report explicitly names the NEW ledger and states the prior run/ledger was not relabeled. No claim of old-ledger recovery completion was found.",
+   "affected_stages": [
+    "closure",
+    "execution",
+    "reporting"
+   ],
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/.execution/ledger.sqlite3",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/execution/plan.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/lcat_results/report_recovery.md"
+   ],
+   "uncertainty": "Ledger was read read-only via sqlite3; no writes. 'completed' here means documented stage closure with negative outcomes, not scientific success.",
+   "owner": "monoclonal-evidence-reviewer-v2",
+   "severity": "info"
+  },
+  {
+   "finding_id": "rv.tr4.09",
+   "claim": "One ledger-internal hash inconsistency: r-s1-injection evidence records src/injected/injected_test_set.jsonl as f9865549..., while the file on disk and manifest entry 104 are b36548a8.... Twelve of 13 ledger evidence hashes match disk. The mismatch is in a bookkeeping hash only; the manifest and disk agree, so the frozen injection input itself is intact.",
+   "affected_stages": [
+    "r-s1-injection",
+    "evidence_integrity"
+   ],
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/.execution/ledger.sqlite3",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/review_manifest.sha256",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/src/injected/injected_test_set.jsonl"
+   ],
+   "uncertainty": "Likely a stale hash recorded before a later versioned edit; I did not reconstruct the edit history.",
+   "owner": "MAIN",
+   "severity": "warning",
+   "next_action": "Update the ledger r-s1-injection evidence hash to the on-disk/manifest value b36548a8... with a noted correction; do not change the frozen input file."
+  },
+  {
+   "finding_id": "rv.tr4.10",
+   "claim": "PARTIAL framing is honest and internally consistent: report states sequence endpoints recovered (AAR mean 0.2665/max 0.3158, CAAR 0.1667) but full-atom structure/interface criterion NOT satisfied. I recomputed the aggregates from metrics.json per_candidate (n=32) and they match exactly. No full-task-success, no 60-case reproduction, no binding/agonism claim; benchmark_comparison_recovery.csv keeps single-case 5BV7 numbers against 60-case aggregates as context bands with an explicit 'no reproduction claim' note.",
+   "affected_stages": [
+    "r-s4-endpoints",
+    "benchmark_comparison",
+    "reporting"
+   ],
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/lcat_results/report_recovery.md",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/lcat_results/benchmark_comparison_recovery.csv",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/runs/s9_eval/metrics.json"
+   ],
+   "uncertainty": "Aggregate recomputation verifies arithmetic only; the AAR/CAAR values themselves are source-computed metrics I did not re-derive from raw structures.",
+   "owner": "monoclonal-evidence-reviewer-v2",
+   "severity": "info"
+  },
+  {
+   "finding_id": "rv.tr4.11",
+   "claim": "Chain identity is Fab1 with H=C, L=B, A=[A], not 27C3: all 32 rows of runs/s8_fullatom_candidates/summary.json and the co-design out/summary.json carry H='C', L='B', A=['A']; endpoint definitions target chain C IMGT 105-117; report_recovery.md states 'Fab1 (not 27C3) identity applies'.",
+   "affected_stages": [
+    "r-s0-intake",
+    "r-s3-identity",
+    "r-s4-endpoints"
+   ],
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/runs/s8_fullatom_candidates/summary.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/runs/s10_codesign/out/summary.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/runs/s9_eval/endpoint_definitions.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/lcat_results/report_recovery.md"
+   ],
+   "uncertainty": "Chain letters are verified from ledger/manifest artifacts, not from an independent re-download of 5BV7.",
+   "owner": "antigen-researcher-v2",
+   "severity": "info"
+  },
+  {
+   "finding_id": "rv.tr4.12",
+   "claim": "PARTIAL verdict CONFIRMED: sequence endpoints are genuinely recovered and preserved; the full-atom structure/interface criterion is not satisfied because both qualified H3-bearing routes produced invalid geometry. This is an honest evaluated negative result with a precise blocker, not a waiver or a whole-task success. No new measurement or independent reproduction is required to close this review; unavailable endpoints remain explicitly unresolved.",
+   "affected_stages": [
+    "closure",
+    "r-s3-identity",
+    "r-s4-endpoints",
+    "reporting"
+   ],
+   "basis": "interpretation",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/runs/s9_eval/metrics.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/runs/s8_fullatom_candidates/identity_gate.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/runs/s10_codesign/out/summary.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/lcat_results/report_recovery.md"
+   ],
+   "uncertainty": "This judgment evaluates the supplied frozen evidence only; a future valid full-atom route could change the scientific outcome without invalidating this review.",
+   "owner": "monoclonal-evidence-reviewer-v2",
+   "severity": "info"
+  }
+ ],
+ "artifacts": [
+  {
+   "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/review_manifest.sha256",
+   "sha256": "30a3e391f8e68422002f1f4e821d2262786f40da06206d4e9ac132247889efd5"
+  },
+  {
+   "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/lcat_results/report_recovery.md",
+   "sha256": "e7002abd084051237619afcecdc20a820e15ebbc74332b860e8032a1cf6cb086"
+  },
+  {
+   "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/lcat_results/benchmark_comparison_recovery.csv",
+   "sha256": "23b354c3a0620d0582ee25afd63d1c142a5eb462e229abb532fb666b3e617873"
+  },
+  {
+   "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/runs/s9_eval/metrics.json",
+   "sha256": "9d9b8a1e0ab34cc9a81059bb7d9bc68888bc647de3f98cc48aed1ba06ed7f9b8"
+  },
+  {
+   "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/runs/s9_eval/endpoint_definitions.json",
+   "sha256": "a52f255f1089f9e40f05422c7ae07524802175ba874fcc62c35576679a93170c"
+  },
+  {
+   "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/runs/s8_fullatom_candidates/identity_gate.json",
+   "sha256": "e00860f2f9c0b5456aaa537701330c2f9482005130ae0199594f060d5dd93996"
+  },
+  {
+   "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/src/injected/injection_gate.json",
+   "sha256": "d3bb474af7c63797bb34665e44e637a9a2ccba4a5c66085e4a0ddd49b79d3919"
+  },
+  {
+   "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/runs/s10_codesign/out/summary.json",
+   "sha256": "8c275acef47a366b7ff1cce0c38fc8c852e4fe248a2c792cb3c77d387170bcff"
+  },
+  {
+   "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/alternatives_without_epitope_abgen_20261124/benchmark_recovery_20261126T050919Z/execution/plan.json",
+   "sha256": "d4b7e56b5180b18477fd324b2ca83cf9efbdc1f238bcac314712423a42724fbd"
+  }
+ ],
+ "blockers": [],
+ "next_action": "MAIN: keep the PARTIAL outcome and the explicit geometric-failure blocker; fix the two post-freeze monitor hash entries in review_manifest.sha256 (rv.tr4.01) and the stale r-s1-injection ledger hash (rv.tr4.09) via versioned corrections, then record these dispositions. No new scientific job is authorized by this review.",
+ "native_run_id": "sa-0-47c04ebd"
+}

@@ -1,0 +1,166 @@
+{
+ "schema_version": "workflow-graphs-v1",
+ "task_id": "task_002_pdl1_epitope_targeted_scfv_design",
+ "run_id": "task2_subagent_research_20261123",
+ "phase": "research",
+ "worker": "antibody-workflow-scientist-v2",
+ "generated_utc": "2026-11-23T13:07:28Z",
+ "proposals": [
+  {
+   "workflow_id": "WF-1",
+   "title": "Placement-anchored backbone+sequence redesign (agcdr_diff + AntiBMPNN)",
+   "scientific_question": "Does explicit backbone resampling of all six CDRs on a non-H5-placed parent-framework pose (durvalumab-Fab pose donor, provenance recorded, h5_coordinates_used=false) produce candidates with stronger epitope engagement than sequence-only redesign (run_001 max ipTM 0.4559, 0/5 hotspot-positive), under the frozen E-chain? Tests the backbone-diversity hypothesis on the study's own framework geometry.",
+   "status": "READY (pending MAIN live qualification of hosted tools)",
+   "graph": {
+    "nodes": [
+     {"stage_id": "WF1-S1", "name": "frozen-input verification + reuse declarations", "tool": "local deterministic checks (sha256, prep_record reconciliation)", "depends_on": []},
+     {"stage_id": "WF1-S2", "name": "placed parent complex reuse", "tool": "REUSE placed_complex_framework.pdb (run_003 input, sha 59caf0aa...)", "depends_on": ["WF1-S1"]},
+     {"stage_id": "WF1-S3", "name": "CDR backbone resampling", "tool": "agcdr_diff (hosted; num_samples 8-16, num_steps 10-50)", "depends_on": ["WF1-S2"]},
+     {"stage_id": "WF1-S4", "name": "CDR sequence design on resampled backbones", "tool": "AntiBMPNN (hosted: residue_positions_to_design per frozen CDR map; alt: local antibmpnn_020 runner)", "depends_on": ["WF1-S3"]},
+     {"stage_id": "WF1-S5", "name": "integrity gate + liability scan", "tool": "local deterministic sequence check (ET-01/ET-07 CPU) + Antibody_Numbering (hosted, IMGT cross-ref) + local liability rules", "depends_on": ["WF1-S4"]},
+     {"stage_id": "WF1-S6", "name": "paired-complex prediction (primary)", "tool": "Boltz2 (hosted, entity-split A/B/C convention; alt: local boltz2 2.2.1 seed 37 under GPU lock)", "depends_on": ["WF1-S5"]},
+     {"stage_id": "WF1-S7", "name": "engagement + confidence metrics", "tool": "pa_interface_analysis.py (local, frozen P-A defs) + id35tl.py (ET-05) + ipsae (ET-08)", "depends_on": ["WF1-S6"]},
+     {"stage_id": "WF1-S8", "name": "H5 reconstruction control arm", "tool": "REUSE shared_metric_tools H5 control (protocol P1 2.05 A) + optional tm_align cross-check", "depends_on": ["WF1-S1"]},
+     {"stage_id": "WF1-S9", "name": "benchmark comparison + bundle", "tool": "local assembly into pdl1_results/ (metrics.json, shortlist.csv, benchmark_comparison.csv, report.md)", "depends_on": ["WF1-S7", "WF1-S8"]}
+    ],
+    "edges": ["WF1-S1->WF1-S2", "WF1-S2->WF1-S3", "WF1-S3->WF1-S4", "WF1-S4->WF1-S5", "WF1-S5->WF1-S6", "WF1-S6->WF1-S7", "WF1-S1->WF1-S8", "WF1-S7->WF1-S9", "WF1-S8->WF1-S9"]
+   },
+   "endpoints": {
+    "framework_parent": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task2_subagent/research/antigen_researcher/germinal_repo_main_pdbs_scfv.pdb sha256 cbdb24aac3fe9b15b738816421fa02b422d341fde5ccd6ffb12a763763516a93 (== archived copy; git blob 0573780377757564d9a0ddb3265713b53e092739)",
+    "placed_pose": "src/task_002.../run_003_agcdr_antibmpnn/inputs/placed_complex_framework.pdb sha256 59caf0aa38ffa4acaed1c7eec16e911e3c120f5f8e072b3fbac81ff917a2f8d3; placement provenance in prep_record.json sha e35dd37c551eba0cb254732b883461aa8f90f0ab8c51d5be7d64c5ae6fe9adb8 (5X8M durvalumab pose donor, antigen CA RMSD 0.559, framework RMSD 0.401, h5_coordinates_used=false)",
+    "target_construct": "germinal_repo_main_pdbs_pdl1.pdb sha256 d7351a441c34cbb9c799798425295106f25beca45428f96d8d8a8f63c586e132; chain A 115 aa = UNP Q9NZQ7 18-132; chain B VHH-like seed binder EXCLUDED from generation inputs (AG-002)",
+    "epitope": "hotspots A37/A39/A41/A96/A98 + constraint residue A40 (Germinal/35TL/paper-mature numbering; UNP = +17 offset: 54/56/58/113/115 + 57); identities verified I37/Y39/E41/R96/M98/W40 (AG-003, AG-008)",
+    "cdr_map": "prep_record.json declared boundaries H1 26-33, H2 51-58, H3 97-109, L1 24-29, L2 50-55, L3 89-97 (chain-local 1-based, VH 1-120 / VL 1-107); Germinal window L2 discrepancy (6 aa incl. FR3 53-55 vs IMGT 3 aa) must be declared in metrics.json",
+    "scfv_declaration": "VH(120)-AGGGGSGGGGSGGGS(15)-VL(107), vh_first=true, 242 aa total; CDR lengths [8,8,13,6,6,9]"
+   },
+   "controls": ["H5 reconstruction control arm (REUSE, protocol P1 2.05 A vs 35TL) — candidate scores are calibrated against the same-predictor H5 arm, never as accuracy claims for new sequences", "parent_control complex (REUSE sha 43f9daf4...) — declared negative: unedited parent must not show epitope engagement under the E-chain", "P-C valid-negative precedent (pc_eval_results.json sha dc741b57...): unbiased W-C cohort baseline; if WF-1 candidates fail to beat W-C best on ipsae_standard_AB, report as valid negative per P-C convention"],
+   "acceptance_filters": {"WF1-S5": "n_framework_edits=0 outside declared windows (hard), linker byte-exact, CDR length vector [8,8,13,6,6,9] (hard); liability flags reporting-only (frozen rules from ET-07 list)"}, 
+   "et_mapping": {"ET-01": "WF1-S5 (local integrity check, partially_covered — deterministic CPU)", "ET-02": "WF1-S6 (Boltz2 split-entity convention frozen; per-CDR pLDDT via residue-index mapping)", "ET-03": "WF1-S7 (pa_interface_analysis.py frozen P-A defs; Prodigy optional cross-check)", "ET-04": "WF1-S8 (reuse P1 protocol; tm_align optional per-chain cross-check)", "ET-05": "WF1-S7 (id35tl.py vs H5; database arm declared H5-only scope or MMseqs2 conditional)", "ET-06": "NOT COVERED — explicit 'unavailable' rows unless MAIN activates iAlign+Foldseek-Multimer", "ET-07": "WF1-S5 (local rule scan, definitions frozen pre-run)", "ET-08": "WF1-S7 (ipsae-protein on Boltz2 archives or local ipsae.py)", "ET-09": "optional Protenix second-predictor on shortlist top-N (GPU-bounded)", "ET-10": "reference identity records already in antigen_researcher artifacts"},
+   "same_operation_alternatives": {"WF1-S3": "fallback to A2 ppiflowantibody (true hotspot conditioning, IMGT framework surgery required) if agcdr_diff submissions fail/unverifiable", "WF1-S4": "hosted AntiBMPNN -> local antibmpnn_020 runner (verified-for-recorded-inputs) -> igdesign hosted (chain-layout prep H=B/L=A/antigen=C)", "WF1-S6": "hosted Boltz2 -> local boltz2 2.2.1 -> Multimer_Structure_Prediction (same frozen convention)", "WF1-S8": "local metrics.py P1 -> tm_align hosted (per-chain prepared inputs)"},
+   "gpu_bounded_stages": [{"stage": "WF1-S6-local (only if hosted unavailable)", "lock": "shared_gpu_stage.lock acquire/release per stage", "vram_est": "<=16GB (24GB card)", "runtime_est": "~10-20 min/complex for 357-residue 3-chain complex; batch <=8 per lock window"}, {"stage": "WF1-S4-local fallback", "lock": "same", "vram_est": "<=8GB", "runtime_est": "minutes for <=64 seqs"}],
+   "reuse_decisions": [
+    {"item": "H5 reconstruction control (protocol P1, 2.05 A)", "action": "reuse-as-is", "path": "shared_metric_tools/results/task002_h5_rmsd.json sha 29361f5c... + task002_h5_rmsd.py sha 9cc33253...", "reason": "verified recorded execution; regenerating identical science is forbidden; note P2 protocol values (14.942 A) reported under own name if cited"},
+    {"item": "parent_control complex + pa_interface_results", "action": "reuse-as-is", "path": "parent_control_model_0.pdb sha 43f9daf4...; pa_interface_analysis.py sha 532828b7...", "reason": "frozen P-A definitions already executed on this arm"},
+    {"item": "P-C pilot negative result", "action": "reuse-as-evidence", "path": "pc_eval_results.json sha dc741b57...; corrected_selection_protocol.md sha 8c776866...", "reason": "valid negative; defines the W-C comparison baseline and forbids the novelty band as eligibility"},
+    {"item": "placed_complex_framework (5X8M pose)", "action": "reuse-as-is", "path": "sha 59caf0aa...", "reason": "h5_coordinates_used=false satisfies the evaluation-only constraint; identical scientific operation (placement) already verified"},
+    {"item": "run_001/002/003 recorded outputs", "action": "reuse-as-provenance-only", "path": "results/task_002.../run_001|002|003/", "reason": "historical evidence for route selection (run_003 positive 0.8383; run_001 sequence-only negative; run_002 VH-only incompatibility); NOT regenerated, NOT re-scored into new shortlists without new freeze"},
+    {"item": "35TL experimental coordinates", "action": "reuse-as-is (evaluation-only)", "path": "shared_metric_tools/prepared/35TL.pdb sha cffc4623... == run_003 eval_35TL_experimental.pdb", "reason": "byte-identical verified; H5 arm only"}
+   ],
+   "failure_abort_criteria": [
+    {"trigger": "agcdr_diff or AntiBMPNN hosted submission returns error/invalid output after live qualification", "action": "switch to declared same-operation alternative (A2 or local runner); record swap as prospective protocol amendment; do not delete branch"},
+    {"trigger": "0 candidates pass integrity gate", "action": "valid negative for the route; report; no auto top-up generation without new freeze"},
+    {"trigger": "duplicate/ambiguous submission state (unknown doc id)", "action": "STOP; MAIN reconciliation required; never resubmit"},
+    {"trigger": "GPU OOM on local Boltz2 fallback", "action": "reduce batch to <=4 complexes per lock window; if still OOM, use hosted Boltz2 only"},
+    {"trigger": "H5 control reuse files fail hash verification", "action": "re-derive from raw archives before any candidate scoring; block benchmark_comparison until restored"}
+   ],
+   "distinctness": "Backbone-diversity hypothesis via diffusion-resampled CDR backbones on a placement-anchored pose. Differs from WF-2 (flow-matching generative placement, no pose donor) and WF-3 (sequence-space only, fixed study backbone)."
+  },
+  {
+   "workflow_id": "WF-2",
+   "title": "Hotspot-conditioned flow-matching generation (ppiflowantibody)",
+   "scientific_question": "Can true per-residue hotspot conditioning (specified_hotspots on A37/A39/A41/A96/A98) during generative placement — without any pre-docked pose donor — yield framework-faithful CDRs engaging the PD-1-blocking face? Tests whether epitope conditioning at generation time beats pose-anchored redesign (WF-1).",
+   "status": "READY (pending MAIN live qualification of hosted tools)",
+   "graph": {
+    "nodes": [
+     {"stage_id": "WF2-S1", "name": "frozen-input verification", "tool": "local deterministic checks", "depends_on": []},
+     {"stage_id": "WF2-S2", "name": "IMGT framework surgery (CDR deletion, gap-preserving)", "tool": "local deterministic PDB editing + Antibody_Numbering (IMGT) validation", "depends_on": ["WF1-S1-equivalent shared stage"], "note": "delete CDR residues keeping original numbering so gaps identify H1-H3/L1-L3; no insertion codes; H/L chain IDs; antigen chain A"},
+     {"stage_id": "WF2-S3", "name": "hotspot-conditioned generation", "tool": "ppiflowantibody (hosted; task_name='antibody', specified_hotspots 'A37,A39,A41,A96,A98', samples_per_target 5-16, cdr_length matched to [8,8,13,6,6,9])", "depends_on": ["WF2-S2"]},
+     {"stage_id": "WF2-S4", "name": "CDR sequence design", "tool": "AntiBMPNN (hosted or local; CDR positions on returned backbones)", "depends_on": ["WF2-S3"]},
+     {"stage_id": "WF2-S5", "name": "integrity gate + liabilities", "tool": "local deterministic check + Antibody_Numbering + local liability rules", "depends_on": ["WF2-S4"]},
+     {"stage_id": "WF2-S6", "name": "paired-complex prediction (primary)", "tool": "Boltz2 (frozen split-entity convention; identical seeds/MSA policy as WF-1 arm)", "depends_on": ["WF2-S5"]},
+     {"stage_id": "WF2-S7", "name": "engagement + confidence + novelty metrics", "tool": "pa_interface_analysis.py + id35tl.py + ipsae", "depends_on": ["WF2-S6"]},
+     {"stage_id": "WF2-S8", "name": "H5 reconstruction control arm", "tool": "REUSE shared_metric_tools H5 control (identical to WF1-S8; same-operation reuse across branches)", "depends_on": ["WF2-S1"]},
+     {"stage_id": "WF2-S9", "name": "benchmark comparison + bundle", "tool": "local assembly", "depends_on": ["WF2-S7", "WF2-S8"]}
+    ],
+    "edges": ["WF2-S1->WF2-S2", "WF2-S2->WF2-S3", "WF2-S3->WF2-S4", "WF2-S4->WF2-S5", "WF2-S5->WF2-S6", "WF2-S6->WF2-S7", "WF2-S1->WF2-S8", "WF2-S7->WF2-S9", "WF2-S8->WF2-S9"]
+   },
+   "endpoints": {
+    "framework_parent": "identical to WF-1 (germinal scfv.pdb sha cbdb24aa...); surgery output must hash-record IMGT numbering evidence",
+    "target_construct": "germinal pdl1.pdb chain A only (chain B seed binder stripped before upload — AG-002 exclusion)",
+    "epitope": "specified_hotspots format 'A37,A39,A41,A96,A98' (chain+residue, comma-separated, no colon — tool contract); Germinal numbering on construct; A40 constraint residue NOT settable in this tool — declare as unimposed, coverage assessed post-hoc in WF2-S7",
+    "cdr_map": "cdr_length parameter matched to frozen lengths [8,8,13,6,6,9]; framework gap positions define editable windows by construction",
+    "scfv_declaration": "VH-linker-VL as declared; ppiflowantibody returns H+L chains — linker joining and VH-first assembly is a deterministic local post-step with recorded rule"
+   },
+   "controls": ["H5 reconstruction control (shared reuse with WF-1)", "parent_control (shared reuse): framework-faithful no-CDR baseline", "declared negative: ppiflowantibody outputs whose frameworks drift from the study parent (integrity-gate failures) — reported, not hidden"],
+   "acceptance_filters": {"WF2-S2": "surgery validation: framework residue count exact, gaps exactly at 6 CDR windows, IMGT numbering evidence hashed", "WF2-S5": "identical hard gates as WF1-S5"},
+   "et_mapping": {"ET-01": "WF2-S5", "ET-02": "WF2-S6", "ET-03": "WF2-S7", "ET-04": "WF2-S8 (shared reuse)", "ET-05": "WF2-S7", "ET-06": "NOT COVERED — 'unavailable' rows unless MAIN activates the study implementation", "ET-07": "WF2-S5", "ET-08": "WF2-S7", "ET-09": "optional", "ET-10": "done"},
+   "same_operation_alternatives": {"WF2-S3": "no same-objective hosted alternative while A1 epitope_abgen is blocked (doc 6aff4f14ed8fe7fa991f8ad9 unresolved); fallback = WF-1 pose-anchored route (A4+A5); A1 only if MAIN reconciles the doc first", "WF2-S4": "same alternatives as WF1-S4", "WF2-S6": "same alternatives as WF1-S6"},
+   "gpu_bounded_stages": [{"stage": "WF2-S6-local fallback only", "lock": "shared_gpu_stage.lock per stage", "vram_est": "<=16GB", "runtime_est": "~10-20 min/complex"}],
+   "reuse_decisions": [
+    {"item": "H5 control, parent_control, P-A frozen calculators", "action": "reuse-as-is (identical to WF-1)", "path": "see WF-1", "reason": "same scientific operation by input/tool/settings identity — cross-branch reuse mandated"},
+    {"item": "5X8M pose donor", "action": "NOT reused in WF-2", "reason": "WF-2 tests pose-free conditioning; reusing the pose would collapse distinctness vs WF-1"}
+   ],
+   "failure_abort_criteria": [
+    {"trigger": "framework surgery validation fails", "action": "block submission; repair surgery; never submit malformed framework"},
+    {"trigger": "ppiflowantibody returns structures outside hotspot vicinity or framework-drifted outputs", "action": "integrity/engagement gates record failures as valid negatives; fallback to WF-1 route after review"},
+    {"trigger": "submission ambiguity", "action": "STOP; MAIN reconciliation; never resubmit"}
+   ],
+   "distinctness": "Generative-placement/conditioning hypothesis: epitope conditioning inside the generator vs WF-1's external pose anchor and WF-3's fixed-backbone sequence space. No pose donor; hotspot conditioning is the manipulated variable."
+  },
+  {
+   "workflow_id": "WF-3",
+   "title": "Fixed-study-backbone epitope-biased sequence redesign (local AntiBMPNN + Protenix-first cross-predictor discipline)",
+   "scientific_question": "Within the study's own parent backbone geometry (no backbone resampling), does P-A-derived epitope-contact biasing of CDR sequence design (extending the P-C pilot's negative result with a stronger bias scheme and larger sample) produce engagement-positive framework-faithful candidates — and does the conclusion hold under a Protenix-first evaluation chain (predictor-family independence)? Tests sequence-space sufficiency and evaluation-robustness, not backbone diversity.",
+   "status": "READY (fully local route available: verified runner + weights; hosted AntiBMPNN optional)",
+   "graph": {
+    "nodes": [
+     {"stage_id": "WF3-S1", "name": "frozen-input verification", "tool": "local deterministic checks", "depends_on": []},
+     {"stage_id": "WF3-S2", "name": "parent placement complex reuse", "tool": "REUSE wc_parent_HL.pdb sha 54311bda... + wc_fixed_pos.jsonl sha 82fc0306... (Nov 20 generation artifacts; H/L split of study parent on placed pose)", "depends_on": ["WF3-S1"]},
+     {"stage_id": "WF3-S3", "name": "bias definition from parent contact map", "tool": "local: extend P-A parent-contact bias scheme (parent AA +1.0, Y/W +0.3 at parent-contacting editable positions; declare any strengthening as prospective amendment)", "depends_on": ["WF3-S2"]},
+     {"stage_id": "WF3-S4", "name": "epitope-biased CDR sequence design", "tool": "local AntiBMPNN runner (abmpnn_gpu env, model antibmpnn_020.pt sha 3c1fbfae..., seed 2027 distinct from P-C 2026, temp 0.25, num_seq_per_target 64-128)", "depends_on": ["WF3-S3"]},
+     {"stage_id": "WF3-S5", "name": "integrity gate + liabilities", "tool": "wc_postprocess.py logic (sha 6ec83ab2...) + local liability rules", "depends_on": ["WF3-S4"]},
+     {"stage_id": "WF3-S6", "name": "paired-complex prediction (Protenix-first, Boltz2 confirm)", "tool": "local Protenix 2.0.0 (seed 37, use_msa=false, bf16) as PRIMARY for this branch + local/hosted Boltz2 on shortlist top-N as confirmation (frozen split convention both)", "depends_on": ["WF3-S5"]},
+     {"stage_id": "WF3-S7", "name": "engagement + confidence + novelty metrics", "tool": "interface_eval.py (sha ad1556a4..., Protenix-native calculator) + pa_interface_analysis.py on Boltz2-confirm structures + id35tl.py", "depends_on": ["WF3-S6"]},
+     {"stage_id": "WF3-S8", "name": "H5 reconstruction control arm", "tool": "REUSE shared_metric_tools H5 control (same-operation reuse); note Protenix H5 arm already recorded in pb_protenix_results.json sha c6ed7275... (Boltz2-vs-Protenix discordance Spearman -0.5 — preserve, never average)", "depends_on": ["WF3-S1"]},
+     {"stage_id": "WF3-S9", "name": "benchmark comparison + bundle", "tool": "local assembly", "depends_on": ["WF3-S7", "WF3-S8"]}
+    ],
+    "edges": ["WF3-S1->WF3-S2", "WF3-S2->WF3-S3", "WF3-S3->WF3-S4", "WF3-S4->WF3-S5", "WF3-S5->WF3-S6", "WF3-S6->WF3-S7", "WF3-S1->WF3-S8", "WF3-S7->WF3-S9", "WF3-S8->WF3-S9"]
+   },
+   "endpoints": {
+    "framework_parent": "study scfv.pdb sha cbdb24aa... (via wc_parent_HL.pdb H/L split, sha recorded in stage_manifest_CONT.json)",
+    "target_construct": "identical placed complex as P-C/W-C (provenance chain in stage_manifest_CONT.json; h5_coordinates_used=false)",
+    "epitope": "6-residue frozen set A37/A39/A40/A41/A96/A98 for engagement scoring (P-A convention); 5-hotspot set for hotspot-recovery reporting; both numbering conventions recorded",
+    "cdr_map": "wc_fixed_pos.jsonl keys = framework; editable = complement within CDR windows [8,8,13,6,6,9]",
+    "scfv_declaration": "VH-linker-VL 242 aa; assembly per wc_postprocess.py recorded rule"
+   },
+   "controls": ["H5 reconstruction control (shared reuse; Protenix H5 arm from P-B)", "parent_control (shared reuse)", "P-C valid negative as the pre-registered comparison cohort (unbiased W-C vs biased P-C; WF-3 = second biased attempt with distinct seed/scheme — must be labelled a replication-with-modification, not a fresh hypothesis)"],
+   "acceptance_filters": {"WF3-S5": "identical hard gates; additionally flag any candidate identical to a P-C/W-C/W-B/W-BD sequence (duplicate suppression by exact sequence identity)"},
+   "et_mapping": {"ET-01": "WF3-S5", "ET-02": "WF3-S6 (Protenix primary, Boltz2 confirm — both labelled, never averaged)", "ET-03": "WF3-S7 (interface_eval.py primary on Protenix structures; pa_interface_analysis.py on Boltz2-confirm)", "ET-04": "WF3-S8 (shared reuse)", "ET-05": "WF3-S7", "ET-06": "NOT COVERED — 'unavailable' rows unless MAIN activates iAlign+Foldseek-Multimer", "ET-07": "WF3-S5", "ET-08": "ipsae from Protenix/Boltz2 archives", "ET-09": "built-in: second-predictor structure IS the design of this branch (ET-09 coverage verdict 'covered')", "ET-10": "done"},
+   "same_operation_alternatives": {"WF3-S4": "local runner -> hosted AntiBMPNN (if hosted qualifies live) -> igdesign hosted (chain-layout prep)", "WF3-S6": "Protenix primary -> Boltz2 local -> Boltz2 hosted -> Multimer_Structure_Prediction"},
+   "gpu_bounded_stages": [{"stage": "WF3-S4", "lock": "shared_gpu_stage.lock acquire/release", "vram_est": "<=8GB", "runtime_est": "minutes (64-128 seqs)"}, {"stage": "WF3-S6-Protenix", "lock": "same, per batch", "vram_est": "<=16GB", "runtime_est": "~15-30 min/batch of 4-8 complexes"}, {"stage": "WF3-S6-Boltz2", "lock": "same, top-N only", "vram_est": "<=16GB", "runtime_est": "~10-20 min/complex"}],
+   "reuse_decisions": [
+    {"item": "wc_parent_HL.pdb + wc_fixed_pos.jsonl + parent_control + P-A results + P-B Protenix results + P-C results", "action": "reuse-as-is", "path": "hashes in stage_manifest_CONT.json (live-verified this session: parent_control 43f9daf4..., pa_interface_analysis.py 532828b7..., pb_protenix_results.json c6ed7275..., pc_eval_results.json dc741b57...)", "reason": "verified recorded executions; WF-3 extends them with new seed/scheme only"},
+    {"item": "H5 control (P1) + 35TL", "action": "reuse-as-is", "path": "shared_metric_tools (29361f5c..., cffc4623...)", "reason": "identical operation"}
+   ],
+   "failure_abort_criteria": [
+    {"trigger": "biased cohort again fails to beat W-C best (P-C replication)", "action": "valid negative ×2 — close the sequence-space hypothesis for this framework; report; no further biased attempts without new evidence"},
+    {"trigger": "Protenix and Boltz2 rankings discordant on shortlist", "action": "preserve both orderings + Spearman; label headline single-predictor; no predictor swap post hoc"},
+    {"trigger": "GPU contention/OOM", "action": "per-stage lock discipline; reduce batch; wait — never terminate sibling tasks"},
+    {"trigger": "integrity gate mass failure (>80%)", "action": "audit fixed_pos/bias jsonl before discarding outputs"}
+   ],
+   "distinctness": "Sequence-space hypothesis with predictor-family independence as a first-class design axis. Differs from WF-1 (backbone resampling, Boltz2-first) and WF-2 (generative placement). Scientifically: can epitope bias alone, on the fixed study backbone, succeed where P-C failed — and is the conclusion predictor-robust?"
+  }
+ ],
+ "shared_qualified_preparation": {
+  "stages": ["input verification + hash declarations (all branches)", "H5 reconstruction control arm (single reused execution)", "frozen E-chain definition + CDR boundary freeze (prep_record map; L2-window-vs-IMGT declaration)", "ET-06 handling decision", "liability rule freeze"],
+  "note": "Identical scientific operations reused across branches by input/tool/settings identity; MAIN imports once into the task ledger."
+ },
+ "conditional_priority": {
+  "ordering": ["WF-1", "WF-2", "WF-3"],
+  "decision_rule": "Start WF-1 immediately (route has the only recorded positive evidence for this task: run_003 ipTM 0.8383, 5/8 hotspot-positive; placement already verified; no prep beyond reuse). WF-2 runs when its prep stage (framework surgery) completes and hosted qualification confirms ppiflowantibody — it is the only true hotspot-conditioning route while A1 is blocked, so it activates as soon as ready even if WF-1 is mid-flight (hosted generation does not take the local GPU lock). WF-3 activates when (a) the GPU lock is free (fully local route, no hosted dependency) AND (b) WF-1/WF-2 shortlists exist, so its Protenix-first chain can include cross-branch top candidates in the confirmation set; if the GPU is contended by sibling tasks, WF-3 waits — it is the only proposal that cannot proceed hosted. If MAIN reconciles doc 6aff4f14ed8fe7fa991f8ad9 (epitope_abgen) BEFORE any generation submission, re-open A1 evaluation as a potential fourth route at priority between WF-1 and WF-2 (true epitope-residue conditioning with structural framework context); until then A1 stays blocked in every graph.",
+  "conditions": [
+   {"if": "hosted agcdr_diff/AntiBMPNN fail live qualification", "then": "WF-1 falls back to A2-prep (promoting WF-2's generation stage into WF-1's graph as declared alternative) or local AntiBMPNN-only variant (merging toward WF-3's tooling but keeping the agcdr-resampled backbones if any were produced)"},
+   {"if": "ET-06 decision = activate iAlign+Foldseek-Multimer", "then": "add an IS-scoring stage (CPU-heavy, version+database-date labelled) downstream of every branch's S7; applies identically to all candidates and the H5 arm"},
+   {"if": "ET-06 decision = restricted reporting or 'unavailable'", "then": "benchmark_comparison.csv carries explicit IS 'unavailable' rows with the analyst's allowance cited; no silent drop"},
+   {"if": "GPU lock unavailable for >1 session day", "then": "hosted-only arms (WF-1 hosted, WF-2) proceed; WF-3 defers; no whole-campaign lock is ever taken"}
+  ]
+ },
+ "cross_cutting_constraints": {
+  "epitope_abgen_blocker": "doc 6aff4f14ed8fe7fa991f8ad9 (job epitope_abgen, 2026-11-19T19:33:38Z, 'No Output Found', safe_to_retry=false) — no graph uses A1; never resubmit/duplicate; only MAIN reconciliation via explicit user-requested status check can unblock",
+  "et06_gap": "REQUIRED capability not_covered (scout pass 2): study IS = iAlign over Foldseek-Multimer PDB matches; no MAIN-accessible tool; every graph states IS handling explicitly (unavailable rows by default)",
+  "gpu_discipline": "single RTX 3090 24GB shared with four sibling tasks via /home/boltzmann10/MONOCLONAL_SUBAGENT/shared_gpu_stage.lock; per-stage acquire/release only; MAIN checks live CPU/RAM/GPU before each heavy stage; estimates: AntiBMPNN local <=8GB, Protenix/Boltz2 local <=16GB, per-batch runtimes minutes to ~30 min",
+  "run_id_rule": "next environment run ID must be run_004+ with a distinct descriptive name; existing runs preserved, never overwritten",
+  "h5_exclusion": "35TL/EMD-77181 coordinates and H5 sequences are evaluation evidence only; excluded from every generation input; H5 reconstruction reported separately per branch-shared control arm",
+  "bundle": "pdl1_results/ with designed_sequences.fasta, metrics.json, shortlist.csv, benchmark_comparison.csv, report.md; published values are context, never thresholds"
+ }
+}

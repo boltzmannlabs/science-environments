@@ -1,0 +1,249 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_001_her2_trastuzumab_interaction_optimization",
+  "run_id": "pre_run_research_20261123",
+  "phase": "research",
+  "worker": "antigen-researcher-v2",
+  "native_run_id": "sa-0-13eeb670",
+  "parent_native_run_id": "sa-0-a5c08434",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "AG-001",
+      "claim": "Frozen inputs verified by hash this session: task .md sha256 7705b662eb7b48d02903c97d508b7d75119f88e544a4d8ec1efdbc701e6ff4ae and benchmark reference.md sha256 8079220f98a363aec0c3feddd92e0104a30e02d39d7c937efa8ad4bf05d54309 match the assignment contract exactly. The task requires: verification of antigen/antibody sequences, chain identities, unresolved residues and biological assembly with a deposited-to-prepared coordinate map; a declared editable-CDR / protected-framework set before generation; evaluation of reference and every candidate against the same HER2 construct and preparation; published optimized sequences as comparison controls only. Evaluation criterion 'Binding-region retention' = mapped contacts + pose agreement with the reference epitope, with material orientation changes explained. Benchmark rows must carry provenance and non-comparable conditions must be labelled.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_001_her2_trastuzumab_interaction_optimization.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_001_her2_trastuzumab_interaction_optimization/reference.md"
+      ],
+      "uncertainty": "None on hashes (sha256sum executed this session). The published REF15 REU table is source-reported from Ab-SELDON released per-run logs (JCIM 2026 10.1021/acs.jcim.5c01924; Zenodo 15803983); the released archive was not re-fetched (research-only; not required for this pass).",
+      "affected_stages": ["input_preparation", "mask_declaration", "evaluation", "benchmark_comparison"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN: carry both hashes into the next run's frozen-input manifest unchanged."
+    },
+    {
+      "finding_id": "AG-002",
+      "claim": "HER2/1N8Z identity and construct facts confirmed internally consistent across all in-grant files. PDB 1N8Z chain C DBREF 'C 1-607 = P04626 23-629'; SEQRES 607 aa byte-identical to UniProt P04626 23-629 (derived/1n8z_analysis.json HER2_seqres_matches_uniprot_23_629 = true); the identical 607-aa string appears in run_001 reference_sequences.json and in every run_001 Boltz2 payload (HER2/VH/VL lengths 607/120/107). Deposited-numbering offset: deposited C n = UniProt n+22. Direct ATOM parsing of the deposited file this session: chain C has exactly 581 modelled residues numbered 1-607 with gaps {102-110, 303-305, 361-364, 581-590} (26 residues) - exactly as the dossier states; the C581-590 gap ends one residue before the first loop-3 contact C591 and no gap intersects any epitope residue. Chain A = 214/214 modelled (VL 1-107 + CL) and chain B = 220/220 (VH 1-120 + CH1) per the derived chain_summary and the prior sequence report; SSBOND disulfides A23-A88, A134-A194, B22-B96, B147-B203 (intra-chain only).",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/antigen_dossier.task001-her2-trast-dossier-20261119.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/derived/1n8z_analysis.json",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/sources/1n8z_deposited.pdb",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/sources/1n8z_sequence_report.txt",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/inputs/reference_sequences.json",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/inputs/1n8z.pdb"
+      ],
+      "uncertainty": "Resolution (2.52 A), space group, identity-BIOMT biological assembly (1:1:1, no symmetry expansion), NAG glycan positions and the UniProt feature table are dossier/REMARK-reported and were not recomputed this session (assignment: do not recompute coordinates); they are consistent across dossier md, 1n8z_analysis.json, 1n8z_sequence_report.txt and review/findings.md. run_001/inputs/1n8z.pdb has the identical sha256 (ed934d36...) to dossier/sources/1n8z_deposited.pdb - same bytes.",
+      "affected_stages": ["input_preparation", "evaluation"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN: use the single pinned deposit (ed934d36...) as the sole coordinate source and record the deposited-to-prepared residue map for HER2 chain C and both Fv chains in the run record."
+    },
+    {
+      "finding_id": "AG-003",
+      "claim": "Reference antibody confirmed. VH (chain B 1-120, 120 aa) EVQLVESGGGLVQPGGSLRLSCAASGFNIKDTYIHWVRQAPGKGLEWVARIYPTNGYTRYADSVKGRFTISADTSKNTAYLQMNSLRAEDTAVYYCSRWGGDGFYAMDYWGQGTLVTVSS and VL (chain A 1-107, 107 aa) DIQMTQSPSSLSASVGDRVTITCRASQDVNTAVAWYQQKPGKAPKLLIYSASFLYSGVPSRFSGSRSGTDFTLTISSLQPEDFATYYCQQHYTTPPTFGQGTKVEIK are identical in dossier section 3, 1n8z_sequence_report.txt (120/120, 107/107 vs deposited observed) and run_001 reference_sequences.json. Deposited antibody numbering is sequential (VH 1-120, VL 1-107), NOT Kabat/IMGT (Kabat anchors fail at B92/B103/B105 per the sequence report). Disulfide cysteines verified at VH 22/96 and VL 23/88 by direct sequence indexing this session. ANARCII IMGT anchors map consistently (VH C23->22, W41->36, C104->96, W118->110; VL C23->23, W41->35, C104->88, W118-slot F->98).",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/antigen_dossier.task001-her2-trast-dossier-20261119.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/derived/cdr_summary.json",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/sources/1n8z_sequence_report.txt",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/inputs/reference_sequences.json"
+      ],
+      "uncertainty": "Identity to the marketed trastuzumab sequence per external registries (DrugBank/IMGT) was not re-verified this session; the dossier declares it structure- and literature-verified. Not consequential: 1N8Z is the task's authoritative reference complex.",
+      "affected_stages": ["input_preparation", "mask_declaration", "candidate_generation", "evaluation"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN: assert output lengths exactly 120/107 and byte-identical framework against these two strings for every candidate (121-aa platform pitfall: assert lengths and re-express masks in the platform's actual output namespace before verification)."
+    },
+    {
+      "finding_id": "AG-004",
+      "claim": "Epitope/paratope sets verified and one cross-file discrepancy documented. Canonical <5 A HER2 epitope (19 residues, deposited C numbering, all subdomain IV, glycan-free): P557 E558 D560 Q561 K569 D570 P571 P572 F573 P579 I591 K593 D596 E598 A600 Q602 P603 C604 P605 (= derived/1n8z_analysis.json contacts_5A.HER2_residues exactly). <4 A core (17) drops P579/P605. <6 A derived set = 22 (adds Y532 V575 C601). run_001 crystal_contacts.csv (from the prior report's 6 A computation) lists 16 HER2 residues {532,557,558,560,569,570,571,572,573,591,593,596,598,601,602,603} - a strict subset of the derived 22 (missing 561,575,579,600,604,605); the 26-residue antibody 6 A sets do match exactly between both computations. The dossier's phrase 'reproduces the prior 6 A report exactly (16 HER2 + 26 antibody)' is correct for the antibody set but wrong for HER2 (22 derived vs 16 prior). Materially, the 19-residue <5 A set is NOT contained in the csv-16 set (561,579,600,604,605 absent from csv-16; csv-16 additionally contains 532,601), so the two are not interchangeable as retention targets. Paratope <5 A (22 positions): VL A28 A30 A31 A32, A49 A50 A53, A91-A94; VH B33, B50 B52 B55 B57 B58 B59, B99 B103 B104 B105. Under the ANARCII IMGT CDR boundaries (the dossier's declared authority), 4 of these 22 are framework positions: VH B50, B59 (outside IMGT CDR2 51-58) and VL A49, A53 (outside IMGT CDR2 50-52; A49 is outside Kabat L2 50-56 as well) - so the dossier's 'paratope entirely CDR-contained; no framework residue in the <5 A set' holds only under a contact/Kabat-H2 style definition, not under strict IMGT. At 6 A, VL framework A66 additionally contacts HER2.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/derived/1n8z_analysis.json",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/sources/1n8z_sequence_report.txt",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/inputs/crystal_contacts.csv",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/antigen_dossier.task001-her2-trast-dossier-20261119.md"
+      ],
+      "uncertainty": "Contact sets are dossier-recomputed (any-heavy-atom distance) and were not re-derived from coordinates this session; the csv-16 set came from run_001 stage0's own 6 A implementation. The 6 A discrepancy (16 vs 22) most likely reflects different atom-pair criteria in the two computations; it does not affect the recommended canonical <5 A set. Literature loop agreement (Cho 2003 loops 557-561, 570-573, 593-603) is source-reported via the dossier's web snapshot.",
+      "affected_stages": ["input_preparation", "evaluation", "benchmark_comparison"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "MAIN: adopt the 19-residue <5 A set from derived/1n8z_analysis.json as the single canonical epitope definition; do NOT reuse crystal_contacts.csv as the epitope source (different cutoff implementation, 16 residues, missing 5 members of the <5 A set)."
+    },
+    {
+      "finding_id": "AG-005",
+      "claim": "D0 antigen-context decision input: the Ab-SELDON benchmark construct is '1n8z-frk-reduced' - a reduced complex with HER2 chain C = deposited C486-607 (122 residues; 607-486+1 = 122), subdomain IV only, with H 120 / L 107. Published REF15 REU endpoints (-49.6996 initial to -94.8663 final, diversity run 6; best random run 4 -92.6947) therefore describe binding to the 122-residue domain-IV crop. The crop files (sha prefixes 26e43537.../f4c49361...) are NOT on disk in any granted location (glob for *crop*/*reduced* under MONOCLONAL_SUBAGENT and the antibody_design tree returned nothing), consistent with review/findings.md C2. run_001 used the full 607-aa SEQRES construct for all Boltz2 payloads, matched across reference and candidates. Comparability consequences for benchmark_comparison.csv: (i) full-ECD new-run scores vs published REF15 on the crop are non-comparable (construct AND scorer AND structure source all differ) and must be labelled so; (ii) run_001's existing 'not_comparable' verdict row (REF15_vs_prodigy) gives scorer reasons only and does not state the construct difference; (iii) even a REF15 reproduction on the full ECD would remain non-comparable to the published numbers without reproducing the exact crop; (iv) the entire epitope (C557-C605) lies inside both constructs, so the choice affects comparability, not epitope content.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_001_her2_trastuzumab_interaction_optimization/reference.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/sources/local_run_notes.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/review/findings.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/inputs/boltz2_payloads.json",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/benchmark_comparison.csv"
+      ],
+      "uncertainty": "Crop boundaries (deposited C486-607) are dossier-source-reported from a prior inspection of the released file; the file is absent so they could not be re-verified. PyRosetta is absent on this host (review C3), so REF15 cannot be computed locally under either construct - an evaluator limitation, not a design blocker.",
+      "affected_stages": ["input_preparation", "evaluation", "benchmark_comparison"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "MAIN: in the next run's benchmark_comparison.csv add a construct_scope field to every published-vs-new row: 'full ECD 23-629 / SEQRES 607 (this run) vs 1n8z-frk-reduced C486-607 122-aa crop (published)' with comparability = not_comparable; keep the existing REF15-vs-Prodigy scorer verdict and never copy published values into new-run fields."
+    },
+    {
+      "finding_id": "AG-006",
+      "claim": "D0 recommendation: use the FULL deposited ECD (deposited C 1-607 / UniProt 23-629; 581 modelled) as the single antigen context for the next run. Rationale: (1) it is the deposited biological unit and the task's authoritative reference complex; (2) it is the only construct with coordinates on disk (pinned sha ed934d36...) - the 122-aa crop is absent and would need regeneration with a reversible residue map, adding a non-authoritative preparation step; (3) the entire epitope lies inside both constructs, so full ECD strictly contains the benchmark context with no epitope information loss; (4) run_001 already used the full ECD, keeping the next run internally comparable to run_001's matched lanes. Any crop-based construct-matched comparison is a separate, explicitly authorised step requiring both crop regeneration and a REF15-capable scorer this host lacks.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_001_her2_trastuzumab_interaction_optimization/reference.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/antigen_dossier.task001-her2-trast-dossier-20261119.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/sources/local_run_notes.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/inputs/boltz2_payloads.json"
+      ],
+      "uncertainty": "D0 is a coordinator/MAIN decision; this is a recommendation. Domain I-III flexibility (cryo-EM 2025, dossier-reported) means full-ECD predictions carry extra conformational freedom absent in the crop - a within-protocol constant because it applies identically to reference and candidates.",
+      "affected_stages": ["input_preparation", "candidate_generation", "evaluation", "benchmark_comparison"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "MAIN (decision owner): freeze D0 = full deposited ECD in the run config before any job submission; write the construct_scope/comparability labels into benchmark_comparison.csv per AG-005."
+    },
+    {
+      "finding_id": "AG-007",
+      "claim": "Single mask recommendation: option (a), the IMGT-mapped deposited-coordinate mask H 26-33, 51-58, 97-109; L 27-32, 50-52, 89-97 (29 VH + 18 VL = 47 editable positions, from derived/cdr_summary.json), declared ONCE in deposited sequential numbering and used for BOTH generation (residue_positions_to_design) and verification. Verified this session: (i) no disulfide Cys in the mask (H22/H96/L23/L88 all outside; arithmetic check); (ii) paratope coverage 18/22 <5 A positions editable; the 4 fixed wild-type positions are VH B50, B59 and VL A49, A53 - all IMGT-framework (see AG-004), so they trivially retain their reference contacts, which is conservative and compatible with the retention objective; (iii) every mask position maps into an ANARCII IMGT CDR window, so 'CDR-only editing' is formally defensible. Why NOT run_001's wider mask (b) H 31-35/50-65/95-102, L 24-34/50-56/89-97: it contains VH position 96 = the B22-B96 disulfide cysteine (dossier section 4 must-not-edit) plus 21 framework positions outside IMGT CDRs (VH 34,35,50,59,60,61,62,63,64,65,95,96 incl. R50, a <4 A contact; VL 24,25,26,33,34,53,54,55,56), and it omits VH 103-105 (B103/B104/B105 are <4-5 A CDR3 contacts) - coverage 19/22 but with the disulfide exposed. The historical review's disjointness check (findings.md C1) validated only mask (a); mask (b) was never checked against the disulfide and fails it. run_001 outcomes under mask (b): no candidate mutated H96 and no new Cys appeared (no actual violation), but one candidate mutated H59R->Y - legal under (b), yet a position that is IMGT-framework (CDR2 by the Kabat-style convention only). If MAIN wants full paratope editability, the defensible extension is (a)+{H50,H59,L49,L53} (still disulfide-free), declared once - never mask (b).",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/derived/cdr_summary.json",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/antigen_dossier.task001-her2-trast-dossier-20261119.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/review/findings.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/code/stage2_verify_mask.py",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/inputs/candidates.json",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/inputs/job_map.json"
+      ],
+      "uncertainty": "Mask (a) is narrower than the Kabat CDR2 convention of the published trastuzumab literature; published sequences must never be projected onto this mask for verification. The optional 4-position extension trades IMGT purity for paratope coverage - a MAIN decision to declare before generation. 121-aa pitfall stands for whichever mask is chosen (AG-003).",
+      "affected_stages": ["mask_declaration", "candidate_generation", "evaluation"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "MAIN: freeze mask (a) - or (a)+{H50,H59,L49,L53} if full paratope coverage is wanted - in the run config as the single declared namespace, submit exactly those positions to the generator, and verify every candidate with the same mask plus hard asserts: lengths 120/107, framework byte-identical to AG-003 sequences, no new Cys, H22/H96/L23/L88 unchanged, antigen sequence untouched."
+    },
+    {
+      "finding_id": "AG-008",
+      "claim": "run_001's 'epitope_recovery' / 'Residue-ID overlap' (0-6.2% across candidates) is NOT a numbering artifact - it is a same-namespace comparison that legitimately reports near-zero binding-region retention in run_001's predicted structures. Verified: Boltz2 output HER2 chains are 607 residues numbered 1-607 (read directly from the record PDBs inside prodigy_flat zips), identical to deposited C numbering, so Prodigy interface residue numbers compare directly to the crystal set. Even the unmodified REFERENCE scored 0/16 (and 0/19 vs the <5 A set) in both records. Cause: the Boltz2 service returned PAIRWISE records - record 1 = HER2+VH dimer (chain B 120 aa), record 2 = HER2+VL dimer (chain B 107 aa) - not the submitted trimer (payload Protein_Sequences = [HER2 607, VH, VL]; pdbs_outputs.zip holds 1_model_0.pdb and 2_model_0.pdb; stage4/stage5/stage6 docstrings state 'pairwise scheduling' / '2 complex PDBs: HER2+VH, HER2+VL'). In those half-chain dimers the single antibody chain docked away from the trastuzumab epitope: all 9 VL-record HER2 interfaces cluster on C509-C563 (domain IV but N-terminal to the epitope; 0/19 vs the <5 A set for reference and all 8 candidates); 8 of 9 VH-record interfaces land on C10-C330 (domains I-II) including the reference, the exception being T001-C005 (C510-555, domain IV but off-epitope). Consequently run_001's Prodigy dG values (REFERENCE -8.7/-10.2; best candidates -11.4 VH / -10.1 VL) and the ipTM values describe non-reference binding modes of half-antibodies and cannot support 'interaction improvement while retaining the reference binding region'; run_001's favorable candidate-vs-reference deltas are deltas between off-epitope poses.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/raw/recovered_native/prodigy/REFERENCE/prodigy.csv",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/raw/recovered_native/prodigy/T001-C008/prodigy.csv",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/raw/evaluation.csv",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/code/stage4_extract_confidence.py",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/code/stage5_prodigy.py",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/code/stage6_evaluate.py",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/inputs/boltz2_payloads.json",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_001_her2_trastuzumab_interaction_optimization/comparison.md"
+      ],
+      "uncertainty": "Why the service emitted pairwise records for a 3-chain submission is undocumented in the granted files (whether a chain-pairing/stoichiometry option exists is a live-contract question for MAIN, not established here). Interface residue identities are as reported by the Prodigy service and were not recomputed from coordinates this session; chain lengths and numbering were read directly from the zip PDBs.",
+      "affected_stages": ["input_preparation", "candidate_generation", "evaluation", "benchmark_comparison"],
+      "owner": "MAIN",
+      "severity": "blocking",
+      "next_action": "MAIN: before the next run (1) confirm via the live Boltz2 contract whether a 3-chain [HER2, VH, VL] submission can return the trimeric complex (or select another MAIN-accessible predictor that returns trimers); (2) do not reuse run_001 dG/ipTM values as evidence of binding-region retention; (3) add a mandatory lane gate: the unmodified REFERENCE must first reproduce the crystal epitope (AG-009 metric A) in the same lane before any candidate score is interpreted."
+    },
+    {
+      "finding_id": "AG-009",
+      "claim": "Retention-gate metric recommendation (replaces residue-ID overlap): compute the predicted interface on the TRIMERIC Fv-HER2 complex with one fixed rule (any-heavy-atom distance < 5.0 A, the same rule behind the canonical crystal set, so the reference target is directly reusable). Metrics: (A) epitope contact-set recall = |predicted HER2 contact set INTERSECT crystal <5 A 19-set| / 19, cutoff stated; (B) per-loop retention = fraction of the three crystal epitope loops (C557-561, C570-573, C593-605) each retaining at least one contact from its corresponding CDRs (VL CDR1/CDR2 vs loops 1-2; VH CDR2/VH+VL CDR3 vs loop 3); (C) contact-pair recovery = fraction of the 47 crystal <5 A antibody-HER2 residue pairs reproduced; (D) pose agreement = antibody-chain RMSD to 1N8Z after superposing HER2 chain C on the 581 modelled residues (CA, residues present in both). A distance-based contact set computed from predicted coordinates is better grounded than the residue-ID overlap because it does not depend on which chains a service chose to pair, is insensitive to Prodigy's interface definition, and works on the trimer where both chains contribute. run_001's 0-6.2% was arithmetically correct but measured the wrong object (half-chain dimers): the primary fix is the lane (AG-008); the metric redesign removes the residual dependencies.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/derived/1n8z_analysis.json",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/antigen_dossier.task001-her2-trast-dossier-20261119.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/code/stage6_evaluate.py",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_001_her2_trastuzumab_interaction_optimization/comparison.md"
+      ],
+      "uncertainty": "Thresholds: the dossier suggests preserving all <4 A core contacts and >=90% of the <5 A set; these are recommendations, not task mandates - MAIN must freeze thresholds BEFORE seeing candidate scores and record them. Metric D is a global pose check; CDR-level conformation is better judged by A-C. All metrics are computational predictions on predicted structures, not experimental evidence.",
+      "affected_stages": ["evaluation", "candidate_generation", "benchmark_comparison"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "MAIN: implement metrics A-D on the trimeric predicted complex; require the reference to pass A (with B-D reported) in the same lane before candidate scores are read; freeze thresholds in the run config before scoring; report A-D per candidate in metrics.json with cutoff and construct stated."
+    },
+    {
+      "finding_id": "AG-010",
+      "claim": "Single-namespace plan (one declaration reused at every stage): namespace = 1N8Z deposited sequential numbering (VH B1-120, VL A1-107, HER2 C1-607 SEQRES index), namespace string '1n8z_deposited_sequential', with the ANARCII IMGT cross-map in derived/cdr_summary.json as the only conversion authority (deposited -> IMGT: VH 26-33 -> IMGT 27-38 with gaps at 31-34; 51-58 -> 56-65 with gaps at 60-61; 97-109 -> 105-117; VL 27-32 -> 27-38 with gaps at 31-36; 50-52 -> 56-65 with gaps at 58-63; 89-97 -> 105-117 with gaps at 111-113). Every position-bearing artifact (mask, mutation lists, generator payload, verification script, metrics.json, shortlist.csv) states the namespace string. HER2 conversion to UniProt is +22, applied for annotation only, never for scoring. Protected set = everything outside the declared mask: all framework positions incl. VH 22/96 and VL 23/88 (disulfides), VH 36/110 (IMGT W41/W118), VL 35/98 (W41/F118), the VH/VL interface, and the entire antigen.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/derived/cdr_summary.json",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/antigen_dossier.task001-her2-trast-dossier-20261119.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/sources/local_run_notes.md"
+      ],
+      "uncertainty": "The compact IMGT range notation above is my reading of the per-position lists in cdr_summary.json (null entries are IMGT gaps); the authoritative map is the JSON itself (sha256 0d519865...), not this prose.",
+      "affected_stages": ["mask_declaration", "candidate_generation", "evaluation"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN: write the namespace string and the frozen mask position lists into the run config and every position-bearing artifact header; include cdr_summary.json (0d519865...) in the frozen manifest as the cross-map source."
+    },
+    {
+      "finding_id": "AG-011",
+      "claim": "Residual uncertainties affecting preparation/evaluation (none independently blocking except AG-008): (1) Boltz2 trimer behaviour unverified on this host (AG-008, blocking); (2) the 122-aa Ab-SELDON crop files absent, so a construct-matched published comparison cannot be reproduced locally; (3) PyRosetta absent -> REF15 not locally computable; (4) 5 of 7 HER2 N-glycosites unmodelled in 1N8Z (single NAG at C165/C237 only) - epitope is glycan-free, but state this if full-ECD scores are interpreted biologically; (5) the C581-590 gap lies in subdomain IV ending one residue before loop 3 - any service gap-filling is a preparation change that must apply identically to reference and candidates and be logged; (6) 1N8Z is a static crystal and ECD domains I-III are flexible (cryo-EM 2025), so predicted full-ECD poses can differ globally without epitope disengagement - favour contact-based retention over RMSD-only (AG-009); (7) variant specificity vs ERBB1/3/4 untested - unresolved property to report; (8) carry-over of run_001 candidates into the next run: observed run_001 mutations include positions outside mask (a) - H59 (7 candidates), L53 (23), L54 (15), L56 (4) - so any reused candidate must be re-verified under the newly declared mask and would fail a mask-(a) verification.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/antigen_dossier.task001-her2-trast-dossier-20261119.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/sources/local_run_notes.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/review/findings.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/inputs/candidates.json"
+      ],
+      "uncertainty": "Items (4)-(7) are dossier-reported context, not re-verified this session; item (8) is computed from candidates.json mutation lists read this session.",
+      "affected_stages": ["input_preparation", "evaluation", "benchmark_comparison", "candidate_generation"],
+      "owner": "antigen-researcher-v2",
+      "severity": "info",
+      "next_action": "antigen-researcher-v2: available for a follow-up pass on the released Ab-SELDON archive (crop boundaries, REF15 protocol) only if MAIN decides a construct-matched comparison is required; otherwise no further research is needed before execution."
+    },
+    {
+      "finding_id": "AG-012",
+      "claim": "Reporting-integrity note for the next run: run_001's comparison.md presents the 'Residue-ID overlap' column as a retention indicator without stating that (i) it was computed on half-chain dimers and (ii) the unmodified reference also scored 0.0%; benchmark_comparison.csv marks the published candidate-level ipTM/pLDDT/PAE/pDockQ row 'not_retrieved' (correct) and carries the REF15-vs-Prodigy non-comparability verdict (correct) but no construct-scope statement (AG-005). The next run's report must state the evaluation lane (trimeric complex) and the reference's own retention score beside each candidate's.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_001_her2_trastuzumab_interaction_optimization/comparison.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/benchmark_comparison.csv",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/raw/evaluation.csv"
+      ],
+      "uncertainty": "Reporting-clarity finding only; run_001 artifacts are historical evidence and must remain unmodified.",
+      "affected_stages": ["evaluation", "benchmark_comparison"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "MAIN: in the next run's report.md and benchmark_comparison.csv add per-candidate retention_lane and reference_retention fields and the construct_scope label; leave run_001 files untouched."
+    }
+  ],
+  "artifacts": [
+    {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/antigen_dossier.task001-her2-trast-dossier-20261119.md", "sha256": "1f71804f5ec499544f089779ed83d088f969e8d4a8377cb55d86de8d791f1901"},
+    {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/antigen_dossier.task001-her2-trast-dossier-20261119.json", "sha256": "8ff198f820a29ad5f6bcb8e2cb165f0bce660cc7f2717d8096dce3f949f6d464"},
+    {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/derived/1n8z_analysis.json", "sha256": "cc8a99b2968098fe011a6f045b02c2452ce6ac517bf0e9fc9b05cf272728867a"},
+    {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/derived/cdr_summary.json", "sha256": "0d519865125ef88cbf48b8843b541ad5f738ec0a92770b63217aa52f0582d367"},
+    {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/derived/anarcii_vhvl_numbering.json", "sha256": "65d88c1b5269106175fc489a126fbf39f112822780257dbbb1cefc2feb661075"},
+    {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/sources/1n8z_deposited.pdb", "sha256": "ed934d36503335c6764b08880f9e50933d99eb13b9bf145339cfcaee150eb21e"},
+    {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/sources/1n8z_sequence_report.txt", "sha256": "fc45edce9d6f35cf93ecff58102b8f836b1c80b20b08c6388a11dbfddf072e6f"},
+    {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/sources/local_run_notes.md", "sha256": "08b9f2e694ef239cec2d472ea77ada8e09f68a5d4c3052de43574de905ee5532"},
+    {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/review/findings.md", "sha256": "4f2216fa16393c1568f85025b8e3418b9b01c514049f721b596e60ce1aab06a8"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_001_her2_trastuzumab_interaction_optimization.md", "sha256": "7705b662eb7b48d02903c97d508b7d75119f88e544a4d8ec1efdbc701e6ff4ae"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_001_her2_trastuzumab_interaction_optimization/reference.md", "sha256": "8079220f98a363aec0c3feddd92e0104a30e02d39d7c937efa8ad4bf05d54309"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_001_her2_trastuzumab_interaction_optimization/comparison.md", "sha256": "26fa31b102be8728b2c22ed461f405da88eaad11a3549aa717299a39956bea36"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/inputs/reference_sequences.json", "sha256": "7a32d7d9db34a9a2f1bb3f873096eb9327af27359469de01729321524da880ba"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/inputs/crystal_contacts.csv", "sha256": "75d3f880bc3592df62eb89ae79c89da2fe9e3c70f1164234281f005773e24bcd"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/inputs/candidates.json", "sha256": "3b06e11a358c966e747a496cec99d4ae715ddf078125a0a9786c492f8c911225"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/inputs/1n8z.pdb", "sha256": "ed934d36503335c6764b08880f9e50933d99eb13b9bf145339cfcaee150eb21e"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/inputs/boltz2_payloads.json", "sha256": "8f7babb368cd39b7273a2bc548b3326f249c9c1a6411b8e5a43b044f26116241"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/inputs/job_map.json", "sha256": "f06e548aea01dee741b0a952854f203cc4ca63d26cd5fa959e47f1f226b58381"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/workflow.md", "sha256": "c628e4b0f07300defdf6f785f1280b5c166162d8d45c80009c0c048d1871c687"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/code/stage2_verify_mask.py", "sha256": "b12412ae6a97e527b34a1407fc18bb68b85b1ef1a6c63d46ef79da12bd50a985"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/code/stage4_extract_confidence.py", "sha256": "810365bfc4e887aea865957a236d983b2d80efa4420515a99cbdf607b42bb86b"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/code/stage5_prodigy.py", "sha256": "3543405376a901e2430e9de5195fbe38520c467ae3422b96d78459f85f11209b"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/code/stage6_evaluate.py", "sha256": "15d0aecc7da1859699e240f2eb9f2c323e815e365c0d0ce1250ef17f4de51704"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/benchmark_comparison.csv", "sha256": "d8fa3a9a2d1e6a7269fc2bd706b464ab36343506f6c532d5ed4c4197e1c2ee05"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/raw/evaluation.csv", "sha256": "eeba46cb8fbfa28226f0b6a97e7709a879064307a821f7cfa2ecd4909cf47f65"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/raw/recovered_native/prodigy/REFERENCE/prodigy.csv", "sha256": "effe37a3a4eb9b6d42b5fcc36a15591fb4ea9d8ffcbf21669ce33e18b8a7849f"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/results/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/raw/recovered_native/prodigy/T001-C008/prodigy.csv", "sha256": "970997397636f44d2f3f7f64fe03c49db14c2746c6dd12bb51b4c5ee7c088526"}
+  ],
+  "blockers": [
+    {
+      "stage": "evaluation",
+      "reason": "run_001's structure lane returned pairwise half-chain dimers (HER2+VH, HER2+VL) instead of the submitted trimeric Fv-HER2 complex; even the unmodified reference scored 0/16 on the crystal epitope and 8/9 VH-record interfaces docked on HER2 domains I-II. Until a trimeric complex lane is confirmed on this host, no predicted interaction score can support the task's binding-region-retention criterion.",
+      "owner": "MAIN",
+      "next_action": "MAIN: check the live Boltz2 contract for 3-chain/stoichiometry handling (or another MAIN-accessible complex predictor returning the trimer), then run the unmodified reference first and require crystal-epitope contact-set recovery (AG-009 metric A) in the same lane before scoring candidates."
+    }
+  ],
+  "child_returns": [],
+  "next_action": "Record written to /home/boltzmann10/.sci/cache/scratch/coord2_task001_research/antigen_researcher_record.json; receipt with sha256 at /home/boltzmann10/.sci/cache/scratch/coord2_task001_research/antigen_researcher_receipt.json. MAIN next actions in order: (1) resolve the evaluation blocker - trimeric complex lane with reference-first epitope recovery (AG-008); (2) freeze D0 = full deposited ECD (AG-006) and mask (a) H 26-33,51-58,97-109 / L 27-32,50-52,89-97 in the 1n8z_deposited_sequential namespace (AG-007, AG-010) in the run config before any job; (3) implement contact-based retention metrics A-D with thresholds frozen pre-scoring (AG-009); (4) label every published-vs-new metric non-comparable with construct scope stated in benchmark_comparison.csv (AG-005, AG-012)."
+}

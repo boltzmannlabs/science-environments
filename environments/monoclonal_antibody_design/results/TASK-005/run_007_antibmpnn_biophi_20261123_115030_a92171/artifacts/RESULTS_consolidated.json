@@ -1,0 +1,248 @@
+{
+ "campaign": "fresh_mab_campaign_20261120T071458Z",
+ "task": "task_005_gal3bp_glycan_aware_interface_refinement",
+ "frozen_conventions": "conventions_frozen.md (E1 mature 202-281; numbering full-length=mature+18; Mut1=VH L58D + VL Y91D control)",
+ "workflows": {
+  "WF1_design": {
+   "tool": "AntiBMPNN (platform)",
+   "doc_id": "6b001b888113790ff9a8b5d5",
+   "n_candidates": 40,
+   "masks": "A:26-34,52-59,98-112; B:27-32,50-52,89-97 (sequential PDB numbering)",
+   "offmask_mutations": 0,
+   "selected": [
+    2,
+    33,
+    37,
+    15,
+    34
+   ]
+  },
+  "WF2_denovo_multimer_eval": {
+   "tool": "Multimer_Structure_Prediction (platform, AF2-M/ColabFold)",
+   "reference_S1": {
+    "doc_id": "6b001fb44eb6cc87f0e21d77",
+    "rank1_ipTM": 0.32,
+    "E1_pairs": 0,
+    "note": "5 models, interface diffuse; antigen truncated to 426/567 (platform cap); E1 fully within retained prefix"
+   },
+   "candidates": {
+    "G3BP-F1-02": {
+     "doc_id": "6b0041704eb6cc87f0e2273a",
+     "rank1_ipTM": 0.28,
+     "rank1_pLDDT": 81.74,
+     "per_model_pairs": {
+      "001": 37,
+      "002": 89,
+      "003": 30,
+      "004": 37,
+      "005": 37
+     },
+     "E1_pairs_total_across_models": 0
+    },
+    "G3BP-F1-15": {
+     "doc_id": "6b0048c1009896a24b273942",
+     "rank1_ipTM": 0.29,
+     "rank1_pLDDT": 82.27,
+     "per_model_pairs": {
+      "001": 22,
+      "002": 166,
+      "003": 58,
+      "004": 94,
+      "005": 14
+     },
+     "E1_pairs_total_across_models": 0
+    },
+    "G3BP-F1-33": {
+     "doc_id": "6b0052532e63f2bb9bacf17b",
+     "rank1_ipTM": 0.32,
+     "rank1_pLDDT": 81.02,
+     "per_model_pairs": {
+      "001": 34,
+      "002": 22,
+      "003": 63,
+      "004": 138,
+      "005": 52
+     },
+     "E1_pairs_total_across_models": 0
+    },
+    "G3BP-F1-34": {
+     "doc_id": "6b0058080d6c3e1e11b89c60",
+     "rank1_ipTM": 0.31,
+     "rank1_pLDDT": 82.65,
+     "per_model_pairs": {
+      "001": 24,
+      "002": 49,
+      "003": 15,
+      "004": 16,
+      "005": 7
+     },
+     "E1_pairs_total_across_models": 0
+    },
+    "G3BP-F1-37": {
+     "doc_id": "6b005d880d6c3e1e11b89cc3",
+     "rank1_ipTM": 0.31,
+     "rank1_pLDDT": 83.54,
+     "per_model_pairs": {
+      "001": 8,
+      "002": 69,
+      "003": 38,
+      "004": 33,
+      "005": 24
+     },
+     "E1_pairs_total_across_models": 0
+    }
+   },
+   "key_finding": "NO de novo AFM model (WT reference, 5 candidates, or Mut1 control) places the antibody on E1 (0 E1 contact pairs across all 35 models). Mut1-control rank1 shows a distinct high-confidence mode (ipTM 0.73) at antigen residues 32-98, off E1 and off the reference-template interface (276-351).",
+   "controls": {
+    "Mut1-control": {
+     "doc_id": "6b0063570d6c3e1e11b89e5e",
+     "rank1_ipTM": 0.73,
+     "rank1_pLDDT": 85.76,
+     "per_model_pairs": {
+      "001": 14,
+      "002": 42,
+      "003": 91,
+      "004": 21,
+      "005": 52
+     },
+     "E1_pairs_total_across_models": 0
+    }
+   }
+  },
+  "WF3_template_graft_scoring": {
+   "tool": "local grafting onto ref_rank1_clean.pdb + prior-run interface_chemistry.py (CPU)",
+   "note": "changed side chains rebuilt as backbone+CB only (unresolved atoms dropped); conservative",
+   "results": [
+    {
+     "name": "G3BP-F1-02",
+     "n_changed_residues": 24,
+     "interface_pairs_CA_indep": 83,
+     "heavy_atom_contacts_5A": 870,
+     "hbonds": 3,
+     "hbond_share_pct": 0.3,
+     "salt_bridges": 0,
+     "E1_residues_contacted_lt8A": 41,
+     "glycan_site_min_dist_A": "{\"51\": 65.2, \"107\": 73.2, \"174\": 44.4, \"344\": 9.2, \"380\": 27.6, \"533\": 41.9, \"562\": 37.8}"
+    },
+    {
+     "name": "G3BP-F1-15",
+     "n_changed_residues": 21,
+     "interface_pairs_CA_indep": 86,
+     "heavy_atom_contacts_5A": 947,
+     "hbonds": 3,
+     "hbond_share_pct": 0.3,
+     "salt_bridges": 0,
+     "E1_residues_contacted_lt8A": 41,
+     "glycan_site_min_dist_A": "{\"51\": 65.2, \"107\": 73.2, \"174\": 44.4, \"344\": 9.2, \"380\": 26.6, \"533\": 41.9, \"562\": 37.8}"
+    },
+    {
+     "name": "G3BP-F1-33",
+     "n_changed_residues": 21,
+     "interface_pairs_CA_indep": 83,
+     "heavy_atom_contacts_5A": 870,
+     "hbonds": 3,
+     "hbond_share_pct": 0.3,
+     "salt_bridges": 0,
+     "E1_residues_contacted_lt8A": 41,
+     "glycan_site_min_dist_A": "{\"51\": 65.2, \"107\": 73.2, \"174\": 44.4, \"344\": 9.2, \"380\": 27.6, \"533\": 41.9, \"562\": 37.8}"
+    },
+    {
+     "name": "G3BP-F1-34",
+     "n_changed_residues": 25,
+     "interface_pairs_CA_indep": 82,
+     "heavy_atom_contacts_5A": 860,
+     "hbonds": 3,
+     "hbond_share_pct": 0.3,
+     "salt_bridges": 0,
+     "E1_residues_contacted_lt8A": 41,
+     "glycan_site_min_dist_A": "{\"51\": 65.2, \"107\": 73.2, \"174\": 44.4, \"344\": 10.7, \"380\": 27.6, \"533\": 41.9, \"562\": 37.8}"
+    },
+    {
+     "name": "G3BP-F1-37",
+     "n_changed_residues": 22,
+     "interface_pairs_CA_indep": 82,
+     "heavy_atom_contacts_5A": 844,
+     "hbonds": 3,
+     "hbond_share_pct": 0.4,
+     "salt_bridges": 0,
+     "E1_residues_contacted_lt8A": 41,
+     "glycan_site_min_dist_A": "{\"51\": 65.2, \"107\": 73.2, \"174\": 44.4, \"344\": 9.2, \"380\": 27.6, \"533\": 41.9, \"562\": 37.8}"
+    },
+    {
+     "name": "Mut1-control",
+     "n_changed_residues": 2,
+     "interface_pairs_CA_indep": 112,
+     "heavy_atom_contacts_5A": 1353,
+     "hbonds": 9,
+     "hbond_share_pct": 0.7,
+     "salt_bridges": 0,
+     "E1_residues_contacted_lt8A": 48,
+     "glycan_site_min_dist_A": "{\"51\": 64.0, \"107\": 70.6, \"174\": 44.4, \"344\": 7.2, \"380\": 23.9, \"533\": 39.9, \"562\": 34.5}"
+    }
+   ]
+  }
+ },
+ "matched_comparison": {
+  "Mut1_control": {
+   "template_interface_pairs": 112,
+   "heavy_contacts_5A": 1353,
+   "hbonds": 9,
+   "E1_residues_within_8A": 48,
+   "closest_glycan_site_dist_A(N344)": 7.2,
+   "published_labels": "161->165 unique interactions, ~67% H-bond share, salt bridge L58D-K187@50% (not reproduced: 0 salt bridges in grafted model)"
+  },
+  "best_candidate": {
+   "name": "G3BP-F1-15",
+   "template_interface_pairs": 86,
+   "heavy_contacts_5A": 947,
+   "hbonds": 3,
+   "E1_residues_within_8A": 41,
+   "closest_glycan_site_dist_A(N344)": 9.2
+  },
+  "conclusion": "No WF1 candidate matches the Mut1 control on template-based interface metrics; all candidates show ~3x fewer H-bonds and fewer contacts. Mut1 remains the top interface-metric scorer in the template frame (matched-condition contact counts; contact counts are not an affinity measurement)."
+ },
+ "caveats": [
+  "de novo AFM ipTM for this Ab-Ag pair is low (0.26-0.32) except Mut1 rank1 (0.73, off-E1 mode)",
+  "AFM antigen truncated to 426/567 by platform; E1 (202-281) retained",
+  "template grafts drop unresolved side-chain atoms for mutated residues (upper-bound contacts for WT-retained residues, conservative for mutants)",
+  "published hMD/GaMD/PLIP protocol NOT reproduced (no local MD engine authorized this session); interface sampling = 5 AFM models, protocol-incomparable to published 3x heated MD replicas",
+  "glycan accessibility computed as N-residue distance proxy, not true glycan-shield \u0394SASA"
+ ],
+ "overlap_evidence": {
+  "remote": "6 Multimer jobs run sequentially (each ~22-30 min) with local analysis between submissions",
+  "local": "template-graft CPU branch (proc_8265585b161d) completed all 6 entities during job 1's remote run (run.log EXIT=0)"
+ },
+ "job_ids": {
+  "WF1": "6b001b888113790ff9a8b5d5",
+  "S1_boltz2": "6b001d138300c878b5cd83ef (supplementary)",
+  "S1_multimer": "6b001fb44eb6cc87f0e21d77",
+  "S2": {
+   "G3BP-F1-02": "6b0041704eb6cc87f0e2273a",
+   "G3BP-F1-15": "6b0048c1009896a24b273942",
+   "G3BP-F1-33": "6b0052532e63f2bb9bacf17b",
+   "G3BP-F1-34": "6b0058080d6c3e1e11b89c60",
+   "G3BP-F1-37": "6b005d880d6c3e1e11b89cc3",
+   "Mut1-control": "6b0063570d6c3e1e11b89e5e"
+  }
+ },
+ "metric_definitions_notes": {
+  "ipTM": "AlphaFold-Multimer interface confidence, unitless, higher=better; NOT an affinity",
+  "interface_pairs": "CA-CA distance threshold varies by artifact: 6.0 A (prior-run W4 convention, S1 sampling + afm_e1_analysis 'pairs') vs 8.0 A (template E1 residue proximity); threshold stated per artifact - never mix in one table",
+  "hbond_share_pct": "LOCAL denominator = heavy-atom contacts <=5 A (0.3-0.7%). Published ~67% uses share of UNIQUE INTERACTIONS. Different denominators - qualitative comparison only",
+  "glycan_min_dist": "distance proxy in A to glycosite Asn N; NOT the published glycan-shield delta-SASA (E1 2.9 / global ~1299 A^2)",
+  "salt_bridges": "0 salt bridges in Mut1 graft is BY CONSTRUCTION: D58 carboxylate absent in the CB-only side-chain rebuild; not evidence against the published L58D-K187 bridge"
+ },
+ "remaining_gaps": [
+  "published stability anchor (no hMD replica >5 A iRMSD over 3 heated replicas) not evaluated - no MD run",
+  "glycan delta-SASA endpoints (E1 2.9, global ~1299 A^2) not computed",
+  "Prodigy delta-G endpoint absent from this campaign's matched comparison (present in prior-run benchmark format)",
+  "de novo AFM confidence low (0.26-0.32 except Mut1 rank1 0.73 off-E1) - de novo evidence is weak-negative",
+  "published PLIP contact definitions not reproduced (local geometric definitions used)"
+ ],
+ "independent_review": {
+  "reviewer": "antibody-specialist-v2 hierarchy (deleg_11ee1439)",
+  "verdict": "ACCEPT-WITH-CAVEATS",
+  "date": "2026-11-20",
+  "summary": "no fabrication; every number traces to artifacts; constraints preserved; apply metric-definition notes and keep published-value comparisons qualitative"
+ }
+}

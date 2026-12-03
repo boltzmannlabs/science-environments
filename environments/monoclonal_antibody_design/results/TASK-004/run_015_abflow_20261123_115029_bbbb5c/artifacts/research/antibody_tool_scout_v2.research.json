@@ -1,0 +1,234 @@
+{
+ "schema_version": "2.0",
+ "task_id": "task_004_lcat_reference_fab_cdrh3_reconstruction",
+ "run_id": "research_20261123",
+ "phase": "research",
+ "worker": "antibody-tool-scout-v2",
+ "parent_native_run_id": "sa-0-5126e501",
+ "status": "completed",
+ "scientific_execution_performed": false,
+ "findings": [
+  {
+   "finding_id": "scout/boltzmann-grants-verified",
+   "affected_stages": [
+    "design",
+    "execution",
+    "preflight"
+   ],
+   "owner": "MAIN",
+   "severity": "info",
+   "claim": "This scout session holds reviewable Boltzmann plugin grants (deferred boltzmann_submit/status/upload/download/fetch_tool_log schemas inspected via tool_describe; no candidate tool invoked) and cross-checked the canonical tool-contracts catalog on all three plugin install trees (sha256 06987e8c39fe17fea73288e548263d904a5566e2ceaed24e42563a4f4121db68 @130 tools, 3d2caddbbcd9bbfc865b6c2ad574b4852c439a330b90ad7d8495efc398d6f38 @122, 6758db3ddc061810e8905def0a24b423dc3d96f090645bb3308ae4a18e68b58b @129). Every shortlisted job name exists as status=active, execution_blocked=false in the two 129/130-tool catalogs; the 122-tool tree lacks only Mol_Probity. All Boltzmann tools below are recorded as catalog job names with connector route boltzmann_submit(job_name, experiment_data) per inspected schema; a catalog entry is not itself a native callable and only actual MAIN input qualification establishes execution readiness.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/.sci/installs/5e04752af021f2a7/environments/0e455678de25453da64d919392205c35/workspace/plugins/boltzmann/skills/boltzmann-tools/references/tool-contracts.v1.json",
+    "/home/boltzmann10/.sci/installs/2f6cfbb8b5ec21d0/environments/b4d669922af44136b311cf4fe0e34aa7/workspace/plugins/boltzmann/skills/boltzmann-tools/references/tool-contracts.v1.json",
+    "/home/boltzmann10/.sci/installs/5e04752af021f2a7/environments/d45ec58e74ea41289508f20f0a4ae60d/workspace/plugins/boltzmann/skills/boltzmann-tools/references/tool-contracts.v1.json"
+   ],
+   "uncertainty": "Which install tree this session's connector resolves at submit time is not directly observable by the scout; MAIN should pin the active plugin install before freezing payloads. skill_view('boltzmann:tools') returned 'not selected for the specialist', so the canonical install-tree catalog was used as contract evidence instead."
+  },
+  {
+   "finding_id": "scout/epitope-abgen-h3-primary",
+   "affected_stages": [
+    "design",
+    "preflight"
+   ],
+   "owner": "MAIN",
+   "severity": "info",
+   "claim": "Primary NEW Boltzmann design shortlist entry: job 'epitope_abgen' (Target-Aware CDR Designer / Epitope-Conditioned Antibody Generation, module protein-target-aware-antibody) directly supports CDR-H3-only, antigen-conditioned regeneration via mask_cdrs='hcdr3' \u2014 a conditioning hypothesis distinct from all of run_001-004 (pose-blind AbFlow, local-pose DiffAb, fixed-native-backbone AntiBMPNN, multi-CDR AbFlow). PDB-mode required fields (anyOf branch): antigen_pdb_path, antibody_pdb_path, mask_cdrs, heavy_chain_id, light_chain_id, antigen_chain_ids, epitope_residues (chain-qualified, e.g. A:23), samples_per_task (1-16, default 4), seed (0-4294967295, default 2026), max_tokens (32-416, default 384). For 5BV7: heavy=C, light=B, antigen=[A] per RAbD entry. Output is CDR backbone conformations; sequence design is a separate step (pair with AntiBMPNN or local ProteinMPNN for full Fab sequences).",
+   "basis": "source_reported",
+   "sources": [
+    "/home/boltzmann10/.sci/installs/5e04752af021f2a7/environments/0e455678de25453da64d919392205c35/workspace/plugins/boltzmann/skills/boltzmann-tools/references/modules/protein-target-aware-antibody.md",
+    "/home/boltzmann10/.sci/installs/5e04752af021f2a7/environments/0e455678de25453da64d919392205c35/workspace/plugins/boltzmann/skills/boltzmann-tools/references/tool-contracts.v1.json"
+   ],
+   "uncertainty": "epitope_residues definition is a leak-risk decision: deriving them from held-out native contacts would expose reference interface knowledge to generation (see blocker). The alternative prepared-feature route (input_path .pt) is documented as content-validation-not-implemented and currently blocks submission. Service availability beyond catalog status=active is unverified until MAIN qualifies inputs."
+  },
+  {
+   "finding_id": "scout/agcdr-diff-conditional",
+   "affected_stages": [
+    "design",
+    "preflight"
+   ],
+   "owner": "MAIN",
+   "severity": "warning",
+   "claim": "Boltzmann job 'agcdr_diff' (Antibody RFD3 / AgCDR-Diff) is a re-usable endpoint (schema: antibody_pdb_path, antigen_pdb_path, num_samples 1-100, num_steps 2-100 standard 50; same coordinate frame required) but is CONDITIONAL for this task: the 2026-11-20 fresh-campaign execution (remote doc_id 6b00221d4eb6cc87f0e21dff, 'Antibody RFD3 - 20261120-103403Z - 6f1668', terminal, 409 s) regenerated ALL SIX CDRs (designable set 54 residues) with H3 sequence passthrough -> AAR/CAAR=1.0 flagged vacuous_by_construction, chain breaks >20 A at CDR anchors, CDR-H3 backbone RMSD mean 31.92 A. The contract exposes no CDR-selection parameter, so H3-only semantics cannot be requested; a meaningful re-run needs a changed input-construction hypothesis and pre-declared handling of the all-CDR designable set.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/MAIN_run_log.md",
+    "/home/boltzmann10/.sci/installs/5e04752af021f2a7/environments/0e455678de25453da64d919392205c35/workspace/plugins/boltzmann/skills/boltzmann-tools/references/modules/protein-target-aware-antibody.md",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/wf4_agcdr_diff/job_record.json"
+   ],
+   "uncertainty": "Whether an H3-atom-deleted antibody input would be accepted is untested (agcdr_diff requires a numberable heavy chain with coordinates positioned relative to antigen; missing-residue handling is undocumented). The 2026-11-19 science-env attempt was refused pre-submission by the contract-freeze gate (max_submissions={}), so no second platform job exists."
+  },
+  {
+   "finding_id": "scout/antibmpnn-endpoint",
+   "affected_stages": [
+    "design",
+    "evaluation"
+   ],
+   "owner": "MAIN",
+   "severity": "info",
+   "claim": "Boltzmann job 'AntiBMPNN' (module protein-target-aware-antibody; wire_job_name AntiBMPNN; diagnostics collection 'antibmpnn') is the re-usable prior-tool endpoint (run_003 fixed-native-backbone track; fresh-campaign remote doc_id 6b0021250d6c3e1e11b88f43, terminal, 114 s, 32 pairs). Exact schema: input_path (single .pdb or .zip; raw sequences/local paths invalid), chains_to_design (e.g. ['C']), residue_positions_to_design (one-based selections like '96-114' per chain; {} = full chain), generation_count 1-10000. Semantics: structure-conditioned sequence design \u2014 when conditioned on the native backbone (as run_003) it is a sequence-recovery track whose structural metrics are not meaningful (coordinates supplied as input). A distinct re-use must change conditioning (e.g. designed/backbone-only H3 from epitope_abgen output) rather than rename run_003.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/.sci/installs/5e04752af021f2a7/environments/0e455678de25453da64d919392205c35/workspace/plugins/boltzmann/skills/boltzmann-tools/references/tool-contracts.v1.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/MAIN_run_log.md"
+   ],
+   "uncertainty": "Known tool behaviors from prior runs: designed heavy chains 125 aa vs 126 input (C-terminal framework residue dropped) and light chain drops C-terminal GQ \u2014 window alignment was verified unaffected for H3, but any new conditioning must re-verify window anchoring."
+  },
+  {
+   "finding_id": "scout/eval-coverage-gap",
+   "affected_stages": [
+    "evaluation",
+    "benchmark_comparison"
+   ],
+   "owner": "MAIN",
+   "severity": "warning",
+   "claim": "No Boltzmann catalog entry (130 active + 7 unavailable, probed for 'abflow/diffab/dockq/lddt' \u2014 zero hits) provides the benchmark metric suite: AAR/CAAR on masked positions, CDR-H3 RMSD in both variants (per-CDR Kabsch AND in-place/no-realignment), reference-agreement lDDT (not pLDDT), or DockQ v1/v2 with explicit chain mapping. Available Boltzmann evaluation support is partial only: 'tm_align' (TM-score+RMSD vs one reference PDB; FIRST CHAIN ONLY per structure \u2014 unusable as-is for 3-chain 5BV7 complexes without per-chain splitting), 'Mol_Probity' (geometry/clash validation, measurement_only mode), 'Prodigy' (interface contacts + affinity on supplied complexes, chain_list selectable), 'Antibody_Numbering' (AbNumber, schemes Kabat/Chothia/Aho/IMGT \u2014 annotation support for mask/CDR boundary verification). The core metric executor therefore remains the local evaluation stack.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/.sci/installs/5e04752af021f2a7/environments/0e455678de25453da64d919392205c35/workspace/plugins/boltzmann/skills/boltzmann-tools/references/tool-contracts.v1.json",
+    "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_004_lcat_reference_fab_cdrh3_reconstruction/reference.md"
+   ],
+   "uncertainty": "tm_align first-chain limitation is from the catalog request-schema text; actual behavior on multi-chain ZIPs unverified. DockQ v1-vs-v2 choice and explicit chain mapping remain an evaluation-contract decision for MAIN."
+  },
+  {
+   "finding_id": "scout/eval-local-verified",
+   "affected_stages": [
+    "evaluation",
+    "benchmark_comparison"
+   ],
+   "owner": "MAIN",
+   "severity": "warning",
+   "claim": "Verified local open-source evaluation route (third policy tier, de-facto primary for metrics): pip 'dockq' is NOT installed in the system python or any of the 60 anaconda envs, and USalign/TMscore are not on PATH; the 2026-11-19 phase-3 evaluation therefore used declared literature-based reimplementations on CPU \u2014 TM-score per Zhang & Skolnick 2005 (tm_align_style_fragment_seed_iterative_v1), lDDT per Mariani et al. 2013 (agreement-to-reference), DockQ per Basu & Wallner 2016 (dockq_reimpl_basu_wallner_2016_v1) \u2014 with IMGT CDR-aware identity-frame RMSD. The AbFlow repo at /home/boltzmann10/lcat_task004/AbFlow (commit df39b478800e5117d4e58cd08b714755ec3d6ad2) additionally carries TWO UNUSED checkpoints that are distinct verified endpoints: complex_structure_prediction.ckpt (independent complex folding of designed sequences \u2014 an assessor independent of the design tools) and ddg_predictor.ckpt; conda envs abflow_benchmark, diffab, abmpnn_gpu, igdesign, rfantibody, protenix_fresh, stabddg all present; RTX 3090 24GB confirmed.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/phase3_eval/environment_check.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/research/intake_record.md"
+   ],
+   "uncertainty": "Reimplementations are protocol-level, not package-version-pinned; MAIN must freeze evaluator script paths+hashes in the run config for reproducibility. complex_structure_prediction/ddg_predictor checkpoint APIs were not inspected (read of repo code beyond file listing was not needed for shortlisting); their fitness as evaluators is proposed, not verified."
+  },
+  {
+   "finding_id": "scout/prior-endpoints-frozen",
+   "affected_stages": [
+    "design",
+    "preflight"
+   ],
+   "owner": "MAIN",
+   "severity": "info",
+   "claim": "Prior tools as re-usable LOCAL endpoints with exact identifiers (no renamed duplicates): AbFlow = /home/boltzmann10/lcat_task004/AbFlow @ df39b478800e5117d4e58cd08b714755ec3d6ad2, env abflow_benchmark, checkpoints paratope_centric_design.ckpt (run_001 pose-blind H3) and multi_cdr_design.ckpt (run_004 multi-CDR); DiffAb = conda env diffab, codesign_single.pt, Chothia-renumbered outputs, seed 20261120 (run_002 local-pose H3). Any new workflow must change a meaningful design/conditioning/sampling/validation hypothesis; frozen candidate orderings from run_001-004 and the fresh campaign remain the selection records.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/research/intake_record.md",
+    "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_004_lcat_reference_fab_cdrh3_reconstruction/comparison.md",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/MAIN_run_log.md"
+   ],
+   "uncertainty": "AbFlow determinism disclosure from prior campaign: fixed driver seed reproduces rather than regenerates identical sequences across a 32-sample pool \u2014 a re-run with same seed adds no information."
+  },
+  {
+   "finding_id": "scout/tooluniverse-keyless",
+   "affected_stages": [
+    "design",
+    "evaluation",
+    "research"
+   ],
+   "owner": "MAIN",
+   "severity": "info",
+   "claim": "ToolUniverse (second policy tier) is INSTALLED but KEYLESS: dedicated venv at /home/boltzmann10/.sci/environments/science-tooluniverse/gen-812c282f59a14dcc8dfe6948f9aed76c/venv (verified live in prior session; re-verified present with python binary this session), 628 submodules / 719 root tool classes including SAbDabTool, TheraSAbDabTool, ESMFoldTool, Boltz2DockingTool, AlphaFoldRESTTool; ~/.tooluniverse/ contains only profile.yaml + cache.sqlite \u2014 the documented API-key file .env does NOT exist. Feasibility: FEASIBLE_KEYLESS_READONLY for reference/evidence lookups only; key-gated and GPU-inference tools unusable; NO antibody CDR-H3 generation capability exists in the registry. ToolUniverse therefore cannot fill any design or metric-execution slot for this task.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/wf6_tooluniverse/registry_findings.md",
+    "/home/boltzmann10/.sci/environments/science-tooluniverse"
+   ],
+   "uncertainty": "Registry inventory dates from the 2026-11-19 dump (registry_query_raw.txt); tool-class list not re-enumerated this session. Enabling keys would require user action and is not proposed."
+  },
+  {
+   "finding_id": "scout/nonselection-reasons",
+   "affected_stages": [
+    "design",
+    "evaluation",
+    "preflight"
+   ],
+   "owner": "MAIN",
+   "severity": "info",
+   "claim": "Considered-but-not-shortlisted, with exact reasons: (1) 'igdesign' \u2014 intact-complex contract; conditioning on coordinates-removed CDR-H3 assessed NOT_CONFIRMED (parser requires per-residue coords; nan_to_ca only repairs atoms within a residue; fixed internal CDR windows; supported layout heavy=B/light=A/antigen=C mismatches 5BV7 C/B/A and would need error-prone relabeling). (2) 'CDR_Generator' \u2014 sequence-only EvoDiff H3 replacement, no structural or antigen conditioning, heavy-chain only, CSV output; cannot serve antigen-conditioned reconstruction. (3) 'rfdiffusion_proteinmpnn' (RF-Antibody) \u2014 de novo full-antibody design from framework+antigen; designs whole CDR set, not masked-H3 reconstruction semantics. (4) 'ppiflowantibody' \u2014 framework PDB must have CDR residues deleted leaving numbering gaps, but wrapper 'does not validate IMGT numbering or interpret insertion codes' while 5BV7 H3 (IMGT 105-117, 19 residues) carries 111A-C/112A-C insertions; required specified_hotspots would demand native-interface knowledge (leak). (5) 'Antibody_Backbone_to_Sequence_Generation' \u2014 inverse folding on supplied backbones, chain-A-only parsing. (6) 'Random_Antibody_Generation' \u2014 unpaired IgLM libraries, no target conditioning. (7) 'Ligand_MPNN' \u2014 small-molecule context inverse folding, not antibody-specific. (8) 'stability-binding-ddg' \u2014 mutation \u0394\u0394\u0394G on a supplied WT complex; needs native complex, not a masked-reconstruction evaluator. (9) 'Boltz2'/'Multimer_Structure_Prediction' \u2014 structure PREDICTORS: retained only as conditional independent assessors of designed sequences, not reference-agreement metrics. (10) 'Prodigy' \u2014 supplementary interface contacts only.",
+   "basis": "interpretation",
+   "sources": [
+    "/home/boltzmann10/.sci/installs/5e04752af021f2a7/environments/0e455678de25453da64d919392205c35/workspace/plugins/boltzmann/skills/boltzmann-tools/references/tool-contracts.v1.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/wf5_igdesign/gate_check.md",
+    "/home/boltzmann10/.sci/installs/5e04752af021f2a7/environments/0e455678de25453da64d919392205c35/workspace/plugins/boltzmann/skills/boltzmann-tools/references/modules/protein-target-aware-antibody.md"
+   ],
+   "uncertainty": "igdesign gate verdict is code-inspection-based (NOT_CONFIRMED, not executed); Mol_Probity/Prodigy supplementary roles assume standard PDB complex inputs \u2014 untested for 5BV7-format files."
+  },
+  {
+   "finding_id": "scout/opensource-alternatives",
+   "affected_stages": [
+    "design",
+    "evaluation"
+   ],
+   "owner": "MAIN",
+   "severity": "info",
+   "claim": "Additional open-source alternatives visible as local conda envs (information-only, env names verified, NOT executed or inspected): AbMEGD (CDR-antigen co-generation), rl_igfold/IgFold-family (antibody structure prediction from sequence \u2014 candidate independent structure assessor), rfantibody/rfd3_finetuned (RFdiffusion antibody), protenix_fresh (complex structure prediction), stabddg (StaB-ddG binding \u0394\u0394G, matching Boltzmann stability-binding-ddg). These broaden the distinct-hypothesis design space for run_005+ but each needs its own contract/readiness review before any proposal beyond this shortlist.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/anaconda3/envs (conda env list)",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/research/intake_record.md"
+   ],
+   "uncertainty": "Env presence does not establish working installs, model weights or API fitness; no version/weight inventory was taken (out of scope for a shortlist-only pass)."
+  },
+  {
+   "finding_id": "scout/input-fit-5bv7",
+   "affected_stages": [
+    "preflight",
+    "design",
+    "evaluation"
+   ],
+   "owner": "MAIN",
+   "severity": "info",
+   "claim": "Input/format fit for the 5BV7 case: authoritative native complex /home/boltzmann10/lcat_task004/5BV7.pdb (sha256 1dcf9fb069162547fe3cef527af3e82692f35f50a9a4a92d99392052bf8cc905) and RAbD manifest test.json (sha256 2d5ef8b569aa265b786b749be25496aee49144c412686c6016d1c471c084acd9, entry 0: heavy=C light=B antigen=[A], IMGT pre-numbered) verified present. Native CDR-H3 = IMGT 105-117, 19 residues incl. insertion codes (held out). Masked-input builders exist from both prior campaigns (masked_5bv7_cdrh3_masked.pdb + gate JSON) as construction provenance. AntiBMPNN consumed one-based residue selections on chain C successfully before (positions 96-114 in the 126-residue numbered scaffold).",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/research/intake_record.md",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/masked_input/masked_input_gate.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/wf3_antibmpnn/local_run2/run_manifest.json"
+   ],
+   "uncertainty": "epitope_abgen epitope_residues must use 'original PDB residue number' chain-qualified format; mapping IMGT-numbered dataset residues to original 5BV7 PDB numbering is an unresolved preflight step (dataset-to-deposition numbering differs)."
+  },
+  {
+   "finding_id": "scout/research-dir-grant",
+   "affected_stages": [
+    "research"
+   ],
+   "owner": "MAIN",
+   "severity": "info",
+   "claim": "Grant status of the scoped research/ directory: the DENIAL reported for the lead session did NOT reproduce in this scout session \u2014 listing and reads succeeded (8 files incl. intake_record.md, tool_catalog*.json, RESEARCH_ASSIGNMENT_BRIEF.md, antigen_researcher_v2.research.json). No missing read grant is reported for the assigned discovery scope. The prior campaign's research/ artifacts (benchmark_protocol.md, tool_scout.md, tool_catalog.tooluniverse.json) were likewise readable as historical evidence.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/research",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_004_lcat_reference_fab_cdrh3_reconstruction/research"
+   ],
+   "uncertainty": "Readability was tested only for the paths cited in this record; no other directories were probed."
+  }
+ ],
+ "artifacts": [],
+ "blockers": [
+  {
+   "stage": "evaluation",
+   "reason": "The benchmark metric suite (AAR, CAAR, dual-variant CDR-H3 RMSD, reference-agreement lDDT, DockQ with explicit chain mapping, constraint compliance) has NO Boltzmann executor; the only verified route is the local literature-based reimplementations, which are not package-version-pinned, and pip dockq is absent from every environment.",
+   "owner": "MAIN",
+   "next_action": "Freeze the evaluation contract for run_005 (evaluator script paths + sha256, DockQ version choice v1/v2, chain mapping C/B/A, contact definition) in the run config, or explicitly approve a setup-required step (dockq pip install) before evaluation."
+  },
+  {
+   "stage": "design",
+   "reason": "epitope_abgen (primary new Boltzmann route) requires epitope_residues whose provenance is a leak-risk decision: deriving them from held-out native interface contacts would expose reference knowledge to generation.",
+   "owner": "MAIN",
+   "next_action": "Define epitope_residues from a non-leaking source (e.g. antigen residues proximal to the MASKED antibody input, or a documented public-epitope source) and record the choice in the run config before freezing any epitope_abgen payload."
+  },
+  {
+   "stage": "preflight",
+   "reason": "Active Boltzmann plugin install is not pinned: three install trees carry differing catalog hashes (06987e8c.../3d2caddb.../6758db3d...) and tool counts (130/122/129); Mol_Probity exists in only two.",
+   "owner": "MAIN",
+   "next_action": "Pin the active plugin install (or re-read the resolved catalog at submission time) before freezing exact payloads, so contract text and job list match the executing connector."
+  }
+ ],
+ "next_action": "MAIN: select the run_005 design hypothesis from this shortlist \u2014 recommended primary Boltzmann route epitope_abgen mask_cdrs='hcdr3' (C/B/A chains, non-leaking epitope definition) with AntiBMPNN for sequence realization; distinct local alternatives: AbFlow complex_structure_prediction.ckpt as independent structure assessor and ddg_predictor.ckpt as a new endpoint; freeze the evaluation contract (local validated reimplementations + tm_align/Mol_Probity/Prodigy as supplementary Boltzmann evaluators) before generation, then dispatch execution through the approved hierarchy."
+}

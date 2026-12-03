@@ -1,0 +1,7 @@
+# Archive summary — task4_1
+
+Native session `20261114_110408_5c556e`; task `TASK-004`. Read 496 stored message rows and 0 saved-specialist delegation records. This is an archive view of existing work, not a new molecular execution.
+
+Main specialist: `None`. Monoclonal coordinator: `None`. Native usage covers the root conversation and recorded descendants once, including auxiliary calls; it is not an independently measured token split for each scientific workflow.
+
+See [native chat](https://github.com/boltzmannlabs/science-environments/blob/92466771de5cf403bf6d1eea2d39079a06b75dfb/environments/monoclonal_antibody_design/runs/task_004_lcat_reference_fab_cdrh3_reconstruction/run_012_abflow_diffab_refinement_normal_20261114/inputs/execution_records/native_chat.json), [usage](https://github.com/boltzmannlabs/science-environments/blob/92466771de5cf403bf6d1eea2d39079a06b75dfb/environments/monoclonal_antibody_design/runs/task_004_lcat_reference_fab_cdrh3_reconstruction/run_012_abflow_diffab_refinement_normal_20261114/inputs/execution_records/native_usage.json), [hierarchy](https://github.com/boltzmannlabs/science-environments/blob/92466771de5cf403bf6d1eea2d39079a06b75dfb/environments/monoclonal_antibody_design/runs/task_017_tnfrsf9_igdesign_cdr_redesign/run_002_igdesign_colabfold_normal_20261112/inputs/execution_records/delegation_hierarchy.json) and [result evidence](../../../results/TASK-004/run_012_abflow_diffab_20261114_110408_5c556e/REPORT.md). No task or benchmark was rerun.

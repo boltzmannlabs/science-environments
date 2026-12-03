@@ -1,0 +1,58 @@
+{
+  "run_id": "sa-0-5310e7a3",
+  "assignment_id": "ea7051fa97d04c84a86c4308c2341abb",
+  "task": "task_003_pd1_framework_guided_cdr_design",
+  "workflow": "W1 (local AntiBMPNN fixed-backbone CDR redesign)",
+  "state": "completed",
+  "substep": "done",
+  "started_utc": "2026-11-19T19:05:00Z",
+  "completed_utc": "2026-11-19T19:14:00Z",
+  "prep": {
+    "status": "done",
+    "input": "runs/stage0/stage0_complex.pdb (sha256 420b2c9d42a62c5e1751543d7f3f73c053f7cbfd5d1c8ce96d9e0189b6b0aaf4)",
+    "chain_verification": "H=118 CA (1-118), L=108 CA (1-108), A=126 CA (1-126 sequential; UniProt=i+24); H/L/A sequences byte-match stage-0 input manifest before inference",
+    "adapter": "runs/W1_antibmpnn/w1_design_driver.py (task009 S6 v3 pattern: bulk keyed ANARCII for H/L only; antigen chain A injected as fixed-context chain_type F; pre-inference domain asserts 1H+1L PASS)",
+    "masks": {"CDR-H3": "H 99-107 (1-based, submitted-PDB numbering)", "CDR-L3": "L 89-98"},
+    "weights": "antibmpnn_020.pt sha256 3c1fbfae7d10654fcf536c1edd808291949d7721e6d358c150070e2a74b10b9b (on disk, no download)",
+    "service_contract_sha256": "6a6e2c735ae051331c5062af0f00455bfed20cb99c56c3bc97b0d9153756fb3e (matches S4 research copy)"
+  },
+  "design": {
+    "status": "done",
+    "command": "ANTIBMPNN_PYTHON=proteinmpnn env python -u w1_design_driver.py (service internals: Running_AntiBMPNN_run.py --model_name antibmpnn_020 --num_seq_per_target 32 --sampling_temp 0.1 --batch_size 8 --backbone_noise 0.0 --seed 37 --omit_AAs X)",
+    "service_fixed_params": "model antibmpnn_020, T=0.1, noise=0, seed=37 (JobRequest frozen fields)",
+    "generations_requested": 32,
+    "generations_returned": 32,
+    "log": "runs/W1_antibmpnn/logs_w1_design.log + antibmpnn_local_run1/logs/01_parse_pdbs.log, 02_antibmpnn.log",
+    "raw_outputs": "runs/W1_antibmpnn/antibmpnn_local_run1/ (antibmpnn_results.csv, antibmpnn_generation_metrics.csv, antibmpnn_results.zip, run_manifest.json, antibmpnn_artifacts/, input_pdbs/, logs/)",
+    "generation_line": "32 sequences of length 352 (118+108+126) generated in 4.4306 s"
+  },
+  "collect": {
+    "status": "done",
+    "script": "runs/W1_antibmpnn/w1_collect.py (log logs_w1_collect.log)",
+    "samples_total": 32,
+    "framework_protection": {
+      "assertion": "every sample differs from stage-0 construct ONLY within H:99-107 / L:89-98",
+      "result": "PASS",
+      "violations": [],
+      "outside_mask_edits": 0
+    },
+    "unique_pairs": 21,
+    "duplicates": {"count": 11, "samples": [9, 11, 14, 15, 17, 18, 19, 20, 22, 26, 30], "map": "w1_collect.json"},
+    "cdr_lengths": {"CDR-H3": "all 9 aa (fixed-backbone, expected)", "CDR-L3": "all 10 aa"},
+    "artifacts": {
+      "paired_fasta": "runs/W1_antibmpnn/w1_candidates.fasta (21 unique paired VH/VL records, header carries sample/score/seq_recovery)",
+      "cdr_extract_table": "runs/W1_antibmpnn/w1_cdr_extract.csv (32 rows: per-sample CDR-H3/L3 sequences, diff positions, scores)",
+      "collect_json": "runs/W1_antibmpnn/w1_collect.json"
+    }
+  },
+  "resources": {
+    "pre_gpu_check": "runs/W1_antibmpnn/resource_check_pre.json (GPU idle 9 MiB/24576 MiB, RAM available 15Gi)",
+    "gpu_peak": "not sampled during run (inference 4.4 s); post-run GPU 9 MiB, no OOM, no contention",
+    "fallbacks_used": "none (no OOM; batch_size 8 auto-selected by service; single manifest run)"
+  },
+  "deviations": [
+    "w1_collect.py initial run had a regex typo (unbalanced parenthesis in designed_chains pattern); fixed in place, rerun clean — no scientific data affected",
+    "21/32 unique pairs retained (T=0.1 low-temperature convergence produces repeats); duplicates mapped, not discarded silently"
+  ],
+  "notes": "predicted sequences are computational designs, not validated binders; antigen chain fixed per plan (fixed-context F, not decoded)"
+}

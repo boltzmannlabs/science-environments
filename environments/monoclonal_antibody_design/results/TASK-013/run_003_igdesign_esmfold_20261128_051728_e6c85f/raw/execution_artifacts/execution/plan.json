@@ -1,0 +1,348 @@
+{
+  "workflows": [
+    {
+      "id": "wf_prep",
+      "objective": "verify identity and freeze masks"
+    },
+    {
+      "id": "wf_hcdr3",
+      "objective": "IgDesign HCDR3-only masked native reconstruction"
+    },
+    {
+      "id": "wf_hcdr123",
+      "objective": "IgDesign HCDR123 masked native reconstruction"
+    },
+    {
+      "id": "wf_eval",
+      "objective": "matched native-recovery and structural-consistency evaluation"
+    },
+    {
+      "id": "wf_report",
+      "objective": "bundle and read back required deliverables"
+    }
+  ],
+  "endpoints": [
+    {
+      "id": "native_aar",
+      "required": true,
+      "definition": {
+        "metric": "per-CDR amino-acid recovery (AAR)",
+        "region": "VH HCDR1 26-33, HCDR2 51-58, HCDR3 97-111",
+        "protocol": "length mismatch=0 else identical-position fraction; native editable sequence in evaluator; 1-shot and best-of-100 separate"
+      },
+      "control_id": "native_in_evaluator"
+    },
+    {
+      "id": "structural_consistency",
+      "required": true,
+      "definition": {
+        "metric": "region-scoped C-alpha scRMSD (Angstrom)",
+        "region": "HCDR1/HCDR2/HCDR3/HCDR123/Fv",
+        "protocol": "same-predictor native comparator; single Kabsch fit on VH non-CDR + all VL CA; linker excluded; no per-region realignment"
+      },
+      "control_id": "same_predictor_native_model"
+    }
+  ],
+  "stages": [
+    {
+      "id": "S0_inputs",
+      "workflow": "wf_prep",
+      "operation": "verify_and_stage_inputs",
+      "tool": "hash+ANARCI domain extraction",
+      "version": "stdlib+helper",
+      "inputs": [
+        {
+          "path": "inputs/5i5k_HLB.pdb",
+          "sha256": "4544039c09cb7b92ff75c12aaf6a74002fd0e5f7656e5b3b0bd3418a2333372d"
+        },
+        {
+          "path": "inputs/Eculizumab-C5.csv",
+          "sha256": "787d440681730f7b50cd4885324bc2ea3e0b14bddafbf67b4354d8e535b065ad"
+        },
+        {
+          "path": "inputs/masks.json",
+          "sha256": "1c743f3a6fe332632e2dece26823b16ed8b3f2f6a21caa38845d512e4b758d0e"
+        },
+        {
+          "path": "inputs/ag_crop.json",
+          "sha256": "63d299e881275d2dff8a3223a258292fd443485f123b4863caa06b642fff0ba0"
+        }
+      ],
+      "parameters": {
+        "paired_VH_VL": "Eculizumab",
+        "edit_scopes": [
+          "HCDR3-only",
+          "HCDR123"
+        ]
+      },
+      "seed": null,
+      "depends_on": [],
+      "outputs": [
+        {
+          "path": "analysis/reference_domains.json"
+        }
+      ],
+      "required_endpoints": [],
+      "kind": "manual"
+    },
+    {
+      "id": "S1_hcdr3",
+      "workflow": "wf_hcdr3",
+      "operation": "masked_reconstruction_HCDR3",
+      "tool": "IgDesign local fp16",
+      "version": "igdesign-70431eef+wrapped",
+      "inputs": [
+        {
+          "path": "inputs/5i5k_HLB.pdb",
+          "sha256": "4544039c09cb7b92ff75c12aaf6a74002fd0e5f7656e5b3b0bd3418a2333372d"
+        },
+        {
+          "path": "inputs/ag_crop.json",
+          "sha256": "63d299e881275d2dff8a3223a258292fd443485f123b4863caa06b642fff0ba0"
+        }
+      ],
+      "parameters": {
+        "scope": "HCDR3-only",
+        "budgets": {
+          "one_shot": 1,
+          "pool": 100
+        },
+        "seeds": [
+          1,
+          13
+        ]
+      },
+      "seed": 1,
+      "depends_on": [
+        "S0_inputs"
+      ],
+      "outputs": [
+        {
+          "path": "runs/pools/hcdr3_1shot.csv"
+        },
+        {
+          "path": "runs/pools/hcdr3_pool.csv"
+        }
+      ],
+      "required_endpoints": [],
+      "kind": "manual"
+    },
+    {
+      "id": "S2_hcdr123",
+      "workflow": "wf_hcdr123",
+      "operation": "masked_reconstruction_HCDR123",
+      "tool": "IgDesign local fp16",
+      "version": "igdesign-70431eef+wrapped",
+      "inputs": [
+        {
+          "path": "inputs/5i5k_HLB.pdb",
+          "sha256": "4544039c09cb7b92ff75c12aaf6a74002fd0e5f7656e5b3b0bd3418a2333372d"
+        },
+        {
+          "path": "inputs/ag_crop.json",
+          "sha256": "63d299e881275d2dff8a3223a258292fd443485f123b4863caa06b642fff0ba0"
+        }
+      ],
+      "parameters": {
+        "scope": "HCDR123",
+        "budgets": {
+          "one_shot": 1,
+          "pool": 100
+        },
+        "seeds": [
+          17,
+          29
+        ]
+      },
+      "seed": 17,
+      "depends_on": [
+        "S0_inputs"
+      ],
+      "outputs": [
+        {
+          "path": "runs/pools/hcdr123_1shot.csv"
+        },
+        {
+          "path": "runs/pools/hcdr123_pool.csv"
+        }
+      ],
+      "required_endpoints": [],
+      "kind": "manual"
+    },
+    {
+      "id": "S3_aar",
+      "workflow": "wf_eval",
+      "operation": "native_recovery_aar",
+      "tool": "score_aar.py",
+      "version": "e4df7c46e9490500a5d2ed40c3e30b0a6e2be4692effcb269b95f92e90e5545e",
+      "inputs": [
+        {
+          "from_stage": "S1_hcdr3",
+          "path": "runs/pools/hcdr3_1shot.csv"
+        },
+        {
+          "from_stage": "S1_hcdr3",
+          "path": "runs/pools/hcdr3_pool.csv"
+        },
+        {
+          "from_stage": "S2_hcdr123",
+          "path": "runs/pools/hcdr123_1shot.csv"
+        },
+        {
+          "from_stage": "S2_hcdr123",
+          "path": "runs/pools/hcdr123_pool.csv"
+        }
+      ],
+      "parameters": {
+        "convention": "length mismatch=0 else position-aligned fraction",
+        "native_in_evaluator": true
+      },
+      "seed": null,
+      "depends_on": [
+        "S1_hcdr3",
+        "S2_hcdr123"
+      ],
+      "outputs": [
+        {
+          "path": "analysis/aar_evaluation.json"
+        },
+        {
+          "path": "analysis/aar_samples.csv"
+        }
+      ],
+      "required_endpoints": [
+        "native_aar"
+      ],
+      "kind": "manual"
+    },
+    {
+      "id": "S4_struct",
+      "workflow": "wf_eval",
+      "operation": "matched_esmfold_prediction",
+      "tool": "ESMFold esmfold_v1",
+      "version": "esm-2.0.0",
+      "inputs": [
+        {
+          "from_stage": "S0_inputs",
+          "path": "analysis/reference_domains.json"
+        }
+      ],
+      "parameters": {
+        "construct": "VH-linker15-VL",
+        "models": 5,
+        "native_comparator": true
+      },
+      "seed": null,
+      "depends_on": [
+        "S3_aar",
+        "S0_inputs"
+      ],
+      "outputs": [
+        {
+          "path": "analysis/esmfold_predictions.json"
+        },
+        {
+          "path": "results/c5_results/structures/esmfold/esmfold_native.pdb"
+        },
+        {
+          "path": "results/c5_results/structures/esmfold/esmfold_ig3_s082.pdb"
+        },
+        {
+          "path": "results/c5_results/structures/esmfold/esmfold_ig3_s096.pdb"
+        },
+        {
+          "path": "results/c5_results/structures/esmfold/esmfold_ig123_s084.pdb"
+        },
+        {
+          "path": "results/c5_results/structures/esmfold/esmfold_ig123_s005.pdb"
+        }
+      ],
+      "required_endpoints": [],
+      "kind": "manual"
+    },
+    {
+      "id": "S5_scrmsd",
+      "workflow": "wf_eval",
+      "operation": "region_scoped_scrmsd",
+      "tool": "eval_scrmsd.py",
+      "version": "3b0058de5fabdcbc955c4eb3302dcfa07f43c2c7678e6a521e524ee70aaac410",
+      "inputs": [
+        {
+          "from_stage": "S4_struct",
+          "path": "analysis/esmfold_predictions.json"
+        }
+      ],
+      "parameters": {
+        "fit": "VH non-CDR + all VL CA",
+        "linker_excluded": true,
+        "units": "Angstrom"
+      },
+      "seed": null,
+      "depends_on": [
+        "S4_struct"
+      ],
+      "outputs": [
+        {
+          "path": "analysis/scrmsd_analysis.json"
+        }
+      ],
+      "required_endpoints": [
+        "structural_consistency"
+      ],
+      "kind": "manual"
+    },
+    {
+      "id": "S6_report",
+      "workflow": "wf_report",
+      "operation": "build_and_readback_bundle",
+      "tool": "build_bundle.py",
+      "version": "d6ee59a354358f12e76354728bfbf6527aa4eff7a4792abeba27ffc3deae9773",
+      "inputs": [
+        {
+          "from_stage": "S3_aar",
+          "path": "analysis/aar_evaluation.json"
+        },
+        {
+          "from_stage": "S5_scrmsd",
+          "path": "analysis/scrmsd_analysis.json"
+        }
+      ],
+      "parameters": {
+        "deliverables": [
+          "designed_sequences.fasta",
+          "shortlist.csv",
+          "metrics.json",
+          "benchmark_comparison.csv",
+          "report.md"
+        ]
+      },
+      "seed": null,
+      "depends_on": [
+        "S3_aar",
+        "S5_scrmsd"
+      ],
+      "outputs": [
+        {
+          "path": "results/c5_results/designed_sequences.fasta"
+        },
+        {
+          "path": "results/c5_results/shortlist.csv"
+        },
+        {
+          "path": "results/c5_results/metrics.json"
+        },
+        {
+          "path": "results/c5_results/benchmark_comparison.csv"
+        },
+        {
+          "path": "results/c5_results/report.md"
+        }
+      ],
+      "required_endpoints": [
+        "native_aar",
+        "structural_consistency"
+      ],
+      "kind": "manual"
+    }
+  ]
+}

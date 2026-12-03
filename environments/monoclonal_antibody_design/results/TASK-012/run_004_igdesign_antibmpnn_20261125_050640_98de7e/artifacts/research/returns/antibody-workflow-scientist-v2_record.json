@@ -1,0 +1,182 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_012_acvr2b_igdesign_cdr_redesign",
+  "run_id": "sa-0-aad488aa",
+  "native_run_id": "sa-0-aad488aa",
+  "parent_native_run_id": "sa-0-38f51667",
+  "phase": "research",
+  "worker": "antibody-workflow-scientist-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "wflow-sci-v2/graph-a-hcdr3-igdesign",
+      "affected_stages": ["workflow_design", "execution_readiness", "evaluation_setup"],
+      "owner": "antibody-workflow-scientist-v2",
+      "claim": "Graph WF-A (wf-a-hcdr3-igdesign, full text in portfolio artifact §2) — HCDR3-only x IgDesign-local. Scientific question: native recovery with only 0-based HCDR3 95-102 ARGGWFDY redesigned on the fixed 5NGV backbone, VL+framework fully preserved. Inputs: inputs/5ngv.pdb sha256 c3ad6c80916e99679a8db17b7a15b26278af7eafa316b70a044360b1899dfa67 (NOT the byte-different repo examples copy 654b9d79...), inputs/Bimagrumab-ACVR2B.csv sha256 5775fdfa2b23802aa4a295e7b98d3bbd52f4bd83440e33a3c9a0fca723dfcae9, ckpts/igdesign_acvr2b_holdout.ckpt + igmpnn_acvr2b_holdout.ckpt (sha256 5ead311d2d9da05ee412fef65cb448d09c1a6629b8c60c8cea80c2bc3177f5d6). Nodes: (A1) SN0 re-hash -> (A2) config under data/task012_a_hcdr3/configs/ from `git show HEAD:configs/5ngv.yaml`: structure_path=<task input>, chains {antigen A, heavy H, light L}, condition_on_antigen true, condition_on_light_chain true, predict_light_chain false, positions hcdr1 [24..31]/hcdr2 [49..56]/hcdr3 [95..102], region_order ['hcdr3'] (scope control), temperatures 0.5/0.5, frozen seed; 1shot.yaml = num_decoding_orders 1/num_pmpnn_seqs 1/num_lm_seqs 1 (sibling hcdr3_1shot convention); best100.yaml knob(s) for n=100 UNRESOLVED (see shared finding) -> (A3) generation via wrapper run_igdesign_mmap.py (SN1: sys.path insert repo/src, torch.load map_location cuda:0, fp16, ~17.5GB GPU, exclusive lock) under conda env igdesign accommodating modified predict.py CLI (--experiment_id, data/<id>/configs/) -> (A4) evaluation per protocol: C2/C3/C4 per sample, AAR HCDR3 (H1/H2 trivially 1.0 labelled not-informative), EP-AAR-1SHOT (index 0 of seeded stream) / BO100-ORACLE (max over same n=100) / BO100-SCORE (argmin ce_loss_independent_hcdr3); n<100 => incomplete -> (A5) C1 masked-native-reconstruction framing on same frozen-seed sample sets (run_type=reconstruction, dual-framing interpretation frozen before outcomes) -> (A6) structural subset: top-3 non-duplicate by ce score, Boltz2 Fv-only 3 seeds (SN4), scRMSD {hcdr3, hcdr123, fv} + within-Boltz2 native-control deltas. Expected outputs: run configs, per-sample CSV ('hcdr3' column + ce_loss_independent_hcdr3 + ids/seeds), run.json (C6), protocol §5 bundle, Boltz2 PDBs + scRMSD rows. Same-operation alternative: WF-C (same scope/objective, AntiBMPNN generator).",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/research/portfolio/workflow_portfolio_task_012.md (sha256 e70fc276a96d78c836761cd592fac59612c9b8a70372b1790c5b457ea598726d)",
+        "research/records/antibody-tool-scout-v2_record.json (scout-v2/igdesign-5ngv-config-matches-native-cdrs, scout-v2/igdesign-io-contract, scout-v2/igdesign-memory-safe-wrapper-precedent)",
+        "research/records/antigen-researcher-v2_record.json (antigen-r2/hcdr-indices-verified, antigen-r2/5ngv-chain-map-verified)",
+        "research/protocols/benchmark_protocol_task_012.md"
+      ],
+      "uncertainty": "IgDesign cells are VERIFIED-FOR-INPUTS only (no inference run in research); holdout split provenance unverified conditions interpretation; n=100 knob mapping unresolved (blocking BO100 endpoints until derived).",
+      "severity": "info"
+    },
+    {
+      "finding_id": "wflow-sci-v2/graph-b-hcdr123-igdesign",
+      "affected_stages": ["workflow_design", "execution_readiness", "evaluation_setup"],
+      "owner": "antibody-workflow-scientist-v2",
+      "claim": "Graph WF-B (wf-b-hcdr123-igdesign, portfolio §3) — HCDR123 x IgDesign-local: identical to WF-A except region_order ['hcdr1','hcdr2','hcdr3'] (positions block already declares all three windows, unchanged); configs staged under data/task012_b_hcdr123/configs/. Generation serialized AFTER WF-A on the single RTX 3090 (exclusive GPU lock, each run ~17.5GB peak). Output CSV per sample: hcdr1/hcdr2/hcdr3 columns + ce_loss_independent_hcdr{1,2,3}. Evaluation: C2/C3/C4 per sample; per-CDR AAR + aggregate matches/24 (state pooled formula; equal 8/8/8 native lengths make pooled == macro-average); EP-AAR-1SHOT/BO100-ORACLE/BO100-SCORE with BO100-SCORE selection = argmin SUM of ce_loss_independent_hcdrN over designed CDRs. C1 reconstruction framing as WF-A. Structural subset: top-3 by summed ce -> Boltz2 3 seeds -> scRMSD over all five regions {hcdr1, hcdr2, hcdr3, hcdr123, fv} + native-control deltas. Same-operation alternative: WF-D.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/research/portfolio/workflow_portfolio_task_012.md (sha256 e70fc276a96d78c836761cd592fac59612c9b8a70372b1790c5b457ea598726d)",
+        "research/records/antibody-tool-scout-v2_record.json (scout-v2/igdesign-io-contract)",
+        "research/protocols/benchmark_protocol_task_012.md (endpoint table EP-AAR-AGG, §4 conditions matrix)"
+      ],
+      "uncertainty": "Same execution-state and knob-mapping uncertainties as WF-A; GPU serialization with WF-A is a scheduling constraint, not a dependency.",
+      "severity": "info"
+    },
+    {
+      "finding_id": "wflow-sci-v2/graph-c-hcdr3-antibmpnn",
+      "affected_stages": ["workflow_design", "execution_readiness", "evaluation_setup"],
+      "owner": "antibody-workflow-scientist-v2",
+      "claim": "Graph WF-C (wf-c-hcdr3-antibmpnn, portfolio §4) — HCDR3-only x AntiBMPNN-Boltzmann (remote, AVAILABLE-UNVERIFIED). Nodes: (C0) SN0 re-hash; (C0g) SN2 mask-encoding validation gate is a MANDATORY predecessor of every submission node — upload inputs/5ngv.pdb via boltzmann_upload (input_field input_path), submit small generation_count (1-3) probe under one candidate encoding, diff designed vs native VH: changed positions must fall exactly inside the intended CDR window; candidate encodings of 0-based masks are chain-seq-index reading H3 96-103 (H1 25-32, H2 50-57) vs PDB-resnum reading H3 97-104 (H1 26-33, H2 51-58; chain H starts resnum 2, readings differ by exactly one); shifted window or any framework edit => wrong encoding; output mask_gate_results.json freezing the mapping (task_014 run_001 precedent). (C1) upload file id -> (C2) boltzmann_submit job AntiBMPNN with experimentData {input_path: <file_id>, chains_to_design: ['H'] (VL never selected => VL untouched), residue_positions_to_design: {'H': '<validated HCDR3 span>'}, generation_count: 1 | 100} — two payloads (1-shot cell, BO100 cell); record exact payload JSON hash + service job id in run.json. (C3) poll/download same job_name+doc_id, single submission per cell, never duplicate a pending/ambiguous job. (C4) CPU adapter: extract designed VH, map to 0-based VH frame, emit evaluator-compatible CSV, verify per-chain sequence identity of outputs (R3). (C5) evaluation identical harness to WF-A (C2/C3/C4; AAR HCDR3; 1SHOT/BO100-ORACLE; BO100-SCORE = extremum of tool-reported score with direction PRE-DECLARED before unblinding). (C6) C1 reconstruction framing. (C7) structural subset: top-3 non-duplicate by tool score -> Boltz2 3 seeds (SN4). Fallback/stop: if SN2 validates neither encoding, WF-C/WF-D are blocked (never guess the mask; objective preserved by local twin WF-A); service error post-submission => preserve job id, report, no ambiguous resubmit.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/research/portfolio/workflow_portfolio_task_012.md (sha256 e70fc276a96d78c836761cd592fac59612c9b8a70372b1790c5b457ea598726d)",
+        "research/records/antibody-tool-scout-v2_record.json (scout-v2/antibmpnn-boltz-contract-active, scout-v2/antibmpnn-mask-semantics-risk)",
+        "research/protocols/benchmark_protocol_task_012.md (§6 R7, §4 controls)"
+      ],
+      "uncertainty": "Service availability unprobed (research phase); AntiBMPNN score direction and existence of a seed parameter undocumented — payload hash + job id is the reproducibility record; mask encoding unvalidated until SN2 runs.",
+      "severity": "warning"
+    },
+    {
+      "finding_id": "wflow-sci-v2/graph-d-hcdr123-antibmpnn",
+      "affected_stages": ["workflow_design", "execution_readiness", "evaluation_setup"],
+      "owner": "antibody-workflow-scientist-v2",
+      "claim": "Graph WF-D (wf-d-hcdr123-antibmpnn, portfolio §5) — HCDR123 x AntiBMPNN-Boltzmann: identical structure to WF-C except residue_positions_to_design {'H': '<validated three-span union>'} in the contract's comma-list format (e.g. PDB-resnum reading '26-33,51-58,97-104'; exact spans from SN2-frozen encoding), evaluation adds per-CDR AAR + aggregate matches/24 and BO100-SCORE selection over the union score, and the Boltz2 structural subset covers all five scRMSD regions. Shares the SN2 gate output, SN3 harness and SN4 evaluator with WF-C — one validated encoding serves both scopes (verify the multi-span union, not just H3, in the gate). Same-operation alternative: WF-B.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/research/portfolio/workflow_portfolio_task_012.md (sha256 e70fc276a96d78c836761cd592fac59612c9b8a70372b1790c5b457ea598726d)",
+        "research/records/antibody-tool-scout-v2_record.json (scout-v2/antibmpnn-boltz-contract-active)",
+        "research/protocols/benchmark_protocol_task_012.md"
+      ],
+      "uncertainty": "Same as WF-C (service unprobed, seed policy, encoding pending SN2); multi-span mask behavior of the remote service exercised only via the gate.",
+      "severity": "warning"
+    },
+    {
+      "finding_id": "wflow-sci-v2/shared-nodes-and-controls",
+      "affected_stages": ["workflow_design", "evaluation_setup", "execution_readiness"],
+      "owner": "antibody-workflow-scientist-v2",
+      "claim": "Shared nodes reused across all four graphs (portfolio §1): SN0 input-integrity re-hash of both frozen inputs (anchors C6; CPU minutes); SN1 IgDesign execution-env qualification via the sibling memory-safe wrapper pattern (run_igdesign_mmap.py: sys.path repo/src, torch.load->cuda:0, fp16 ESM + model.half() + fp16 batch, documented peak ~17.5GB GPU on RTX 3090 24GB; `git show HEAD:configs/5ngv.yaml` recovers the deleted upstream config; accommodates modified predict.py CLI --experiment_id + data/<id>/configs/) — gates A/B generation; SN2 AntiBMPNN mask-encoding validation gate (mandatory, gates C/D submissions; see graph-c finding); SN3 evaluation harness (EP-TOOL-SEQ deterministic mask-configurable AAR with 0-based+resnum frames and native-length denominator + length_mismatch flagging; EP-TOOL-CHK for C2 VL byte-exact / C3 framework byte-exact / C4 length 8-8-8; EP-TOOL-RMSD scRMSD with Kabsch on framework-outside-HCDR123 and scoped backbone N/Ca/C/O; run.json provenance recorder for C6 seeds/counts/ckpt+payload hashes); SN4 Boltz2 evaluator qualification carrying control C5 (unmodified Bimagrumab Fv, Fv-only-from-sequence, 3 fixed seeds, per-seed + mean±sd; sanity tripwire: native-control Fv scRMSD > 2x released ESMFold Fv ≈ 2.25 Å blocks comparisons pending investigation) and freezing the six comparability conditions. Controls placement: C1 = reconstruction framing node in each graph (A5/B/C6/D); C2+C3+C4 = per-sample gates in every evaluation node (reject+count, never silently drop); C5 = SN4; C6 = run.json recorder fed by every generation/evaluation node.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/research/portfolio/workflow_portfolio_task_012.md (sha256 e70fc276a96d78c836761cd592fac59612c9b8a70372b1790c5b457ea598726d)",
+        "research/records/antibody-tool-scout-v2_record.json (scout-v2/igdesign-memory-safe-wrapper-precedent, scout-v2/igdesign-env-import-gap)",
+        "research/records/monoclonal-benchmark-analyst_record.json (bench-analyst/controls-and-conditions-matrix, bench-analyst/tool-requirements)",
+        "research/protocols/benchmark_protocol_task_012.md (§4 controls, §6 R1-R7)"
+      ],
+      "uncertainty": "RTX 3090 24GB / ~10GB free RAM budget for 8 AAR cells x 100 samples plus Boltz2 triplicates not costed (bench-analyst flagged); SN1 qualification and SN4 tripwire outcomes are runtime facts, not research-verifiable."
+    },
+    {
+      "finding_id": "wflow-sci-v2/execution-order-parallelization",
+      "affected_stages": ["workflow_design", "execution_readiness"],
+      "owner": "antibody-workflow-scientist-v2",
+      "claim": "Recommended order (portfolio §7): Phase 0 serial SN0 -> Phase 1 all-parallel {SN1 local GPU qualification, SN2 remote mask gate, SN3 CPU harness, SN4 remote Boltz2 native control 3 seeds} -> Phase 2 WF-A generation (1shot+100) then WF-B under the exclusive single-RTX-3090 lock (never overlap GPU jobs; ~17.5GB peak each) while WF-C and WF-D remote submissions (post-SN2) overlap freely with local GPU runs -> Phase 3 CPU evaluation streams per cell as outputs arrive -> Phase 4 Boltz2 structural subsets after top-3 selection (needs Phase-3 generator scores): 4 cells x 3 candidates x 3 seeds = 36 predictions (+3 SN4 = 39 total) -> Phase 5 reporting bundle per protocol §5 under acvr2b_results/ (designed_sequences.fasta, shortlist.csv, metrics.json, benchmark_comparison.csv, report.md). One-time shared costs (SN0/SN1/SN2/SN3/SN4) are paid once and gate all four graphs; single submission per remote cell, retained job IDs, no duplicate pending jobs.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/research/portfolio/workflow_portfolio_task_012.md (sha256 e70fc276a96d78c836761cd592fac59612c9b8a70372b1790c5b457ea598726d)",
+        "research/records/antibody-tool-scout-v2_record.json (scout-v2/igdesign-memory-safe-wrapper-precedent)",
+        "research/records/monoclonal-benchmark-analyst_record.json (bench-analyst/controls-and-conditions-matrix)"
+      ],
+      "uncertainty": "GPU/RAM feasibility of the full 8-cell + 39-prediction plan on this host is MAIN's runtime qualification; if SN4 fails its tripwire, Phase 4 blocks pending investigation without invalidating AAR endpoints."
+    },
+    {
+      "finding_id": "wflow-sci-v2/igdesign-sample-knob-mapping-unresolved",
+      "affected_stages": ["execution_readiness", "evaluation_setup"],
+      "owner": "MAIN",
+      "claim": "Incompatibility/ambiguity between leaf findings carried into the graphs: scout-v2/igdesign-io-contract reports the sibling hcdr123_best100 config as num_decoding_orders 10 / num_pmpnn_seqs 10 / num_lm_seqs 1 (so which knob combination yields n=100 usable samples is NOT established), while the benchmark protocol requires n=100 per BO100 cell and marks the endpoint incomplete on n<100 (never max-over-fewer). Resolution node (pre-A2/B2 freeze): derive the knob->draws mapping from the pinned-rev source (predict.py sampling loop + src/igdesign/inference_utils.py sample()) and confirm with one cheap local pilot whose row-count is checked against the expected 100 BEFORE freezing seeds (C6); the 1-shot cell is unaffected (sibling 1/1/1 convention). Until resolved, BO100 endpoints of WF-A/WF-B are at risk of being marked incomplete, and any knob guess would silently under-sample.",
+      "basis": "interpretation",
+      "sources": [
+        "research/records/antibody-tool-scout-v2_record.json (scout-v2/igdesign-io-contract uncertainty text)",
+        "research/protocols/benchmark_protocol_task_012.md (EP-AAR-BO100-ORACLE/SCORE rows, C6)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/research/portfolio/workflow_portfolio_task_012.md (§2 note, §10 blocker 1)"
+      ],
+      "uncertainty": "Mapping is sibling-config-inferred, not re-derived from sample() source; the pilot row-count check consumes one local GPU run before the seeded production runs.",
+      "severity": "warning",
+      "next_action": "MAIN derives knob->usable-sample mapping from pinned-rev source + one row-count pilot, then freezes seeds/configs for WF-A/WF-B."
+    },
+    {
+      "finding_id": "wflow-sci-v2/antibmpnn-mask-and-seed-blocking",
+      "affected_stages": ["execution_readiness"],
+      "owner": "MAIN",
+      "claim": "The AntiBMPNN 'one-based residue selections' semantics (chain-sequence index vs PDB resnum; candidate HCDR3 encodings '96-103' vs '97-104', differing by exactly one because 5NGV chain H starts at resnum 2) remains unvalidated — a wrong choice silently shifts the redesign window and corrupts AAR. The SN2 gate node is therefore a mandatory predecessor of every WF-C/WF-D submission: probe with generation_count 1-3 under one candidate encoding, verify changed positions fall exactly inside the intended window (any framework edit => wrong encoding), extend verification to the three-span union for WF-D, and freeze mask_gate_results.json. Additionally the AntiBMPNN contract documents no seed parameter, so C6 seed control is only partially satisfiable for remote cells: record exact payload JSON hashes + service job ids as the reproducibility record and note the caveat in reporting. If neither encoding validates, WF-C/WF-D are blocked (do not guess); the objective is preserved by local twins WF-A/WF-B.",
+      "basis": "interpretation",
+      "sources": [
+        "research/records/antibody-tool-scout-v2_record.json (scout-v2/antibmpnn-mask-semantics-risk, scout-v2/antibmpnn-boltz-contract-active, scout blockers)",
+        "research/records/antigen-researcher-v2_record.json (antigen-r2/5ngv-chain-map-verified, antigen-r2/hcdr-indices-verified)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/research/portfolio/workflow_portfolio_task_012.md (§1 SN2, §4, §10 blocker 2)"
+      ],
+      "uncertainty": "Neither encoding validated against the live service (no invocation permitted in research); probe cost (a few remote generations) is MAIN's to spend at execution.",
+      "severity": "blocking",
+      "next_action": "MAIN runs the SN2 mask-validation probe on the uploaded 5ngv.pdb before the first real AntiBMPNN submission, freezes mask_gate_results.json, and records payload hashes + job ids for C6-partial."
+    },
+    {
+      "finding_id": "wflow-sci-v2/cross-leaf-consistency",
+      "affected_stages": ["workflow_design", "result_analysis"],
+      "owner": "antibody-workflow-scientist-v2",
+      "claim": "Cross-leaf consistency check (portfolio §9): no contradictions among the three leaf records. Config positions (HEAD:configs/5ngv.yaml) == antigen-verified in-chain 0-based indices == protocol §0 masks; chain map and CDR strings identical everywhere; KD-unit conflict honored by all graphs (no affinity endpoint; Boltz2 affinity fields ignored). Resolved tension: bench R5 (ABB2/ABB3/ABB3-LM/ESMFold executors) vs scout finding they are not in the Boltzmann catalog — released-predictor scRMSD endpoints stay source_reported, never substituted (scRMSD comparability = six identical conditions; cross-predictor rows context-only). Carried interpretive condition: bench-analyst/holdout-provenance-unverified — IgDesign AAR/scRMSD magnitudes are conditional on verifying the ACVR2B holdout split against pinned-rev docs; affects interpretation only, not graph structure.",
+      "basis": "interpretation",
+      "sources": [
+        "research/records/antigen-researcher-v2_record.json",
+        "research/records/antibody-tool-scout-v2_record.json (scout-v2/boltz2-contract-and-scrmsd-comparability)",
+        "research/records/monoclonal-benchmark-analyst_record.json (bench-analyst/scrmsd-comparability-rules, bench-analyst/holdout-provenance-unverified, bench-analyst/released-values-scope)",
+        "research/protocols/benchmark_protocol_task_012.md (§3)"
+      ],
+      "uncertainty": "Released predictors' internal region/atom conventions are not fully documented (bench-analyst) — reinforces context-only labelling; germline assignments remain undetermined (immaterial to these graphs)."
+    },
+    {
+      "finding_id": "wflow-sci-v2/evaluation-wiring-scrmsd",
+      "affected_stages": ["evaluation_setup", "result_analysis"],
+      "owner": "antibody-workflow-scientist-v2",
+      "claim": "Evaluation wiring is uniform across all four graphs (portfolio §6): AAR endpoints computed by the local deterministic harness on each cell's per-sample CSV — per-CDR AAR (matches/native-CDR-length, index-wise in-mask), aggregate matches/24 for HCDR123 scopes, three separately-labelled sampling endpoints (EP-AAR-1SHOT = sample index 0 of the fixed-seed stream; EP-AAR-BO100-ORACLE = max over the same n=100, benchmark-matched oracle upper bound; EP-AAR-BO100-SCORE = generator-score-selected, deployable, NOT numerically comparable to released best-of-100; IgDesign score = argmin ce_loss_independent sum; AntiBMPNN score = pre-declared-direction extremum); length-mismatch samples flagged and excluded from benchmark-matched AAR (reported as extended-scope); HCDR3-only H1/H2 AAR = 1.0 labelled not-informative. Structural subset: per cell top-3 non-duplicate candidates by generator score (pre-declared, metric-agnostic — scRMSD never used to choose which candidates get scRMSD) + C5 native control, each 3 Boltz2 seeds, per-seed and mean±sd, scRMSD = backbone N/Ca/C/O over the scoped region after Kabsch superposition of framework (outside HCDR123 union) onto raw crystal 5NGV H/L, Fv-only-from-sequence input (no antigen/template). All scRMSD rows carry per-predictor labels; measurement classes (computed vs source_reported) never share a row; missing values never zeros.",
+      "basis": "interpretation",
+      "sources": [
+        "research/protocols/benchmark_protocol_task_012.md (§1 endpoint table, §2, §3, §4 structural subset, §5 schema)",
+        "research/records/monoclonal-benchmark-analyst_record.json (bench-analyst/aar-endpoint-definition, bench-analyst/bo100-selection-rule, bench-analyst/scrmsd-definition-boltz2)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/research/portfolio/workflow_portfolio_task_012.md (§6)"
+      ],
+      "uncertainty": "Boltz2 seed variance must accompany every Boltz2 value; the 2x-ESMFold tripwire is an analyst-defined heuristic, not a published threshold."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/research/portfolio/workflow_portfolio_task_012.md",
+      "sha256": "e70fc276a96d78c836761cd592fac59612c9b8a70372b1790c5b457ea598726d"
+    }
+  ],
+  "blockers": [
+    {
+      "stage": "execution_readiness",
+      "reason": "IgDesign n=100 sample-knob mapping unresolved (sibling best100 config evidence 10/10/1 vs protocol n=100 requirement); a wrong knob choice silently under-samples and forces BO100 endpoints incomplete.",
+      "owner": "MAIN",
+      "next_action": "Derive knob->usable-sample mapping from pinned-rev predict.py + src/igdesign/inference_utils.py sample(), confirm with one row-count pilot, then freeze seeds/configs for WF-A/WF-B."
+    },
+    {
+      "stage": "execution_readiness",
+      "reason": "AntiBMPNN residue_positions_to_design 'one-based' semantics unvalidated for 5NGV chain H (seq-index '96-103' vs resnum '97-104', off-by-one window shift risk); contract also documents no seed parameter (C6 only partially satisfiable for remote cells).",
+      "owner": "MAIN",
+      "next_action": "Run the SN2 mask-validation probe (generation_count 1-3, changed-positions-within-window check incl. the WF-D three-span union) on the uploaded 5ngv.pdb before any real submission; freeze mask_gate_results.json; record payload JSON hashes + job ids."
+    },
+    {
+      "stage": "result_analysis",
+      "reason": "ACVR2B holdout checkpoint split provenance unverified against pinned-rev IgDesign docs (bench-analyst/holdout-provenance-unverified); IgDesign-cell AAR/scRMSD interpretation is conditional on Bimagrumab/5NGV exclusion from fine-tuning.",
+      "owner": "MAIN",
+      "next_action": "Verify holdout split definition at repo rev 70431eef (README/split docs) before interpreting WF-A/WF-B magnitudes; execution structure is unaffected."
+    }
+  ],
+  "child_returns": [],
+  "next_action": "MAIN adopts the portfolio (4 graphs + shared nodes SN0-SN4 + phase order), resolves the two execution-readiness blockers (IgDesign knob mapping; AntiBMPNN mask gate + seed caveat) before any submission, and proceeds to readiness review then MAIN-owned execution of the 8 AAR cells + Boltz2 structural subset under frozen seeds and the protocol's acceptance gates."
+}

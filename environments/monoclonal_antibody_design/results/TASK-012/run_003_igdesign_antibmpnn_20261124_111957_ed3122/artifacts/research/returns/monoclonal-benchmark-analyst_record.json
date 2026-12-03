@@ -1,0 +1,132 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_012_acvr2b_igdesign_cdr_redesign",
+  "run_id": "sa-2-67f27c00",
+  "native_run_id": "sa-2-67f27c00",
+  "parent_native_run_id": "sa-0-38f51667",
+  "phase": "research",
+  "worker": "monoclonal-benchmark-analyst",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "bench-analyst/protocol-delivered",
+      "affected_stages": ["endpoint_definition", "evaluation_setup", "execution_readiness"],
+      "owner": "MAIN",
+      "claim": "Full benchmark protocol written to research/protocols/benchmark_protocol_task_012.md: canonical masks (0-based HCDR1 24-31, HCDR2 49-56, HCDR3 95-102; framework = everything outside the declared mask; VL fully protected), 13-row endpoint table with definitions/units/direction/controls/calculators/sampling/uncertainty/match-conditions/missing-evidence consequence, controls matrix, reporting schema, tool requirements, acceptance gates.",
+      "basis": "artifact_observed",
+      "sources": ["/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/research/protocols/benchmark_protocol_task_012.md"],
+      "uncertainty": "None for delivery; protocol correctness subject to MAIN/reviewer adoption.",
+      "severity": "info"
+    },
+    {
+      "finding_id": "bench-analyst/aar-endpoint-definition",
+      "affected_stages": ["endpoint_definition"],
+      "owner": "monoclonal-benchmark-analyst",
+      "claim": "Per-CDR AAR = (exact amino-acid matches at mask positions)/(native CDR length), index-wise within-mask on the fixed 0-based VH frame; aggregate = matches/24 over the HCDR123 union (equal native lengths 8/8/8 make pooled and macro-average identical, formula must still be stated). HCDR3-only scope makes H1/H2 AAR trivially 1.0 (copy-through) — report but label not-informative. Reconstruction AAR (quality) and redesign native-recovery (divergence descriptor) use the same formula but different interpretation and must never share a table row without scope labels.",
+      "basis": "interpretation",
+      "sources": ["research/RESEARCH_ASSIGNMENT.md", "benchmark/monoclonal_antibody_design/task_012_acvr2b_igdesign_cdr_redesign/reference.md"],
+      "uncertainty": "Released CSV's exact AAR implementation not re-derived from source code; definition matches benchmark reference.md wording and sibling executed conventions."
+    },
+    {
+      "finding_id": "bench-analyst/length-variant-handling",
+      "affected_stages": ["endpoint_definition", "evaluation_setup"],
+      "owner": "monoclonal-benchmark-analyst",
+      "claim": "Fixed-backbone conditioning should preserve CDR lengths (8/8/8); any length-variant sample is flagged length_mismatch, left-aligned with matches over min(length) positions, native-length denominator, overhangs scored 0, and EXCLUDED from benchmark-matched AAR (released protocol is fixed-length), counted and reported separately as extended-scope.",
+      "basis": "interpretation",
+      "sources": ["tasks/monoclonal_antibody_design/task_012_acvr2b_igdesign_cdr_redesign.md"],
+      "uncertainty": "Whether any generator actually emits length variants under fixed backbone is unknown until execution."
+    },
+    {
+      "finding_id": "bench-analyst/bo100-selection-rule",
+      "affected_stages": ["endpoint_definition", "evaluation_setup"],
+      "owner": "monoclonal-benchmark-analyst",
+      "claim": "Best-of-100 is split into two separately-reported endpoints: (a) EP-AAR-BO100-ORACLE = max AAR over the n=100 seeded samples — benchmark-matched but uses the evaluation metric for selection, so it is an oracle upper bound, not a deployable rule; (b) EP-AAR-BO100-SCORE = AAR of the sample selected by the generator's own score (IgDesign: argmin sum of ce_loss_independent_hcdrN over designed CDRs; AntiBMPNN: extremum of tool score with direction pre-declared before unblinding) — metric-agnostic and deployable but NOT numerically comparable to released best-of-100 values. 1-shot = sample index 0 of the same fixed-seed 100-sample stream; seeds recorded per cell; n<100 usable samples marks the endpoint incomplete, never max-over-fewer.",
+      "basis": "interpretation",
+      "sources": ["benchmark/monoclonal_antibody_design/task_012_acvr2b_igdesign_cdr_redesign/reference.md", "task_011_il17a_igdesign_cdr_redesign/results/raw/igdesign_hcdr123_100.csv"],
+      "uncertainty": "Released best-of-100 framing matches the oracle rule (benchmark reference.md: 'maximum recovery over 100 generated samples'); exact released selection implementation not re-derived from source code."
+    },
+    {
+      "finding_id": "bench-analyst/scrmsd-definition-boltz2",
+      "affected_stages": ["endpoint_definition", "evaluation_setup"],
+      "owner": "monoclonal-benchmark-analyst",
+      "claim": "Executed Boltz2 scRMSD endpoint: backbone (N, Ca, C, O) RMSD in Angstrom over the scoped region (HCDR1/HCDR2/HCDR3/HCDR123 union/Fv) after Kabsch superposition of framework residues (VH+VL outside HCDR123 union) onto raw crystal 5NGV chains H+L; Fv-only sequence input (no antigen, no template); 3 fixed seeds per evaluated sequence with per-seed and mean±sd reporting; task_015 run_005 evaluator convention is directly reusable.",
+      "basis": "artifact_observed",
+      "sources": ["results/task_015_il36r_igdesign_cdr_redesign/run_005_boltz2_fv_structural_consistency/run.json", "inputs/5ngv.pdb"],
+      "uncertainty": "Released ABB2/ABB3/ABB3-LM/ESMFold scRMSD internal region/atom definitions are not fully documented in the CSV; backbone-vs-all-atom for released values is assumed from predictor family conventions, not verified from AbSci code."
+    },
+    {
+      "finding_id": "bench-analyst/scrmsd-comparability-rules",
+      "affected_stages": ["endpoint_definition", "evaluation_setup", "result_analysis"],
+      "owner": "monoclonal-benchmark-analyst",
+      "claim": "Two scRMSD values are comparable ONLY if all six match: identical predictor+version+settings(+seed policy), identical input construct (Fv-only from sequence), identical raw-crystal 5NGV H/L reference (no refinement), identical region mask, identical superposition scope (framework-outside-HCDR123), identical atom selection (backbone N/Ca/C/O). Cross-predictor numeric comparison (e.g., executed Boltz2 design value vs released ABB2 value) is NOT valid — conflates predictor error with design consistency; such rows are context-only, labelled cross-predictor-context. Complex-mode/antigen-aware Boltz2 is a different endpoint, not comparable to Fv-only released values. Valid comparisons: within-Boltz2 design-vs-executed-native-control deltas under the same seed policy; Boltz2 native-control magnitude as qualitative context vs released predictor magnitudes. Pre-declared sanity heuristic (not a published threshold): executed Boltz2 native-control Fv scRMSD > 2x released ESMFold Fv magnitude (~2.25 Angstrom) blocks comparisons pending investigation.",
+      "basis": "interpretation",
+      "sources": ["benchmark/monoclonal_antibody_design/task_012_acvr2b_igdesign_cdr_redesign/reference.md", "research/RESEARCH_ASSIGNMENT.md"],
+      "uncertainty": "The 2x sanity heuristic is an analyst-defined tripwire, not a source-published threshold; must not be reported as a benchmark criterion."
+    },
+    {
+      "finding_id": "bench-analyst/released-values-scope",
+      "affected_stages": ["endpoint_definition", "result_analysis"],
+      "owner": "monoclonal-benchmark-analyst",
+      "claim": "The released scRMSD values (ABB2 0.3593/0.3204/0.2988/0.3271/0.4350; ABB3 0.3690/0.6996/0.8772/0.6819/0.7242; ABB3-LM 0.4611/0.6991/0.6228/0.6026/0.9211; ESMFold 0.4362/0.7643/0.5768/0.6075/1.1243 Angstrom for HCDR1/HCDR2/HCDR3/HCDR123/Fv) are source_reported single-case positive-control measurements on the reference antibody; they are not dataset aggregates but also not thresholds, and must never be assigned to new molecules. They stay in measurement_class=source_reported rows, separate from executed computed values.",
+      "basis": "source_reported",
+      "sources": ["inputs/Bimagrumab-ACVR2B.csv (sha256 5775fdfa2b23802aa4a295e7b98d3bbd52f4bd83440e33a3c9a0fca723dfcae9)", "benchmark/monoclonal_antibody_design/task_012_acvr2b_igdesign_cdr_redesign/reference.md", "research/RESEARCH_ASSIGNMENT.md"],
+      "uncertainty": "Predictor settings and seeds used to produce released values are not re-derivable from the CSV; comparability to any re-execution therefore requires identical-settings execution (tool requirement R5) which may be unavailable."
+    },
+    {
+      "finding_id": "bench-analyst/released-if-aggregates-not-candidate-scores",
+      "affected_stages": ["endpoint_definition", "result_analysis"],
+      "owner": "monoclonal-benchmark-analyst",
+      "claim": "The 143 HCDR3-only and 68 HCDR123 Inverse-Folding rows and 66 SAbDab rows in the released CSV are dataset-scope aggregates over many antibodies; a single-case task_012 execution (one VH/VL pair) cannot numerically reproduce them. They serve as reference-scope context only, in benchmark_comparison.csv rows labelled with their own scope, never compared row-wise against task_012 single-case AAR values.",
+      "basis": "interpretation",
+      "sources": ["research/RESEARCH_ASSIGNMENT.md", "inputs/Bimagrumab-ACVR2B.csv"],
+      "uncertainty": "None material; framing follows dataset-aggregate rule."
+    },
+    {
+      "finding_id": "bench-analyst/controls-and-conditions-matrix",
+      "affected_stages": ["evaluation_setup", "execution_readiness"],
+      "owner": "MAIN",
+      "claim": "Conditions matrix: 8 AAR cells = {HCDR3-only | HCDR123} x {IgDesign-local-holdout | AntiBMPNN-Boltzmann-remote} x {1-shot | best-of-100 (n=100)}. Controls: C1 masked native reconstruction per generator x scope (sanity + AAR context); C2 VL byte-exact preservation on every sample (reject on fail); C3 framework byte-exact outside mask (reject on fail); C4 CDR length conformance; C5 structural positive control = unmodified Bimagrumab Fv through the identical Boltz2 evaluator, 3 seeds, gated per the sanity heuristic; C6 frozen seed lists + ckpt hashes recorded in run.json. Structural subset: per redesign cell top-3 non-duplicate candidates by generator model score (metric-agnostic, pre-declared) + native control, 3 seeds each.",
+      "basis": "interpretation",
+      "sources": ["tasks/monoclonal_antibody_design/task_012_acvr2b_igdesign_cdr_redesign.md", "research/RESEARCH_ASSIGNMENT.md"],
+      "uncertainty": "GPU/RAM budget for 8 AAR cells x 100 samples plus Boltz2 triplicates on RTX 3090 24GB / ~10GB free RAM not costed here; MAIN must confirm feasibility (task_015 memory-safe recipe mitigates)."
+    },
+    {
+      "finding_id": "bench-analyst/tool-requirements",
+      "affected_stages": ["evaluation_setup", "execution_readiness"],
+      "owner": "MAIN",
+      "claim": "Evaluation-tool discovery must satisfy: R1 deterministic mask-configurable AAR/sequence-diff evaluator (0-based + resnum frames, native-length denominator, length-mismatch flagging); R2 VL/framework integrity + length checker; R3 Boltz2 via Boltzmann plugin with Fv-only input, seed control, output identity verification; R4 scRMSD calculator (Kabsch on framework mask, scoped backbone RMSD, Angstrom, validated on native control); R5 OPTIONAL ABB2/ABB3/ABB3-LM/ESMFold executors with settings matching released CSV generation — if unavailable the released-predictor endpoints stay source_reported, never substituted; R6 provenance recorder (seeds, counts, ckpt hashes, run.json); R7 IgDesign seed-controllable memory-safe wrapper (holdout ckpts) + AntiBMPNN remote with documented score direction.",
+      "basis": "interpretation",
+      "sources": ["research/RESEARCH_ASSIGNMENT.md", "research/tool_catalog.json"],
+      "uncertainty": "R5 availability unknown; boltzmann plugin tool metadata was unavailable in the exporting session (deferred tools), so R3/R4 contract fit needs scout confirmation."
+    },
+    {
+      "finding_id": "bench-analyst/holdout-provenance-unverified",
+      "affected_stages": ["endpoint_definition", "result_analysis"],
+      "owner": "MAIN",
+      "claim": "The ACVR2B holdout checkpoints' split provenance (whether Bimagrumab/5NGV and the released CSV rows were excluded from fine-tuning) is unverified. If excluded, executed AAR/scRMSD is a genuine held-out reconstruction; if not, values are partially in-distribution and benchmark-matching is weakened. This conditions interpretation, not execution.",
+      "basis": "interpretation",
+      "sources": ["research/RESEARCH_ASSIGNMENT.md"],
+      "uncertainty": "High until AbSci igdesign split documentation at pinned rev 70431eef is inspected; no claim of leakage or cleanliness is made now.",
+      "severity": "warning",
+      "next_action": "antibody-tool-scout-v2 or MAIN verifies holdout split definition against the pinned IgDesign repo revision before result interpretation."
+    },
+    {
+      "finding_id": "bench-analyst/gates-and-limitations",
+      "affected_stages": ["evaluation_setup", "result_analysis", "result_review"],
+      "owner": "MAIN",
+      "claim": "Acceptance gates: identity/pairing checks pass on every reported sample; C1-C5 executed and recorded; 1-shot and best-of-100 reported as separate endpoints with selection rules labelled (oracle vs model-score); per-predictor scoping labels on every scRMSD row; measurement classes (computed / source_reported / unavailable / not_applicable) separated; seeds + ckpt hashes recorded; n=100 per best-of-100 cell or endpoint marked incomplete; failed positive control blocks its comparison without substitution. Limitations: sequence/structure recovery metrics only — no affinity, function or immunogenicity claims; oracle best-of-100 is an upper bound; Boltz2 values carry seed variance; missing values are never zeros.",
+      "basis": "interpretation",
+      "sources": ["tasks/monoclonal_antibody_design/task_012_acvr2b_igdesign_cdr_redesign.md", "benchmark/monoclonal_antibody_design/task_012_acvr2b_igdesign_cdr_redesign/reference.md"],
+      "uncertainty": "None material; gates are protocol requirements awaiting reviewer adoption."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_012_acvr2b_igdesign_cdr_redesign/research/protocols/benchmark_protocol_task_012.md",
+      "sha256": "fc5886dc2580a1ae950d96fc973fb87de1c307af4657d4a1f798c3aa669433cf"
+    }
+  ],
+  "blockers": [],
+  "next_action": "MAIN routes this protocol to antibody-tool-scout-v2 (verify R1-R7 tool fit, esp. Boltz2 contract and holdout split provenance) and monoclonal-evidence-reviewer-v2 (readiness verdict) before execution; then executes the 8-cell AAR matrix + Boltz2 structural subset under frozen seeds/locks, reporting per this protocol's endpoint table and schema."
+}

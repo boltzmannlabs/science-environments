@@ -1,0 +1,253 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_010_chimera_epitope_conditioned_cdr_design",
+  "run_id": "single_target_4g6j_20261126T072534Z",
+  "phase": "research",
+  "worker": "antibody-tool-scout-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "scout.eval.001",
+      "affected_stages": [
+        "preflight",
+        "evaluation",
+        "benchmarking",
+        "independent_review"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "severity": "blocking",
+      "basis": "artifact_observed",
+      "claim": "(i) AAR/CAAR calculators VERIFIED-BY-INSPECTION but CAAR mask source is INCOMPATIBLE with bench.3. chimera_bench.metrics.aar (metrics.py L21-24) counts positional residue matches; caar (L27-33) counts matches where a supplied boolean contact_mask is True, dividing by mask.sum() -> dimensionless fraction [0,1]. Both are signature-compatible. HOWEVER the contact_mask actually passed by BOTH pinned evaluator entry points is the SYMMETRIC 8 A C-alpha CDR-restricted contact set, NOT the 4.5 A heavy-atom paratope subset bench.3 requires: chimera_bench/evaluate.py load_natives builds para_mask from compute_ca_contacts(ab_ca,ag_ca,cutoff=8.0) CDR-filtered (L297-310) and passes it as native.contact_mask to caar (L89-90); baselines/chimera_utils.py evaluate_prediction_full builds true_paratope from true_cdr_contacts derived from compute_ca_contacts(ab_ca,ag_ca,CA_CUTOFF=8.0) (L662-670). The genuine 4.5 A heavy-atom paratope_mask IS computed by compute_contacts_from_atom14(cutoff=4.5) in load_native_complex (L450,L481-483) and returned as native['paratope_mask'], but the scoring path never uses it. Therefore released evaluator CAAR != bench.3 CAAR. Also aar/caar operate on the FULL pred_sequence/true_sequence strings supplied in pred_data, not on the IMGT HCDR3 mask: MAIN must pass mask-restricted sequences for ep_aar/ep_caar. GAP: MAIN must either explicitly feed the 4.5 A heavy-atom paratope_mask into caar (masked to HCDR3) or declare a documented protocol deviation; this cannot be satisfied by the pinned evaluator unmodified.",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/chimera_bench/metrics.py L21-33",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/chimera_bench/evaluate.py L88-90,L297-310",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/baselines/chimera_utils.py L450,L481-483,L662-670",
+        "benchmark_protocol.json finding bench.3",
+        "metrics.py sha256 38e1afee749dd98b827d76e0e492c6f4489e97e047bb3d8247719b6efe60e8fd"
+      ],
+      "uncertainty": "Inspection of pinned source at repo HEAD c0ada2ff045e; no evaluator execution performed. Whether MAIN accepts the 8 A CAAR as a labelled deviation or re-implements 4.5 A CAAR is a protocol decision.",
+      "next_action": "MAIN decides and records: pass native['paratope_mask'] (4.5 A heavy atom) masked to source IMGT HCDR3 into caar, OR label ep_caar as the evaluator's 8 A CDR-CA variant. Supply mask-only sequences for AAR."
+    },
+    {
+      "finding_id": "scout.eval.002",
+      "affected_stages": [
+        "evaluation",
+        "benchmarking"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "severity": "info",
+      "basis": "artifact_observed",
+      "claim": "(ii) Kabsch-aligned C-alpha RMSD VERIFIED-BY-INSPECTION. chimera_bench.metrics.kabsch_rmsd (metrics.py L43-63) takes (N,3) predicted/native arrays, centers both, computes H=P^T Q, SVD, enforces a proper rotation with d=sign(det(Vt.T U.T)) and S=diag(1,1,d), then returns sqrt(mean(squared per-residue deviation)) in Angstrom (lower better). No reflection; no scaling. The evaluator calls it on loop coords pred_coords vs true_coords (evaluate.py L94-97; chimera_utils.py L627-630). Residue correspondence is positional index in the supplied arrays; author<->IMGT<->prepared-index mapping (cdr_indices / get_cdr_indices) must be supplied by MAIN. No length mismatch is tolerated in the CLI path (requires equal lengths). Calculator name+version: chimera_bench.metrics.kabsch_rmsd, chimera_bench 1.0.0, repo c0ada2ff045e, metrics.py sha256 38e1afee749dd98b827d76e0e492c6f4489e97e047bb3d8247719b6efe60e8fd.",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/chimera_bench/metrics.py L43-63",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/chimera_bench/evaluate.py L93-97",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/baselines/chimera_utils.py L624-633",
+        "benchmark_protocol.json finding bench.4"
+      ],
+      "uncertainty": "Verified by reading source only; not executed. Sensitivity to loop residue correspondence and to native-backbone conditioning stays a MAIN documentation item (bench.4).",
+      "next_action": "MAIN supplies HCDR3-only C-alpha arrays with explicit IMGT/index map and reports ep_rmsd in Angstrom, labelled as native-backbone-conditioned where applicable."
+    },
+    {
+      "finding_id": "scout.eval.003",
+      "affected_stages": [
+        "evaluation",
+        "benchmarking",
+        "independent_review"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "severity": "warning",
+      "basis": "artifact_observed",
+      "claim": "(iii) Fnat/iRMSD/DockQ calculators VERIFIED-BY-INSPECTION; official DockQ NOT PRESENT. metrics.py provides compute_ca_contacts(cutoff=8.0) (L95-114), fnat = |pred\u2229native|/|native| (L117-121), interface_rmsd = kabsch over union of interface C-alpha residues (L124-136), and dockq_score (L139-147) computing (fnat + 1/(1+(irmsd/1.5)^2) + 1/(1+(lrmsd/8.5)^2))/3. Contacts are symmetric 8 A C-alpha--C-alpha (CDR-restricted in the scoring path). OFFICIAL-DOCKQ QUESTION: chimera_bench.metrics.dockq_score is an explicitly labelled reimplementation (docstring cites Basu & Wallner 2016), NOT the official Wallner DockQ program. The only hook to the official implementation is baselines/dyab/evaluation/dockq.py and baselines/dymean/evaluation/dockq.py (sha256 4ba1d5f5f9f5be31232abc4c33c63a77d27f4f06ffdb005bf784a0ce2bfcd535), which shells out to an external 'DockQ.py' binary via DOCKQ_DIR; that binary is NOT in the repo (find located only the wrappers; 'import DockQ' fails) and the READMEs instruct the user to clone/compile it. No validation of dockq_score against official DockQ was found. LRMSD is over the full antibody with native backbone fixed by construction. Revision: repo c0ada2ff045e, chimera_bench 1.0.0.",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/chimera_bench/metrics.py L95-147",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/chimera_bench/evaluate.py L115-138",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/baselines/chimera_utils.py L658-702",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/baselines/dyab/evaluation/dockq.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/baselines/dyab/README.md L40",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/baselines/dymean/README.md L42",
+        "benchmark_protocol.json finding bench.6"
+      ],
+      "uncertainty": "No evaluator execution and no DockQ binary available to cross-check; published formula appears implemented correctly by inspection but numerical agreement with official DockQ is unvalidated here.",
+      "next_action": "MAIN reports ep_dockq from the pinned reimplementation with the explicit label 'labelled reimplementation, not official DockQ' and records version/revision; if official DockQ is required, MAIN must supply/compile the external binary and validate equivalence before use."
+    },
+    {
+      "finding_id": "scout.eval.004",
+      "affected_stages": [
+        "preflight",
+        "evaluation",
+        "benchmarking"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "severity": "blocking",
+      "basis": "artifact_observed",
+      "claim": "(iv) Epitope P/R/F1 calculators VERIFIED-BY-INSPECTION but TRUE mask source is INCOMPATIBLE with bench.7. metrics.py compute_epitope_mask (L152-171) and epitope_metrics (L174-206) use symmetric 8 A C-alpha cutoff; epitope_metrics computes tp/len(pred), tp/len(true), and harmonic F1. chimera_utils.py has parallel compute_epitope_mask_ca (CA_CUTOFF=8.0) and epitope_f1_score (L426-447); CLI path evaluate.py L104-113, L297-306. HOWEVER native.epitope_mask supplied as true_epitope_mask is recomputed at 8 A C-alpha from native CDR contacts (evaluate.py L301), NOT the released 4G6J epitope annotation; case.json top-level keys (target, reference_antibodies, structures, source_record, chains, editable_regions, evaluation_scope, source_split, published_numeric_scope, ...) expose no explicit released epitope-residue annotation for MAIN to pass. Thus the evaluator cannot by itself score 'against the released 4G6J epitope annotation'. Additional mismatch: epitope_metrics returns 1.0 when both pred and true sets are empty (L196-198), whereas bench.7 requires a zero-contact failure reported explicitly, not silently 1. GAP: MAIN must locate and pass the released 4G6J epitope annotation as true_epitope_mask and override the both-empty convention.",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/chimera_bench/metrics.py L152-206",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/baselines/chimera_utils.py L426-447,L672-679",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/chimera_bench/evaluate.py L104-113,L295-306",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task10_single_target_launch_20261126T072534Z/case.json (keys inspected)",
+        "benchmark_protocol.json finding bench.7"
+      ],
+      "uncertainty": "Released epitope annotation may exist in a larger un-inspected release artifact (structure/features); I did not find it in the pinned case.json. Inspection only; no scoring executed.",
+      "next_action": "MAIN locates the released 4G6J epitope annotation, feeds it as true_epitope_mask at the 8 A C-alpha definition, and explicitly flags zero-predicted-contact candidates as failures (not 1.0)."
+    },
+    {
+      "finding_id": "scout.eval.005",
+      "affected_stages": [
+        "preflight",
+        "generation_freeze",
+        "evaluation"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "severity": "warning",
+      "basis": "artifact_observed",
+      "claim": "(v) ANARCI AVAILABLE but the validity check is NOT in the evaluator -> MUST-BE-IMPLEMENTED-BY-MAIN. ANARCI source IS present in the pinned repo at baselines/mean/data/anarci/anarci.py (OPIG 2015-17, GPL v3, schemes IMGT/Chothia/Kabat/Martin/AHo/Wolfguy; HMMs under dat/HMMs) and is also installed in the default python as anarci 2026.2.13.2 at /home/boltzmann10/.local/lib/python3.14/site-packages/anarci/__init__.py. BUT neither chimera_bench/evaluate.py nor baselines/chimera_utils.py calls ANARCI, checks conserved IMGT positions 23(Cys)/41(Trp)/104(Cys), verifies all six CDRs identifiable, or checks missing C-alpha atoms; they rely on precomputed cdr_masks in complex_features. bench.9's ep_valid eligibility gate is therefore not provided by the pinned evaluator and must be implemented by MAIN as a separate pre-evaluation validity filter.",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/baselines/mean/data/anarci/anarci.py L1-40",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/baselines/mean/data/anarci/dat/HMMs/ALL.hmm",
+        "python3 -c 'import anarci' -> 2026.2.13.2",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/chimera_bench/evaluate.py (no validity functions)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/baselines/chimera_utils.py (no validity functions)",
+        "benchmark_protocol.json finding bench.9"
+      ],
+      "uncertainty": "ANARCI availability verified by file presence and import; no numbering run performed (prohibited). It is unclear which anarci build produced the stored cdr_masks; MAIN should confirm numbering consistency.",
+      "next_action": "MAIN implements an ep_valid gate: ANARCI-number VH and VL (IMGT), assert conserved 23/41/104, all six CDRs identifiable, no missing C-alpha, paired VH/VL, protected edits zero, native HCDR3 length 11; retain failures in shortlist.csv with reasons."
+    },
+    {
+      "finding_id": "scout.eval.006",
+      "affected_stages": [
+        "preflight",
+        "generation_freeze",
+        "evaluation"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "severity": "warning",
+      "basis": "artifact_observed",
+      "claim": "(vi) Clash-free and loop-closure checks: NOT FOUND in the pinned evaluator -> MUST-BE-IMPLEMENTED-BY-MAIN. Targeted search of chimera_bench/ and baselines/chimera_utils.py found no clash, steric, loop-closure, bond-continuity or anchor-validity function; the only 'valid' occurrences are atom14 mask filtering inside contact computation (chimera_utils.py L361-396). The evaluator assumes pred_ab_full_coords are supplied and geometrically valid. A generic relaxation helper exists in the repo (baselines/abmedg/AbMEGD/tools/abx_metric/relax.py) but was not qualified here and is not part of the pinned scoring path. bench.9 criteria (4) loop closure and (5) clash-free interface must be supplied by MAIN.",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/chimera_bench/evaluate.py (no clash/closure functions)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/baselines/chimera_utils.py L361-396 (atom14 validity only)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/baselines/abmedg/AbMEGD/tools/abx_metric/relax.py (not qualified)",
+        "benchmark_protocol.json finding bench.9"
+      ],
+      "uncertainty": "Absence established by grep over the pinned core evaluator; a helper may exist elsewhere in sibling projects but none is verified/shortlisted for this task's evaluator.",
+      "next_action": "MAIN supplies an explicit loop-closure (continuous backbone, valid anchors) and clash/steric filter before scoring, with exclusion reasons retained; do not treat evaluator silence as validation."
+    },
+    {
+      "finding_id": "scout.eval.007",
+      "affected_stages": [
+        "preflight",
+        "evaluation"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "severity": "info",
+      "basis": "artifact_observed",
+      "claim": "Forcing explicit numbering_scheme='imgt' is VERIFIED-BY-INSPECTION for both entry points. baselines/chimera_utils.py evaluate_prediction_full(pred_data,native,cdr_type,feat,numbering_scheme=None): when numbering_scheme is truthy it calls get_cdr_indices(feat,cdr_type,scheme=numbering_scheme) directly (L609-610); only when None does it auto-detect by trying IMGT then falling back to Chothia on a length mismatch (L612-617). get_cdr_indices (L524-555) reads stored feat['cdr_masks'][scheme], heavy/light masks with light offset by heavy CA length, and maps H1/H2/H3->heavy codes 0/1/2 and L1/L2/L3->light codes 3/4/5 plus offset. So MAIN must pass numbering_scheme='imgt' (not None) to avoid the silent IMGT->Chothia drift. The CLI chimera_bench.evaluate --numbering-scheme already defaults to 'imgt' (evaluate.py L345-347) and load_natives takes numbering_scheme='imgt' (L271-272).",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/baselines/chimera_utils.py L524-555,L574-617,L718-764",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/chimera_bench/evaluate.py L271-272,L345-347,L366-369",
+        "benchmark_protocol.json finding bench.14"
+      ],
+      "uncertainty": "Inspection only; the stored cdr_masks derive from ANARCI but their generating scheme build was not re-derived here.",
+      "next_action": "MAIN passes numbering_scheme='imgt' explicitly in every evaluate_prediction_full call and records the IMGT/author/index map with native HCDR3 length 11."
+    },
+    {
+      "finding_id": "scout.eval.008",
+      "affected_stages": [
+        "tool_access",
+        "preflight",
+        "evaluation"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "severity": "warning",
+      "basis": "artifact_observed",
+      "claim": "Tool/version/provenance summary. All required numeric calculators are one LOCAL Python CLI package, not a managed callable: chimera_bench 1.0.0 at inputs_external/chimera-bench-repo git HEAD c0ada2ff045e1622ef39e4a25db34724813f378a (clean tree); metrics.py sha256 38e1afee749dd98b827d76e0e492c6f4489e97e047bb3d8247719b6efe60e8fd; evaluate.py sha256 6701358342e47dbab9071b8e4e3468ad0dd3c2b5cf02997f4f81f9ccd1095942; baselines/chimera_utils.py sha256 bc08a577e8b4c38bb66662ce9fbe90dc5c74404a5a6f43082aed72a36ba2332e; benchmark.evaluation.metrics shim sha256 3ed4b9fda0e058aae008fe5d406832c22f4befd6b5e037c887bbab017d58c1e9 (one-line re-export). Exact callables: python -m chimera_bench.evaluate (CLI) and baselines.chimera_utils.evaluate_prediction_full/load_native_complex/load_natives/run_full_evaluation. No Boltzmann job or ToolUniverse entry for the evaluator exists; MAIN runs it via terminal under its own execution ownership. Cutoffs: 8.0 A C-alpha--C-alpha (CA_CUTOFF, symmetric cKDTree) for interface/Fnat/iRMSD/LRMSD/epitope; 4.5 A heavy-atom (compute_contacts_from_atom14) for stored dataset annotation only. Alignment Kabsch/SVD; units: RMSD/iRMSD/LRMSD Angstrom, contacts Angstrom, all fractions dimensionless. Per scout.gen.002/BLK-scout-gen-01, skill_view('boltzmann:tools') remains denied to this specialist; no grant bypass was attempted and no candidate tool/job/upload/poll/download was executed.",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo git HEAD/status",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/chimera_bench/metrics.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/chimera_bench/evaluate.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/baselines/chimera_utils.py",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/work/benchmark_shim path under task tree",
+        "scout.gen.002 / scout_generation_tools.json"
+      ],
+      "uncertainty": "Source/version verified by on-disk inspection 2026-11-26; files could change later. Live MANAGED-tool availability not verifiable with denied grants; local CLI path is the verified route.",
+      "next_action": "MAIN executes the pinned local evaluator via terminal, records all hashes/version in metrics.json, and does not assume a managed evaluator callable exists."
+    },
+    {
+      "finding_id": "scout.eval.009",
+      "affected_stages": [
+        "tool_discovery",
+        "preflight",
+        "evaluation",
+        "benchmarking"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "severity": "info",
+      "basis": "interpretation",
+      "claim": "Requirement -> calculator -> readiness coverage (bench.14). VERIFIED-BY-INSPECTION: (ii) ep_rmsd -> chimera_bench.metrics.kabsch_rmsd; (iii) Fnat/iRMSD/DockQ -> compute_ca_contacts/fnat/interface_rmsd/dockq_score (DockQ is a labelled reimplementation, official binary absent); calculator halves of (i) aar/caar and (iv) compute_epitope_mask/epitope_metrics; numbering_scheme='imgt' forcing. INCOMPATIBLE/needs MAIN action: (i) CAAR mask is 8 A C-alpha, not 4.5 A heavy-atom paratope (scout.eval.001); (iv) true epitope mask is evaluator-recomputed 8 A, not released 4G6J annotation (scout.eval.004). MUST-BE-IMPLEMENTED-BY-MAIN: (v) ANARCI/conserved-23-41-104/missing-C-alpha validity gate (ANARCI available; scout.eval.005); (vi) clash and loop-closure checks (scout.eval.006). Same-objective alternatives: for DockQ the official Wallner DockQ.py can be cloned/compiled and validated (setup-required, not present); for the 4.5 A paratope mask, compute_contacts_from_atom14(native,cutoff=4.5) already returns the needed mask in native['paratope_mask'] (available-unverified for this path, needs MAIN wiring); for validity, pip anarci 2026.2.13.2 or the bundled repo copy. No evaluation capability is wholly unavailable, but two scoring definitions (CAAR, epitope truth) and two validity gates (ANARCI, clash/closure) are not satisfied by the pinned evaluator as-is. No tool was invoked by this scout.",
+      "sources": [
+        "scout.eval.001-008",
+        "benchmark_protocol.json findings bench.2-9,bench.14",
+        "scout_generation_tools.json scout.gen.002,007,010"
+      ],
+      "uncertainty": "Readiness is 'verified-for-inputs/by-inspection', not 'verified-for-outputs'; only MAIN's actual qualified execution establishes operational readiness. No scientific execution performed.",
+      "next_action": "MAIN resolves the four gaps (CAAR 4.5 A mask, released epitope annotation, ANARCI/conserved validity, clash/closure), freezes the protocol, then executes scoring and records calculator name+version for every endpoint."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/chimera_bench/metrics.py",
+      "sha256": "38e1afee749dd98b827d76e0e492c6f4489e97e047bb3d8247719b6efe60e8fd"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/chimera_bench/evaluate.py",
+      "sha256": "6701358342e47dbab9071b8e4e3468ad0dd3c2b5cf02997f4f81f9ccd1095942"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/baselines/chimera_utils.py",
+      "sha256": "bc08a577e8b4c38bb66662ce9fbe90dc5c74404a5a6f43082aed72a36ba2332e"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/work/benchmark_shim/benchmark/evaluation/metrics.py",
+      "sha256": "3ed4b9fda0e058aae008fe5d406832c22f4befd6b5e037c887bbab017d58c1e9"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/inputs_external/chimera-bench-repo/baselines/dyab/evaluation/dockq.py",
+      "sha256": "4ba1d5f5f9f5be31232abc4c33c63a77d27f4f06ffdb005bf784a0ce2bfcd535"
+    },
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/single_target_4g6j_20261126T072534Z/research_handoffs/benchmark_protocol.json",
+      "sha256": "9849df26faadcea64f8f380e900a1d8b80745f5e1e9d3ffc50b0fc703cb738d8"
+    }
+  ],
+  "blockers": [
+    {
+      "stage": "evaluation (CAAR definition)",
+      "reason": "Pinned evaluator CAAR uses an 8 A C-alpha CDR contact mask, not the 4.5 A heavy-atom paratope subset required by bench.3; the 4.5 A mask exists as native['paratope_mask'] but is not wired into caar. MAIN must rewire or declare a labelled deviation.",
+      "owner": "MAIN (scientific execution)",
+      "next_action": "Feed native['paratope_mask'] (4.5 A heavy atom) masked to source IMGT HCDR3 into caar, or document ep_caar as the 8 A variant."
+    },
+    {
+      "stage": "evaluation (epitope truth)",
+      "reason": "No released 4G6J epitope-residue annotation is exposed in pinned case.json; evaluator recomputes its own 8 A true mask, and maps both-empty to F1=1.0 contrary to bench.7.",
+      "owner": "MAIN (scientific execution)",
+      "next_action": "Locate/pass the released annotation as true_epitope_mask and flag zero-contact designs explicitly."
+    },
+    {
+      "stage": "preflight/generation_freeze (validity gates)",
+      "reason": "ANARCI/conserved-23-41-104/missing-C-alpha checks and clash/loop-closure checks are absent from the pinned evaluator; ANARCI is available but the check must be built by MAIN.",
+      "owner": "MAIN (scientific execution)",
+      "next_action": "Implement an ep_valid gate and retain excluded candidates with reasons in shortlist.csv."
+    },
+    {
+      "stage": "tool_contract_access (Boltzmann module)",
+      "reason": "BLK-scout-gen-01 persists: skill_view('boltzmann:tools') denied to this specialist ('not selected for this specialist'); not retried or bypassed. No Boltzmann callable is needed for the local evaluator route.",
+      "owner": "MAIN",
+      "next_action": "Grant boltzmann:tools only if a Boltzmann execution route is later required; otherwise use the verified local CLI evaluator."
+    }
+  ],
+  "next_action": "MAIN resolves the four gaps (4.5 A CAAR paratope mask, released 4G6J epitope annotation, ANARCI/conserved-residue + missing-C-alpha validity gate, clash/loop-closure check), passes numbering_scheme='imgt' explicitly, labels dockq_score as a reimplementation, freezes the protocol, then executes scoring and records calculator name+version per endpoint. Scout performed inspection only; no tool/job/upload/poll executed.",
+  "native_run_id": "sa-0-bccc80a0",
+  "parent_native_run_id": "sa-0-a61b0a87"
+}

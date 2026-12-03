@@ -1,0 +1,4 @@
+# Agent-scientist log — run_004_diffab_codesign_local
+- Research phase: antibody-specialist-v2 -> coordinator -> five approved workers; six native leaf returns; 58 findings dispositioned (EV-003 CDR-L1 pinned; ET-06 IS declared unavailable; A1 epitope_abgen stays blocked, doc 6aff4f14ed8fe7fa991f8ad9 never resubmitted).
+- Execution: S00 verification; S01R3 DiffAb codesign (local, GPU lock, 37s); S02R3 parent-faithful assembly after integrity failure repair; S03 gate 16/16; S04R Boltz-2 17/17; S05 metrics E2/E3/E5; S06 bundle validated. All stage transitions recorded in the task execution ledger (.execution/ledger.sqlite3, plan sha 4545ac41...).
+- Hosted Boltzmann uploads: approval_required -> two clarify timeouts -> declared local alternatives used; no remote submissions, no unknown job IDs created.

@@ -1,0 +1,3 @@
+from sci_tools import terminal
+cmd="sed -n '1,240p' /home/boltzmann10/.sci/cache/scratch/tfold_repo/projects/tfold_ag/predict.py; sed -n '1,220p' /home/boltzmann10/.sci/cache/scratch/tfold_repo/tfold/deploy/base_structure_predictor.py; grep -Rni 'parse_a3m\|msa' /home/boltzmann10/.sci/cache/scratch/tfold_repo/tfold/protein/parser.py /home/boltzmann10/.sci/cache/scratch/tfold_repo/tfold/protein | sed -n '1,180p'"
+r=terminal(cmd,timeout=120); print(r['output'])

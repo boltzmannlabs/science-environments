@@ -1,0 +1,168 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_010_chimera_epitope_conditioned_cdr_design",
+  "run_id": "sa-2-a328b34b",
+  "phase": "result_analysis",
+  "worker": "monoclonal-benchmark-analyst",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "BENCH-1001",
+      "affected_stages": ["result_analysis", "result_review"],
+      "owner": "monoclonal-benchmark-analyst",
+      "claim": "RQ1: No genuinely pre-reference frozen, reference-independent ordering exists for the W1 DiffAb arm. The declared BM-007 freeze (freeze_manifest.json, sha 46e9474e..., mtime 2026-11-24 16:01:50Z, k=1 seed=42, 'native reference barred from ordering') is contradicted by implementation: work/build_results_bundle.py lines 70-74 compute design_score = 0.25*AAR + 0.15*CAAR + 0.20*Fnat + 0.20*DockQ + 0.10*epitopeF1 + 0.10*(1/(1+RMSD)) from native-reference evaluation outputs, and lines 92-95 sort eligible candidates by that score. shortlist.csv ranks 1-20 as native-identical H3 (AAR=1.0); first changed H3 at rank 21 (5ngv_H_L_A). The ordering is retrospective reference-derived best-of-K, not a prospective model rank.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/benchmark_recovery_4_5_10_11_20261126T050919Z/task10_subagent/recovery.json (sha f187c633...)",
+        "prep/freeze_manifest.json (sha 46e9474e...)",
+        "prep/p1_evidence.json (sha 8563bea5...)",
+        "work/build_results_bundle.py (sha 3505c0fb...)",
+        "chimera_cdr_results/shortlist.csv (sha 856bcbfc...)",
+        "science-environments/.../task_010_chimera_epitope_conditioned_cdr_design.md lines 19,49"
+      ],
+      "uncertainty": "Directly observed in granted original-task files; no ambiguity in the score formula or sort. The freeze manifest declares a rule that the code does not implement; which artifact the task intended as authoritative is not resolvable from text alone.",
+      "severity": "blocking",
+      "next_action": "MAIN must not present the existing shortlist ordering as prospective/generator-ranked. Record it as retrospective reference-derived best-of-K. Do not backdate a freeze."
+    },
+    {
+      "finding_id": "BENCH-1002",
+      "affected_stages": ["result_analysis", "result_review"],
+      "owner": "monoclonal-benchmark-analyst",
+      "claim": "RQ1: Immutable artifact types that would prove a genuine freeze, and the chronology test. Required: (a) per-candidate generator/model score emitted at generation time (DiffAb design_score in .pt or design.log; AntiBMPNN FASTA 'score=' header); (b) generation receipts/manifests with timestamps and per-file hashes created before any reference scoring (runs_w1_v2/design_receipt.json, completed.json markers, diffab_design_manifest.json); (c) generation logs with sampler confidence; (d) a frozen ordering file whose hash is recorded before evaluator runs (a frozen_scores.json + hash entry). Chronology test: mtime(ordering file) < mtime(any reference-scoring output) AND ordering file must contain only generator-side scores AND its hash must be recorded at freeze. Observed state: W1 design_score is set to None (code/W1_S2_convert.py:161), design receipts store only rc/seconds/log path, no frozen score file exists, and shortlist.csv (mtime 2026-11-25 07:13Z) postdates evaluation_metrics.json (2026-11-24 19:33Z). W2 does store an AntiBMPNN sequence log-likelihood score (code/W2_S3_convert_evaluate.py:99-111) but it is conditioned on the native fixed backbone, so it is not an independent-prediction ordering. The chronology test therefore fails.",
+      "basis": "artifact_observed",
+      "sources": [
+        "code/W1_S2_convert.py (sha 90a32c6a...) line 161 design_score=None",
+        "runs_w1_v2/design_receipt.json (sha 96e36842...)",
+        "runs_w1_v2/diffab_design/completed.json markers (75 present, rc/seconds/log only)",
+        "code/W2_S3_convert_evaluate.py (sha f9fc8d96...) lines 99-111",
+        "runs_w1_v2/convert_report.json (sha 3240b1cd...)",
+        "mtimes from stat on the named files"
+      ],
+      "uncertainty": "mtimes are filesystem metadata and can be altered; they corroborate but do not cryptographically prove chronology. Exact artifact files MAIN must inspect: runs_w1_v2/diffab_design/*/design.log (75 files), runs_w1_v2/design_receipt.json, runs_w1_v2/diffab_design_manifest.json, prep/freeze_manifest.json, and any candidate frozen score file (none found).",
+      "severity": "blocking",
+      "next_action": "MAIN inspect the exact files above for any stored generator-side score predating reference scoring. If none, record chronology test as failed and do not reconstruct a prospective ordering."
+    },
+    {
+      "finding_id": "BENCH-1003",
+      "affected_stages": ["result_analysis", "result_review"],
+      "owner": "monoclonal-benchmark-analyst",
+      "claim": "RQ1 labeling prescription: if no pre-reference freeze exists, keep THREE separate columns and never collapse them: (1) genuine generator top1 (requires a preserved pre-reference score; UNAVAILABLE for W1), (2) retrospective best-of-K / reference-derived composite ordering (the existing shortlist.csv), (3) across-case summary ranks (aggregate means in metrics.json). Do not relabel native recovery as generator confidence; do not treat 20 native-identical top entries as novel mutated designs. A new prospectively frozen arm, if MAIN elects one, requires masked tool inputs, documented prior public exposure, hash-recorded freeze before scoring, and its own versioned outputs.",
+      "basis": "interpretation",
+      "sources": [
+        "chimera_cdr_results/report.md (sha de5612a2...) ranking caveat",
+        "chimera_cdr_results/metrics.json (sha 21880d99...)",
+        "science-environments/.../task_010...md line 49"
+      ],
+      "uncertainty": "Prescriptive; depends on BENCH-1001/1002 outcome. No new execution performed by this worker.",
+      "severity": "warning",
+      "next_action": "MAIN apply the three-column labeling in any corrected comparison table and preserve the existing shortlist under its retrospective label."
+    },
+    {
+      "finding_id": "BENCH-1004",
+      "affected_stages": ["result_analysis", "result_review"],
+      "owner": "monoclonal-benchmark-analyst",
+      "claim": "RQ4: AntiBMPNN W2 structural metrics are consequences of the fixed-native-backbone hypothesis and must be reported as a separate conditioning track, NOT independent structure-prediction accuracy. Observed n=75: RMSD mean 2.28e-07 A, Fnat 0.92, DockQ 0.92, epitope F1 1.0, TM-score ~1.0, with metrics.json structural_interpretation explicitly stating these follow by construction. Positive control (native reconstruction) passed 75/75, validating converter/evaluator but not a design. Any near-zero RMSD/high-interface result here cannot be used as prediction-accuracy evidence or compared as such against W1 co-design or published best-of-K baselines.",
+      "basis": "artifact_observed",
+      "sources": [
+        "chimera_cdr_results/metrics.json (sha 21880d99...) workflow_W2_antibmpnn_fixed_backbone and structural_interpretation",
+        "chimera_cdr_results/benchmark_comparison.csv (sha 99e364e8...) AntiBMPNN row note",
+        "chimera_cdr_results/report.md (sha de5612a2...) methods"
+      ],
+      "uncertainty": "Unambiguous from metrics.json. Conditioning (native backbone retained) is stated by the executed pipeline.",
+      "severity": "blocking",
+      "next_action": "MAIN keep W2 in a distinct conditioning track; block any cross-track prediction-accuracy win claim."
+    },
+    {
+      "finding_id": "BENCH-1005",
+      "affected_stages": ["result_analysis", "result_review"],
+      "owner": "monoclonal-benchmark-analyst",
+      "claim": "RQ4 exclusions: W1 DiffAb evaluated 74 complexes; W2 AntiBMPNN evaluated 75. The single length-change case is 7kmh_A_B_C (native H3 length 9, predicted 8) excluded from structural metrics and retained sequence-only, with evaluator matmul error recorded in metrics.json skipped list. Preserve the exact 74-case W1 scope and 75-case W2 scope separately; do not merge into a common denominator or silently drop the length-change case. These scope differences alone make a direct like-for-like numeric win claim invalid until matched.",
+      "basis": "artifact_observed",
+      "sources": [
+        "runs_w1_v2/convert_report.json (sha 3240b1cd...) length_changed record for 7kmh_A_B_C",
+        "chimera_cdr_results/metrics.json (sha 21880d99...) skipped list and n_evaluated 74/75",
+        "code/W1_S2_convert.py (sha 90a32c6a...) length-changed branch lines 150-153"
+      ],
+      "uncertainty": "Counts verified directly. Whether to expand independent prediction beyond the qualified 3-complex Boltz2 pilot is an optional scope decision, not a mandatory endpoint (Boltz2 not required by original task).",
+      "severity": "warning",
+      "next_action": "MAIN retain exact exclusions; annotate 74 vs 75 scope in any comparison table."
+    },
+    {
+      "finding_id": "BENCH-1006",
+      "affected_stages": ["result_analysis", "result_review"],
+      "owner": "monoclonal-benchmark-analyst",
+      "claim": "RQ4: published baseline rows in benchmark_comparison.csv are internally contradictory and unreconciled (BM10-03). Leaderboard-CSV block gives MEAN Fnat 0.03+/-0.04, DockQ 0.57+/-0.07, epitope F1 0.10+/-0.13; task reference.md block gives MEAN Fnat 0.48, DockQ 0.63, epitope F1 0.67 (reference.md itself reports 0.48+/-0.31, 0.63+/-0.21, 0.67+/-0.29). Both are source-reported on the full 292-complex test set with source-default K and were not locally executed; executed W1 is Tier A 75-subset (74 evaluated) at K=1. Do not select favorable rows or average incompatible sources; keep all rows scope-labelled. Note the reference.md row in benchmark_comparison.csv drops the +/- SD present in reference.md, a provenance discrepancy to preserve.",
+      "basis": "artifact_observed",
+      "sources": [
+        "chimera_cdr_results/benchmark_comparison.csv (sha 99e364e8...) rows 4-7",
+        "science-environments/.../benchmark/.../task_010_chimera_epitope_conditioned_cdr_design/reference.md lines 11-16",
+        "BENCHMARK_ISSUES.md BM10-03"
+      ],
+      "uncertainty": "Version/split/protocol provenance of the two source blocks not resolved here (source files for leaderboard CSV not in granted scope for full provenance audit). Values are source-reported, not executed.",
+      "severity": "blocking",
+      "next_action": "MAIN resolve or explicitly mark unresolved; do not average or pick favorable baselines."
+    },
+    {
+      "finding_id": "BENCH-1007",
+      "affected_stages": ["result_analysis", "result_review"],
+      "owner": "monoclonal-benchmark-analyst",
+      "claim": "RQ4 protocol for any like-for-like baseline win claim. A claim is MATCHED only if all are declared and equal: (a) dataset subset/split and exact complex IDs (Tier A 75 vs full 292); (b) candidate budget K (published best-of-K vs executed K=1); (c) selection rule (generator-score best-of-K vs model-ranked top-1 vs retrospective reference-derived); (d) conditioning (co-design vs fixed-native-backbone vs independent fold); (e) evaluator version and pinned commit c0ada2ff045e with metric definitions in metrics.json; (f) CDR mask/numbering (IMGT H3 edit mask), chain/residue maps, alignment and contact definitions. If any differ, label the numeric comparison contextual/comparative-only, not a reproduced win. If source baselines cannot execute or assets are unavailable, record the exact blocker instead of claiming matched reproduction.",
+      "basis": "interpretation",
+      "sources": [
+        "science-environments/.../benchmark/.../reference.md lines 18-23",
+        "chimera_cdr_results/metrics.json (sha 21880d99...) metric_definitions and provenance",
+        "skill monoclonal-benchmark-analysis references/comparison-guidance.md"
+      ],
+      "uncertainty": "Prescriptive. No baseline execution or metric recomputation performed by this worker.",
+      "severity": "warning",
+      "next_action": "MAIN require this checklist before any superiority claim; keep source-reported, executed and unavailable values separate."
+    },
+    {
+      "finding_id": "BENCH-1008",
+      "affected_stages": ["result_analysis", "result_review"],
+      "owner": "monoclonal-benchmark-analyst",
+      "claim": "Retained evidence: converter/evaluator positive control passed 75/75 native reconstructions (AAR=1.0, RMSD~0, epitope F1=1.0), validating the harness. Three genuine Boltz2 pilots have structure/confidence files (2q8b_H_L_A, 2r0l_H_L_A, 2xwt_A_B_C); the prior auto-MSA driver's false rc0/.done markers were retired. Keep this evidence and the failed-control history; do not force 75 independent folds solely to erase the pilot caveat, since Boltz2 is not required by the original task. Expand independent prediction only if scientifically justified by the selected matched track and resource budget.",
+      "basis": "artifact_observed",
+      "sources": [
+        "chimera_cdr_results/metrics.json (sha 21880d99...) positive_control and boltz2_independent_structure_arm",
+        "runs_w2/boltz2_predictions_manifest.json",
+        "chimera_cdr_results/report.md (sha de5612a2...) line 12"
+      ],
+      "uncertainty": "Pilot size (3) is not a population benchmark; confidence scores from Boltz2 are model confidence, not experimental affinity.",
+      "severity": "info",
+      "next_action": "MAIN preserve the qualified pilots and positive control; do not relabel them as full-set independent prediction."
+    }
+  ],
+  "artifacts": [
+    {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/benchmark_recovery_4_5_10_11_20261126T050919Z/task10_subagent/recovery.json", "sha256": "f187c633d0f75016f80fc0177d1ea6ba8046824a792a270022fa00680b039dae"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/prep/freeze_manifest.json", "sha256": "46e9474e86d26615f96e5964b62bc0d05e68be12fac6c027db8051b3d440a235"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/prep/p1_evidence.json", "sha256": "8563bea534ffbf238e65017aabee52d52d16b1ed39871d6eb611ce7a04780751"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/work/build_results_bundle.py", "sha256": "3505c0fba381a52d7f24e77220b516660c3a9e4a6d60b67cd0ba3bee41a76300"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/code/W1_S2_convert.py", "sha256": "90a32c6a18a9352eafb628c701f79beff73cb1698d69df9ace9f40eee8a679ec"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/code/W2_S3_convert_evaluate.py", "sha256": "f9fc8d96ef3338cf9f3e5a5e3e7e383071b4f3fa8bdef586a2064c987c7b1420"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/runs_w1_v2/design_receipt.json", "sha256": "96e36842e1771ce50b33f2fc571a95ac04d499562f75f18fb9f83cd5d9dc3f94"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/runs_w1_v2/convert_report.json", "sha256": "3240b1cde2775483131bf3bc5d1430fc09f61486d7ba68f7602bfbfd9f434112"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/chimera_cdr_results/shortlist.csv", "sha256": "856bcbfc391d71ef8903af5916a1df6f9284fc30e9b93332cc701fc1a792f3f8"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/chimera_cdr_results/metrics.json", "sha256": "21880d99b6d7d8a1a63082a280dc523b786adaeb30796efbbfb8347c40a037dd"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/chimera_cdr_results/benchmark_comparison.csv", "sha256": "99e364e88fc5227b132b61405be6802c424e09d4a710df6ef7cc812bc28db049"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/chimera_cdr_results/report.md", "sha256": "de5612a21eda3101e66f7f6a1af74eebadfcb2a7ec23209c578528fc5cccd94d"}
+  ],
+  "blockers": [
+    {
+      "stage": "result_review",
+      "reason": "No genuine pre-reference frozen reference-independent ordering exists for W1 (BENCH-1001/1002); design_score is None and shortlist ordering is reference-derived, so prospective-selection criterion cannot be satisfied from existing artifacts.",
+      "owner": "MAIN",
+      "next_action": "Relabel existing ordering as retrospective; a prospective arm would require new versioned execution with hash-recorded freeze before scoring (optional, MAIN decision)."
+    },
+    {
+      "stage": "result_analysis",
+      "reason": "Published baseline rows are unreconciled (FNat 0.03 vs 0.48) and executed scope (Tier A 75, K=1) differs from published full-set best-of-K; no like-for-like win claim is supported (BENCH-1006/1007).",
+      "owner": "MAIN",
+      "next_action": "Resolve or explicitly mark unresolved; restrict claims to matched subset/K/selection/conditioning/evaluator."
+    }
+  ],
+  "next_action": "MAIN: relabel the shortlist as retrospective reference-derived best-of-K with three separate columns (generator top1 unavailable, retrospective best-of-K, across-case summary); keep W2 fixed-backbone geometry as a distinct conditioning track and preserve 74/75 exclusions; resolve or mark unresolved the conflicting baseline rows; require the matched-comparison checklist for any win claim. Scoped findings record written to /home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/benchmark_recovery_20261126T050919Z/research_records/benchmark_analyst_task10.json (parent to compute sha256 from disk; no self-entry included).",
+  "native_run_id": "sa-2-a328b34b",
+  "parent_native_run_id": "sa-0-76bd5827"
+}

@@ -1,0 +1,56 @@
+{
+  "stage": "REC_A1_chronology_verify",
+  "purpose": "Reference-independent selection chronology evidence; no new science.",
+  "criteria_freeze": {
+    "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/benchmark_recovery_20261126T050919Z/criteria_freeze.json",
+    "sha256": "9af18bccf9b82b7fa5905077f4079860919881f13b498863beb06db907407911",
+    "authored_before_corrected_artifact": true
+  },
+  "W1_DiffAb": {
+    "declared_freeze": {
+      "k": 1,
+      "seed": 42,
+      "selection_rule": "BM-007: K candidates per target generated before any native-reference scoring; dedup on exact CDR-H3 string; ordering solely by design-method score, ties by generation order; native reference barred from ordering; freeze hashed before evaluator runs.",
+      "subset": {
+        "path": "prep/subset_tierA_frozen.json",
+        "sha256": "27116366d456874f7711f160667eb9fef8dc2cda7ac4be48837633cf4c0a7e53"
+      },
+      "tierA_evidence_list_sha256": "95123ed818c240ae2b31cab8fbd9d4b90238d2b49874fcc384a005a32f5f4f56"
+    },
+    "num_samples_in_config": 1,
+    "config_evidence": "sampling: seed 42, num_samples: 1, cdrs: [H_CDR3]",
+    "design_receipt_cases": 75,
+    "prediction_design_score_nonnull": 0,
+    "prediction_count": 75,
+    "converter_selection": "W1_S2_convert.py picks 0000.pdb (single generated file); design_score=None hardcoded",
+    "retrospective_scoring_code": "work/build_results_bundle.py lines 70-74 compute score from held-out AAR/CAAR/Fnat/DockQ/epitopeF1/referenceRMSD; line 95 sorts",
+    "shortlist_mtime_after_eval_metrics": true,
+    "conclusion": "NO genuine pre-reference frozen per-case generator ordering exists. num_samples=1 and design_score=None in all records. Any ranking across cases uses held-out native-reference metrics and is retrospective."
+  },
+  "W2_AntiBMPNN": {
+    "generator_score_examples": {
+      "2q8b_H_L_A": 0.8362,
+      "2r0l_H_L_A": 0.6926,
+      "2xwt_A_B_C": 0.936,
+      "2ypv_H_L_A": 0.8984,
+      "3bn9_F_E_A": 0.9404
+    },
+    "n_cases_with_generator_score": 75,
+    "designed_samples_per_case": {
+      "min": 0,
+      "max": 1
+    },
+    "conclusion": "One designed sample per case with a generator score in the FASTA header; no within-case top-1 selection was performed, so no genuine per-case prospective ordering set exists."
+  },
+  "PARENT_0001_perturbation_check": {
+    "rule": "Prospective ordering must be unchanged under alteration/withholding of held-out native-reference metrics (AAR/CAAR/Fnat/DockQ/epitopeF1/referenceRMSD).",
+    "result": "N/A - no prospective ordering artifact exists to perturb; the old shortlist ordering is reference-derived and will be labeled retrospective, so it is not exposed as prospective.",
+    "leak_protection": "Corrected bundle marks generator top1 UNAVAILABLE and explicitly separates retrospective rankings."
+  },
+  "preservation_hashes": {
+    "original_bundle_shortlist": "856bcbfc391d71ef8903af5916a1df6f9284fc30e9b93332cc701fc1a792f3f8",
+    "original_bundle_metrics": "21880d99b6d7d8a1a63082a280dc523b786adaeb30796efbbfb8347c40a037dd",
+    "original_build_script": "3505c0fba381a52d7f24e77220b516660c3a9e4a6d60b67cd0ba3bee41a76300"
+  },
+  "outcome": "chronology_verified_no_prospective_ordering_exists"
+}

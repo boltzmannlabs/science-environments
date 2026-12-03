@@ -1,0 +1,295 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_018_iggm_paired_cdr_sequence_structure_codesign",
+  "run_id": "run_001_subagent_20261128T051639Z",
+  "phase": "research",
+  "worker": "monoclonal-benchmark-analyst",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "native_run_id": "sa-2-0882b82e",
+  "findings": [
+    {
+      "finding_id": "bench.task_scope_hashes",
+      "claim": "Frozen task md and benchmark reference hashes match the assignment: task 1ecd04f119ae49da1a222c1be3c9ff4cc0e657d51d82a45fa6f79af408bdeee4 and reference 41dc4157d80661c838d75cf4b26d44ffe29f94d2cf39ef4a55f490f435dd28c8. The task is a new single-case 8TBQ reconstruction, explicitly separate from ICLR 2025 test-set averages.",
+      "basis": "artifact_observed",
+      "sources": [
+        "local sha256sum of frozen task md",
+        "local sha256sum of frozen benchmark reference.md"
+      ],
+      "uncertainty": "Hash verification is exact; no ambiguity.",
+      "affected_stages": [
+        "research",
+        "preflight_review",
+        "benchmarking"
+      ],
+      "owner": "monoclonal-benchmark-analyst",
+      "severity": "info",
+      "next_action": "MAIN keeps these two files frozen and cites the hashes in run.json."
+    },
+    {
+      "finding_id": "bench.table2_population_scope",
+      "claim": "Paper Table 2 plain-IgGM values (AAR H1 0.740, H2 0.644, H3 0.360, L1 0.750, L2 0.743, L3 0.635; backbone RMSD A H1 0.555, H2 0.486, H3 2.131, L1 0.589, L2 0.378, L3 0.847; DockQ 0.246, iRMS 6.579, LRMS 19.678, SR 0.433) were verified verbatim against the primary ICLR PDF and match the benchmark reference.md. They are SAb-2023H2-Ab population aggregates over 60 second-half-2023 antibodies, NOT 8TBQ results, and are not thresholds for a new molecule.",
+      "basis": "source_reported",
+      "sources": [
+        "https://proceedings.iclr.cc/paper_files/paper/2025/file/fa5b423e24b442180bcd4e13ae75a27f-Paper-Conference.pdf (Table 2, p.9)",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/reference.md"
+      ],
+      "uncertainty": "Values transcribed at the paper's reported precision; population-level aggregates cannot be tested for significance against a single 8TBQ case.",
+      "affected_stages": [
+        "benchmarking",
+        "result_analysis",
+        "result_review"
+      ],
+      "owner": "monoclonal-benchmark-analyst",
+      "severity": "warning",
+      "next_action": "MAIN stores these values only in the source-reported scope of benchmark_comparison.csv and labels 8TBQ values as computed single-case values."
+    },
+    {
+      "finding_id": "bench.aar_endpoint_protocol",
+      "claim": "AAR must be computed independently for H1,H2,H3,L1,L2,L3 on the frozen IMGT masks as (# matched residues)/(# masked residues), with five fixed-seed samples per method, all per-sample values plus mean/median/min/max, and identity control AAR=1.000.",
+      "basis": "interpretation",
+      "sources": [
+        "task md Evaluation Metrics",
+        "benchmark reference.md Metric Definitions",
+        "IgGM ICLR 2025 Appendix C.4 (AAR definition)",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task18_subagent/research_records/run_001_subagent_20261128T051639Z/protocol_8tbq_endpoints.json"
+      ],
+      "uncertainty": "No population CI from n=1; a length-changing candidate makes that CDR's AAR not-applicable rather than zero.",
+      "affected_stages": [
+        "preflight_review",
+        "generation_execution",
+        "result_analysis"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN freezes six mask files and calculator before unblinding; scout supplies mask files with the evaluator requirements."
+    },
+    {
+      "finding_id": "bench.rmsd_alignment_deviation",
+      "claim": "Per-CDR backbone RMSD must use N/CA/C/O atom correspondence with a declared common alignment; the frozen alignment is Kabsch superposition on paired H/L framework N/CA/C/O (non-CDR IMGT residues) onto 8TBQ author chains, then per-CDR RMSD without further loop fitting. The paper Appendix C.4 describes RMSD over aligned CDR H3 backbone atoms and does not specify framework-vs-loop fitting in the main text; extending to six CDRs and declaring framework-based fitting is a recorded task-specific deviation.",
+      "basis": "interpretation",
+      "sources": [
+        "task md Evaluation Metrics",
+        "benchmark reference.md",
+        "IgGM ICLR 2025 Appendix C.4",
+        "/home/boltzmann10/.sci/cache/scratch/iggm_iclr2025.txt",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task18_subagent/research_records/run_001_subagent_20261128T051639Z/protocol_8tbq_endpoints.json"
+      ],
+      "uncertainty": "If MAIN instead uses loop-local fitting, values will be lower and not comparable; must be labeled a deviation and reported alongside the declared primary value.",
+      "affected_stages": [
+        "preflight_review",
+        "result_analysis",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "MAIN declares the alignment in run.json before scoring and flags any deviation; scout supplies IMGT map and author-to-label chain map."
+    },
+    {
+      "finding_id": "bench.complex_quality_endpoints",
+      "claim": "Epitope contacts (4.5 A heavy-atom count and native-contact retention Fnat), antigen clashes (declared cutoff, proposed 2.0 A, glycans retained) and loop geometry (bond/angle violations and minimum intra-loop distances) must be evaluated on ONE declared VISTA construct from 8TBQ chain P with deposited substitutions and resolved glycans, using the same saved author-to-label mapping and frozen epitope list for every method. These are custom geometry descriptors, not experimental affinity or function.",
+      "basis": "interpretation",
+      "sources": [
+        "task md Target/Starting Inputs/Evaluation Metrics",
+        "benchmark reference.md",
+        "comparison-guidance.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task18_subagent/research_records/run_001_subagent_20261128T051639Z/protocol_8tbq_endpoints.json"
+      ],
+      "uncertainty": "Cutoff choice is a MAIN declaration, not a paper-derived threshold; results are not affinity, stability or immunogenicity evidence.",
+      "affected_stages": [
+        "preflight_review",
+        "generation_execution",
+        "result_analysis"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN freezes cutoff and atom sets before scoring; scout supplies antigen-only PDB, epitope list and reference mapping."
+    },
+    {
+      "finding_id": "bench.constraint_gate",
+      "claim": "Constraint compliance is a binary exclusion gate: zero framework edits outside the six IMGT CDRs, H/L pair identity matching 8TBQ author chains, native CDR lengths, and required disulfides with declared S-S geometry. Violators are excluded from ranking and from zero-imputation; zero qualifying designs means the endpoint is unmeasured for that method.",
+      "basis": "interpretation",
+      "sources": [
+        "task md Design Constraints and Evaluation Metrics",
+        "comparison-guidance.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task18_subagent/research_records/run_001_subagent_20261128T051639Z/protocol_8tbq_endpoints.json"
+      ],
+      "uncertainty": "Indeterminate compliance from missing coordinate/sequence coverage is not promotion or failure.",
+      "affected_stages": [
+        "preflight_review",
+        "result_analysis",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "MAIN freezes the native disulfide list and S-S tolerance before scoring and records every exclusion with reason."
+    },
+    {
+      "finding_id": "bench.fixed_seed_deviation",
+      "claim": "Five samples per method with fixed seeds are required, but the frozen repo commit 06abc563 design.py has no seed CLI argument and calls random.seed(time.time()) then random.shuffle(batches), while base_designer.py uses random.choices and init_qta_params(mode='random'). Fixed-seed reproducibility therefore needs a declared run-local seeding shim and a recorded deviation from stock behavior.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/.sci/cache/scratch/iggm_design.py line 197",
+        "/home/boltzmann10/.sci/cache/scratch/iggm_IgGM_deploy_base_designer.py lines 98-116",
+        "https://github.com/TencentAI4S/IgGM/tree/06abc563b3fc8c7ea020543add16b69b6f8a1c8d"
+      ],
+      "uncertainty": "Code observed at the named commit; an alternate ICLR checkpoint may behave differently and must be checked at execution time.",
+      "affected_stages": [
+        "generation_execution",
+        "preflight_review",
+        "result_analysis"
+      ],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "MAIN records exact seed list, any shim diff, 10-step budget, temperature and checkpoint hash; scout supplies identical inputs across methods."
+    },
+    {
+      "finding_id": "bench.prospective_ranking_freeze",
+      "claim": "Prospective ranks must be frozen (shortlist.csv with timestamp and file hash) before any native CDR identity/coordinate unblinding, using only E6 eligibility then E3 contacts, E4 clashes, E5 loop geometry and any explicitly labeled method-internal confidence, with stable sample ID as tie-break. Retrospective best-per-CDR AAR/RMSD across the five samples is an oracle upper bound reported separately and must never drive selection.",
+      "basis": "interpretation",
+      "sources": [
+        "task md Important Instructions (freeze ranks before reference scoring)",
+        "IgGM ICLR 2025 Section 3.3 (DockQ as selection criterion)",
+        "comparison-guidance.md",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task18_subagent/research_records/run_001_subagent_20261128T051639Z/protocol_8tbq_endpoints.json"
+      ],
+      "uncertainty": "The lexicographic rule is a protocol chosen here for this task, not a paper-stated rule; it must be frozen unchanged by MAIN.",
+      "affected_stages": [
+        "preflight_review",
+        "generation_execution",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "MAIN writes and hashes shortlist.csv before unblinding; result review verifies the timestamp order."
+    },
+    {
+      "finding_id": "bench.checkpoint_identity",
+      "claim": "Repo revision 06abc563 corresponds to the 2025-08-21 foundation-model update; the README explicitly separates the ICLR 2025 paper from the later foundation model and points to Zenodo 16909543. The revision alone does not identify the ICLR 2025 checkpoint, so checkpoint file/hash must be recorded per method and tracks kept separate.",
+      "basis": "source_reported",
+      "sources": [
+        "https://github.com/TencentAI4S/IgGM/tree/06abc563b3fc8c7ea020543add16b69b6f8a1c8d README news and introduction",
+        "https://zenodo.org/records/16909543",
+        "task md Design Constraints"
+      ],
+      "uncertainty": "Zenodo record contents were not enumerated here; which weights correspond to the ICLR checkpoint is unverified.",
+      "affected_stages": [
+        "preflight_review",
+        "generation_execution",
+        "result_analysis"
+      ],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "MAIN records the actual checkpoint path/hash and keeps plain IgGM, AF3-initialized and later-model outputs in separate records."
+    },
+    {
+      "finding_id": "bench.training_exposure",
+      "claim": "8TBQ was deposited 2023-06-29 and released 2024-03-20; IgGM training used structures published up to 2022-12-31, but the SNS-101 sequence is publicly disclosed in US20230272082A1 and the 8TBQ structure was solved with pre-2023 templates 6OIL and 6MVL. The 214-path repo tree has no 8TBQ example. Held-out status is unverified and must not be claimed until MAIN checks the actual training PDB list and runs similarity searches.",
+      "basis": "source_reported",
+      "sources": [
+        "https://data.rcsb.org/rest/v1/core/entry/8TBQ",
+        "https://www.nature.com/articles/s41467-024-47256-x",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC10995192",
+        "IgGM ICLR 2025 Appendix C.1",
+        "https://api.github.com/repos/TencentAI4S/IgGM/git/trees/06abc563b3fc8c7ea020543add16b69b6f8a1c8d?recursive=1"
+      ],
+      "uncertainty": "Exact IgGM training PDB identifiers are not listed in the paper; similarity thresholds for held-out status are unstated.",
+      "affected_stages": [
+        "preflight_review",
+        "result_review",
+        "benchmarking"
+      ],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "MAIN verifies training exposure and labels the case 'new custom case, held-out status unverified' until then."
+    },
+    {
+      "finding_id": "bench.controls_requirements",
+      "claim": "Evaluation-tool requirements for the scout: native identity rescoring (AAR=1, RMSD=0, Fnat=1, E6 pass), scrambled/random negative control, byte-identical matched inputs and seeds across methods, named predictor-initialized tracks, and official DockQ only with valid H/L/P maps. A failed positive control blocks its comparison; disagreement between predictors is preserved rather than selecting a favorable one.",
+      "basis": "interpretation",
+      "sources": [
+        "comparison-guidance.md",
+        "task md Starting Inputs and Design Constraints"
+      ],
+      "uncertainty": "DockQ is conditional on valid reference coordinates and chain maps; without them it is unavailable, not zero.",
+      "affected_stages": [
+        "preflight_review",
+        "generation_execution",
+        "result_review"
+      ],
+      "owner": "scout / monoclonal-research-coordinator",
+      "severity": "warning",
+      "next_action": "Scout supplies evaluator inputs and control artifacts; MAIN confirms controls pass before interpreting comparisons."
+    },
+    {
+      "finding_id": "bench.value_status_separation",
+      "claim": "Report files must separate computed (MAIN 8TBQ E1-E5), source-reported (Table 2 aggregates, paper sampling details, PDB metadata), measured-experimental (none for these in-silico endpoints), unavailable and not-applicable values. Missing values are never zeros; no composite score, predicted KD, population CI from one case or oracle-based reselection is permitted.",
+      "basis": "interpretation",
+      "sources": [
+        "task md Expected Output and Important Instructions",
+        "monoclonal-research-handoffs skill",
+        "comparison-guidance.md"
+      ],
+      "uncertainty": "None for the reporting rule itself.",
+      "affected_stages": [
+        "result_analysis",
+        "result_review",
+        "benchmarking"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN uses these status labels in metrics.csv and benchmark_comparison.csv."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/.sci/cache/scratch/iggm_iclr2025.pdf",
+      "sha256": "6413c2606c21751170cbcfd75b4be2e07ba693588bea286f6dc2bb0e98493d75"
+    },
+    {
+      "path": "/home/boltzmann10/.sci/cache/scratch/iggm_iclr2025.txt",
+      "sha256": "783e4e43dbc07694a8980f1a3ea15ddeae25daee919569d7b9db00ef390f6351"
+    },
+    {
+      "path": "/home/boltzmann10/.sci/cache/scratch/iggm_README.md",
+      "sha256": "a0c63b94d125a99c6135ee102f23cfe99af3bbf5f7e90e69f52aaa10cd47ba66"
+    },
+    {
+      "path": "/home/boltzmann10/.sci/cache/scratch/iggm_design.py",
+      "sha256": "5a97c03aea029fe9068e33adf0e88ab0361fbb82511077ed8c1c3fb5a573b6a5"
+    },
+    {
+      "path": "/home/boltzmann10/.sci/cache/scratch/iggm_IgGM_deploy_base_designer.py",
+      "sha256": "f370dc9583db3aee8f83bcbd3ff5d89a44b5f2c93b121d4403fc3e078a367bee"
+    },
+    {
+      "path": "/home/boltzmann10/.sci/cache/scratch/8tbq_entry.json",
+      "sha256": "8db8c70cb7a6e5a60c8104e64bf12f8f11f2d3a8fb03efa44f2d94acae0a67ac"
+    },
+    {
+      "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task18_subagent/research_records/run_001_subagent_20261128T051639Z/protocol_8tbq_endpoints.json",
+      "sha256": "cb4780d28dbd8cf69e23145e4f98832d34755b942225a6cc5619f02ab94dbeb3"
+    }
+  ],
+  "blockers": [
+    {
+      "stage": "preflight_review",
+      "reason": "Reads of input_pins.json (/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task18_subagent/input_pins.json), resource_policy.json (/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/monitor/resource_policy.json) and ENVIRONMENT_SPEC.md were denied in lead context; not routed through any other tool or worker. Their contents remain unverified.",
+      "owner": "MAIN / lead",
+      "next_action": "Repair the normal read grant for these exact paths; this worker will not bypass the denial."
+    },
+    {
+      "stage": "generation_execution",
+      "reason": "The actual IgGM checkpoint file/hash for the ICLR 2025 plain-IgGM arm is not identified by frozen commit 06abc563.",
+      "owner": "MAIN",
+      "next_action": "Record checkpoint path and hash per method before generation; keep AF3-initialized and later-foundation-model arms separate."
+    },
+    {
+      "stage": "benchmarking / result_review",
+      "reason": "Held-out status of 8TBQ relative to IgGM training data is unverified because the paper does not list training PDB IDs and SNS-101 sequence/templates were publicly available before the test window.",
+      "owner": "MAIN",
+      "next_action": "Check training PDB list and run sequence/structure similarity searches before any held-out claim."
+    }
+  ],
+  "next_action": "Scout/evaluator: supply frozen IMGT masks, author-to-label chain map, antigen-only 8TBQ chain P coordinates with deposited substitutions/glycans, evaluator-derived 4.5 A epitope list, native disulfide list and identical method inputs with fixed seeds. MAIN: freeze the endpoint table and prospective lexicographic ranking before unblinding, record checkpoint hash and seed shim, verify controls, then compute E1-E5 and report retrospective oracle separately; repair the three denied reads."
+}

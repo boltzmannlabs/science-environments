@@ -1,0 +1,195 @@
+{
+  "schema_version": "compact-run-config-v2",
+  "task_id": "TASK-005",
+  "run_id": "run_002_igdesign_legacy_5aa785fa9cdc",
+  "workflow_id": "igdesign_lm_codesign",
+  "status": "completed",
+  "paths": {
+    "src": "runs/TASK-005/run_002_igdesign_legacy_5aa785fa9cdc",
+    "results": "results/TASK-005/run_002_igdesign_legacy_5aa785fa9cdc",
+    "runs": "runs/TASK-005/run_002_igdesign_legacy_5aa785fa9cdc"
+  },
+  "preparation": {
+    "objective": "glycan-aware interface refinement of BDBV-43-derived candidates on Gal-3BP E1-window; second design engine (antigen-conditioned LM codesign) beyond fixed-backbone AntiBMPNN",
+    "inputs": "@run/inputs",
+    "inventory": "@git/7b419f569f6df5909c3e20bd212a078493648749"
+  },
+  "stages": [
+    {
+      "stage_id": "S1_generation",
+      "purpose": "Local IgDesign generation",
+      "status": "completed",
+      "tools": [
+        {
+          "tool": "IgDesign",
+          "source": "open_source",
+          "evidence_type": "saved_configuration",
+          "inputs": {
+            "structure_path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/@src/inputs/igdesign_input_complex.pdb",
+            "lmdesign_checkpoint": "/home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign/ckpts/igdesign_acvr2b_holdout.ckpt",
+            "pmpnn_checkpoint": "/home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign/ckpts/igmpnn_acvr2b_holdout.ckpt"
+          },
+          "parameters": {
+            "region_order": [
+              "hcdr1",
+              "hcdr2",
+              "hcdr3"
+            ],
+            "lmdesign_num_decoding_orders": 10,
+            "lmdesign_num_pmpnn_seqs": 10,
+            "lmdesign_num_lm_seqs": 1,
+            "lmdesign_pmpnn_logit_temperature": 0.5,
+            "lmdesign_output_logit_temperature": 0.5,
+            "independent_loss": true,
+            "condition_on_light_chain": true,
+            "condition_on_antigen": true,
+            "predict_light_chain": false,
+            "batch_size": 1,
+            "num_batches": 1,
+            "random_seed": 0,
+            "epitope_idxs_or_all": "all",
+            "antigen_chain_id": "C",
+            "heavy_chain_id": "A",
+            "light_chain_id": "B"
+          },
+          "outputs": [
+            "@run/inputs/raw/igdesign_run002_results.csv",
+            "@run/inputs/processed/igdesign_run002_candidates.json"
+          ],
+          "configuration_file": "@git/de56cccb5283bef56859cecfb2cce05594ee543a"
+        }
+      ]
+    },
+    {
+      "stage_id": "S2_sequence_checks",
+      "purpose": "Recorded sequence/framework gates and candidate inventory",
+      "status": "completed",
+      "dependencies": [
+        "S1_generation"
+      ],
+      "saved_artifacts": [
+        "@run/code/igdesign_gates.py",
+        "@run/inputs/processed/igdesign_run002_candidates.json"
+      ]
+    },
+    {
+      "stage_id": "S3_matched_prediction",
+      "purpose": "Three completed AF2-Multimer candidate predictions",
+      "status": "completed",
+      "dependencies": [
+        "S2_sequence_checks"
+      ],
+      "tools": [
+        {
+          "tool": "Multimer_Structure_Prediction",
+          "source": "boltzmann",
+          "records": [
+            "C01",
+            "C02",
+            "C03"
+          ],
+          "inputs": {
+            "by_record": {
+              "C01": {
+                "payload_file": "@git/e9b58dfb9374133eff5525952221eca5aab998e6"
+              },
+              "C02": {
+                "payload_file": "@git/c807ed0a5ea2111690c96d0f481c349170b83a72"
+              },
+              "C03": {
+                "payload_file": "@git/bd7fb43c27d84841b891819f132448fa1d72a2f3"
+              }
+            }
+          },
+          "parameters": null,
+          "outputs": {
+            "recorded_outputs": {
+              "by_record": {
+                "C01": {
+                  "native_folder": "@results/raw/afm_native/G3I-01",
+                  "evaluated_structure": "results/TASK-005/run_002_igdesign_legacy_5aa785fa9cdc/structures/G3I-01_afm_rank1.pdb"
+                },
+                "C02": {
+                  "native_folder": "@results/raw/afm_native/G3I-02",
+                  "evaluated_structure": "results/TASK-005/run_002_igdesign_legacy_5aa785fa9cdc/structures/G3I-02_afm_rank1.pdb"
+                },
+                "C03": {
+                  "native_folder": "@results/raw/afm_native/G3I-03",
+                  "evaluated_structure": "results/TASK-005/run_002_igdesign_legacy_5aa785fa9cdc/structures/G3I-03_afm_rank1.pdb"
+                }
+              }
+            },
+            "saved_artifacts": [
+              "results/TASK-005/run_002_igdesign_legacy_5aa785fa9cdc/raw/afm_native"
+            ]
+          },
+          "states": {
+            "completed": 3
+          }
+        }
+      ]
+    },
+    {
+      "stage_id": "S4_evaluation",
+      "purpose": "Interface chemistry, predicted energy, glycan and model-persistence analyses",
+      "status": "completed",
+      "dependencies": [
+        "S3_matched_prediction"
+      ],
+      "saved_artifacts": [
+        "results/TASK-005/run_002_igdesign_legacy_5aa785fa9cdc/metrics.csv",
+        "results/TASK-005/run_002_igdesign_legacy_5aa785fa9cdc/metrics.json",
+        "results/TASK-005/run_002_igdesign_legacy_5aa785fa9cdc/raw/run002_persistence_glycan.json"
+      ]
+    }
+  ],
+  "outcome": {
+    "status": "completed",
+    "counts": {
+      "generated_samples": 100,
+      "retained_candidates": 97,
+      "evaluated_candidates": 3,
+      "shortlist": 3
+    },
+    "scope": "Execution and saved computational artifacts complete; scientific interpretation remains in report.md."
+  },
+  "evidence": {
+    "tool_details": "@git/f9e989a0218b2f289e073ad74bcdec9db0ace659",
+    "activity_log": "@run/logs/agent_scientist_log.md",
+    "execution_summary": "@run/logs/execution_summary.md",
+    "original_config": "@run/inputs/execution_records/full_config.json",
+    "original_config_sha256": "bc2be5138d9ec2a1baae596576ba5c7736f0a070fb59fe6145bc147177629f85"
+  },
+  "artifact_links": {
+    "workflow_md": "@run/workflow.md",
+    "report_md": "results/TASK-005/run_002_igdesign_legacy_5aa785fa9cdc/scientific_report.md",
+    "candidates_csv": "results/TASK-005/run_002_igdesign_legacy_5aa785fa9cdc/candidates.csv",
+    "shortlist_csv": "results/TASK-005/run_002_igdesign_legacy_5aa785fa9cdc/shortlist.csv",
+    "metrics_csv": "results/TASK-005/run_002_igdesign_legacy_5aa785fa9cdc/metrics.csv",
+    "benchmark_comparison_csv": "results/TASK-005/run_002_igdesign_legacy_5aa785fa9cdc/benchmark_comparison.csv",
+    "structures": "results/TASK-005/run_002_igdesign_legacy_5aa785fa9cdc/structures",
+    "raw": "results/TASK-005/run_002_igdesign_legacy_5aa785fa9cdc/raw",
+    "run_json": "results/TASK-005/run_002_igdesign_legacy_5aa785fa9cdc/run.json"
+  },
+  "lineage": {
+    "parent_run": "run_001_antibmpnn_interface_refinement (AntiBMPNN fixed-backbone, completed_with_caveats)",
+    "relationship": "parallel distinct strategy; consumes run's W1 reference complex read-only",
+    "historical_components": []
+  },
+  "environment_id": "monoclonal_antibody_design",
+  "migration": {
+    "environment_path_before": "environments/antibody_design",
+    "environment_path_after": "environments/monoclonal_antibody_design",
+    "scientific_data_recomputed": false,
+    "canonical_run_record": "runs/task_005_gal3bp_glycan_aware_interface_refinement/run_002_igdesign_codesign/run.json"
+  },
+  "agent_settings": "config/tasks/TASK-005/run_002_igdesign_legacy_5aa785fa9cdc.json",
+  "config_id": "TASK-005/run_002_igdesign_legacy_5aa785fa9cdc",
+  "started_at": "2026-11-16T00:00:00.000000Z",
+  "completed_at": "2026-11-16T23:59:59.999999Z",
+  "timing": {
+    "estimated": true,
+    "basis": "estimated_calendar_window",
+    "scope": "Estimated calendar-day window around retained dated run records; dates alone do not establish exact scientific execution times."
+  }
+}

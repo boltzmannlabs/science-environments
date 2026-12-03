@@ -1,0 +1,301 @@
+{
+  "schema_version": "compact-run-config-v2",
+  "task_id": "TASK-003",
+  "run_id": "run_002_agcdr_antibmpnn_20261114_110401_625a94",
+  "workflow_id": "WF2_backbone_diversified_agcdr_antibmpnn_screening",
+  "status": "completed",
+  "paths": {
+    "src": "runs/TASK-003/run_002_agcdr_antibmpnn_20261114_110401_625a94",
+    "results": "results/TASK-003/run_002_agcdr_antibmpnn_20261114_110401_625a94",
+    "runs": "runs/TASK-003/run_002_agcdr_antibmpnn_20261114_110401_625a94"
+  },
+  "preparation": {
+    "objective": "Diversify CDR backbones on the fixed framework (agcdr_diff), redesign CDR sequences on each backbone (AntiBMPNN), enforce frozen gates, select 5 diverse candidates + H965 control, screen with Boltz2 and property predictors",
+    "inputs": "@run/inputs",
+    "inventory": "@git/2de9c08633f27e1a62d57a611ed9b3787824d02c"
+  },
+  "stages": [
+    {
+      "stage_id": "S1_backbone_diversification",
+      "purpose": "Sample CDR backbone conformations with framework+antigen preserved",
+      "status": "completed",
+      "tools": [
+        {
+          "tool": "agcdr_diff (Antibody RFD3)",
+          "source": "boltzmann",
+          "records": [
+            "C01"
+          ],
+          "model_version": "Antibody RFD3 diffusion",
+          "inputs": {
+            "saved_request": "@git/1ea7a3d32c8ae02e73ad271e49d58b3d94cff903"
+          },
+          "parameters": {
+            "num_samples": 20,
+            "num_steps": 50
+          },
+          "outputs": {
+            "recorded_outputs": {
+              "backbones": 20,
+              "cdr_rmsd_vs_scaffold_A": 10.9,
+              "framework_preserved": true
+            },
+            "saved_artifacts": [
+              "results/TASK-003/run_002_agcdr_antibmpnn_20261114_110401_625a94/raw/agcdr_metrics.json",
+              "results/TASK-003/run_002_agcdr_antibmpnn_20261114_110401_625a94/raw/recovered_backbone_generation"
+            ]
+          },
+          "states": {
+            "completed": 1
+          }
+        }
+      ]
+    },
+    {
+      "stage_id": "S2_antibmpnn_on_backbones",
+      "purpose": "Design CDR sequences on each diversified backbone",
+      "status": "completed",
+      "dependencies": [
+        "S1_backbone_diversification"
+      ],
+      "tools": [
+        {
+          "tool": "AntiBMPNN",
+          "source": "boltzmann",
+          "records": [
+            "C02"
+          ],
+          "model_version": "AntiBMPNN",
+          "inputs": {
+            "payload": {
+              "job_name": "AntiBMPNN",
+              "experiment_data": {
+                "input_path": "users/680f678c1b1d883c92aa706c/1794669616517/agcdr_backbones.zip",
+                "chains_to_design": [
+                  "H",
+                  "L"
+                ],
+                "residue_positions_to_design": {
+                  "H": "26-32,52-57,98-105",
+                  "L": "24-34,50-56,89-98"
+                },
+                "generation_count": 8
+              }
+            }
+          },
+          "parameters": {
+            "generation_count": 8,
+            "mask_H": "26-32,52-57,98-105 (H1/H2/H3)",
+            "mask_L": "24-34,50-56,89-98 (L1/L2/L3)"
+          },
+          "outputs": {
+            "recorded_outputs": {
+              "sequences": 160,
+              "gate_pass": 115
+            },
+            "saved_artifacts": [
+              "results/TASK-003/run_002_agcdr_antibmpnn_20261114_110401_625a94/raw/antibmpnn_agcdr.csv",
+              "results/TASK-003/run_002_agcdr_antibmpnn_20261114_110401_625a94/raw/antibmpnn_fv_round1.csv",
+              "results/TASK-003/run_002_agcdr_antibmpnn_20261114_110401_625a94/raw/antibmpnn_fv_round2.csv"
+            ]
+          },
+          "states": {
+            "completed": 1
+          }
+        }
+      ]
+    },
+    {
+      "stage_id": "S3_selection",
+      "purpose": "Select 5 diverse candidates for screening (frozen rule)",
+      "status": "completed",
+      "dependencies": [
+        "S2_antibmpnn_on_backbones"
+      ],
+      "tools": [
+        {
+          "tool": "select_screening.py",
+          "source": "open_source",
+          "records": [
+            "C03"
+          ],
+          "inputs": {
+            "pool": "candidates/agcdr_pool.json (115 eligible)"
+          },
+          "parameters": null,
+          "outputs": {
+            "selected": 5,
+            "min_pairwise_hamming": 32,
+            "output": "candidates/screening_selection.json"
+          },
+          "states": {
+            "completed": 1
+          }
+        }
+      ]
+    },
+    {
+      "stage_id": "S4_boltz2_screening",
+      "purpose": "Complex plausibility per selected candidate + H965 control",
+      "status": "completed",
+      "dependencies": [
+        "S3_selection"
+      ],
+      "tools": [
+        {
+          "tool": "Boltz2",
+          "source": "boltzmann",
+          "records": [
+            "C04"
+          ],
+          "model_version": "Boltz2 boltz-structure-prediction",
+          "inputs": {
+            "sequences": "PD-1 + candidate VH/VL (control uses H965 VH/VL; control antigen 33-145 S93 form, candidates 33-134 C93 form — disclosed)"
+          },
+          "parameters": {},
+          "outputs": {
+            "recorded_outputs": {
+              "per_job": "PD1:VH + PD1:VL predictions (models, confidence JSON, PAE/plddt npz)"
+            },
+            "saved_artifacts": [
+              "results/TASK-003/run_002_agcdr_antibmpnn_20261114_110401_625a94/raw/boltz2_H965_control.zip",
+              "results/TASK-003/run_002_agcdr_antibmpnn_20261114_110401_625a94/raw/boltz2_cand_rank1.zip",
+              "results/TASK-003/run_002_agcdr_antibmpnn_20261114_110401_625a94/raw/boltz2_cand_rank2.zip",
+              "results/TASK-003/run_002_agcdr_antibmpnn_20261114_110401_625a94/raw/boltz2_cand_rank3.zip",
+              "results/TASK-003/run_002_agcdr_antibmpnn_20261114_110401_625a94/raw/boltz2_cand_rank4.zip",
+              "results/TASK-003/run_002_agcdr_antibmpnn_20261114_110401_625a94/raw/boltz2_cand_rank5.zip"
+            ]
+          },
+          "states": {
+            "completed": 1
+          }
+        }
+      ]
+    },
+    {
+      "stage_id": "S5_properties",
+      "purpose": "Thermal stability, solubility, CDR prediction on 5 candidates + H965",
+      "status": "completed",
+      "dependencies": [
+        "S3_selection"
+      ],
+      "tools": [
+        {
+          "tool": "Antibody_Prediction (AB_PROP)",
+          "source": "boltzmann",
+          "records": [
+            "C05"
+          ],
+          "inputs": {
+            "by_record": {
+              "C05": {
+                "payload": {
+                  "job_name": "Antibody_Prediction",
+                  "experiment_data": {
+                    "dataPath": "users/680f678c1b1d883c92aa706c/1794670032131/properties_input.csv",
+                    "scheme": "imgt",
+                    "property_name": [
+                      "<one per job>"
+                    ]
+                  }
+                }
+              },
+              "C05.R01": {
+                "dataPath": "users/680f678c1b1d883c92aa706c/1794670032131/properties_input.csv"
+              },
+              "C05.R02": {
+                "dataPath": "users/680f678c1b1d883c92aa706c/1794670032131/properties_input.csv"
+              },
+              "C05.R03": {
+                "dataPath": "users/680f678c1b1d883c92aa706c/1794670032131/properties_input.csv"
+              }
+            }
+          },
+          "parameters": {
+            "by_record": {
+              "C05": {
+                "value": null
+              },
+              "C05.R01": {
+                "property_name": [
+                  "Thermal_Stability_ESM"
+                ],
+                "scheme": "imgt"
+              },
+              "C05.R02": {
+                "property_name": [
+                  "Solubility_ESM"
+                ],
+                "scheme": "imgt"
+              },
+              "C05.R03": {
+                "property_name": [
+                  "CDR_Prediction"
+                ],
+                "scheme": "imgt"
+              }
+            }
+          },
+          "outputs": {
+            "recorded_outputs": {
+              "csv": "output-{1,2,3}.csv"
+            },
+            "saved_artifacts": [
+              "results/TASK-003/run_002_agcdr_antibmpnn_20261114_110401_625a94/raw/properties_cdr_prediction.csv",
+              "results/TASK-003/run_002_agcdr_antibmpnn_20261114_110401_625a94/raw/properties_solubility.csv",
+              "results/TASK-003/run_002_agcdr_antibmpnn_20261114_110401_625a94/raw/properties_thermal_stability.csv"
+            ]
+          },
+          "states": {
+            "completed": 1
+          }
+        }
+      ]
+    }
+  ],
+  "outcome": {
+    "generated": 160,
+    "gate_pass": 115,
+    "selected": 5,
+    "screened": 6
+  },
+  "evidence": {
+    "tool_details": "@git/adf9bf5b6f18edeb5ab1f54b57cfd64ada785674",
+    "activity_log": "@run/logs/agent_scientist_log.md",
+    "execution_summary": "@run/logs/execution_summary.md",
+    "original_config": "@run/inputs/execution_records/full_config.json",
+    "original_config_sha256": "7fd5009ac3fd121a0929a79d41787055029db3350afe507abfb72fc9d7dc22fc"
+  },
+  "artifact_links": {
+    "workflow_md": "@run/workflow.md",
+    "report_md": "results/TASK-003/run_002_agcdr_antibmpnn_20261114_110401_625a94/scientific_report.md",
+    "candidates_csv": "results/TASK-003/run_002_agcdr_antibmpnn_20261114_110401_625a94/candidates.csv",
+    "shortlist_csv": "results/TASK-003/run_002_agcdr_antibmpnn_20261114_110401_625a94/shortlist.csv",
+    "metrics_csv": "results/TASK-003/run_002_agcdr_antibmpnn_20261114_110401_625a94/metrics.csv",
+    "benchmark_comparison_csv": "results/TASK-003/run_002_agcdr_antibmpnn_20261114_110401_625a94/benchmark_comparison.csv",
+    "structures": "results/TASK-003/run_002_agcdr_antibmpnn_20261114_110401_625a94/structures",
+    "raw": "results/TASK-003/run_002_agcdr_antibmpnn_20261114_110401_625a94/raw",
+    "run_json": "results/TASK-003/run_002_agcdr_antibmpnn_20261114_110401_625a94/run.json"
+  },
+  "lineage": {
+    "parent": "run_001_rf_antibody",
+    "relation": "backbone-diversified successor: run_001_rf_antibody's scaffold-anchored routes yielded 0 eligible (RF) and 0 eligible (scaffold AntiBMPNN, Cys artifact), motivating CDR-backbone diversification before sequence design",
+    "historical_components": "Executed 2026-11-14 under the earlier flat layout; reorganized into src/<task_id>/<run_id>/ per tasks/monoclonal.md without re-execution. All doc IDs, payloads and artifacts unchanged."
+  },
+  "environment_id": "monoclonal_antibody_design",
+  "migration": {
+    "environment_path_before": "environments/antibody_design",
+    "environment_path_after": "environments/monoclonal_antibody_design",
+    "scientific_data_recomputed": false,
+    "canonical_run_record": "runs/task_003_pd1_framework_guided_cdr_design/run_002_agcdr_antibmpnn/run.json"
+  },
+  "agent_settings": "config/tasks/TASK-003/run_002_agcdr_antibmpnn_20261114_110401_625a94.json",
+  "config_id": "TASK-003/run_002_agcdr_antibmpnn_20261114_110401_625a94",
+  "started_at": "2026-11-14T15:09:22.882422Z",
+  "completed_at": "2026-11-14T15:27:40.943404Z",
+  "timing": {
+    "estimated": true,
+    "basis": "estimated_from_recorded_activity",
+    "scope": "Estimated execution window from the earliest and latest retained run activity; endpoints are not independently confirmed job start/completion."
+  }
+}

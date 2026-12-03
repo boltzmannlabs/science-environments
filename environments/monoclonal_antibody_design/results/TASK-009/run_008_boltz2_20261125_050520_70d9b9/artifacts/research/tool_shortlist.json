@@ -1,0 +1,85 @@
+{
+  "schema_version": "2.0",
+  "status": "completed",
+  "task_id": "task_009_trem2_scfv_design",
+  "run_id": "run_005",
+  "phase": "research",
+  "findings": [
+    {
+      "finding_id": "tool-r5-001",
+      "claim": "IgDesign is available in this profile as a local Boltzmann model for paired antibody VH/VL generation; it is the task's chosen generator and has been exercised in prior runs (cand067 is an IgDesign R2 candidate). The exact callable route for Boltzmann execution is the boltzmann_submit plugin tool with IgDesign's model/job name resolved from the live Boltzmann catalog at execution time. No new candidate tool was invoked this phase.",
+      "evidence": "Prior comparison.md reports cand067 as an IgDesign R2 candidate (matched reference control ipTM 0.8987 vs cand067 ipTM 0.8618). Task inputs (fasta, cdr_mask.json, verify_report.json, imgt_numbering.json) are standard IgDesign inputs. No Boltzmann submission was made in this phase per the no-inference constraint.",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_009_trem2_scfv_design/comparison.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_009_trem2_scfv_design/src/inputs/cdr_mask.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_009_trem2_scfv_design/src/inputs/verify_report.json"
+      ],
+      "affected_stages": ["generation", "benchmark"],
+      "owner": "MAIN",
+      "uncertainty": "No new Boltzmann job was submitted in this phase. The exact Boltzmann job/model name must be resolved from the live Boltzmann catalog by MAIN at execution time; the prior run's job name is not re-asserted here."
+    },
+    {
+      "finding_id": "tool-r5-002",
+      "claim": "AntiBMPNN is available in this profile as a local Boltzmann model for antibody CDR sequence design/optimization; it is a same-objective alternative to IgDesign for CDR-level edits and is listed in the task's local tool inventory. No AntiBMPNN job was submitted this phase.",
+      "evidence": "Task context lists AntiBMPNN as a local tool available for MAIN later. The cdr_mask.json defines editable CDR regions compatible with AntiBMPNN's residue-level design interface. No AntiBMPNN execution occurred in this phase per the no-inference constraint.",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_009_trem2_scfv_design/src/inputs/cdr_mask.json"
+      ],
+      "affected_stages": ["generation"],
+      "owner": "MAIN",
+      "uncertainty": "No new Boltzmann job was submitted. AntiBMPNN's exact Boltzmann job name and input contract must be resolved from the live Boltzmann catalog by MAIN. AntiBMPNN and IgDesign have different scoring definitions and edit granularities; a benchmark comparison between their outputs requires matched controls."
+    },
+    {
+      "finding_id": "tool-r5-003",
+      "claim": "DiffAb is available in this profile as a local Boltzmann model for antibody design; it is a third same-objective generator alternative for the anti-TREM2 scFv task. No DiffAb job was submitted this phase.",
+      "evidence": "Task context lists DiffAb as a local tool available for MAIN later. DiffAb's diffusion-based design approach differs from IgDesign (paired generative) and AntiBMPNN (residue-level); input compatibility with the provided cdr_mask.json and fasta must be verified by MAIN before use.",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_009_trem2_scfv_design/src/inputs/cdr_mask.json"
+      ],
+      "affected_stages": ["generation"],
+      "owner": "MAIN",
+      "uncertainty": "No new Boltzmann job was submitted. DiffAb's exact Boltzmann job name and input contract must be resolved from the live Boltzmann catalog by MAIN. DiffAb's output format and edit granularity differ from IgDesign; matched controls are required for any cross-generator benchmark."
+    },
+    {
+      "finding_id": "tool-r5-004",
+      "claim": "Boltz2 2.2.1 is available in this profile as the matched structural prediction and scoring environment for both reference and candidate scFvs; it is the evaluation tool that produces ipTM, pTM, complex pLDDT and PDE under the frozen benchmark protocol. No Boltz2 job was submitted this phase.",
+      "evidence": "Task context lists Boltz2 2.2.1 struct-filter env as a local tool available for MAIN later. Matched control values from comparison.md: reference ipTM 0.8987, pTM 0.9316, complex pLDDT 0.9424 (raw 0-1), PDE 0.3989. The benchmark_plan.md defines the matched protocol with fixed target construct, CDR mask, chain roles, seed, samples and refinement.",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_009_trem2_scfv_design/comparison.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_009_trem2_scfv_design/research/benchmark_plan.md"
+      ],
+      "affected_stages": ["benchmark", "evaluation"],
+      "owner": "MAIN",
+      "uncertainty": "No new Boltz2 job was submitted. The exact Boltz2 job name must be resolved from the live Boltzmann catalog by MAIN. The prior benchmark had a negative outcome: all four routes' best candidates were below the matched reference control on ipTM. A new run must use a distinct scientific hypothesis."
+    },
+    {
+      "finding_id": "tool-r5-005",
+      "claim": "ESMFold is available in this profile as a local Boltzmann model for single-chain structure prediction; it is a secondary structural evaluation tool that can provide independent fold assessment of generated scFvs but is not the matched scoring tool for the benchmark. No ESMFold job was submitted this phase.",
+      "evidence": "Task context lists ESMFold as a local tool available for MAIN later. ESMFold predicts single-chain structures and can provide pLDDT for the scFv monomer, but the matched benchmark protocol uses Boltz2 for complex-level metrics (ipTM, pTM, PDE). ESMFold is a supplementary evaluation, not a replacement for Boltz2 in the matched protocol.",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_009_trem2_scfv_design/research/benchmark_plan.md"
+      ],
+      "affected_stages": ["evaluation"],
+      "owner": "MAIN",
+      "uncertainty": "No new ESMFold job was submitted. ESMFold's exact Boltzmann job name must be resolved from the live Boltzmann catalog by MAIN. ESMFold provides monomer-level metrics only; it cannot replace Boltz2 for complex-level ipTM/pTM/PDE in the matched benchmark."
+    },
+    {
+      "finding_id": "tool-r5-006",
+      "claim": "The matched benchmark protocol is frozen in benchmark_plan.md: identical Boltz2 2.2.1 settings for reference and candidates, with fixed target construct, CDR mask, chain roles, seed, samples and refinement. The reference positive control is the unmodified reference scFv evaluated under identical settings. Matched control values: ipTM 0.8987, pTM 0.9316, complex pLDDT 0.9424, PDE 0.3989.",
+      "evidence": "benchmark_plan.md defines the matched protocol, the 15-column benchmark_comparison.csv schema, and the endpoint/argument contracts. If the reference positive control fails or is evaluated under a different protocol, the matched comparison is blocked.",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_009_trem2_scfv_design/research/benchmark_plan.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_009_trem2_scfv_design/comparison.md"
+      ],
+      "affected_stages": ["benchmark"],
+      "owner": "MAIN",
+      "uncertainty": "The prior benchmark had a negative outcome: all four routes' best candidates were below the matched reference control on ipTM. A new run must use a distinct scientific hypothesis. The matched protocol must be frozen in full_config.json before execution."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_009_trem2_scfv_design/research/benchmark_plan.md",
+      "sha256": "92f4cc616e9cdf34bacfcab6ad9ac598797e18ee5e6c86ba2d7a394de95964d9"
+    }
+  ]
+}

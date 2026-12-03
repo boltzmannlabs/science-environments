@@ -1,0 +1,192 @@
+{
+  "task_id": "task_017_tnfrsf9_igdesign_cdr_redesign",
+  "run_id": "run_001_subagent_20261128T051639Z",
+  "worker": "antibody-tool-scout-v2",
+  "checked_at": "2026-11-28T05:22:11Z (catalog); 2026-11-28 (sources)",
+  "grants": {
+    "boltzmann_deferred_helpers": [
+      "boltzmann_submit",
+      "boltzmann_status",
+      "boltzmann_upload",
+      "boltzmann_download",
+      "boltzmann_fetch_tool_log"
+    ],
+    "tooluniverse": "unavailable (catalog sidecar unavailable_sources; no tool_search match)",
+    "boltzmann_tools_skill": "not selected for this specialist; schemas resolved from run-dir canonical catalog sidecar + installed plugin module contracts"
+  },
+  "catalog": {
+    "path": "research/tool_catalog.boltzmann.json",
+    "entries": 122,
+    "sha256": "828f464513eae18b9bcdea7c84f97b801bf9b79e3e5f8762fe54d54949e7f217"
+  },
+  "design_tools": [
+    {
+      "callable": "igdesign",
+      "job_name": "igdesign",
+      "module": "protein-toolbox",
+      "grant": "deferred (boltzmann_submit)",
+      "route": "platform job 'igdesign'",
+      "inputs": {
+        "pdb_path": "uploaded .pdb (antibody-antigen complex)"
+      },
+      "fit": "task's own published method; antigen-conditioned inverse folding on supplied backbone; local repo supports HCDR3-only/HCDR123 via region_order, condition_on_light_chain/antigen, chain IDs, seeds/samples/temperatures",
+      "gap": "platform wrapper exposes ONLY pdb_path: no scope (HCDR3 vs HCDR123), seed, sample count, conditioning or protected-residue controls",
+      "readiness": "available-unverified (catalog active, unexecuted)"
+    },
+    {
+      "callable": "AntiBMPNN",
+      "job_name": "AntiBMPNN",
+      "module": "protein-target-aware-antibody",
+      "grant": "deferred (boltzmann_submit)",
+      "route": "platform job 'AntiBMPNN'",
+      "inputs": {
+        "input_path": "single .pdb antibody/complex or ZIP",
+        "chains_to_design": [
+          "H"
+        ],
+        "residue_positions_to_design": {
+          "H": "one-based CDR positions e.g. 101-106,115,119-123"
+        },
+        "generation_count": "1-10000"
+      },
+      "fit": "best fixed-backbone residue-level sequence redesign: restrict edits to CDR residues, keep VL and framework untouched, accepts antigen-conditioned complex, controls counts",
+      "gap": "needs numbering\u2192one-based PDB position map (Antibody_Numbering); MPNN sequence design on fixed backbone, does not redesign loop conformation",
+      "readiness": "available-unverified"
+    },
+    {
+      "callable": "CDR_Generator",
+      "job_name": "CDR_Generator",
+      "module": "protein-antibody-generation",
+      "grant": "deferred (boltzmann_submit)",
+      "route": "platform job 'CDR_Generator'",
+      "inputs": {
+        "sequence": "heavy-chain sequence",
+        "file_format": "csv",
+        "n_samples": "int",
+        "scheme": "chothia",
+        "cdr_reg": "HCDR1|HCDR2|HCDR3",
+        "mode": "H"
+      },
+      "fit": "sequence-only per-CDR generation with sample count; framework preserved implicitly",
+      "gap": "one CDR at a time (no joint HCDR123); no structure/backbone/antigen conditioning; heavy chain only",
+      "readiness": "available-unverified"
+    },
+    {
+      "callable": "agcdr_diff",
+      "job_name": "agcdr_diff",
+      "module": "protein-target-aware-antibody",
+      "grant": "deferred",
+      "route": "platform job 'agcdr_diff'",
+      "inputs": {
+        "antibody_pdb_path": "file",
+        "antigen_pdb_path": "file",
+        "num_samples": "number",
+        "num_steps": "number"
+      },
+      "fit": "alternative CDR backbone conformations preserving framework and antigen; complementary to sequence design",
+      "gap": "conformation generation, not sequence; no residue-level mask or seed field in contract",
+      "readiness": "available-unverified"
+    },
+    {
+      "callable": "epitope_abgen",
+      "job_name": "epitope_abgen",
+      "module": "protein-target-aware-antibody",
+      "grant": "deferred",
+      "route": "platform job 'epitope_abgen'",
+      "inputs": {
+        "PDB route": "antigen_pdb_path, antibody_pdb_path, mask_cdrs, heavy_chain_id, light_chain_id, antigen_chain_ids, epitope_residues, samples_per_task, seed, max_tokens",
+        "prepared-feature route": "input_path .pt/ZIP"
+      },
+      "fit": "epitope-conditioned CDR generation with explicit seed and chain IDs",
+      "gap": "input_path prepared-feature mode execution_blocked (content validation not implemented); PDB route needs full chain/epitope specification; backbone generation not sequence-only",
+      "readiness": "conditional"
+    },
+    {
+      "callable": "rfdiffusion_proteinmpnn / ppiflowantibody / boltzgen",
+      "job_name": "rfdiffusion_proteinmpnn|ppiflowantibody|boltzgen",
+      "grant": "deferred",
+      "fit": "broad antibody design from Ab/Ag structures with chain/length/hotspot constraints",
+      "gap": "not reference-backbone CDR-mask-specific; ppiflowantibody generates structures; boltzgen protocol antibody broad; no per-CDR recovery control",
+      "readiness": "conditional alternative"
+    }
+  ],
+  "evaluation_tools": [
+    {
+      "requirement": "(a) sequence validity / numbering / pairing",
+      "callable": "Antibody_Numbering",
+      "job_name": "Antibody_Numbering",
+      "grant": "deferred",
+      "inputs": {
+        "dataPath": "CSV with Heavy_chain, Light_chain",
+        "property_name": "AbNumber",
+        "scheme": "Kabat|Chothia|Aho"
+      },
+      "fit": "CDR boundary/numbering evidence for mask definition and VH/VL columns",
+      "gap": "does not itself verify 'edits only inside declared mask' or protected-residue preservation; that is a local integrity check"
+    },
+    {
+      "requirement": "(b) native per-CDR AAR, 1-shot and best-of-100 SEPARATE",
+      "callable": "NONE (no MAIN-accessible callable metric)",
+      "grant": "none",
+      "fit": "generation tools (igdesign local predict.py CSV: hcdr1/hcdr2/hcdr3 columns + ce_loss; AntiBMPNN/CDR_Generator outputs) supply sequences; AAR computed locally against native at evaluated positions",
+      "gap": "no Boltzmann/ToolUniverse tool returns per-CDR recovery; budgets must be kept separate in MAIN's metrics.json"
+    },
+    {
+      "requirement": "(c) predictor-specific HCDR1/2/3/123 and Fv scRMSD, identical prep/atoms/alignment",
+      "callable": "NONE for released predictors ABB2/ABB3/ABB3-LM/ESMFold",
+      "grant": "none",
+      "available_substitutes": [
+        "Protein_Structure_Prediction (monomer; predictor identity unspecified, property_name default monomer_structure_prediction)",
+        "Multimer_Structure_Prediction",
+        "Boltz2",
+        "tm_align (TM-score/RMSD, first chain only)",
+        "ipsae-protein (interface score on af2_multimer/boltz2 bundles)"
+      ],
+      "gap": "keyword search over all 122 tools: abodybuilder/abb2/abb3/esmfold/scrmsd -> zero hits; substitutes have different scoring definitions and do not reproduce released rows"
+    },
+    {
+      "requirement": "(d) comparability to released scRMSD rows",
+      "callable": "NONE",
+      "grant": "none",
+      "gap": "predictor/endpoint/version mismatch; released rows are source-reported and must stay separate; any substitute needs new matched reference control and benchmark review"
+    },
+    {
+      "requirement": "(e) reference-control ranking",
+      "callable": "NONE dedicated",
+      "grant": "none",
+      "fit": "tm_align gives model-vs-reference global RMSD/TM-score (first chain only); ranking/mask-validity is local computation over reference differences",
+      "gap": "no tool computes task's distinct-eligible-pair ranking with framework/VL constraints"
+    },
+    {
+      "requirement": "auxiliary developability/sequence quality (not required gates)",
+      "callable": "Antibody_Prediction / Prodigy / ipsae-protein",
+      "grant": "deferred",
+      "gap": "thermal/solubility/binding estimates are not experimental affinity and not scRMSD; do not substitute for required metrics"
+    }
+  ],
+  "local_igdesign": {
+    "repo": "/home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign",
+    "commit": "70431eef0afaf0496d7d84e22dfdc1980ec9e70e",
+    "env": "/home/boltzmann10/anaconda3/envs/igdesign",
+    "ckpts": {
+      "igdesign_acvr2b_holdout.ckpt": "11G",
+      "igmpnn_acvr2b_holdout.ckpt": "6.5M",
+      "igdesign_acvr2b_holdout/pmpnn.ckpt": "6.5M"
+    },
+    "generality": "README: LMDesign + fine-tuned ProteinMPNN weights from split EXCLUDING ACVR2B -> general-purpose holdout, not TNFRSF9-target-specific; whether TNFRSF9 was in training is not documented in inspected files",
+    "config_support": "region_order, chain IDs, condition_on_light_chain, condition_on_antigen, num decoding orders, num pmpnn/lm seqs, temperatures, independent_loss"
+  },
+  "memory_risk": {
+    "gpu": "NVIDIA GeForce RTX 3090 24576 MiB total / 24116 MiB free at probe (9 MiB used, no compute processes)",
+    "checkpoint": "11 GB LMDesign weights",
+    "note": "IGDesign README tested on A100/H100/Mi300x; 24GB RTX3090 below tested class; ~15GiB system RAM shared with 2GiB reserve; weight load + paired VH/VL/antigen activations is an operational risk for MAIN"
+  },
+  "denials": [
+    {
+      "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/task17_subagent/input_pins.json",
+      "status": "DENIED - not in read grant",
+      "action": "recorded once, not retried or rerouted"
+    }
+  ],
+  "scientific_execution_performed": false
+}

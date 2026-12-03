@@ -1,0 +1,156 @@
+{
+  "schema_version": "compact-run-config-v2",
+  "task_id": "TASK-015",
+  "run_id": "run_001_igdesign_legacy_2ff959a69c74",
+  "workflow_id": "wf_il36r_igdesign_hcdr3_native_reconstruction",
+  "status": "completed",
+  "paths": {
+    "src": "runs/TASK-015/run_001_igdesign_legacy_2ff959a69c74",
+    "results": "results/TASK-015/run_001_igdesign_legacy_2ff959a69c74",
+    "runs": "runs/TASK-015/run_001_igdesign_legacy_2ff959a69c74"
+  },
+  "preparation": {
+    "description": "Spesolimab Fv from 6U6U: VH 119 aa, VL 108 aa. Only VH 97–108 is editable; native VL, framework and HCDR1/2 remain fixed.",
+    "original_configuration": "@run/inputs/execution_records/full_config.json",
+    "submitted_requests": "@run/inputs/submitted_requests"
+  },
+  "stages": [
+    {
+      "purpose": "Generate 1-shot",
+      "state": "completed",
+      "tools": [
+        {
+          "name": "IgDesign; saved one-sample configuration",
+          "outputs": {
+            "recorded_result": "1 sample"
+          }
+        }
+      ],
+      "depends_on": []
+    },
+    {
+      "purpose": "Generate 100-sample pool",
+      "state": "completed",
+      "tools": [
+        {
+          "name": "IgDesign; separate saved configuration",
+          "outputs": {
+            "recorded_result": "100 samples"
+          }
+        }
+      ],
+      "depends_on": [
+        "Generate 1-shot"
+      ]
+    },
+    {
+      "purpose": "Measure native recovery",
+      "state": "completed",
+      "tools": [
+        {
+          "name": "Per-CDR position identity",
+          "outputs": {
+            "recorded_result": "HCDR3 AAR for 101 samples"
+          }
+        }
+      ],
+      "depends_on": [
+        "Generate 100-sample pool"
+      ]
+    },
+    {
+      "purpose": "Select evaluation entries",
+      "state": "completed",
+      "tools": [
+        {
+          "name": "Ascending HCDR3 cross-entropy loss; distinct recorded sequences",
+          "outputs": {
+            "recorded_result": "3 panel members evaluated in run_005"
+          }
+        }
+      ],
+      "depends_on": [
+        "Measure native recovery"
+      ]
+    }
+  ],
+  "inputs": {
+    "input_files": [
+      "native_cdrs.json",
+      "6u6u.pdb",
+      "Spesolimab-IL36R.csv"
+    ],
+    "hashes": "@git/dc720e59a33464d1920272e3c1e7c6b6dffab165"
+  },
+  "outputs": {
+    "raw_files": [
+      "hcdr3_1shot.csv",
+      "hcdr3_1shot_aar.json",
+      "hcdr3_1shot_config.pkl",
+      "hcdr3_100.csv",
+      "hcdr3_100_aar.json",
+      "hcdr3_100_config.pkl"
+    ],
+    "structures": "results/TASK-015/run_001_igdesign_legacy_2ff959a69c74/structures"
+  },
+  "outcome": {
+    "status": "completed",
+    "summary": "HCDR3 AAR: 1-shot 0.5833; maximum over the separate 100-sample pool 0.8333. Structural evaluation is retained in run_005."
+  },
+  "artifact_links": {
+    "workflow_md": "@run/workflow.md",
+    "config_json": "config/tasks/TASK-015/run_001_igdesign_legacy_2ff959a69c74.json",
+    "report_md": "results/TASK-015/run_001_igdesign_legacy_2ff959a69c74/scientific_report.md",
+    "logs": [
+      "@run/logs/agent_scientist_log.md",
+      "@run/logs/execution_summary.md"
+    ],
+    "report": "results/TASK-015/run_001_igdesign_legacy_2ff959a69c74/scientific_report.md",
+    "structures": "results/TASK-015/run_001_igdesign_legacy_2ff959a69c74/structures",
+    "raw": "results/TASK-015/run_001_igdesign_legacy_2ff959a69c74/raw",
+    "candidates": "results/TASK-015/run_001_igdesign_legacy_2ff959a69c74/candidates.csv",
+    "shortlist": "results/TASK-015/run_001_igdesign_legacy_2ff959a69c74/shortlist.csv",
+    "sequences": "results/TASK-015/run_001_igdesign_legacy_2ff959a69c74/sequences.fasta",
+    "metrics": "results/TASK-015/run_001_igdesign_legacy_2ff959a69c74/metrics.csv",
+    "benchmark_comparison": "results/TASK-015/run_001_igdesign_legacy_2ff959a69c74/benchmark_comparison.csv",
+    "workflow": "@run/workflow.md"
+  },
+  "evidence": {
+    "tool_details": "@git/94b0ed91d183597f6daf5372b6e6aceadb87b570",
+    "agent_scientist_log": "@run/logs/agent_scientist_log.md",
+    "execution_summary": "@run/logs/execution_summary.md",
+    "usage_basis": "session-scoped approximate attribution: chat-level totals for the 2026-11-16 GLM session split evenly across the five task_015 runs; marked ~ because per-run token metering is not exposed by the runtime",
+    "full_config": "@git/0aa3d72f068161bc2e4c78461b8769ae647891fa",
+    "full_config_sha256": "98ba1c44215aa42fcf8a4f1a31e19fcdc7014b51a60a1fc3f26f8c115ecfc473",
+    "activity_log": "@run/logs/agent_scientist_log.md",
+    "standard_table_provenance": "Standard candidate/sequence/metric views were transcribed from preserved native CSV/JSON outputs during package arrangement. Reassembled IgDesign variable domains use only the saved native framework and declared CDR placements. No generation, model prediction, ranking policy or measured endpoint was rerun. Generation-run shortlists point to the existing evaluation run; they do not represent additional predictions.",
+    "run_files_inventory": "@git/259162cbfd02654a9666833a86d9c67075dd1170",
+    "log_semantics": "Retrospective scientific summaries of the retained completed execution; no reconstructed timestamps.",
+    "agent_config_file": "config/tasks/TASK-015/run_001_igdesign_legacy_2ff959a69c74.json",
+    "agent_config_sha256": "98ba1c44215aa42fcf8a4f1a31e19fcdc7014b51a60a1fc3f26f8c115ecfc473",
+    "public_documentation": "Methods and logs summarize the final saved scientific execution. Signed download query strings and superseded operational/layout copies are omitted."
+  },
+  "lineage": {
+    "parent": null,
+    "retry_of": null,
+    "source_runs": [],
+    "relationship": "Independent completed generation run",
+    "evaluated_in": "run_005_boltz2_fv_structural_consistency"
+  },
+  "environment_id": "monoclonal_antibody_design",
+  "migration": {
+    "environment_path_before": "environments/antibody_design",
+    "environment_path_after": "environments/monoclonal_antibody_design",
+    "scientific_data_recomputed": false,
+    "canonical_run_record": "runs/task_015_il36r_igdesign_cdr_redesign/run_001_igdesign_hcdr3_native_reconstruction/run.json"
+  },
+  "agent_settings": "config/tasks/TASK-015/run_001_igdesign_legacy_2ff959a69c74.json",
+  "config_id": "TASK-015/run_001_igdesign_legacy_2ff959a69c74",
+  "started_at": "2026-11-14T12:24:02.996584Z",
+  "completed_at": "2026-11-15T03:38:58.620303Z",
+  "timing": {
+    "estimated": true,
+    "basis": "estimated_from_related_chats",
+    "scope": "Low-confidence archive-time reference using median same-task chat bounds; no originating chat is established and this does not establish this legacy workflow's actual execution date or duration."
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "stage": "E1 (S0 freeze + W1.1-W1.4 + W2-local ladder)",
+  "subagent_run_id": "sa-0-e8c7d77a",
+  "parent_run": "sa-0-46756490",
+  "task_id": "task_001_her2_trastuzumab_interaction_optimization",
+  "created_utc": "2026-11-19",
+  "frozen_coordinator_decisions": {
+    "D0": "D0-a: full deposited ECD construct",
+    "prepared_complex": {
+      "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/research/sources/S1_complex_hl_a_seqres.pdb",
+      "expected_sha256": "9e54b25d680daa48749f87bf1cc4038a8a09d0dd3217387241aaa3d354bd98cd",
+      "verified_sha256": "9e54b25d680daa48749f87bf1cc4038a8a09d0dd3217387241aaa3d354bd98cd",
+      "verification": "MATCH (sha256sum on actual bytes, 2026-11-19)"
+    },
+    "deposited_1n8z": {
+      "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/dossier/sources/1n8z_deposited.pdb",
+      "sha256": "ed934d36503335c6764b08880f9e50933d99eb13b9bf145339cfcaee150eb21e",
+      "note": "deposited C 23-629 compacted to prepared A 1-581; map in dossier"
+    },
+    "chains": {
+      "H": "VH deposited/prepared 1-120 (sequential, contiguous, verified)",
+      "L": "VL deposited/prepared 1-107 (sequential, contiguous, verified)",
+      "A": "HER2 modeled 1-581 (deposited C 23-629 compacted; 0 non-standard residues)"
+    },
+    "editable_cdr_mask_deposited_ns": {
+      "VH": [[26, 33], [51, 58], [97, 109]],
+      "VL": [[27, 32], [50, 52], [89, 97]],
+      "source": "dossier/derived/cdr_summary.json (ANARCII IMGT mapped to deposited numbering; reviewer-confirmed)"
+    },
+    "protections": {
+      "framework": "byte-identical to reference outside mask",
+      "disulfides": {"VH": [22, 96], "VL": [23, 88]},
+      "new_cys": "zero new Cys anywhere (reference CDRs contain 0 Cys; per-chain Cys count must stay 2/2)",
+      "antigen": "chain A fixed context, never edited"
+    },
+    "reference": "unmodified trastuzumab VH/VL extracted from prepared complex (byte-verified vs S8_reference_sequences.json); FASTA + sha in manifest/",
+    "budgets": {
+      "w1_generation_raw": 300,
+      "w1_funnel_keep": 96,
+      "ladder_candidates": 80,
+      "ladder_mutations_per_candidate": [1, 3]
+    },
+    "ranking_rule": "plan.md section 4 (lexicographic gates then interface-score delta at E2 scoring); W1.4 interim funnel ranks by AntiBMPNN generator score ascending (lower NLL = higher model probability; direction declared here)",
+    "structural_quality_thresholds": "NOT frozen at E1 - pilot (E2) freezes them per reviewer condition"
+  },
+  "runtime_parameters_declared": {
+    "model_name": "antibmpnn_020",
+    "sampling_temperature": 0.1,
+    "backbone_noise": 0.0,
+    "seed": 37,
+    "note": "These four are FIXED inside the local AntiBMPNN service (antibmpnn_service.py FIXED_* constants; JobRequest rejects user overrides). Declared, not chosen. Coordinator asked for declared T: actual effective T = 0.1.",
+    "internal_batch_size": "exact_batch_size(300)=10 (service cap 10; satisfies batch<=32 requirement)",
+    "generation_counts": {"smoke": 1, "main": 300}
+  },
+  "environment": {
+    "driver_python": "/home/boltzmann10/anaconda3/bin/python (base, anarcii 2.0.5)",
+    "model_python": "ANTIBMPNN_PYTHON=/home/boltzmann10/anaconda3/envs/abmpnn_gpu/bin/python (torch 2.5.1+cu121, CUDA available)",
+    "tool_root": "/home/boltzmann10/agent_sci_boltpro_errors_tools/antibmpnn",
+    "weights": "antibmpnn_model_weights/antibmpnn_000-100.pt (11 ckpts verified on disk)",
+    "adapter_pattern": "research/sources/S6_task009_antibmpnn_local_v3.py (keyed-bulk ANARCII backend; known-antigen-chain-as-F fix)",
+    "conda_activate_note": "conda activate hook broken in this shell; env pythons invoked by absolute path"
+  },
+  "gpu_safeguards": {
+    "gate": "nvidia-smi memory.free >= 4000 MiB before each GPU step; backoff retry max ~10 min then partial return",
+    "batch_cap": 32,
+    "empty_cache": "service subprocess exits per step; torch.cuda.empty_cache() not applicable in driver process (no torch in driver); recorded here as satisfied-by-design: one GPU subprocess at a time, serialized",
+    "concurrency": "never two GPU jobs concurrently (single serialized service subprocess; nvidia-smi trace logged)",
+    "gpu_at_freeze": "24116 MiB free / 24576 MiB total (RTX 3090)"
+  },
+  "prior_results_reuse_check": {
+    "inspected": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_001_her2_trastuzumab_interaction_optimization/run_001_antibmpnn_matched/",
+    "input_complex_sha256": "9e54b25d680daa48749f87bf1cc4038a8a09d0dd3217387241aaa3d354bd98cd (construct identity MATCHES our D0-a)",
+    "prior_mask": {
+      "H": [31, 32, 33, 34, 35, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 95, 96, 97, 98, 99, 100, 101, 102],
+      "L": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 50, 51, 52, 53, 54, 55, 56, 89, 90, 91, 92, 93, 94, 95, 96, 97],
+      "convention": "Kabat-style wider mask (dossier-documented prior convention)"
+    },
+    "decision": "NO REUSE of candidates or scores: prior mask identity does NOT match frozen D0-a mask (frozen mask is narrower, e.g. prior H 31-35/60-65/95-98 and L 24-26/53-56 lie outside frozen CDR mask; designs there violate our framework byte-identity gate). Prior complex input bytes are identical (same sha) - construct reuse only.",
+    "scores_reused": "none"
+  },
+  "published_endpoint_collision_check": {
+    "endpoints": ["FINAL_001_1n8z-frk-reduced_div6_000024.anarci", "FINAL_001_1n8z-frk-reduced_ran4_000015.anarci"],
+    "status": "NOT COMPUTABLE at E1: endpoint sequences are not present on local disk (benchmark reference.md cites names/scores only; Zenodo archive not downloaded). Collision check will therefore also run against nothing - recorded as unresolved; flag any exact-reference reproductions (computable) as controls."
+  },
+  "outputs_plan": {
+    "w1_generation/": "reference FASTA, smoke + generation native outputs, candidates FASTA + per-candidate metadata JSON",
+    "ladder/": "ladder candidates FASTA + metadata JSON",
+    "logs/": "stage logs, GPU traces, QC reports"
+  }
+}

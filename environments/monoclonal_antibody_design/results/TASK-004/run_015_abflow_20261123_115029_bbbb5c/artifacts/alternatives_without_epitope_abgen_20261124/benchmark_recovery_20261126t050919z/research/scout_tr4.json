@@ -1,0 +1,234 @@
+{
+ "schema_version": "2.0",
+ "task_id": "task_004_lcat_reference_fab_cdrh3_reconstruction",
+ "run_id": "tr4_rec_research_toolscout_20261126T050919Z",
+ "phase": "research",
+ "worker": "antibody-tool-scout-v2",
+ "status": "completed",
+ "scientific_execution_performed": false,
+ "findings": [
+  {
+   "finding_id": "scout.tr4.01",
+   "affected_stages": [
+    "BM04-01 full-atom candidate structures"
+   ],
+   "owner": "MAIN",
+   "claim": "MAIN-accessible executable route for candidate-specific full-atom paired Fab complexes exists locally: AbFlow repo /home/boltzmann10/lcat_task004/AbFlow at commit df39b478, struct_generate.py + checkpoints/complex_structure_prediction.ckpt (sha256 e079d3cf0a6222eb9e7eb3e7cc396b8eb2916c7cf7f0a76988dbef61a448c2fb). Read-only checkpoint introspection (clean env, PYTHONPATH unset) confirms AbFlowStructModel with struct_only=True, paratope=H3, cdr_type=None, mask_id=21, pep_seq/pep_struct True; emits full-atom Ab+antigen PDB complexes via AgAbComplex.to_pdb. The frozen GLY-placeholder fold was already executed here (5bv7.pdb sha256 8883c0f915d8de1b3c4bd889d980563ae228445130bff81b5580eade7100033b, 7.7 s under shared_gpu_stage.lock).",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/lcat_task004/AbFlow/struct_generate.py",
+    "/home/boltzmann10/lcat_task004/AbFlow/checkpoints/complex_structure_prediction.ckpt",
+    "runs/s7_csp/csp_assessment.json",
+    "runs/s4_freeze/freeze_manifest.json"
+   ],
+   "uncertainty": "Checkpoint config and prior execution verified; distinct folds from the 32 real sequences not yet executed (scout cannot run). Tool available to MAIN via terminal + conda env abflow_benchmark.",
+   "severity": "info",
+   "next_action": "MAIN: build a versioned 32-entry input jsonl and run struct_generate.py with this checkpoint to produce per-candidate full-atom complexes; verify output count=32 before scoring."
+  },
+  {
+   "finding_id": "scout.tr4.02",
+   "affected_stages": [
+    "BM04-01 full-atom candidate structures"
+   ],
+   "owner": "MAIN",
+   "claim": "Critical qualification: complex_structure_prediction.ckpt is struct_only=True, and AbFlowStructModel.sample() writes gen_S=S.clone() and only updates gen_X (no sequence regeneration). The prior CSP run confirms H3 sequence was GLY passthrough ('S passthrough; realization deferred'). struct_generate.py has no CLI flag to force a supplied H3 sequence; it samples S from the batch. Therefore candidate-specific folds from the 32 FROZEN sequences require a versioned input-prep adapter that places each frozen 19-res H3 into the masked S positions (and preserves legal mask geometry) before calling sample, or a sequence-threading + sidechain-packing adapter (utils.relax.rosetta_sidechain_packing exists). This is NOT an unchanged retry and is the essential BM04-01 fix.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/lcat_task004/AbFlow/models/AbFlow/AbFlowStruct_model.py (sample, lines 422-488)",
+    "/home/boltzmann10/lcat_task004/AbFlow/struct_generate.py",
+    "runs/s7_csp/csp_assessment.json"
+   ],
+   "uncertainty": "Feasibility of injecting real sequences into struct_only sampling is inference from verified source; no pilot run performed by scout. Whether resulting folds are valid/non-collapsed needs MAIN validation.",
+   "severity": "blocking",
+   "next_action": "MAIN: author and unit-test a small versioned adapter under recovery_root that substitutes each frozen H3 into masked S, then regenerate 32 full-atom complexes; do not reuse the shared GLY-fold outputs as candidate structures."
+  },
+  {
+   "finding_id": "scout.tr4.03",
+   "affected_stages": [
+    "BM04-01 full-atom candidate structures",
+    "BM04-02 evaluation"
+   ],
+   "owner": "MAIN",
+   "claim": "Verified task format and mapping for the frozen panel: 32 candidates, 32 unique ids, 20 unique H3 sequences, 19-res H3 window; shortlist.csv sha256 4038cfb170ffb2922937bc43c1449f40a0fc2195d1c851fab75ffad980530908 and designed_sequences.fasta sha256 7834141d529c35c6e12a4ef69af2a8ae6e4c0d32544477920fb63cce9375494a; freeze manifest sha256 d69b49f91490ded49719557ce71eb1753988f19cecc40c78353a0104d61d52e9 records realization window C:96-114 (one-based) and mask IMGT 105-117 incl 111A-C/112A-C (19 res). Required chain correspondence: dataset/heavy=C, light=B, antigen=A (task spec + metrics.json). AgAbComplex carries cdr_pos and renumbers residues (the agcdr_diff service renumbered all chains sequentially and broke IMGT), so atom/residue identity and chain correspondence MUST be explicitly verified on each generated full-atom complex before scoring.",
+   "basis": "artifact_observed",
+   "sources": [
+    "lcat_results/shortlist.csv",
+    "lcat_results/designed_sequences.fasta",
+    "runs/s4_freeze/freeze_manifest.json",
+    "task_004.../reference.md",
+    "runs/s2_agcdr/pilot_verdict.json"
+   ],
+   "uncertainty": "Chain/mask values are from frozen artifacts; per-candidate atom identity has not been checked on new structures by scout.",
+   "severity": "warning",
+   "next_action": "MAIN: add an explicit gate verifying residue count, atom set, CDR window and H=C/L=B/Ag=A chain IDs for all 32 generated complexes before DockQ/lDDT."
+  },
+  {
+   "finding_id": "scout.tr4.04",
+   "affected_stages": [
+    "BM04-02 evaluation"
+   ],
+   "owner": "MAIN",
+   "claim": "AbFlow evaluation cal_metrics.py (sha256 7c4413ee83bbf09d5391883ac9d551d50b35c11be2d737b0741f1fd513d75cdf) computes all task-required per-candidate endpoints: AAR/CAAR (6.6 A contact definition, configs.CONTACT_DIST), RMSD(CA), TM-score, lDDT and DockQ. Per-candidate all-atom lDDT is supported: evaluation/lddt.py (sha256 717ff50d3473f4c0f27cf133e3c0dfaa18fa52556d4ffd391f11bfc3660d8d26) calls the `lddt -x` binary (all-atom) by default; '-c' gives backbone-only, which is what the prior shared-fold run used (EP5 lDDT_fv_bb=0.6668). The lddt binary is present at /home/boltzmann10/anaconda3/envs/abflow_benchmark/bin/lddt. Once candidate-specific full-atom structures exist, per-candidate all-atom lDDT, TM-score, RMSD and DockQ become computable on real structures (previously UNAVAILABLE by construction).",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/lcat_task004/AbFlow/cal_metrics.py",
+    "/home/boltzmann10/lcat_task004/AbFlow/evaluation/lddt.py",
+    "lcat_results/metrics.json",
+    "/home/boltzmann10/anaconda3/envs/abflow_benchmark/bin/lddt"
+   ],
+   "uncertainty": "Endpoint availability verified in source; actual values cannot be produced by scout (discovery-only). One-definition lDDT must be declared and kept separate from published Table1/Table2 values.",
+   "severity": "info",
+   "next_action": "MAIN: run cal_metrics.py on the 32 new full-atom complexes with backbone_only=False; record per-candidate all-atom lDDT and explicit definitions."
+  },
+  {
+   "finding_id": "scout.tr4.05",
+   "affected_stages": [
+    "BM04-02 evaluation"
+   ],
+   "owner": "MAIN",
+   "claim": "Contacts/clashes gap: the DockQ bundled in the AbFlow repo (DockQ.py sha256 c89dd07e9a45f5368c6758fead2a10bc742ccfb20b43e320aae3ac481950ce24) is the OLD v1 (Basu & Wallner 2016). Its info dict exposes DockQ, irms, Lrms, fnat, fnonnat, nat_correct, nat_total, nonnat_count, model_total \u2014 native/wrong interface contacts are available \u2014 but it has NO 'clashes' field. Upstream DockQ v2 (github.com/wallnerlab/DockQ, search result cites Bioinformatics 2024 doi 10.1093/bioinformatics/btae586) prints `clashes` and `F1`, but is not installed locally. Therefore a task-required explicit clashes count needs either an upstream DockQ v2 installation/route or a separate declared clash-count script; contacts can be reported from fnat/nat_correct/nat_total.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/lcat_task004/AbFlow/DockQ/DockQ.py",
+    "web_search: github.com/wallnerlab/DockQ README",
+    "web_search: PubMed 27560519"
+   ],
+   "uncertainty": "Upstream v2 availability as a MAIN tool not established; primary repo README (search snippet) documents clashes/F1 output. Installation is not permitted for scout.",
+   "severity": "warning",
+   "next_action": "MAIN: decide a declared clashes definition \u2014 install/use DockQ v2 through an authorized route, or compute an explicit atomic clash count (e.g. heavy-atom distance threshold) with a versioned script; keep separate from native-contact fnat."
+  },
+  {
+   "finding_id": "scout.tr4.06",
+   "affected_stages": [
+    "BM04-02 evaluation"
+   ],
+   "owner": "MAIN",
+   "claim": "DockQ binding/definition conflict: bak_dockq.py (sha256 1e0c62a2e0588b7e5caf92e9e978f3d09c95b5a2f3b047cf92091945853d2862) calls DockQ.py with cdrh3_only=True, building a pseudo-complex of CDR-H3 + antigen only (native_chain1=H). That is the 'H3-only DockQ' definition (EP6_v1), NOT the full-interface paired Fab DockQ requested for full-atom complexes. For the recovered full-atom complexes MAIN must use cdrh3_only=False with explicit chain grouping (H=C/L=B vs antigen=A) and declare which definition aligns to the paper's Table 1 vs Table 2 DockQ, preserving the paper's noted RMSD-definition ambiguity rather than merging definitions.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/lcat_task004/AbFlow/evaluation/bak_dockq.py",
+    "benchmark.../reference.md",
+    "lcat_results/metrics.json"
+   ],
+   "uncertainty": "Exact paper definition cannot be resolved from local files alone; requires primary-source reconciliation by MAIN.",
+   "severity": "warning",
+   "next_action": "MAIN: run full-complex DockQ with explicit chain map; report H3-only and full-interface scores under separate, labelled definitions."
+  },
+  {
+   "finding_id": "scout.tr4.07",
+   "affected_stages": [
+    "BM04-02 agcdr alternative",
+    "BM04-01 full-atom candidate structures"
+   ],
+   "owner": "MAIN",
+   "claim": "agcdr_diff gap-input negative is confirmed and must not be retried unchanged: pilot_verdict.json records job 6b056214c45f4015f0eb3825 succeeded but the service renumbered all chains sequentially, did NOT fill the 19-res H3 gap (VH length 107 = masked length), and all 8 outputs were sequence-identical passthrough. Qualified SAME-OBJECTIVE alternatives (different input/route, not the gap retry), in Boltzmann-first order: (a) canonical catalog job `agcdr_diff` with a COMPLETE placeholder H3 present in the input antibody (different input qualification; service redesigns CDRs present \u2014 generate H3 backbone conformations), then realize sequence via `AntiBMPNN`; (b) `CDR_Generator` (cdr_reg=HCDR3, mode=H, scheme imgt/chothia/kabat, sequence CSV, no structure) as a sequence-only H3 alternative needing downstream folding; (c) `igdesign` / `rfdiffusion_proteinmpnn` structure-conditioned complex generation. Open-source direct alternative: local AbFlow generate.py with paratope_centric_design.ckpt or multi_cdr_design.ckpt (task 'rabd') performs H3 sequence+structure co-design producing full-atom complexes \u2014 a genuinely different route from agcdr_diff and already installed.",
+   "basis": "artifact_observed",
+   "sources": [
+    "runs/s2_agcdr/pilot_verdict.json",
+    "canonical tool-contracts.v1.json (job names CDR_Generator, agcdr_diff, AntiBMPNN, igdesign, rfdiffusion_proteinmpnn)",
+    "/home/boltzmann10/lcat_task004/AbFlow/generate.py",
+    "/home/boltzmann10/lcat_task004/AbFlow/README.md"
+   ],
+   "uncertainty": "Whether agcdr_diff with a placeholder H3 produces a legal 19-res H3 conformation is untested; AbFlow co-design ckpts are present but not pilot-run here. epitope_abgen remains user-excluded.",
+   "severity": "warning",
+   "next_action": "MAIN: select one qualified alternative (prefer local AbFlow co-design or agcdr_diff with complete input); do not resubmit the gap job; freeze any new sequences before native unseal."
+  },
+  {
+   "finding_id": "scout.tr4.08",
+   "affected_stages": [
+    "cross-cutting tool contracts"
+   ],
+   "owner": "MAIN",
+   "claim": "Exact callable names/routes separated from catalog job names. Native callables inspected via tool_describe: boltzmann_submit(job_name, experiment_data, experiment_name?, allow_partial_validation?), boltzmann_upload(local_path, job_name, input_field, experiment_data?, allow_partial_validation?), boltzmann_status(job_name, doc_id, output_folder?), boltzmann_download(download_url, output_folder?), boltzmann_fetch_tool_log(experiment_id, job_name?, collection?). Catalog `job_name` values are payload identifiers, not native callables. Canonical Boltzmann catalog at /home/boltzmann10/.sci/installs/2f6cfbb8b5ec21d0/.../boltzmann-tools/references/tool-contracts.v1.json (sha256 3d2caddbbcd9bbfc8b6586c2ad574b4852c439a330b90ad7d8495efc398d6f38) is status=canonical, schema_version=2, 122 tools; all relevant entries (CDR_Generator, agcdr_diff, AntiBMPNN, igdesign, Boltz2, Multimer_Structure_Prediction, tm_align, Antibody_Numbering, Antibody_Prediction, rfdiffusion_proteinmpnn) are status=active, execution_blocked=false, with pinned request_schema. Full workflow requires upload->submit->status->download, all present. Exact request schemas were read this session and are in the leaf record sources.",
+   "basis": "artifact_observed",
+   "sources": [
+    "tool_describe: boltzmann_submit/status/upload/download/fetch_tool_log",
+    "canonical tool-contracts.v1.json (hash above)"
+   ],
+   "uncertainty": "Discovery/schema inspection only; no service health or execution claim. The plugin skill `boltzmann:tools` is NOT selected for this scout specialist (exact native error: 'This skill is not selected for the specialist. Ask the parent to review it.') \u2014 MAIN must load it for module-level contracts.",
+   "severity": "info",
+   "next_action": "Coordinator->MAIN: load boltzmann:tools in MAIN for module contracts; use exact job_name and payload_field=experimentData when MAIN executes."
+  },
+  {
+   "finding_id": "scout.tr4.09",
+   "affected_stages": [
+    "cross-cutting tool contracts"
+   ],
+   "owner": "MAIN",
+   "claim": "ToolUniverse is not an executable option in this profile: `import tooluniverse` raised ModuleNotFoundError in system python and no env site-packages contained it; no configured discovery connection was found. Official ToolUniverse listing docs were found by web search but are information-only, not proof of an authenticated executable service. Boltzmann->ToolUniverse->open-source is the user's discovery preference, not an accuracy ranking. Conditional alternative only.",
+   "basis": "artifact_observed",
+   "sources": [
+    "terminal: python3 -c import tooluniverse",
+    "web_search: ToolUniverse listing_tools documentation"
+   ],
+   "uncertainty": "No installation or connector change attempted by scout (prohibited).",
+   "severity": "info",
+   "next_action": "MAIN: treat ToolUniverse as unavailable unless MAIN has an authenticated discovery connection; otherwise proceed Boltzmann -> local open-source AbFlow."
+  },
+  {
+   "finding_id": "scout.tr4.10",
+   "affected_stages": [
+    "BM04-01 full-atom candidate structures",
+    "BM04-02 evaluation"
+   ],
+   "owner": "MAIN",
+   "claim": "Resources for the plan: RTX 3090 24GB, RAM ~22GB; shared locks /home/boltzmann10/MONOCLONAL_SUBAGENT/shared_gpu_stage.lock and shared_ram_stage.lock; prior single CSP fold took 7.7 s under lock, so 32 candidate folds are a bounded local GPU stage. Env abflow_benchmark is functional for the AbFlow stack once PYTHONPATH contamination from a Sci python3.14 venv is removed (verified: torch.load of the checkpoint succeeds with `env -u PYTHONPATH`). envs diffab, abmpnn_gpu, protenix_fresh exist but are not required for this route. No candidate tool was executed by scout.",
+   "basis": "artifact_observed",
+   "sources": [
+    "terminal: conda env list",
+    "terminal: env -u PYTHONPATH checkpoint introspection",
+    "runs/s7_csp/csp_assessment.json",
+    "recovery.json common_instructions"
+   ],
+   "uncertainty": "Actual free VRAM/RAM at MAIN execution time not measured by scout; MAIN must check under locks before the heavy stage.",
+   "severity": "info",
+   "next_action": "MAIN: acquire shared GPU/RAM locks, verify >=2GiB reserve, then run the 32-fold stage."
+  },
+  {
+   "finding_id": "scout.tr4.11",
+   "affected_stages": [
+    "cross-cutting integrity"
+   ],
+   "owner": "MAIN",
+   "claim": "Integrity constraints preserved: epitope_abgen is user-excluded (jobs 6b044b2f failed, 6b053046 accepted/unknown never resubmit or poll); the accepted/unknown job must be reconciled by MAIN first. Native H3/pose was publicly exposed in a prior chat and must stay OUT of generation-tool inputs (record exposure honestly; do not claim full blindness). Fab1 is the crystallization Fab (chains C/B), not agonist 27C3; single LCAT case, no 60-case claim. Negative AAR 0.2665, TM 0.109, H3 RMSD 26.0 A and the agcdr negative are retained; no positivity shopping.",
+   "basis": "source_reported",
+   "sources": [
+    "BENCHMARK_ISSUES.md",
+    "lcat_results/metrics.json",
+    "recovery.json",
+    "freeze manifest"
+   ],
+   "uncertainty": "External status of job 6b053046 not queried by scout (prohibited).",
+   "severity": "warning",
+   "next_action": "MAIN: reconcile 6b053046, keep native H3 out of inputs, preserve negatives, maintain single-case scope."
+  }
+ ],
+ "artifacts": [],
+ "blockers": [
+  {
+   "stage": "cross-cutting tool contracts",
+   "reason": "Plugin skill `boltzmann:tools` is not selected for the scout specialist (native: 'This skill is not selected for the specialist. Ask the parent to review it.'); MAIN owns that skill. Scout inspected deferred schemas and canonical catalog directly instead.",
+   "owner": "MAIN",
+   "next_action": "Escalate once via coordinator; MAIN loads boltzmann:tools for module contracts."
+  },
+  {
+   "stage": "BM04-02 evaluation",
+   "reason": "Bundled DockQ is v1 with no clashes field; task-required explicit clashes count has no local executable.",
+   "owner": "MAIN",
+   "next_action": "Authorize/use DockQ v2 route or a declared clash-count script."
+  },
+  {
+   "stage": "BM04-01 full-atom candidate structures",
+   "reason": "No off-the-shelf CLI forces frozen H3 sequences into structure prediction (struct_only S passthrough); a versioned adapter is required.",
+   "owner": "MAIN",
+   "next_action": "MAIN writes/tests the sequence-injection adapter before the 32-fold stage."
+  },
+  {
+   "stage": "cross-cutting tool contracts",
+   "reason": "ToolUniverse not installed and no authenticated discovery connection in this profile.",
+   "owner": "MAIN",
+   "next_action": "Treat as conditional; proceed Boltzmann -> local open-source AbFlow unless MAIN has a configured connection."
+  }
+ ],
+ "next_action": "MAIN: (1) load boltzmann:tools for pinned module contracts; (2) build a versioned adapter to inject the 32 frozen H3 sequences into struct-only sampling and generate 32 candidate-specific full-atom complexes under the shared GPU/RAM locks, verifying atom/residue identity and chain map C/B/A; (3) run cal_metrics.py (all-atom lDDT, TM, RMSD, DockQ) plus a declared clashes/contacts evaluation (DockQ v2 or explicit clash script); (4) preserve all negatives and the exposure record; (5) obtain post-validation independent review. Scout performed discovery only \u2014 no submissions, polls, uploads/downloads or installs."
+}

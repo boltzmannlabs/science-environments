@@ -1,0 +1,17 @@
+# Archive summary — task8_subagent
+
+Native session `20261125_050509_1a0724`; task `TASK-008`. Read 231 stored message rows and 15 saved-specialist delegation records. This is an archive view of existing work, not a new molecular execution.
+
+Main specialist: `antibody-specialist-v2`. Monoclonal coordinator: `monoclonal-research-coordinator`. Native usage covers the root conversation and recorded descendants once, including auxiliary calls; it is not an independently measured token split for each scientific workflow.
+
+## Evidence and configuration
+
+- [Run configuration](../../../config/tasks/TASK-008/run_006_antibmpnn_20261125_050509_1a0724.json)
+- [Configuration](../../../config/tasks/TASK-008/run_006_antibmpnn_20261125_050509_1a0724.json)
+- [Observed artifact inventory](https://github.com/boltzmannlabs/science-environments/blob/92466771de5cf403bf6d1eea2d39079a06b75dfb/environments/monoclonal_antibody_design/runs/task_008_egfr_scfv_design/run_006_antibmpnn_result_review_specialist_20261125/inputs/execution_records/artifact_observations.csv)
+- [Actual source and logs](../../../runs/TASK-008/run_006_antibmpnn_20261125_050509_1a0724)
+- [Existing scientific result: run_003_antibmpnn_esmfold_20261125_050509_1a0724](../run_003_antibmpnn_esmfold_20261125_050509_1a0724/REPORT.md)
+
+## Interpretation limits
+
+Only observed files whose full source hash still matches are copied or referenced. Missing or changed files remain unresolved in the inventory. Current later-campaign results are not substituted for an older conversation's outputs. This archive does not claim new candidate generation, benchmark wins, experimental validation or a controlled base-versus-specialist comparison.

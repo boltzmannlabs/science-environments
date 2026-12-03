@@ -1,0 +1,74 @@
+{
+  "document": "Task15 repair prospective frozen amendment proposal",
+  "status": "PROPOSAL_NOT_EXECUTED",
+  "worker": "antibody-workflow-scientist-v2",
+  "native_run_id": "sa-0-6feec16d",
+  "task_id": "15",
+  "parent_run_id": "sa-0-3ac27459",
+  "freeze_owner": "MAIN",
+  "note": "Every value below is a REQUIREMENT for MAIN to freeze BEFORE execution. None is a computed or measured result from this research assignment. No structure generation, scRMSD score, job submission or DB edit was performed.",
+  "evaluation_settings": {
+    "reference": {"pdb": "6u6u.pdb", "sha256": "0394e403b0bea88fb6b38f96b489214a39446a99ca4e0b5060ed1643464b0d5b", "chains": ["H", "L", "R"], "context": "IL-36R D1D2 (UniProt Q9HB29 20-215 plus 2 His-tag residues; author 21-217, +1 offset), NAG on receptor Asn41/Asn109, 8 disulfides"},
+    "construct": {"vh": 119, "vl": 108, "light_chain": "kappa (PDB chain L, SEQRES 215, Cys215 unresolved)", "pairing": "VH119/VL108 native VL fixed, framework protected"},
+    "regions_0based": {"hcdr1": [25, 32], "hcdr2": [50, 57], "hcdr3": [96, 107], "hcdr123": "union of hcdr1+hcdr2+hcdr3", "fv": "full VH+VL", "numbering_basis": "PDB author/positional; no Kabat/IMGT/ANARCI scheme declared by specialist roles"},
+    "atoms": ["N", "CA", "C", "O"],
+    "alignment": {"fit": "single Kabsch on VH+VL framework", "exclude_from_fit": "VH CDRs and VL 24-34/50-56/89-97", "regions_measured_in_common_frame": true, "per_region_refit": false},
+    "units": "angstrom",
+    "direction": "lower_is_closer",
+    "missing_values": "not_applicable_not_zero",
+    "sequence_assertion": "assert modelled VH/VL equals submitted sequence before scoring",
+    "no_affinity_or_composite_claim": true
+  },
+  "matched_native_control": {
+    "input": "unmodified Spesolimab VH119/VL108 (panel member 'reference')",
+    "settings": "identical to candidate protocol: predictor+checkpoint+env+code hashes+seeds/settings+reference geometry+evaluator atoms/map/alignment/bounds",
+    "published_rows_source_reported_angstrom": {
+      "ABB2": {"HCDR1": 0.6209, "HCDR2": 0.3009, "HCDR3": 0.6636, "HCDR123": 0.5699, "Fv": 0.3777},
+      "ABB3": {"HCDR1": 0.6263, "HCDR2": 0.3967, "HCDR3": 1.1363, "HCDR123": 0.8428, "Fv": 0.5498},
+      "ABB3-LM": {"HCDR1": 1.1884, "HCDR2": 0.7102, "HCDR3": 1.2133, "HCDR123": 1.0856, "Fv": 0.6509},
+      "ESMFold": {"HCDR1": 1.0185, "HCDR2": 0.6513, "HCDR3": 3.3469, "HCDR123": 2.2844, "Fv": 1.1768}
+    },
+    "tolerance": "UNFROZEN — MAIN must derive from source evaluator definition before execution; no numeric value asserted here and none may be invented from a single observed run",
+    "pass_rule": "reproduce that predictor's published row within the frozen tolerance; only then are candidate-vs-paper claims permitted",
+    "fail_rule": "no paper-equivalent comparison; report within-run candidate-vs-local-control labelled predictor-specific; preserve the discordant predictor; do not select a favorable one",
+    "gate_order": "native control scored BEFORE any candidate scoring",
+    "task16_caveat": "Task16 local controls did not reproduce their published rows; paper-equivalence is not automatic; Task16 values are leads only"
+  },
+  "sampling_and_seeds": {
+    "panel": {"member_count": 13, "reference": 1, "igdesign_hcdr3": 3, "igdesign_hcdr123": 3, "antibmpnn_hcdr3": 3, "antibmpnn_hcdr123": 3, "expansion": "none", "subsampling": "none"},
+    "frozen_generation_unchanged": {"igdesign": {"seed": 0, "budgets": [1, 100], "orders_x_pmpnn_x_lm": ["1x1x1", "10x10x1"], "temperature": 0.5, "fp16": true, "condition_on_light": true, "condition_on_antigen": true, "predict_light": false}, "antibmpnn": {"seed": 37, "generation_count": 40, "temperature": 0.1, "backbone_noise": 0.0, "model": "antibmpnn_020"}},
+    "new_generation": false,
+    "predictor_seeds_models_aggregation": "UNFROZEN — MAIN must declare per-predictor seed(s), model count, determinism and aggregation (mean +/- spread if >1 seed) and score the native control with the same seed set",
+    "antibmpnn_panel_labels": "descending reported generation score; score is negative log-likelihood — preserve labels, do not invert or reinterpret as best-likelihood E4 winners"
+  },
+  "ranking_and_selection": {
+    "e4_frozen": "top-3 distinct per route; IgDesign ascending CE loss; AntiBMPNN descending generation score; native VL and framework preserved; 1-shot/best-of-100 AAR separate",
+    "structural_scores_role": "diagnostic under this amendment; promoting them to an E4 selection rule requires a separate prospective amendment and a fresh freeze",
+    "no_relaxation": "do not relax masks, alignment, frozen caps or selection rules"
+  },
+  "predictor_graphs": {
+    "A_recommended": {"predictor": "ABB2", "env": "/home/boltzmann10/anaconda3/envs/rl_structure/bin/python (Py 3.10.20, torch 2.10.0+cu128, CUDA 12.8)", "code_sha256": {"run_abb2_lib.py": "969ccde79e425170f91555d5b1c6e9df8b1f6d926682e0ffdcce8ff25a45d5e9", "run_predictors.py": "f26f6a0c227158b751434dab4c6448e660260d125f118af458d95eba13c53fd0"}, "checkpoint_sha256": ["ecefff604457a105fe405dcca44a76b046609ff2ac3c355329974659f6881e09", "91dd9f5ebca8cc68f292d3a40ccdbc8a86974e7cebc4853e19565ecb8a8d508b", "33085a728cfb1059d9e817b785a21f1dda74eff8f083a0c2a033ae88bdbdcd45", "e2d666a22b1f0a7219baec778e67f36e448ad0cd8eed8dae044af20eec163a04"], "adapter_gap": "wrapper reads Task16 raw/selected_sequences_r1.json, writes raw/structures/abb2/ — MAIN stages Task15 inputs or records a wrapper diff", "antigen_conditioning": false},
+    "B_discriminator": {"evaluator": "upstream IgDesign masked_align_structures (ANARCI IMGT, 4 backbone atoms)", "predictor": "ABB2 same settings as A", "blocker": "full aggregator not fully retrieved; ANARCI executable not confirmed; deviation list must be recorded, label reimplementation until byte-level agreement"},
+    "C_triangulation": {"order": ["ABB3", "ABB3-LM", "ESMFold"], "ABB3": {"env": "igdesign (Py 3.11.18, torch 2.15.0+cu132)", "repo_commit": "18e4058015a39c5405c08a0d5629cf302627b253", "checkpoint_sha256": "421aa6c52a5152f781b35007411985146fb520a90286a955161cb8e50584d615", "adapter": "ConfigDict safe-globals; atom37 to PDB"}, "ABB3-LM": {"checkpoint_sha256": "16be44c644eb31d63c78c22166d6cea5cee8d2b3eb2cb36ebee87f5cfeeb0177", "adapter": "offline ProtT5 cache models--Rostlab--prot_t5_xl_uniref50; VRAM unmeasured"}, "ESMFold": {"checkpoint_sha256": "03ed22c01f272e2f762ceddfedd24d1e1404ab175ffb5d7a77f0e641486f0f3e", "adapter": "drop 25xG linker before Fv mapping; ~15-20GB peak not qualified under 2GiB reserve"}, "no_cross_predictor_averaging": true}
+  },
+  "resource_policy": {"gpu": "recheck live headroom before each heavy launch; heavy_gpu_concurrency 1; serialize predictors under cooperative GPU lock", "ram_reserve_mib": 2048, "vram_reserve_mib": 2048, "gpu_lock": "/home/boltzmann10/MONOCLONAL_SUBAGENT/shared_gpu_stage.lock", "ram_lock": "/home/boltzmann10/MONOCLONAL_SUBAGENT/shared_ram_stage.lock", "no_eviction": true, "parallelism_clarification": "multiple chats, prediction seeds or outstanding service records are not parallel distinct workflows"},
+  "outputs": {"metrics_json": "per-member, per-predictor, per-region scRMSD with scope and settings columns", "benchmark_comparison_csv": "scope columns: source_reported / computed / predicted / unavailable / not_applicable; keep released control rows separate from local values", "five_required_deliverables": ["designed_sequences.fasta", "shortlist.csv", "metrics.json", "benchmark_comparison.csv", "report.md"], "package_flip_condition": "all five exist at results/il36r_results/ with verified hashes + E3/E3b/E4 receipts + authentic post-validation result review", "no_affinity_claim": true},
+  "boltz2_branch": {"jobs": 13, "state": "accepted_unknown after >7h service-pending; no downloaded metrics", "action": "keep partial/blocked; DO NOT resubmit, cancel, start another indefinite foreground wait or create polling scripts", "local_scores_label": "independent-method, clearly labelled; never called Boltz2 or paper-equivalent without gate PASS", "reconcile_if_later_available": true},
+  "blocking_prerequisites": [
+    "Task15-specific scRMSD evaluator authored and self-tested (no such evaluator exists on host; Task16 CA-only 5J13 script is non-transferable)",
+    "native-control tolerance derived from source evaluator definition and frozen by MAIN",
+    "predictor seeds/models/aggregation frozen by MAIN",
+    "Task15 input staging at ABB2 wrapper path or recorded wrapper diff",
+    "live GPU/RAM headroom rechecked under 2GiB reserve; ESMFold likely blocked",
+    "W3/W4 ledger reconciliation from real receipts; W5/PACKAGE remain partial until genuine metrics and all five deliverables exist"
+  ],
+  "source_paths": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/repair_20261128T134526Z/task15/repair_packet.json",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/bench_protocol_task15.md",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/tool_scout_runtime_qualification_detail_task15.json",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/tool_scout_task15_requirement_matrix_20261128T143000Z.json",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/bench_analyst_record_20261128T140000Z.json",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/frozen_refs/benchmark_reference.md",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/il36r_results/raw/boltz2_panel.json"
+  ]
+}

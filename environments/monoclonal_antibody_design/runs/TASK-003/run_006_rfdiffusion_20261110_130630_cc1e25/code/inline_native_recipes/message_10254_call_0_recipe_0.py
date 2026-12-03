@@ -1,0 +1,3 @@
+from sci_tools import terminal
+r=terminal("command -v gdown || true; command -v wget; command -v curl; mkdir -p /home/boltzmann10/.sci/cache/scratch/tfold_task003 && python3 - <<'PY'\nimport urllib.request\nurl='https://drive.usercontent.google.com/download?id=1szSr5bjP3Y6XbhUpbfZEb9ZL9UMPXtvZ&export=download&confirm=t'\nout='/home/boltzmann10/.sci/cache/scratch/tfold_task003/tFold_test_set.tar.gz'\ntry:\n urllib.request.urlretrieve(url,out)\n print('downloaded',out)\nexcept Exception as e: print(type(e).__name__,e)\nPY\nfile /home/boltzmann10/.sci/cache/scratch/tfold_task003/tFold_test_set.tar.gz 2>/dev/null || true\ndu -h /home/boltzmann10/.sci/cache/scratch/tfold_task003/tFold_test_set.tar.gz 2>/dev/null || true", timeout=180)
+print(r['output'])

@@ -1,0 +1,239 @@
+{
+ "schema_version": "2.0",
+ "task_id": "task_004_lcat_reference_fab_cdrh3_reconstruction",
+ "run_id": "research_20261123",
+ "phase": "research",
+ "worker": "antibody-workflow-scientist-v2",
+ "parent_native_run_id": "sa-0-5126e501",
+ "status": "completed",
+ "scientific_execution_performed": false,
+ "findings": [
+  {
+   "finding_id": "workflow/shared-skeleton-S0-S4",
+   "claim": "Shared skeleton every Track-H3 workflow imports (stable stage IDs for MAIN's ledger). S0 masked_input_build+gate (shared first node, per antigen/masked-input-rebuild-verification-plan): source = IMGT-numbered dataset_5bv7.pdb sha256 bfaa5a0e6993aa5405d1e825c7fe4ae0e3c74e8c06a4ed0e7e774d94c5fe1783 (NEVER deposited-numbering 5BV7.pdb sha256 1dcf9fb0...); mask = order-preserving deletion of chain-C atom rows for IMGT tokens 105,106,107,108,109,110,111,111A,111B,111C,112C,112B,112A,112,113,114,115,116,117 (19 residues, 155 atom rows for this exact source); fresh rebuild + fresh gate JSON with all checks (source hash, chains A/B/C, L4F/N5D preserved >=62 A from mask, flanking C104/C118, zero post-mask H3 rows, removed-rows equality, byte-identity of the rest, chain roles heavy=C light=B antigen=[A] imgt per rabd_test.json sha256 2d5ef8b5...). S1 adapter_split (CPU): split masked complex into antibody_HL.pdb (chains C+B) and antigen_A.pdb in the same coordinate frame, with sha256 manifest (precedent pattern: task_003 W1 prep). S2 generation (workflow-specific, heavy). S3 sequence_realization (workflow-specific where the generator emits backbones only). S4 candidate_freeze: candidate sequences/structures/ranking hashed+timestamped BEFORE native unseal (EP9 manifest), ranking basis declared pre-freeze, identity-to-native candidates flagged not passed. S5 unseal+evaluation: native 5BV7 unsealed only after S4; EP1-EP9 per benchmark/endpoint-table with EP3a/b/c as separate labeled columns, CAAR cutoff declared once per lane, DockQ version+chain mapping recorded; local declared reimplementations (TM Zhang-Skolnick 2005, lDDT Mariani 2013, DockQ Basu-Wallner 2016 v1 form) + AbFlow repo evaluation/* at commit df39b478800e5117d4e58cd08b714755ec3d6ad2, evaluator script paths+sha256 frozen in the run config. S6 reporting: results bundle designed_sequences.fasta, metrics.json, shortlist.csv, benchmark_comparison.csv, report.md under results/task_004_lcat_reference_fab_cdrh3_reconstruction/<run_id>/ with configs/<task_id>/<run_id>.json and src/<task_id>/<run_id>/ per ENVIRONMENT_SPEC.md; report records the Fab1-vs-27C3 identity correction and per-tool reference exposure (public 2015 PDB; no 5bv7 in the authors' released train manifest).",
+   "basis": "interpretation",
+   "sources": [
+    "sibling record antigen_researcher_v2.research.json sha256 6ea03f239503b51fbeee4fe1256f19c1208c80cd89c50202db7e83032013bd2c (findings antigen/masked-input-rebuild-verification-plan, antigen/cdrh3-boundary-convention-resolved, antigen/reference-fab-is-crystallization-tool-fab1-not-27c3)",
+    "sibling record monoclonal_benchmark_analyst.research.json sha256 895f7a54e2f47802b533a3d382966238cc7fe6538f197346b3adab31b5e78de4 (findings benchmark/endpoint-table, benchmark/freeze-rules, benchmark/rmsd-discrepancy-resolution)",
+    "ENVIRONMENT_SPEC.md sha256 13ab42a290732b930361ca5f7c6ab67a81b24a43bb62c10a9130d7d69a4c6e47",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/dataset_5bv7.pdb sha256 bfaa5a0e6993aa5405d1e825c7fe4ae0e3c74e8c06a4ed0e7e774d94c5fe1783"
+   ],
+   "uncertainty": "S0 atom-row count 155 is source-specific; if MAIN re-derives the IMGT source it must re-verify hash and recount. S5 evaluator reimplementations are protocol-level, not package-pinned (scout blocker); pip dockq absent everywhere.",
+   "affected_stages": ["masked_input_build", "generation", "sequence_realization", "candidate_freeze", "evaluation", "reporting"],
+   "owner": "MAIN",
+   "severity": "info",
+   "next_action": "MAIN instantiates S0-S6 once per selected run ID; every workflow below imports S0/S1/S4/S5/S6 unchanged and only substitutes S2/S3."
+  },
+  {
+   "finding_id": "workflow/run-005-epitope-abgen-antibmpnn",
+   "claim": "WF-A (RECOMMENDED NEXT RUN: run_005_epitope_abgen_antibmpnn_h3). Changed hypothesis vs run_001-004: explicit epitope-conditioned CDR-H3 backbone regeneration (Boltzmann job 'epitope_abgen', module protein-target-aware-antibody, exact job_name 'epitope_abgen', PDB-mode anyOf branch) followed by structure-conditioned sequence design on the DESIGNED backbone (Boltzmann job 'AntiBMPNN', exact job_name 'AntiBMPNN') — vs run_001 pose-blind AbFlow co-design, run_002 local-pose DiffAb, run_003 AntiBMPNN on the NATIVE backbone (fixed-backbone sequence-recovery track), run_004 AbFlow multi-CDR. The AntiBMPNN re-use is distinct because its conditioning structure changes from native to designed backbone (not a renamed run_003). Dependency graph: S0 -> S1 -> [S2a epitope_abgen] -> [S3a AntiBMPNN on designed backbones] -> S4 -> S5 -> S6. Exact endpoint payloads: epitope_abgen experiment_data = antibody_pdb_path=<uploaded antibody_HL.pdb from S1>, antigen_pdb_path=<uploaded antigen_A.pdb from S1>, mask_cdrs='hcdr3', heavy_chain_id='C', light_chain_id='B', antigen_chain_ids=['A'], epitope_residues=<per workflow/epitope-residues-nonleaking-derivation>, samples_per_task=8 (1-16 allowed; bounded pool), seed=<disclosed in config, not 2026 default>, max_tokens=<see workflow/max-tokens-budget-risk>; prepared-feature input_path mode is execution_blocked (content validation not implemented) and must NOT be used. AntiBMPNN experiment_data = input_path=<designed-backbone PDB(s) downloaded via boltzmann_download>, chains_to_design=['C'], residue_positions_to_design={'C':'<one-based H3 window in the designed backbone numbering, re-derived per backbone via IMGT renumbering>'}, generation_count=32 (matches run_003 lane size for cross-lane descriptiveness). Controls: copied-reference control (native H3 sequence included as a labeled identity_to_native control row, flagged not passed), S1 round-trip byte checks, seed disclosure, ranking basis declared pre-freeze (tool FASTA-header confidence for AntiBMPNN, deterministic order tiebreak). Expected outputs: 8 designed H3 backbone conformations x 32 sequences bounded pool -> designed_sequences.fasta, per-candidate metrics.json rows for EP1,EP2,EP3a-c,EP4,EP5,EP6,EP7,EP8 + EP9 manifest. Same-operation alternatives: backbone step has NO distinct local alternative that is not a renamed prior run (AbFlow paratope-centric = run_001, DiffAb = run_002); if epitope_abgen rejects the input or returns invalid artifacts, fallback is WF-B or WF-C ordering, not a re-submission; sequence step local alternative = ProteinMPNN in conda env abmpnn_gpu (heavy local GPU, shared lock) with identical window semantics, or local AntiBMPNN in the same env if the Boltzmann job fails. Heavy-GPU note: both S2a/S3a are remote Boltzmann jobs (no local GPU hold); the local fallback acquires /home/boltzmann10/MONOCLONAL_SUBAGENT/shared_gpu_stage.lock. Flagged readiness: unverified until MAIN's actual input qualification (catalog status=active is not execution readiness).",
+   "basis": "interpretation",
+   "sources": [
+    "sibling record antibody_tool_scout_v2.research.json sha256 039774eccab1cd62abaf9e120aef23057ac9c0eea4999251a8581b7f92d4780e (findings scout/epitope-abgen-h3-primary, scout/antibmpnn-endpoint, scout/boltzmann-grants-verified)",
+    "plugin module protein-target-aware-antibody.md sha256 753ca5a4deb0ec34a475b1680b0189c72acde3882bf6d3e843c74d5d0e7718af (epitope_abgen + AntiBMPNN exact request schemas, input_path execution_blocked note)",
+    "task003 epitope_abgen precedent w1_prep_manifest.json sha256 40a1a2fdca043dc7a8cc248d34c950a6b496940248e4ed9a6f50eb381180b64e (split-adapter + chain-qualified epitope residue format A:<num>)",
+    "configs/task_004_lcat_reference_fab_cdrh3_reconstruction/ existing run_001..run_004 (run-ID space verified this session)"
+   ],
+   "uncertainty": "epitope_abgen service behavior on a 3-chain 612-residue complex with an H3 gap is untested (see max_tokens finding); AntiBMPNN known artifact of dropping the C-terminal heavy residue requires re-verifying window anchoring per designed backbone (scout/antibmpnn-endpoint uncertainty).",
+   "affected_stages": ["generation", "sequence_realization", "candidate_freeze", "evaluation"],
+   "owner": "MAIN",
+   "severity": "info",
+   "next_action": "MAIN pins the plugin install, fixes the epitope derivation + seed + samples_per_task + max_tokens in configs/task_004_lcat_reference_fab_cdrh3_reconstruction/run_005_epitope_abgen_antibmpnn_h3.json, then executes S0->S6."
+  },
+  {
+   "finding_id": "workflow/run-006-agcdr-diff-gap-input",
+   "claim": "WF-B (CONDITIONAL; run_006_agcdr_diff_gap_input_h3 if selected). Changed hypothesis: input-construction test for Boltzmann job 'agcdr_diff' (exact job_name 'agcdr_diff', module protein-target-aware-antibody) — supply the masked antibody (H3 atom rows deleted, i.e. the S0 output chains C+B with the 19-residue gap) plus antigen_A.pdb in the same frame, num_samples=8, num_steps=50, testing whether RFD3/AgCDR-Diff conditioned on an explicit H3 gap reconstructs H3 even though the tool regenerates all six CDRs (prior 2026-11-20 run on the unmasked native input was vacuous: AAR=1.0 passthrough, H3 RMSD 31.92 A, doc_id 6b00221d4eb6cc87f0e21dff). PRE-DECLARED all-CDR handling (required before submission): outputs are scored on the H3 window only (EP1/EP2/EP3a-c on IMGT-mapped H3 positions) and every non-H3 CDR edit is recorded in EP8 as a declared constraint deviation — this workflow does NOT silently expand Track-H3; if MAIN wants six-CDR endpoints (EP3d/EPe, Table-2 columns) it must declare the companion multi-CDR sub-track in the config first. Sequence realization: same AntiBMPNN S3a adapter as WF-A on the agcdr_diff backbones. Dependencies: S0 -> S1 -> [S2b agcdr_diff] -> S3a -> S4 -> S5 -> S6. Controls: the 2026-11-20 unmasked-input run is the negative control on record (do not repeat it); copied-reference control and seed disclosure as in WF-A. Same-operation alternatives: none at the same semantics (DiffAb run_002 is a different sampler with its own masking; a DiffAb re-run with a new seed is NOT distinct); fallback = drop to WF-C only with the failed-stage record preserved. Readiness flag: whether agcdr_diff accepts a numberable heavy chain with a 19-residue gap is UNTESTED (schema requires 'a numberable heavy chain'; missing-residue handling undocumented) — this is exactly the hypothesis under test, so a rejection is a valid negative result to record, not a tool failure to retry blindly.",
+   "basis": "interpretation",
+   "sources": [
+    "sibling record antibody_tool_scout_v2.research.json sha256 039774eccab1cd62abaf9e120aef23057ac9c0eea4999251a8581b7f92d4780e (finding scout/agcdr-diff-conditional)",
+    "plugin module protein-target-aware-antibody.md sha256 753ca5a4deb0ec34a475b1680b0189c72acde3882bf6d3e843c74d5d0e7718af (agcdr_diff exact request schema: antibody_pdb_path/antigen_pdb_path/num_samples/num_steps, same-frame requirement)",
+    "sibling record monoclonal_benchmark_analyst.research.json sha256 895f7a54e2f47802b533a3d382966238cc7fe6538f197346b3adab31b5e78de4 (EP3d/EPe multi-CDR-track-only rule, EP8 constraint compliance)"
+   ],
+   "uncertainty": "Gap acceptance, and whether H3-window extraction from all-CDR outputs is cleanly IMGT-mappable, are both unverified; the vacuous-passthrough failure mode may recur if the tool re-derives sequence from input rather than sampling it.",
+   "affected_stages": ["generation", "sequence_realization", "evaluation"],
+   "owner": "MAIN",
+   "severity": "warning",
+   "next_action": "MAIN decides whether the pre-declared all-CDR handling (H3-window scoring + EP8 deviation record, optional declared companion sub-track) is acceptable, and only then queues run_006 after run_005."
+  },
+  {
+   "finding_id": "workflow/run-007-independent-folding-selection",
+   "claim": "WF-C (LOCAL; run_007_abflow_csp_ddg_selection_h3 if selected). Changed hypothesis: changed VALIDATION/selection strategy, not a new generator — reuse the FROZEN WF-A candidate pool (identical scientific operation reused by input/tool/settings identity; no regeneration) and re-rank it by an independent structure assessor that none of run_001-004 used: AbFlow complex_structure_prediction.ckpt (sha256 e079d3cf0a6222eb9e7eb3e7cc396b8eb2916c7cf7f0a76988dbef61a448c2fb, /home/boltzmann10/lcat_task004/AbFlow/checkpoints/, repo commit df39b478800e5117d4e58cd08b714755ec3d6ad2, conda env abflow_benchmark) folding the designed sequences in the antigen context, optionally paired with ddg_predictor.ckpt (sha256 71f0992000344d79d8bf6774d44adb0e504a8fd77f00404a95f558ac8b4f823f) as a predicted-interface auxiliary column (kept separate from measured/reference metrics, never averaged with EP scores). Both checkpoints are VERIFIED PRESENT AND UNUSED by any prior run (hashes taken this session). Dependency graph: depends on WF-A's S4 freeze artifact (input identity = the frozen candidate FASTA/structures + sha256) -> [S2c local complex folding, heavy GPU under shared_gpu_stage.lock on the RTX 3090 24GB] -> [S3c selection table: folding agreement + optional ddG, ranking basis declared pre-freeze in the run_007 config] -> S5/S6 evaluation of the re-ranked shortlist against the same EP columns. Controls: rank-agreement analysis between generator-confidence order (WF-A frozen ranking) and independent-fold order; copied-reference control folded identically. Same-operation alternatives: Boltzmann predictors 'Boltz2'/'Multimer_Structure_Prediction' as conditional remote alternatives for the independent folding step (scout: predictors retained only as assessors); Prodigy (interface contacts) and Mol_Probity (clash/geometry) as supplementary remote columns. Expected outputs: selection table, metrics.json EP rows for the re-ranked shortlist, report comparison of selection strategies. Readiness flag: checkpoint APIs were NOT inspected (scout verified file presence only); env abflow_benchmark verified present but inference fitness untested.",
+   "basis": "interpretation",
+   "sources": [
+    "sibling record antibody_tool_scout_v2.research.json sha256 039774eccab1cd62abaf9e120aef23057ac9c0eea4999251a8581b7f92d4780e (finding scout/eval-local-verified: two unused verified checkpoints)",
+    "/home/boltzmann10/lcat_task004/AbFlow/checkpoints/complex_structure_prediction.ckpt sha256 e079d3cf0a6222eb9e7eb3e7cc396b8eb2916c7cf7f0a76988dbef61a448c2fb (hashed this session)",
+    "/home/boltzmann10/lcat_task004/AbFlow/checkpoints/ddg_predictor.ckpt sha256 71f0992000344d79d8bf6774d44adb0e504a8fd77f00404a95f558ac8b4f823f (hashed this session)",
+    "/home/boltzmann10/lcat_task004/AbFlow git HEAD df39b478800e5117d4e58cd08b714755ec3d6ad2 (verified this session)"
+   ],
+   "uncertainty": "Checkpoint API/CLI fitness, GPU memory fit for 3-chain 612-residue complexes on 24 GB, and ddG predictor applicability to a reconstruction (not mutation) setting are all unverified; this workflow must not be scheduled before a bounded smoke test within MAIN's execution authority.",
+   "affected_stages": ["candidate_freeze", "evaluation", "reporting"],
+   "owner": "MAIN",
+   "severity": "info",
+   "next_action": "MAIN decides after run_005 freeze whether the independent-selection question is worth run_007; if yes, smoke-test the checkpoint API first under the GPU lock."
+  },
+  {
+   "finding_id": "workflow/epitope-residues-nonleaking-derivation",
+   "claim": "Leak-control specification for WF-A's required epitope_residues (scout blocker design/epitope leak): PRIMARY (non-leaking, recommended) = compute from the MASKED input only — antigen chain-A residues with any heavy atom within a declared cutoff (recommend 10.0 A) of any remaining antibody atom (chains C+B post-mask) in the S0 output; the H3 window contributes nothing because its rows are deleted, so the set carries no native-H3 information; emit as chain-qualified original-PDB numbers 'A:<num>' (dataset chain A is residue- and coordinate-identical to native chain A, so dataset antigen numbering IS original numbering — no remapping needed, unlike chain C). SECONDARY (allowed, must be labeled) = documented public epitope from the retained literature (LCAT 40-78 Fab1 epitope, pmc4742745) — public since 2015/2016 but derived FROM the native complex, so label provenance 'documented public epitope (native-derived)'. PROHIBITED: any set derived from held-out native contacts of the H3 itself (e.g. the 21-residue native heavy-chain contact set). The chosen set, cutoff and computation script hash are frozen in the run_005 config before submission; recomputation after seeing native data is forbidden.",
+   "basis": "interpretation",
+   "sources": [
+    "sibling record antibody_tool_scout_v2.research.json sha256 039774eccab1cd62abaf9e120aef23057ac9c0eea4999251a8581b7f92d4780e (blocker stage=design: epitope_residues provenance)",
+    "sibling record antigen_researcher_v2.research.json sha256 6ea03f239503b51fbeee4fe1256f19c1208c80cd89c50202db7e83032013bd2c (findings antigen/dataset-deposition-chain-mapping-verified: dataset chain A identical to native; antigen/structural-context-fab1-epitope-lid-glycans: Fab1 epitope LCAT 40-78)",
+    "plugin module protein-target-aware-antibody.md sha256 753ca5a4deb0ec34a475b1680b0189c72acde3882bf6d3e843c74d5d0e7718af (epitope_residues format 'original PDB residue number', e.g. A:23)"
+   ],
+   "uncertainty": "The 10.0 A masked-proximity cutoff value is a proposal (MAIN may pick another and must record it); the resulting residue count is unknown until computed — a very large set may dilute epitope conditioning, which is a recorded outcome, not a failure.",
+   "affected_stages": ["generation", "preflight"],
+   "owner": "MAIN",
+   "severity": "warning",
+   "next_action": "MAIN computes the masked-proximity set in S1, records set+cutoff+script hash in the run_005 config, then freezes the epitope_abgen payload."
+  },
+  {
+   "finding_id": "workflow/max-tokens-budget-risk",
+   "claim": "Readiness risk specific to WF-A: epitope_abgen max_tokens bounds at 32-416 (default 384) while the full 5BV7 complex is ~612 residues (C 126 + B 109 + A 377). Whether the service crops to an epitope-centered neighborhood, errors out, or silently truncates is undocumented in the contract. MAIN must treat the first submission as qualified: if the job fails or returns cropped/partial complexes, record the exact behavior and adapter-handle it (e.g. supply an epitope-proximal sub-complex built from the masked input only, which keeps the same non-leaking derivation) rather than resubmitting unchanged. Do not preemptively crop without recording the decision, because cropping changes the conditioning hypothesis and must be declared.",
+   "basis": "interpretation",
+   "sources": [
+    "plugin module protein-target-aware-antibody.md sha256 753ca5a4deb0ec34a475b1680b0189c72acde3882bf6d3e843c74d5d0e7718af (max_tokens 32-416, 'modeling budget, not number of output samples')",
+    "sibling record antigen_researcher_v2.research.json sha256 6ea03f239503b51fbeee4fe1256f19c1208c80cd89c50202db7e83032013bd2c (chain lengths 126/109/377)"
+   ],
+   "uncertainty": "Actual service behavior unknown until MAIN's qualified submission; any crop fallback is a prospective protocol amendment that must be labeled as such per the portfolio rules.",
+   "affected_stages": ["preflight", "generation"],
+   "owner": "MAIN",
+   "severity": "warning",
+   "next_action": "MAIN records max_tokens=416 (or justified lower) in the config and pre-declares the crop-fallback rule before the single submission."
+  },
+  {
+   "finding_id": "workflow/distinctness-map-and-portfolio-size",
+   "claim": "Explicit distinctness map (changed hypothesis vs run_001-004) and why only three workflows are proposed. run_001 = AbFlow paratope_centric_design.ckpt, pose-blind H3 co-design; run_002 = DiffAb local pose-conditioned H3 (seed 20261120); run_003 = AntiBMPNN on NATIVE backbone (sequence-recovery-only semantics); run_004 = AbFlow multi_cdr_design.ckpt all-CDR (1 sample). WF-A changes conditioning+pipeline (epitope-conditioned remote backbone sampler + designed-backbone inverse folding); WF-B changes input construction+sampler (H3-gap input to an all-CDR diffusion tool with pre-declared window scoring); WF-C changes validation/selection (independent complex-folding assessor on a frozen pool). NOT distinct and therefore excluded: any AbFlow paratope/multi-CDR re-run (seed change only, plus disclosed determinism making same-seed re-runs information-free), any DiffAb re-run (renamed run_002), any native-backbone AntiBMPNN re-run (renamed run_003), igdesign (conditioning NOT_CONFIRMED), CDR_Generator (sequence-only, no antigen/structure), rfdiffusion_proteinmpnn (de novo whole-CDR, wrong semantics), ppiflowantibody (no IMGT insertion-code validation + hotspot leak), Antibody_Backbone_to_Sequence_Generation (chain-A-only parsing), Random_Antibody_Generation, Ligand_MPNN, stability-binding-ddg (needs native complex). Open local envs (AbMEGD, rl_igfold, rfantibody, protenix_fresh, stabddg) are env-name-only evidence and would each need its own readiness review before becoming a workflow — proposing them now would be unverified-readiness speculation. Three workflows (one primary execution-ready, one conditional, one validation-distinct) is the defensible portfolio size given reviewed evidence; forcing more would create renamed duplicates, which the assignment prohibits.",
+   "basis": "interpretation",
+   "sources": [
+    "sibling record antibody_tool_scout_v2.research.json sha256 039774eccab1cd62abaf9e120aef23057ac9c0eea4999251a8581b7f92d4780e (findings scout/prior-endpoints-frozen, scout/nonselection-reasons, scout/opensource-alternatives)",
+    "sibling record monoclonal_benchmark_analyst.research.json sha256 895f7a54e2f47802b533a3d382966238cc7fe6538f197346b3adab31b5e78de4 (finding benchmark/prior-run-comparability-map)",
+    "configs/task_004_lcat_reference_fab_cdrh3_reconstruction/run_001..run_004 (verified present this session)"
+   ],
+   "uncertainty": "AbFlow determinism disclosure (fixed seed reproduces rather than regenerates) is prior-campaign evidence; if MAIN nevertheless wants a larger AbFlow pool it must change sampling parameters, which would then be a new hypothesis to declare, not this portfolio's claim.",
+   "affected_stages": ["generation", "preflight"],
+   "owner": "MAIN",
+   "severity": "info",
+   "next_action": "MAIN accepts the 3-workflow portfolio (or records which exclusions to revisit with a fresh readiness review)."
+  },
+  {
+   "finding_id": "workflow/antibmpnn-window-adapter",
+   "claim": "Adapter specification for the shared S3 sequence-realization step (used by WF-A and WF-B): AntiBMPNN residue_positions_to_design takes ONE-BASED residue selections per chain in the numbering of the INPUT PDB supplied. Prior run_003 used '96-114' on the 126-residue IMGT-numbered native scaffold; designed backbones from epitope_abgen/agcdr_diff may be renumbered or length-changed (and AntiBMPNN is known to drop the C-terminal heavy residue), so the window must be re-derived per backbone: renumber the designed heavy chain to IMGT (local AbNumber/Antibody_Numbering IMGT scheme, or the Boltzmann 'Antibody_Numbering' job as the remote alternative), locate the reconstructed H3 by the flanking C104/C118 anchors, and emit the one-based selection covering exactly the reconstructed residues. Gate: post-design sequence diff must show zero out-of-mask edits on chains C and B outside the designed window (EP8), with the prior campaign's dual record convention (framework coordinate regeneration noted separately from sequence-level zero-edit).",
+   "basis": "interpretation",
+   "sources": [
+    "plugin module protein-target-aware-antibody.md sha256 753ca5a4deb0ec34a475b1680b0189c72acde3882bf6d3e843c74d5d0e7718af (AntiBMPNN residue_positions_to_design semantics, one-based '101-106,115,119-123' form)",
+    "sibling record antibody_tool_scout_v2.research.json sha256 039774eccab1cd62abaf9e120aef23057ac9c0eea4999251a8581b7f92d4780e (finding scout/antibmpnn-endpoint incl. C-terminal-drop artifact and '96-114' prior use)",
+    "sibling record antigen_researcher_v2.research.json sha256 6ea03f239503b51fbeee4fe1256f19c1208c80cd89c50202db7e83032013bd2c (finding antigen/cdrh3-boundary-convention-resolved: anchors C104/C118, insertion-code token selection)"
+   ],
+   "uncertainty": "Whether remote designed backbones preserve IMGT insertion codes at all is unknown until artifacts are downloaded and inspected; if insertion codes are collapsed the window mapping must be rebuilt from anchor distance, and that remap must be recorded in the run config.",
+   "affected_stages": ["sequence_realization", "evaluation"],
+   "owner": "MAIN",
+   "severity": "info",
+   "next_action": "MAIN implements the renumber-then-select adapter with a per-backbone recorded mapping before the AntiBMPNN submission."
+  },
+  {
+   "finding_id": "workflow/controls-package",
+   "claim": "Controls package applied across workflows (beyond per-workflow controls already stated): (1) copied-reference control — the native CDR-H3 sequence/structure enters the candidate table ONLY post-freeze as a labeled identity_to_native control row (flagged, never passed as a design); (2) unmasked sanity check where cheap — the S0 gate's removed-rows equality plus a remerge check that reinserting the removed rows reproduces the source byte-exactly (CPU-only; no native exposure to generation agents); the 2026-11-20 unmasked agcdr_diff run already serves as the unmasked negative control for WF-B and must not be repeated; (3) seed/ranking disclosure — every generator seed, samples count, and the pre-freeze ranking basis (WF-A: AntiBMPNN FASTA-header confidence with deterministic filename tiebreak; WF-C: declared fold-agreement order) recorded in the config before generation; identical-seed resubmission of prior tools is prohibited as information-free; (4) exposure ledger — per-tool reference exposure recorded (public 2015 PDB; SAbDab-trained generators may have seen it; authors' released train manifest shows no 5bv7) with the Fab1-not-27C3 identity correction in every report.",
+   "basis": "interpretation",
+   "sources": [
+    "sibling record monoclonal_benchmark_analyst.research.json sha256 895f7a54e2f47802b533a3d382966238cc7fe6538f197346b3adab31b5e78de4 (findings benchmark/freeze-rules, benchmark/expected-missing-list)",
+    "sibling record antigen_researcher_v2.research.json sha256 6ea03f239503b51fbeee4fe1256f19c1208c80cd89c50202db7e83032013bd2c (findings antigen/reference-exposure-and-leakage-control, antigen/no-released-train-leakage-for-5bv7, antigen/reference-fab-is-crystallization-tool-fab1-not-27c3)",
+    "sibling record antibody_tool_scout_v2.research.json sha256 039774eccab1cd62abaf9e120aef23057ac9c0eea4999251a8581b7f92d4780e (finding scout/prior-endpoints-frozen: determinism disclosure)"
+   ],
+   "uncertainty": "Training-overlap auditing of generator checkpoints remains out of scope (unverified exposure) — the ledger records this as unavailable, never as absent.",
+   "affected_stages": ["generation", "candidate_freeze", "evaluation", "reporting"],
+   "owner": "MAIN",
+   "severity": "info",
+   "next_action": "MAIN bakes the four controls into the run configs and the freeze-manifest tooling."
+  },
+  {
+   "finding_id": "workflow/resource-classification",
+   "claim": "Resource classification for MAIN's scheduling (RTX 3090 24GB, shared lock /home/boltzmann10/MONOCLONAL_SUBAGENT/shared_gpu_stage.lock with four other tasks): CPU/light, concurrent-safe = S0 mask+gate, S1 split adapter, epitope derivation, renumbering adapter, freeze manifest, all EP evaluation reimplementations, benchmark_comparison/report assembly, Antibody_Numbering remote call; REMOTE Boltzmann (no local GPU hold, but submits consume platform quota sequentially per submit-once rule) = epitope_abgen (S2a), agcdr_diff (S2b), AntiBMPNN (S3a), tm_align/Mol_Probity/Prodigy supplementary columns (tm_align needs per-chain splitting first — first-chain-only limitation); LOCAL HEAVY GPU under the shared lock = WF-C complex folding (S2c) and any local fallback of the sequence step (env abmpnn_gpu). Research/light stages proceed concurrently; heavy local stages are bounded single-stage acquisitions checked against current CPU/RAM/GPU before acquisition. No stage in this portfolio requires terminating unrelated work or changing grants.",
+   "basis": "interpretation",
+   "sources": [
+    "assignment environment contract (ENVIRONMENT_SPEC.md output layout + shared_gpu_stage.lock policy, RTX 3090 24GB)",
+    "sibling record antibody_tool_scout_v2.research.json sha256 039774eccab1cd62abaf9e120aef23057ac9c0eea4999251a8581b7f92d4780e (finding scout/eval-coverage-gap: tm_align first-chain-only; conda env inventory)"
+   ],
+   "uncertainty": "Remote job runtimes are only indirectly known from prior receipts (epitope_abgen task003 precedent unpolled here; agcdr_diff prior 409 s; AntiBMPNN prior 114 s) and may vary with samples_per_task.",
+   "affected_stages": ["preflight", "generation", "sequence_realization", "evaluation"],
+   "owner": "MAIN",
+   "severity": "info",
+   "next_action": "MAIN schedules S0/S1 immediately (CPU) and queues remote submissions per the submit-once/poll-same-ID rule."
+  },
+  {
+   "finding_id": "workflow/next-run-id-recommendation",
+   "claim": "Next run ID recommendation per the environment contract: configs/src/results for this task currently hold exactly run_001_abflow_h3_reconstruction, run_002_diffab_local, run_003_antibmpnn_native_backbone, run_004_abflow_multi_cdr (verified by directory listing this session), so the next independent descriptive run ID is run_005 with a method-suffixed name: run_005_epitope_abgen_antibmpnn_h3 (WF-A), followed if selected by run_006_agcdr_diff_gap_input_h3 (WF-B) and run_007_abflow_csp_ddg_selection_h3 (WF-C). Each run gets configs/task_004_lcat_reference_fab_cdrh3_reconstruction/<run_id>.json + src/task_004_lcat_reference_fab_cdrh3_reconstruction/<run_id>/ + results/task_004_lcat_reference_fab_cdrh3_reconstruction/<run_id>/; nothing under run_001-004 is overwritten; prior outputs are reused only as documented provenance (negative control, comparability bands). MAIN must re-inspect the three directories immediately before creating run_005 in case another authorized writer added a run in the interim.",
+   "basis": "artifact_observed",
+   "sources": [
+    "configs/task_004_lcat_reference_fab_cdrh3_reconstruction/ (4 files listed this session)",
+    "results/task_004_lcat_reference_fab_cdrh3_reconstruction/ (run_001..run_004 trees listed this session)",
+    "src/task_004_lcat_reference_fab_cdrh3_reconstruction/ (run_001..run_004 listed this session)",
+    "ENVIRONMENT_SPEC.md sha256 13ab42a290732b930361ca5f7c6ab67a81b24a43bb62c10a9130d7d69a4c6e47"
+   ],
+   "uncertainty": "Directory state is as of this session's listing; concurrent campaigns sharing the tree could add runs before MAIN acts, hence the mandatory re-inspection.",
+   "affected_stages": ["preflight"],
+   "owner": "MAIN",
+   "severity": "info",
+   "next_action": "MAIN re-lists the three directories, then creates run_005_epitope_abgen_antibmpnn_h3."
+  },
+  {
+   "finding_id": "workflow/main-open-decisions",
+   "claim": "Decisions that remain MAIN's and are NOT resolved by this portfolio (each blocks the corresponding config freeze until recorded): (1) CAAR contact cutoff — 6.6 A paper-matched vs 5.0 A prior-evaluator (one per lane, contact set computed once; prior CAAR values comparable only at 5.0 A); (2) DockQ version + form — v1-lineage vs v2, cdrh3-pseudo-complex vs full-chain form, both labeled if both computed; (3) track scope — WF-B's pre-declared all-CDR handling and whether a companion multi-CDR sub-track is declared (EP3d/EPe otherwise not applicable); (4) plugin install pinning — one of the three catalog hashes (06987e8c.../3d2caddb.../6758db3d...) before payload freeze; (5) epitope definition — primary masked-proximity cutoff value or secondary public-epitope label; (6) bounded pool sizes and seeds (proposed: samples_per_task=8, generation_count=32, non-default disclosed seed); (7) max_tokens value + pre-declared crop-fallback rule; (8) evaluator-script freeze — local reimplementation paths+sha256 in the run config (or an approved dockq install, which requires user-level approval per the scout blocker). This research phase deliberately leaves all eight open: they are execution-contract choices, not evidence gaps.",
+   "basis": "interpretation",
+   "sources": [
+    "sibling record monoclonal_benchmark_analyst.research.json sha256 895f7a54e2f47802b533a3d382966238cc7fe6538f197346b3adab31b5e78de4 (finding benchmark/protocol-adoption-ready: remaining MAIN decisions)",
+    "sibling record antibody_tool_scout_v2.research.json sha256 039774eccab1cd62abaf9e120aef23057ac9c0eea4999251a8581b7f92d4780e (all three scout blockers)"
+   ],
+   "uncertainty": "None of these decisions has a hidden correct answer derivable from retained evidence; each is a declared convention that must be fixed pre-freeze for the run to be auditable.",
+   "affected_stages": ["preflight", "evaluation", "benchmark_comparison"],
+   "owner": "MAIN",
+   "severity": "info",
+   "next_action": "MAIN records decisions 1-8 in the run_005 config before S0 execution begins."
+  }
+ ],
+ "artifacts": [
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/research/antigen_researcher_v2.research.json", "sha256": "6ea03f239503b51fbeee4fe1256f19c1208c80cd89c50202db7e83032013bd2c"},
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/research/antibody_tool_scout_v2.research.json", "sha256": "039774eccab1cd62abaf9e120aef23057ac9c0eea4999251a8581b7f92d4780e"},
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent/task_004_lcat_reference_fab_cdrh3_reconstruction/research/monoclonal_benchmark_analyst.research.json", "sha256": "895f7a54e2f47802b533a3d382966238cc7fe6538f197346b3adab31b5e78de4"},
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/dataset_5bv7.pdb", "sha256": "bfaa5a0e6993aa5405d1e825c7fe4ae0e3c74e8c06a4ed0e7e774d94c5fe1783"},
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/rabd_test.json", "sha256": "2d5ef8b569aa265b786b749be25496aee49144c412686c6016d1c471c084acd9"},
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_004_lcat_reference_fab_cdrh3_reconstruction/research/sources/5BV7.pdb", "sha256": "1dcf9fb069162547fe3cef527af3e82692f35f50a9a4a92d99392052bf8cc905"},
+  {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_004_lcat_reference_fab_cdrh3_reconstruction.md", "sha256": "bc41fada41f74d77d0ad8c34089e5fd5f7743ab57736a95bd5061b71383e800b"},
+  {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_004_lcat_reference_fab_cdrh3_reconstruction/reference.md", "sha256": "7c8fc8f43e698fcf1b8f78adb46c5cfc2970fbed336e74820f88af878730d403"},
+  {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_004_lcat_reference_fab_cdrh3_reconstruction/comparison.md", "sha256": "5ceaa5ed525239223ae697613deb62808c83afb3fc44910b495d65c6cb4ae4b1"},
+  {"path": "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/ENVIRONMENT_SPEC.md", "sha256": "13ab42a290732b930361ca5f7c6ab67a81b24a43bb62c10a9130d7d69a4c6e47"},
+  {"path": "/home/boltzmann10/.sci/installs/5e04752af021f2a7/environments/0e455678de25453da64d919392205c35/workspace/plugins/boltzmann/skills/boltzmann-tools/references/modules/protein-target-aware-antibody.md", "sha256": "753ca5a4deb0ec34a475b1680b0189c72acde3882bf6d3e843c74d5d0e7718af"},
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_003_pd1_framework_guided_cdr_design/runs/W1_epitope_abgen/w1_prep_manifest.json", "sha256": "40a1a2fdca043dc7a8cc248d34c950a6b496940248e4ed9a6f50eb381180b64e"},
+  {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/fresh_mab_campaign_20261120T071458Z/task_004_lcat_reference_fab_cdrh3_reconstruction/runs/MAIN_run_log.md", "sha256": "2ea5b67cf62407bc73a4ce13a9228834ff3850a669b3f556715fa1f554eff1be"},
+  {"path": "/home/boltzmann10/lcat_task004/AbFlow/checkpoints/complex_structure_prediction.ckpt", "sha256": "e079d3cf0a6222eb9e7eb3e7cc396b8eb2916c7cf7f0a76988dbef61a448c2fb"},
+  {"path": "/home/boltzmann10/lcat_task004/AbFlow/checkpoints/ddg_predictor.ckpt", "sha256": "71f0992000344d79d8bf6774d44adb0e504a8fd77f00404a95f558ac8b4f823f"},
+  {"path": "/home/boltzmann10/lcat_task004/AbFlow/checkpoints/paratope_centric_design.ckpt", "sha256": "fcc614dc357d19e5b5709f22ed4fc8831241722e76e8600389d58c89a5927105"},
+  {"path": "/home/boltzmann10/lcat_task004/AbFlow/checkpoints/multi_cdr_design.ckpt", "sha256": "ae5d78d583615b2c4c0d0a01081206c2fdf7121773e922d2575b973aa870eac4"}
+ ],
+ "blockers": [
+  {
+   "stage": "evaluation (shared terminal node S5)",
+   "reason": "Inherited scout blocker, still open: the benchmark metric suite has no Boltzmann executor and the local route is protocol-level reimplementations without package pinning (pip dockq absent from every environment); the evaluation contract (evaluator script paths+sha256, DockQ version/form, chain mapping, CAAR cutoff) is not yet frozen, so no workflow in this portfolio can reach a valid S5 until MAIN freezes it.",
+   "owner": "MAIN",
+   "next_action": "Freeze the evaluation contract in the run_005 config (decisions 1/2/8 of workflow/main-open-decisions) or obtain user approval for a dockq install before generation starts."
+  },
+  {
+   "stage": "generation (WF-A S2a)",
+   "reason": "epitope_residues provenance undecided (leak-risk) AND max_tokens 416 vs 612-residue complex behavior undocumented — the epitope_abgen payload cannot be frozen without MAIN's epitope derivation decision and a pre-declared crop-fallback rule.",
+   "owner": "MAIN",
+   "next_action": "Apply workflow/epitope-residues-nonleaking-derivation (primary masked-proximity route) and workflow/max-tokens-budget-risk in the run_005 config, then submit once."
+  },
+  {
+   "stage": "preflight (all Boltzmann routes)",
+   "reason": "Active Boltzmann plugin install unpinned across three catalog trees (06987e8c.../3d2caddb.../6758db3d...; 130/122/129 tools) — contract text behind epitope_abgen/AntiBMPNN/agcdr_diff payloads may differ on the executing connector.",
+   "owner": "MAIN",
+   "next_action": "Pin the resolved install (or re-read its catalog at submission time) before freezing run_005 payloads."
+  },
+  {
+   "stage": "generation (WF-B S2b)",
+   "reason": "Conditional workflow: agcdr_diff acceptance of a 19-residue H3-gap antibody input is untested, and the required pre-declared all-CDR handling (H3-window scoring + EP8 deviation record, optional companion sub-track) is a MAIN decision not yet taken.",
+   "owner": "MAIN",
+   "next_action": "Record the all-CDR handling declaration in the run_006 config if WF-B is selected; treat a service rejection as a recorded negative result, not a retry trigger."
+  }
+ ],
+ "next_action": "MAIN: (1) re-inspect configs/src/results for this task, then create run_005_epitope_abgen_antibmpnn_h3 per workflow/run-005-epitope-abgen-antibmpnn with the shared S0-S6 skeleton; (2) record the eight open decisions of workflow/main-open-decisions (epitope derivation, seeds/pool sizes, max_tokens+crop rule, CAAR cutoff, DockQ version/form, plugin pin, track scope, evaluator freeze) in the config; (3) execute S0 mask+gate and S1 adapter (CPU, concurrent-safe), submit epitope_abgen once, poll the returned job ID, realize sequences via the renumber-then-select AntiBMPNN adapter, freeze candidates, unseal native, compute EP1-EP9; (4) decide WF-B (run_006) and WF-C (run_007) afterwards from run_005's actual artifacts — WF-C additionally requires a bounded checkpoint smoke test under the GPU lock."
+}

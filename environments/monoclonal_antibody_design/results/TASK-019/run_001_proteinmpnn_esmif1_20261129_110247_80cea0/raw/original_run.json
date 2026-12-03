@@ -1,0 +1,85 @@
+{
+  "schema": "antibody_assessment_bundle_v1",
+  "task_id": "task_019_abbibench_antibody_affinity_ranking",
+  "run_id": "run_001_subagent_20261129T105945Z",
+  "completed_utc": "2026-11-29T12:50:19.730728+00:00",
+  "assay": "5a12_ang2",
+  "target": "human angiopoietin-2 (ANGPT2)",
+  "reference_antibody": "5A12",
+  "template": {
+    "pdb": "4ZFG",
+    "file": "src/.../inputs/raw_download/4zfg_hla.pdb",
+    "sha256": "e91684c81f5961d9582dc65875a7bbd749deba1ed24d408decdd5f5cd6cf0359",
+    "chain_order": [
+      "H",
+      "L",
+      "A"
+    ],
+    "antigen_chain": "A"
+  },
+  "dataset": {
+    "repo": "AbBibench/Antibody_Binding_Benchmark_Dataset",
+    "revision": "faf24605f72dbc9e76c3c4cbf3f944e94394a1c3",
+    "panel_unlabeled_sha256": "b827c61375759b273ac455ec0b1ccc1b65d192d8caf985fddf846d014e20c8ab",
+    "labels_quarantined_sha256": "e67ebb3a21eaa8fd86eddf633e9e8e930529eb2fddf3be50a5cff942e2b13ac4",
+    "rows": 944,
+    "mutants": 943,
+    "wt_control": "5a12_ang2_0000"
+  },
+  "freeze": {
+    "scoring_protocol": "src/.../inputs/scoring_protocol_FROZEN.json",
+    "scores_and_shortlists_sha256": "5bde8e7ff2324caee590c7b5e358877df1b5838392020b3ecc42c8713d340b5d",
+    "frozen_utc": "2026-11-29T12:49:41.731776+00:00",
+    "tie_rule": "lexicographic candidate_id ascending",
+    "score_direction": "higher=stronger"
+  },
+  "score_definitions": {
+    "ProteinMPNN": {
+      "tool": "pinned AbBiBench dual-chain ProteinMPNN",
+      "revision": "85645eaa94418034ee6ef6e21666b683c142fa02",
+      "weights": "v_48_020.pt",
+      "seed": 42
+    },
+    "ESM-IF1": {
+      "tool": "pinned AbBiBench ESM-IF",
+      "revision": "85645eaa94418034ee6ef6e21666b683c142fa02",
+      "weights_sha256": "be4ba36edec22a9bfaa4946ff6b2815f1f19d8a3d7e0eada8b796d5a0eae9fd4"
+    },
+    "AntiFold": {
+      "tool": "pinned AbBiBench AntiFold",
+      "revision": "85645eaa94418034ee6ef6e21666b683c142fa02",
+      "weights_sha256": "d5c442fa0372c28f4d0026d2f551b6f8ba7e7a127cb6837813a88093ed233e9e"
+    }
+  },
+  "stages": [
+    "PREP00 (paired panel + template offset validation)",
+    "SCORE_MPNN / SCORE_ESMIF / SCORE_ANTIFOLD (full 944-row panel)",
+    "FREEZE02 (scores + deterministic top-20 before label join)",
+    "EVAL01 (label join + Spearman rho + coverage)",
+    "PACK01 (canonical deliverables)"
+  ],
+  "outcome": {
+    "spearman_rho": {
+      "ProteinMPNN": 0.10247675682935661,
+      "ESM-IF1": 0.12126006156893922,
+      "AntiFold": 0.1751255399712206
+    },
+    "matched_n": {
+      "ProteinMPNN": 943,
+      "ESM-IF1": 943,
+      "AntiFold": 943
+    },
+    "common_population_n": 943
+  },
+  "label_isolation": {
+    "status": "frozen scores joined to held-out labels only after FREEZE02",
+    "prior_exposure": "see src/.../inputs/LABEL_EXPOSURE_NOTE.md; strict end-to-end blinding not claimed"
+  },
+  "artifacts": {
+    "candidates.csv": "7b0335bd0c58e9f46ee7998ace2e366d3fe86a471e1917faff6bae90a387ef95",
+    "shortlist.csv": "cd56c8d61460b1dc99cfb0610e8920c13a63a68e46ef4071795683657eadbbdf",
+    "sequences.fasta": "6dd820817160e0d6df1f224e71089f76e0f9477e680f5effeb501982ae45c122",
+    "metrics.csv": "94cb9d9c3406e7f84ad64acc3df4de4c8721e127ff6e10e33544ef5907ed5e75",
+    "benchmark_comparison.csv": "ee7bf41bc18f8645cf86295af7fb916db92c9f1c6ddcff903499ac6b13e144c3"
+  }
+}

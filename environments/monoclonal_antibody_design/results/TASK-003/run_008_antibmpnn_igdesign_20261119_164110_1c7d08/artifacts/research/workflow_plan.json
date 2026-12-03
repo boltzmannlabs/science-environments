@@ -1,0 +1,207 @@
+{
+  "plan_id": "WP-task003-v1",
+  "composed_on": "2026-11-19",
+  "specialist": "antibody-workflow-scientist",
+  "coordinator_run": "sa-0-e3e917db",
+  "subagent_run": "sa-0-7b12bb1e",
+  "assignment_id": "ea7051fa97d04c84a86c4308c2341abb",
+  "ready_to_execute": false,
+  "evidence_inputs": {
+    "dossier": "research/antigen_dossier.md",
+    "dossier_json": "research/antigen_dossier.json",
+    "tool_evidence": "research/tool_evidence.json",
+    "evidence_review": "research/evidence_review.md",
+    "sources_root": "research/sources/"
+  },
+  "design_contract": {
+    "framework": {
+      "segments": {
+        "FR-H1": "EVQLLESGGGLVQPGGSLRLSCAAS",
+        "FR-H2": "AMSWVRQAPGKGLEWVSAI",
+        "FR-H3": "TYYADSVKGRFTISRDNSKNTLYLQMNSLRAEDTAVYYCAK",
+        "FR-H4": "WGQGTLVTVSS",
+        "FR-L1": "DIQMTQSPSTLSASVGDRVTITC",
+        "FR-L2": "WYQQKPGKAPKLLIY",
+        "FR-L3": "GVPSRFSGSGSGTEFTLTISSLQPDDFATYYC",
+        "FR-L4": "FGQGTKVEIK"
+      },
+      "provenance": "PMC12815924 Table 1 (Chothia); IGHV3-23*01/IGKV1-5*01-consistent FR + IGHJ4*02/IGKJ1*01 J-parts",
+      "edits_allowed": false,
+      "pairing_protected": true
+    },
+    "editable_cdrs": {
+      "CDR-H3": {"length_range": [7, 18], "scope": "full"},
+      "CDR-L3": {"length_range": [9, 11], "scope": "full"},
+      "CDR-H1": {"germline": "GFTFSSY", "policy": "germline-default, <=2aa deviation allowed (H965 precedent)"},
+      "CDR-H2": {"germline": "SGSGGS", "policy": "germline-default, <=2aa deviation allowed (H965 precedent)"},
+      "CDR-L1": {"germline": "RASQSISSWLA", "policy": "germline-default, <=2aa deviation allowed (H965 precedent)"},
+      "CDR-L2": {"germline": "DASSLES", "policy": "germline-default, <=2aa deviation allowed (H965 precedent)"}
+    },
+    "sequential_position_arithmetic": {
+      "convention": "1-based sequential over Chothia-segment order; chains H/L/A",
+      "VH": "FR-H1 1-25, H1 26-32, FR-H2 33-51, H2 52-57, FR-H3 58-98, H3 99..(98+Lh), FR-H4 11aa; placeholder Lh=9 -> H3 99-107, VH 118aa",
+      "VL": "FR-L1 1-23, L1 24-34, FR-L2 35-49, L2 50-56, FR-L3 57-88, L3 89..(88+Ll), FR-L4 10aa; placeholder Ll=10 -> L3 89-98, VL 108aa",
+      "placeholders": {"CDR-H3": "GGGSGGGSS", "CDR-L3": "GGGSGGGSGS", "status": "protocol constants, fully redesigned in every lane, no comparator material"}
+    },
+    "antigen": {
+      "protein": "human PD-1 Q15116",
+      "construct": "mature 25-150 (126 aa)",
+      "reference_structure": "4ZQK chain B",
+      "excluded_structures": ["5IUS (mutant V64H/N74G etc.)"]
+    },
+    "epitope_mask": {
+      "residues_uniprot": ["F63","V64","L65","N66","Y68","S73","N74","Q75","T76","D77","K78","L79","A80","A81","P83","E84","G124","I126","S127","L128","A129","P130","K131","A132","Q133","I134"],
+      "size": 26,
+      "source": "research/sources/pd1_interface_residues.json (4ZQK CA<10A recomputation, review-confirmed F5)",
+      "interpretation": "competition hypothesis, not blockade"
+    },
+    "comparators": {
+      "H965": {"role": "performance comparator, scored in-pipeline, labelled, never design input", "VH_len_aa": 117, "VL_len_aa": 108, "KD_nM": 81.6, "source": "MOESM1 Supp Table 6"},
+      "D12": {"role": "sequence comparator, labelled, never design input", "VH_portion": "residues 1-118", "source": "PDB 8AS0 SEQRES", "note": "IGKV1-39 light chain (C9)"}
+    },
+    "benchmark_discipline": "panel-level aggregates (AUROC 0.76, EF1% 7.41, AUC 0.95, AAR 0.317) kept in separate labelled records; never candidate-level"
+  },
+  "stage0": {
+    "chosen_approach": "Protenix reference-positioning from sequences (T5)",
+    "rationale": "predicts full complex from sequences; no graft/numbering hazards; exact framework numbering carried through; matches boltzmann-workflow-design doctrine",
+    "rejected": "DiffAb as positioner (requires pose as input, does not dock - T4 limitation)",
+    "nodes": [
+      {"id": "S0.prep", "inputs": ["research/sources/Q15116.txt", "research/sources/derived_sequences_and_analysis.json"], "adapter": "build VH(118aa)/VL(108aa)/PD-1(126aa) sequences with Table-1 FRs + germline CDRs + gly/ser CDR-H3/L3 placeholders; assert FR bytes + lengths", "output": "runs/S0_stage0/tasks.json"},
+      {"id": "S0.run", "tool": "protenix pred -i tasks.json -o runs/S0_stage0/prot -n protenix_base_default_v1.0.0 -s 101,102,103", "env": "base anaconda3 protenix 2.0.0 or protenix_fresh", "memory_safeguard": "one heavy GPU job; chunk seeds singly on OOM; local weights only", "output": "runs/S0_stage0/prot/ (15 poses mmCIF + confidence JSON)"},
+      {"id": "S0.select", "adapter": "mmCIF->PDB via scripts/mmcif2pdb.py; per-pose epitope-overlap fraction (CA<10A contacts vs 26-res mask, gemmi) + ipTM; select max (overlap, ipTM)", "gate": "overlap >= 9/26", "output": "runs/S0_stage0/stage0_complex.pdb + stage0_pose_report.json"},
+      {"id": "S0.gate", "checks": ["chain identities H/L/A", "sequence identity to submitted", "PD-1 sequential<->UniProt map recorded", "per-seed antigen-CA RMSD", "no 5IUS-derived input"]},
+      {"id": "S0.graft", "role": "fallback 1", "adapter": "thread study framework onto 5GGS VH/VL variable-domain geometry (ANARCI-number donor, superpose FR, mutate, reconcile CDR length, local relax); FR RMSD <= 1.5A check; disclosed pembrolizumab-geometry bias"},
+      {"id": "S0.boltz2", "role": "fallback 2", "adapter": "local Boltz2 (env struct-filter, offline single-seq A3M per chain) on same 3-chain input; same select rule"}
+    ]
+  },
+  "workflows": [
+    {
+      "id": "W1",
+      "name": "Local AntiBMPNN inverse-folding CDR redesign (fixed backbone)",
+      "tool": "T2 AntiBMPNN local",
+      "method_class": "antibody-tuned MPNN inverse folding, sequence-only, fixed backbone",
+      "distinctness": "antibody-aware MPNN architecture with explicit position masks; no backbone movement, no diffusion, no LM (tool_evidence distinctness audit)",
+      "nodes": [
+        {"id": "W1.prep", "inputs": ["runs/S0_stage0/stage0_complex.pdb", "research/sources/S6_task009_antibmpnn_local_v3.py"], "adapter": "v3 adapter: keyed-bulk ANARCII domain_backend with PD-1 chain A as fixed-context chain_type F (else 'Expected exactly one heavy/VHH domain'); pre-inference asserts; unique output dir; sequential renumber H/L", "output": "runs/W1_antibmpnn/w1_input.pdb"},
+        {"id": "W1.design", "inputs": ["runs/W1_antibmpnn/w1_input.pdb"], "adapter": "JobRequest per S4/S5: chains_to_design [H,L]; residue_positions_to_design {H: [99-107], L: [89-98]} 1-based explicit integer list; generation_count 32; fixed_chains_by_pdb {stage0_complex: [A]}; service-fixed model antibmpnn_020 / T=0.1 / noise=0 / seed=37; runner pattern python3.12 -u Running_AntiBMPNN_run.py (exact path analyst-to-confirm)", "memory_safeguard": "weights ~20MB, minutes-scale (40 gens proven task009); OOM fallback 2x16-manifest split", "output": "runs/W1_antibmpnn/ (FASTA + metrics CSV + zip + manifest)"},
+        {"id": "W1.collect", "adapter": "length/scan-shift diff discipline vs submitted PDB; FR byte-assert; dedupe", "output": "runs/W1_antibmpnn/w1_candidates.fasta + w1_collect.json (<=32)"}
+      ],
+      "budget_candidates": 32
+    },
+    {
+      "id": "W2",
+      "name": "Local IgDesign antigen-conditioned LM inverse folding (fixed backbone)",
+      "tool": "T1 IgDesign local (ESM-2 3B LMDesign)",
+      "method_class": "protein-language-model masked-reconstruction inverse folding with antigen cross-attention",
+      "distinctness": "different model family and conditioning than W1 (ESM-2 3B LM + cross-attention + CE-loss ranking vs antibody-tuned MPNN)",
+      "nodes": [
+        {"id": "W2.prep", "inputs": ["runs/S0_stage0/stage0_complex.pdb (or fallback pose - record which)", "research/sources/S2_igdesign_predict.py", "research/sources/S3_local-igdesign-runs.md"], "adapter": "fp16 6-patch wrapper (map_location cuda, fp16 ESM load, model.half, fp16 Feature casting, autocast sampling, fp16-safe sentinel; patch predict.py /home/ubuntu sys.path); design positions 0-based IMGT mapped via dataset's own add_immunoglobulin/annotate_chain and verified by native-CDR reproduction; condition_on_light_chain=true, condition_on_antigen=true, predict_light_chain=false; temperature/budget = declared protocol (flags analyst-to-confirm)", "env": "igdesign (PYTHONPATH to repo src)", "output": "runs/W2_igdesign/ (wrapper + config)"},
+        {"id": "W2.design", "memory_safeguard": "peak ~17.5GB GPU fp16; mandatory one-heavy-job-at-a-time; never retry fp32; sequential scopes", "output": "runs/W2_igdesign/w2_samples.csv (32 samples + CE loss + AAR)"},
+        {"id": "W2.collect", "adapter": "rank by CE loss, AAR separate column never merged; FR byte-assert", "output": "runs/W2_igdesign/w2_candidates.fasta + w2_collect.json (<=32)"}
+      ],
+      "budget_candidates": 32
+    },
+    {
+      "id": "W3",
+      "name": "Local DiffAb SE(3) diffusion CDR backbone+sequence codesign",
+      "tool": "T4 DiffAb local",
+      "method_class": "SE(3) diffusion co-design of CDR backbone + sequence, complex-pose-conditioned",
+      "distinctness": "only local lane that moves backbone and can change CDR length; orthogonal failure modes to W1/W2",
+      "nodes": [
+        {"id": "W3.prep", "inputs": ["runs/S0_stage0/stage0_complex.pdb", "research/sources/S9_lcat_diffab_run_config.yml"], "adapter": "Chothia renumbering before design (keep native + chothia copies); config yml: codesign_multicdrs.pt, seed frozen at run, sample_structure+sequence true, cdrs [H_CDR3, L_CDR3], num_samples 32, dataset.test.type custom_exact_cdr (exact fields analyst-to-confirm; fallback two codesign_single runs)", "env": "diffab", "output": "runs/W3_diffab/ (config + renumbered inputs)"},
+        {"id": "W3.design", "adapter": "design_pdb.py entry (S8 proven pattern)", "memory_safeguard": "32 samples proven on this GPU 2026-11-14; OOM fallback 2x16 with different seeds; one heavy job at a time", "output": "runs/W3_diffab/out_h3l3_n32/ (designed complex PDBs + CDR sequences + log)"},
+        {"id": "W3.collect", "adapter": "verify by framework-RMSD superposition (never tool-side CDR RMSD alone); CDR length window check (H3 7-18, L3 9-11; drift possible; out-of-window flagged not pooled); extract VH/VL", "output": "runs/W3_diffab/w3_candidates.fasta + w3_collect.json (<=32)"}
+      ],
+      "budget_candidates": 32
+    },
+    {
+      "id": "W4",
+      "name": "Boltzmann platform epitope_abgen (conditional lane)",
+      "tool": "T6 epitope_abgen (platform)",
+      "method_class": "epitope-conditioned CDR backbone regeneration, remote",
+      "distinctness": "only directly epitope-conditioned tool in any tier (mask_cdrs + epitope_residues)",
+      "conditional_on": "upload grant/credits confirmed by coordinator+user; not part of 3-lane minimum",
+      "nodes": [
+        {"id": "W4.prep", "inputs": ["runs/S0_stage0/stage0_complex.pdb"], "adapter": "split into antibody (H+L) + antigen (A) files one frame; epitope_residues chain-qualified strings in ORIGINAL uploaded-PDB numbering from 26-res mask (UniProt if antigen keeps it, else 24+offset map); plain strings only; diff echoed payload; mask_cdrs 'hcdr3' primary ('all_cdrs' variant recorded); samples_per_task 16; seed frozen; max_tokens 384; PDB branch only (.pt route blocked)", "output": "runs/W4_platform/ (payload + split PDBs)"},
+        {"id": "W4.submit", "adapter": "single boltzmann_submit job_name=epitope_abgen; retain job name + doc ID; poll only that job; never resubmit accepted doc; on terminal stall -> designed alternative agcdr_diff (T7: num_samples<=100, num_steps 50; backbone-only -> downstream sequence design via W1-style pass)", "output": "runs/W4_platform/ (receipt + status log)"},
+        {"id": "W4.collect", "adapter": "boltzmann_download; verify actual counts <=16; sequence-design post-step for backbone-only outputs (optional, recorded)", "output": "runs/W4_platform/w4_outputs/"}
+      ],
+      "budget_candidates": 16
+    }
+  ],
+  "evaluation_stage": {
+    "id": "EV",
+    "engines": {"primary": "T5 Protenix local", "cross_check": "T9 Boltz2 local", "local_metrics": "gemmi interface computation + ANARCI + liability scripts"},
+    "comparators_in_pipeline": ["H965 (label comparator_H965)", "D12 (label comparator_D12)"],
+    "nodes": [
+      {"id": "EV.prep", "adapter": "pool w1/w2/w3(/w4)_candidates.fasta + comparator VH/VL from derived_sequences_and_analysis.json; per-record metadata (candidate_id, workflow, label, CDR calls Kabat+Chothia via ANARCI, generator metadata)", "output": "runs/EVAL/ev_manifest.json"},
+      {"id": "EV.gateseq", "gates": ["FR byte-identity to Table 1", "CDR length windows", "pairing intact", "no new Cys in CDR", "no new N-glyc motif N-X-S/T in CDR"], "cap": "48 candidates max for Protenix evaluation; overflow retained by frozen pre-eval priority (W2 CE loss; W1/W3 interface-contact count then candidate_id)", "comparators": "bypass gates, liabilities still reported", "output": "runs/EVAL/ev_gateseq.csv"},
+      {"id": "EV.protenix", "adapter": "per record: identical tasks.json layout (VH, VL, PD-1 25-150) reference and candidates matched conditions; 3 seeds x 5 samples; best-of-seeds ipTM, pLDDT, CDR-residue mean pLDDT, per-seed antigen-CA RMSD", "memory_safeguard": "one record at a time; chunked seeds on OOM; CCD DB check first", "output": "runs/EVAL/protenix/<cand_id>/"},
+      {"id": "EV.boltz2", "scope": "shortlist + comparators only", "adapter": "YAML/FASTA (rejects .json; ids CHAIN|protein); offline single-sequence A3M per chain; identical chain layout; iptm + pair_chains_iptm; concordance = sign agreement with Protenix ordering", "output": "runs/EVAL/boltz2/"},
+      {"id": "EV.iface", "adapter": "from actual best Protenix poses: paratope set (CA<10A), epitope-overlap fraction vs 26-res mask, CA-CA<6A contacts, H-bonds/salt bridges, glycan-proximity flag within 8A of N49/N58/N74/N116", "output": "runs/EVAL/ev_iface.csv"},
+      {"id": "EV.seqmetrics", "adapter": "CDR-H3/L3 edit distance (Kabat) + H3 length差 + FR identity vs H965 and D12; D12 distances with IGKV1-39 VL noted (C9); near_duplicate flag if CDR-H3 edit distance <3", "output": "runs/EVAL/ev_seqmetrics.csv"},
+      {"id": "EV.select", "rule": "frozen lexicographic (see selection_rule)", "output": "runs/EVAL/shortlist.csv"},
+      {"id": "EV.report", "output": "runs/{designed_sequences.fasta, metrics.json, shortlist.csv, benchmark_comparison.csv, report.md}"}
+    ]
+  },
+  "selection_rule": {
+    "frozen_before_outcome_inspection": true,
+    "eligibility_gates_hard": ["FR byte-identity", "CDR length windows", "pairing intact", "no new Cys in CDR", "no new N-glyc motif in CDR"],
+    "ranking_lexicographic": [
+      "Protenix best-of-seeds ipTM (primary endpoint, matched conditions)",
+      "epitope-overlap fraction >= 1/3 tie-break (higher better; competition hypothesis)",
+      "Bolt2 iptm concordance (sign agreement on shortlist)",
+      "liability count (fewer better; reported not gating beyond new-Cys/N-glyc)",
+      "CDR-H3 edit distance to comparators (larger better; near_duplicate flag <3)"
+    ],
+    "shortlist_size": {"overall": 10, "max_per_lane": 4},
+    "comparators": "scored in same pipeline, labelled, excluded from shortlist slots",
+    "forbidden": ["composite weighted score", "mixed-unit aggregation", "aggregate published metrics for candidate ranking"]
+  },
+  "budgets": {"W1": 32, "W2": 32, "W3": 32, "W4": 16, "protenix_eval_cap": 48, "boltz2_scope": "10 shortlist + 2 comparators"},
+  "excluded_options": [
+    {"option": "plain ProteinMPNN (T3)", "reason": "only antibody-tuned abmpnn.pt weight found locally; would pseudo-duplicate W1 method class (tool_evidence distinctness audit)"},
+    {"option": "T13 platform generation tools (CDR_Generator, Random_Antibody_Generation, Backbone_Generation, Ab_Backbone_to_Sequence)", "reason": "no antigen conditioning / H-chain-only / unpaired libraries"},
+    {"option": "DiffAb as stage-0 positioner", "reason": "requires pose as input, does not dock"}
+  ],
+  "risk_register": [
+    {"id": "R1", "node": "S0.run, EV.protenix", "risk": "OOM / GPU contention", "fallback": "chunk seeds singly; one-heavy-job rule; retry after idle check"},
+    {"id": "R2", "node": "S0.run, EV.protenix", "risk": "CCD DB stale under /home/boltzmann10/common/ (re-download not permitted)", "fallback": "pre-check DB; if stale, Bolt2-local becomes evaluator/positioner"},
+    {"id": "R3", "node": "S0.run, EV.protenix", "risk": "MSA route unresolved in this install", "fallback": "confirm at prep with CLI help; else Bolt2 offline-A3M lane"},
+    {"id": "R4", "node": "S0.select", "risk": "blind positioning off-epitope (overlap <1/3)", "fallback": "S0.graft 5GGS geometry threading, re-select"},
+    {"id": "R5", "node": "W1.prep", "risk": "ANARCI domain trip on PD-1 chain", "fallback": "v3 adapter fixed-context chain_type F injection (S6)"},
+    {"id": "R6", "node": "W1.design", "risk": "runner path/CLI drift vs S5 provenance", "fallback": "confirm at prep; do not guess module names"},
+    {"id": "R7", "node": "W2.prep", "risk": "0-based IMGT mapping error (silent)", "fallback": "verify via native-CDR reproduction through dataset annotate path"},
+    {"id": "R8", "node": "W2.design", "risk": "fp16/CPU-RAM OOM", "fallback": "mandatory 6-patch wrapper; never retry fp32"},
+    {"id": "R9", "node": "W3.prep", "risk": "multicdrs + custom_exact_cdr combination unverified", "fallback": "two codesign_single runs (H_CDR3, L_CDR3)"},
+    {"id": "R10", "node": "W3.collect", "risk": "CDR length drift outside windows", "fallback": "length gate; out-of-window flagged, not pooled"},
+    {"id": "R11", "node": "W4.*", "risk": "grant unknown; 404-limbo; generation crash", "fallback": "conditional lane only; never resubmit accepted doc; agcdr_diff alternative; 3-lane minimum unaffected"},
+    {"id": "R12", "node": "EV.boltz2", "risk": "YAML/format rejects", "fallback": "recorded YAML/FASTA + CHAIN|protein ids"},
+    {"id": "R13", "node": "all", "risk": "env missing at runtime", "fallback": "verified envs only (igdesign/diffab/proteinmpnn/protenix_fresh/struct-filter/abmpnn_gpu/base py3.12); pxdesign does NOT exist and no node depends on it"},
+    {"id": "R14", "node": "W1/W3 collect", "risk": "comparator contamination", "fallback": "comparator sequences only in EV.prep records; assert CDR-H3 edit distance >=1 to both"}
+  ],
+  "execution_order": [
+    "S0.prep -> S0.run -> S0.select -> S0.gate (fallbacks: S0.graft / S0.boltz2)",
+    "W1.prep -> W1.design -> W1.collect (sequential heavy jobs)",
+    "W2.prep -> W2.design -> W2.collect (W2.prep overlaps W1.design on CPU)",
+    "W3.prep -> W3.design -> W3.collect",
+    "W4.prep -> W4.submit -> W4.collect (remote, parallel once grant confirmed)",
+    "EV.prep -> EV.gateseq (cap 48) -> EV.protenix -> EV.iface + EV.seqmetrics -> EV.select -> EV.boltz2 -> EV.report"
+  ],
+  "analyst_to_confirm_at_prep": [
+    "Protenix MSA route (server/reuse/single-seq) and exact tasks.json field spellings beyond recorded contract",
+    "AntiBMPNN exact runner script path/CLI for this repo copy (S5 pattern)",
+    "IgDesign predict.py sampling flags (temperature/budget)",
+    "DiffAb custom_exact_cdr dataset-entry fields + multicdrs multi-CDR combination",
+    "gemmi/ANARCI execution env for EV scripts",
+    "W4 epitope_abgen live grant/credits and final mask_cdrs variant at dispatch"
+  ],
+  "honesty_bounds": [
+    "predicted complexes are models, not ground truth",
+    "interface metrics are not affinity",
+    "epitope overlap supports but does not demonstrate ligand competition",
+    "platform panel metrics stay aggregate-labelled",
+    "fp16 inference is memory-forced, not fp32-equivalent",
+    "this plan is execution-ready but not executed; ready_to_execute flips only after S0 prep gates pass and the coordinator freezes the execution contract"
+  ]
+}

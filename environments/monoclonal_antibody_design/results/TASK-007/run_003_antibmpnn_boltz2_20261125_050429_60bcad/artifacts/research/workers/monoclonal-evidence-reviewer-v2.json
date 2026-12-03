@@ -1,0 +1,175 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_007_huj3_gp120_fixed_framework_design",
+  "run_id": "20261124_144106_4b9a2f",
+  "phase": "research",
+  "worker": "monoclonal-evidence-reviewer-v2",
+  "status": "blocked",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "ER-001",
+      "claim": "File/hash integrity of the four worker artifacts and shared inputs holds: dossier 8b48e1a591247183c186f8ace2be68143b99b045872f6d89dab11306168828ef, tools.md 6fa7bdfba1c08677440b8182880f29301405f086fe8276da356681deeabe96cf, metrics.md 5d622b81165f4a681c38ec10339b4c98d17882549c38c904e1d46c13364cc829, portfolio.md 34c8e43fc96408377792db0403d8e85193f1314eed079ccca2c01e4a0803dce6, benchmark-analyst record bbfe4837fd05d8a5e989459fd7bca8de2a9540cb7b3690557769dafcc54e67d2, workflow-scientist record 9c044da97935d364c578fcb77ae38e7f9f261f06416a003fc2486c7aab4851be, inputs/7ri1.pdb cec0def9febf98a82ec12b7df0fb6ee818c522784e47dcfc45ce79029a5eabf1, benchmark reference.md ec40c5d5493c32320561c17d6f7704cf343f91c0b1bf0f660acd5400f7516b94, task definition b24e936b1920f6ba67b20fb7f64a47ee41a6e2a310d75e8deb8093d7ab370f6d, antibmpnn_020.pt 3c1fbfae7d10654fcf536c1edd808291949d7721e6d358c150070e2a74b10b9b — all independently recomputed with sha256sum and matching. All four records structurally validate against the research-handoff 2.0 schema (identity fields exact, required finding fields present, 64-hex digests, no self-entry in artifacts, in-record artifact digests match the files), status completed, scientific_execution_performed false, finding counts AG=10/TS=8/BA=7/WS=8 as claimed.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/ (all four records + four artifacts, sha256sum recomputation this session)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/inputs/7ri1.pdb",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_007_huj3_gp120_fixed_framework_design/reference.md",
+        "/home/boltzmann10/agent_sci_boltpro_errors_tools/antibmpnn_model_weights/antibmpnn_020.pt",
+        "/home/boltzmann10/.sci/skills/monoclonal-research-handoffs/references/research-handoff.schema.json"
+      ],
+      "uncertainty": "Structural validation was a hand-rolled json check implementing the schema's required fields/enums/patterns, not the skill's formal validator (MAIN-owned); all checks the validator would test passed.",
+      "affected_stages": ["research", "preflight_review"],
+      "owner": "MAIN",
+      "severity": "info"
+    },
+    {
+      "finding_id": "ER-002",
+      "claim": "BLOCKING manifest mismatch: research/workers/antigen-researcher-v2.json on disk hashes to sha256 5338d4ee53167faf60504c23535aeae9ef4e4bd5c9907afc0230f2f26fbc5f29, but the runtime recorded-effects registration lists 749ca94158414876629381ff871523d1ef5b454728029981264b860eb91fda82 (write_file, success). The file CONTENT validates fully (schema 2.0, AG-001..AG-010, correct task/run/phase/worker identity, scientific_execution_performed false, its artifacts entry — the dossier — still matches the dossier's actual digest), and .execution/ledger.sqlite3 holds no competing registration, so this is a registration/transport defect, not a scientific-content defect; cause (post-write modification vs mis-recorded digest) is undeterminable from available evidence. MAIN's hash check on the consolidated package cannot pass against the stale registered digest.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antigen-researcher-v2.json",
+        "assignment recorded-effects (native write receipt) for the antigen-researcher-v2.json artifact",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/.execution/ledger.sqlite3 (read-only)"
+      ],
+      "uncertainty": "Which of the two digests was authoritative at write time cannot be established from the file system alone; the content-level checks all pass, so content authority is currently with the on-disk file pending MAIN's reconciliation.",
+      "affected_stages": ["research", "handoff_assembly", "preflight_review"],
+      "owner": "MAIN",
+      "severity": "blocking",
+      "next_action": "MAIN reconciles before verify_handoff/assembly: confirm the on-disk record's content authority (identity + findings intact), document the correction, and re-register the actual digest 5338d4ee53167faf60504c23535aeae9ef4e4bd5c9907afc0230f2f26fbc5f29 so the consolidated package verifies; child_returns must carry the actual digest."
+    },
+    {
+      "finding_id": "ER-003",
+      "claim": "Produced missing digest: the actual sha256 of research/workers/antibody-tool-scout-v2.json is 6a6bacb9560f61c8ddc4c7987480b95d000b6308f4c6c8a0b8210fff874f0be6 (the file was absent from the runtime's recorded-effects list because it was written via python; existence, content and hash now verified explicitly — the record is present, valid JSON, schema-2.0-valid, TS-01..TS-08 complete).",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antibody-tool-scout-v2.json"
+      ],
+      "uncertainty": "None; digest recomputed this session with sha256sum.",
+      "affected_stages": ["research", "handoff_assembly"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Coordinator/MAIN registers 6a6bacb9560f61c8ddc4c7987480b95d000b6308f4c6c8a0b8210fff874f0be6 as the scout record digest in child_returns and any manifest."
+    },
+    {
+      "finding_id": "ER-004",
+      "claim": "Input-identity chain verified: the supplied 121-aa parent recomputes to sha256 ce830e00d9e6a76c1cffa87f4b1665ee8e654672d23029f604edc132044b5797 (length 121 confirmed) and 7ri1.pdb to cec0def9febf98a82ec12b7df0fb6ee818c522784e47dcfc45ce79029a5eabf1 (chains A and B present). All four records key the design parent to ce830e00... and explicitly mark 7RI1 chain B (130-aa llama J3 construct, 14 framework substitutions, 88.4% identity, CDR1/CDR3 segments identical) as NOT the parent (AG-005, dossier 1.4, portfolio input-identity block). No parent/template conflation found; the one chain-B-numbering hazard (repo example huJ3 masks on ~130-residue numbering) is identified in TS-01 and fenced by portfolio P3 mandatory regeneration.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/inputs/7ri1.pdb",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antigen-researcher-v2.json (AG-005, AG-006)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antigen_researcher_v2_dossier.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antibody_workflow_scientist_v2_portfolio.md"
+      ],
+      "uncertainty": "None material; hashes recomputed and record text read in full.",
+      "affected_stages": ["input_preparation", "parent_structure_freeze", "candidate_generation", "property_prediction"],
+      "owner": "MAIN",
+      "severity": "info"
+    },
+    {
+      "finding_id": "ER-005",
+      "claim": "Mask/position math independently verified against the parent sequence: seq[25:33]=='GSIFNQYA' (CDR1 26-33, whole segment designable); seq[93:110]=='ARSKSTYISYNSNGYDY' (CDR3 94-110); edit mask positions 97,101,103,104,105,106 == K,I,Y,N,S,N (S2 string 'KIYNSN'); protected 98-100 == 'STY'; fixed 94-96=='ARS', 102=='S', 107-110=='GYDY'; Cys22/Cys93 present. All records use these masks consistently, including the portfolio G1 position list 26-33, G2/G3 position list 97 101 103 104 105 106 with --specify_non_fixed (design-only list, everything else including protected 98-100 fixed), the per-graph validity gates, and BA scope strings S1/S2/S3. No discrepancies.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/monoclonal-benchmark-analyst.json (BA-003)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/monoclonal_benchmark_analyst_metrics.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antibody_workflow_scientist_v2_portfolio.md (sections 1-2)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antibody-workflow-scientist-v2.json (WS-004)"
+      ],
+      "uncertainty": "None; computed directly from the sha256-verified parent string.",
+      "affected_stages": ["candidate_generation", "design_validity_checks", "property_prediction"],
+      "owner": "MAIN",
+      "severity": "info"
+    },
+    {
+      "finding_id": "ER-006",
+      "claim": "PD definitions match the readable peptides 0.5.0 source: physical_descriptors() computes the arithmetic mean over the segment via profile(table, window=1) per-residue lookups in tables.PHYSICAL_DESCRIPTORS['PD1']/['PD2'] (length normalization only); charge(pH, pKscale) sums Henderson-Hasselbalch terms sign/(1+10^(sign*(pH-pKa))) with CHARGE['sign'] R/H/K=+1 and D/E/C/Y=-1 (others exactly 0), Lehninger pKa C 8.18/D 3.65/E 4.25/H 6.00/K 10.53/R 12.48/Y 10.07 plus charged termini nTer 9.69/cTer 2.34, library default pH 7.0 so 7.4 must be passed explicitly. BA-001/BA-002 capture this exactly. Independent plain arithmetic from the transcribed tables reproduces to 4 dp the parent CDR1 row (-0.5175/-0.2162/-0.0072), parent CDR3 row (-0.2947/+0.2406/+0.9858) and published Fig 2c row 1 ARSKSTYLSRDSSGYDY (-0.4271/+0.3253/+0.9881), confirming BA-005's definitional claim. peptides __init__.py is byte-identical (c3680ec8...) across the igdesign and mlfold envs as TS-05 states.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/anaconda3/envs/igdesign/lib/python3.11/site-packages/peptides/__init__.py (profile L896-957, charge L1204-1311, physical_descriptors L2576-2598)",
+        "/home/boltzmann10/anaconda3/envs/igdesign/lib/python3.11/site-packages/peptides/tables/__init__.py (PK, CHARGE, PHYSICAL_DESCRIPTORS)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/monoclonal_benchmark_analyst_metrics.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_007_huj3_gp120_fixed_framework_design/reference.md"
+      ],
+      "uncertainty": "Static source read + table arithmetic only; the peptides library was not imported/executed (MAIN computes actual values at execution). Fig 2c rows 2-10 rest on the reference.md transcription, not re-fetched from the publication.",
+      "affected_stages": ["property_prediction", "comparison_reporting"],
+      "owner": "MAIN",
+      "severity": "info"
+    },
+    {
+      "finding_id": "ER-007",
+      "claim": "Digest-variant warning: the dispatch/assignment context prose states antibmpnn_020.pt sha256 as 3c1fbfae7d10654fcf536c1edd808294949d7721e6d358c150070e2a74b10b9b (segment '8082949...'), a one-character transposition of the file's true digest 3c1fbfae7d10654fcf536c1edd808291949d7721e6d358c150070e2a74b10b9b ('8082919...'), which is what WS-004, the tools.md A1 table and the portfolio all correctly carry and what sha256sum returns. The on-disk checkpoint and the worker records are correct; only the assignment prose deviates.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/agent_sci_boltpro_errors_tools/antibmpnn_model_weights/antibmpnn_020.pt (sha256sum this session)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antibody-workflow-scientist-v2.json (WS-004)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antibody_tool_scout_v2_tools.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antibody_workflow_scientist_v2_portfolio.md"
+      ],
+      "uncertainty": "None as to the file digest; the prose variant's origin (hand-typing in the dispatch context) is inferred, not documented.",
+      "affected_stages": ["candidate_generation", "preflight_review"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "MAIN records the verified digest 3c1fbfae7d10654fcf536c1edd808291949d7721e6d358c150070e2a74b10b9b in its manifest; no worker record needs changing."
+    },
+    {
+      "finding_id": "ER-008",
+      "claim": "Portfolio readiness: G1 (CDR1 26-33 via AntiBMPNN), G2 (CDR3 {97,101,103-106} via vanilla-weight ProteinMPNN) and G3 (same CDR3 scope via AntiBMPNN) are each READY. Mask routing correct per graph; G2's explicit --path_to_model_weights requirement is real and correctly mandated (feb_work/ProteinMPNN/model_weights contains ONLY abmpnn.pt, digest fd41b40e... verified — without the flag the G2-vs-G3 contrast would silently collapse); antibmpnn_020.pt present with verified digest; vanilla v_48_020.pt present (actual sha256 c9cb4a671d79604111231f8dbfc7c590e06f1197453b7a6854ac6661a642f5bd, for MAIN to register at execution). Budget 1000/graph, temperature 0.1, backbone noise 0, seed 37, checkpoints, PD endpoints/scopes, selection rule and frozen fallback are declared in the research phase before any results exist (task line 33); seven controls present (fresh in-batch parent, no-design zero-delta control, parent-recovery count, mask-compliance gate, calculator self-test vs independently reproduced constants, AG-008 freeze gate before generation, input isolation with hashed/frozen outputs); no favorable PD cutoff (minimal-perturbation shortlist objective with raw values reported separately); IgDesign kept conditional (WS-007); Boltz-2 V3 kept a separate optional endpoint never substituted for AF3 ranking_score or PD; the three graphs are genuinely distinct (G1 vs G2 differ in design region AND generator family; G2 vs G3 a matched same-scope generator contrast), not renames or seed tweaks.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antibody_workflow_scientist_v2_portfolio.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antibody-workflow-scientist-v2.json (WS-001..WS-008)",
+        "/home/boltzmann10/feb_work/ProteinMPNN/model_weights/ (listing + abmpnn.pt digest)",
+        "/home/boltzmann10/agent_sci_boltpro_errors_tools/thermompnn/vanilla_model_weights/ (listing + v_48_020.pt digest)"
+      ],
+      "uncertainty": "Readiness is pre-execution: --seed flag availability in both runners and the frozen model's output chain ID remain runtime-verifiable items (portfolio already requires --help confirmation at execution and chain-ID verification at P3); runtimes are historical-precedent estimates, not guarantees.",
+      "affected_stages": ["candidate_generation", "property_prediction", "selection"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "After ER-002 reconciliation, MAIN freezes the declaration set (including choosing the shortlist rule or its fallback) and executes P0-P3 then G1/G2/G3 per the portfolio."
+    },
+    {
+      "finding_id": "ER-009",
+      "claim": "No-loss and consistency: WS-008's sibling-carry mapping is accurate on spot-check — AG-001..AG-006 ground preparation and hypotheses; the single override (AG-007 Option-A-first ordering) is documented as WS-002 with reasons and Option A retained as a qualified alternative; AG-008 implemented as the P2 freeze gate; AG-009 numbering discipline and AG-010 provenance note carried; TS-01..TS-08 and BA-001..BA-007 all mapped to concrete portfolio sections; BA-007's single-merged-benchmark-file claim confirmed (directory contains only reference.md). All four records are status completed with scientific_execution_performed false and no unnoted cross-record conflicts; the parent-model route difference (AG-007 vs WS-002) is documented, not silent.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antibody-workflow-scientist-v2.json (WS-008, WS-002)",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_007_huj3_gp120_fixed_framework_design/ (directory listing)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/ (all four records, full reads)"
+      ],
+      "uncertainty": "Spot-check depth: every consequential finding was checked for presence or documented override; phrase-level tracing of all 33 findings was not exhaustively re-quoted in this record.",
+      "affected_stages": ["research", "handoff_assembly", "preflight_review"],
+      "owner": "MAIN",
+      "severity": "info"
+    },
+    {
+      "finding_id": "ER-010",
+      "claim": "Overall verdict: the research phase is ready for MAIN execution of all three graphs (G1/G2/G3) once the single registration blocker ER-002 is reconciled; no scientific redo of any worker output is required. Pre-execution conditions already mandated by the portfolio: freeze the declaration set (shortlist rule or fallback) before generation; confirm --seed via --help for both runners; verify/record the frozen model's chain ID at P3; register v_48_020.pt digest c9cb4a671d79604111231f8dbfc7c590e06f1197453b7a6854ac6661a642f5bd at execution; run the seven controls as gates.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antibody_workflow_scientist_v2_portfolio.md (sections 2-5)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/monoclonal_evidence_reviewer_v2_audit.md (this audit's dossier, section 7)"
+      ],
+      "uncertainty": "This review assignment itself is complete (all requested audits delivered); 'blocked' status refers strictly to the handoff-assembly prerequisite ER-002, which is MAIN-owned and does not affect the readiness substance of any worker output.",
+      "affected_stages": ["research", "handoff_assembly", "preflight_review"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "MAIN reconciles the ER-002 digest registration, then proceeds to execution per the portfolio."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/monoclonal_evidence_reviewer_v2_audit.md",
+      "sha256": "3c33d63d597b4f0c3c9351ff58636e3ddc269f46ae672a0677b3b94d2a445844"
+    }
+  ],
+  "blockers": [
+    {
+      "stage": "handoff_assembly",
+      "reason": "antigen-researcher-v2.json manifest digest mismatch: runtime recorded 749ca94158414876629381ff871523d1ef5b454728029981264b860eb91fda82 but the on-disk file hashes to 5338d4ee53167faf60504c23535aeae9ef4e4bd5c9907afc0230f2f26fbc5f29 (content fully validates; registration defect, not content). Hash-based verification of the consolidated package cannot pass against the stale registered digest.",
+      "owner": "MAIN",
+      "next_action": "Confirm on-disk record content authority, document the correction, re-register the actual digest 5338d4ee53167faf60504c23535aeae9ef4e4bd5c9907afc0230f2f26fbc5f29, and carry actual digests (incl. scout 6a6bacb9560f61c8ddc4c7987480b95d000b6308f4c6c8a0b8210fff874f0be6) in child_returns before assembly/verification; then proceed to portfolio execution."
+    }
+  ],
+  "next_action": "MAIN reconciles the ER-002 digest registration for antigen-researcher-v2.json (content validates; only the registration is stale), registers the scout-record digest 6a6bacb9560f61c8ddc4c7987480b95d000b6308f4c6c8a0b8210fff874f0be6, freezes the pre-execution declaration set per WS-004 (shortlist rule or fallback, seed/chain-ID runtime confirmations), then executes P0-P3 and G1/G2/G3 per the verified portfolio with the seven controls as gates."
+}

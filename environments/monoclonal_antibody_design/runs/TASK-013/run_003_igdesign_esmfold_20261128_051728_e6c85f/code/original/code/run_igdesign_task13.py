@@ -1,0 +1,192 @@
+#!/usr/bin/env python
+"""
+IgDesign masked native reconstruction driver for task_013 (C5/Eculizumab).
+Memory-safe fp16 adaptation for RTX 3090 24 GB / tight system RAM; same
+architecture, weights, masks and sampling semantics as AbSciBio/igdesign
+70431eef. Inherits the verified wrapper from task_015 and adds the exact
+200-residue antigen crop used by the completed task_013 reconstruction.
+"""
+import os
+import sys
+import yaml
+import pickle
+import argparse
+import json
+from datetime import datetime
+
+import torch
+
+_orig_torch_load = torch.load
+
+
+def _torch_load_compat(f, *a, **k):
+    k.setdefault("weights_only", False)
+    return _orig_torch_load(f, *a, **k)
+
+
+torch.load = _torch_load_compat
+
+from pytorch_lightning import seed_everything
+import pandas as pd
+
+REPO = "/home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign"
+sys.path.insert(0, os.path.join(REPO, "src"))
+
+from igdesign.model_wrapper import LMDesignIFWrapper
+from igdesign.inference_utils import sample
+from igdesign.utils import safe_to_device
+from igdesign.data.datasets.pdb_antibody import PdbAntibodyDataset
+
+import igdesign.inference_utils as _iu
+
+_orig_prevent_invalid_tokens = _iu.prevent_invalid_tokens
+
+
+def _prevent_invalid_tokens_dtype_aware(logits):
+    return _orig_prevent_invalid_tokens(logits.float()).to(logits.dtype)
+
+
+_iu.prevent_invalid_tokens = _prevent_invalid_tokens_dtype_aware
+
+
+def setup_cfg(config_path):
+    with open(config_path) as f:
+        cfg = yaml.safe_load(f)
+    if any(r in cfg["region_order"] for r in ["lcdr1", "lcdr2", "lcdr3"]):
+        cfg["condition_on_light_chain"] = False
+        cfg["predict_light_chain"] = True
+    cfg["batch_size"] = 1
+    return cfg
+
+
+def check(cfg):
+    for field in cfg["region_order"]:
+        assert field in cfg["regions"], f"{field} missing in regions"
+    assert not (cfg["condition_on_light_chain"] and cfg["predict_light_chain"])
+    for key in ("structure_path", "lmdesign_checkpoint", "pmpnn_checkpoint"):
+        assert os.path.exists(cfg[key]), f"{key} missing"
+    if cfg.get("ag_crop_json"):
+        assert os.path.exists(cfg["ag_crop_json"]), "ag_crop_json missing"
+
+
+def load_model(cfg):
+    import igdesign.models.lmdesign_model as lmd
+
+    real_ecls = lmd.EsmForMaskedLM
+
+    class _GpuFp16Esm(real_ecls):
+        @classmethod
+        def from_pretrained(cls, *a, **k):
+            k["torch_dtype"] = torch.float16
+            k["device_map"] = "cuda:0"
+            return super().from_pretrained(*a, **k)
+
+    lmd.EsmForMaskedLM = _GpuFp16Esm
+    try:
+        ckpt = torch.load(cfg["lmdesign_checkpoint"], map_location="cuda",
+                          weights_only=False)
+        hp = ckpt["hyper_parameters"]
+        model = LMDesignIFWrapper(
+            hp["cfg"],
+            res_dim_hidden=hp["res_dim_hidden"],
+            pair_dim_hidden=hp["pair_dim_hidden"],
+            pmpnn_path=cfg["pmpnn_checkpoint"],
+        )
+        model = model.cuda()
+        model.load_state_dict(ckpt["state_dict"], strict=False)
+        del ckpt
+        torch.cuda.empty_cache()
+    finally:
+        lmd.EsmForMaskedLM = real_ecls
+
+    model = model.eval()
+    model.model.structure_model.float().cuda()
+    model.model.language_model.half().cuda()
+    for mname, mod in model.model.named_children():
+        if mname not in ("language_model", "structure_model"):
+            mod.half().cuda()
+    for mname, mod in model.named_children():
+        if mname != "model":
+            mod.half().cuda()
+
+    _orig_refine = model.model.refine_step
+
+    def _refine_fp16(sequence, structure_node_feats, structure_logits, **kw):
+        return _orig_refine(
+            sequence,
+            structure_node_feats.half(),
+            structure_logits.half(),
+            **kw,
+        )
+
+    model.model.refine_step = _refine_fp16
+    return model
+
+
+def load_batch(model, cfg):
+    pdb_path = cfg["structure_path"]
+    pdb_name = os.path.basename(pdb_path).split(".")[0]
+    epitope = {} if cfg["epitope_idxs_or_all"] == "all" else {
+        cfg["antigen_chain_id"]: {"indices": cfg["epitope_idxs_or_all"]}}
+    dataset_cfg = {
+        "pdb": pdb_name, "pdb_path": pdb_path,
+        "heavy": {"chain": cfg["heavy_chain_id"], "has_sequence": True,
+                  "has_coords": True, "sequence": None},
+        "light": {"chain": cfg["light_chain_id"], "has_sequence": True,
+                  "has_coords": True, "coords": None},
+        "antigens": [{"chain": cfg["antigen_chain_id"], "has_sequence": True,
+                      "has_coords": True, "sequence": None}],
+        "epitopes": epitope, "num_samples": 1, "name": pdb_name,
+    }
+    if cfg.get("ag_crop_json"):
+        with open(cfg["ag_crop_json"]) as f:
+            indices = json.load(f)["indices_200closest"]
+        dataset = PdbAntibodyDataset(
+            [dataset_cfg], include_light_chains=True,
+            ag_crop_method="custom", ag_crop_reference=indices,
+        )
+    elif cfg["epitope_idxs_or_all"] == "all":
+        dataset = PdbAntibodyDataset([dataset_cfg], include_light_chains=True,
+                                     ag_crop_method="none")
+    else:
+        dataset = PdbAntibodyDataset([dataset_cfg], include_light_chains=True)
+    batch = [dataset[idx] for idx in range(1)]
+    batch = safe_to_device(batch, model.device)
+    collated = model.collate(batch, precollate=dataset.collate)
+    collated["tokenized_sequences"] = collated["tokenized_sequences"].long()
+    return collated
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", required=True)
+    args = ap.parse_args()
+    cfg = setup_cfg(args.config)
+    check(cfg)
+    t0 = datetime.now()
+    model = load_model(cfg)
+    print(f"Model loaded {datetime.now()-t0}", flush=True)
+    seed_everything(cfg["random_seed"])
+    batch = load_batch(model, cfg)
+    light_offset = (batch["chain_ids"][0] == 0).sum().item()
+    for region in cfg["regions"]:
+        pos = cfg["regions"][region]["positions"]
+        cfg["regions"][region]["positions"] = torch.LongTensor(pos)
+        if cfg["regions"][region]["chain"] == "heavy":
+            cfg["regions"][region]["offset_positions"] = cfg["regions"][region]["positions"]
+        else:
+            cfg["regions"][region]["offset_positions"] = cfg["regions"][region]["positions"] + light_offset
+    save_path = cfg["save_path"]
+    df = sample(model=model, batch=batch, cfg=cfg, save_root=None)
+    df[cfg["region_order"]] = df.sampled_seq.apply(lambda x: pd.Series(x.split("|")))
+    df = df.drop(columns=["sampled_seq"])
+    df = df[cfg["region_order"] + [c for c in df.columns if c not in cfg["region_order"]]]
+    os.makedirs(os.path.dirname(save_path), exist_ok=True)
+    df.to_csv(save_path, index=False)
+    with open(save_path.replace(".csv", "_config.pkl"), "wb") as f:
+        pickle.dump(cfg, f)
+    print(f"Saved {len(df)} samples to {save_path}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

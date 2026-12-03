@@ -1,0 +1,28 @@
+{
+ "stage": "E2b Branch A decision record",
+ "subagent_run": "sa-0-6cce83a1",
+ "generated_utc": "2026-11-19T19:05:00Z",
+ "branch_a_plan": "re-pilot Protenix with ESM embeddings enabled (config esm.enable, protenix_mini_esm_v0.5.0); local checkpoints are base_default_v1.0.0/protenix-v2 — verify pairing; if ESM checkpoint missing/mismatched, record and skip to Branch B; no MSA/network downloads",
+ "verification": {
+  "local_checkpoint_dir": "/home/boltzmann10/checkpoint/",
+  "local_checkpoints_present": [
+   {"name": "protenix-v2.pt", "bytes": 1859785497, "contains_esm_weights": false},
+   {"name": "protenix_base_default_v1.0.0.pt", "bytes": 1475950125, "contains_esm_weights": false}
+  ],
+  "required_esm_checkpoint": "protenix_mini_esm_v0.5.0.pt",
+  "esm_checkpoint_on_disk": false,
+  "esm_checkpoint_search": "find /home/boltzmann10 -maxdepth 6 -iname '*protenix_mini*' -> no results; /home/boltzmann10/checkpoint/ contains only protenix-v2.pt and protenix_base_default_v1.0.0.pt",
+  "state_dict_inspection": "zipfile scan of the torch pickle (data.pkl) in both local checkpoints: no 'esm' keys -> neither checkpoint pairs with esm.enable=true; ESM branch instantiates InputFeatureEmbedder.linear_esm (LinearNoBias 2560->449) absent from both state dicts; runner/inference.py loads with strict=True -> pairing mismatch is a hard failure, not a degraded mode",
+  "loader_behavior": "runner/inference.py: 'if \"esm\" in model_name ... esm_3b_ckpt_path = {checkpoint_dir}/esm2_t36_3B_UR50D.pt; if not opexists: download_from_url(tos_url)' -> missing ESM companion triggers a network download, which the frozen decision prohibits",
+  "esm2_t36_3B_UR50D_local_copies": "/home/boltzmann10/.cache/torch/hub/checkpoints/esm2_t36_3B_UR50D.pt (+contact-regression) exist as fair-esm assets, but the ESM-enabled Protenix checkpoint (protenix_mini_esm_v0.5.0.pt) itself is absent and is the binding requirement; a fair-esm language-model copy cannot substitute for the trained Protenix+ESM fused checkpoint",
+  "download_attempted": false
+ },
+ "decision": "Branch A SKIPPED per frozen coordinator rule: ESM checkpoint missing and both local checkpoints are non-ESM builds (mismatched pairing). Proceeding to Branch B (experimental-structure ladder scoring; GearBind first, DeepRank-AB fallback).",
+ "branch_b_plan": {
+  "ladder": "80 point-mutants (1-3 mutations, CDR-mask-only), pose retained by construction on the 1N8Z experimental backbone",
+  "scorer_order": ["GearBind (env gearbind, fair-esm 0.4.2) with one tiny verification run first", "DeepRank-AB (env deeprank-ab) if GearBind unusable", "Branch C honest bundle if both unusable"],
+  "reference": "unmodified trastuzumab WT scored in the same session on the same experimental complex (research/sources/S1_complex_hl_a_seqres.pdb, D0-a)",
+  "mutation_format": "deposited->scorer position-map asserted explicitly before scoring (reviewer condition)",
+  "w1_handling": "W1 multi-position redesigns NOT rankable on the experimental backbone; included in FASTA as generated designs, metrics 'not scored under a validated local protocol (structure-prediction positive control failed)', excluded from shortlist ranking with that reason"
+ }
+}

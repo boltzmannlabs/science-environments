@@ -1,0 +1,143 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_004_lcat_reference_fab_cdrh3_reconstruction",
+  "run_id": "research_update_20261124",
+  "phase": "research",
+  "worker": "monoclonal-benchmark-analyst",
+  "parent_native_run_id": "sa-0-ed1beb00",
+  "native_run_id": "sa-2-c09579d0",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "benchmark/update-20261124-verdict",
+      "claim": "VERDICT: the frozen EP1-EP9 evaluation contract (runs/s3_evalcontract/evalcontract_freeze.json, freeze_version run005-S3-v1, sha256 dbc895eb5fb399940d67cdb840d71c974b12e6b3622f23a36b15308911848045, read in full this session) applies UNCHANGED to the replacement workflows WF-B (agcdr_diff H3-gap input, all-CDR outputs scored on the H3 window with EP8 deviation recording) and WF-C (AbFlow CSP/ddG independent selection on a non-WF-A pool). No endpoint definition, cutoff, scope or evaluator pin changes; no relaxation is needed or permitted. The epitope_abgen exclusion removes a generation lane, not any evaluation semantics: every endpoint (EP1 AAR_H3 19-position IMGT mask, EP2 CAAR at the frozen 6.6 A paper-matched cutoff with contact set computed once from native and held constant per lane, EP3a/b/c as separate labeled RMSD variants, EP4 TMscore merged-Fv, EP5 lDDT all-atom, EP6 DockQ v1-lineage cdrh3-only pseudo-complex with v2 declared UNAVAILABLE and failure=record-and-exclude-never-0, EP7 interface/clash columns, EP8 out-of-mask edit/constraint compliance, EP9 freeze manifest) is generator-agnostic and defined against the held-out native reference, so it binds any replacement lane identically. The only changes are config-level provenance substitutions in the new run configs and new ledger (pool identity, lapsed WF-A-specific payload rules), each documented below; none is an endpoint amendment.",
+      "basis": "interpretation",
+      "sources": [
+        "runs/s3_evalcontract/evalcontract_freeze.json freeze_version run005-S3-v1 (sha256 dbc895eb5fb399940d67cdb840d71c974b12e6b3622f23a36b15308911848045, hashed this session)",
+        "research/monoclonal_benchmark_analyst.research.json findings benchmark/endpoint-table, benchmark/rmsd-discrepancy-resolution, benchmark/freeze-rules (sha256 895f7a54e2f47802b533a3d382966238cc7fe6538f197346b3adab31b5e78de4, re-verified this session)",
+        "alternatives_without_epitope_abgen_20261124/USER_REQUEST.md (sha256 4b17d1ba85354a1c7e713d5484fbd3a945b1a77c6855bf496cef2441d4f4c5ef, verified)",
+        "alternatives_without_epitope_abgen_20261124/issues/exclusion_record.json (sha256 4da314197a46c512272d32bcd47d37b557a57f8c6a8c62b38e90d08edad43435)"
+      ],
+      "uncertainty": "The freeze record's endpoint semantics were authored alongside a WF-A-centric plan; nothing in the freeze text conditions any endpoint on the epitope_abgen generator, but MAIN should record this applicability determination in the new active ledger so the unchanged-contract claim is itself frozen before WF-B/WF-C submissions.",
+      "affected_stages": [
+        "evaluation",
+        "execution",
+        "result_analysis",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN records 'contract applies UNCHANGED, pool substitution at config level' in the run_006/run_007 configs and the new active ledger before any submission."
+    },
+    {
+      "finding_id": "benchmark/update-20261124-decision6-pool",
+      "claim": "(a) Freeze decision 6 'pool' (epitope_abgen samples_per_task=8 (1-16 bound), AntiBMPNN generation_count=32, seed 20261123 disclosed) is a generator-config provenance pin, not an endpoint definition: no EP1-EP9 value depends on those parameters. Replacing the pool with agcdr_diff num_samples=8 / num_steps=50 plus AntiBMPNN sequence realization on the designed backbones is therefore a CONFIG-LEVEL SUBSTITUTION with unchanged endpoints, not an amendment. Binding conditions for validity: (i) the substitution is recorded prospectively in the run_006 config and new ledger (documented, never silent); (ii) pool provenance is frozen with sha256 identity before native unseal (S4/EP9); (iii) for cross-lane descriptiveness, keep the realization lane size and seed convention explicit (retain AntiBMPNN generation_count=32 and a disclosed non-default seed unless MAIN records a justified change); (iv) comparability columns match on conditioning (WF-B is pose-present/gap input like run_002's antigen-context conditioning family, unlike pose-blind run_001 \u2014 cross-conditioning AAR/CAAR comparisons stay descriptive only, per benchmark/prior-run-comparability-map). For WF-C: its pool provenance changes from WF-A's S4 freeze (which will never exist) to another eligible frozen pool \u2014 per the assignment context most defensibly WF-B's S4 freeze, which is a declared dependency MAIN must satisfy before WF-C executes, not an assumption; if any other pool is selected it needs verified provenance and scientifically valid comparability recorded before use. In all cases pool identity is config provenance; endpoints unchanged.",
+      "basis": "interpretation",
+      "sources": [
+        "runs/s3_evalcontract/evalcontract_freeze.json decision 6_pool (sha256 dbc895eb5fb399940d67cdb840d71c974b12e6b3622f23a36b15308911848045)",
+        "research/antibody_workflow_scientist_v2.research.json findings workflow/run-006-agcdr-diff-gap-input, workflow/run-007-independent-folding-selection, workflow/antibmpnn-window-adapter (sha256 54ab595ad5a654a0b54f2464c9977b81fee250c0b217da7649a6695656e2725d, re-verified this session)",
+        "research/monoclonal_benchmark_analyst.research.json finding benchmark/prior-run-comparability-map (sha256 895f7a54e2f47802b533a3d382966238cc7fe6538f197346b3adab31b5e78de4)",
+        "alternatives_without_epitope_abgen_20261124/USER_REQUEST.md WF-C pool-provenance requirement (sha256 4b17d1ba85354a1c7e713d5484fbd3a945b1a77c6855bf496cef2441d4f4c5ef)"
+      ],
+      "uncertainty": "Whether agcdr_diff accepts a numberable heavy chain with a 19-residue gap, and whether H3-window extraction from all-CDR outputs is cleanly IMGT-mappable, remain unverified (pre-existing WF-B readiness flags, owner MAIN/execution); a rejection there is a valid negative result and does not alter this contract determination.",
+      "affected_stages": [
+        "generation",
+        "sequence_realization",
+        "candidate_freeze",
+        "evaluation"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN pins the replacement pool parameters (agcdr_diff num_samples=8, num_steps=50; AntiBMPNN realization count/seed; WF-C pool = declared WF-B S4 artifact or another verified-provenance pool) in the run_006/run_007 configs and the new active ledger before submission."
+    },
+    {
+      "finding_id": "benchmark/update-20261124-decision3-track-scope",
+      "claim": "(b) CONFIRMED unchanged: freeze decision 3 (Track-H3 only; no multi-CDR sub-track declared; EP3d/EP3e not applicable) continues to govern WF-B even though agcdr_diff regenerates all six CDRs. The pre-declared handling (research_20261123 workflow/run-006 finding, frozen before any submission) stands: WF-B outputs are scored on the H3 window only (EP1/EP2/EP3a-c on IMGT-mapped H3 positions), and EP8 records EVERY non-H3 CDR edit as a declared constraint deviation with the dual-record convention (sequence-level diff plus separate note for framework/CDR coordinate regeneration). EP3d/EP3e and Table-2 comparisons stay NOT-APPLICABLE (out of scope, not failed, never zero) unless MAIN declares a companion multi-CDR sub-track in the config BEFORE the run \u2014 which would be a new prospective track declaration, not a relaxation of Track-H3. Scoring all-CDR outputs on the H3 window is not an endpoint change: EP1-EP3c definitions are unchanged and their denominators/windows are the same 19 IMGT positions; the all-CDR generator only changes what is being measured, and EP8 makes the out-of-window effect explicit rather than silently tolerated.",
+      "basis": "interpretation",
+      "sources": [
+        "runs/s3_evalcontract/evalcontract_freeze.json decision 3_track_scope (sha256 dbc895eb5fb399940d67cdb840d71c974b12e6b3622f23a36b15308911848045)",
+        "research/antibody_workflow_scientist_v2.research.json finding workflow/run-006-agcdr-diff-gap-input pre-declared all-CDR handling (sha256 54ab595ad5a654a0b54f2464c9977b81fee250c0b217da7649a6695656e2725d)",
+        "research/monoclonal_benchmark_analyst.research.json findings benchmark/endpoint-table (EP3d/EP3e multi-CDR-track-only rule, EP8 constraint compliance) and benchmark/expected-missing-list NOT-APPLICABLE category (sha256 895f7a54e2f47802b533a3d382966238cc7fe6538f197346b3adab31b5e78de4)"
+      ],
+      "uncertainty": "Per-CDR edit magnitude is recorded only through EP8 deviation entries; no numeric non-H3 endpoint exists in the frozen contract, and none may be added post-hoc without a prospective amendment.",
+      "affected_stages": [
+        "evaluation",
+        "result_analysis",
+        "result_review"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN carries the pre-declared H3-window scoring + EP8 deviation recording verbatim into the run_006 config; any multi-CDR sub-track must be declared in the config before that run starts."
+    },
+    {
+      "finding_id": "benchmark/update-20261124-decision7-maxtokens-lapse",
+      "claim": "(c) CONFIRMED: freeze decision 7 (max_tokens=416 contract max with the pre-declared crop-fallback rule) lapses with the epitope_abgen exclusion. The parameter bound (32-416, default 384) is specific to the epitope_abgen endpoint in the pinned plugin module protein-target-aware-antibody.md; the agcdr_diff request schema carries num_samples/num_steps and no max_tokens parameter, and WF-C is local with no token budget. No replacement lane inherits the rule, and no endpoint depends on it. Record the lapse explicitly in the new active ledger so the frozen decision list is reconciled: decisions 6 and 7 were WF-A payload pins; 6 is substituted at config level (see benchmark/update-20261124-decision6-pool), 7 simply expires. If any future tool with an output-size bound is introduced, a fresh decision must be recorded prospectively; the lapsed rule must not be silently re-applied to a different tool.",
+      "basis": "interpretation",
+      "sources": [
+        "runs/s3_evalcontract/evalcontract_freeze.json decision 7_max_tokens (sha256 dbc895eb5fb399940d67cdb840d71c974b12e6b3622f23a36b15308911848045)",
+        "research/antibody_workflow_scientist_v2.research.json findings workflow/max-tokens-budget-risk (epitope_abgen-specific bound) and workflow/run-006-agcdr-diff-gap-input (agcdr_diff schema: antibody_pdb_path/antigen_pdb_path/num_samples/num_steps) (sha256 54ab595ad5a654a0b54f2464c9977b81fee250c0b217da7649a6695656e2725d)"
+      ],
+      "uncertainty": "Derived from the research records' quotations of the pinned plugin module (sha256 753ca5a4deb0ec34a475b1680b0189c72acde3882bf6d3e843c74d5d0e7718af); the module file itself was not re-read this session \u2014 no read grant for it was exercised, and nothing in this determination depends on re-verifying its bytes.",
+      "affected_stages": [
+        "preflight",
+        "generation"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN notes decision-7 expiry in the new active ledger's contract-reconciliation entry for the replacement workflows."
+    },
+    {
+      "finding_id": "benchmark/update-20261124-decision5-epitope",
+      "claim": "(d) SPLIT DETERMINATION on decision 5 (31 residues A:39-A:74,A:115,A:117 at 10.0 A masked proximity, runs/s2_epitope/epitope_masked_proximity.json sha256 6921046f8b4b44374e35be89c869aeba58fa019ab6b603f5f977f7fc4853d380, re-hashed this session): as a PAYLOAD REQUIREMENT it lapses for WF-B, because the agcdr_diff request schema (antibody_pdb_path/antigen_pdb_path/num_samples/num_steps) takes no epitope_residues field \u2014 the full masked antibody + antigen in the same frame is the conditioning; as FROZEN EVIDENCE it remains valid and retains two roles: (i) provenance record for epitope-context derivations computed from the MASKED input only (non-leaking by construction \u2014 the H3 window contributes nothing), which stays the only permissible epitope source should any epitope-conditioned tool be used later (native-derived contact sets remain PROHIBITED as derivation input); (ii) declared context for interpreting EP2 CAAR contact-set geography. It is NOT re-derived and NOT recomputed post-unseal. WF-C needs no epitope payload at all (local folding of frozen candidates in antigen context).",
+      "basis": "artifact_observed",
+      "sources": [
+        "runs/s2_epitope/epitope_masked_proximity.json (sha256 6921046f8b4b44374e35be89c869aeba58fa019ab6b603f5f977f7fc4853d380, hashed this session; derivation from masked input sha cd5ddffc..., cutoff 10.0 A, 31 residues)",
+        "runs/s3_evalcontract/evalcontract_freeze.json decision 5_epitope (sha256 dbc895eb5fb399940d67cdb840d71c974b12e6b3622f23a36b15308911848045)",
+        "research/antibody_workflow_scientist_v2.research.json findings workflow/run-006-agcdr-diff-gap-input (agcdr_diff schema) and workflow/epitope-residues-nonleaking-derivation (masked-input-only rule) (sha256 54ab595ad5a654a0b54f2464c9977b81fee250c0b217da7649a6695656e2725d)"
+      ],
+      "uncertainty": "Same plugin-module quotation basis as the decision-7 finding; the s2 artifact itself was directly re-hashed and its derivation rule confirms no native-H3 information content.",
+      "affected_stages": [
+        "generation",
+        "preflight",
+        "evaluation"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN records in the run_006 config that no epitope payload is supplied to agcdr_diff and cites the frozen s2 artifact as retained non-leaking epitope evidence."
+    },
+    {
+      "finding_id": "benchmark/update-20261124-evaluators-and-bands",
+      "claim": "(e)+(f) CONFIRMED unchanged. Evaluator freezes remain valid for the replacement lanes because none of the frozen artifacts encodes epitope_abgen: the EP3b script (sha 0ee4ec57...), TMscore binary (6564b468...), DockQ.py v1 (c89dd07e...), lddt 2.2 (e693b00c...), abflow repo commit df39b478800e5117d4e58cd08b714755ec3d6ad2 (which pins BOTH the evaluator lineage and WF-C's CSP/ddG checkpoints) and reference dataset_5bv7.pdb (bfaa5a0e...) are generator-agnostic measurement instruments defined against the native reference. One provenance note, not an amendment: the EP3b script's frozen PATH sits under .../run_005_epitope_abgen_antibmpnn_h3/code/ \u2014 a directory name, not a dependency; MAIN should re-pin the SAME content by sha256 under the new active root (or reference the existing path verbatim) and record that relocation note in the new ledger before WF-B/WF-C evaluation. Comparability bands vs run_001..run_004 remain valid under the prior comparability map rules, all re-verified this session: WF-B's Track-H3 columns are comparable to run_001/run_002 only as same-variant same-cutoff same-conditioning columns (prior 5.0 A CAAR values vs fresh 6.6 A remain NOT comparable without recomputation; run_002's pose-conditioned H3 RMSD compares only to an equivalent pose-conditioned measurement); run_003 stays sequence-recovery-only; run_004 stays multi-CDR-track-only. For WF-C: EP values of re-ranked candidates are unchanged by re-ranking (same candidates, same EP definitions), but the selection-strategy comparison (generator-confidence order vs independent-fold order) must name the pool identity actually used; cross-pool rank-agreement or selected-subset comparisons are invalid unless pool identity matches, and WF-C's ddG column stays an auxiliary predicted value never averaged with EP scores. No threshold, cutoff, alignment or selection rule is relaxed.",
+      "basis": "artifact_observed",
+      "sources": [
+        "runs/s3_evalcontract/evalcontract_freeze.json decision 8_evaluator_freeze paths+sha256 and decision 1_CAAR_cutoff (sha256 dbc895eb5fb399940d67cdb840d71c974b12e6b3622f23a36b15308911848045)",
+        "research/monoclonal_benchmark_analyst.research.json findings benchmark/prior-run-comparability-map, benchmark/aggregates-not-case-values (sha256 895f7a54e2f47802b533a3d382966238cc7fe6538f197346b3adab31b5e78de4, re-verified this session)",
+        "research/antibody_workflow_scientist_v2.research.json finding workflow/run-007-independent-folding-selection (checkpoints e079d3cf.../71f09920... at commit df39b478..., ddG kept separate from EP scores) (sha256 54ab595ad5a654a0b54f2464c9977b81fee250c0b217da7649a6695656e2725d)"
+      ],
+      "uncertainty": "Evaluator binary files were not re-hashed this session (frozen sha256 values in the freeze record are the contract; re-verification at evaluation time remains MAIN's run-time duty per the freeze text). No comparability band depends on the excluded generator.",
+      "affected_stages": [
+        "evaluation",
+        "result_analysis",
+        "result_review",
+        "reporting"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN re-pins the frozen evaluator set by sha256 in the new active root's evaluation config (recording the EP3b script relocation note), then evaluates WF-B/WF-C under the unchanged bands with pool identity named in every WF-C comparison."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "research/monoclonal_benchmark_analyst.research_update_20261124.json",
+      "sha256": "a91550cd48ec7848e230f45461aa02f7acfc4f18e152a81d5f0f5d12fd41b2b7"
+    },
+    {
+      "path": "research/ledger_import_packets/sa-2-c09579d0.audit.json",
+      "sha256": "0fd3472e7f3c3c636250321a341fa49aae39f0f699ce5f155ff4ef23e18ef3b1"
+    }
+  ],
+  "child_returns": [],
+  "blockers": [],
+  "next_action": "MAIN records the config-level substitutions in the run_006/run_007 configs and the new active ledger before submission \u2014 pool = agcdr_diff num_samples=8/num_steps=50 (+ AntiBMPNN realization count/seed, generation_count=32 retained for lane-size descriptiveness), WF-C pool dependency = WF-B S4 freeze (or another verified-provenance pool), decision-7 max_tokens rule expired, no epitope payload for agcdr_diff with the s2 masked-proximity artifact retained as non-leaking evidence, EP3b script re-pinned by unchanged sha256 \u2014 then executes WF-B/WF-C end to end under the UNCHANGED EP1-EP9 contract with EP3d/EP3e not-applicable, EP8 recording every non-H3 CDR edit, and prior-band comparability rules enforced (no cutoff or threshold relaxation)."
+}

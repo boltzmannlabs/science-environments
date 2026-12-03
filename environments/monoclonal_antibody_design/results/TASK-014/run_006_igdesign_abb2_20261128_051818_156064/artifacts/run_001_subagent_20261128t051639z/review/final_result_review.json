@@ -1,0 +1,152 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_014_fxi_igdesign_cdr_redesign",
+  "run_id": "run_001_subagent_20261128T051639Z",
+  "phase": "result_review",
+  "worker": "monoclonal-evidence-reviewer-v2",
+  "native_run_id": "sa-0-02a7f2bc",
+  "review_utc": "2026-11-28T15:10:00Z",
+  "scope": "Independent final result review; read-only. No model execution, resubmit, cancel or poll. No source/result/input edits. Sole write: this artifact.",
+  "verdict": "accept_with_notes",
+  "unresolved_required": [],
+  "items": [
+    {
+      "item": 1,
+      "name": "Frozen input sha256 verification",
+      "status": "pass",
+      "evidence": "All 14 contract-frozen inputs and all 11 final_manifest.json files independently re-hashed with sha256 and matched byte-for-byte. repair_packet.json and verified-original-five-returns.json verified outside task root.",
+      "hashes": {
+        "repair_packet.json": "e65996aaac0bd87bd0cdb68edd44d2b1545b9c344dcfac7c9284386e1f827ba5",
+        "verified-original-five-returns.json": "a57a8d28fe61fde5eaf2c9d47e135ef17226f7181cb6b22f71ed7d87e3a6383e",
+        "execution/G1_freeze_abb3_local.json": "f0f6286c9a8927be5dc2389a958c5374aee883180c459774b27a7ebbbfc79fd2",
+        "inputs/execution_records/boltz2_doc_ids.json": "5dc5ebef2783ddb2d0fc9712f58ba2798c30f6bd90ceb4e2b4b024d679f3983b",
+        "results/aar_metrics.json": "81d2ca22efba141990a8e7b1047dc819851bc0f5283dde01de181951aff17da1",
+        "results/fxi_results/benchmark_comparison.csv": "16de1a6b4696daac9b3c03accf65299fc88fd91533841183b7daba24ee7e44fd",
+        "results/fxi_results/designed_sequences.fasta": "d72e2f6506d955444b5e6298a8120c04b10c4d2c51275808c8342ea6906412ed",
+        "results/fxi_results/metrics.json": "84271057f42ed8a748cf25755b6621a30ad1f8349b8ddf7ca337f8e389714e77",
+        "results/fxi_results/report.md": "e8e40e386510c89fd44b9a0432695ed2d025d0203e564d573046957d841627ac",
+        "results/fxi_results/shortlist.csv": "f9b6adea1031e28382046c73e364e7c89c7d5858b3ea735c20ae602cad8d07a7",
+        "results/panel.json": "3025865a983853991bb05e6cb9e04ccd55b936f14ff08cb975e45d9f2c081b19",
+        "results/qc_results.json": "216bb20644647d8e0da9bf0b719afc94ed2c2f4bf4019b723cf8a5ee403b00ea",
+        "results/scrmsd_abb3_local.json": "a11fdd5b8e2d0eaa6eb3defa8d7a519c4608894bb1a3bbb250d7cdf86b94e50a",
+        "review/final_manifest.json": "08985a3d7ce5886ec3b32d01dd5564c0eebecb50dfcedba25e698a8243189d4d"
+      }
+    },
+    {
+      "item": 2,
+      "name": "Stage-specific AAR (one-shot and best-of-100, not pooled global max)",
+      "status": "pass",
+      "evidence": "results/aar_metrics.json reports four distinct stage values matching final_manifest.scope_corrections exactly; each has explicit n_samples/seed. Independent recomputation from results/panel.json CDR strings (HCDR3 denom 13, HCDR123 joint denom 29) reproduced all reported values to 1e-12. Values are NOT a pooled global max (global best-of-100 max would be 0.8461538461538461 for both scopes).",
+      "values": {
+        "A3_1": {
+          "value": 0.6923076923076923,
+          "source": "hcdr3_1shot.one_shot.overall_aar",
+          "n_samples": 1,
+          "seed": 0
+        },
+        "A3_100": {
+          "value": 0.8461538461538461,
+          "source": "hcdr3_best100.best_of_n.overall_aar",
+          "n_samples": 100,
+          "seed": 1
+        },
+        "A123_1": {
+          "value": 0.7241379310344828,
+          "source": "hcdr123_1shot.one_shot.overall_aar",
+          "n_samples": 1,
+          "seed": 0
+        },
+        "A123_100": {
+          "value": 0.7931034482758621,
+          "source": "hcdr123_best100.best_of_n.overall_aar",
+          "n_samples": 100,
+          "seed": 1
+        }
+      },
+      "paths": [
+        "results/aar_metrics.json",
+        "review/final_manifest.json",
+        "results/panel.json",
+        "results/fxi_results/metrics.json"
+      ]
+    },
+    {
+      "item": 3,
+      "name": "Metric definitions, units and scopes in metrics.json and benchmark_comparison.csv",
+      "status": "pass",
+      "evidence": "metrics.json declares scrmsd protocol atoms=CA, units=angstrom, alignment=single global Kabsch on 198 framework CA (VH non-CDR + all VL), no regional refit, lengths VH120/VL107/Fv227/framework198. value_class separates aar=executed_computed, scrmsd=executed_computed(ABB3-local), published_reference=source_reported, boltz2=unavailable. benchmark_comparison.csv has 88 rows with units {angstrom, fraction 0-1}, value_classes {executed_computed, source_reported, unavailable}, sampling_rules separating 1-shot/best-of-100/best-of-20/published controls, and comparator_labels {matched, non_comparable, unavailable}. All four stage rows carry matched comparator with explicit sampling budget.",
+      "paths": [
+        "results/fxi_results/metrics.json",
+        "results/fxi_results/benchmark_comparison.csv"
+      ],
+      "hashes": {
+        "results/fxi_results/metrics.json": "84271057f42ed8a748cf25755b6621a30ad1f8349b8ddf7ca337f8e389714e77",
+        "results/fxi_results/benchmark_comparison.csv": "16de1a6b4696daac9b3c03accf65299fc88fd91533841183b7daba24ee7e44fd"
+      }
+    },
+    {
+      "item": 4,
+      "name": "ABB3-local scRMSD self-check, echo, 198-CA fit, five CDR regions, predictor label",
+      "status": "pass",
+      "evidence": "self_check hcdr1/hcdr2/hcdr3/hcdr123/fv all 0.0 A. 15/15 sequence echoes in results/raw/abb3_sequence_echo.json all vh_match=true, VH=120, VL=107, VL identical to panel. Protocol uses single global Kabsch on 198 framework CA, five separate regions (hcdr1,hcdr2,hcdr3,hcdr123,fv). Label='ABB3-local computed scRMSD', value_class=executed_computed; non_comparable list explicitly includes published ABB2/ABB3/ABB3-LM/ESMFold, pending Boltz2 jobs, 6HHC crystal. metrics.json caveat states it is NOT Boltz2 and NOT paper-equivalent. Checkpoint sha256 421aa6c5... verified against on-disk checkpoint. Native control t014sub_reference: self scRMSD 0.0 A, AAR 1.0, n_substitutions 0.",
+      "paths": [
+        "results/scrmsd_abb3_local.json",
+        "results/raw/abb3_sequence_echo.json",
+        "results/fxi_results/metrics.json",
+        "execution/G1_freeze_abb3_local.json"
+      ],
+      "hashes": {
+        "results/scrmsd_abb3_local.json": "a11fdd5b8e2d0eaa6eb3defa8d7a519c4608894bb1a3bbb250d7cdf86b94e50a",
+        "abb3_checkpoint": "421aa6c52a5152f781b35007411985146fb520a90286a955161cb8e50584d615"
+      }
+    },
+    {
+      "item": 5,
+      "name": "Published reference rows source_reported/non_comparable; Boltz2 accepted/unknown",
+      "status": "pass",
+      "evidence": "All 5 published scRMSD reference rows are value_class=source_reported with comparator_label=non_comparable (ABB2 predictor, note 'predictor/ensemble/reference/fit differ; context only'). The 6th source_reported row is the AAR metric-definition row (comparator_label=unavailable: 'no per-case AAR published'), correctly labeled and not presented as a numeric comparator. Single unavailable row is Boltz2 (predictor=Boltz2, '15 jobs accepted/unknown after service pending; no results; no resubmit'). metrics.json boltz2_pending status=accepted_unknown, n_jobs=15, 15 doc_ids; no Boltz2 structural values present.",
+      "paths": [
+        "results/fxi_results/benchmark_comparison.csv",
+        "results/fxi_results/metrics.json",
+        "inputs/execution_records/boltz2_doc_ids.json"
+      ]
+    },
+    {
+      "item": 6,
+      "name": "results/fxi_results symlink alias with same files",
+      "status": "pass",
+      "evidence": "Task-root-level symlink ./fxi_results -> results/fxi_results confirmed by readlink. All 5 files in results/fxi_results independently re-hashed through the alias and matched byte-for-byte.",
+      "paths": [
+        "results/fxi_results/",
+        "fxi_results/"
+      ],
+      "hashes": {
+        "benchmark_comparison.csv": "16de1a6b4696daac9b3c03accf65299fc88fd91533841183b7daba24ee7e44fd",
+        "designed_sequences.fasta": "d72e2f6506d955444b5e6298a8120c04b10c4d2c51275808c8342ea6906412ed",
+        "metrics.json": "84271057f42ed8a748cf25755b6621a30ad1f8349b8ddf7ca337f8e389714e77",
+        "report.md": "e8e40e386510c89fd44b9a0432695ed2d025d0203e564d573046957d841627ac",
+        "shortlist.csv": "f9b6adea1031e28382046c73e364e7c89c7d5858b3ea735c20ae602cad8d07a7"
+      }
+    },
+    {
+      "item": 7,
+      "name": "Shortlist dedup, changes from reference, exclusion reasons, native control",
+      "status": "pass",
+      "evidence": "shortlist.csv has 15 rows with 15 unique candidate_ids (no duplicates); ranks 1-14 plus native-control rank 0. Each candidate row lists explicit changes_from_reference; all sequence_hashes match results/panel.json (0 mismatches); fv_scRMSD ascending by rank (correct ABB3-local whole-Fv ordering); inclusion_reason present on all rows; exclusion_reason column present (candidates have empty exclusion, appropriate since all are included eligible panel members). Native-control row t014sub_reference has AAR=1.0, n_substitutions=0, all scRMSD=0.0 and is kept for transparency. 15-member panel = 1 native control + 14 distinct candidates.",
+      "paths": [
+        "results/fxi_results/shortlist.csv",
+        "results/panel.json"
+      ],
+      "hashes": {
+        "results/fxi_results/shortlist.csv": "f9b6adea1031e28382046c73e364e7c89c7d5858b3ea735c20ae602cad8d07a7",
+        "results/panel.json": "3025865a983853991bb05e6cb9e04ccd55b936f14ff08cb975e45d9f2c081b19"
+      }
+    }
+  ],
+  "notes": [
+    "All seven verification items pass. Verdict accept_with_notes rather than pass solely because the executed endpoint is deliberately scoped: ABB3-local scRMSD is explicitly non-comparable to published ABB2/ABB3/ESMFold values and to pending Boltz2; 15 Boltz2 jobs remain accepted/unknown with no structural values in this bundle. These are correctly and transparently caveated, not defects, and are NOT unresolved_required.",
+    "No independent scientific measurement was made by this reviewer; all values were re-read and re-hashed from native artifacts. Predictions/computed values are reported as such; no affinity, interface or functional claim is made.",
+    "No resubmit/cancel/poll of remote Boltz2 jobs was performed by this reviewer; their accepted/unknown status is preserved.",
+    "This review artifact cannot contain its own sha256; its digest is reported in the native handoff delivery."
+  ]
+}

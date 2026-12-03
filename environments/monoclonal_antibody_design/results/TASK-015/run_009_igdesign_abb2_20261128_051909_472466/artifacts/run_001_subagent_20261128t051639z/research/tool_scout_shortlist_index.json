@@ -1,0 +1,1015 @@
+{
+  "purpose": "Indexed tool coverage for task_015_il36r_igdesign_cdr_redesign; discovery only, no tool invocation.",
+  "catalog_sha256": "8c19f2a6564e9799649a0b0c24416e2e834dc346c5447899b1d819d6da068a02",
+  "catalog_tool_count": 130,
+  "selected": {
+    "IgDesign_local": {
+      "operation": "reference-backbone-conditioned HCDR3/HCDR123 inverse-fold masked reconstruction",
+      "exact_callable": "python /home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/src/task_015_il36r_igdesign_cdr_redesign/run_001_igdesign_hcdr3_native_reconstruction/code/run_igdesign.py --config <yaml>",
+      "platform_job_name_catalog": "igdesign",
+      "platform_wire_job_name": "igdesign",
+      "access": "local conda env + pinned repo + checkpoints verified present; executed by MAIN only",
+      "input_fit": "6u6u.pdb chains H/L/R; 0-based HCDR1 25-32, HCDR2 50-57, HCDR3 96-107; condition_on_light_chain=true, condition_on_antigen=true, seed 0; regions hcdr3 only / hcdr1+hcdr2+hcdr3",
+      "output": "CSV of sampled CDRs + ce_loss_independent_<cdr>; CE ascending selection",
+      "alternative": "platform job igdesign (wire igdesign, payload field experimentData) \u2014 schema in canonical catalog; requires boltzmann:tools module contract + platform authorization",
+      "readiness": "verified-for-inputs (files/paths/contracts present; no scout execution)"
+    },
+    "AntiBMPNN": {
+      "operation": "fixed-backbone sequence redesign of masked heavy CDRs with native VL",
+      "exact_callable": "boltzmann_submit(job_name='AntiBMPNN', experiment_data={...}) via connector helpers; wire job name AntiBMPNN, payload field experimentData",
+      "platform_job_name_catalog": "AntiBMPNN",
+      "schema_fields": [
+        "input_path (pdb/zip)",
+        "chains_to_design (e.g. ['H'])",
+        "residue_positions_to_design ({'H':'97-108'})",
+        "generation_count (1..10000)"
+      ],
+      "mask_fit": "HCDR3-only H:97-108; HCDR123 H:26-33,51-58,97-108 (1-based full 221-aa H chain); omit/{} = full chain (must NOT be used)",
+      "output": "archive of designed sequence records; score is negative log likelihood (lower preferred)",
+      "same_objective_alternative": "CDR_Generator (wire CDR_Generator) replaces one HCDR via EvoDiff but is NOT antigen-conditioned and cannot co-design HCDR123; incompatibility for frozen intent",
+      "readiness": "available-unverified (contract documented; platform service state not probed; MAIN owns execution)"
+    },
+    "Boltz2": {
+      "operation": "predictor-specific per-region and whole-Fv structural consistency (scRMSD)",
+      "exact_callable": "boltzmann_submit(job_name='Boltz2', experiment_data={Protein_Sequences:[...], ...})",
+      "platform_job_name_catalog": "Boltz2",
+      "schema_fields": [
+        "Protein_Sequences[]",
+        "DNA_Sequences[]",
+        "RNA_Sequences[]",
+        "SMILES[]"
+      ],
+      "adapter": "analyze_boltz2.py: backbone N/CA/C/O; single Kabsch fit on VH+VL framework excluding VH CDRs and VL 24-34/50-56/89-97; per-region RMSD in A vs experimental 6u6u Fv; pLDDT from B-factor",
+      "control": "unmodified reference scored in same panel; prior 13-member panel, 1 invalid excluded and corrected resubmission documented",
+      "same_objective_alternative": "local boltz package/CLI (open-source tier, not installed as a granted tool); would require installation approval and separate matched-control validation",
+      "readiness": "available-unverified for new jobs; verified-for-inputs protocol from prior artifacts"
+    },
+    "Antibody_Numbering": {
+      "operation": "annotate VH/VL numbering in Kabat/Chothia/Aho/IMGT",
+      "exact_callable": "boltzmann_submit(job_name='Antibody_Numbering', ...)",
+      "schema_fields": [
+        "dataPath CSV with Heavy_chain/Light_chain",
+        "property_name='AbNumber'",
+        "scheme"
+      ],
+      "fit": "supports CDR-boundary verification; task CDR masks were already ANARCI/SEQRES verified in task brief",
+      "readiness": "available-unverified; optional, not required to proceed"
+    },
+    "Antibody_Prediction": {
+      "operation": "developability/sequence quality (thermal stability, solubility, CDR annotation)",
+      "exact_callable": "boltzmann_submit(job_name='Antibody_Prediction', ...)",
+      "schema_fields": [
+        "dataPath CSV Heavy_chain/Light_chain",
+        "property_name array of Thermal_Stability_Protbert|Thermal_Stability_ESM|Solubility_ESM|CDR_Prediction",
+        "scheme when CDR_Prediction"
+      ],
+      "fit": "secondary developability only; NOT sequence validity, AAR or scRMSD",
+      "readiness": "available-unverified; conditional alternative"
+    },
+    "local_deterministic_evaluation": {
+      "operation": "sequence validity (edits confined to declared mask) + per-CDR native amino-acid recovery (1-shot and best-of-100 separately)",
+      "exact_callable": "plain Python over supplied CSV/FASTA; no model inference",
+      "input_fit": "native HCDR1 GYSFTSSW / HCDR2 INPGNVRT / HCDR3 TVVFYGEPYFPY; evaluated 0-based HCDR1 25-32, HCDR2 50-57, HCDR3 96-107; denominator excludes protected framework and VL",
+      "readiness": "verified-for-inputs; no Boltzmann job for AAR/mask validity found in 130-tool catalog"
+    },
+    "not_task_matched": {
+      "pxdesignpipeline/pxdesigninfer": "de novo binder design from mmCIF target + binder_length; not fixed-backbone heavy-CDR reconstruction of a supplied VH/VL pair",
+      "ppiflowantibody/agcdr_diff": "CDR backbone generation, not sequence redesign on supplied backbone; requires separate inverse folding",
+      "boltzgen": "generates antibody designs de novo from protocol/file_path/sequence_len; no masked native reconstruction control",
+      "CDR_Generator": "single CDR replacement, sequence-only, no antigen conditioning; not matched for HCDR123 + antigen-conditioned frozen intent",
+      "ipsae-protein/tm_align": "interface confidence / global alignment; different scoring definition from benchmark per-region framework-aligned scRMSD; would need new matched controls"
+    }
+  },
+  "all_catalog_tools_index": [
+    {
+      "key": "AntiBMPNN",
+      "job_name": "AntiBMPNN",
+      "module": "protein-target-aware-antibody",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Antibody_Backbone_to_Sequence_Generation",
+      "job_name": "Antibody_Backbone_to_Sequence_Generation",
+      "module": "protein-antibody-generation",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Antibody_Numbering",
+      "job_name": "Antibody_Numbering",
+      "module": "protein-toolbox",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Antibody_Prediction",
+      "job_name": "Antibody_Prediction",
+      "module": "protein-property-prediction",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "BE_bystander_prediction",
+      "job_name": "BE_bystander_prediction",
+      "module": "rna-grna-design",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "BE_efficacy_pred",
+      "job_name": "BE_efficacy_pred",
+      "module": "rna-grna-design",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Backbone_Generation",
+      "job_name": "Backbone_Generation",
+      "module": "protein-antibody-generation",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Binding_Site_Prediction",
+      "job_name": "Binding_Site_Prediction",
+      "module": "small-molecule-toolbox",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "BiomambaRna",
+      "job_name": "BiomambaRna",
+      "module": "rna-generation",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Boltz2",
+      "job_name": "Boltz2",
+      "module": "protein-structure-prediction",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Butina_Clustering",
+      "job_name": "Butina_Clustering",
+      "module": "small-molecule-screening",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "CDR_Generator",
+      "job_name": "CDR_Generator",
+      "module": "protein-antibody-generation",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Cat_Pred",
+      "job_name": "Cat_Pred",
+      "module": "protein-toolbox",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Catalytic_Geometry",
+      "job_name": "Catalytic_Geometry",
+      "module": "protein-toolbox",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "CircRNA",
+      "job_name": "CircRNA",
+      "module": "rna-circrna",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "CircRNAEvaluate",
+      "job_name": "CircRNAEvaluate",
+      "module": "rna-circrna",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Clean",
+      "job_name": "Clean",
+      "module": "protein-toolbox",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "CodonRLBERT",
+      "job_name": "CodonRLBERT",
+      "module": "rna-translation-codon",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "CodonRLBERTPropPred",
+      "job_name": "CodonRLBERTPropPred",
+      "module": "rna-property-prediction",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Custom_Property_Model_Automl",
+      "job_name": "Custom_Property_Model_Automl",
+      "module": "small-molecule-qspr",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Custom_Property_Model_DL",
+      "job_name": "Custom_Property_Model_DL",
+      "module": "small-molecule-qspr",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Diffdock",
+      "job_name": "Diffdock",
+      "module": "small-molecule-toolbox",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Enzyme_RFD3",
+      "job_name": "Enzyme_RFD3",
+      "module": "protein-enzyme-generation",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Enzymes",
+      "job_name": "Enzymes",
+      "module": "protein-property-prediction",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Evobind",
+      "job_name": "Evobind",
+      "module": "protein-peptide-generation",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Fragment_Based_Optimization",
+      "job_name": "Fragment_Based_Optimization",
+      "module": "small-molecule-optimization",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Function_Based_Enzyme_Generation",
+      "job_name": "Function_Based_Enzyme_Generation",
+      "module": "protein-enzyme-generation",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Genzyme_Generation",
+      "job_name": "Genzyme_Generation",
+      "module": "protein-enzyme-generation",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Geometry_Optimization",
+      "job_name": "Geometry_Optimization",
+      "module": "quantum-chemistry",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Insilico_Directed_Evolution",
+      "job_name": "Insilico_Directed_Evolution",
+      "module": "protein-optimization",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "K_Means_Clustering",
+      "job_name": "K_Means_Clustering",
+      "module": "small-molecule-screening",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Lead_Generation_Augmented",
+      "job_name": "Lead_Generation_Augmented",
+      "module": "small-molecule-optimization",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Lead_Generation_Graph_GA",
+      "job_name": "Lead_Generation_Graph_GA",
+      "module": "small-molecule-optimization",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Lead_Generation_Mars_Plus",
+      "job_name": "Lead_Generation_Mars_Plus",
+      "module": "small-molecule-optimization",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Lead_Generation_Reinvent",
+      "job_name": "Lead_Generation_Reinvent",
+      "module": "small-molecule-optimization",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Lead_Optimization_Mcts",
+      "job_name": "Lead_Optimization_Mcts",
+      "module": "small-molecule-optimization",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Ligand_MPNN",
+      "job_name": "Ligand_MPNN",
+      "module": "protein-toolbox",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "MDS_Gromacs",
+      "job_name": "MDS_Gromacs",
+      "module": "molecular-dynamics",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "MDS_openMM",
+      "job_name": "MDS_openMM",
+      "module": "molecular-dynamics",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "MegaDock",
+      "job_name": "MegaDock",
+      "module": "protein-docking",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Mol_Probity",
+      "job_name": "Mol_Probity",
+      "module": "protein-toolbox",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Molecule_Enumeration",
+      "job_name": "Molecule_Enumeration",
+      "module": "small-molecule-enumeration",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Motiff_Scaffolding",
+      "job_name": "Motiff_Scaffolding",
+      "module": "protein-toolbox",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Multimer_Structure_Prediction",
+      "job_name": "Multimer_Structure_Prediction",
+      "module": "protein-structure-prediction",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Netsolp",
+      "job_name": "Netsolp",
+      "module": "protein-toolbox",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Novelty",
+      "job_name": "Novelty",
+      "module": "small-molecule-screening",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Pep_Patch",
+      "job_name": "Pep_Patch",
+      "module": "protein-toolbox",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Peptide_Property_Prediction",
+      "job_name": "Peptide_Property_Prediction",
+      "module": "protein-property-prediction",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Pharmacophore_Based_Generator",
+      "job_name": "Pharmacophore_Based_Generator",
+      "module": "small-molecule-pharmacophore-generation",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Pharmacophore_Hypothesis",
+      "job_name": "Pharmacophore_Hypothesis",
+      "module": "small-molecule-pharmacophore-generation",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Pharmacophore_Screening",
+      "job_name": "Pharmacophore_Screening",
+      "module": "small-molecule-screening",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Placer",
+      "job_name": "Placer",
+      "module": "protein-docking",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Prodigy",
+      "job_name": "Prodigy",
+      "module": "protein-toolbox",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Property_Prediction",
+      "job_name": "Property_Prediction",
+      "module": "small-molecule-qspr",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Protein_Structure_Prediction",
+      "job_name": "Protein_Structure_Prediction",
+      "module": "protein-structure-prediction",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "QSPR_Screening",
+      "job_name": "QSPR_Screening",
+      "module": "small-molecule-screening",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "RC_Plot",
+      "job_name": "RC_Plot",
+      "module": "protein-toolbox",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "RNA_Translation",
+      "job_name": "RNA_Translation",
+      "module": "rna-translation-codon",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Random_Antibody_Generation",
+      "job_name": "Random_Antibody_Generation",
+      "module": "protein-antibody-generation",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Random_Controlled_Mutagenesis",
+      "job_name": "Random_Controlled_Mutagenesis",
+      "module": "protein-optimization",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Random_based_generation_Inference_transvaegen",
+      "job_name": "Random_based_generation_Inference_transvaegen",
+      "module": "small-molecule-random-generation",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Random_based_generation_nontrans",
+      "job_name": "Random_based_generation_nontrans",
+      "module": "small-molecule-random-generation",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Random_based_generation_training",
+      "job_name": "Random_based_generation_training",
+      "module": "small-molecule-random-generation",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Reactivity_Descriptors_Combined",
+      "job_name": "Reactivity_Descriptors_Combined",
+      "module": "quantum-chemistry",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Rna_Inter_Pred",
+      "job_name": "Rna_Inter_Pred",
+      "module": "rna-binding",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Sequence_based_peptide_generation",
+      "job_name": "Sequence_based_peptide_generation",
+      "module": "protein-peptide-generation",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Similarity_Screening",
+      "job_name": "Similarity_Screening",
+      "module": "small-molecule-screening",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Single_Point_Energy",
+      "job_name": "Single_Point_Energy",
+      "module": "quantum-chemistry",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Solublempnn",
+      "job_name": "Solublempnn",
+      "module": "protein-toolbox",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Structure_Based_Generator",
+      "job_name": "Structure_Based_Generator",
+      "module": "small-molecule-structure-generation",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Structure_based_peptide_generation",
+      "job_name": "Structure_based_peptide_generation",
+      "module": "protein-peptide-generation",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Substructure_Screening",
+      "job_name": "Substructure_Screening",
+      "module": "small-molecule-screening",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "TertiaryFolding",
+      "job_name": "TertiaryFolding",
+      "module": "rna-inverse-fold",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Thermal_MPNN",
+      "job_name": "Thermal_MPNN",
+      "module": "protein-toolbox",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Uncondtional_Sampling",
+      "job_name": "Uncondtional_Sampling",
+      "module": "protein-toolbox",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Vaccines",
+      "job_name": "Vaccines",
+      "module": "protein-property-prediction",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Vina_Flexible_Docking",
+      "job_name": "Vina_Flexible_Docking",
+      "module": "small-molecule-toolbox",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Vina_Score_only_docking",
+      "job_name": "Vina_Score_only_docking",
+      "module": "small-molecule-toolbox",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "Vina_basic_docking",
+      "job_name": "Vina_basic_docking",
+      "module": "small-molecule-toolbox",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "act_seek",
+      "job_name": "act_seek",
+      "module": "protein-optimization",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "agcdr_diff",
+      "job_name": "agcdr_diff",
+      "module": "protein-target-aware-antibody",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "atom_mapping",
+      "job_name": "atom_mapping",
+      "module": "synthetic-forward-reaction",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "boltzgen",
+      "job_name": "boltzgen",
+      "module": "protein-generative-design",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "condition_recommendation",
+      "job_name": "condition_recommendation",
+      "module": "synthetic-forward-reaction",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "crispr_base_editing",
+      "job_name": "crispr_base_editing",
+      "module": "rna-grna-design",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "crispr_fs_score",
+      "job_name": "crispr_fs_score",
+      "module": "rna-grna-design",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "crispr_score",
+      "job_name": "crispr_score",
+      "module": "rna-grna-design",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "cyclic_binder",
+      "job_name": "cyclic_binder",
+      "module": "protein-peptide-generation",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "dataset_creation",
+      "job_name": "dataset_creation",
+      "module": "small-molecule-enumeration",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "deepallo",
+      "job_name": "deepallo",
+      "module": "protein-enzyme-generation",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "enzycontrol",
+      "job_name": "enzycontrol",
+      "module": "protein-enzyme-generation",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "epitope_abgen",
+      "job_name": "epitope_abgen",
+      "module": "protein-target-aware-antibody",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "forward_reaction",
+      "job_name": "forward_reaction",
+      "module": "synthetic-forward-reaction",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "gRNA_design",
+      "job_name": "gRNA_design",
+      "module": "rna-grna-design",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "global_agriculture_properties",
+      "job_name": "global_agriculture_properties",
+      "module": "small-molecule-qspr",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "global_binding_affinity",
+      "job_name": "global_binding_affinity",
+      "module": "small-molecule-qspr",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "global_ic50",
+      "job_name": "global_ic50",
+      "module": "small-molecule-qspr",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "igdesign",
+      "job_name": "igdesign",
+      "module": "protein-toolbox",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "impurity_prediction",
+      "job_name": "impurity_prediction",
+      "module": "synthetic-forward-reaction",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "ipsae-protein",
+      "job_name": "ipsae-protein",
+      "module": "protein-structure-prediction",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "kcat_km",
+      "job_name": "kcat_km",
+      "module": "protein-property-prediction",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "kcatnet",
+      "job_name": "kcatnet",
+      "module": "protein-property-prediction",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "ligand_pharmacophore",
+      "job_name": "ligand_pharmacophore",
+      "module": "small-molecule-pharmacophore-generation",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "peptiverse",
+      "job_name": "peptiverse",
+      "module": "protein-property-prediction",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "ppiflowantibody",
+      "job_name": "ppiflowantibody",
+      "module": "protein-generative-design",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "ppiflowmonomer",
+      "job_name": "ppiflowmonomer",
+      "module": "protein-generative-design",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "ppiflownanobody",
+      "job_name": "ppiflownanobody",
+      "module": "protein-generative-design",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "ppiflowprotein",
+      "job_name": "ppiflowprotein",
+      "module": "protein-generative-design",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "pxdesigninfer",
+      "job_name": "pxdesigninfer",
+      "module": "protein-generative-design",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "pxdesignpipeline",
+      "job_name": "pxdesignpipeline",
+      "module": "protein-generative-design",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "retrosynthesis",
+      "job_name": "retrosynthesis",
+      "module": "synthetic-retrosynthesis",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "rfdiffusion_proteinmpnn",
+      "job_name": "rfdiffusion_proteinmpnn",
+      "module": "protein-target-aware-antibody",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "rna_bind_specificity_pred",
+      "job_name": "rna_bind_specificity_pred",
+      "module": "rna-binding",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "rna_inverse_fold",
+      "job_name": "rna_inverse_fold",
+      "module": "rna-inverse-fold",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "rna_pocket_pred",
+      "job_name": "rna_pocket_pred",
+      "module": "rna-binding",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "rna_property_calculation",
+      "job_name": "rna_property_calculation",
+      "module": "rna-property-prediction",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "rna_property_prediction_incell_stabilty",
+      "job_name": "rna_property_prediction_incell_stabilty",
+      "module": "rna-property-prediction",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "rna_property_prediction_mean_ribosomal_load",
+      "job_name": "rna_property_prediction_mean_ribosomal_load",
+      "module": "rna-property-prediction",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "rna_siRNA_efficacy_pred",
+      "job_name": "rna_siRNA_efficacy_pred",
+      "module": "rna-property-prediction",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "rna_siRNA_gen",
+      "job_name": "rna_siRNA_gen",
+      "module": "rna-generation",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "rna_structure_prediction",
+      "job_name": "rna_structure_prediction",
+      "module": "rna-structure-prediction",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "rnagen_3utr",
+      "job_name": "rnagen_3utr",
+      "module": "rna-generation",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "rnagen_5utr",
+      "job_name": "rnagen_5utr",
+      "module": "rna-generation",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "rnagen_cds",
+      "job_name": "rnagen_cds",
+      "module": "rna-generation",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "rnagen_cds_mrna-gen",
+      "job_name": "rnagen_cds_mrna-gen",
+      "module": "rna-generation",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "sec_struct_pred",
+      "job_name": "sec_struct_pred",
+      "module": "rna-structure-prediction",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "siRNA_obj_pred",
+      "job_name": "siRNA_obj_pred",
+      "module": "rna-property-prediction",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "stability-binding-ddg",
+      "job_name": "stability-binding-ddg",
+      "module": "protein-optimization",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "tm_align",
+      "job_name": "tm_align",
+      "module": "protein-toolbox",
+      "status": "active",
+      "blocked": false
+    },
+    {
+      "key": "transla_score",
+      "job_name": "transla_score",
+      "module": "rna-translation-codon",
+      "status": "active",
+      "blocked": false
+    }
+  ],
+  "access_notes": {
+    "deferred_grants_in_this_session": [
+      "boltzmann_submit",
+      "boltzmann_status",
+      "boltzmann_upload",
+      "boltzmann_download",
+      "boltzmann_fetch_tool_log"
+    ],
+    "no_grant_for": [
+      "boltzmann:tools skill (skill_view denied)",
+      "ToolUniverse discovery connector",
+      "clarify tool",
+      "scientific job catalog via tool_search"
+    ],
+    "tooluniverse_disk_artifacts": [
+      "/home/boltzmann10/.sci/environments/science-tooluniverse/gen-812c282f59a14dcc8dfe6948f9aed76c/venv/bin/tooluniverse",
+      "/home/boltzmann10/Agent-Scientist/skills/research/scientific-literature-search/references/tooluniverse-literature.md"
+    ],
+    "preference_order": "boltzmann -> tooluniverse -> open source; preference is not accuracy or availability evidence"
+  }
+}

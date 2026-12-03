@@ -1,0 +1,208 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_010_chimera_epitope_conditioned_cdr_design",
+  "run_id": "sa-0-7481ed40",
+  "phase": "preflight_review",
+  "worker": "monoclonal-evidence-reviewer-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "REVIEW-0001",
+      "affected_stages": ["preflight_review", "result_analysis", "result_review"],
+      "owner": "monoclonal-evidence-reviewer-v2",
+      "claim": "All four claimed worker-record sha256 digests independently verified from disk with exact match: antigen_researcher_v2_task10.json 607fcd11..., tool_scout_v2_task10.json 406755f2..., benchmark_analyst_task10.json 9ac8ce36..., workflow_scientist_task10.json 9394014d.... Recovery input recovery.json matches f187c633.... No hash mismatch found.",
+      "basis": "artifact_observed",
+      "sources": [
+        "recovery.json",
+        "research_records/antigen_researcher_v2_task10.json",
+        "research_records/tool_scout_v2_task10.json",
+        "research_records/benchmark_analyst_task10.json",
+        "research_records/workflow_scientist_task10.json"
+      ],
+      "uncertainty": "Integrity check only; hash identity does not establish scientific truth of the findings.",
+      "severity": "info",
+      "next_action": "MAIN may rely on transport identity of all four records; no re-hash needed for these files."
+    },
+    {
+      "finding_id": "REVIEW-0002",
+      "affected_stages": ["preflight_review"],
+      "owner": "monoclonal-evidence-reviewer-v2",
+      "claim": "Finding IDs are stable and namespaced by worker/phase (ANTIGEN-1001..1008, SCOUT-0001..0009, BENCH-1001..1008, WORKFLOW-1001..1012); no collisions. Every finding carries sources and uncertainty; all four records set scientific_execution_performed=false. No worker claims scientific completion; all mark completion criterion 2 open and defer execution to MAIN.",
+      "basis": "artifact_observed",
+      "sources": [
+        "research_records/antigen_researcher_v2_task10.json",
+        "research_records/tool_scout_v2_task10.json",
+        "research_records/benchmark_analyst_task10.json",
+        "research_records/workflow_scientist_task10.json"
+      ],
+      "uncertainty": "Structural audit of records only; correctness of individual claims assessed separately below.",
+      "severity": "info",
+      "next_action": "Preserve all original IDs unchanged in MAIN's consolidated ledger and dispositions."
+    },
+    {
+      "finding_id": "REVIEW-0003",
+      "affected_stages": ["WF-A.1", "WF-A.2", "BM10-01", "completion_criterion_1"],
+      "owner": "MAIN",
+      "claim": "Independently confirmed BM10-01 is real: work/build_results_bundle.py lines 70-74 compute design_score from native-reference AAR/CAAR/Fnat/DockQ/epitopeF1/(1+RMSD) and line 95 sorts eligible candidates by it. chimera_cdr_results/shortlist.csv literally labels that column 'model_rank_score' and inclusion 'model-ranked shortlist' although it is reference-derived; 20 of 74 shortlist rows have native-identical H3 and top ranks are native-identical. Presenting this ordering as prospective model selection would be a genuine mislabel.",
+      "basis": "artifact_observed",
+      "sources": [
+        "work/build_results_bundle.py (sha 3505c0fba381a52d7f24e77220b516660c3a9e4a6d60b67cd0ba3bee41a76300)",
+        "chimera_cdr_results/shortlist.csv (sha 856bcbfc391d71ef8903af5916a1df6f9284fc30e9b93332cc701fc1a792f3f8)"
+      ],
+      "uncertainty": "Code and file contents directly read; no inference about author intent.",
+      "severity": "blocking",
+      "next_action": "WF-A.1/A.2 must relabel this ordering retrospective reference-derived best-of-K and never present it as generator top1 or prospective; do not backdate any freeze."
+    },
+    {
+      "finding_id": "REVIEW-0004",
+      "affected_stages": ["WF-A.1", "BM10-01", "completion_criterion_1"],
+      "owner": "MAIN",
+      "claim": "Chronology test independently corroborated and correctly caveated: chimera_cdr_results/shortlist.csv mtime 2026-11-25 07:13Z postdates runs_w1_v2/evaluation_metrics.json 2026-11-24 19:33Z; code/W1_S2_convert.py:161 sets design_score=None; prep/freeze_manifest.json declares 'native reference barred from ordering' but no frozen score file exists. BENCH-1002 already states mtime is filesystem metadata and not cryptographic proof; that limitation is honest and must be preserved.",
+      "basis": "artifact_observed",
+      "sources": [
+        "prep/freeze_manifest.json (sha 46e9474e86d26615f96e5964b62bc0d05e68be12fac6c027db8051b3d440a235)",
+        "code/W1_S2_convert.py (sha 90a32c6a18a9352eafb628c701f79beff73cb1698d69df9ace9f40eee8a679ec)",
+        "chimera_cdr_results/shortlist.csv",
+        "runs_w1_v2/evaluation_metrics.json (stat mtime)",
+        "research_records/benchmark_analyst_task10.json#BENCH-1002"
+      ],
+      "uncertainty": "mtimes corroborate but do not cryptographically prove chronology; no immutable pre-reference score artifact found in granted scope.",
+      "severity": "warning",
+      "next_action": "Record chronology test as failed on available evidence; if MAIN pursues WF-B, use a hash-recorded freeze created before scoring, not reconstructed from mtimes."
+    },
+    {
+      "finding_id": "REVIEW-0005",
+      "affected_stages": ["WF-A.3", "BM10-02", "completion_criterion_3"],
+      "owner": "MAIN",
+      "claim": "BM10-02 different-source resolution corroborated: local metrics.py is byte-identical (38e1afee...) to pinned; local mean_results.csv/raad_results.csv are 0.03+/-0.04 at H3 epitope_group while benchmark_comparison.csv carries both leaderboard-CSV 0.03+/-0.04 and task-reference.md 0.48 rows for MEAN, i.e. two distinct source blocks, all metrics differing. However the original reference.md source document is NOT present anywhere under the granted task root, so the 0.48 provenance cannot be independently re-verified from the source; it rests on the CSV's reference.md rows plus supplied text. Keep as an explicitly unresolved contradiction, never averaged or cherry-picked.",
+      "basis": "artifact_observed",
+      "sources": [
+        "research/benchmark/sources/metrics.py (sha 38e1afee749dd98b827d76e0e492c6f4489e97e047bb3d8247719b6efe60e8fd)",
+        "research/benchmark/sources/mean_results.csv (sha ffc813270da9ce8e270d86c4bc14bc99069ea755907887ccde09cb1b67c84045)",
+        "chimera_cdr_results/benchmark_comparison.csv (sha 99e364e88fc5227b132b61405be6802c424e09d4a710df6ef7cc812bc28db049)",
+        "research_records/antigen_researcher_v2_task10.json#ANTIGEN-1002",
+        "research_records/benchmark_analyst_task10.json#BENCH-1006"
+      ],
+      "uncertainty": "Reference.md source doc absent under granted root; the exact generator of the local 0.03 CSVs is not established.",
+      "severity": "warning",
+      "next_action": "WF-A.3 writes two labeled baseline rows plus an unresolved-contradiction note; do not claim any win against the 0.03 source until its provenance is reproduced or declared non-published."
+    },
+    {
+      "finding_id": "REVIEW-0006",
+      "affected_stages": ["WF-A.6", "WF-B.3", "completion_criterion_2"],
+      "owner": "MAIN",
+      "claim": "Numeric K is genuinely undeclared and criterion 2 is honestly open: benchmark_comparison.csv labels published MEAN/RAAD rows 'source-default' K and executed W1/W2 rows K=1, on non-matching subsets (292 full set vs Tier A 75, 74 evaluated). No two available rows satisfy the matched-comparison checklist (subset/split+IDs, K, selection rule, conditioning, evaluator commit, CDR mask/numbering+chain maps). WORKFLOW-1010 and WORKFLOW-1003 keep criterion 2 open rather than claiming a win.",
+      "basis": "artifact_observed",
+      "sources": [
+        "chimera_cdr_results/benchmark_comparison.csv",
+        "research_records/antigen_researcher_v2_task10.json#ANTIGEN-1004,ANTIGEN-1007",
+        "research_records/benchmark_analyst_task10.json#BENCH-1007",
+        "research_records/workflow_scientist_task10.json#WORKFLOW-1010"
+      ],
+      "uncertainty": "Absence of a declared K is scoped not-found; a per-baseline K may exist in unfetched files.",
+      "severity": "blocking",
+      "next_action": "Keep all numeric comparisons contextual; any matched win requires a newly frozen prospective arm, not a retroactive relabel."
+    },
+    {
+      "finding_id": "REVIEW-0007",
+      "affected_stages": ["WF-C.1", "WF-C.2", "WF-C.3", "completion_criterion_2"],
+      "owner": "MAIN",
+      "claim": "Comparator unavailability is a real, honestly reported blocker: MEAN/RAAD have no local assets or callable contract (SCOUT-0004) and are the only route to a matched win. WF-C is correctly held rather than fabricated. This limits criterion 2 but does not invalidate criterion 1 or 3 work.",
+      "basis": "source_reported",
+      "sources": [
+        "research_records/tool_scout_v2_task10.json#SCOUT-0002,SCOUT-0004,SCOUT-0008",
+        "research_records/workflow_scientist_task10.json#WORKFLOW-1003"
+      ],
+      "uncertainty": "Local absence directly observed by the scout; upstream checkpoint availability source-reported, not downloaded. A MAIN-side connector could alter enablement but none was confirmed.",
+      "severity": "blocking",
+      "next_action": "Keep comparator endpoint held with objective intact; decide explicitly on install approval or declare criterion 2 open; never present MEAN/RAAD rows as matched comparators."
+    },
+    {
+      "finding_id": "REVIEW-0008",
+      "affected_stages": ["WF-A.1", "WF-A.2", "WF-A.3", "WF-A.4", "WF-A.5", "WF-A.6", "WF-A.7"],
+      "owner": "monoclonal-evidence-reviewer-v2",
+      "claim": "WF-A is a genuine documentation/verification repair, not a fake freeze or a new reference-derived ranking: A.1 is read-only chronology verification; stages are CPU-only with no generation/prediction/scoring of new candidates; the graph explicitly requires freezing evaluation/selection rules before inspecting outcomes, forbids backdating, keeps three rank columns and 74/75 denominators separate, keeps W2 fixed-backbone in its own track, and states no matched win (WORKFLOW-1001/1006/1007/1008/1010/1011). WF-A does not certify scientific success.",
+      "basis": "interpretation",
+      "sources": [
+        "research_records/workflow_scientist_task10.json#WORKFLOW-1001,WORKFLOW-1006,WORKFLOW-1007,WORKFLOW-1008,WORKFLOW-1010,WORKFLOW-1011",
+        "recovery.json#completion_criteria"
+      ],
+      "uncertainty": "Readiness is a planning judgment from the records; actual correctness of MAIN's eventual outputs is not yet observable.",
+      "severity": "info",
+      "next_action": "MAIN may execute WF-A.1-A.7 as documented-only repair, provided criteria are frozen before inspecting outcomes and no backdating occurs."
+    },
+    {
+      "finding_id": "REVIEW-0009",
+      "affected_stages": ["WF-A.3", "baseline_row_reconciliation"],
+      "owner": "MAIN",
+      "claim": "Read-scope nuance/correction: ANTIGEN-1008 states benchmark_comparison.csv was found only in task5 ledger directories and was not in granted scope. Independently, benchmark_comparison.csv IS present under this task10 root (three copies, including chimera_cdr_results/) and I read it directly, so MAIN can verify its exact rows now. By contrast reference.md is absent anywhere under the granted task root, so that source document remains out of reach. This is a transport/scope refinement, not a challenge to the 0.03-vs-0.48 different-source conclusion.",
+      "basis": "artifact_observed",
+      "sources": [
+        "research_records/antigen_researcher_v2_task10.json#ANTIGEN-1008",
+        "chimera_cdr_results/benchmark_comparison.csv",
+        "find under granted task root for benchmark_comparison.csv and reference.md"
+      ],
+      "uncertainty": "reference.md may exist under an ungranted science-environments path cited by BENCH-1006; not verified here.",
+      "severity": "warning",
+      "next_action": "MAIN reads the in-root benchmark_comparison.csv directly for WF-A.3; keep 0.48 provenance flagged as unverified from source unless reference.md is obtained under MAIN's grant."
+    },
+    {
+      "finding_id": "REVIEW-0010",
+      "affected_stages": ["WF-A", "result_review", "task_closure"],
+      "owner": "MAIN",
+      "claim": "WF-A is READY for MAIN to execute as documented-only repair, with caveats: criterion 1 and 3 are addressable by relabeling and dual-source rows; criterion 2 stays open; raw metrics, 74/75 denominators, W2 separate track and the length-change case must be preserved; no backdated freeze; no scientific-success certification. Post-execution independent result review remains mandatory and must verify the corrected table's three columns, dual-source baseline rows with unresolved-contradiction note, retention of all raw metrics, versioned output hashes, dispositions for every original finding ID, and that no reference-derived rank is presented as prospective.",
+      "basis": "interpretation",
+      "sources": [
+        "recovery.json#completion_criteria,research_and_fixes",
+        "research_records/workflow_scientist_task10.json#WORKFLOW-1001,WORKFLOW-1010,WORKFLOW-1012",
+        "research_records/monoclonal-result-review skill"
+      ],
+      "uncertainty": "Review scope is evidence/package integrity, not molecular or biological truth; no independent reproduction was requested or performed.",
+      "severity": "info",
+      "next_action": "Execute WF-A in the new recovery ledger, freeze criteria first, version outputs, then route to genuine post-validation independent review before task closure."
+    }
+  ],
+  "artifacts": [
+    {"path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/benchmark_recovery_4_5_10_11_20261126T050919Z/task10_subagent/recovery.json", "sha256": "f187c633d0f75016f80fc0177d1ea6ba8046824a792a270022fa00680b039dae"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/benchmark_recovery_20261126T050919Z/research_records/antigen_researcher_v2_task10.json", "sha256": "607fcd1153eeeaa28c0d5953cb0babb15980bfa74812d6d26da3d56e2429c555"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/benchmark_recovery_20261126T050919Z/research_records/tool_scout_v2_task10.json", "sha256": "406755f25df41dea0df5dea639e2d99421ec92ae62441d35cb71e464b4919913"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/benchmark_recovery_20261126T050919Z/research_records/benchmark_analyst_task10.json", "sha256": "9ac8ce36e6248852a9b9b361e0ed76ceb9df70951abb8692a247433ebe4a99b3"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/benchmark_recovery_20261126T050919Z/research_records/workflow_scientist_task10.json", "sha256": "9394014d8d2c6cab4499b3726a810fe8f70ec6139e082a6f295a26de7d37bf1e"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/work/build_results_bundle.py", "sha256": "3505c0fba381a52d7f24e77220b516660c3a9e4a6d60b67cd0ba3bee41a76300"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/code/W1_S2_convert.py", "sha256": "90a32c6a18a9352eafb628c701f79beff73cb1698d69df9ace9f40eee8a679ec"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/prep/freeze_manifest.json", "sha256": "46e9474e86d26615f96e5964b62bc0d05e68be12fac6c027db8051b3d440a235"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/chimera_cdr_results/shortlist.csv", "sha256": "856bcbfc391d71ef8903af5916a1df6f9284fc30e9b93332cc701fc1a792f3f8"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/chimera_cdr_results/benchmark_comparison.csv", "sha256": "99e364e88fc5227b132b61405be6802c424e09d4a710df6ef7cc812bc28db049"},
+    {"path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/research/benchmark/sources/metrics.py", "sha256": "38e1afee749dd98b827d76e0e492c6f4489e97e047bb3d8247719b6efe60e8fd"}
+  ],
+  "blockers": [
+    {
+      "stage": "WF-A execution gating",
+      "reason": "Evaluation/selection rules must be frozen before inspecting any outcome; no backdating and no presenting the reference-derived shortlist as prospective (REVIEW-0003/0004/0008).",
+      "owner": "MAIN",
+      "next_action": "Freeze criteria first in the new ledger, then execute A.1-A.7 as CPU-only documentation and version the outputs."
+    },
+    {
+      "stage": "WF-A.3 / completion_criterion_3 (baseline provenance)",
+      "reason": "reference.md source document is absent under the granted task root; the 0.48 provenance rests on CSV rows plus supplied text (REVIEW-0005/0009).",
+      "owner": "MAIN",
+      "next_action": "Use the in-root benchmark_comparison.csv; keep two labeled baseline rows and an unresolved-contradiction note; obtain reference.md under MAIN's grant if available."
+    },
+    {
+      "stage": "completion_criterion_2 (matched win)",
+      "reason": "K undeclared and MEAN/RAAD comparators unavailable; no matched arm and WF-C held (REVIEW-0006/0007).",
+      "owner": "MAIN",
+      "next_action": "Declare no matched win; keep criterion 2 open; pursue only via an explicitly approved prospective frozen comparator arm."
+    }
+  ],
+  "child_returns": [
+    {"worker": "antigen-researcher-v2", "native_run_id": "sa-0-f1c98e82", "status": "completed", "record_path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/benchmark_recovery_20261126T050919Z/research_records/antigen_researcher_v2_task10.json", "sha256": "607fcd1153eeeaa28c0d5953cb0babb15980bfa74812d6d26da3d56e2429c555"},
+    {"worker": "antibody-tool-scout-v2", "native_run_id": "sa-1-3cf62117", "status": "completed", "record_path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/benchmark_recovery_20261126T050919Z/research_records/tool_scout_v2_task10.json", "sha256": "406755f25df41dea0df5dea639e2d99421ec92ae62441d35cb71e464b4919913"},
+    {"worker": "monoclonal-benchmark-analyst", "native_run_id": "sa-2-a328b34b", "status": "completed", "record_path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/benchmark_recovery_20261126T050919Z/research_records/benchmark_analyst_task10.json", "sha256": "9ac8ce36e6248852a9b9b361e0ed76ceb9df70951abb8692a247433ebe4a99b3"},
+    {"worker": "workflow-scientist-v2", "native_run_id": "sa-0-eb664dab", "status": "completed", "record_path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_010_chimera_epitope_conditioned_cdr_design/benchmark_recovery_20261126T050919Z/research_records/workflow_scientist_task10.json", "sha256": "9394014d8d2c6cab4499b3726a810fe8f70ec6139e082a6f295a26de7d37bf1e"}
+  ],
+  "native_run_id": "sa-0-7481ed40",
+  "parent_native_run_id": "sa-0-76bd5827",
+  "next_action": "MAIN: WF-A is ready as documented-only repair with the caveats in REVIEW-0005/0009 and the gating in REVIEW-0008/0010; freeze criteria before inspecting outcomes, keep criterion 2 open, preserve raw metrics and all original finding IDs, version outputs, and obtain genuine post-validation independent review before task closure. No scientific success is certified by this return."
+}

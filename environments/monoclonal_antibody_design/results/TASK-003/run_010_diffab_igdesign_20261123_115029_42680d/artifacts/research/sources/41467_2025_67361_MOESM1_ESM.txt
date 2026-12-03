@@ -1,0 +1,4867 @@
+
+===== PAGE 1 =====
+De Novo Design of Epitope-Specific
+Antibodies via a Structure-DrivenComputational Workflow
+1 Tencent, AI for Life Sciences Lab, Shenzhen, China
+∗ Corresponding authors 
+Fandi Wu1∗, Yu Zhao1,JiaXiang Wu1, 
+Biaobin Jiang1,Bing He1,Longkai Huang1,Chenchen Qin1,Yang Xiao1,
+Fan Yang1,Rubo Wang1,Ningqiao Huang1,Huaxian Jia1,Yuyi Liu1, 
+Houtim Lai1,Tingyang Xu1,Fang Wang1,Zihan Wu1,Yidong Song1, 
+Shaoning Li1,Wei Liu1,Yu Rong1,Peilin Zhao1∗, 
+Jianhua Yao1∗, 
+===== PAGE 2 =====
+Contents
+1
+7
+ Confidence analysis of binding antibodies . . . . . . . . . . . . . . . . . . . . . . . . . . . 34 
+5 Structure-guided virtual screening of binding antibodies . . . . . . . . . . . . . . . . . . . . . . . 34 
+ Inference speed . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 33 
+ Ensemble analysis . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 32 
+ Confidence score for complex prediction . . . . . . . . . . . . . . . . . . . . . . . . . . . . 31 
+ Ablation study . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 30 
+ Training details . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 29 
+ Jointly modeling antibody and antigen jointly improve antibody structure prediction . . . 27 
+ Sequence recovery for antibody design . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 26 
+ Inter-chain feature embedding module . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 25 
+ Repr.-driven flexible docking with feature fusion module . . . . . . . . . . . . . . . . . . . 22 
+ Extract antibodies and antigens feature . . . . . . . . . . . . . . . . . . . . . . . . . . . . 22 
+ tFold-Ag inference . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 21 
+4 tFold-Ag: fast modeling antibody-antigen complex structures . . . . . . . . . . . . . . . . . . . . 21 
+ Inference speed . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 20 
+ Ablation study . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 18 
+ Training details . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 17 
+ Improving model performance through pre-training . . . . . . . . . . . . . . . . . . . . . . 16 
+ Recycling embedding . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 16 
+ Evoformer-Single stack . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 13 
+ Sequence embedding module . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 13 
+ tFold-Ab inference . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 13 
+3 tFold-Ab: fast and accurate antibody structures prediction . . . . . . . . . . . . . . . . . . . . . . 13 
+ Validation and test analysis . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12 
+ Training details . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11 
+ Datasets for training . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10 
+ Background and motivation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10 
+2 Extract multimer inter-chain information using ESM-PPI . . . . . . . . . . . . . . . . . . . . . . 10 
+1 Notation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7 
+Supplementary Methods 
+Supplementary Tables 
+===== PAGE 3 =====
+ Developability analysis of de novo antibodies designed by the tFold System . . . . . . . . 39 
+ Confidence score for antibody design . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 38 
+ CDRs recovery using pre-trained ESM-PPI . . . . . . . . . . . . . . . . . . . . . . . . . . 38 
+ Apply our method to nanobody CDRs recovery . . . . . . . . . . . . . . . . . . . . . . . . 36 
+6 Joint antibody structure prediction and sequence recovery . . . . . . . . . . . . . . . . . . . . . . 36 
+ Epitope analysis of binding antibodies . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 35 
+===== PAGE 4 =====
+Supplementary Tables 
+Name Description of Datasets Samples
+SAbDab-22H2-Ab For antibody structures prediction. 169 antibodies
+SAbDab-22H2-Nano For nanobody structures prediction. 73 nanobodies
+SAbDab-22H2-AbAg For antibody-antigen complex prediction. 99 antibody-antigen pairs
+SAbDab-22H2-NanoAg For antibody-antigen complex prediction. 41 nanobody-antigen pairs
+SAbDab-22-DesignAb For
+ 
+in silico
+ 
+antibody CDRs recovery. 50 antibodies
+SAbDab-22-DesignNano For
+ 
+in silico
+ 
+nanobody CDRs recovery. 26 nanobodies
+SAbDab-22-Ag For antigen structure prediction. 112 antigens
+Cov-AbDab-DesignAb For
+ 
+in silico
+ 
+antibody CDRs recovery. 77 antibodies
+SC2RBD set For virtual screening of binding antibodies for SC2RBD . 1595 antibodies
+PD-1 set For virtual screening of binding antibodies for PD-1. 745 antibodies
+Supplementary Table 1: Summary of test set used in this paper. 
+Method
+Extra structure restraints
+DockQ
+ 
+↑
+ 
+SR(%)
+ 
+↑
+ 
+TM-Score
+ 
+↑
+ 
+R
+2 ↑
+AlphaFold-3 [
+ 
+1
+ 
+]
+-
+0.296 34.2 0.752
+ 
+0.746
+AlphaFold-Multimer [
+ 
+2
+ 
+]
+-
+0.154 14.6 0.681 0.555
+ColabFold [
+ 
+3
+ 
+]
+-
+0.1059 9.8 0.658 0.446
+Uni-Fold
+MuSSe [
+ 
+4
+ 
+]
+-
+0.048 4.9 0.582 -
+RoseTTAFold2 [
+ 
+5
+ 
+]
+-
+0.022 0 0.4 0.122
+ZDock [
+ 
+6
+ 
+]
+-
+0.028 0 0.624 -
+ClusPro [
+ 
+7
+ 
+]
+-
+0.026 0 0.632 -
+HDock [
+ 
+8
+ 
+]
+-
+0.029 0 0.627 -
+ColabDock [
+ 
+9
+ 
+]
+contact
+0.280 40.3 0.753 0.403
+tFold-Ag
+-
+0.143 19.5 0.667 0.253
+tFold-Ag-ppi
+epitope
+0.223 31.7 0.723 0.182
+tFold-Ag-ppi
+epitope & paratope
+0.315 61 0.753 0.232
+tFold-Ag-contact
+contact
+0.729 100 0.922 0.595
+Supplementary Table 2: Performance of nanobody-antigen complex prediction on the SAbDab-22H2-NanoAg 
+benchmark.SR denotes DockQ success rate as defined by DockQ algorithm. TM-score denotes the accuracy of th
+e predictionagainst the ground truth structure, ranging from 0 to 1, where a threshold of 0.5 indicates an accurate 
+prediction. 
+R2 denotes the coefficient of determination, illustrating the correlation between the confidence score and DockQ. 
+AlphaFold-3 uses the default parameters of the AlphaFold Server (1 random seed, 5 samplings, and selects
+the result with the highest ranking score for evaluation). ColabFold uses MMseqs2 to construct MSA and the
+parameters of AlphaFold-Multimer to predict structures. 
+Method
+DockQ
+ 
+↑
+ 
+Fnat
+ 
+↑
+ 
+LRMS
+ 
+↓
+ 
+iRMS
+ 
+↓
+DeepAb [
+ 
+10
+ 
+]
+0.722 0.712 2.079 1.564
+EquiFold [
+ 
+11
+ 
+]
+0.751 0.756 2.041 1.467
+IgFold [
+ 
+12
+ 
+]
+0.715 0.693 2.120 1.541
+ImmuneBuilder [
+ 
+13
+ 
+]
+0.749 0.753 1.923 1.451
+Uni-Fold
+MuSSe [
+ 
+4
+ 
+]
+0.756 0.775 1.989 1.459
+Chai-1 [
+ 
+14
+ 
+]
+0.773 0.797 1.881 1.403
+AlphaFold-Multimer [
+ 
+2
+ 
+]
+0.773 0.790 1.863 1.358
+AlphaFold-3 [
+ 
+1
+ 
+]
+0.781 0.799
+ 
+1.806 1.343
+tFold-Ab
+0.770 0.750
+ 
+1.678 1.284
+1
+Supplementary Table 3: The evaluation of DockQ performance on the SAbDab-22H2-Ab benchmark.  
+AlphaFold-3 uses thedefault parameters of the AlphaFold Server (1 random seed, 5 samplings, and selects the 
+result with the highestranking score for evaluation). 
+===== PAGE 5 =====
+Method
+Extra structure restraints
+H1 H2 H3
+AAR
+ 
+↑
+ 
+CAAR
+ 
+↑
+ 
+AAR
+ 
+↑
+ 
+CAAR
+ 
+↑
+ 
+AAR
+ 
+↑
+ 
+CAAR
+ 
+↑
+DiffAb[
+ 
+15
+ 
+]
+a
+-
+0.686 0.545 0.395 0.322 0.290 0.190
+RefineGNN[
+ 
+16
+ 
+]
+ab
+-
+- - - - 0.251 -
+MEAN[
+ 
+17
+ 
+]
+a
+-
+- - - - 0.311 0.243
+HERN[
+ 
+18
+ 
+]
+epitope
+- - - - 0.310 0.141
+DyMEAN[
+ 
+19
+ 
+]
+c
+epitope
+0.731 0.615 0.596 0.519 0.310 0.244
+ESM-PPIb
+-
+0.726 - 0.427 - 0.240 -
+tFold-Ag
+-
+0.651 0.531 0.422 0.331 0.302 0.125
+tFold-Ag-ppi
+epitope
+0.696 0.550 0.509 0.390 0.317 0.210
+tFold-Ag-ppi
+epitope & paratope
+0.691 0.551 0.524 0.400 0.326 0.227
+Supplementary Table 4: Performance of in silico CDRs recovery on the SAbDab-22-DesignAb benchmark. 
+a Adopt the pipeline: Antibody use ground truth; Antigen use AlphaFold2 prediction; Dock with HDock[
+ 
+8
+ 
+]
+b Does not use antigen structure as input, so there is no need to calculate CAAR
+c More than 70% of the test set in SAbDab-22-Design was in the training set for dyMean. This overlap could potentially lead to an
+overestimation of its performance
+Method
+H1 H2 H3
+AAR
+ 
+↑
+ 
+AAR
+ 
+↑
+ 
+AAR
+ 
+↑
+DiffAb [
+ 
+15
+ 
+]
+a
+0.634 0.331 0.239
+RefineGNN [
+ 
+16
+ 
+]
+a
+- - 0.232
+MEAN [
+ 
+17
+ 
+]
+a
+- - 0.261
+ESM-PPI
+0.690
+ 
+0.370 0.192
+tFold-Ag
+0.532
+ 
+0.416 0.267
+Supplementary Table 5: Performance of in silico CDRs recovery on the Cov-AbDab-DesignAb benchmark. 
+a Adopt the pipeline: Antibody use tFold-Ab prediction; Antigen use AlphaFold prediction; Dock with HDock[
+ 
+8
+ 
+]
+2
+===== PAGE 6 =====
+Name Heavy Chain Light Chain
+ 
+K
+D (nM)
+Anti-FluA-H093
+EVQLLESGGGLVQPGGSLRLSCAASGFTFS
+SYAMSWVRQAPGKGLEWVSAISSSGGSTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKDSIWFGGYYFDYWGQGTLVTVS
+S
+DIQMTQSPSTLSASVGDRVTITCRASQDIS
+YNLNWYQQKPGKAPKLLIYYASNLETGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+FNNVPPTFGQGTKVEIK
+3.22
+Anti-FluA-H169
+EVQLLESGGGLVQPGGSLRLSCAASSFPFR
+DSAMSWVRQAPGKGLEWVSAISFDGGETYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKDSSGYAPPFDYWGQGTLVTVSS
+DIQMTQSPSTLSASVGDRVTITCQASQDIG
+TYINWYQQKPGKAPKLLIYWASTLQDGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+YYSLPYTFGQGTKVEIK
+10.3
+Anti-FluA-H551
+EVQLLESGGGLVQPGGSLRLSCAASGFTFR
+DSAMSWVRQAPGKGLEWVSAISFDGGETYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKQGDGGFDYWGQGTLVTVSS
+DIQMTQSPSTLSASVGDRVTITCRASQDIS
+NYLAWYQQKPGKAPKLLIYAASTLQWGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+VYTAPITFGQGTKVEIK
+17.7
+Anti-FluA-H141
+EVQLLESGGGLVQPGGSLRLSCAASGLTFR
+DSAMSWVRQAPGKGLEWVSAISFDGGETYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKDSDGFDFWGQGTLVTVSS
+DIQMTQSPSTLSASVGDRVTITCRASQSIS
+SYLAWYQQKPGKAPKLLIYAASSLESGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+YYSPPYTFGQGTKVEIK
+29.4
+Anti-FluA-H536
+EVQLLESGGGLVQPGGSLRLSCAASGFTFS
+SSAMSWVRQAPGKGLEWVSAISGSGGYTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKYYYGLFDYWGQGTLVTVSS
+DIQMTQSPSTLSASVGDRVTITCRASQSIS
+YNLNWYQQKPGKAPKLLIYYASNLETGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+SDVVPHTFGQGTKVEIK
+39.4
+Anti-FluA-HA05
+EVQLLESGGGLVQPGGSLRLSCAASGFTFS
+SYAMSWVRQAPGKGLEWVSAISGGGGDTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKGMGYYFDVWGQGTLVTVSS
+DIQMTQSPSTLSASVGDRVTITCRASQDIS
+YNLNWYQQKPGKAPKLLIYYASNLETGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+FGNVPPTFGQGTKVEIK
+43.8
+Anti-FluA-H198
+EVQLLESGGGLVQPGGSLRLSCAASGFTFS
+SFAMSWVRQAPGKGLEWVSAISGGGSYTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKPYYDLYFDYWGQGTLVTVSS
+DIQMTQSPSTLSASVGDRVTITCRASQSIG
+SSLNWYQQKPGKAPKLLIYYASNSETGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+SYSAPPYTFGQGTKVEIK
+44.3
+Anti-FluA-H085
+EVQLLESGGGLVQPGGSLRLSCAASGFTFR
+DSAMSWVRQAPGKGLEWVSAISFDGGETYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKDSGGPDVPFDFWGQGTLVTVSS
+DIQMTQSPSTLSASVGDRVTITCKASQDVG
+SYVVWYQQKPGKAPKLLIYWASTRHTGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQH
+HYSTPYTFGQGTKVEIK
+62.3
+Anti-FluA-H107
+EVQLLESGGGLVQPGGSLRLSCAASSFTFR
+SYAMSWVRQAPGKGLEWVSAISYDGSNTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKHDYGMDFWGQGTLVTVSS
+DIQMTQSPSTLSASVGDRVTITCRASQDIS
+SWVAWYQQKPGKAPKLLIYSASTLQSGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+YYSPPYTFGQGTKVEIK
+78.8
+Anti-FluA-H015
+EVQLLESGGGLVQPGGSLRLSCAASGFTFS
+SYAMSWVRQAPGKGLEWVSAISPGGGSTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKHSGYVPSAFDYWGQGTLVTVSS
+DIQMTQSPSTLSASVGDRVTITCRASQSIS
+SWLAWYQQKPGKAPKLLIYDASSLESGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQE
+YSGYLLYTFGQGTKVEIK
+120.0
+3
+Supplementary Table 6: Antibody sequences targeting Flu A designed by the tFold System and their  
+affinities, sorted byaffinity from highest to lowest. 
+===== PAGE 7 =====
+ID Heavy Chain Light Chain
+ 
+K
+D (nM)
+Anti-PD1-H965
+EVQLLESGGGLVQPGGSLRLSCAASGFTFS
+SYAMSWVRQAPGKGLEWVSAISGGGSYTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKEYINTFTYWGQGTLVTVSS
+DIQMTQSPSTLSASVGDRVTITCRASQSIS
+SWLAWYQQKPGKAPKLLIYAASRLQSGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+SYSYPPLTFGQGTKVEIK
+81.6
+Anti-PD1-H303
+EVQLLESGGGLVQPGGSLRLSCAASSFTFS
+SYAMSWVRQAPGKGLEWVSAISGGGSDTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKQYYGFDYWGQGTLVTVSS
+DIQMTQSPSTLSASVGDRVTITCLASQTIG
+TWLAWYQQKPGKAPKLLIYTATSLQSGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+LDSIPWTFGQGTKVEIK
+83.0
+Anti-PD1-H698
+EVQLLESGGGLVQPGGSLRLSCAASGFTFS
+SYAMSWVRQAPGKGLEWVSAISGGGSDTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKHYYGMDFWGQGTLVTVSS
+DIQMTQSPSTLSASVGDRVTITCRASQNIS
+SWLAWYQQKPGKAPKLLIYWASNLHTGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+AYSFWTFGQGTKVEIK
+87.6
+Anti-PD1-HC33
+EVQLLESGGGLVQPGGSLRLSCAASGFTFS
+SYAMSWVRQAPGKGLEWVSAISGGGGNTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKSYYGGFYYWGQGTLVTVSS
+DIQMTQSPSTLSASVGDRVTITCRASQTIN
+NWLAWYQQKPGKAPKLLIYTASTLQSGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+VYTTPWTFGQGTKVEIK
+127.0
+Anti-PD1-HA11
+EVQLLESGGGLVQPGGSLRLSCAASGFTFS
+SYAMSWVRQAPGKGLEWVSAISGGGSYTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKEYINTFTYWGQGTLVTVSS
+DIQMTQSPSTLSASVGDRVTITCRASQDIS
+SWLAWYQQKPGKAPKLLIYAASTLQSGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+SLSYPPLTFGQGTKVEIK
+143.0
+Anti-PD1-HA88
+EVQLLESGGGLVQPGGSLRLSCAASSFTFS
+SYAMSWVRQAPGKGLEWVSAISGGGSDTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKQYYGFDYWGQGTLVTVSS
+DIQMTQSPSTLSASVGDRVTITCRASQGIS
+SWLAWYQQKPGKAPKLLIYSASTLQSGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+HYSLPWTFGQGTKVEIK
+213.0
+Anti-PD1-H434
+EVQLLESGGGLVQPGGSLRLSCAASSFTFS
+SYAMSWVRQAPGKGLEWVSAISGGGGNTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKQYYGFDFWGQGTLVTVSS
+DIQMTQSPSTLSASVGDRVTITCRASQDIS
+SWLAWYQQKPGKAPKLLIYAASSLQSGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+YYSTPWTFGQGTKVEIK
+338.0
+Anti-PD1-HB26
+EVQLLESGGGLVQPGGSLRLSCAASGFTFS
+SYAMSWVRQAPGKGLEWVSAISGSGGYTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKDRTLWIAGGHFDSWGQGTLVTV
+SS
+DIQMTQSPSTLSASVGDRVTITCRASQSIS
+TWLAWYQQKPGKAPKLLIYAASSLQSGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+SYSTPITFGQGTKVEIK
+340.0
+Anti-PD1-HB07
+EVQLLESGGGLVQPGGSLRLSCAASGFAFS
+YYAMSWVRQAPGKGLEWVSAISGGGSDTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKQYYYGMDYWGQGTLVTVSS
+DIQMTQSPSTLSASVGDRVTITCLASQTIG
+TWLAWYQQKPGKAPKLLIYTATSLQSGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+LDSIPWTFGQGTKVEIK
+435.0
+Anti-PD1-HA09
+EVQLLESGGGLVQPGGSLRLSCAASSFTFS
+SYAMSWVRQAPGKGLEWVSAISGGGSDTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKQYYGFDYWGQGTLVTVSS
+DIQMTQSPSTLSASVGDRVTITCKASQTIG
+TWLAWYQQKPGKAPKLLIYWASTLHTGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+LSSIPFTFGQGTKVEIK
+558.0
+4
+Supplementary Table 7: Antibody sequences targeting PD1 designed by the tFold System and their  
+affinities, sorted byaffinity from highest to lowest. 
+===== PAGE 8 =====
+ID Heavy Chain Light Chain
+ 
+K
+D (nM)
+Anti-PDL1-H635
+EVQLLESGGGLVQPGGSLRLSCAASGFTFS
+SYAMSWVRQAPGKGLEWVSAISGSGGSTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKDLYLYGGGYFDYWGQGTLVTVS
+S
+DIQMTQSPSTLSASVGDRVTITCRASQDIS
+SWLAWYQQKPGKAPKLLIYAASYLQSGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+ANEFPLTFGQGTKVEIK
+0.05
+Anti-PDL1-H663
+EVQLLESGGGLVQPGGSLRLSCAASGFTFS
+SYAMSWVRQAPGKGLEWVSAISGSGGSTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKSLYWWYGEHFDYWGQGTLVTVS
+S
+DIQMTQSPSTLSASVGDRVTITCRASQDIS
+SWLAWYQQKPGKAPKLLIYSASFLYSGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+SHSFPWTFGQGTKVEIK
+0.10
+Anti-PDL1-H565
+EVQLLESGGGLVQPGGSLRLSCAASGFTFS
+SYAMSWVRQAPGKGLEWVSAISGSGGSTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKGTTWWGGGYFDYWGQGTLVTVS
+S
+DIQMTQSPSTLSASVGDRVTITCRASQTIG
+TWLAWYQQKPGKAPKLLIYTATSLADGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+VSSNPRTFGQGTKVEIK
+0.14
+Anti-PDL1-H066
+EVQLLESGGGLVQPGGSLRLSCAASGFTFS
+SYAMSWVRQAPGKGLEWVSAISGSGGSTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKDLGRVAYPAFDYWGQGTLVTVS
+S
+DIQMTQSPSTLSASVGDRVTITCKASQDVN
+TAVAWYQQKPGKAPKLLIYWASTLHTGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQH
+HYSIPWTFGQGTKVEIK
+0.20
+Anti-PDL1-H710
+EVQLLESGGGLVQPGGSLRLSCAASGFTFS
+SYAMSWVRQAPGKGLEWVSAISGSGGYTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKDRGYPSYAFDYWGQGTLVTVSS
+DIQMTQSPSTLSASVGDRVTITCRASQSIS
+NWVAWYQQKPGKAPKLLIYWASTLESGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+YASTPLTFGQGTKVEIK
+0.21
+Anti-PDL1-H668
+EVQLLESGGGLVQPGGSLRLSCAASGFTFS
+SYAMSWVRQAPGKGLEWVSAISGSGGSTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKDRGLFFGYGYFDYWGQGTLVTV
+SS
+DIQMTQSPSTLSASVGDRVTITCRASQGIS
+NYLNWYQQKPGKAPKLLIYATSSLHSGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+DSRLPFTFGQGTKVEIK
+0.21
+Anti-PDL1-H845
+EVQLLESGGGLVQPGGSLRLSCAASSFTFS
+SYAMSWVRQAPGKGLEWVSAISGSGGSTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKDRYLYGGGYFDYWGQGTLVTVS
+S
+DIQMTQSPSTLSASVGDRVTITCRASQDIS
+NWLAWYQQKPGKAPKLLIYAASYLQSGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+ANEFPLTFGQGTKVEIK
+0.22
+Anti-PDL1-H595
+EVQLLESGGGLVQPGGSLRLSCAASGFTFS
+SYAMSWVRQAPGKGLEWVSAISSGGGYTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKQGYGAFDPWGQGTLVTVSS
+DIQMTQSPSTLSASVGDRVTITCRASQSIS
+SWLAWYQQKPGKAPKLLIYSAPSLQSGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+ALSPYTFGQGTKVEIK
+0.74
+Anti-PDL1-H590
+EVQLLESGGGLVQPGGSLRLSCAASGFTFS
+SYAMSWVRQAPGKGLEWVSAISGSGGSTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKDGGGYYYSYFDYWGQGTLVTVS
+S
+DIQMTQSPSTLSASVGDRVTITCRASQDVS
+TYLNWYQQKPGKAPKLLIYWASRLASGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+VYTSPPYTFGQGTKVEIK
+10.8
+Anti-PDL1-H702
+EVQLLESGGGLVQPGGSLRLSCAASGLTFS
+NYAMSWVRQAPGKGLEWVSAISGSGGSTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKSYSNWMGGFDYWGQGTLVTVSS
+DIQMTQSPSTLSASVGDRVTITCKASQDIS
+SFLNWYQQKPGKAPKLLIYYASRLQSGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+GNSFPLTFGQGTKVEIK
+26.8
+5
+Supplementary Table 8: Antibody sequences targeting PD-L1 designed by the tFold System and their  
+affinities, sorted by affinity from highest to lowest. 
+===== PAGE 9 =====
+ID Heavy Chain Light Chain
+ 
+K
+D (nM)
+Anti-SC2RBD-H330
+EVQLLESGGGLVQPGGSLRLSCAASGFTFS
+NSAMSWVRQAPGKGLEWVSAIWYDGSKTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKNDNYFFDYWGQGTLVTVSS
+DIQMTQSPSTLSASVGDRVTITCRASQSIS
+YNLNWYQQKPGKAPKLLIYYASNLETGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+SYNVPYTFGQGTKVEIK
+2.00
+Anti-SC2RBD-H021
+EVQLLESGGGLVQPGGSLRLSCAASGFTFS
+SYAMSWVRQAPGKGLEWVSAISGSGGSTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKDGDGWGYGYFDYWGQGTLVTVS
+S
+DIQMTQSPSTLSASVGDRVTITCRASQSIS
+SYVAWYQQKPGKAPKLLIYAASSLESGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+DYYFYTFGQGTKVEIK
+3.48
+Anti-SC2RBD-H105
+EVQLLESGGGLVQPGGSLRLSCAASGFTFS
+SYAMSWVRQAPGKGLEWVSAISGSGGSTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKGGDGFFDYWGQGTLVTVSS
+DIQMTQSPSTLSASVGDRVTITCKASQDVG
+TYINWYQQKPGKAPKLLIYWASYRGTGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+YNNYPLTFGQGTKVEIK
+7.38
+Anti-SC2RBD-H331
+EVQLLESGGGLVQPGGSLRLSCAASRFTFS
+SYAMSWVRQAPGKGLEWVSAISGSGGSTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKDLDYGGFDYWGQGTLVTVSS
+DIQMTQSPSTLSASVGDRVTITCEASQDVG
+TYINWYQQKPGKAPKLLIYWASYRGTGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+YNNYPLTFGQGTKVEIK
+8.32
+Anti-SC2RBD-H718
+EVQLLESGGGLVQPGGSLRLSCAASGFTFS
+SYAMSWVRQAPGKGLEWVSAISGRGDITYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKDGSGLFDYWGQGTLVTVSS
+DIQMTQSPSTLSASVGDRVTITCKASQDVG
+TYINWYQQKPGKAPKLLIYWASYRGTGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+YNNYPLTFGQGTKVEIK
+9.35
+Anti-SC2RBD-H775
+EVQLLESGGGLVQPGGSLRLSCAASRFTFS
+SYAMSWVRQAPGKGLEWVSAISGSGGSTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKDLDYGGFDYWGQGTLVTVSS
+DIQMTQSPSTLSASVGDRVTITCKASQDVG
+TYINWYQQKPGKAPKLLIYWASYRGTGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+YNNYPLTFGQGTKVEIK
+9.57
+Anti-SC2RBD-H634
+EVQLLESGGGLVQPGGSLRLSCAASGFTFS
+SYAMSWVRQAPGKGLEWVSAISGSGGSTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKDGGYAVFDYWGQGTLVTVSS
+DIQMTQSPSTLSASVGDRVTITCKASQDVG
+TYINWYQQKPGKAPKLLIYWASYRGTGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+YNNYPLTFGQGTKVEIK
+11.8
+Anti-SC2RBD-H786
+EVQLLESGGGLVQPGGSLRLSCAASGFTFS
+SYAMSWVRQAPGKGLEWVSAISRGGGSTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKDGGGGDGFDYWGQGTLVTVSS
+DIQMTQSPSTLSASVGDRVTITCEASQDVG
+TYINWYQQKPGKAPKLLIYWASYRGTGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+YNNYPLTFGQGTKVEIK
+17.8
+Anti-SC2RBD-H458
+EVQLLESGGGLVQPGGSLRLSCAASGFTFS
+SYAMSWVRQAPGKGLEWVSAISGSGGSTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKDGGGNGFDYWGQGTLVTVSS
+DIQMTQSPSTLSASVGDRVTITCKASQDVG
+TYINWYQQKPGKAPKLLIYWASYRGTGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+YNNYPLTFGQGTKVEIK
+29.0
+Anti-SC2RBD-H734
+EVQLLESGGGLVQPGGSLRLSCAASSFTFS
+SFAMSWVRQAPGKGLEWVSAISAGGGSTYY
+ADSVKGRFTISRDNSKNTLYLQMNSLRAED
+TAVYYCAKDSGWGGGFDYWGQGTLVTVSS
+DIQMTQSPSTLSASVGDRVTITCKASQDVG
+TYINWYQQKPGKAPKLLIYWASYRGTGVPS
+RFSGSGSGTEFTLTISSLQPDDFATYYCQQ
+YNNYPLTFGQGTKVEIK
+34.9
+6
+Supplementary Table 9: Antibody sequences targeting SC2RBD designed by the tFold System and their  
+affinities, sorted by affinity from highest to lowest. 
+===== PAGE 10 =====
+This supplementary section provides technical details and extended analyses to support the results presented
+in the main text. We structure our exposition as follows:
+7
+Ag (Supplementary Methods 4). 
+(3) Application details and additional results: Structure-guided virtual screening (Supplementary Met
+hods 5) and antibody CDRs recovery (Supplementary Methods 6). 
+In Supplementary Table 11, we provide a brief introduction to symbols and operators used in the algorithms and equations. 
+We summarize all algorithms in Supplementary Table 10, covering the main algorithms of this paper, tFold-Ab 
+and tFold-Agas well as the algorithms that these two algorithms call. In detail, we provide hyperlinks to the 
+12 algorithmsproposed in this paper so that the reader can learn their details. For the remaining algorithm
+s proposed byexisting works (e.g.,AlphaFold2), we provide the algorithm names and references so that read
+ers can refer tothe literature for details. For some well-known algorithms, e.g.,Linear, we provide their  
+synopses. 
+(1) Notations and conventions : Definitions of key symbols used throughout our work. 
+(2) Algorithmic details and additional results: ESM-PPI (Supplementary Methods 2), tFold-Ab (Suppleme
+ntary Methods 3) and tFold- 
+Supplementary Method 1: Notation 
+Supplementary Methods 
+===== PAGE 11 =====
+Notation Description
+Inference
+tFold-Ab Algorithm
+ 
+1
+Embedding Algorithm
+ 
+2
+EvoformerSingleStack Algorithm
+ 
+3
+SeqAttentionWithPairBias Algorithm
+ 
+4
+SeqTransition Algorithm
+ 
+5
+OuterProduct Algorithm
+ 
+6
+RecycleEmbed Algorithm
+ 
+7
+Inference
+tFold-Ag Algorithm
+ 
+8
+FeatureFusion Algorithm
+ 
+9
+OuterProductMean Algorithm
+ 
+10
+CrossAttention Algorithm
+ 
+11
+IcfEmbedding Algorithm
+ 
+12
+MultiHeadAttention Multi-head attention algorithm [
+ 
+20
+ 
+]. The three inputs are query, key, and value
+for the attention.
+StructureModule StructureModule (Algorithm 20) in AlphaFold2 [
+ 
+21
+ 
+].
+Inference
+AlphaFold2 AlphaFold Model Inference (Algorithm 2) in AlphaFold2 [
+ 
+21
+ 
+]
+SinPosEnc Sinusoidal positional encoding [
+ 
+20
+ 
+].
+concat Concatenation of two inputs along the feature dimension.
+Linear Linear projection with weight and bias.
+LinearNoBias Linear projection with weight but no bias
+relpos Relative position encoding (Algorithm 4) in AlphaFold2 [
+ 
+21
+ 
+].
+chn
+relpos Chain Relative Positional Encoding (Algorithm 5) proposed in AlphaFold-
+Multimer [
+ 
+2
+ 
+]. We omit the
+ 
+entity
+id
+ 
+and
+ 
+sym
+id
+ 
+when calling it in Algorithm
+2
+ 
+.
+TriangleMultiplicationOutgoing Triangular multiplicative update using ‘outgoing’ edges. That is the Algorithm
+11 proposed in AlphaFold2 [
+ 
+21
+ 
+].
+TriangleMultiplicationIngoing Triangular multiplicative update using ‘incoming’ edges. That is the Algorithm
+12 proposed in AlphaFold2 [
+ 
+21
+ 
+].
+TriangleAttentionStartingNode Triangular gated self-attention around starting node. That is the Algorithm
+13 proposed in AlphaFold2 [
+ 
+21
+ 
+].
+TriangleAttentionEndingNode Triangular gated self-attention around ending node. That is the Algorithm 14
+proposed in AlphaFold2 [
+ 
+21
+ 
+].
+PairTransition Transition layer in the pair stack. That is the Algorithm 15 proposed in
+AlphaFold2 [
+ 
+21
+ 
+].
+LayerNorm Layer normalization [
+ 
+22
+ 
+]
+GetCbAtom Return the coordinate of the carbon atom.
+digitize Return the index of the bin to which the input value belongs.
+Contact2PPI Generate PPI using inter-chain contact. Refer to Section
+ 
+B.4.4
+ 
+for details.
+PPI2Contact Generate pseudo contact using PPI. Refer to Section
+ 
+B.4.4
+ 
+for details.
+GenContact Calculate intra-chain contact with pre-computed atom coordinates. Refer to
+Section
+ 
+B.4.4
+ 
+for details.
+8
+Supplementary Table 10: Summary of algorithms used in this paper. 
+===== PAGE 12 =====
+Notation Description
+Indices
+ 
+i, j
+ 
+Indices on the residue dimension
+Indices
+ 
+k, l
+ 
+Indices on the antibody dimension
+Indices
+ 
+s, t
+ 
+Indices the sequence dimension
+Index
+ 
+h
+ 
+Index on the attention heads dimension
+Superscripts H, L, A Superscripts H, and L represent the heavy chain and light chain of antibody,
+respectively. Superscript A represents the antigen. Superscript H-L represents
+the concatenation of heavy and light chains. Superscript H-L-A represents the
+concatenation of antibody and antigen.
+Superscripts ab, ag Superscripts ab and ag represent antibody and antigen, respectively. They are
+mainly used in Algorithm
+ 
+9
+ 
+. In Algorithm
+ 
+9
+ 
+, the superscript ab also represents
+nanobody if applicable.
+Superscript pre, init, prev Superscripts ‘pre’, ‘init’, and ‘prev’ represent ‘pre-trained’, ‘initial’, and ‘pre-
+vious’, respectively.
+Superscript plddt, iptm Superscripts ‘plddt’, ‘iptm’ in
+ 
+r
+plddt
+i and
+ 
+r
+iptm are used to identify pLDDT and
+ipTM confidence scores.
+fi Feature.
+ 
+f
+H
+i ,
+ 
+f
+L
+i are the sequence feature of heavy and light chain of antibody.
+f A i is the MSA feature of antigen.
+si Single representation.
+zij Pair representation.
+msi MSA representation.
+xi Structure representation, i,e. the coordinates of each atom in the protein.
+r
+ 
+Confidence score.
+ 
+r
+plddt
+i is the pLDDT confidence score for each residue and
+riptm is the ipTM confidence score for each antibody.
+Fs i PPI feature.
+Fz ij Inter-chain feature.
+{·}
+ 
+Set of vectors. For example,
+ 
+{
+ 
+s
+i}
+ 
+denotes the set of single represents.
+9
+Supplementary Table 11: Summary of notations used in this paper. 
+===== PAGE 13 =====
+For antibody-antigen complex prediction, we report DockQ score and success rate (SR) as determined by DockQ
+algorithm [
+ 
+23
+ 
+]. Further, we employ the TM-Score to evaluate the overall prediction. Moreover, we analyze the
+correlation between the confidence scores provided by different prediction methods and their respective pre-
+diction accuracy using the coefficient of determination (
+ 
+R
+2). For the prediction-based model, we use the same
+genetic databases to build a multiple sequence alignment (MSA) and the same template databases to extract
+template features. For the docking-based model, the antibody structure is generated by AlphaFold-Multimer
+while the antigen structure is generated by AlphaFold2. When prior information such as protein-protein inter-
+actions (PPIs), antigen epitope and inter-chain contact are specified, the extra features are calculated from the
+native complex. In methods that yield energy as an output, the results are organized according to their respec-
+tive energy levels. The model demonstrating the lowest energy is subsequently chosen for evaluation. On the
+other hand, for methods that generate a confidence score, the optimal output is discerned from a plethora of
+model predictions. For instance, in the case of AlphaFold-Multimer and AlphaFold-3, which generates 25 pre-
+dictions, the selection is made based on the confidence scores, as the confidence score measures the level of
+certainty associated with each predicted conformation.
+For the task of antibody CDR recovery, we employ the following metrics for
+ 
+in silico
+ 
+evaluation: Amino Acid
+Recovery (AAR), defined as the overlap ratio between the generated sequence and the known binding antibody;
+Contact Amino Acid Recovery (CAAR) [
+ 
+24
+ 
+], which calculates the AAR specifically for binding residues located
+within 6.6˚A of epitope residues.
+Pre-trained protein language models (PLMs) have demonstrated significant efficacy in capturing residue depen-
+dencies, thereby providing meaningful feature embeddings [
+ 
+25
+ 
+–
+ 
+29
+ 
+]. These models are typically trained using a
+masked language modeling (MLM) objective, where randomly masked amino-acid sequences are input into the
+network, and the model is tasked with recovering the original sequences through self-attention mechanisms. The
+attention weights in these models reflect the interactions between different residues, making them a natural
+choice for initial pair feature representations.
+A recent study [
+ 
+4
+ 
+] has shown that integrating chain relative positional encoding with pre-trained language
+models, followed by further pre-training on group sequences derived from protein-protein interactions (PPIs) and
+complexes in the PDB, enhances its ability to extract inter-chain information [
+ 
+4
+ 
+]. Building on this, we adapted
+the architecture of ESM-2 [
+ 
+29
+ 
+] to accommodate both single-sequence and paired-sequence inputs, ensuring the
+preservation of pre-trained parameters’ efficacy. We selected the ESM-2 model, which comprises 650 million
+parameters, as our base model. During the further pre-training phase, we incorporated self-attention with chain
+relative positional embedding, adding no more than 1 million parameters.
+Our PLM model, named ESM-PPI (ESM base model with protein-protein interaction preservation), leverages
+the algorithm proposed in [
+ 
+4
+ 
+] to distinguish different chains for further pre-training. We also adapted the masking
+strategy of protein language models to better suit pair antibody sequences and homomer sequences. Additionally,
+we developed a novel cropping method to maintain that cropped sequences maintain their interaction integrity.
+For the further pre-training of ESM-PPI, we utilized a combination of four datasets:
+• UniRef50
+ 
+[
+ 
+30
+ 
+], March 2023 version, containing approximately 60 million monomeric sequences. To ensure
+the validity of our validation set, we randomly selected 4,000 sequences that do not overlap with the training
+and validation sets of ESM-2. These sequences were derived from the difference set between UniRef50 and
+UniRef100 released in September 2021.
+• PDB
+ 
+, January 2023 version, comprising 188,000 sequences of solved protein multimers. We selected 4,000
+pairs of interacting chains from 4,000 complex structures released after 2022 for validation and testing.
+• PPI
+ 
+, a dataset compiling 1.3 million pairs of protein sequences known to potentially interact, sourced from
+various databases including HINT [
+ 
+31
+ 
+], intACT [
+ 
+32
+ 
+], HIPPIE [
+ 
+33
+ 
+], prePPI [
+ 
+34
+ 
+], BioGRID [
+ 
+35
+ 
+], comPPI [
+ 
+36
+ 
+],
+and huMAP [
+ 
+37
+ 
+]. To address redundancy, we employed MMseqs2 [
+ 
+38
+ 
+] to filter out duplicates with 100%
+sequence identity. We also filtered interactions with low confidence scores in intACT (score
+ 
+≤
+ 
+0.3), comPPI
+10
+Datasets for training 
+Background and motivation 
+Supplementary Method 2: Extract multimer inter-chain information using ESM-PPI 
+===== PAGE 14 =====
+(score
+ 
+≤
+ 
+0.3), and HIPPIE (quality
+ 
+≤
+ 
+0.63) to ensure higher data quality. From this, we selected 4,000
+pairs for validation and testing.
+• Antibody
+ 
+, a dataset containing 1.5 million paired antibody sequences from the OAS [
+ 
+39
+ 
+]. Given that the
+antibody’s CDR3 region can be influenced by the antigen, and considering that OAS data does not account
+for this, we excluded paired antibodies from the validation and test sets.
+In total, we curated 12,000 monomeric sequences and interaction pairs for validation and testing, evenly split
+between the validation and test sets. This balanced division ensures a rigorous assessment of our model’s
+performance.
+To mitigate overfitting and prevent data leakage, we reduced redundancy in the training data. For monomeric
+sequences in UniRef50, we removed sequences from the training set using the procedure described in [
+ 
+40
+ 
+].
+Specifically, we ran an MMseqs2 search (
+ 
+-min-seq-id 0.5 -alignment-mode 3 -max-seqs 1000 -s 7 -c 0.8 -cov-mode
+0
+ 
+) with the training set as the query database and the validation & test set (including monomeric sequences
+and each single chain of multimers) as the target database. All training sequences that matched a validation
+& test sequence with 50% sequence identity were removed. For multimeric sequences from PPI and PDB, we
+calculated the length-weighted sequence similarity using MMseqs2 search (
+ 
+-min-seq-id 0.9 -alignment-mode 3 -
+max-seqs 1000 -s 7 -c 0.8 -cov-mode 0
+ 
+). Given the smaller size of PPI and PDB data, we applied a 90% identity
+threshold for multimers.
+To address the computational challenges associated with processing large multimeric sequences, particularly
+in terms of GPU memory and efficiency, we implemented the
+ 
+ContiguousCropping
+ 
+algorithm adapted from
+AlphaFold-Multimer [
+ 
+2
+ 
+]. For multimeric structures extracted from the PDB, we randomly selected two inter-
+acting chains and proportionally cropped them based on their lengths, ensuring that structural contacts were
+preserved. For protein-protein interaction (PPI) sequence pairs lacking structural data, cropping was performed
+solely based on sequence length. In the case of homomers, a uniform cropping strategy was applied across all
+chains to maintain consistency. Antibody sequence pairs, which are typically shorter, were exempt from this
+cropping step.
+For monomeric sequences and PPI pairs without structural information, we employed a masking strategy similar
+to that used in traditional masked language models. During training, 15% of the amino acids were randomly
+selected: 80% of these were masked, 10% were replaced with a random residue, and 10% were left unchanged.
+To prevent data leakage in homomers, we ensured that masking was applied uniformly to all chains.
+For protein sequences with experimentally determined structures, we increased the masking probability to 30%
+for residues located at the interface between two chains. This approach enhanced the model’s ability to learn
+protein interactions from sequence data. For antibody sequences, given the predictable nature of amino acid
+types in the framework regions, we adopted a strategy where residues in the CDRs had a 30% higher probability
+of being masked, following techniques used in specialized antibody language models [
+ 
+41
+ 
+], while the FRs remained
+unaltered.
+During the further pre-training phase, we conducted a total of 128,000 training steps, with each step processing
+a batch of 128 samples. These samples included individual sequences from UniRef50, pairs from multimeric PDB
+structures, PPI interaction pairs, and paired antibody sequences, selected with a ratio of 2:3:3:2, respectively.
+We utilized the AdamW optimizer [
+ 
+42
+ 
+] with hyperparameters of
+ 
+β
+1 = 0
+ 
+.
+ 
+9 and
+ 
+β
+2 = 0
+ 
+.
+ 
+999. A learning rate
+schedule was implemented, starting with a linear warm-up from 3e
+ 
+−
+ 
+6 to 3e
+ 
+−
+ 
+5 over the first 12,800 steps, followed
+by a constant learning rate of 3e
+ 
+−
+ 
+5 for the remaining steps.
+To efficiently distribute the computational load across multiple GPUs, we employed Fully Sharded Data Paral-
+lelism (FSDP) [
+ 
+43
+ 
+], which shards both model weights and the optimization states. This allowed us to increase
+the maximum sequence crop size to 1024 amino acids. During validation and testing, we applied an Exponential
+Moving Average (EMA) [
+ 
+44
+ 
+] to the model parameters with a decay rate of 0.995, ensuring smoother parameter
+updates. Model selection was based on achieving the lowest average loss on a combined validation subset. The
+entire further pre-training process was executed on a cluster of 8 NVIDIA A100 GPUs and completed in approx-
+imately 30 hours. This setup enabled us to efficiently scale the training process while optimizing computational
+resource utilization.
+11
+Training details 
+===== PAGE 15 =====
+Validation and test analysis 
+(a)
+(b)
+(c)
+(d)
+12
+gradually decreased with model updates and converged after approximately 100,000 iterations. A learning rate
+of 3e−5 was identified as optimal for ESM-PPI. Additionally, the model updated using Exponential Moving 
+Average (EMA) exhibited a slight performance improvement over the original model, although the difference
+was not statistically significant. 
+To evaluate the performance of ESM-PPI on the test set, we employed perplexity as a metric. Perplexity
+measures the model’s ability to predict amino acids based on their contextual information within a sequence.
+The perplexity score ranges from 1, indicating a perfect model, to 20, suggesting random predictions. Lower
+perplexity scores reflect fewer uncertainties in the model’s predictions. We further report perplexity scores for
+multimeric sequences in two modes: mono and mult. In the mono mode, only a single chain is used as input for
+sequence recovery, whereas in the mult mode, both chains are provided as input. The reduction in perplexity
+scores from the mono to mult mode quantifies the extent to which ESM-PPI captures cross-chain dependencies
+for sequence recovery. For the original ESM-2 model, which does not natively support multimeric inputs, we
+concatenated two sequences with a short linker to simulate the mult mode. 
+Supplementary Figure 1(a-c) presents the validation loss curves of ESM-PPI across three validation sets. Sinc
+e ESM-2 waswell-trained on monomeric sequences using UniRef50, the further pre-training stage did not yi
+eld significantperformance improvements for monomeric data. However, for datasets containing multimeric sequ
+ences, the loss 
+Supplementary Figure 1: Analysis of ESM-PPI. (a-c) ESM-PPI masked language modeling loss curves on three v
+alidation sets.Models are trained to 128,000 updates. The curves in different colors represent the model trained 
+using differentlearning rates. Base refers to the original model, while target refers to the model after the parame
+ters have beenupdated using EMA. (d) ESM-PPI perplexity in different test subsets with respect to varying 
+learning rates.Mono and mult refer to the evaluation of paired sequences either as monomer proteins or as a 
+multimer duringassessment. 
+===== PAGE 16 =====
+In our approach, we extract final sequence embeddings and all-layer pairwise attention weights for each heavy
+and light chain from the fixed parameters of the pre-trained ESM-PPI model. To clearly differentiate between
+heavy and light chains, we employ three distinct positional encoders: the multimer positional encoder, the
+relative positional encoder, and the chain relative positional encoder. The specifics of the sequence embedding
+module for tFold-Ab are detailed in Algorithm
+ 
+2
+ 
+. These encoders enrich the model’s input data by incorporating
+additional positional information into the initial sequence embedding and pairwise representation.
+The multimer positional encoder uses a shared sinusoidal positional encoding for different chains, aiding the
+model in understanding the relative positions of residues within each chain. The relative positional encoder,
+adapted from AlphaFold2, provides information on the relative positions of residues, which is important for 3D
+structure of the protein. The chain relative positional encoder, a simplified version from AlphaFold-Multimer,
+conveys the relative positions of different chains. Given the differences between antibody heavy and light chains,
+we have omitted the
+ 
+entity
+As illustrated in Algorithm 1, tFold-Ab takes the amino acid sequence of the antibody as input and pro
+-duces outputs that include sequence embeddings, pairwise representations, atom coordinates, and confidenc
+escores. The process begins with the initialization of antibody features using the pre-trained ESM-PPI  
+model, followed by the Embedding Module, which generates the initial sequence embed-ding. This embedding i
+s then iteratively updated by the Evoformer-Single stack, providing inputsfor the structure module. The struct
+ure module utilizes IPA for structure prediction, and outputs from eachexecution are recycled as inputs for 
+subsequent iterations, enhancing refinement. This iterativeprocess improves the accuracy of the predicted stru
+ctures. 
+Sequence embedding module 
+tFold-Ab inference 
+Interestingly, Supplementary Figure 1d also reveals a slight increase in perplexity for ESM-PPI on UniRef50 co
+mpared to ESM-2, indicating a minor degradation in monomer sequence recovery performance. This is expecte
+d, as ESM-2 wasexclusively pre-trained on UniRef50, whereas ESM-PPI was jointly optimized on UniRef50
+, PDB, and PPIdatasets. For multimeric sequences in the PDB and PPI validation sets, ESM-PPI consist
+ently outperformsESM-2 in both mono and mult modes. The performance gain in the mono mode can be 
+partially explainedby the over-sampling of PDB and PPI sequences relative to their original proportion in 
+UniRef50. Notably,all ESM-PPI models achieve lower perplexity in the mult mode than in the mono mo
+de, confirming theirability to exploit cross-chain information for more accurate sequence recovery. In contrast, 
+simply concatenatingmultimeric sequences in ESM-2 does not always yield lower perplexity. For example, 
+on the PPI validationset, ESM-2 with concatenated sequences exhibits an increased perplexity (from 4.93 t
+o 5.10), whereas ESM-PPI models consistently demonstrate improved performance. These results underscore 
+ESM-PPI’s capability toeffectively comprehend and predict complex protein interactions. 
+Supplementary Method 3: tFold-Ab: fast and accurate antibody structures prediction 
+Supplementary Figure 1d demonstrates that ESM-PPI achieves a lower perplexity on UniRef50 compared to ES
+M-2, indicatingimproved predictive performance. When PPI and PDB data are treated as monomeric inputs, 
+ESM-PPI signif-icantly outperforms ESM-2. This can be attributed to the lower abundance and diversity of m
+ultimeric proteindata compared to monomeric data, which allows the model to learn individual chain features 
+more easily ratherthan cross-chain interactions. However, when the entire protein complex is provided as inp
+ut, ESM-PPI’s per-plexity decreases compared to the mono mode. For instance, the perplexity for the PDB 
+validation set dropsfrom 2.11 in the mono mode to 1.91 in the mult mode. This reduction highlights ESM-PPI
+’s ability to leveragecross-chain information for more accurate predictions rather than relying solely on individ
+ual chain features. 
+id
+ 
+and
+ 
+sym
+id
+ 
+, identifiers used in AlphaFold-Multimer, as distinguishing between
+heavy and light chains is more relevant int this context.
+The advanced structure prediction [
+ 
+21
+ 
+,
+ 
+29
+ 
+] consists of two stages: iterative updates of single or MSA features
+and pair features, followed by a structure module for 3D structure prediction. Our architecture, inspired by
+AlphaFold2, introduces a simplified Evoformer-Single stack tailored for single sequence inputs.
+13
+Evoformer-Single stack 
+===== PAGE 17 =====
+Algorithm 1 Model inference with recycling iterations for tFold-Ab
+def Inference tFold-Ab
+ 
+f H i 	 ,  f L i 	 :
+Input: Number of Iteration T
+1: ▷ extract initial feature using pre-trained ESM-PPI
+2:
+n
+sH-L,pre i
+o
+,
+n
+zH-L,pre ij
+o
+= ESM-PPI
+ 
+f H i 	 ,  f L i 	
+3: ▷ generate initial sequence embedding
+4:
+n
+sH-L,init i
+o
+,
+n
+zH-L,init ij
+o
+= Embedding
+n
+sH-L,pre i
+o
+,
+n
+zH-L,pre ij
+o
+,
+
+f H i 	 ,  f L i 	
+5: sprev i , zprev ij , xprev i = 0, 0, ⃗0
+6: for t = 0 to T − 1 do
+7: ▷ initialize features
+8:
+
+sH-L i 	 ,  zH-L ij 	 ← n sH-L,init i o , n zH-L,init ij o
+9: if t > 0 then
+10:
+
+sH-L ij 	 ,  zH-L ij 	 += RecycleEmbed   {sprev i } ,  zprev ij 	 , {xprev i } 
+11: end if
+12: ▷ update sequence embedding with the Evoformer-Single stack
+13:
+
+sH-L i 	 ,  zH-L ij 	 = EvoformerSingleStack   sH-L i 	 ,  zH-L ij 	
+14: ▷ predict structure and confidence using StructureModule in Alphafold2 [21]
+15:
+
+xH-L i 	 , n rplddt i o = StructureModule   sH-L i 	 ,  zH-L ij 	
+16: {sprev i } ,  zprev ij 	 , {xprev i } ←  sH-L i 	 ,  zH-L ij 	 ,  xH-L i 	
+17: end for
+18: return
+
+sH-L i 	 ,  zH-L ij 	 ,  xH-L i 	 , n rplddt i o ,
+Algorithm 2 Embedding Module for tFold-Ab
+def Embedding
+n
+sH-L,pre i
+o
+,
+n
+zH-L,pre ij
+o
+,
+
+f H i 	 ,  f L i 	 :
+1: f H i = SinPosEnc   f H 
+2: f L i = SinPosEnc   f L
+3: f H−L i = Concat   f H i , f L i 
+4: ▷ Update single feature with sinusoidal positional encoding
+5: ˜si = Linear   Concat   sH−L 0 , f H−L i 
+6: ˜zij = Linear   zH−L 0 
+7: ▷ Update pair feature with relative positional encoding
+8: ˜zij = ˜zij + relpos   f H , f L
+9: ▷ Update pair feature with chain relative positional encoding
+10: ˜zij = ˜zij + chn relpos   f H , f L
+11: return {˜si} , {˜zij }
+Algorithm 3 Evoformer-Single stack
+def EvoformerSingleStack ({si} , {zij }) ▷ si ∈ Rcs , zij ∈ Rcz
+Input: Number of blocks N block.
+1: for n = 1 to N block do
+2: {si} += SeqAttentionWithPairBias ({si} , {zij })
+3: {si} += SeqTransition ({si})
+4: {zij } += OuterProduct ({si})
+5: {zij } += TriangleMultiplicationOutgoing ({zij })
+6: {zij } += TriangleMultiplicationIngoing ({zij })
+7: {zij } += TriangleAttentionStartingNode ({zij })
+8: {zij } += TriangleAttentionEndingNode ({zij })
+9: {zij } += PairTransition ({zij })
+10: end for
+11: return {si} , {zij }
+Since our method utilizes only the amino acid sequence without homologs, we adapt AlphaFold2’s Evoformer
+stack to handle single sequence inputs for iterative updates of single and pair features, as illustrated in
+14
+===== PAGE 18 =====
+Algorithm 3. Specifically, we remove the MSAColumnAttention component, as attention calculations among
+homologs are not applicable. Other MSA-related modules are simplified, while those involving only pair features
+remain unchanged. We employ N block = 16 blocks for antibody-only inputs and N block = 32 for antibodies with
+antigens.
+In Algorithm 4, single features are updated via the gated self-attention mechanism along the sequence dimension
+to capture inter-residue interaction. Pair features are linearly projected into bias terms, which are applied to
+attention weights, allowing single features to be updated based on inter-residue pair features.
+In Algorithm 5, single features are updated via a two-layer feed-forward network. We set the number of dimen-
+sions in hidden embeddings as c = 4cs, the same as AlphaFold. Afterwards, pair features are updated based on
+the outer-product of single features, as described in Algorithm 6.
+Both antibodies and nanobodies are processed with the same model parameters in the Evoformer-Single and
+structure modules. This approach is effective for two reasons: 1) the features for antibodies and nanobodies are
+derived from the same pre-trained language model, ensuring consistent feature distribution; and 2) independent
+positional encodings provide chain-type specific information essential for accurate structure prediction, enabling
+us to treat antibodies and nanobodies as a single chain in our model.
+Algorithm 4 Sequence gated self-attention with pair bias
+def SeqAttentionWithPairBias ({si} , {zij }) ▷ si ∈ Rcs , zij ∈ Rcz
+Input: number of dimensions in query/key/value embeddings c
+Input: number of attention heads H ▷ h ∈ {1, . . . , H}
+1: si = LayerNorm (si)
+2: zij = LayerNorm (zij )
+3: qh i , kh i , vh i = LinearNoBias (si) ▷ qh i , kh i , vh i ∈ Rc
+4: gh i = sigmoid (Linear (si)) ▷ gh i ∈ Rc
+5: bh ij = LinearNoBias (zij ) ▷ bh ij ∈ R
+6: ah ij = softmaxj
+
+1√c ⟨qh i , kh j ⟩ + bh ij
+
+▷ ah ij ∈ R
+7: oh i = gh i ⊙ P j ah ij vh j ▷ oh i ∈ Rc
+8: si = Linear
+ 
+concath
+ 
+oh i 
+9: return {si}
+Algorithm 5 Transition layer in the Evoformer-Single stack
+def SeqTransition ({si}) ▷ si ∈ Rcs
+Input: number of dimensions in hidden embeddings c
+1: si = LayerNorm (si)
+2: ˆsi = Linear (si) ▷ ˆsi ∈ Rc
+3: si = Linear (relu (ˆsi)) ▷ ˜si ∈ Rcs
+4: return {si}
+Algorithm 6 Outer product
+def OuterProduct ({si}) ▷ si ∈ Rcs
+Input: number of dimensions in hidden embeddings c
+1: si = LayerNorm (si)
+2: ai, bi = Linear (si) ▷ ai, bi ∈ Rc
+3: zij = Linear (flatten (ai ⊗ bj )) ▷ zij ∈ Rcz
+4: return {zij }
+15
+===== PAGE 19 =====
+To leverage feature embeddings and structure predictions from the previous iteration (as outlined in Algo-
+rithm
+ 
+1
+ 
+), we modify the original RecyclingEmbedder module in AlphaFold2 [
+ 
+21
+ 
+] for single sequence inputs. The
+modified recycling embeddings module is as described in Algorithm
+ 
+7
+ 
+.
+Recycling embedding 
+Algorithm 7
+ 
+RecycleEmbed
+def
+ 
+RecycleEmbed (
+ 
+{
+ 
+s
+i}
+ 
+,
+ 
+{
+ 
+z
+ij }
+ 
+,
+ 
+{
+ 
+x
+i}
+ 
+)
+ 
+▷
+ 
+s
+i ∈
+ 
+R
+cs ,
+ 
+z
+ij ∈
+ 
+R
+cz ,
+ 
+x
+i ∈
+ 
+R
+ni ×
+ 
+3
+Input:
+ 
+n
+i: number of atoms in the
+ 
+i
+ 
+-th residue
+Input:
+ 
+inter-residue
+ 
+C
+β -
+ 
+C
+β distance bins
+ 
+v
+ 
+∈
+ 
+R
+cv
+1:
+ 
+x
+Cβ
+i = GetCbAtom (
+ 
+x
+k)
+ 
+▷
+ 
+C
+α atoms for glycines
+2:
+ 
+d
+ij =
+xCβ i −
+ 
+x
+Cβ
+j
+
+2
+▷ dij ∈
+ 
+R
+3:
+ 
+▷
+ 
+Return the one-hot embedding of the index of the bin to which the distance belongs
+4:
+ 
+d
+ij = one-hot (digitize (
+ 
+d
+ij ,
+ 
+v
+ 
+))
+ 
+▷
+ 
+d
+ij ∈
+ 
+R
+cv
+5: ˜si = LayerNorm (
+ 
+s
+i) ▷ ˜si ∈
+ 
+R
+cs
+6: ˜zij = LayerNorm (
+ 
+z
+ij ) + Linear (
+ 
+d
+ij )
+ 
+▷
+˜zij ∈
+ 
+R
+cz
+7:
+ 
+return
+ 
+{
+˜si}
+ 
+,
+ 
+{
+˜zij }
+In this approach, single and pair features from the previous iteration are normalized to produce residue update
+terms for the current iteration. Atomic coordinates of
+ 
+C
+β (
+ 
+C
+α for glycines) are extracted from the predicted
+structure, and pairwise Euclidean distance are computed. These distances are then discretized into histogram
+bins to generate one-hot encodings for the final linear projection.
+This recycling strategy effectively deepens the network, enhancing sequence and pairwise representations within
+the Evoformer-Single stacks without increasing the number of parameters.
+Recent study [
+ 
+45
+ 
+] indicates that pre-training on regular protein monomers followed by fine-tuning on antibody
+monomers enhances antibody prediction accuracy. Our ESM-PPI, proficient in extracting features from both
+monomeric proteins and protein complexes, supports this approach. Given that our model predicts both single-
+chain monomers and double-chain complexes, we broaden the pre-training scope for the tFold-Ab model to
+include both regular monomeric proteins and protein complexes.
+Antibodies and nanobodies, while differing in their CDRs, share significant structural similarities. The limited
+number of experimental structures in the PDB increases the risk of overfitting when training exclusively on
+antibodies and nanobodies. To mitigate this, we employ a pre-training strategy utilizing a diverse set of general
+monomers and multimers from the PDB, significantly expanding the training dataset and enhancing the model’s
+generalization capabilities.
+We collected all PDB structures released before January 1, 2022, filtering out those with resolutions lower than
+9 ˚A or missing residues exceeding 80%. Each chain from PDB complexes was separated and clustered using
+MMseqs2 [
+ 
+38
+ 
+] at 40% sequence identity, resulting in approximately 48,000 clusters. We randomly selected 1,000
+representative families, yielding a final training set of 45,000 unique clusters to maximize diversity.
+During training, we randomly selected a protein complex from each cluster and chose two interacting chains
+(defined by
+ 
+C
+α atom pairs within 10 ˚A) to form training samples. If no interacting chains were present, a single
+chain was selected. We also compiled a distillation dataset of 408,000 structures predicted by AlphaFold, all
+with a mean predicted Local Distance Difference Test (pLDDT) score exceeding 70. Training examples were
+selected equally from both the distillation set and experimentally determined structures, maintaining a 1:1 ratio
+of multimeric to monomeric structures.
+Each model was trained on 64 NVIDIA A100 GPUs for approximately 210,000 steps (150 epochs) over 15 days,
+with a consistent batch size of 64. The sequence crop size was set to 256 for the first 100 epochs and increased
+to 450 for the remaining epochs, ensuring essential contacts between chains were preserved. We used Adam [
+ 
+46
+ 
+]
+as the optimizer with
+ 
+β
+1 = 0
+ 
+.
+ 
+9,
+ 
+β
+2 = 0
+ 
+.
+ 
+99, warming up the learning rate from 1e
+ 
+−
+ 
+4 to 1e
+ 
+−
+ 
+3 over the first 10
+epochs. Two models were fine-tuned: one without recycling iterations and another with two recycling iterations.
+16
+Improving model performance through pre-training 
+===== PAGE 20 =====
+To evaluate the performance of our tFold-Ab model on regular protein multimers post pre-training, we curated
+a test set named PDB-22H2-Multimer, consisting of protein structures publicly available in the PDB from July
+1, 2022, to December 31, 2022. We focused on complexes with 2 to 9 chains, selecting two interacting chains
+for sampling while ensuring their combined length did not exceed 800 residues and that their length-weighted
+sequence similarity to the training set was below 40%. Clustering based on a 40% sequence identity threshold
+yielded 324 complex proteins, including 101 heteromers and 223 homomers.
+Method
+DockQ SR TM-Score
+ 
+R
+2
+AlphaFold-Multimer [
+ 
+2
+ 
+]
+0.362 48.2% 0.711 0.415
+Uni-Fold
+MuSSe [
+ 
+4
+ 
+]
+0.238 32.7% 0.617 -
+tFold-Ab (Pre-training)
+0.195 29.6% 0.583 0.579
+tFold-Ab-Recycle (Pre-training)
+0.217 31.6% 0.605 0.479
+Supplementary Table 12: Multimer structure prediction performance on the PDB-22H2-Multimer benchmark. 
+SR denoteDockQ success rate defined by DockQ algorithm. TM-score denotes the accuracy of the prediction in c
+omparisonto the ground truth structure, with a range from 0 to 1 and a threshold of 0.5 denoting the correct 
+prediction. 
+R2 is correlation of determination between the confidence score and DockQ. 
+Pre-training on PDB enables the model to learn a wider range of protein features, potentially improving its
+ability to predict antibody properties and structures, particularly for CDRs. The significance of this pre-training
+is supported by ablation studies detailed in Section
+ 
+B.3.7
+ 
+, which demonstrate that pre-training on general
+proteins significantly enhances prediction accuracy across various regions, especially in the SAbDab-22H2-Nano
+test set, highlighting the robustness of our methodology for accurate structural predictions.
+The proposed model is designed to be trained with both single-chain and double-chain antibody structures. To
+balance the weights of the monomer and multimer loss functions, we use a mixture of monomer and multimer
+structure prediction loss functions by
+Ltotal =
+ 
+w
+mono ·
+ 
+LH +
+ 
+L
+L +
+ 
+w
+mult · LH
+ 
+−
+ 
+L
+(B1)
+where
+ 
+L
+H ,
+ 
+L
+L, and
+ 
+L
+H
+ 
+−
+ 
+L
+are loss functions for heavy chain, light chain, and heavy-light chain complex,
+respectively. We introduce
+ 
+w
+mono and
+ 
+w
+mult to balance these loss functions: if both chains exist, then
+ 
+w
+mono =
+0
+ 
+.
+ 
+25 and
+ 
+w
+mult = 0
+ 
+.
+ 
+5; otherwise, we have
+ 
+w
+mono = 1 and
+ 
+w
+mult = 0. This ensures that the model doesn’t overly
+favor one type of structure over the other, leading to a more balanced and accurate prediction of both heavy
+and light chain structures.
+Each loss term is defined on the predicted monomer/multimer structure and auxiliary predictions (
+ 
+e.g.,
+ 
+inter-
+residue distance), sharing the same form:
+LH =
+ 
+L
+ 
+sH ,
+ 
+z
+H ,
+ 
+x
+H  ,
+ 
+L
+L =
+ 
+L
+ 
+sL,
+ 
+z
+L,
+ 
+x
+L ,
+ 
+L
+H
+ 
+−
+ 
+L
+=
+ 
+L
+ 
+(
+ 
+s
+ 
+,
+ 
+z
+ 
+,
+ 
+x
+ 
+) (B2)
+Therefore, we take the multimer loss function
+ 
+L
+H
+ 
+−
+ 
+L
+as an example, and describe its detailed loss terms.
+Concretely, this loss function constitutes of the following terms:
+LH
+ 
+−
+ 
+L
+=
+ 
+L
+geo +
+ 
+L
+f ape +
+ 
+L
+if ape +
+ 
+L
+rmsd + 0
+ 
+.
+ 
+1
+ 
+L
+conf + 0
+ 
+.
+ 
+01
+ 
+L
+viol (B3)
+17
+Training details 
+We compared tFold-Ab with Uni-Fold MuSSe and AlphaFold-Multimer using the PDB-22H2-Multimer dataset.
+As shown in Table B12, AlphaFold-Multimer outperformed both methods across all metrics, benefiting from
+paired MSAs that provide co-evolutionary insights. tFold-Ab’s performance was slightly lower than that of
+Uni-Fold MuSSe, which utilizes a larger language model (ESM-3B) and more parameters. However, tFold-Ab
+is optimized for antibody structure prediction, requiring fewer parameters. We also observed that the recycling
+process can slightly enhance tFold-Ab’s performance, although it reduces the correlation between confidence
+scores and prediction accuracy. 
+===== PAGE 21 =====
+Inter-residue geometric loss
+ 
+L
+geo:
+ 
+To provide more direct supervision in the Evoformer-Single stack, we
+add four auxiliary heads (implemented as feed-forward layers) on the top of final pair features for predicting
+inter-residue distance and angles, as defined in trRosetta [
+ 
+47
+ 
+]. This includes:
+• dij :
+ 
+C
+β -
+ 
+C
+′
+β distance
+• ωij :
+ 
+C
+α-
+ 
+C
+β -
+ 
+C
+′
+β -
+ 
+C
+′
+α dihedral angle
+• θij :
+ 
+N
+ 
+-
+ 
+C
+α-
+ 
+C
+β -
+ 
+C
+′
+β dihedral angle
+• φij :
+ 
+C
+α-
+ 
+C
+β -
+ 
+C
+′
+β planar angle
+Each prediction head outputs probabilistic estimations of the above distance and angles, denoted as
+ 
+p
+d
+ij ,
+ 
+p
+ω
+ij ,
+pθ ij , and
+ 
+p
+φ
+ij . We then calculate the cross-entropy loss for each term and sum them up to as the final inter-residue
+geometric loss:
+Lgeo =
+X
+ij
+CE
+ 
+pd ij ;
+ 
+d
+ij
+
++ CE
+ 
+pω ij ;
+ 
+ω
+ij
+
++ CE
+ 
+pθ ij ;
+ 
+θ
+ij
+
++ CE
+ 
+pφ ij ;
+ 
+φ
+ij
+
+(B4)
+Frame aligned point error
+ 
+L
+f ape:
+ 
+This is identical to the FAPE loss used in AlphaFold [
+ 
+21
+ 
+]. After recon-
+structing full-atom 3D coordinates from per-residue backbone frame and torsion angle predictions, each atom is
+projected into all the local frames (both backbone and side-chain) in the ground-truth and predicted structures
+for comparison.
+Interface frame aligned point error
+ 
+L
+if ape:
+ 
+This is identical to the second part of FAPE loss used in
+AlphaFold-Multimer [
+ 
+2
+ 
+], which is applied to inter-chain residue pairs and clamped at 30
+˚A. Please note that this
+loss is only computed over multimer structure predictions.
+Coordinate RMSD loss
+ 
+L
+rmsd:
+ 
+In order to better estimate the overall conformation, we calculate the
+coordinate RMSD (root-of-mean-squared-deviation) loss between ground-truth and predicted structures after
+alignment. The optimal alignment is determined by the Kabsch algorithm [
+ 
+48
+ 
+] for finding the optimal rotation
+and translation between two sets of point clouds. The
+ 
+L
+rmsd resulting are penalized with a clamped L1-loss
+with a length scale
+ 
+Z
+ 
+= 10
+˚A to make the loss unitless. For the
+ 
+i
+ 
+-th residue’s
+ 
+j
+ 
+-th atom, we denote its 3D coor-
+dinate in the ground-truth structure as
+ 
+x
+true
+ij , and 3D coordinate in the aligned predicted structures as
+ 
+x
+pred
+ij .
+ 
+T
+represents SE(3)-transformation from the prediction frame to the ground-truth reference frame. The coordinate
+RMSD loss is defined as:
+Lrmsd =
+X
+ij
+xtrue ij −
+ 
+T
+ 
+◦
+ 
+x
+pred
+ij
+
+2
+(B5)
+Confidence loss
+ 
+L
+conf :
+ 
+This includes loss functions for pLDDT and pTM predictions, same as AlphaFold [
+ 
+21
+ 
+].
+We detach single and pair features before estimating pLDDT and pTM scores, similar to IgFold [
+ 
+12
+ 
+], to prevent
+the model from generating problematic structures whose lDDT and TM-score can be accurately predicted.
+Structure violation loss
+ 
+L
+viol:
+ 
+Similar to AlphaFold [
+ 
+21
+ 
+], we introduce penalty terms for incorrect peptide
+bond length and angles, as well as steric clashes between non-bonded atoms. For multimer structure prediction,
+we do not penalize the bond length and angle between the last residue in the heavy chain and the first residue
+in the light chain, since there is no peptide bond between them. Besides, we normalize the steric clash loss by
+the number of non-bonded atom pairs in clash to stabilize the model optimization, as suggested in AlphaFold-
+Multimer [
+ 
+2
+ 
+].
+Lviol =
+ 
+L
+bond
+ 
+−
+ 
+length
++
+ 
+L
+bond
+ 
+−
+ 
+angle
++
+ 
+L
+clash (B6)
+We employ the Adam [
+ 
+46
+ 
+] optimizer and set the batch size to 32 for our training process. To initialize our
+We estimate the relative importance of key components of the tFold-Ab architecture by training and evaluating
+a number of ablation models:
+18
+model, we use a model that has been pre-trained for 150 epochs on regular protein complexes from the PDB,
+as detailed in Pre-training. For the first 50 epochs, we set the learning rate to 1e−3. For the subsequent 150ep
+ochs, we adjust the learning rate to 3e−4. Based on the results from our ablation study, which are documented 
+in Ablation study, we decided not to incorporate additional recycling iterations into our training protocol, as they
+did not provide a significant improvement in performance. We also maintain the EMA of the model parameter
+swith a decay of 0.999, and we use this model for evaluation. The model that yields the best full-atom RMS
+Dscores on the validation subset is selected as the optimal model. 
+Ablation study 
+===== PAGE 22 =====
+Baseline.
+ 
+Baseline model as described in the paper without pre-training using general proteins. All subsequent
+ablation studies should be interpreted in relation to this foundational model.
+No ESM-PPI.
+ 
+We replace our ESM-PPI with two other models: the original ESM-2 [
+ 
+29
+ 
+], which has 650M
+parameters, and ProtTrans-XLNet [
+ 
+28
+ 
+], which has 409M parameters. Given that these two language models
+are pre-trained on protein monomers and are incapable of handling multi-chain inputs, we follow the approach
+described in the previous work [
+ 
+29
+ 
+]. We construct an extended antibody sequence where the heavy and light
+chains are connected by a linker composed of 25 glycines. The embeddings and attention weights from corre-
+sponding positions in the antibody are then used to initialize the sequence features and pair features, which
+serve as the inputs to the model.
+No one-stage prediction.
+ 
+In our initial version [
+ 
+49
+ 
+], tFold-Ab employed a two-stage architecture. It utilized a
+language model (
+ 
+e.g.,
+ 
+ProtTrans-XLNet) to independently predict the structures of the heavy and light chains,
+followed by a heavy-light chain feature fusion model to integrate the features, which then served as inputs for
+the multimer structure prediction module. However, given that our language model is capable of extracting
+features from either single or multiple chains, we have since adopted a one-stage architecture.
+For all ablations, we kept the hyperparameters from the main model configuration, which we have not re-tuned.
+For each ablation, we trained the model with the same random seeds, all proteins used the same validation set,
+and we selected the model using the same metrics. Although we would have preferred a larger test set for ablation
+analysis, the quantity and diversity of antibodies are relatively poor compared to general proteins. Therefore,
+we used two test sets described earlier, SAbDab-22H2-Ab and SAbDab-22H2-Nano, for ablation analysis.
+With recycling. employs a recycling strategy during both training and inference phases (refer to Algorithm 7
+for details). Specifically, the recycling iterations are set to either 1 or 3 for further refinement. All the recycling
+models are fine-tuned based on the models that have undergone pre-training on general protein data. 
+With pre-training on general protein. Full tFold-Ab model as described in the paper with pre-trainin
+gusing general protein, as described in Pre-training. We also evaluated the performance of the pre-trained initi
+al modelwithout fine-tuning on antibody data, and compared it with the model that was fine-tuned on antibo
+dy data. 
+Method
+OCD
+H-Fr H1 H2 H3
+L-Fr L1 L2 L3
+baseline
+5.36
+0.64 0.93 0.89 3.07
+0.60 0.94 0.77 1.17
+-ESM-PPI (ESM2)
+5.18
+0.64 0.97 0.90 3.30
+0.59 0.93 0.75 1.19
+-ESM-PPI (ProtTrans)
+5.54
+0.65 0.96 0.89 3.11
+0.61 0.93 0.77 1.23
+-one-stage prediction
+5.55
+0.70 1.07 0.97 3.27
+0.66 1.03 0.79 1.35
+pre-training only
+6.08
+0.66 1.00 0.96 3.44
+0.61 1.05 0.78 1.37
++fine-tuning
+4.74
+0.61 0.92 0.84 3.04
+0.57 0.87 0.73 1.12
+with Recycling T=2
+4.99
+0.61 0.94 0.84 3.03
+0.57 0.89 0.73 1.10
+with Recycling T=4
+4.88
+0.60 0.93 0.83 3.03
+0.57 0.87 0.72 1.11
+Supplementary Table 13: Ablations performance for tFold-Ab on the SAbDab-22H2-Ab benchmark. OCD, ba
+ckbone RMSDin different framework and CDRs are reported. The antibody numbering scheme is Chothia. H-
+Fr indicates theFr of H chain and H1-H3 indicate the CDRs of H chain. L-Fr indicates the Fr of L chain and L
+1-L3 indicate theCDRs of L chain. 
+Method
+Fr
+CDR-1 CDR-2 CDR-3
+baseline
+0.68
+1.96 1.18 4.14
+-ESM-PPI (ESM2)
+0.70
+1.98 1.21 4.55
+-ESM-PPI (ProtTrans)
+0.68
+2.00 1.18 4.12
+-one-stage prediction
+0.77
+2.02 1.31 4.35
+pre-training only
+0.70
+1.88 1.24 4.09
++fine-tuning
+0.67
+1.95 1.20 3.57
+with Recycling T=1
+0.66
+1.90 1.16 3.64
+with Recycling T=3
+0.67
+1.86 1.18 3.61
+19
+Ablation results are presented in Supplementary Table 13 & 14. The adoption of a one-stage model architectur
+esimplifies the prediction process of the model and improves performance, reducing the RMSD of CDR-H3 fro
+m 
+Supplementary Table 14: Ablations performance for tFold-Ab on the SAbDab-22H2-Nano benchmark. Backbon
+e RMSD indifferent framework and CDR regions are reported. The antibody numbering scheme is Chothia. 
+===== PAGE 23 =====
+3.27 ˚A to 3.11 ˚A. Further pretraining of the pre-trained model can improve the performance of antibody structure
+prediction. Thanks to the use of ESM-PPI, the model can extract features of both monomeric proteins and
+multimeric proteins, eliminating the need for a glycine linker. The CDR-H3 RMSD of model using ESM-PPI is
+reduced from 3.30 ˚A to 3.07 ˚A compared to the model using ESM-2.
+Pretraining on general proteins and then fine-tuning on antibody data greatly improves antibody structure
+prediction. Although the model pretrained on general proteins does not have good antibody structure prediction
+performance, after fine-tuning with antibody structure data, the performance in any region of Antibody and
+Nanobody has been improved. For nanobodies, the improvement is most noticeable, with the RMSD of CDR-
+3 in SAbDab-22H2-Nano reduced from 4.14 ˚A to 3.57 ˚A. This is because the CDR-3 of nanobodies is longer
+and more flexible, and the generalization of models trained only on antibodies is poor. The use of Recycle can
+improve the accuracy of Antibody and Nanobody structure prediction, but the improvement is not significant.
+Considering that the use of the Recycle strategy will increase additional computational overhead, in tFold-Ag,
+the tFold-Ab we does not use the Recycle strategy.
+Inference speed 
+A key advantage of tFold-Ab is its elimination of the time-consuming MSA search procedure. This efficiency is
+achieved through the integration of a PLM, which replace traditional MSA-based approaches. Our model predicts
+both backbone and side-chain conformations using a unified neural network, whereas existing antibody structure
+prediction methods, such as DeepAb [
+ 
+10
+ 
+] and IgFold [
+ 
+12
+ 
+], rely on Rosetta-based energy minimization for side-
+chain predictions, and Chai-1 [
+ 
+14
+ 
+] requires extensive sampling via diffusion. Although AlphaFold-Multimer
+predicts full-atom structures in a single forward pass, its computational complexity, driven by the Evoformer
+stack, is significantly higher than that of tFold-Ab.
+20
+Supplementary Figure 2 presents the time consumption of various antibody structure prediction methods on th
+e SAbDab-22H2-Ab benchmark. All run times were measured on a single NVIDIA A100 GPU with 21 CPU 
+cores. For 
+Supplementary Figure 2: Runtime analysis for tFold-Ab on in SAbDab-22H2-Ab (n=169). Comparison to De
+epAb, IgFold,AlphaFold-Multimer, EquiFold and Chai-1. All runtime are measured on a single NVIDIA A10
+0 GPU with 21CPU cores. 
+===== PAGE 24 =====
+AlphaFold-Multimer, the sequence and template databases were stored on a distributed file system (Ceph),
+which may lead to further reductions in time consumption if local SSD disks are utilized. We also report its
+execution time excluding MSA and template search procedures, referred to as AF-Multimer (NN-only).
+tFold-Ab predicts full-atom antibody structures in 1.15 seconds, making it only slightly slower than IgFold (w/o
+PyRosetta), which produces only backbone structure predictions, and EquiFold, which substitutes pre-trained
+language models with geometric structure representations. Importantly, the pre-trained language models do not
+represent a significant computational bottleneck within our framework. Despite being marginally slower than
+EquiFold, tFold-Ab demonstrates superior prediction accuracy.
+The overall architecture of tFold-Ag comprises three components: the antibody feature generation unit, the
+antigen feature generation unit, and the repr.-driven flexible docking unit. As detailed in Algorithm
+ 
+8
+ 
+, the
+antibody and antigen sequences are processed through dedicated modules to extract sequence features, MSA
+features, and initial coordinates. These features are then integrated within the repr.-driven flexible docking
+unit to predict the structure of the antigen-antibody complex, accompanied by confidence scores indicating
+prediction reliability.
+tFold-Ag inference 
+Supplementary Methods 4: tFold-Ag: fast modeling antibody-antigen complex structures 
+Algorithm 8
+ 
+Model inference for tFold-Ag
+def
+ 
+Inference
+tFold-Ag
+ 
+f H i 	 ,  f L i 	 ,  f A i 	 :
+1:
+ 
+▷
+ 
+extract antibody feature using pre-trained tFold-Ab
+2:
+
+sH-L i 	 ,  zH-L ij 	 ,  xH-L i 	 ,
+=
+ 
+Inference
+tFold-Ab
+ 
+f H i 	 ,  f L i 	
+3:
+ 
+▷
+ 
+extract antigen feature using pre-trained AlphaFold2
+a
+4:
+
+mA si 	 ,  zA ij 	 ,  xA i 	 = Inference
+AlphaFold2
+ 
+f A i 	
+5:
+ 
+▷
+ 
+repr.-driven flexible docking unit
+6:
+
+sH-L-A i 	 ,  zH-L-A ij 	 =
+ 
+FeatureFusion
+ 
+sH-L i 	 ,  zH-L ij 	 ,  xH-L i 	 ,  mA si 	 ,  zA ij 	 ,  xA i 	
+7:
+
+sH-L-A i 	 ,  zH-L-A ij 	 =
+ 
+EvoformerSingleStack
+ 
+sH-L-A i 	 ,  zH-L-A ij 	
+8:
+
+xH-L-A i 	 ,  riptm	 = StructureModule   sH-L-A i 	 ,  zH-L-A ij 	
+9:
+ 
+return
+
+xH-L-A i 	 ,  riptm	
+a The original prediction outputs of the inference (Algorithm 2) in AlphaFold2 are the structure and the confidence scores. Here we
+slightly modify its algorithm to return two additional outputs: the MSA embedding
+n
+mA si
+o
+, where
+ 
+s
+ 
+denotes the
+ 
+s
+ 
+-th MSA samples and
+i
+ 
+denotes the
+ 
+i
+ 
+-th amino in the input antigen. We ignore the output confidence scores. We omit the input to Inference
+AlphaFold2 except
+for the MSA feature of the antigen
+ 
+{
+ 
+f
+A
+i }
+ 
+for simplicity.
+This dual functionality positions tFold-Ag as a versatile tool for antibody sequence-structure co-design tasks.
+Researchers can directly apply the model for design tasks while inferring the function of the designed anti-
+bodies based on predicted structures, significantly expediting the antibody design and validation process while
+conserving time and computational resources.
+21
+tFold-Ag can further enhance prediction accuracy by incorporating inter-chain features through the Inter-chai
+n feature embedding module, which captures interactions between different chains in the complex.Additionally, 
+if the antibody sequence includes amino acids that require design, tFold-Ag utilizes a sequencerecovery hea
+d to determine the amino acid types for the targeted design region, enabling simultaneous structureprediction a
+nd sequence recovery. 
+The inference pipeline begins with the antibody feature generation unit from the sequence using the pre-
+trained tFold-Ab model, alongside the antigen feature generation unit from the MSA utilizing the pre-traine
+dAlphaFold2 model. The repr.-driven flexible docking unit incorporates a FeatureFusion module to integrate 
+the features of both the antibody and antigen, resulting in an embedding of theantibody-antigen complex. 
+This embedding undergoes iterative updates through the EvoformerSingle Stack,ultimately facilitating the p
+rediction of the complex’s final structure. 
+===== PAGE 25 =====
+In the tFold-Ag pipeline, the antibody feature generation unit takes antibody sequences as input and utilizes
+the pre-trained tFold-Ab model to produce sequence embeddings, pair representations, and initial coordinates.
+This allows for efficient extraction of relevant features that inform the subsequent prediction processes.
+Conversely, the antigen feature generation unit faces distinct challenges, as highlighted by our experiment
+sdetailed in Supplementary Table 15. We observed that sequence-based prediction models, despite their rapid 
+processingtimes, fall short in accurately predicting antigen structures compared to MSA-based models. This d
+iscrepancyis likely due to the vast diversity inherent in antigens. To enhance the model’s generalizability, w
+e employedstructure prediction models pre-trained on a wide array of general proteins for extracting antig
+en features.Recent studies [50, 51] have demonstrated the Evoformer’s capability to encode both structural an
+d functionalproperties of proteins from MSA data. 
+Extract antibodies and antigens feature 
+Method
+TM-Scr GDT-TS LDDT
+AlphaFold [
+ 
+21
+ 
+]
+a
+0.864 81.6 0.812
+AlphaFold (no recycle)a
+0.817 76.0 0.761
+ESMFold [
+ 
+29
+ 
+]
+0.739 67.9 0.696
+OmegaFold [
+ 
+52
+ 
+]
+0.694 63.7 0.659
+Supplementary Table 15: Performance of antigen structure prediction on the SAbDab-22-Ag benchmark. This 
+work col-lected all antigen sequences and structures released in the SAbDab database during 2022. Employing 
+mmseqs2with sequence consistency of 40% for clustering, we obtained a total of 112 sequences. We then comp
+ared theperformance with AlphaFold2, a currently leading MSA-based structure prediction algorithm, with wel
+l-knownsingle-sequence-based structure prediction methods, ESMFold and OmegaFold, on this test set. The ev
+aluationalso includes the examination of AlphaFold2 results with the recycling strategy disabled. 
+a Since other methods do not employ ensembles, we only used the AlphaFold2 param
+model
+4
+ptm to predict structures for a fair com-
+parison, which does not utilize any template information.
+In the docking unit of our tFold-Ag method, we hypothesize that neural networks can accurately reconstruct
+the 3D coordinates of antibodies and antigens from their respective features. To effectively capture the intricate
+correlations between the antigen and antibody, we have developed a feature fusion module. This module is
+designed to generate the initial features for the Evoformer stack’s input, specifically tailored for the multimer
+prediction of the antibody-antigen complex. We achieve this by concatenating the amino acid sequences of the
+antibody and antigen without any delimiters, which is mirrored in the feature space where the single features
+of each chain are concatenated along the sequence dimension. This approach allows us to treat the antibody as
+a single entity, regardless of its paired state, while incorporating positional encoding to inform the model of the
+chain type and position of each residue.
+As illustrated in Fig.
+ 
+B3
+ 
+and detailed in Algorithm
+ 
+9
+ 
+, we partition the pair features for multimer structure
+prediction into four segments. The diagonal blocks of pair features are initialized with the pair features of
+the antibody and antigen chains, along with their initial coordinates. We compute pairwise distances using
+the predicted coordinates of the
+ 
+C
+b atoms (or
+ 
+C
+α for glycine), which are then discretized into 20 bins of
+equal width (1.25 ˚A), spanning a range of approximately 20 ˚A. The resulting one-hot distogram is linearly
+projected and added to the pair representation update, akin to the recycling embedding algorithm described in
+Algorithm
+ 
+7
+ 
+. For the off-diagonal segments, we employ the OuterProductMean method from Algorithm
+ 
+10
+ 
+to
+transform the antigen MSA representation and antibody sequence representation into inter-chain pair features.
+22
+Repr.-driven flexible docking with feature fusion module 
+To leverage this insight, we construct an MSA for the antigen by querying genetic databases and extrac
+tMSA embeddings and pair representations from the final layer of the Evoformer stack within the pre-traine
+dAlphaFold2 model. We also gather the predicted coordinates for the antigens. Notably, as indicated in  
+Supplementary Table 15,disabling the recycling strategy in AlphaFold2 does not significantly impact the perfor
+mance of antigen monomerstructure prediction (with TM-scores of 0.817 vs. 0.864). Our ablation study cor
+roboratesthis finding, showing that the use of antigen features extracted by the recycling model does not su
+bstantiallyimprove the performance of predicting antibody-antigen complexes. Consequently, we have chose
+n to disablethe recycling strategy in the pre-trained AlphaFold2 when extracting antigen features. 
+===== PAGE 26 =====
+Supplementary Figure 3: Feature fusion module for tFold-Ag. 
+Algorithm 9
+ 
+Feature Fusion Module for tFold-Ag
+def
+ 
+FeatureFusion
+ 
+sab i 	 ,  zab ij 	 ,  xab i 	 ,
+ 
+{
+ 
+m
+ag
+si }
+ 
+,
+
+zag ij 	 ,
+ 
+{
+ 
+x
+ag
+i }
+
+▷
+ 
+s
+i ∈
+ 
+R
+cs ,
+ 
+m
+i ∈
+ 
+R
+cm
+Input:
+ 
+number of dimensions in hidden embeddings
+ 
+c
+1:
+ 
+x
+ab
+i ,
+ 
+x
+ag
+i = GetCbAtom
+ 
+xab i  ,
+ 
+GetCbAtom (
+ 
+x
+ag
+i )
+ 
+▷
+ 
+C
+α atoms for glycines
+2:
+ 
+d
+ab
+ij , dag ij = xab i −
+ 
+x
+ab
+j
+
+2 ,
+xag i −
+ 
+x
+ag
+j
+
+2 ▷ dij ∈
+ 
+R
+3:
+ 
+d
+ab
+ij = one-hot
+ 
+digitize
+ 
+dab ij ,
+ 
+v
+
+▷
+ 
+d
+ij ∈
+ 
+R
+cv
+4:
+ 
+d
+ag
+ij = one-hot
+ 
+digitize
+ 
+dag ij ,
+ 
+v
+
+5:
+ 
+▷
+ 
+Calculate the top left matrix block by adding the projections of the one-hot embedding of distance and
+the pairwise representation.
+6:
+ 
+▷
+ 
+The block size is
+ 
+L
+ab ×
+ 
+L
+ab, where
+ 
+L
+ab is the sequence length of
+ 
+x
+ab.
+7: ˜z  :
+ 
+L
+ab,
+ 
+:
+ 
+L
+ab = Linear   zab ij  + Linear   dab ij  ▷ ˜zij ∈
+ 
+R
+cz
+8:
+ 
+▷
+ 
+Calculate the bottom right matrix block by adding the projections of the one-hot embedding of distance
+and the pairwise representation.
+9: ˜z  Lab :
+ 
+, L
+ab :  = Linear   zag ij  + Linear   dag ij 
+10:
+ 
+▷
+ 
+Calculate the top right matrix block using OuterProductMean between the single representation
+ 
+s
+ab
+i and
+bmag si .
+11: ˜z  :
+ 
+L
+ab, Lab :  =
+ 
+OuterProductMean
+ 
+sab i 	 ,
+ 
+{
+ 
+m
+ag
+si }
+
+12:
+ 
+▷
+ 
+Assign the bottom left matrix block using the symmetric property of
+˜z
+13: ˜z  Lab :
+ 
+,
+ 
+:
+ 
+L
+ab = ˜z  :
+ 
+L
+ab, Lab : T
+14:
+ 
+s
+ab
+i = Linear
+ 
+sab i 
+15:
+ 
+s
+ag
+i = Linear (
+ 
+m
+ag
+1
+ 
+i
+)
+ 
+▷
+ 
+m
+ag
+1
+ 
+i
+is the first row of
+ 
+m
+ag
+si
+16: ˜si =
+ 
+CrossAttention
+ 
+sab i ,
+ 
+s
+ag
+i
+
+▷ ˜si ∈
+ 
+R
+cs
+17:
+ 
+▷
+ 
+If additional inter-chain feature provided, update
+˜si ˜zij via residual connection
+18:
+ 
+if
+ 
+{
+ 
+F
+s
+i }
+ 
+is not None
+ 
+Or
+ 
+{
+ 
+F
+z
+ij }
+ 
+is not None
+ 
+then
+19:
+ 
+{
+˜s′ i}
+ 
+,
+˜z′ ij 	 =
+ 
+IcfEmbedding
+ 
+xab i 	 {
+ 
+x
+ag
+i }
+ 
+,
+ 
+{
+ 
+F
+s
+i }
+ 
+,
+
+Fz ij 	
+20:
+ 
+{
+˜si}
+ 
+=
+ 
+{
+˜si}
+ 
++ Linear(
+ 
+{
+˜s′ i}
+ 
+)
+21:
+ 
+{
+˜zij }
+ 
+=
+ 
+{
+˜zij }
+ 
++ Linear(
+˜z′ ij 	 )
+22:
+ 
+end if
+23:
+ 
+return
+ 
+{
+˜si}
+ 
+,
+ 
+{
+˜zij }
+Our OuterProductMean algorithm, adapted from the AlphaFold OuterProductMean algorithm (Algorithm 10
+in [
+ 
+21
+ 
+]), is specifically designed for the antibody’s sequence feature and antigen MSA feature. For each position
+i
+ 
+in the antibody sequence and each column
+ 
+j
+ 
+in the antigen MSA, we linearly project their sequence features
+into a lower-dimensional space using two separate linear transformations. We then calculate the outer products
+of these lower-dimensional vectors, average them across the sequences, and subsequently project them into a
+R c dimensional space. This process yields an updated value for the (
+ 
+i, j
+ 
+) entry in the pair representation’s
+23
+===== PAGE 27 =====
+off-diagonal block. Given the symmetric nature of the interactions and distance map, the values in the two off-
+diagonal regions, (
+ 
+i, j
+ 
+) and (
+ 
+j, i
+ 
+), are equal. This algorithm effectively simulates the pairing between antibody
+and antigen MSAs, allowing us to discern the nuanced interactions between them and enhancing the accuracy
+of our predictions.
+Supplementary Figure 4: OuterProductMean Module 
+Algorithm 10
+ 
+Outer product Mean for tFold-Ag
+def
+ 
+OuterProductMean (
+ 
+{
+ 
+s
+i}
+ 
+,
+ 
+{
+ 
+m
+si}
+ 
+)
+ 
+▷
+ 
+s
+i ∈
+ 
+R
+cs ,
+ 
+m
+i ∈
+ 
+R
+cm
+Input:
+ 
+number of dimensions in hidden embeddings
+ 
+c
+1:
+ 
+s
+i = LayerNorm (
+ 
+s
+i)
+2:
+ 
+s
+si = unflatten (
+ 
+s
+i)
+3:
+ 
+m
+si = LayerNorm (
+ 
+m
+si)
+4:
+ 
+a
+si,
+ 
+b
+si = Linear (
+ 
+s
+si)
+ 
+,
+ 
+Linear (
+ 
+m
+si)
+ 
+▷
+ 
+a
+i,
+ 
+b
+i ∈
+ 
+R
+c
+5:
+ 
+o
+ij = flatten (means ((
+ 
+a
+si ⊗
+ 
+b
+sj )))
+ 
+▷
+ 
+o
+ij ∈
+ 
+R
+cc
+ 
+−
+ 
+c
+6:
+ 
+z
+ij = Linear (
+ 
+o
+ij )
+7:
+ 
+return
+ 
+{
+ 
+z
+ij }
+Regarding the initial sequence feature, we employ cross attention [
+ 
+53
+ 
+] to generate sequence embedding for the
+antibody-antigen complex, with the specifics outlined in Algorithm
+ 
+11
+ 
+. Cross-attention permits each residue
+within one sequence to focus on every other residue within the counterpart sequence. By using cross-attention,
+the output embeds the sequence features of both the antibody and antigen into a unified distribution, facilitating
+faster convergence of the model.
+Algorithm 11
+ 
+Cross attention for tFold-Ag
+def
+ 
+CrossAttention (
+ 
+{
+ 
+s
+i}
+ 
+,
+ 
+{
+ 
+m
+si}
+ 
+)
+ 
+▷
+ 
+s
+i ∈
+ 
+R
+cs ,
+ 
+m
+i ∈
+ 
+R
+cm
+1:
+ 
+a
+i,
+ 
+b
+i = Linear (
+ 
+s
+i)
+ 
+,
+ 
+Linear (
+ 
+m
+1
+ 
+i
+)
+ 
+▷
+ 
+a
+i,
+ 
+b
+i ∈
+ 
+R
+si
+2: ˜ai = MultiHeadAttention (
+ 
+a
+i,
+ 
+b
+i,
+ 
+b
+i)
+3: ˜bi = MultiHeadAttention (
+ 
+b
+i,
+ 
+a
+i,
+ 
+a
+i)
+4: ˜si = concat
+
+˜ai, ˜bi
+
+5:
+ 
+return
+ 
+{
+˜si}
+Following the feature fusion process, we feed the initial single and pair features into a subsequent sub-network
+composed of 32 Evoformer-Single blocks and 8 structure modules, which share parameters for the prediction
+of multimer structures. Although this subnetwork architecture mirrors that of tFold-Ab, the task of identify-
+ing binding epitopes in antibodies and antigens presents a significantly greater challenge than differentiating
+between the light and heavy chains of antibodies. To address this complexity, tFold-Ag is equipped with a larger
+number of model parameters, allowing it to effectively model the intricate interactions between antibodies and
+antigens. This design choice is pivotal, as it enables the model to refine feature embeddings within the global
+conformational context of the antibody-antigen complex.
+24
+===== PAGE 28 =====
+In the realm of protein docking and structure prediction, the integration of structural restraints has been a focal
+point of research. Previous studies have explored the application of these restraints during the conformation
+search phase to guide docking towards more feasible structures [
+ 
+7
+ 
+,
+ 
+54
+ 
+]. Other approaches have utilized these
+restraints to filter and select the most plausible structures from a pool of candidates [
+ 
+55
+ 
+,
+ 
+56
+ 
+]. More recently, the
+advent of AlphaFold2 has prompted investigations into the combination of structural restraints with pre-trained
+models to enhance prediction accuracy [
+ 
+9
+ 
+]. Building on this foundation, we have developed a novel Inter-chain
+feature embedding module for tFold-Ag, designed to seamlessly integrate various structure restraints, including
+both sequential and pairwise features.
+The Inter-chain feature embedding module operates by embedding additional inter-chain features and incor-
+porating them into the model through a residual connection to the output of the feature fusion module. This
+design ensures that the core training of the model remains unaffected, allowing it to benefit from the addi-
+tional information provided by structural restraints without disrupting the established learning process. The
+additional inter-chain features include PPI (epitope and paratope) and inter-chain contact information.
+The
+ 
+PPI
+ 
+feature, denoted as
+ 
+F
+s
+i ∈ {
+ 
+0
+ 
+,
+ 
+1
+ 
+}
+ 
+, serves as a binary flag indicating whether the
+ 
+C
+α atom of residue
+ 
+i
+is within 10 ˚A of a
+ 
+C
+α atom belonging to a residue in a different chain. Conversely, the
+ 
+Inter-Chain Contact
+feature,
+ 
+F
+z
+ij ∈ {
+ 
+0
+ 
+,
+ 
+1
+ 
+}
+ 
+indicates whether two residues in separate chains are in contact, determined by whether
+the distance between
+ 
+x
+Cα
+i and
+ 
+x
+Cα
+j is less than 10 ˚A. If these criteria are not met, the flags are set to 0.
+In practical applications, PPI and inter-chain contact data are typically derived from different experimenta
+l methods and may not be available simultaneously. However, they can be converted into each other; for instan
+ce,inter-chain contact can be used to compute PPI, while PPI can generate a pseudo contact.  
+Supplementary Figure 5 illustrates the relationships among contact, inter-chain contact, and pseudo contact fea
+tures. 
+Inter-chain feature embedding module 
+(a)
+(b)
+(c)
+When inter-chain contact data is available, we extract intra-chain contact information from the antibody struc-
+ture coordinates predicted by tFold-Ab and the antigen structure coordinates predicted by AlphaFold2 to
+complete the contact map. This process, referred to as the
+ 
+GenContact
+ 
+algorithm, takes the coordinates of
+the antibody and antigen along with the inter-chain contact as input, resulting in an accurate contact map due
+to the high prediction accuracy of both tFold-Ab and AlphaFold2.
+In scenarios where inter-chain contact data is not provided, we utilize the PPI features to generate pseudo inter-
+chain contact through the
+ 
+PPI2Contact
+ 
+algorithm. This algorithm sets all rows and columns in the contact
+map to 1 for any positive PPI entry, thereby creating a complete contact map, termed pseudo-contact. The
+actual inter-chain contact is a subset of this pseudo contact, allowing both feature types to maintain a uniform
+data format, which facilitates training a single model to accommodate multiple input types.
+If PPI features are unavailable, we can generate them from inter-chain contact data using the
+ 
+Contact2PPI
+algorithm. This algorithm sets the
+ 
+i
+ 
+-th entry of the PPI feature to 1 if any positive entry exists in the
+ 
+i
+ 
+-th
+column of the inter-chain contact.
+25
+Supplementary Figure 5: (a) Contact map of chain F and chain A in 7Q3R; (b) Inter-chain contact map of chai
+n F and chainA in 7Q3R; (c) Pesudo contact map of chain F and chain A in 7Q3R. All inter-chain position
+s are generatedbased on PPI while intra-chain positions are initialized by structures of monomer. 
+===== PAGE 29 =====
+To enhance the model’s generalization capabilities, we introduce additional structural constraints probabilisti-
+cally at the beginning of training. Specifically, we allocate a 40% probability for excluding structural constraints,
+a 30% probability for incorporating PPI features, and a 30% probability for integrating inter-chain contact
+features. This balanced approach allows the model to adapt to various input data types. Furthermore, we fine-
+tune three distinct models, each tailored to one of the three input types, optimizing performance for specific
+application contexts.
+Algorithm 12
+ 
+Inter-chain feature embedding for tFold-Ag
+def
+ 
+IcfEmbedding
+ 
+x1 i 	  x2 i 	 ,
+ 
+{
+ 
+F
+s
+i }
+ 
+,
+
+Fz ij 	
+1:
+ 
+if F
+s
+i is not None
+ 
+then
+ 
+▷
+ 
+Generate PPI using inter-chain contact
+2: ˜Fs i = Contact2PPI   Fz ij 	
+3:
+ 
+else
+4: ˜Fs i =
+ 
+F
+s
+i
+5:
+ 
+end if
+6:
+ 
+if F
+s
+ij is not None
+ 
+then
+ 
+▷
+ 
+Generate pseudo contact using PPI
+7: ˜Fz ij = PPI2Contact (
+ 
+{
+ 
+F
+s
+i }
+ 
+)
+8:
+ 
+else
+9: ˜Fz ij =
+ 
+F
+z
+ij
+10:
+ 
+end if
+11: ˜Fz ij = GenContact  x1 i 	  x2 i 	 , n ˜Fz ij o ▷
+ 
+Generate the entire contact map
+12:
+ 
+s
+i = Linear
+
+˜Fs i
+
+▷
+ 
+s
+i ∈
+ 
+R
+si
+13: ˜si = Linear (
+ 
+s
+i)
+14:
+ 
+z
+i = Linear
+
+˜Fz ij
+
+▷
+ 
+z
+i ∈
+ 
+R
+zi
+15: ˜zi = Linear (
+ 
+z
+i)
+16:
+ 
+return
+ 
+{
+˜si}
+ 
+,
+ 
+{
+˜zi}
+Algorithm
+ 
+12
+ 
+outlines the Inter-chain feature embedding module for tFold-Ag. It is important to note that
+exactly one of the inputs from
+ 
+{
+ 
+F
+s
+i }
+ 
+or
+
+Fz ij 	 will be provided to the algorithm. To accommodate diverse inter-
+chain features, we transform these features into uniformly formatted sequential and pairwise representations,
+which are processed through two distinct linear layers. The outputs of the Inter-chain feature embedding module
+are then integrated with the output of the feature fusion Module via a residual connection. This integration
+ensures that the model’s training process remains undisturbed, thereby enhancing its robustness in handling
+diverse input types.
+In real-world applications, information regarding epitopes, paratopes, or contact maps may be limited or even
+unknown. To address this challenge, our approach involves providing only a select number of contacts or binding
+residues, sampled randomly for each training example. Specifically, when an antibody-antigen complex requires
+the incorporation of PPI features, we employ a random subsampling strategy. A designated number of interface
+residues are selected with a probability of 50%. This strategy ensures that only half of the interface residues are
+chosen, thereby providing a diverse and representative sample for model training. Similarly, when inter-chain
+contacts are utilized, only half of the available contacts are selected, further enhancing the robustness of our
+methodology and making it suitable for real-world applications.
+The complexity of predicting antigen-antibody structures has posed significant challenges for the reverse process
+of antibody design based on specific antigens. Traditional methodologies for antibody design often rely heavily
+on the availability of known antibody-antigen complex structures, predefined epitopes, and specific antigen
+conformations. Moreover, many existing approaches fail to adequately consider the intrinsic interactions within
+the antigen itself. To address these limitations, we propose an integrated framework that combines structure
+prediction and sequence recovery into a unified challenge known as structure and sequence co-design.
+In our approach, we focus on regions that require design, such as the CDR-H3. In these areas, amino acids are
+substituted with a placeholder denoted as
+ 
+<
+ 
+Mask
+ 
+>
+ 
+, which is subsequently processed by the ESM-PPI model to
+extract relevant antibody characteristics. Notably, tFold-Ab exclusively utilizes features generated by ESM-PPI
+as input, and the feature fusion module requires only the sequence embedding, pairwise representation, and
+26
+Sequence recovery for antibody design 
+===== PAGE 30 =====
+predicted coordinates of the
+ 
+C
+b atoms. This streamlined process eliminates the need for additional fine-tuning
+of tFold-Ab, enhancing its efficiency.
+Following the Evoformer-single stack within the repr.-driven docking unit, we append a sequence prediction
+head that determines the amino acid types for the targeted design region. The predicted amino acid types are
+then integrated into the structure module, facilitating the prediction of the antibody-antigen complex structure,
+including the side chains. This integration allows for a more comprehensive understanding of the interactions
+between the antibody and antigen.
+Our sequence recovery model is designed to leverage both sequence and structural information, enabling it to
+generate more rational and contextually appropriate sequences based on the complex structures of antigens and
+antibodies. Furthermore, since ESM-PPI employs antibody sequences for pre-training, our model benefits from
+a rich dataset that includes not only antibody sequences with known structures from the SAbDab database but
+also sequences without known structures from the OAS dataset. This extensive knowledge base significantly
+enhances the design of the CDRs of antibodies, leading to more effective and targeted antibody designs.
+prediction
+In our study, we explored the benefits of jointly modeling the antibody and antigen during complex structure
+prediction. While tFold-Ag employs the modules of tFold-Ab to extract the initial sequence and pair represen-
+tations of antibodies, these representations can be refined and adjusted in the subsequent repr.-driven flexible
+docking unit of tFold-Ag, taking into account the interaction between the antibody and antigen. In addition
+to refining the representations, the repr.-driven flexible docking unit plays a crucial role in contemporaneously
+updating the structure prediction of both the antibody and antigen. This module accepts the pre-computed
+Cα coordinates of both the antibody and antigen as input and employs Evoformer-Single stack and structure
+modules to identify the optimal docking conformation and refine the binding site. This process is similar to the
+conventionally defined protein docking process but with the added feature of allowing initial input conformation
+updating during docking, essentially constituting a form of flexible docking.
+Jointly modeling antibody and antigen jointly improve antibody structure 
+Dataset
+tFold-Ab tFold-Ag tFold-Ag-ppi
+SAbDab-22H2-AbAg
+3.21 3.20 3.07
+SAbDab-22H2-AbAg (DockQ
+ 
+≥
+ 
+0.23)
+a
+3.10 2.75 2.54
+Supplementary Table 16: Performance of antibody structure prediction on SAbDab-22H2-AbAg with and with
+out antigenconsideration. Reported are backbone RMSD in CDR-H3. Repr.-based docking module of tFold-A
+g refines theprediction of CDR-H3 loop. 
+a Given the challenges in identifying the epitope of the antigen and the paratope of the antibody, to accurately assess tFold-Ag’s simul-
+taneous modeling of antibody and antigen structures and its potential improvement over tFold-Ab’s independent antibody predictions, we
+aim to examine its impact on the predictive accuracy of the antibody CDR-H3 region. We selected 28 successful antigen-antibody pairs
+predicted by tFold-Ag from SAbDab-22H2-AbAg (DockQ
+ 
+≥
+ 
+0.23). This selection underscores tFold-Ag’s capacity to accurately predict
+antigen epitopes without the necessity of prior epitope information.
+27
+The proposed joint modeling approach is particularly beneficial for modeling the CDR-H3 region of the antibody,
+which is often disordered and heavily influenced by its interaction with the antigen. Our evaluations on the
+SAbDab-22H2-AbAg dataset compared the structure prediction accuracy of tFold-Ag against tFold-Ab, focusing
+on the antibody’s CDR-H3 region that usually contacts with the antigen (evaluation using the backbone RMSD). 
+accurately identifying the antigen’s epitope, which is crucial for the correct modeling of the antibody structure.
+Misidentification can lead to inaccurate predictions, as the antibody may bind to an incorrect epitope. However, 
+when we incorporated PPI information (epitope and paratope) as additional experimental constraints, the
+accuracy of tFold-Ag’s predictions improved, with a decrease in RMSD for CDR-H3 (3.07 compared to 3.21˚A). 
+This improvement was more pronounced when analyzing the subset of 28 antigen-antibody complexes that 
+tFold-Ag successfully predicted, where the RMSD of CDR-H3 was significantly lower than that predicted b
+ytFold-Ab (2.75 vs 3.10˚A), as depicted in Supplementary Figure 6a. 
+Furthermore, we observed a correlation between the confidence score of tFold-Ag, measured with ipTM, and
+the structure prediction accuracy of the antibody CDR-H3 region. Higher ipTM scores generally indicated 
+The results, as summarized in Supplementary Table 16, initially suggested that tFold-Ag did not significantly o
+utperformtFold-Ab in terms of CDR-H3 prediction accuracy (3.21 to 3.20˚A). This was attributed to the c
+hallenges in 
+===== PAGE 31 =====
+(a)
+(b)
+(c)
+28
+These findings highlight the advantage of using tFold-Ag’s repr.-driven flexible docking unit to jointly model
+the antibody and antigen. This approach not only considers the dynamic nature of the CDR-H3 region but
+also enhances the overall prediction accuracy of the antibody structure, as demonstrated by both ground-
+truth evaluations and prediction confidence scores. The obtained results support the hypothesis that when the
+prediction of the epitope is accurate (or when additional epitope information is available), the joint modeling
+of antibody and antigen structures can lead to more precise antibody predictions, especially in the context of
+highly variable and complex regions such as the CDR-H3. 
+more accurate predictions (Spearmanr’s ρ of 0.22, P-value=0.03), as shown in Supplementary Figure 6b. Conversel
+y, predictionsobtained with lower ipTM scores, which may suggest incorrect epitope binding, did not demonstr
+ate significantimprovements in the accuracy of the CDR-H3 region compared to the predictions made by tFol
+d-Ab. 
+chain B) with respective experimental structures (gray). The backbone RMSD of CDR-H3 prediction by tFold-
+Ab is 4.62 ˚A. right: Comparison of tFold-Ag predicted structures for an antibody-antigen complex (PDB 7WO7, 
+blue for heavy chain with chain A , purple for light chain with chain B and green for antigen chain with chain 
+C) with respective experimental structures (gray). The backbone RMSD of the antibody’s CDR-H3 prediction
+by tFold-Ag is 1.82 ˚A, the DockQ of antibody-antigen interaction is 0.71. 
+Supplementary Figure 6: (a) Comparison of the antibody prediction performance of tFold-Ag and tFold-Ab wi
+thin CDR-H3based on SAbDab-22H2-AbAg subset, where tFold-Ag accurately predicts the epitope without prio
+r information.The positive y-axis indicates the RMSD reduction from tFold-Ab to tFold-Ag. (b) Correlation 
+between ipTMand RMSD reduction in antibody CDR-H3 from tFold-Ab to tFold-Ag with a Spearmanr’s ρ of 
+0.22 and a P-value of 0.03, across n = 99 protein chains in SAbDab-22H2-AbAg. (c) left: Comparison of tFold
+-Ab predictedstructures for an antibody target (PDB 7WO7, blue for heavy chain with chain A, purple for lig
+ht chain with 
+===== PAGE 32 =====
+Given the architectural similarities between tFold-Ab and tFold-Ag, they share similar loss functions. As tFold-
+Ab is capable of predicting features of both antibody and nanobody, and the Feature fusion module treats the
+antibody as a whole component (whether paired or unpaired), the loss function is identical for both antibody-
+antigen complexes and nanobody-antigen complexes. The loss term for the antigen-antibody complex is similar
+to the antibody loss term shown in Equation
+ 
+B2
+ 
+, following the same format:
+LH-L-A =
+ 
+L
+ 
+(
+ 
+s
+ 
+,
+ 
+z
+ 
+,
+ 
+x
+ 
+) (B7)
+Concretely, this loss function constitutes of the following terms:
+LH-L-A =
+ 
+L
+geo +
+ 
+L
+f ape +
+ 
+L
+if ape +
+ 
+L
+rmsd
++ 0
+ 
+.
+ 
+1
+ 
+L
+LRM S + 0
+ 
+.
+ 
+1
+ 
+L
+iRM S + 0
+ 
+.
+ 
+1
+ 
+L
+conf + 0
+ 
+.
+ 
+1
+ 
+L
+srcv + 0
+ 
+.
+ 
+01
+ 
+L
+viol
+(B8)
+Ligand RMSD loss
+ 
+L
+LRM S and interface RMSD loss
+ 
+L
+iRM S :
+ 
+DockQ combines three different evaluation
+criteria: the contact surface (Fnat), the ligand RMSD (LRMS), and the interface RMSD (iRMS). To better
+optimize the docking accuracy of the antibody and antigen, in addition to the coordinate RMSD loss, we
+calculated the LRMS loss and iRMS loss by aligning different regions.
+For LRMS, we use the Kabsch algorithm to find the optimal rotation and translation between the point clouds
+corresponding to the longest chain in the real and predicted structures of the antigen and antibody. We then
+calculate the LRMS loss in the other chain with the predicted and real structures. For iRMS, we align two sets
+of point clouds of the whole complex by Kabsch algorithm. We then calculate the iRMS loss at the interface of
+with the predicted and real structures. The interface is defined by residues with contact cut-off of 10 ˚A. The
+LLRM S and
+ 
+L
+iRM S resulting are penalized with a clamped L1-loss with a length scale
+ 
+Z
+ 
+= 30
+˚A to make the
+loss unitless.
+For the
+ 
+i
+ 
+-th residue’s
+ 
+j
+ 
+-th atom, we denote its 3D coordinate in the ground-truth structure as
+ 
+x
+true
+ij , and 3D
+coordinate in the aligned predicted structures as
+ 
+x
+pred
+ij .
+ 
+C
+1 refers to the longer chain in the antibody and antigen,
+while
+ 
+C
+2 refers to the shorter one.
+ 
+T
+C represents SE(3)-transformation from the prediction frame to the ground-
+truth reference frame of given chain
+ 
+C
+ 
+, if the chain is not specific, the whole complex will be employed. The
+LRMS loss is defined as:
+LLRM S =
+X
+i
+ 
+∈
+ 
+C
+2 ,j
+xtrue ij −
+ 
+T
+∈
+ 
+C
+1 ◦
+ 
+x
+pred
+ij
+
+2
+(B9)
+If
+ 
+R
+i refers to the region of the interface, the iRMS loss is defined as:
+LiRM S =
+X
+i
+ 
+∈
+ 
+R
+i ,j
+xtrue ij −
+ 
+T
+ 
+◦
+ 
+x
+pred
+ij
+
+2
+(B10)
+Lsrcv =
+ 
+−
+1
+Sequence recovery loss Lsrcv: We use the sequence representation to predictamino acid types that have bee
+n previously masked out. A total 20 classes for common amino acid types are 
+considered. The sequence embedding {si} are linearly projected into the output classes and scored with the 
+cross-entropy loss: 
+Among these, the Inter-residue geometric loss Lgeo, frame aligned point error Lf ape, interface frame aligned
+point error Lif ape, coordinate RMSD loss Lrmsd, confidence loss Lconf , and structure violation loss Lviol are 
+identical as used by tFold-Ab. We will mainly introduce the remaining loss terms. 
+Training details 
+Nmask
+X
+i
+ 
+∈
+ 
+mask
+20X
+c
+ 
+=1
+yc i log
+ 
+p
+c
+i (B11)
+where
+ 
+p
+c
+i are predicted class probabilities,
+ 
+y
+c
+i are one-hot encoded ground-truth values, and averaging across the
+masked positions.
+29
+===== PAGE 33 =====
+initial training
+first fine-tuning
+second fine-tuning
+Model 1 1.1
+ 
+1.1.1 1.1.2 1.1.3
+Parameters initialized from Random Model 1 Model 1.1
+ 
+··· ···
+Additional structure restraints Mix
+ 
+···
+ 
+- PPI Contact
+Sequence crop size 384 480 600
+ 
+··· ···
+Initial learning rate 10−
+ 
+3
+···
+ 
+5
+ 
+·
+ 
+10
+−
+ 
+4
+··· ···
+Warm-up samples
+ 
+·
+ 
+10
+3 25 0
+ 
+··· ··· ···
+Sequence recovery loss weight 0 0.1
+ 
+··· ··· ···
+Structural violation loss weight 0
+ 
+···
+ 
+0.01
+ 
+··· ···
+Training samples
+ 
+·
+ 
+10
+3 540 270
+ 
+··· ··· ···
+Training times 8d 5d 7d
+ 
+··· ···
+To enable tFold-Ag for the joint antibody structure prediction and sequence recovery, we have integrated a
+masked language model (MLM) training strategy. During the training process, all amino acid sequences in the
+antibody’s CDRs are selected with 30% probability, aligning to the strategy used to train ESM-PPI. Unlike
+traditional Mask language models [
+ 
+26
+ 
+,
+ 
+27
+ 
+,
+ 
+29
+ 
+,
+ 
+57
+ 
+] (mask all residues with 15% probability), our focus is primarily
+on the CDRs of the antibody, making this task more challenging. Beyond just sequence information, we aim to
+improve antibody CDRs recovery performance by incorporating structural information from both the antigen
+and the antibody.
+For the training regimen, we utilize the AdamW [
+ 
+42
+ 
+] optimizer with a batch size of 32. We also maintain an
+EMA of the model parameters, applying a decay factor of 0.999, and employ this EMA model for evaluation
+purposes. The model iteration that achieves the highest DockQ scores on the validation subset is selected as
+the optimal model.
+We adopt the training procedure of AlphaFold2, with the specific details of the three-stage training proces
+soutlined in Supplementary Table 17. Initially, Model 1 is trained with a smaller crop size and a mixture o
+f inter-chainfeatures for approximately one week. Subsequently, this model is then fine-tuned by enlarging the 
+crop size andintegrating MLM objectives alongside sequence recovery losses, the latter of which enhances trai
+ning stability.Subsequent fine-tuning involves an expanded sequence crop size, the incorporation of violatio
+n losses, and adiminished learning rate. During this phase, we refine three distinct models: Model 1.1.1, whic
+h forgoes inter-chain features (excluding the corresponding parameters from the Inter-chain feature embedding 
+module); Model1.1.2, which incorporates the Protein-Protein Interaction (PPI) feature; and Model 1.1.3, w
+hich utilizes thecontact feature. 
+Supplementary Table 17: Training protocol for tFold-Ag models. The model in bold (i.e 1.1.1 - 1.1.3 were be re
+leased. Wereport the number of training samples and the training time of whole training stages. Three dots (··
+·) indicate the same value as in the former column. Hyphen (-) means that do not input any additional feature
+. 
+We estimate the relative importance of key components of the tFold-Ag architecture by training and evaluating
+a number of ablation models:
+Baseline.
+ 
+The baseline model, as described in the paper, does not include the Inter-chain feature embedding
+module. In other words, it corresponds to the version of the tFold-Ag model.
+Simplified feature fusion module.
+ 
+We simplified the Feature fusion module in tFold-Ag in the following
+ways: For sequence embedding, we directly concatenated the antibody’s sequence embedding and the antigen’s
+sequence embedding, without using cross attention as described in Algorithm
+ 
+11
+ 
+. For pairwise representation,
+instead of using OuterProductMean as described in Algorithm
+ 
+10
+ 
+to initialize the off-diagonal area of the
+antibody-antigen complex, we directly used zero initialization. This approach does not make full use of the
+antigen’s MSA features and relies solely on the subsequent Evoformer-Single Stack to optimize the inter-chain
+information of the antibody-antigen pairs.
+30
+Ablation study 
+All tFold-Ag models employ a pre-trained tFold-Ab model for antibody feature extraction and a pre-traine
+dAlphaFold2 model (specifically, we use params model 4 ptm as it demonstrates the best performance in an
+ti-gen structure prediction when template features are not used). Attempts were made to update the tFold-
+Abparameters during training and to apply a mixed loss function akin to that for tFold-Ag training. However, 
+this method proved to be excessively time-consuming and did not significantly enhance performance. 
+===== PAGE 34 =====
+For all ablations, we kept the hyperparameters from the main model configuration, which we have not re-tuned
+.All models did not use any extra structure restraints, in other words, none of the models had an Inter-chai
+nfeature embedding module. In addition, except for the baseline model, no other models used the mask langua
+gemodel for sequence recovery. For each ablation, we trained the model with the same random seeds, all prote
+insused the same validation set, and we selected the model using the same metrics. Except for the models specific
+allymentioned as fine-tuned, all other models were trained from scratch. Due to the high cost of training, we 
+didnot conduct many ablation experiments. Because the number of Nanobody-Antigen complexes is too small, 
+weonly used the test sets described SAbDab-22H2-AbAg, for ablation analysis. 
+No iRMS & LRMS loss. We did not use iRMS loss and LRMS loss to guide the training of tFold-Ag. During
+the training phase, the weights of these two losses were set to zero. 
+With recycling in repr.-driven flexible docking unit. We employ a recycling strategy similar to tFold
+-Ab during both the training and inference phases (refer to Algorithm 7 for details). The difference is tha
+tthe recycling strategy of tFold-Ag integrates the single and pair features from the previous iteration, as we
+llas the embedding of coordinates of Cb, into the initial antibody-antigen complex features produced by t
+hefeature fusion. Specifically, the recycling iterations are set to 3 for further refinement. The recycling models 
+arefine-tuned based on model 1 described in Supplementary Table 17. 
+With recycling for the pre-training structure prediction model. We set the recycling iteration o
+fAlphaFold to 3, which matches the design of AlphaFold. As shown in Supplementary Table 15, this can m
+ake the initialstructure of the antigen more accurate and the features better. Consistent with training strategy 
+for AlphaFold,we uniformly sample the number of recycling iterations between 1 and 3 during training. Ever
+y batch elementtrains the same iteration on each step. We take the feature input from the last recycling itera
+tion as the inputfor the feature fusion module. During the evaluation, we set the recycling iteration of Alpha
+Fold to 3. 
+Method
+DockQ
+ 
+↑
+SR
+ 
+↑
+ 
+TM-Score
+ 
+↑
+ 
+R
+2 ↑
+baseline
+0.217
+0.283 0.708 0.593
+-Simplified feature fusion module
+0.195
+0.263 0.694 0.595
+-iRMS & LRMS Loss
+0.208
+0.263 0.696 0.520
++Recycling for pre-training AlphaFold
+0.208
+0.283 0.712 0.514
++Recycling in docking module T=3
+0.200
+0.263 0.700 0.537
+Enable the AlphaFold2 recycling strategy to generate superior antigen feature inputs for the flexible docking
+unit did not enhance the performance of the antibody-antigen complex prediction. Despite the fact that the
+features input to the docking unit would be improved when there are already sufficiently high-quality monomer
+antigen features, an increase in the accuracy of monomer antigen structure prediction does not impact the
+performance of antibody-antigen docking. Therefore, in this scenario, we disabled AlphaFold Recycling to boost
+computational efficiency.
+Using recycling strategy in the flexible docking unit also did not improve the model’s performance. This could
+be because the initial sequence embedding and pairwise representation obtained from the feature fusion module
+are already good enough. Alternatively, it could be because the volume of antibody structure data is too limited,
+meaning that increasing the network depth does not yield any additional information.
+AlphaFold-Multimer has introduced the ipTM metric, which is a weighted combination of pTM and ipTM,
+serving as a model confidence metric. In our approach with tFold-Ag, we leverage antibody features extracted
+by tFold-Ab alongside antigen features obtained from AlphaFold2. Given that both the initial structures of the
+31
+Confidence score for complex prediction 
+Ablation results are presented in Supplementary Table 18. The feature fusion module we designed has improved t
+he predic-tion accuracy of the antibody-antigen complex, with the average DockQ on the SAbDab-22H2-Ab
+Ag test setincreasing from 0.195 to 0.217. This module simulates the pairing between antibody and antigen se
+quences andallows the model to find the rare co-evolution information from the antigen MSA and antibody s
+equence fea-tures, enhancing the accuracy of our predictions. The use of iRMS and LRMS loss slightly improve
+d the DockQby 0.01, which makes the model pay more attention to the binding area of the antigen and antib
+ody. 
+Supplementary Table 18: Ablations performance for tFold-Ag on the SAbDab-22H2-AbAg benchmark. 
+===== PAGE 35 =====
+antibody and antigen are relatively accurate, we recognize a limitation in using the TM-Score as a confidence
+metric. The TM-Score tends to align the longer chain in the antibody and antigen, resulting in values greater than
+0.5 even when the predicted structures are arbitrarily arranged. Consequently, we opt to use ipTM exclusively
+as the confidence score for tFold-Ag.
+To enhance our analysis, we treat the two chains of the antibody as a single entity, allowing for a unifie
+dcalculation of ipTM for both antibodies and nanobodies. Supplementary Figure 7 illustrates the correlation bet
+ween ipTM andDockQ for tFold-Ag across three types of inputs: without any inter-chain features, with antig
+en epitopes, andwith PPI (epitope and paratope) features. In all scenarios, we observe a strong correlation betwe
+en the confidencescore of tFold-Ag and DockQ, particularly for the Antibody-Antigen data. The Pearson co
+rrelations for thethree models are 0.77, 0.59, and 0.64, respectively. However, for the Nanobody-Antigen data, 
+the correlation isless robust, with values of 0.49, 0.43, and 0.48. This discrepancy can be attributed to the limi
+ted availability ofnanobody data in the SAbDab database compared to antibodies. 
+Given the strong correlation between ipTM scores and prediction accuracy, we propose utilizing ipTM for mode
+lensembling, which will be further discussed in Ensemble analysis 
+(a)
+(b)
+(c)
+While tFold-Ag demonstrates a higher success rate, its advantage in structural prediction performance is rel-
+atively modest compared to AlphaFold-Multimer. In a test set of 99 Antibody-Antigen complexes, tFold-Ag
+outperformed AlphaFold-Multimer in 49 cases, and in a test set of 41 Nanobody-Antigen complexes, it excelled
+in 21 cases.
+Ensemble analysis 
+Supplementary Figure 7: Correlation between ipTM and DockQ scores for various tFold-Ag predictions (base, 
+epitope and ppi)on the SAbDab-22H2-AbAg and SAbDab-22H2-NanoAg datasets, with a least-squares linear 
+fit applied to thedata. (a) tFold-Ag. (b) tFold-Ag-ppi (epitope). (c) tFold-Ag-ppi (epitope and paratope). 
+Antibody-Antigen Nanobody-Antigen
+Method
+DockQ SR
+ 
+R
+2 DockQ SR
+ 
+R
+2
+AF3
+0.257 32.3 0.709 0.296 34.2 0.746
+AFM
+0.158 18.2 0.600 0.154 14.6 0.545
+tF
+0.217 28.3 0.593 0.143 19.5 0.237
+tF & AFM (ensemble)
+0.288 40.4 0.548 0.228 29.2 0.408
+tF & AFM (best)
+0.307 41.4 - 0.255 29.2 -
+tF & AF3 (ensemble)
+0.329 45.5 0.619 0.335 41.5 0.546
+tF & AF3 (best)
+0.347 46.4 - 0.363 41.5 -
+Both tFold-Ag and AlphaFold-Multimer generate confidence scores during structure prediction, which are highly
+correlated with prediction accuracy. To enhance prediction performance, we implemented a common ensemble
+32
+Supplementary Table 19: Ensemble analysis on the SAbDab-22H2-AbAg (n=99) and SAbDab-22H2-NanoAg 
+benchmark(n=41). tF refers to tFold-Ag, AFM refers to AlphaFold-Multimer and AF3 refers to AlphaFold-3. 
+===== PAGE 36 =====
+We conducted a comparative analysis of the runtime between tFold-Ag and AlphaFold-Multimer in two distinct
+scenarios. Since both AlphaFold-3 and AlphaFold-Multimer require MSA searches, AlphaFold-3 is theoretically
+more time-consuming due to its extensive sampling requirements, resulting in higher time complexity.
+Firstly, we evaluated the time efficiency of both methods in predicting the complete structure of antigen-antibod
+ypairs of varying lengths. This scenario corresponds to the conventional task of antigen-antibody complex stru
+c-ture prediction. Secondly, we assessed the time required by both tFold-Ag and AlphaFold-Multimer to predic
+t avarying number of antibodies for a given antigen. This scenario is representative of the structure-guided vir
+tualscreening of antibodies. In Supplementary Figure 8, we report the time consumption of tFold-Ag and Alp
+haFold-Multimer inthese two scenarios. All run times are measured on a single NVIDIA A100 GPU with 21 
+CPU cores. For bothAlphaFold-Multimer and tFold-Ag, sequence database searches are required to construct 
+the MSA. Therefore,in addition to the total runtime, we also report their execution times excluding the MSA 
+and template searchprocesses. These are denoted as AlphaFold-Multimer (NN-only) and tFold-Ag (NN-only). 
+Inference speed 
+Notably, tFold-Ag does not utilize MSAs for antibodies, whereas AlphaFold-Multimer employs paired MSAs t
+oextract co-evolutionary information between antigens and antibodies. This co-evolutionary information provid
+eslimited assistance even for antigen-antibody pairs, leading to highly complementary outcomes between the t
+womethods. Supplementary Table 19 further illustrates that for most test cases, the better model can consistently 
+be identified bycomparing confidence scores. The success rates of the ensemble and the best individual model 
+are very similar.This indicates that tFold-Ag and AlphaFold-Multimer can be effectively combined to enhan
+ce the predictionaccuracy of antigen-antibody complexes, paving the way for more reliable structural predictions 
+in immunologicalresearch. Additionally, tFold-Ag also shows a certain degree of complementarity with Alph
+aFold-3, especiallyfor antibody-antigen cases. 
+strategy from machine learning, selecting the higher-scoring prediction from either AlphaFold-Multimer o
+rtFold-Ag as the final result. Supplementary Table 19 demonstrates the effectiveness of this ensemble approac
+h. Despite thediffering definitions of confidence scores between the two methods, utilizing the higher-scoring mo
+del significantlyimproves overall prediction accuracy. This allows the ensemble of tFold-Ag and AlphaFold-Mu
+ltimer to surpassthe state-of-the-art method AlphaFold-3 in predicting Antibody-Antigen complexes. 
+(a)
+(b)
+33
+tFold-Ag employs a pre-trained protein language model to extract antibody features, eliminating the time-
+consuming process of MSA search for the antibody component. In the task of predicting antigen-antibody
+complex structures shown in Supplementary Figure 8a, tFold-Ag, despite requiring approximately 1000 secon
+ds per antigento search for homologous sequences and construct an MSA, still achieves a time-saving of ne
+arly two-thirdscompared to AlphaFold-Multimer. The latter necessitates the search and construction of MSAs f
+or three distinct 
+Supplementary Figure 8: Runtime analysis for tFold-Ag. (a) The runtime of tFold-Ag compared to AlphaFol
+d-Multimer withdifferent sequence length. (b) The runtime of tFold-Ag compared to AlphaFold-Multimer with 
+different sequencenumber. 
+===== PAGE 37 =====
+sequences: the heavy chain, light chain, and antigen. This time discrepancy is further amplified considering
+that AlphaFold-Multimer conducts searches across multiple sequence databases, including UniRef90, Uniprot,
+MGnify, and BFD, and requires the extraction of template features. Conversely, tFold-Ag’s MSA construction
+process follows the procedure utilized by ColabFold, which is more time-efficient. On average, tFold-Ag is 10
+times faster than AlphaFold-Multimer in predicting antigen-antibody complex structures.
+Supplementary Figure 9 illustrates the distribution of confidence scores for both binding and non-binding an
+tibodies acrossdifferent test sets as predicted by tFold-Ag. 
+For PD-1 shown in Supplementary Figure 9a, the overall confidence scores for the predicted structures are high. 
+Specifically, themedian confidence score for the structures of binding antibodies is 0.78, indicating that tFold-
+Ag is capable ofassigning high confidence ratings to the majority of binding structures. This is particularly n
+oteworthy giventhat none of the antibodies in the test set were included in the training set, yet tFold-Ag d
+emonstrates highprediction performance. Non-binding antibodies have a median confidence score of 0.48, as p
+redicted by tFold-Ag, suggesting that the confidence scores can serve as a useful metric for distinguishing a
+ntibodies that canbind to PD-1 from those that cannot. This distinction in confidence scores is a strong indi
+cator of tFold-Ag’sutility in screening a wide array of candidate antibodies to identify those capable of bindin
+g to PD-1. 
+Confidence analysis of binding antibodies 
+Supplementary Method 5: Structure-guided virtual screening of binding antibodies 
+Conversely, AlphaFold-Multimer necessitates additional time for sequence database searches and constructing
+MSAs for antibody sequences, which can be considerably time-consuming. The disparity in time requirements
+between tFold-Ag and AlphaFold-Multimer becomes more pronounced with an increasing number of antibodies
+to be screened. For instance, when predicting 1000 antibodies, tFold-Ag outperforms AlphaFold-Multimer by
+a factor of 1000. This substantial time efficiency of tFold-Ag over AlphaFold-Multimer offers significant time
+savings and computational cost reductions for virtual screening tasks. 
+For structure-guided antibody virtual screening tasks, the antigen sequence is fixed, so the sequence databas
+eonly needs to be searched once for the antigen. In this case, the advantage of tFold-Ag becomes even mo
+repronounced. Taking the SC2RBD as an example (with a length of 223), we evaluated the time required to pred
+ictdifferent numbers of antigen-antibody complex structures, as shown in Supplementary Figure 8b. Given the c
+omparable lengthsof antibody sequences, the time required for tFold-Ag to predict the structures of antigen-a
+ntibody complexesexhibits a linear increase when the antigen is held constant, averaging approximately 4.7 se
+conds per antibodyprediction. 
+34
+Despite the lower prediction accuracy of tFold-Ag for the SC2RBD set, its confidence scores can still somewhat
+differentiate between binding and non-binding antibodies. For binding antibodies, the average confidence score
+is 0.34, while for non-binding antibodies, the average confidence score is 0.27. 
+Regarding the SC2RBD dataset, Supplementary Figure 9b shows that the overall structural prediction confidence sc
+ore of tFold-Ag is relatively low, which could be due to the following two reasons. Firstly, the RBD is a relativ
+ely conservedpart of the S protein in the newly discovered SARS-CoV-2 virus, and there is a scarcity of homolo
+gous sequencedata available in colabfold envdb [3]. This is reflected in the Neff of the SC2RBD’s MSA, w
+hich is 4.9. Incontrast, the Neff of the MSA for PD-1, a well-studied protein, is 8.3. This limitation affects 
+the ability oftFold-Ag to extract antigenic features effectively, resulting in the docking unit’s inability to fu
+lly utilize theantigen’s characteristics for accurate prediction. The diversity and quantity of homologous sequen
+ces are crucialfor deep learning-based structural prediction models, as these models rely on extensive data to 
+learn how topredict protein structures accurately. Secondly, the RBD is a part of the spike protein, which ty
+pically existsas a trimer in biological systems. Modeling the SC2RBD in complex with an antibody in isolat
+ion may notadequately capture the structural dynamics and epitope integrity when the entire spike protein i
+nteracts withan antibody. This means that the model might not accurately predict the binding between an anti
+body and thefull spike protein because it does not consider the spatial constraints and interactions of the trime
+ric structure. 
+===== PAGE 38 =====
+(a)
+(b)
+35
+Although the structure prediction confidence of tFold-Ag in the SC2RBD set is relatively low, we hope that the
+predicted epitopes may still help to determine whether the antibody competes with ACE2. Supplementary Figure  
+11a shows thatfor competitive antibodies, the antibody epitopes predicted by tFold-Ag have two patterns, one l
+ocated betweenresidues 125th to 130th and 175th to 185th, and the other located between residues 150th to 
+185th, both ofwhich overlap with the RBD and ACE2 epitopes. However, we observed similar patterns in n
+on-competitiveantibodies as shown in Supplementary Figure 11b. This suggests that the low confidence and accuracy 
+of the predicted structures 
+Supplementary Figure 11 shows noticeable differences between antibodies with known competitive-or-not labels in 
+the antigen-receptor binding process for known experimental structures in PDB. For the competitive antibod
+y 2G1 (PDBID: 7X08) [59], the overlap between the antibody-antigen epitope and the antigen-receptor epit
+ope indicatesthat 2G1 is indeed capable of blocking the antigen-receptor binding process. In contrast, for the no
+n-competitiveantibody S309 (PDB ID: 6WPS) [60], we do not observe any epitope overlap between S309 
+and the ACE2receptor. 
+As shown in Supplementary Figure 10, for the experimental structures (PDB ID: 4ZQK [58]), the binding epit
+opes for theinteraction between PD-1 and PD-L1 are located at the 30th amino acid, between the 40th and 60th 
+amino acids,and between the 90th and 100th amino acids. For the known PD-1 antibodies in the PDB, their antig
+enic epitopesoverlap significantly with PD-L1, indicating that they have the pharmacological function of inhib
+iting the PD-1/PD-L1 interaction. For the antibodies in our virtual screening task’s PD-1 set, although th
+ese antibodieslack corresponding structures, since they are either in clinical stages or approved, we assume th
+ey all have thepharmacological function of blocking the interaction between the antigen and its ligand. The stru
+ctures predictedby tFold-Ag also have similar antigenic epitopes, suggesting that the predicted structures can 
+correctly reflectthe function of these PD-1 antibodies. 
+Epitope analysis of binding antibodies 
+Supplementary Figure 9: Distribution of confidence scores for binding and non-binding antibodies in differen
+t test sets aspredicted by tFold-Ag. The red dashed line indicates the mean, while the green dashed line 
+represents themedian. (a) PD-1 set. (b) SC2RBD set. 
+===== PAGE 39 =====
+may offer little assistance in determining competitive antibodies. Besides that, another explanation for the above
+phenomenon is that the non-competitive antibodies may have low RBD binding affinity that fails to compete
+with ACE2. This is evidenced by non-competitive antibodies, such as 6ZDH and 7JW0, which share similar
+experimental validated binding epitope patterns with competitive antibody 7E5R [
+ 
+61
+ 
+].
+tFold-Ag is capable of predicting both antibody-antigen and nanobody-antigen complex structures. However,
+due to the limited presence of nanobody-antigen complexes in the training data, the prediction accuracy for
+these complexes is somewhat lower compared to that for antibody-antigen complexes. The design of nanobodies
+has received less attention in the field due to this data scarcity. Nevertheless, tFold-Ag can be effectively utilized
+for nanobody design. To demonstrate this, we have constructed a test set and employed metrics such as the
+AAR and CAAR to evaluate the nanobody CDRs recovery performance of tFold-Ag.
+SAbDab-22-DesignNano.
+ 
+Following a similar process to the construction of SAbDab-22-DesignAb, SAbDab-
+22-DesignNano contains nanobody-antigen complex structures in SAbDab that were released from January 1,
+2022, through December 31, 2022. We excluded any nanobody-antigen pairs in SAbDab-22-DesignNano where
+the antigen sequences shared more than 70% identity with sequences in our training set to avoid redundancy.
+Only those CDR-3 regions that were in contact with the antigen were selected to ensure the design task was
+relevant. Due to the significantly fewer nanobody data in SAbDab compared to antibody data, this test set only
+contains 26 nanobody-antigen complexes.
+36
+Apply our method to nanobody CDRs recovery 
+Supplementary Methods 6: Joint antibody structure prediction and sequence recovery 
+Supplementary Figure 10: Spatial analysis of binding antibodies for the PD-1 set. A residue is considered part of th
+e binding siteif there are Cα atoms in another chain within a distance of less than 10 ˚A from the residue on th
+e antigen. Top: 
+Binding epitope of PD-1 in complex with PD-L1. Middle: Epitope of PD-1 in the antibody-antigen complexes 
+capable of binding as predicted by tFold-Ag within the PD-1 set. Bottom: Epitope of PD-1 in the experimental
+structure of the antibody-antigen complex with PD-1 from the PDB. Areas of overlap are highlighted with a
+blue box. 
+===== PAGE 40 =====
+(a)
+(b)
+Supplementary Figure 11: Spatial analysis of binding antibodies for the SC2RBD set. (a) Antibodies capable of c
+ompeting withACE2 for SC2RBD binding. (b) Antibodies that bind to SC2RBD but do not compete with ACE
+2. Top: Bindingepitope of the RBD in complex with ACE2. Middle: Predicted binding epitope of SC2RBD in a
+ntibody-antigencomplexes as determined by tFold-Ag within the SC2RBD set. Bottom: Experimental struc
+ture of SC2RBDepitope in the antibody-antigen complex with SC2RBD from the PDB. 
+Method
+Extra structure restraints
+CDR-1 CDR-2 CDR-3
+AAR
+ 
+↑
+ 
+CAAR
+ 
+↑
+ 
+AAR
+ 
+↑
+ 
+CAAR
+ 
+↑
+ 
+AAR
+ 
+↑
+ 
+CAAR
+ 
+↑
+tFold-Ag
+-
+0.506 0.135 0.503 0.181 0.221 0.195
+tFold-Ag-ppi
+epitope
+0.509 0.173 0.548 0.131 0.181 0.113
+tFold-Ag-ppi
+epitope and paratope
+0.509 0.147 0.568 0.183 0.204 0.08
+37
+As shown in Supplementary Table 20, tFold-Ag achieves higher AARs in the CDR-1 and CDR-2 regions compar
+ed to theCDR-3 region, which can be attributed to the higher variability of this particular region. In terms of th
+e contact 
+Supplementary Table 20: Performance of CDRs design on the SAbDab-22-DesingNano benchmark. 
+===== PAGE 41 =====
+Our findings highlight the nuanced role of sequence-based models in antibody design. While they are effective
+in capturing dependencies in certain regions, their limitations become apparent in highly variable and antigen-
+interactive segments like CDR3. This underscores the need for integrative approaches that combine sequence
+information with structural and antigenic data to optimize antibody design.
+Evaluating the efficacy of antibody design presents a significant challenge. Ideally, a well-designed antibody
+would exhibit strong affinity; however, due to the lack of sufficient affinity data, predicting antibody affinity is
+extremely difficult. It is hard to assess the quality of antibody design without conducting wet lab experiments.
+This lack of a rapid evaluation method further complicates the task of designing confidence scores.
+Recent advancements in structure prediction methodologies have introduced confidence measures to assess the
+quality of predictions. In contrast, most antibody design methods [
+ 
+16
+ 
+,
+ 
+18
+ 
+] employ sequence perplexity (PPL) to
+establish a correlation between confidence and antibody design.
+Given that tFold-Ag is an end-to-end joint antibody structure prediction and sequence recovery method, we
+attempt to establish a relationship between the quality of antibody design and the confidence scores of structure
+prediction. We use the AAR as a metric to evaluate the quality of antibody design. Theoretically, the closer the
+design is to a natural antibody, the superior the quality of the designed antibody.
+38
+In our model, the ipTM score is used to measure the confidence in predicted antibody-antigen interface. Consid-
+ering the interaction between the antibody CDR-H3 region and the antigen, we evaluate the correlation between
+ipTM and the AAR of CDR-H3 under three different scenarios. As illustrated in Supplementary Figure 12a-c, wh
+en notusing any structure restraints, antigen epitope, or PPI features, the Pearson correlations between ipT
+M andAAR are -0.23, -0.07, and 0.10, respectively. This indicates that the confidence score ipTM, used to 
+measure 
+Confidence score for antibody design 
+The primary reasons for these observations can be summarized are as follows: (1) V gene encoding and corre-
+spondence: both the CDR1 and CDR2, along with the FR1, FR2 and FR3, are encoded by the V gene, creating
+a strong correlation between the FR and CDRs [62]. This inherent linkage enables the language model to more
+effectively capture and utilize such dependency information. (2) Antigen binding and CDR diversity: CDR1 and
+CDR2 are less involved in antigen binding compared to CDR3 [63] [64]. Therefore, incorporating structural or
+antigen-binding information might not substantially benefit the recovery rates of CDR1 and CDR2. However,
+the scenario with CDR3 is markedly different. CDR3 is the most diverse region, with its diversity arising from
+random nucleotide insertions and the introduction of D genes. Apart from a few amino acids at its beginning
+and end, CDR3 is not encoded by VJ genes. Consequently, its correlation with the framework regions is min-
+imal. Furthermore, CDR3 is the primary region for antigen contact, suggesting that information derived from
+antigens could be more advantageous for the recovery and design of this region. 
+In our antibody CDRs recovery experiments, in addition to structure-based methods, we also evaluated th
+eESM-PPI, the sequence language model component in tFold-Ag. This method does not take antigen informatio
+ninto account, which means that the ESM-PPI method focuses on predicting the CDRs by analyzing patterns a
+ndregularities in the antibody sequence itself, rather than relying on interaction information between the antib
+odyand the antigen. Supplementary Tables 4 & 5 illustrate that, in comparison to the structure-based method, tFo
+ld-Ag, the ESM-PPI method, which relies on antibody sequences, presents distinct patterns in the AAR of 
+theCDRs: there is an improvement in CDR-H1, slight alterations in CDR-H2, and a significant reduction in 
+therecovery rate of CDR-H3. 
+CDRs recovery using pre-trained ESM-PPI 
+interface, the performance, as indicated by the CAAR scores, remains relatively consistent. However, when w
+eutilized additional prior information (epitope, paratope, contact) as input, although the prediction accuracy 
+ofthe Nanobody antigen complex improved, we did not observe further performance enhancement in the AAR f
+orNanobody Design, except on CDR-2. Upon comparing to antigen-binding antibody design, it becomes evide
+ntthat the design of antigen-binding nanobodies poses greater challenges (refer to Supplementary Table 4 and S
+upplementary Table 20 for comparison). This could potentially be attributed to the limited availability of training s
+amples and the extendedsequence length of the CDR-3 region of nanobodies. Nevertheless, current proof-of-con
+cept results suggest thatour method has the potential for the design of antigen-binding nanobodies. 
+===== PAGE 42 =====
+(a)
+(b)
+(c)
+(d)
+(e)
+(f)
+docking accuracy, has no correlation with sequence recovery. That is because AAR is a residue-level metric,
+while ipTM is a protein-level metric, making it difficult to establish a mapping relationship between the two.
+39
+In previous sections, we analyzed the affinity and functionality (Supplementary Methods 2) of antibodies designedby 
+the tFold System. Apart from binding specificity and affinity, antibody yield and developability are crucialfo
+r the development of novel antibody therapeutics. 
+Regarding antibody expression levels, we present data on the expression levels of the 10 identified antibodies,
+as shown in Supplementary Figure 13. The results indicate that most of the antibodies exhibited expression level
+s exceeding50 mg/L. Among them, the anti-PD-1 antibodies H965 and HA11 showed relatively lower expre
+ssion, while 
+Developability analysis of de novo antibodies designed by the tFold System 
+This allows us to use the iplddt score as a metric to assess the performance of the antibody CDR-H3 sequences
+designed by tFold-Ag. We also evaluated the correlation between the iplddt scores for CDR-H1 and CDR-H2
+and the AAR of their respective regions. Since CDR-H1 and CDR-H2 are not always part of the antibody’s
+paratope, this correlation is generally weaker. 
+Given that the CDR-H3 region is predominantly situated at the interface between the antibody and antigen, w
+edenote the pLDDT of the designed CDR-H3 region as iplddt (interface pLDDT). We explored the correlatio
+nbetween the iplddt of CDR-H3 as predicted by tFold-Ag and the AAR of CDR-H3 designed by tFold-Ag. 
+Asdepicted in Supplementary Figure 12d-f, the Pearson correlation between iplddt and the AAR of different featu
+res is 0.41,0.48, and 0.48, respectively. iplddt reflects the confidence score of the structure of the designed CD
+R-H3 regionas predicted by tFold-Ag. This score has a certain correlation with AAR, especially when the an
+tigen epitopeis determined, this correlation is stronger. 
+Supplementary Figure 12: Confidence score analysis for antibody design. (a-c) Correlation between ipTM and A
+AR of CDR-H3for various tFold-Ag predictions (base, epitope and ppi) on the SAbDab-22-Design-Ab, with a lea
+st-squares linearfit applied to the data. (d-f) Correlation between iplddt and AAR of CDR-H3 for various tFol
+d-Ag predictions(base, epitope and ppi) on the SAbDab-22-Design-Ab, with a least-squares linear fit applied t
+o the data. 
+===== PAGE 43 =====
+the others maintained high expression levels. Our antibodies were expressed using a high-throughput system
+without additional process optimization for expression yield. This data suggests that, even without dedicated
+optimization, our designed antibodies generally possess favorable expression properties, which supports their
+potential for scalable production in industrial and medical applications.
+Regarding developability, such properties influence the likelihood that an antibody candidate can be advanced
+to clinical use, given proper efficacy [
+ 
+65
+ 
+]. Therefore, we employed the Therapeutic Antibody Profiler (TAP) [
+ 
+66
+ 
+]
+to assess the developability of our designed antibodies. TAP is a key tool in early-stage antibody development,
+analogous to Lipinski’s rule of five for small molecules, and provides a comprehensive analysis of potential
+developability issues. This in silico tool evaluates the variable domain sequences of antibodies using specific
+metrics: (a) Patches of Surface Hydrophobicity (PSH) metric across the CDR vicinity, (b) Patches of Positive
+Charge (PPC) metric across the CDR vicinity, (c) Patches of Negative Charge (PNC) metric across the CDR
+vicinity, and (d) Structural Fv Charge Symmetry Parameter (SFvCSP). These metrics are critical for predicting
+attributes such as stability, aggregation propensity, and overall therapeutic suitability.
+40
+Our analysis revealed that the majority of our designed antibodies fell within the guideline cutoffs established b
+yTAP, with most antibodies falling within the green region, as evidenced by the profiles of clinical-stage antibo
+dytherapeutics (CSTs) depicted in Supplementary Figure 14. This observation underscores the high developability 
+potential of ourantibody designs. 
+Supplementary Figure 13: Expression levels of four groups of antibodies designed by the tFold System (unit
+s: mg/L), with ared dashed line indicating the 50 mg/L threshold. 
+===== PAGE 44 =====
+41
+Supplementary Figure 14: Developability analysis of 40 antibodies designed by the tFold System. (a) CDR Vicin
+ity PSH Score(Kyte & Doolittle), (b) CDR Vicinity PPC Score, (c) CDR Vicinity PNC Score, and (d) SFvCS
+P Score. Thosewithin the yellow flag belong to the green region; the range between the yellow flag and red fla
+g indicates thatthe antibody is within the amber region; while that beyond the red flag indicates the antibody i
+s within the redregion. Most of our designed antibodies are within the green region, indicating strong develop
+ability. 
+===== PAGE 45 =====
+[1] Abramson, J.
+ 
+et al.
+ 
+Accurate structure prediction of biomolecular interactions with alphafold 3.
+ 
+Nature
+1–3 (2024).
+[2] Evans, R.
+ 
+et al.
+ 
+Protein complex prediction with alphafold-multimer.
+ 
+BioRxiv
+ 
+(2021).
+[3] Mirdita, M.
+ 
+et al.
+ 
+Colabfold: making protein folding accessible to all.
+ 
+Nature Methods
+ 
+1–4 (2022).
+[4] Zhu, J., He, Z., Li, Z., Ke, G. & Zhang, L. Uni-fold musse: De novo protein complex prediction with protein
+language models.
+ 
+bioRxiv
+ 
+2023–02 (2023).
+[5] Baek, M.
+ 
+et al.
+ 
+Efficient and accurate prediction of protein structure using rosettafold2.
+ 
+bioRxiv
+ 
+2023–05
+(2023).
+[6] Pierce, B. G.
+ 
+et al.
+ 
+Zdock server: interactive docking prediction of protein–protein complexes and symmetric
+multimers.
+ 
+Bioinformatics
+ 
+30
+ 
+, 1771–1773 (2014).
+[7] Kozakov, D.
+ 
+et al.
+ 
+The cluspro web server for protein–protein docking.
+ 
+Nature protocols
+ 
+12
+ 
+, 255–278 (2017).
+[8] Yan, Y., Tao, H., He, J. & Huang, S.-Y. The hdock server for integrated protein–protein docking.
+ 
+Nature
+protocols
+ 
+15
+ 
+, 1829–1852 (2020).
+[9] Feng, S.
+ 
+et al.
+ 
+Colabdock: inverting alphafold structure prediction model for protein-protein docking with
+experimental restraints.
+ 
+bioRxiv
+ 
+2023–07 (2023).
+[10] Ruffolo, J. A., Sulam, J. & Gray, J. J. Antibody structure prediction using interpretable deep learning.
+Patterns
+ 
+3
+ 
+, 100406 (2022).
+[11] Lee, J. H.
+ 
+et al.
+ 
+Equifold: Protein structure prediction with a novel coarse-grained structure representation.
+bioRxiv
+ 
+2022–10 (2022).
+[12] Ruffolo, J. A. & Gray, J. J. Fast, accurate antibody structure prediction from deep learning on massive set
+of natural antibodies.
+ 
+Biophysical Journal
+ 
+121
+ 
+, 155a–156a (2022).
+[13] Abanades, B.
+ 
+et al.
+ 
+Immunebuilder: Deep-learning models for predicting the structures of immune proteins.
+Communications Biology
+ 
+6
+ 
+, 575 (2023).
+[14] Discovery, C.
+ 
+et al.
+ 
+Chai-1: Decoding the molecular interactions of life.
+ 
+bioRxiv
+ 
+2024–10 (2024).
+[15] Luo, S.
+ 
+et al.
+ 
+Antigen-specific antibody design and optimization with diffusion-based generative models for
+protein structures.
+ 
+Advances in Neural Information Processing Systems
+ 
+35
+ 
+, 9754–9767 (2022).
+[16] Jin, W., Wohlwend, J., Barzilay, R. & Jaakkola, T. Iterative refinement graph neural network for antibody
+sequence-structure co-design.
+ 
+arXiv preprint arXiv:2110.04624
+ 
+(2021).
+[17] Kong, X., Huang, W. & Liu, Y. Conditional antibody design as 3d equivariant graph translation.
+ 
+arXiv
+preprint arXiv:2208.06073
+ 
+(2022).
+[18] Jin, W., Barzilay, R. & Jaakkola, T. Antibody-antigen docking and design via hierarchical structure
+refinement 10217–10227 (2022).
+[19] Kong, X., Huang, W. & Liu, Y. End-to-end full-atom antibody design.
+ 
+arXiv preprint arXiv:2302.00203
+(2023).
+[20] Vaswani, A.
+ 
+et al.
+ 
+Attention is all you need.
+ 
+Advances in neural information processing systems
+ 
+30
+ 
+(2017).
+[21] Jumper, J.
+ 
+et al.
+ 
+Highly accurate protein structure prediction with alphafold.
+ 
+Nature
+ 
+596
+ 
+, 583–589 (2021).
+URL
+ 
+https://doi.org/10.1038/s41586-021-03819-2
+ 
+.
+[22] Ba, J. L., Kiros, J. R. & Hinton, G. E. Layer normalization.
+ 
+arXiv preprint arXiv:1607.06450
+ 
+(2016).
+[23] Basu, S. & Wallner, B. Dockq: A quality measure for protein-protein docking models.
+ 
+PLOS ONE
+ 
+11
+ 
+, 1–9
+(2016). URL
+ 
+https://doi.org/10.1371/journal.pone.0161879
+ 
+.
+Supplementary References 
+===== PAGE 46 =====
+[24] Ramaraj, T., Angel, T., Dratz, E. A., Jesaitis, A. J. & Mumey, B. Antigen–antibody interface properties:
+Composition, residue interactions, and features of 53 non-redundant structures. Biochimica et Biophysica
+Acta (BBA)-Proteins and Proteomics 1824, 520–532 (2012).
+[25] Rao, R. et al. Evaluating protein transfer learning with tape. Advances in neural information processing
+systems 32 (2019).
+[26] Rao, R., Meier, J., Sercu, T., Ovchinnikov, S. & Rives, A. Transformer protein language models are
+unsupervised structure learners. Biorxiv (2020).
+[27] Rives, A. et al. Biological structure and function emerge from scaling unsupervised learning to 250 million
+protein sequences. Proceedings of the National Academy of Sciences 118, e2016239118 (2021).
+[28] Elnaggar, A. et al. Prottrans: towards cracking the language of lifes code through self-supervised deep
+learning and high performance computing. IEEE transactions on pattern analysis and machine intelligence
+(2021).
+[29] Lin, Z. et al. Language models of protein sequences at the scale of evolution enable accurate structure
+prediction. bioRxiv (2022).
+[30] Suzek, B. E. et al. Uniref clusters: a comprehensive and scalable alternative for improving sequence
+similarity searches. Bioinformatics 31, 926–932 (2015).
+[31] Das, J. & Yu, H. Hint: High-quality protein interactomes and their applications in understanding human
+disease. BMC systems biology 6, 1–12 (2012).
+[32] Hermjakob, H. et al. Intact: an open source molecular interaction database. Nucleic acids research 32,
+D452–D455 (2004).
+[33] Alanis-Lobato, G., Andrade-Navarro, M. A. & Schaefer, M. H. Hippie v2. 0: enhancing meaningfulness and
+reliability of protein–protein interaction networks. Nucleic acids research gkw985 (2016).
+[34] Petrey, D., Zhao, H., Trudeau, S. J., Murray, D. & Honig, B. Preppi: A structure informed proteome-wide
+database of protein–protein interactions. Journal of Molecular Biology 168052 (2023).
+[35] Oughtred, R. et al. The biogrid interaction database: 2019 update. Nucleic acids research 47, D529–D541
+(2019).
+[36] Veres, D. V. et al. Comppi: a cellular compartment-specific database for protein–protein interaction network
+analysis. Nucleic acids research 43, D485–D493 (2015).
+[37] Drew, K. et al. Integration of over 9,000 mass spectrometry experiments builds a global map of human
+protein complexes. Molecular systems biology 13, 932 (2017).
+[38] Steinegger, M. & S¨oding, J. Mmseqs2 enables sensitive protein sequence searching for the analysis of
+massive data sets. Nature biotechnology 35, 1026–1028 (2017).
+[39] Olsen, T. H., Boyles, F. & Deane, C. M. Observed antibody space: A diverse database of cleaned, annotated,
+and translated unpaired and paired antibody sequences. Protein Science 31, 141–146 (2022). URL https:
+//onlinelibrary.wiley.com/doi/abs/10.1002/pro.4205.
+[40] Meier, J. et al. Language models enable zero-shot prediction of the effects of mutations on protein function.
+Advances in Neural Information Processing Systems 34, 29287–29303 (2021).
+[41] Olsen, T. H., Moal, I. H. & Deane, C. M. Ablang: an antibody language model for completing antibody
+sequences. Bioinformatics Advances 2, vbac046 (2022).
+[42] Loshchilov, I. & Hutter, F. Decoupled weight decay regularization. arXiv preprint arXiv:1711.05101 (2017).
+[43] Rajbhandari, S., Rasley, J., Ruwase, O. & He, Y. Zero: Memory optimizations toward training trillion
+parameter models 1–16 (2020).
+[44] Polyak, B. T. & Juditsky, A. B. Acceleration of stochastic approximation by averaging. SIAM journal on
+control and optimization 30, 838–855 (1992).
+===== PAGE 47 =====
+[45] Jing, X., Wu, F., Luo, X. & Xu, J. Raptorx-single: single-sequence protein structure prediction by
+integrating protein language models. bioRxiv 2023–04 (2023).
+[46] Kingma, D. P. & Ba, J. Adam: A method for stochastic optimization. arXiv preprint arXiv:1412.6980
+(2014).
+[47] Yang, J. et al. Improved protein structure prediction using predicted interresidue orientations. Proceedings
+of the National Academy of Sciences 117, 1496–1503 (2020).
+[48] Kabsch, W. A solution for the best rotation to relate two sets of vectors. Acta Crystallographica Section
+A: Crystal Physics, Diffraction, Theoretical and General Crystallography 32, 922–923 (1976).
+[49] Wu, J., Wu, F., Jiang, B., Liu, W. & Zhao, P. tfold-ab: fast and accurate antibody structure prediction
+without sequence homologs. bioRxiv 2022–11 (2022).
+[50] Hu, M. et al. Exploring evolution-aware &-free protein language models as protein function predictors.
+Advances in Neural Information Processing Systems 35, 38873–38884 (2022).
+[51] Jiao, P. et al. Struct2go: protein function prediction based on graph pooling algorithm and alphafold2
+structure information. Bioinformatics 39, btad637 (2023).
+[52] Wu, R. et al. High-resolution de novo structure prediction from primary sequence. BioRxiv (2022).
+[53] Huang, Z. et al. Ccnet: Criss-cross attention for semantic segmentation. Proceedings of the IEEE/CVF
+international conference on computer vision 603–612 (2019).
+[54] Chen, R., Li, L. & Weng, Z. Zdock: an initial-stage protein-docking algorithm. Proteins: Structure,
+Function, and Bioinformatics 52, 80–87 (2003).
+[55] Dominguez, C., Boelens, R. & Bonvin, A. M. Haddock: a protein- protein docking approach based on
+biochemical or biophysical information. Journal of the American Chemical Society 125, 1731–1737 (2003).
+[56] Cheng, T. M.-K., Blundell, T. L. & Fernandez-Recio, J. pydock: electrostatics and desolvation for effective
+scoring of rigid-body protein–protein docking. Proteins: Structure, Function, and Bioinformatics 68, 503–
+515 (2007).
+[57] Hsu, C. et al. Learning inverse folding from millions of predicted structures. ICML (2022). URL https:
+//www.biorxiv.org/content/early/2022/04/10/2022.04.10.487779.
+[58] Zak, K. M. et al. Structure of the complex of human programmed death 1, pd-1, and its ligand pd-l1.
+Structure 23, 2341–2348 (2015).
+[59] Ma, H. et al. Broad ultra-potent neutralization of sars-cov-2 variants by monoclonal antibodies specific to
+the tip of rbd. Cell Discovery 8, 16 (2022).
+[60] Pinto, D. et al. Cross-neutralization of sars-cov-2 by a human monoclonal sars-cov antibody. Nature 583,
+290–295 (2020).
+[61] Piccoli, L. et al. Mapping neutralizing and immunodominant sites on the sars-cov-2 spike receptor-binding
+domain by structure-guided high-resolution serology. Cell 183, 1024–1042 (2020).
+[62] Weigert, M. et al. The joining of v and j gene segments creates antibody diversity. Nature 283, 497–499
+(1980).
+[63] Xu, J. L. & Davis, M. M. Diversity in the cdr3 region of vh is sufficient for most antibody specificities.
+Immunity 13, 37–45 (2000).
+[64] Tsuchiya, Y. & Mizuguchi, K. The diversity of h 3 loops determines the antigen-binding tendencies of
+antibody cdr loops. Protein Science 25, 815–825 (2016).
+[65] Kim, J., McFee, M., Fang, Q., Abdin, O. & Kim, P. M. Computational and artificial intelligence-based
+methods for antibody development. Trends in Pharmacological Sciences (2023).
+===== PAGE 48 =====
+[66] Raybould, M. I. et al. Five computational developability guidelines for therapeutic antibody profiling.
+Proceedings of the National Academy of Sciences 116, 4025–4030 (2019).

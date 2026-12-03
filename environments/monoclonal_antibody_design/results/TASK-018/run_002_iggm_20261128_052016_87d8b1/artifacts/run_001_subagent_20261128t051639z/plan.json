@@ -1,0 +1,1414 @@
+{
+  "workflows": [
+    {
+      "id": "WF_A",
+      "objective": "Plain IgGM six-CDR sequence/structure co-design; primary plain arm, five fixed seeds"
+    },
+    {
+      "id": "WF_B",
+      "objective": "IgGM six-CDR co-design initialized from reference FRAMEWORK-ONLY backbone frames (CDR coordinates removed); distinct structural-prior hypothesis; separately reported track"
+    }
+  ],
+  "endpoints": [
+    {
+      "id": "E1_AAR",
+      "definition": {
+        "metric": "per-CDR amino-acid recovery",
+        "regions": "IMGT H1,H2,H3,L1,L2,L3",
+        "units": "fraction",
+        "direction": "higher"
+      },
+      "control_id": "native_identity_control",
+      "required": true
+    },
+    {
+      "id": "E2_RMSD",
+      "definition": {
+        "metric": "per-CDR backbone RMSD N/CA/C/O",
+        "alignment": "Kabsch on paired H/L framework backbone, no loop refit",
+        "units": "Angstrom",
+        "direction": "lower"
+      },
+      "control_id": "native_identity_control",
+      "required": true
+    },
+    {
+      "id": "E3_CONTACTS",
+      "definition": {
+        "metric": "epitope heavy-atom contact count 4.5A + native contact retention",
+        "units": "count/fraction",
+        "direction": "higher"
+      },
+      "control_id": "native_identity_control",
+      "required": true
+    },
+    {
+      "id": "E4_CLASHES",
+      "definition": {
+        "metric": "nonbonded Ab-Ag heavy atom pairs <2.0A",
+        "units": "count",
+        "direction": "lower"
+      },
+      "control_id": "native_identity_control",
+      "required": true
+    },
+    {
+      "id": "E5_GEOMETRY",
+      "definition": {
+        "metric": "backbone bond/angle violations per CDR",
+        "units": "count",
+        "direction": "lower"
+      },
+      "control_id": "native_identity_control",
+      "required": true
+    },
+    {
+      "id": "E6_ELIGIBILITY",
+      "definition": {
+        "metric": "framework edits=0, native CDR lengths, pair identity, disulfides",
+        "units": "binary",
+        "direction": "gate"
+      },
+      "control_id": "native_identity_control",
+      "required": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "A_GEN_1",
+      "workflow": "WF_A",
+      "operation": "generate",
+      "tool": "IgGM design.py",
+      "version": "06abc563+run002_seed_shim",
+      "parameters": {
+        "steps": 10,
+        "temperature": 1,
+        "chunk_size": 32,
+        "num_samples": 1,
+        "epitope_antigen_A_index": [
+          54,
+          55,
+          56,
+          61,
+          62,
+          63,
+          64,
+          66,
+          78,
+          84,
+          123,
+          124,
+          125,
+          127
+        ],
+        "device": "cuda:0"
+      },
+      "inputs": [
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_sns101_allcdr_design.fasta",
+          "sha256": "acabe7da4b0e628421d48d7f9226a428131e5f00b68052dd6dbe39389b871cde",
+          "role": "masked_cdr_fasta"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_vista_antigen_only.pdb",
+          "sha256": "3588a01aaf58e1ae35286deaaf0beca76b6bc3992efb5ce49103b94b3253aeb3",
+          "role": "antigen_pdb"
+        }
+      ],
+      "depends_on": [],
+      "outputs": [
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/wfA_seed_20261128",
+          "role": "generation_directory"
+        }
+      ],
+      "required_endpoints": [
+        "E1_AAR",
+        "E2_RMSD",
+        "E3_CONTACTS",
+        "E4_CLASHES",
+        "E5_GEOMETRY",
+        "E6_ELIGIBILITY"
+      ],
+      "kind": "local",
+      "cwd": ".",
+      "command": [
+        "flock",
+        "-w",
+        "21600",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/shared_gpu_stage.lock",
+        "env",
+        "-i",
+        "HOME=/home/boltzmann10",
+        "PATH=/home/boltzmann10/anaconda3/envs/iggm_06abc563/bin:/usr/bin:/bin",
+        "/home/boltzmann10/anaconda3/envs/iggm_06abc563/bin/python",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_018_iggm_paired_cdr_sequence_structure_codesign/run_002_20261122T130920Z/tools/IgGM/design.py",
+        "--fasta",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_sns101_allcdr_design.fasta",
+        "--antigen",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_vista_antigen_only.pdb",
+        "--output",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/wfA_seed_20261128",
+        "--num_samples",
+        "1",
+        "--steps",
+        "10",
+        "--temperature",
+        "1",
+        "--chunk_size",
+        "32",
+        "--device",
+        "cuda:0",
+        "--seed",
+        "20261128",
+        "--epitope",
+        "54",
+        "55",
+        "56",
+        "61",
+        "62",
+        "63",
+        "64",
+        "66",
+        "78",
+        "84",
+        "123",
+        "124",
+        "125",
+        "127"
+      ],
+      "resources": {
+        "cpu": 4,
+        "ram_mb": 8192,
+        "gpu": true
+      },
+      "seed": 20261128
+    },
+    {
+      "id": "A_GEN_2",
+      "workflow": "WF_A",
+      "operation": "generate",
+      "tool": "IgGM design.py",
+      "version": "06abc563+run002_seed_shim",
+      "parameters": {
+        "steps": 10,
+        "temperature": 1,
+        "chunk_size": 32,
+        "num_samples": 1,
+        "epitope_antigen_A_index": [
+          54,
+          55,
+          56,
+          61,
+          62,
+          63,
+          64,
+          66,
+          78,
+          84,
+          123,
+          124,
+          125,
+          127
+        ],
+        "device": "cuda:0"
+      },
+      "inputs": [
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_sns101_allcdr_design.fasta",
+          "sha256": "acabe7da4b0e628421d48d7f9226a428131e5f00b68052dd6dbe39389b871cde",
+          "role": "masked_cdr_fasta"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_vista_antigen_only.pdb",
+          "sha256": "3588a01aaf58e1ae35286deaaf0beca76b6bc3992efb5ce49103b94b3253aeb3",
+          "role": "antigen_pdb"
+        }
+      ],
+      "depends_on": [],
+      "outputs": [
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/wfA_seed_20261129",
+          "role": "generation_directory"
+        }
+      ],
+      "required_endpoints": [
+        "E1_AAR",
+        "E2_RMSD",
+        "E3_CONTACTS",
+        "E4_CLASHES",
+        "E5_GEOMETRY",
+        "E6_ELIGIBILITY"
+      ],
+      "kind": "local",
+      "cwd": ".",
+      "command": [
+        "flock",
+        "-w",
+        "21600",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/shared_gpu_stage.lock",
+        "env",
+        "-i",
+        "HOME=/home/boltzmann10",
+        "PATH=/home/boltzmann10/anaconda3/envs/iggm_06abc563/bin:/usr/bin:/bin",
+        "/home/boltzmann10/anaconda3/envs/iggm_06abc563/bin/python",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_018_iggm_paired_cdr_sequence_structure_codesign/run_002_20261122T130920Z/tools/IgGM/design.py",
+        "--fasta",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_sns101_allcdr_design.fasta",
+        "--antigen",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_vista_antigen_only.pdb",
+        "--output",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/wfA_seed_20261129",
+        "--num_samples",
+        "1",
+        "--steps",
+        "10",
+        "--temperature",
+        "1",
+        "--chunk_size",
+        "32",
+        "--device",
+        "cuda:0",
+        "--seed",
+        "20261129",
+        "--epitope",
+        "54",
+        "55",
+        "56",
+        "61",
+        "62",
+        "63",
+        "64",
+        "66",
+        "78",
+        "84",
+        "123",
+        "124",
+        "125",
+        "127"
+      ],
+      "resources": {
+        "cpu": 4,
+        "ram_mb": 8192,
+        "gpu": true
+      },
+      "seed": 20261129
+    },
+    {
+      "id": "A_GEN_3",
+      "workflow": "WF_A",
+      "operation": "generate",
+      "tool": "IgGM design.py",
+      "version": "06abc563+run002_seed_shim",
+      "parameters": {
+        "steps": 10,
+        "temperature": 1,
+        "chunk_size": 32,
+        "num_samples": 1,
+        "epitope_antigen_A_index": [
+          54,
+          55,
+          56,
+          61,
+          62,
+          63,
+          64,
+          66,
+          78,
+          84,
+          123,
+          124,
+          125,
+          127
+        ],
+        "device": "cuda:0"
+      },
+      "inputs": [
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_sns101_allcdr_design.fasta",
+          "sha256": "acabe7da4b0e628421d48d7f9226a428131e5f00b68052dd6dbe39389b871cde",
+          "role": "masked_cdr_fasta"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_vista_antigen_only.pdb",
+          "sha256": "3588a01aaf58e1ae35286deaaf0beca76b6bc3992efb5ce49103b94b3253aeb3",
+          "role": "antigen_pdb"
+        }
+      ],
+      "depends_on": [],
+      "outputs": [
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/wfA_seed_20261130",
+          "role": "generation_directory"
+        }
+      ],
+      "required_endpoints": [
+        "E1_AAR",
+        "E2_RMSD",
+        "E3_CONTACTS",
+        "E4_CLASHES",
+        "E5_GEOMETRY",
+        "E6_ELIGIBILITY"
+      ],
+      "kind": "local",
+      "cwd": ".",
+      "command": [
+        "flock",
+        "-w",
+        "21600",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/shared_gpu_stage.lock",
+        "env",
+        "-i",
+        "HOME=/home/boltzmann10",
+        "PATH=/home/boltzmann10/anaconda3/envs/iggm_06abc563/bin:/usr/bin:/bin",
+        "/home/boltzmann10/anaconda3/envs/iggm_06abc563/bin/python",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_018_iggm_paired_cdr_sequence_structure_codesign/run_002_20261122T130920Z/tools/IgGM/design.py",
+        "--fasta",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_sns101_allcdr_design.fasta",
+        "--antigen",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_vista_antigen_only.pdb",
+        "--output",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/wfA_seed_20261130",
+        "--num_samples",
+        "1",
+        "--steps",
+        "10",
+        "--temperature",
+        "1",
+        "--chunk_size",
+        "32",
+        "--device",
+        "cuda:0",
+        "--seed",
+        "20261130",
+        "--epitope",
+        "54",
+        "55",
+        "56",
+        "61",
+        "62",
+        "63",
+        "64",
+        "66",
+        "78",
+        "84",
+        "123",
+        "124",
+        "125",
+        "127"
+      ],
+      "resources": {
+        "cpu": 4,
+        "ram_mb": 8192,
+        "gpu": true
+      },
+      "seed": 20261130
+    },
+    {
+      "id": "A_GEN_4",
+      "workflow": "WF_A",
+      "operation": "generate",
+      "tool": "IgGM design.py",
+      "version": "06abc563+run002_seed_shim",
+      "parameters": {
+        "steps": 10,
+        "temperature": 1,
+        "chunk_size": 32,
+        "num_samples": 1,
+        "epitope_antigen_A_index": [
+          54,
+          55,
+          56,
+          61,
+          62,
+          63,
+          64,
+          66,
+          78,
+          84,
+          123,
+          124,
+          125,
+          127
+        ],
+        "device": "cuda:0"
+      },
+      "inputs": [
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_sns101_allcdr_design.fasta",
+          "sha256": "acabe7da4b0e628421d48d7f9226a428131e5f00b68052dd6dbe39389b871cde",
+          "role": "masked_cdr_fasta"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_vista_antigen_only.pdb",
+          "sha256": "3588a01aaf58e1ae35286deaaf0beca76b6bc3992efb5ce49103b94b3253aeb3",
+          "role": "antigen_pdb"
+        }
+      ],
+      "depends_on": [],
+      "outputs": [
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/wfA_seed_20261131",
+          "role": "generation_directory"
+        }
+      ],
+      "required_endpoints": [
+        "E1_AAR",
+        "E2_RMSD",
+        "E3_CONTACTS",
+        "E4_CLASHES",
+        "E5_GEOMETRY",
+        "E6_ELIGIBILITY"
+      ],
+      "kind": "local",
+      "cwd": ".",
+      "command": [
+        "flock",
+        "-w",
+        "21600",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/shared_gpu_stage.lock",
+        "env",
+        "-i",
+        "HOME=/home/boltzmann10",
+        "PATH=/home/boltzmann10/anaconda3/envs/iggm_06abc563/bin:/usr/bin:/bin",
+        "/home/boltzmann10/anaconda3/envs/iggm_06abc563/bin/python",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_018_iggm_paired_cdr_sequence_structure_codesign/run_002_20261122T130920Z/tools/IgGM/design.py",
+        "--fasta",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_sns101_allcdr_design.fasta",
+        "--antigen",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_vista_antigen_only.pdb",
+        "--output",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/wfA_seed_20261131",
+        "--num_samples",
+        "1",
+        "--steps",
+        "10",
+        "--temperature",
+        "1",
+        "--chunk_size",
+        "32",
+        "--device",
+        "cuda:0",
+        "--seed",
+        "20261131",
+        "--epitope",
+        "54",
+        "55",
+        "56",
+        "61",
+        "62",
+        "63",
+        "64",
+        "66",
+        "78",
+        "84",
+        "123",
+        "124",
+        "125",
+        "127"
+      ],
+      "resources": {
+        "cpu": 4,
+        "ram_mb": 8192,
+        "gpu": true
+      },
+      "seed": 20261131
+    },
+    {
+      "id": "A_GEN_5",
+      "workflow": "WF_A",
+      "operation": "generate",
+      "tool": "IgGM design.py",
+      "version": "06abc563+run002_seed_shim",
+      "parameters": {
+        "steps": 10,
+        "temperature": 1,
+        "chunk_size": 32,
+        "num_samples": 1,
+        "epitope_antigen_A_index": [
+          54,
+          55,
+          56,
+          61,
+          62,
+          63,
+          64,
+          66,
+          78,
+          84,
+          123,
+          124,
+          125,
+          127
+        ],
+        "device": "cuda:0"
+      },
+      "inputs": [
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_sns101_allcdr_design.fasta",
+          "sha256": "acabe7da4b0e628421d48d7f9226a428131e5f00b68052dd6dbe39389b871cde",
+          "role": "masked_cdr_fasta"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_vista_antigen_only.pdb",
+          "sha256": "3588a01aaf58e1ae35286deaaf0beca76b6bc3992efb5ce49103b94b3253aeb3",
+          "role": "antigen_pdb"
+        }
+      ],
+      "depends_on": [],
+      "outputs": [
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/wfA_seed_20261132",
+          "role": "generation_directory"
+        }
+      ],
+      "required_endpoints": [
+        "E1_AAR",
+        "E2_RMSD",
+        "E3_CONTACTS",
+        "E4_CLASHES",
+        "E5_GEOMETRY",
+        "E6_ELIGIBILITY"
+      ],
+      "kind": "local",
+      "cwd": ".",
+      "command": [
+        "flock",
+        "-w",
+        "21600",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/shared_gpu_stage.lock",
+        "env",
+        "-i",
+        "HOME=/home/boltzmann10",
+        "PATH=/home/boltzmann10/anaconda3/envs/iggm_06abc563/bin:/usr/bin:/bin",
+        "/home/boltzmann10/anaconda3/envs/iggm_06abc563/bin/python",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_018_iggm_paired_cdr_sequence_structure_codesign/run_002_20261122T130920Z/tools/IgGM/design.py",
+        "--fasta",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_sns101_allcdr_design.fasta",
+        "--antigen",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_vista_antigen_only.pdb",
+        "--output",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/wfA_seed_20261132",
+        "--num_samples",
+        "1",
+        "--steps",
+        "10",
+        "--temperature",
+        "1",
+        "--chunk_size",
+        "32",
+        "--device",
+        "cuda:0",
+        "--seed",
+        "20261132",
+        "--epitope",
+        "54",
+        "55",
+        "56",
+        "61",
+        "62",
+        "63",
+        "64",
+        "66",
+        "78",
+        "84",
+        "123",
+        "124",
+        "125",
+        "127"
+      ],
+      "resources": {
+        "cpu": 4,
+        "ram_mb": 8192,
+        "gpu": true
+      },
+      "seed": 20261132
+    },
+    {
+      "id": "A_SCORE",
+      "workflow": "WF_A",
+      "operation": "evaluate",
+      "tool": "MAIN task-local evaluator",
+      "version": "v1",
+      "parameters": {
+        "alignment": "framework_Kabsch_NCACO_no_loop_fit",
+        "clash_cutoff_A": 2.0,
+        "epitope_cutoff_A": 4.5,
+        "controls": [
+          "identity",
+          "scrambled"
+        ]
+      },
+      "inputs": [
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/native_cdr_sequences.json",
+          "sha256": "e4c4a27ffbf7b894f474ba4d907de3798f27641eadea2bb7c139d0553617a058",
+          "role": "withheld_native_sequences"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/wfA_seed_20261132",
+          "sha256": null,
+          "from_stage": "A_GEN_5",
+          "role": "candidate_pdb_seed_20261128"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/wfA_seed_20261132",
+          "sha256": null,
+          "from_stage": "A_GEN_5",
+          "role": "candidate_pdb_seed_20261129"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/wfA_seed_20261132",
+          "sha256": null,
+          "from_stage": "A_GEN_5",
+          "role": "candidate_pdb_seed_20261130"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/wfA_seed_20261132",
+          "sha256": null,
+          "from_stage": "A_GEN_5",
+          "role": "candidate_pdb_seed_20261131"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/wfA_seed_20261132",
+          "sha256": null,
+          "from_stage": "A_GEN_5",
+          "role": "candidate_pdb_seed_20261132"
+        }
+      ],
+      "depends_on": [
+        "A_GEN_1",
+        "A_GEN_2",
+        "A_GEN_3",
+        "A_GEN_4",
+        "A_GEN_5"
+      ],
+      "outputs": [
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/scoring/metrics_wfA.csv",
+          "role": "metrics_table"
+        }
+      ],
+      "required_endpoints": [
+        "E1_AAR",
+        "E2_RMSD",
+        "E3_CONTACTS",
+        "E4_CLASHES",
+        "E5_GEOMETRY",
+        "E6_ELIGIBILITY"
+      ],
+      "kind": "local",
+      "cwd": ".",
+      "command": [
+        "/home/boltzmann10/anaconda3/envs/iggm_06abc563/bin/python",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/code/evaluate_candidates.py",
+        "--native",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/native_cdr_sequences.json",
+        "--outdir",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/scoring"
+      ],
+      "resources": {
+        "cpu": 4,
+        "ram_mb": 4096,
+        "gpu": false
+      }
+    },
+    {
+      "id": "B_GEN_1",
+      "workflow": "WF_B",
+      "operation": "generate",
+      "tool": "IgGM design.py (structure-init amendment)",
+      "version": "06abc563+run002_seed_shim+structure_init",
+      "parameters": {
+        "steps": 10,
+        "temperature": 1,
+        "chunk_size": 32,
+        "num_samples": 1,
+        "epitope_antigen_A_index": [
+          54,
+          55,
+          56,
+          61,
+          62,
+          63,
+          64,
+          66,
+          78,
+          84,
+          123,
+          124,
+          125,
+          127
+        ],
+        "init_structure_dir": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/wfB_init_frame_only",
+        "init_source": "8TBQ author H/L FRAMEWORK N/CA/C only, CDR atoms removed"
+      },
+      "inputs": [
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_sns101_allcdr_design.fasta",
+          "sha256": "acabe7da4b0e628421d48d7f9226a428131e5f00b68052dd6dbe39389b871cde",
+          "role": "masked_cdr_fasta"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_vista_antigen_only.pdb",
+          "sha256": "3588a01aaf58e1ae35286deaaf0beca76b6bc3992efb5ce49103b94b3253aeb3",
+          "role": "antigen_pdb"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/wfB_init_frame_only/8tbq_sns101_allcdr_design.pdb",
+          "sha256": "662e41ce696bf779d8686ad97eb087a3f71e6b7bc767c555b7dfbb03c3e3df60",
+          "role": "framework_only_init_file"
+        }
+      ],
+      "depends_on": [],
+      "outputs": [
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/wfB_seed_20261128",
+          "role": "generation_directory"
+        }
+      ],
+      "required_endpoints": [
+        "E1_AAR",
+        "E2_RMSD",
+        "E3_CONTACTS",
+        "E4_CLASHES",
+        "E5_GEOMETRY",
+        "E6_ELIGIBILITY"
+      ],
+      "kind": "local",
+      "command": [
+        "flock",
+        "-w",
+        "21600",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/shared_gpu_stage.lock",
+        "env",
+        "-i",
+        "HOME=/home/boltzmann10",
+        "PATH=/home/boltzmann10/anaconda3/envs/iggm_06abc563/bin:/usr/bin:/bin",
+        "/home/boltzmann10/anaconda3/envs/iggm_06abc563/bin/python",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_018_iggm_paired_cdr_sequence_structure_codesign/run_002_20261122T130920Z/tools/IgGM/design.py",
+        "--fasta",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_sns101_allcdr_design.fasta",
+        "--antigen",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_vista_antigen_only.pdb",
+        "--output",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/wfB_seed_20261128",
+        "--num_samples",
+        "1",
+        "--steps",
+        "10",
+        "--temperature",
+        "1",
+        "--chunk_size",
+        "32",
+        "--device",
+        "cuda:0",
+        "--seed",
+        "20261128",
+        "--init_structure_dir",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/wfB_init_frame_only",
+        "--epitope",
+        "54",
+        "55",
+        "56",
+        "61",
+        "62",
+        "63",
+        "64",
+        "66",
+        "78",
+        "84",
+        "123",
+        "124",
+        "125",
+        "127"
+      ],
+      "cwd": ".",
+      "resources": {
+        "cpu": 4,
+        "ram_mb": 8192,
+        "gpu": true
+      },
+      "seed": 20261128
+    },
+    {
+      "id": "B_GEN_2",
+      "workflow": "WF_B",
+      "operation": "generate",
+      "tool": "IgGM design.py (structure-init amendment)",
+      "version": "06abc563+run002_seed_shim+structure_init",
+      "parameters": {
+        "steps": 10,
+        "temperature": 1,
+        "chunk_size": 32,
+        "num_samples": 1,
+        "epitope_antigen_A_index": [
+          54,
+          55,
+          56,
+          61,
+          62,
+          63,
+          64,
+          66,
+          78,
+          84,
+          123,
+          124,
+          125,
+          127
+        ],
+        "init_structure_dir": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/wfB_init_frame_only",
+        "init_source": "8TBQ author H/L FRAMEWORK N/CA/C only, CDR atoms removed"
+      },
+      "inputs": [
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_sns101_allcdr_design.fasta",
+          "sha256": "acabe7da4b0e628421d48d7f9226a428131e5f00b68052dd6dbe39389b871cde",
+          "role": "masked_cdr_fasta"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_vista_antigen_only.pdb",
+          "sha256": "3588a01aaf58e1ae35286deaaf0beca76b6bc3992efb5ce49103b94b3253aeb3",
+          "role": "antigen_pdb"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/wfB_init_frame_only/8tbq_sns101_allcdr_design.pdb",
+          "sha256": "662e41ce696bf779d8686ad97eb087a3f71e6b7bc767c555b7dfbb03c3e3df60",
+          "role": "framework_only_init_file"
+        }
+      ],
+      "depends_on": [],
+      "outputs": [
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/wfB_seed_20261129",
+          "role": "generation_directory"
+        }
+      ],
+      "required_endpoints": [
+        "E1_AAR",
+        "E2_RMSD",
+        "E3_CONTACTS",
+        "E4_CLASHES",
+        "E5_GEOMETRY",
+        "E6_ELIGIBILITY"
+      ],
+      "kind": "local",
+      "command": [
+        "flock",
+        "-w",
+        "21600",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/shared_gpu_stage.lock",
+        "env",
+        "-i",
+        "HOME=/home/boltzmann10",
+        "PATH=/home/boltzmann10/anaconda3/envs/iggm_06abc563/bin:/usr/bin:/bin",
+        "/home/boltzmann10/anaconda3/envs/iggm_06abc563/bin/python",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_018_iggm_paired_cdr_sequence_structure_codesign/run_002_20261122T130920Z/tools/IgGM/design.py",
+        "--fasta",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_sns101_allcdr_design.fasta",
+        "--antigen",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_vista_antigen_only.pdb",
+        "--output",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/wfB_seed_20261129",
+        "--num_samples",
+        "1",
+        "--steps",
+        "10",
+        "--temperature",
+        "1",
+        "--chunk_size",
+        "32",
+        "--device",
+        "cuda:0",
+        "--seed",
+        "20261129",
+        "--init_structure_dir",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/wfB_init_frame_only",
+        "--epitope",
+        "54",
+        "55",
+        "56",
+        "61",
+        "62",
+        "63",
+        "64",
+        "66",
+        "78",
+        "84",
+        "123",
+        "124",
+        "125",
+        "127"
+      ],
+      "cwd": ".",
+      "resources": {
+        "cpu": 4,
+        "ram_mb": 8192,
+        "gpu": true
+      },
+      "seed": 20261129
+    },
+    {
+      "id": "B_GEN_3",
+      "workflow": "WF_B",
+      "operation": "generate",
+      "tool": "IgGM design.py (structure-init amendment)",
+      "version": "06abc563+run002_seed_shim+structure_init",
+      "parameters": {
+        "steps": 10,
+        "temperature": 1,
+        "chunk_size": 32,
+        "num_samples": 1,
+        "epitope_antigen_A_index": [
+          54,
+          55,
+          56,
+          61,
+          62,
+          63,
+          64,
+          66,
+          78,
+          84,
+          123,
+          124,
+          125,
+          127
+        ],
+        "init_structure_dir": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/wfB_init_frame_only",
+        "init_source": "8TBQ author H/L FRAMEWORK N/CA/C only, CDR atoms removed"
+      },
+      "inputs": [
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_sns101_allcdr_design.fasta",
+          "sha256": "acabe7da4b0e628421d48d7f9226a428131e5f00b68052dd6dbe39389b871cde",
+          "role": "masked_cdr_fasta"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_vista_antigen_only.pdb",
+          "sha256": "3588a01aaf58e1ae35286deaaf0beca76b6bc3992efb5ce49103b94b3253aeb3",
+          "role": "antigen_pdb"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/wfB_init_frame_only/8tbq_sns101_allcdr_design.pdb",
+          "sha256": "662e41ce696bf779d8686ad97eb087a3f71e6b7bc767c555b7dfbb03c3e3df60",
+          "role": "framework_only_init_file"
+        }
+      ],
+      "depends_on": [],
+      "outputs": [
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/wfB_seed_20261130",
+          "role": "generation_directory"
+        }
+      ],
+      "required_endpoints": [
+        "E1_AAR",
+        "E2_RMSD",
+        "E3_CONTACTS",
+        "E4_CLASHES",
+        "E5_GEOMETRY",
+        "E6_ELIGIBILITY"
+      ],
+      "kind": "local",
+      "command": [
+        "flock",
+        "-w",
+        "21600",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/shared_gpu_stage.lock",
+        "env",
+        "-i",
+        "HOME=/home/boltzmann10",
+        "PATH=/home/boltzmann10/anaconda3/envs/iggm_06abc563/bin:/usr/bin:/bin",
+        "/home/boltzmann10/anaconda3/envs/iggm_06abc563/bin/python",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_018_iggm_paired_cdr_sequence_structure_codesign/run_002_20261122T130920Z/tools/IgGM/design.py",
+        "--fasta",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_sns101_allcdr_design.fasta",
+        "--antigen",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_vista_antigen_only.pdb",
+        "--output",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/wfB_seed_20261130",
+        "--num_samples",
+        "1",
+        "--steps",
+        "10",
+        "--temperature",
+        "1",
+        "--chunk_size",
+        "32",
+        "--device",
+        "cuda:0",
+        "--seed",
+        "20261130",
+        "--init_structure_dir",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/wfB_init_frame_only",
+        "--epitope",
+        "54",
+        "55",
+        "56",
+        "61",
+        "62",
+        "63",
+        "64",
+        "66",
+        "78",
+        "84",
+        "123",
+        "124",
+        "125",
+        "127"
+      ],
+      "cwd": ".",
+      "resources": {
+        "cpu": 4,
+        "ram_mb": 8192,
+        "gpu": true
+      },
+      "seed": 20261130
+    },
+    {
+      "id": "B_GEN_4",
+      "workflow": "WF_B",
+      "operation": "generate",
+      "tool": "IgGM design.py (structure-init amendment)",
+      "version": "06abc563+run002_seed_shim+structure_init",
+      "parameters": {
+        "steps": 10,
+        "temperature": 1,
+        "chunk_size": 32,
+        "num_samples": 1,
+        "epitope_antigen_A_index": [
+          54,
+          55,
+          56,
+          61,
+          62,
+          63,
+          64,
+          66,
+          78,
+          84,
+          123,
+          124,
+          125,
+          127
+        ],
+        "init_structure_dir": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/wfB_init_frame_only",
+        "init_source": "8TBQ author H/L FRAMEWORK N/CA/C only, CDR atoms removed"
+      },
+      "inputs": [
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_sns101_allcdr_design.fasta",
+          "sha256": "acabe7da4b0e628421d48d7f9226a428131e5f00b68052dd6dbe39389b871cde",
+          "role": "masked_cdr_fasta"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_vista_antigen_only.pdb",
+          "sha256": "3588a01aaf58e1ae35286deaaf0beca76b6bc3992efb5ce49103b94b3253aeb3",
+          "role": "antigen_pdb"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/wfB_init_frame_only/8tbq_sns101_allcdr_design.pdb",
+          "sha256": "662e41ce696bf779d8686ad97eb087a3f71e6b7bc767c555b7dfbb03c3e3df60",
+          "role": "framework_only_init_file"
+        }
+      ],
+      "depends_on": [],
+      "outputs": [
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/wfB_seed_20261131",
+          "role": "generation_directory"
+        }
+      ],
+      "required_endpoints": [
+        "E1_AAR",
+        "E2_RMSD",
+        "E3_CONTACTS",
+        "E4_CLASHES",
+        "E5_GEOMETRY",
+        "E6_ELIGIBILITY"
+      ],
+      "kind": "local",
+      "command": [
+        "flock",
+        "-w",
+        "21600",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/shared_gpu_stage.lock",
+        "env",
+        "-i",
+        "HOME=/home/boltzmann10",
+        "PATH=/home/boltzmann10/anaconda3/envs/iggm_06abc563/bin:/usr/bin:/bin",
+        "/home/boltzmann10/anaconda3/envs/iggm_06abc563/bin/python",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_018_iggm_paired_cdr_sequence_structure_codesign/run_002_20261122T130920Z/tools/IgGM/design.py",
+        "--fasta",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_sns101_allcdr_design.fasta",
+        "--antigen",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_vista_antigen_only.pdb",
+        "--output",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/wfB_seed_20261131",
+        "--num_samples",
+        "1",
+        "--steps",
+        "10",
+        "--temperature",
+        "1",
+        "--chunk_size",
+        "32",
+        "--device",
+        "cuda:0",
+        "--seed",
+        "20261131",
+        "--init_structure_dir",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/wfB_init_frame_only",
+        "--epitope",
+        "54",
+        "55",
+        "56",
+        "61",
+        "62",
+        "63",
+        "64",
+        "66",
+        "78",
+        "84",
+        "123",
+        "124",
+        "125",
+        "127"
+      ],
+      "cwd": ".",
+      "resources": {
+        "cpu": 4,
+        "ram_mb": 8192,
+        "gpu": true
+      },
+      "seed": 20261131
+    },
+    {
+      "id": "B_GEN_5",
+      "workflow": "WF_B",
+      "operation": "generate",
+      "tool": "IgGM design.py (structure-init amendment)",
+      "version": "06abc563+run002_seed_shim+structure_init",
+      "parameters": {
+        "steps": 10,
+        "temperature": 1,
+        "chunk_size": 32,
+        "num_samples": 1,
+        "epitope_antigen_A_index": [
+          54,
+          55,
+          56,
+          61,
+          62,
+          63,
+          64,
+          66,
+          78,
+          84,
+          123,
+          124,
+          125,
+          127
+        ],
+        "init_structure_dir": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/wfB_init_frame_only",
+        "init_source": "8TBQ author H/L FRAMEWORK N/CA/C only, CDR atoms removed"
+      },
+      "inputs": [
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_sns101_allcdr_design.fasta",
+          "sha256": "acabe7da4b0e628421d48d7f9226a428131e5f00b68052dd6dbe39389b871cde",
+          "role": "masked_cdr_fasta"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_vista_antigen_only.pdb",
+          "sha256": "3588a01aaf58e1ae35286deaaf0beca76b6bc3992efb5ce49103b94b3253aeb3",
+          "role": "antigen_pdb"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/wfB_init_frame_only/8tbq_sns101_allcdr_design.pdb",
+          "sha256": "662e41ce696bf779d8686ad97eb087a3f71e6b7bc767c555b7dfbb03c3e3df60",
+          "role": "framework_only_init_file"
+        }
+      ],
+      "depends_on": [],
+      "outputs": [
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/wfB_seed_20261132",
+          "role": "generation_directory"
+        }
+      ],
+      "required_endpoints": [
+        "E1_AAR",
+        "E2_RMSD",
+        "E3_CONTACTS",
+        "E4_CLASHES",
+        "E5_GEOMETRY",
+        "E6_ELIGIBILITY"
+      ],
+      "kind": "local",
+      "command": [
+        "flock",
+        "-w",
+        "21600",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/shared_gpu_stage.lock",
+        "env",
+        "-i",
+        "HOME=/home/boltzmann10",
+        "PATH=/home/boltzmann10/anaconda3/envs/iggm_06abc563/bin:/usr/bin:/bin",
+        "/home/boltzmann10/anaconda3/envs/iggm_06abc563/bin/python",
+        "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_018_iggm_paired_cdr_sequence_structure_codesign/run_002_20261122T130920Z/tools/IgGM/design.py",
+        "--fasta",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_sns101_allcdr_design.fasta",
+        "--antigen",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/8tbq_vista_antigen_only.pdb",
+        "--output",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/wfB_seed_20261132",
+        "--num_samples",
+        "1",
+        "--steps",
+        "10",
+        "--temperature",
+        "1",
+        "--chunk_size",
+        "32",
+        "--device",
+        "cuda:0",
+        "--seed",
+        "20261132",
+        "--init_structure_dir",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/wfB_init_frame_only",
+        "--epitope",
+        "54",
+        "55",
+        "56",
+        "61",
+        "62",
+        "63",
+        "64",
+        "66",
+        "78",
+        "84",
+        "123",
+        "124",
+        "125",
+        "127"
+      ],
+      "cwd": ".",
+      "resources": {
+        "cpu": 4,
+        "ram_mb": 8192,
+        "gpu": true
+      },
+      "seed": 20261132
+    },
+    {
+      "id": "B_SCORE",
+      "workflow": "WF_B",
+      "operation": "evaluate",
+      "tool": "MAIN task-local evaluator",
+      "version": "v1",
+      "parameters": {
+        "alignment": "framework_Kabsch_NCACO_no_loop_fit",
+        "clash_cutoff_A": 2.0,
+        "epitope_cutoff_A": 4.5,
+        "controls": [
+          "identity",
+          "scrambled"
+        ]
+      },
+      "inputs": [
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/native_cdr_sequences.json",
+          "sha256": "e4c4a27ffbf7b894f474ba4d907de3798f27641eadea2bb7c139d0553617a058",
+          "role": "withheld_native_sequences"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/wfB_seed_20261128",
+          "sha256": null,
+          "from_stage": "B_GEN_1",
+          "role": "candidate_pdb_seed_20261128"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/wfB_seed_20261129",
+          "sha256": null,
+          "from_stage": "B_GEN_2",
+          "role": "candidate_pdb_seed_20261129"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/wfB_seed_20261130",
+          "sha256": null,
+          "from_stage": "B_GEN_3",
+          "role": "candidate_pdb_seed_20261130"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/wfB_seed_20261131",
+          "sha256": null,
+          "from_stage": "B_GEN_4",
+          "role": "candidate_pdb_seed_20261131"
+        },
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/wfB_seed_20261132",
+          "sha256": null,
+          "from_stage": "B_GEN_5",
+          "role": "candidate_pdb_seed_20261132"
+        }
+      ],
+      "depends_on": [
+        "B_GEN_1",
+        "B_GEN_2",
+        "B_GEN_3",
+        "B_GEN_4",
+        "B_GEN_5"
+      ],
+      "outputs": [
+        {
+          "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/scoring/metrics_wfB.csv",
+          "role": "metrics_table"
+        }
+      ],
+      "required_endpoints": [
+        "E1_AAR",
+        "E2_RMSD",
+        "E3_CONTACTS",
+        "E4_CLASHES",
+        "E5_GEOMETRY",
+        "E6_ELIGIBILITY"
+      ],
+      "kind": "local",
+      "command": [
+        "/home/boltzmann10/anaconda3/envs/iggm_06abc563/bin/python",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/code/evaluate_candidates.py",
+        "--native",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/inputs/native_cdr_sequences.json",
+        "--outdir",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_018_iggm_paired_cdr_sequence_structure_codesign/run_001_subagent_20261128T051639Z/raw/scoring"
+      ],
+      "cwd": ".",
+      "resources": {
+        "cpu": 4,
+        "ram_mb": 4096,
+        "gpu": false
+      }
+    }
+  ],
+  "frozen_decisions": {
+    "sampling_budget": "5 samples per method",
+    "seeds": [
+      20261128,
+      20261129,
+      20261130,
+      20261131,
+      20261132
+    ],
+    "steps": 10,
+    "temperature": 1,
+    "checkpoint": "antibody_design_trunk.pth sha256 87b4399a9d821da49c2546a9c78d5dd89a071a0eb5085e78ae5455ef82146967",
+    "ranking_rule": "E6 eligible -> E3 contacts desc -> E4 clashes asc -> E5 violations asc -> sample ID",
+    "controls": "identity native rescore (AAR=1,RMSD=0,Fnat=1), scrambled CDR negative, matched-input check",
+    "heldout_status": "unverified",
+    "paper_values_scope": "SAb-2023H2-Ab population, not 8TBQ",
+    "wfB_init_source": "8TBQ author H/L FRAMEWORK N/CA/C only; CDR atoms removed; not an AF3 predictor, reported as a separate framework-prior track"
+  }
+}

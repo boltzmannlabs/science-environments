@@ -1,0 +1,1 @@
+Actual retained reference/prepared/generated/evaluated coordinates. Their identity, reuse and scientific validity follow the source manifest and report. No new structural inference was run during packaging.

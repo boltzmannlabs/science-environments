@@ -1,0 +1,259 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_016_tslp_igdesign_cdr_redesign",
+  "run_id": "run_001_subagent_20261128T051639Z",
+  "phase": "research",
+  "worker": "monoclonal-benchmark-analyst",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "native_run_id": "sa-2-2030ffbb",
+  "parent_native_run_id": "sa-0-61e9988c",
+  "findings": [
+    {
+      "finding_id": "bench.identity.01",
+      "claim": "Before any comparison, lock the molecular identity and numbering map: Tezepelumab paired VH/VL, PDB 5J13 (chain A = human TSLP antigen, chain B = VL lambda, chain C = heavy/VH), exact supplied antigen construct, and zero-based VH positions HCDR1 25-32 (GFTFRTYG, length 8), HCDR2 50-57 (IWYDGSNK, length 8), HCDR3 96-110 (ARAPQWELVHEAFDI, length 15). All downstream metrics inherit these chain roles, pairing, construct and numbering; any remapping invalidates comparisons.",
+      "basis": "source_reported",
+      "sources": [
+        "task:/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_016_tslp_igdesign_cdr_redesign.md sha256=f50425ed706e1115af3b264da886906f62a96028f2e029b033567915cdb83226",
+        "assignment-context:PDB 5J13 chain map and native CDR sequences/positions"
+      ],
+      "uncertainty": "No coordinate file or explicit chain/residue map was present in the authorized input set; the chain labels and residue indices come from the assignment context and the task's 'verified chain and residue mapping' statement. MAIN must supply the exact reference structure and mapping actually used.",
+      "affected_stages": ["preflight", "generation", "evaluation", "benchmarking"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "Record the exact reference structure file, chain roles and zero-based CDR index map in the run record before generation; reuse them unchanged in evaluation."
+    },
+    {
+      "finding_id": "bench.ved.01",
+      "claim": "Endpoint V-01 (validity): a candidate is valid only if (i) every heavy-chain sequence change lies inside the declared mask, (ii) the declared scope (HCDR3-only OR HCDR123) was fixed before generation and the two scopes remain separately labelled, (iii) all protected VH residues, the entire VL and the antigen are unchanged, and (iv) the VH/VL pairing is preserved. Out-of-mask edits are rejected, not scored. Required data: native VH/VL, the explicit mask/index definition, each generated sequence, and a pairing/construct map.",
+      "basis": "source_reported",
+      "sources": [
+        "task:/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_016_tslp_igdesign_cdr_redesign.md sha256=f50425ed706e1115af3b264da886906f62a96028f2e029b033567915cdb83226"
+      ],
+      "uncertainty": "The task states protected regions generically ('framework and paired light chain'); the exact protected-residue list must be materialized by MAIN, otherwise mask compliance cannot be checked residue-by-residue.",
+      "affected_stages": ["preflight", "generation", "evaluation"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "Emit a machine-readable mask (allowed zero-based indices per scope) and protected-residue list, and have the validity check compare each candidate against native at those indices."
+    },
+    {
+      "finding_id": "bench.aar.01",
+      "claim": "Endpoint A-01 (native recovery / AAR): no released AAR exists. Neither reference.md nor the released CSV contains any amino-acid-recovery column (CSV audited: 176 rows, columns are scRMSD/ensemble/KD/Binder only, zero recovery/AAR fields). AAR for new designs must therefore be computed fresh on a declared masked reconstruction from native sequence + evaluated positions + declared mask. Report 1-shot AAR and best-of-100 AAR separately, and state the sampling count actually executed (declared budget: 10 decoding orders x 10 PMpNN x 1 LM = 100 samples per scope). Direction: higher is better.",
+      "basis": "source_reported",
+      "sources": [
+        "benchmark:/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_016_tslp_igdesign_cdr_redesign/reference.md sha256=e10c869fab43ebe083d3149ba8ae657cdac05352f370179041309ce86990713e",
+        "https://raw.githubusercontent.com/AbSciBio/igdesign/70431eef0afaf0496d7d84e22dfdc1980ec9e70e/data/Tezepelumab-TSLP.csv sha256=2cc6eaac6b6c97211549cb91d34b51056c448e0f4680b740e3b2a724fddc1ef0"
+      ],
+      "uncertainty": "AAR aggregation granularity (per-CDR residue-wise fraction vs exact-sequence match) and percentage-vs-fraction reporting are not specified in the task; MAIN must fix and record the definition. Any AAR computed here is a new value, not a reproduction of a released benchmark number.",
+      "affected_stages": ["evaluation", "benchmarking", "result_review"],
+      "owner": "MAIN",
+      "severity": "blocking",
+      "next_action": "Have MAIN supply a fresh masked-reconstruction AAR calculation for both scopes with the exact definition, evaluated positions, native sequence and sampling count; keep 1-shot and best-of-100 in separate columns."
+    },
+    {
+      "finding_id": "bench.aar.02",
+      "claim": "Control condition for A-01: in the masked native-reconstruction run the evaluator must keep the native editable sequence in the evaluator (task Important Instructions). Reconstruction AAR is only interpretable when the native sequence at the masked positions is the reconstruction target; a reconstruction using a non-native or absent template is not comparable to the released benchmark's native-recovery setting.",
+      "basis": "source_reported",
+      "sources": [
+        "task:/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_016_tslp_igdesign_cdr_redesign.md sha256=f50425ed706e1115af3b264da886906f62a96028f2e029b033567915cdb83226"
+      ],
+      "uncertainty": "Whether the executed evaluator actually conditions on the native editable sequence in this run is not yet observed; this is a preflight requirement, not a verified fact.",
+      "affected_stages": ["evaluation", "benchmarking"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "Verify and log in the run record that the reconstruction evaluator retained the native editable sequence at masked positions."
+    },
+    {
+      "finding_id": "bench.scrmsd.01",
+      "claim": "Endpoint S-01 (structural consistency): every scRMSD comparison must be predictor-matched and protocol-matched. Required matched conditions: same predictor (ABB2 / ABB3 / ABB3-LM / ESMFold), same unmodified native reference structure, same atom selection, same alignment procedure, same structural preparation, and same evaluated region (HCDR1, HCDR2, HCDR3, HCDR123, Fv). Units are Angstrom; lower is better. The unmodified native reference must be re-evaluated under the identical protocol as candidates; a value taken from the released CSV is not substituted for a locally re-run control when comparing to new predictions.",
+      "basis": "source_reported",
+      "sources": [
+        "task:/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_016_tslp_igdesign_cdr_redesign.md sha256=f50425ed706e1115af3b264da886906f62a96028f2e029b033567915cdb83226",
+        "benchmark:/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_016_tslp_igdesign_cdr_redesign/reference.md sha256=e10c869fab43ebe083d3149ba8ae657cdac05352f370179041309ce86990713e"
+      ],
+      "uncertainty": "Exact atom subset (backbone vs all-atom), alignment method, and CDR flank definitions used by the released scores are not specified in the benchmark document. If MAIN cannot replicate them, new and released scRMSD are conditionally comparable at best and must be labelled as such.",
+      "affected_stages": ["preflight", "evaluation", "benchmarking", "result_review"],
+      "owner": "MAIN",
+      "severity": "blocking",
+      "next_action": "Freeze and record the scRMSD protocol (predictor versions, atoms, alignment, region definitions, structural prep) once, apply it identically to native control and candidates, and label any unavoidable deviation."
+    },
+    {
+      "finding_id": "bench.scrmsd.02",
+      "claim": "Released reference scores: reference.md transcribes exactly 20 scRMSD values (4 predictors x 5 regions) from the single positive-control row of the hashed CSV, rounded to four decimals, in Angstrom. Full-precision values are in the CSV positive-control row (e.g. ABB2 HCDR1 0.3148946464061737 vs transcribed 0.3149). These are source-reported scores for the unmodified reference antibody and must be retained in a separate scope column from any newly computed values.",
+      "basis": "source_reported",
+      "sources": [
+        "benchmark:/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_016_tslp_igdesign_cdr_redesign/reference.md sha256=e10c869fab43ebe083d3149ba8ae657cdac05352f370179041309ce86990713e",
+        "https://raw.githubusercontent.com/AbSciBio/igdesign/70431eef0afaf0496d7d84e22dfdc1980ec9e70e/data/Tezepelumab-TSLP.csv sha256=2cc6eaac6b6c97211549cb91d34b51056c448e0f4680b740e3b2a724fddc1ef0"
+      ],
+      "uncertainty": "The benchmark transcription is rounded; use full precision from the CSV if numeric comparison is needed, and never mix rounded source values with new full-precision outputs in one difference calculation without stating the precision mismatch.",
+      "affected_stages": ["benchmarking", "result_review"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "In benchmark_comparison.csv, tag each row as source_reported_positive_control vs new_run and use the full-precision CSV values where differences are computed."
+    },
+    {
+      "finding_id": "bench.scrmsd.03",
+      "claim": "Scope rule: the released positive-control scRMSD values are reference context, not a target to optimize toward and not a panel aggregate assignable to a new molecule. A single positive-control row does not reproduce a population benchmark. Released scores for other CSV variants (SAbDab / Inverse-Folding rows, 175 non-control rows) also belong to the released panel and must not be attributed to new designs.",
+      "basis": "interpretation",
+      "sources": [
+        "benchmark:/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_016_tslp_igdesign_cdr_redesign/reference.md sha256=e10c869fab43ebe083d3149ba8ae657cdac05352f370179041309ce86990713e",
+        "https://raw.githubusercontent.com/AbSciBio/igdesign/70431eef0afaf0496d7d84e22dfdc1980ec9e70e/data/Tezepelumab-TSLP.csv sha256=2cc6eaac6b6c97211549cb91d34b51056c448e0f4680b740e3b2a724fddc1ef0",
+        "skill:monoclonal-benchmark-analysis/references/comparison-guidance.md"
+      ],
+      "uncertainty": "No native structures for the released non-control variants are supplied, so those released scRMSD numbers cannot be recomputed or checked locally; they remain source-reported only.",
+      "affected_stages": ["benchmarking", "result_review"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Keep released control and released-panel values in a separate scope column; interpret new-vs-released differences as context, not as a reproduced benchmark."
+    },
+    {
+      "finding_id": "bench.shortlist.01",
+      "claim": "Endpoint R-01 (ranking/shortlist): produce a ranked, nonduplicate shortlist of distinct eligible candidates with (i) changes from the reference at named CDR positions, (ii) geometric diversity and sequence diversity across the selected set, and (iii) explicit evidence that framework, VL and antigen constraints are preserved. Dedup by CDR sequence before ranking; report exclusion reasons. Validity and reference preservation are scored separately from sequence/structure compatibility.",
+      "basis": "source_reported",
+      "sources": [
+        "task:/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_016_tslp_igdesign_cdr_redesign.md sha256=f50425ed706e1115af3b264da886906f62a96028f2e029b033567915cdb83226",
+        "skill:monoclonal-benchmark-analysis/references/comparison-guidance.md"
+      ],
+      "uncertainty": "Diversity thresholds and the dedup key (full CDR sequence vs per-CDR) are not specified; MAIN must fix them before ranking to make the shortlist reproducible.",
+      "affected_stages": ["selection", "result_review"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "Define the dedup key and diversity measure, then emit shortlist.csv with reference diffs, scope label, exclusion reasons and constraint-preservation flags."
+    },
+    {
+      "finding_id": "bench.selection.01",
+      "claim": "Selection protocol as declared: for each scope (HCDR3-only, HCDR123) take the top-5 candidates by total independent CE after CDR deduplication, plus a native reference control; then apply the final rank by mean HCDR123 scRMSD across the four predictors (ABB2/ABB3/ABB3-LM/ESMFold). The two scopes remain separately labelled and the control is carried through, not ranked as a designed candidate.",
+      "basis": "source_reported",
+      "sources": [
+        "assignment-context:selection protocol (top-5 per scope by total independent CE after CDR dedup plus native reference control; final rank by mean HCDR123 scRMSD across 4 predictors)",
+        "task:/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_016_tslp_igdesign_cdr_redesign.md sha256=f50425ed706e1115af3b264da886906f62a96028f2e029b033567915cdb83226"
+      ],
+      "uncertainty": "'Total independent CE' is not defined in the task or benchmark: the exact cross-entropy formulation, whether it is summed over CDRs, which model produces it, and how 'independent' is achieved are unspecified. The final ranking by mean HCDR123 scRMSD is predictor-dependent, so the scRMSD protocol from bench.scrmsd.01 must be identical across all four predictors.",
+      "affected_stages": ["selection", "result_review"],
+      "owner": "MAIN",
+      "severity": "blocking",
+      "next_action": "Obtain and record the exact total-independent-CE definition and computation before selection; do not substitute a different score silently."
+    },
+    {
+      "finding_id": "bench.tools.01",
+      "claim": "Evaluation-tool requirements to pass to the tool scout: (1) mask/validity checker using the explicit zero-based CDR index map and protected-residue list; (2) native masked-reconstruction AAR calculator with 1-shot and best-of-100 aggregation and sampling-count metadata; (3) four scRMSD predictors ABB2, ABB3, ABB3-LM, ESMFold with a shared reference-structure loader, atom selection, alignment and region definition, outputting Angstrom; (4) total-independent-CE scorer matching the declared selection rule; (5) CDR dedup and geometry/sequence diversity utilities; (6) structural model generation with native outputs; (7) manifest/hash/provenance capture for every evaluated candidate and control. These are capability requirements, not verified tool availability.",
+      "basis": "interpretation",
+      "sources": [
+        "task:/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_016_tslp_igdesign_cdr_redesign.md sha256=f50425ed706e1115af3b264da886906f62a96028f2e029b033567915cdb83226",
+        "benchmark:/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_016_tslp_igdesign_cdr_redesign/reference.md sha256=e10c869fab43ebe083d3149ba8ae657cdac05352f370179041309ce86990713e",
+        "ENVIRONMENT_SPEC:/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/ENVIRONMENT_SPEC.md sha256=13ab42a290732b930361ca5f7c6ab67a81b24a43bb62c10a9130d7d69a4c6e47"
+      ],
+      "uncertainty": "Tool identity, version and correctness of any reimplementation are unknown; a locally reimplemented metric must be labelled as a reimplementation, not treated as the official metric.",
+      "affected_stages": ["tool_scout", "preflight", "evaluation"],
+      "owner": "monoclonal-research-coordinator",
+      "severity": "warning",
+      "next_action": "Feed this capability list to the tool scout with the requirement that predictor version and protocol be reported for each scRMSD value."
+    },
+    {
+      "finding_id": "bench.tools.02",
+      "claim": "Tool-inventory observation: the run's tool_catalog.json (checked 2026-11-28T05:21:55Z) lists default source order boltzmann -> tooluniverse -> open_source, but unavailable_sources includes both 'boltzmann' and 'tooluniverse', and the main_session discovery source is 'not_persisted' with 0 entries. Open source is described as research references, not an executable inventory. Therefore evaluation tools may need to be identified from primary repositories/publications, and the preference order must not be read as availability.",
+      "basis": "artifact_observed",
+      "sources": [
+        "artifact:/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/tool_catalog.json"
+      ],
+      "uncertainty": "This is a point-in-time catalog snapshot; availability may change. The scout, not this worker, owns tool discovery and qualification.",
+      "affected_stages": ["tool_scout", "preflight", "evaluation"],
+      "owner": "monoclonal-research-coordinator",
+      "severity": "warning",
+      "next_action": "Have the scout discover and qualify actual executable evaluation tools; do not assume Boltzmann or ToolUniverse predictors are available from this snapshot."
+    },
+    {
+      "finding_id": "bench.experimental.01",
+      "claim": "Experimental-record separation: the released CSV contains KD (nM) and Binder labels for the released panel (positive control KD = 0.1064353455 nM, Binder = True; across 176 rows, 115 True / 61 False). These are experimental records for released variants only; no KD or Binder value exists for newly generated designs, and computational AAR/scRMSD cannot establish experimental affinity or function. Predicted confidence, contacts, sequence likelihood and humanness are likewise not experimental affinity/function/immunogenicity.",
+      "basis": "source_reported",
+      "sources": [
+        "https://raw.githubusercontent.com/AbSciBio/igdesign/70431eef0afaf0496d7d84e22dfdc1980ec9e70e/data/Tezepelumab-TSLP.csv sha256=2cc6eaac6b6c97211549cb91d34b51056c448e0f4680b740e3b2a724fddc1ef0",
+        "task:/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_016_tslp_igdesign_cdr_redesign.md sha256=f50425ed706e1115af3b264da886906f62a96028f2e029b033567915cdb83226",
+        "skill:monoclonal-benchmark-analysis/references/comparison-guidance.md"
+      ],
+      "uncertainty": "KD/Binder provenance, assay conditions and replicate counts come from the source CSV header; they are not reproduced or independently verified here.",
+      "affected_stages": ["benchmarking", "result_review"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Keep KD/Binder in a distinct experimental-source column, leave new-design experimental fields unavailable (not zero), and state in report.md that computational scores do not establish affinity."
+    },
+    {
+      "finding_id": "bench.controls.01",
+      "claim": "Control and integrity rules: a failed positive control blocks its comparison; preserve discordant predictors rather than selecting a favorable one; zero qualifying designs requires an actual applicable evaluation (missing evidence is neither failure nor a favorable zero); do not inherit thresholds across predictors or relax a frozen mask/alignment/selection rule. Missing values must be recorded as unavailable or not-applicable, never as zero.",
+      "basis": "interpretation",
+      "sources": [
+        "skill:monoclonal-benchmark-analysis/SKILL.md",
+        "skill:monoclonal-benchmark-analysis/references/comparison-guidance.md"
+      ],
+      "uncertainty": "No execution outputs exist yet; this is a prospective rule, not an observed control result.",
+      "affected_stages": ["evaluation", "benchmarking", "result_review"],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "Apply these rules when the native reference control and candidate metrics are available; report all four predictors even where they disagree."
+    },
+    {
+      "finding_id": "bench.dockq.01",
+      "claim": "DockQ / native-based docking accuracy is not-applicable to the declared endpoint set and unavailable without native/reference complex coordinates plus valid chain/residue correspondence. Where a predicted structure is compared to another predicted structure, the result is model agreement, not experimental docking accuracy. No native complex coordinate file was present in the authorized inputs.",
+      "basis": "interpretation",
+      "sources": [
+        "skill:monoclonal-benchmark-analysis/references/comparison-guidance.md",
+        "benchmark:/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_016_tslp_igdesign_cdr_redesign/reference.md sha256=e10c869fab43ebe083d3149ba8ae657cdac05352f370179041309ce86990713e"
+      ],
+      "uncertainty": "If MAIN supplies a genuine native complex (PDB 5J13) with verified mapping, a native-based structural accuracy metric could be considered, but it is not a released benchmark endpoint for this task and must not be invented as one.",
+      "affected_stages": ["evaluation", "benchmarking"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Do not introduce DockQ unless explicitly required; if added, label it as a new native-based measurement with its own reference coordinates."
+    },
+    {
+      "finding_id": "bench.comparability.01",
+      "claim": "Comparability labelling scheme to apply to every endpoint row: matched (all required conditions identical), conditionally comparable (one or more protocol details unverified), non-comparable (construct/region/predictor/mask mismatch), unavailable (required reference data or calculation absent), not-applicable (endpoint outside declared scope). Each new metric must also carry a value class: computed (new run), measured-experimental, source-reported, unavailable, or not-applicable. No universal predicted KD or 0-100 composite is required or valid here.",
+      "basis": "interpretation",
+      "sources": [
+        "skill:monoclonal-benchmark-analysis/references/comparison-guidance.md",
+        "skill:monoclonal-benchmark-analysis/SKILL.md"
+      ],
+      "uncertainty": "Application depends on MAIN's executed protocol details, which are not yet available; this is the prospective contract for later interpretation.",
+      "affected_stages": ["benchmarking", "result_review"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "Attach comparability label and value class to every row of benchmark_comparison.csv and metrics.json."
+    },
+    {
+      "finding_id": "bench.leakage.01",
+      "claim": "Before claiming benchmark reproduction, check training/test overlap, related-sequence or structural leakage, label availability and evaluator access for IgDesign / released Tezepelumab data. A reference-only or single-case comparison does not reproduce a population benchmark; the released positive control is one case.",
+      "basis": "source_reported",
+      "sources": [
+        "skill:monoclonal-benchmark-analysis/references/comparison-guidance.md",
+        "benchmark:/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_016_tslp_igdesign_cdr_redesign/reference.md sha256=e10c869fab43ebe083d3149ba8ae657cdac05352f370179041309ce86990713e"
+      ],
+      "uncertainty": "Training-set composition of the predictor versions used is not inspected here; this is a caveat, not evidence of leakage.",
+      "affected_stages": ["result_review"],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "State reproduction limits explicitly in report.md rather than claiming a population-level benchmark result."
+    }
+  ],
+  "artifacts": [],
+  "blockers": [
+    {
+      "stage": "evaluation",
+      "reason": "The authorized input set contains no reference complex coordinate file or explicit chain/residue map for PDB 5J13; scRMSD in Angstrom cannot be computed or checked without the exact reference structure and mapping used for evaluation.",
+      "owner": "MAIN",
+      "next_action": "Supply and record the exact reference structure file, chain roles (A antigen, B VL lambda, C heavy) and zero-based CDR index map, and apply them identically to native control and candidates."
+    },
+    {
+      "stage": "selection",
+      "reason": "'Total independent CE' used by the declared top-5 selection rule is not defined in the task or benchmark; the CE formulation/aggregation/model is unknown.",
+      "owner": "MAIN",
+      "next_action": "Provide the exact total-independent-CE definition and computation before applying the top-5 per-scope selection; record it in metrics.json."
+    },
+    {
+      "stage": "tool_scout",
+      "reason": "Tool catalog snapshot lists Boltzmann and ToolUniverse as unavailable with zero persisted main-session entries; executable evaluation capabilities for AAR, four scRMSD predictors and CE are not yet qualified.",
+      "owner": "monoclonal-research-coordinator",
+      "next_action": "Feed the bench.tools.01 capability list to the scout and obtain qualified tool identities/versions before evaluation."
+    }
+  ],
+  "next_action": "Research/preflight return only: no science was executed. MAIN should lock identity/mask/protocol, supply the reference structure and CE definition, route the bench.tools.01 capability list to the tool scout, and use these endpoint/comparability rules as the evaluation completion contract; interpretation of actual results is a later result-analysis assignment."
+}

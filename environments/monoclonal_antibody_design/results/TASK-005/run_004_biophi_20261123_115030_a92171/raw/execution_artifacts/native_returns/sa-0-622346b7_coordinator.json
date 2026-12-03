@@ -1,0 +1,109 @@
+All four approved research workers returned genuine, schema-valid native records. Research phase is complete; no science was executed by me or the workers. Consolidated package below.
+
+## Consolidated coordination return — Task005 BM05-01..04 research phase
+
+**Coordinator run ID:** `sa-0-622346b7` | parent: `antibody-specialist-v2` | delivery: `intermediate` | status: research package complete (science not executed)
+
+### 1. Genuine child native returns (all `schema_valid=true`, `scientific_execution_performed=false`)
+
+| Worker | Native run ID | Status | Record delivery | Source artifacts with child-computed sha256 |
+|---|---|---|---|---|
+| antigen-researcher-v2 | `sa-0-3fd8e7f6` | completed | inline JSON return body | no self-record file |
+| antibody-tool-scout-v2 | `sa-0-7f876940` | completed | inline JSON return body | `humanness_results.csv` `87851af8138bf44556481c242613018cc38d49cb9ba48e9e07ef464333be7ff1`; `oasis_full.xlsx` `8d8bdc160f37a08018a0f78fcafe69077b2e518f2536a2910d7a33ef883e76e9` |
+| monoclonal-benchmark-analyst | `sa-1-37705cfe` | completed | inline JSON return body | 10 source artifacts (listed in §5) |
+| antibody-workflow-scientist-v2 | `sa-0-c50ad710` | completed | inline JSON return body | no self-record file |
+
+**Integrity note for MAIN:** leaves delivered their records **inline in native return bodies; no leaf record file was written**, so no self-record digest exists to put in `child_returns.record_path/sha256`. I will not fabricate a 64-hex digest. MAIN must persist the four verbatim JSON bodies (below) in its qualified interpreter, hash them there, then run `assemble_handoff.py` / `verify_handoff.py`. The `child_returns` digests above are source-artifact hashes read by the workers, not leaf-record hashes.
+
+### 2. Ranked feasible recovery plan (from `sa-0-c50ad710`, cross-checked against all leaves)
+
+**Shared PREP-GATE (do once, before inspecting any outcome):** choose and pin ONE numbering scheme (KABAT — CLI/Task006 default — vs IMGT — analyst recommendation; **unresolved, MAIN decision**); pin OAS DB snapshot; freeze aggregation (conservative min-of-two chains, retain both), tool-default threshold (10%), frozen 7-arm panel, paired delta vs CTRL-REF same run; verify RAM/shared-lock headroom. Persist all in a pre-run receipt.
+
+- **Priority 1 — Graph A (executable now, unconditional baseline):** one fresh paired-chain BioPhi OASis 1.0.11 run over the 7 frozen arms (reference, CTRL-MUT1, G3BP-F1-02/15/33/34/37), binary `/home/boltzmann10/anaconda3/envs/rl_biophi/bin/biophi` with `PYTHONPATH=/home/boltzmann10/NAGAJYOTHI/rl_tools_version2_real/external/BioPhi`, `--oasis-db` pinned gzip; raw score + percentile + tool-default threshold; no Sapiens. Then label-only repairs: BM05-03 salt bridge = 50% GaMD occupancy vs local-only 44.89 Å with `not_comparable` columns; BM05-04 MD and glycan rows `not_comparable_to_paper`. Preserve all prior computed values; Mut1 never regenerated or ranked; no MD/SASA re-run.
+- **Priority 2 — Graph B (conditional, BM05-03 only):** if study Mut1/reference complex coordinates are obtained from the corresponding author (DOI 10.1016/j.compbiomed.2026.111550) or Zenodo 15066729, rebuild interface metrics on the study pose with the frozen crosswalk and identical PLIP counting (paper 165, NOT local 760). If coords unavailable, hold Graph A labels.
+- **Priority 3 — Graph C (conditional sensitivity pilot):** only if the scheme cannot be frozen a priori — bounded Kabat+IMGT OASis passes on the same pinned DB, separate receipts, MAIN selects before outcome inspection; orthogonal germline identity (anarcii 2.0.8) in a separate column explicitly NOT humanness.
+
+The PREP-GATE and BM05-01 OASis computation are **identical scientific operations shared by all branches — execute ONCE and reuse**; branches must not duplicate runs.
+
+### 3. All leaf findings preserved verbatim (unchanged)
+
+**antigen-researcher-v2 (`sa-0-3fd8e7f6`) — `antigen-bm05-1..8`:**
+- **1** (source_reported): Paper = Costa AHS et al., Comput Biol Med 204 (Mar 2026) 111550, DOI 10.1016/j.compbiomed.2026.111550, PMID 41690254, full text on repositorio.usp.br; companion Sampaio et al. JCIM 2026 10.1021/acs.jcim.5c01924 PMC12892330. CBM paper is primary Mut1 source.
+- **2** (source_reported): Study protocol = human Gal-3BP Q08380 (signal peptide excluded), AF2 monomer/AF3 multimers by pLDDT/PAE/VoroMQA; epitope pipeline GlycoSHIELD poly-LacNAc at FL N69/125/192/362/398/551/580, CPPTRAJ dSASA, global ~1299 Å², E1 2.9 Å², E2 7.0 Å²; E1 = FL T220 F227 D254 S256 F257 M259 P260 Y264 Q292-V299. Scaffold 7KEW = BDBV-43 (Ebola glycan-cap bnAb); blind+site-directed docking, top-250 REF15; Ab-SELDON (3 reps) + RAbD (5), only Mut1 survived. Scaffold is computational starting point, not experimental binder. Source conflicts: docking wording (CBM blind+site vs JCIM ClusPro Clus2), epitope wording (BACK E1 vs BTB/POZ).
+- **3** (source_reported): Mut1 = BDBV-43 + L58D (CDR-H2) + Y91D (CDR-L3); paper interface Arg54-Glu338, Ser76-Glu337, CDR-L2 Arg54-Asp302 (79%/83%), CDR-L3 Tyr92-Arg105 (55%/49%), CDR-H3 with Lys229/Ala233/Ala269 (38%/75%/34%); unique interactions 161→165; H-bonds ~67%; OASis percentile comparable to native (Suppl Table 3 not retrieved). Keep Mut1 as published control, never regenerate/rank.
+- **4** (source_reported, warning): Salt bridge L58D-Lys187 is 50% CONFORMATION OCCUPANCY on GaMD trajectories, NOT a fixed single-pose distance. Distance cutoff/counting rule not in retrieved text; no trajectory retrieved. Label as GaMD-frame occupancy.
+- **5** (source_reported, blocking): NO paper Mut1 coordinate file available; data "upon request" from corresponding author; public = AbSet (Zenodo 14888002) and Ab-SELDON (Zenodo 15066729). Prior native `sa-0-00d19f1c` reached same conclusion. Do not fabricate a pose.
+- **6** (artifact_observed, warning): local `CTRL-MUT1_complex.pdb` (`873f3d65789a7cc99002298af5c42e4a25f34dc95298815eefa226b09307f4af`) has A58=ASP, C169=LYS, min heavy-atom distance 44.89 Å; nearest antigen Lys NZ = Lys305 at 19.6 Å. Bridge absent due to local docked POSE, not mutations. Local computed only (mature K169 = FL K187).
+- **7** (interpretation, blocking): genuinely matched paper-vs-local comparison NOT defensible; local run_003 valid WITHIN-panel only. Six declared differences: pose source, salt-bridge geometry, glycan model, MD, interaction counting, no paper coords. Keep `not_comparable` columns.
+- **8** (interpretation): recovery options: (a) obtain study coords then rebuild matched metrics; (b) finalize with "paper reproduction not achieved; local matched comparison only", paper values source-reported only. No pose invention, no MD re-run.
+
+**antibody-tool-scout-v2 (`sa-0-7f876940`) — `scout-bm05-1..9`:**
+- **1**: Task006 route genuinely executed: 37 rows, XLSX sha256 matches declared — route existed, not blanket unavailable. Do not copy Task006 scores to Task005.
+- **2**: Task006 CSV HEAVY-CHAIN/VHH only; XLSX has separate VH/VL sheets (tool supports paired chains with paired input); values VH-only, cannot reuse.
+- **3**: BioPhi 1.0.11 at `/home/boltzmann10/anaconda3/envs/rl_biophi/bin/biophi`, runnable ONLY with the PYTHONPATH above; `--help` works, v1.0.11; no install needed.
+- **4**: OASis CLI `biophi oasis INPUTS... --output --oasis-db [required] --scheme --cdr-definition --min-percent-subjects --summary`; defaults scheme=kabat, cdr=kabat, min-percent=10 (1..90), fraction/100.
+- **5**: DB gzip `/home/boltzmann10/oasis_db_task006/OASis_9mers_v1.db.gz` 6,484,781,782 bytes, md5 `28fa18135b3ef1710970f72b5953cbc5` verified/matches; decompressed `/home/boltzmann10/.sci/cache/scratch/OASis_9mers_v1.db` 23,114,940,416 bytes, sidecar sha256 `e23f604b1a33cc7dddae01b1e7e0d11992ab7618fb3dc1629e56f2815023a349` (recompute timed out at 180 s → recorded, not verified). No redownload.
+- **6** (warning): five declarations — (a) scheme via flags; (b) DB snapshot; (c) threshold via `--min-percent-subjects`; (d) per-chain native; (e) combined VH/VL aggregation NOT tool-defined — must be declared externally. Germline identity not humanness.
+- **7**: NO Boltzmann humanness job; nearest Antibody_Prediction = stability/solubility/CDR; Antibody_Numbering only assigns numbers; deferred inventory = submit/status/download/upload/fetch_tool_log + computer_use/session_search/terminal/todo; no ToolUniverse connector. Policy resolves to local BioPhi/OASis CLI. A denied leaf `skill_view('boltzmann:tools')` is a **scoped grant limit, not proof MAIN lacks the skill** — escalate to MAIN.
+- **8** (warning): ~23.1 GB DB vs 21 Gi total / 13 Gi available / 1.3 Gi free / 8 Gi swap (5.3 Gi used); RAM residency unverified — MAIN must check headroom before run.
+- **9**: no alternative humanness implementation shortlisted as ready; sapiens is humanization not OAS prevalence; BioPhi/OASis CLI is single ready route.
+
+**monoclonal-benchmark-analyst (`sa-1-37705cfe`) — `bench-bm05-1..9`:**
+- **1** (warning): recommended definition = BioPhi OASis repertoire-prevalence; IMGT numbering per chain; OAS version/date from actual receipt; VH/VL separate, no concatenation; per-arm aggregation = conservative min of two chains retaining both; positive = tool-default threshold with raw score + percentile; paired delta = candidate minus CTRL-REF same run. Sequence-population descriptor, not experimental immunogenicity.
+- **2**: alternatives A OASis (recommended), B germline V-gene identity anarcii 2.0.8 (valid but NOT humanness, keep separate), C TAP humanity optional, D Abhinandan-Martin not demonstrated.
+- **3** (blocking): humanness for 7 arms NOT COVERED (`seq_quality.json`: "BioPhi/OASis-class scanner unavailable (env broken); germline identity not substituted; labeled non-coverage"). Task006 route does NOT transfer; compute fresh.
+- **4** (warning): BM05-03 DEFENSIBLE = L58D/Y91D sequence-identical within CDR masks, mature K169 ↔ FL K187 via offset 18. NOT DEFENSIBLE = invent paper pose/residues, substitute local contact 760 for paper PLIP 165, read local 5 Å Boolean as paper outcome. Exact paper Mut1 geometry UNAVAILABLE, not zero.
+- **5**: within-run matched local comparison VALID and computed; preserve unchanged; CTRL-MUT1 published control on local predicted pose, never regenerated/ranked; 44.89 Å and 0 salt bridges = disclosed template-vs-study difference.
+- **6** (warning): BM05-04 MD local 3 seeds × (0.5 ns eq + 1.0 ns prod) GBn2/amber14 300 K vs paper heated hMD 310–390 K 3 replicas — NOT COMPARABLE; local 5 Å boundary is in-house per-replica Boolean, not paper outcome. Relabel only, NO MD re-run.
+- **7** (warning): BM05-04 glycan local Man5GlcNAc2 proxy (freesasa 2.2.1, probe 1.4 Å), E1 dSASA 0.0 Å² all arms, global ~188–192 Å²; paper GlycoSHIELD poly-LacNAc E1 2.9 Å² / global ~1299 Å² — NOT COMPARABLE; 0.0 driven by glycan-distal floor (≥16.9 Å), not biological "no occlusion". Relabel only.
+- **8**: already-valid computed values to preserve: contacts, H-bonds, salt bridges=0, clashes=0, E1 SASA, glycan dSASA, Prodigy dG, NetsolP, rank-1 ipTM, model-agreement RMSD, per-replica MD iRMSD/boundary, 0 framework edits/liabilities. Unavailable: OASis 7-arm humanness, exact paper pose, conformational free-energy landscape, experimental affinity/function/immunogenicity. Missing ≠ zero.
+- **9**: requirements to MAIN: OASis via Task006 route, pinned DB, per-chain 7 arms one run, raw + percentile, tool-default threshold, no Sapiens; BM05-03/04 label repairs only. Future genuine paper comparison needs study coords, frozen residue crosswalk, PLIP-identical counting, heated hMD 3 reps + positive control, Mut1 never ranked. Conformational landscape "where available", not substituted for binding free energy.
+
+**antibody-workflow-scientist-v2 (`sa-0-c50ad710`) — `wf-bm05-1..15`:**
+- **1** (blocking): BM05-01 uncovered, executable-now gap; one fresh paired-chain OASis pass over the 7 frozen arms required.
+- **2** (warning): open declaration decision NOT resolved by this worker — KABAT (CLI/Task006 default) vs IMGT (analyst recommendation); changes CDR masks/OAS 9-mer counts; MAIN must pin one before inspecting outcomes. Graph C quantifies sensitivity.
+- **3** (warning): pin DB via verified gzip md5 `28fa1813…`; decompressed SHA256 `e23f604b…` is a sidecar whose recompute timed out — verification limitation, not failed artifact; record DB version/date from receipt.
+- **4** (warning): resource gate ~23.1 GB vs 13 Gi available/1.3 Gi free; failure blocks BM05-01 only; BM05-03/04 relabels stay executable.
+- **5** (warning): BM05-03 defensible mapping L58D/Y91D + K169↔FL K187 offset 18; not defensible pose invention/760-for-165/5 Å Boolean; matched local comparison valid; Mut1 never ranked.
+- **6** (warning): salt bridge relabel — paper 50% GaMD occupancy vs local-only 44.89 Å; nearest Lys305 19.6 Å; six declared differences need `not_comparable` columns.
+- **7** (warning): BM05-04 MD label-only repair; no re-run; per-replica iRMSD preserved.
+- **8** (warning): BM05-04 glycan label-only repair; 0.0 Å² = proxy-floor artifact; no re-run.
+- **9** (blocking): no paper Mut1 coordinates deposited; keep paper values source-reported-only and local run_003 within-panel matched in separate `not_comparable` columns; never fabricate a pose.
+- **10** (info): GRAPH A "local matched-only plus label repair" — full sequenced MAIN actions, priority 1 (detailed in §2).
+- **11** (info): GRAPH B "study-coordinate matched reproduction" — conditional, promote for BM05-03/04 only if coords obtained (detailed in §2).
+- **12** (info): GRAPH C "declaration-sensitivity + orthogonal-descriptor validation" — conditional priority 2 (detailed in §2).
+- **13** (warning): shared ops executed ONCE; freeze rules before outcome inspection; preserve all prior validated and negative results verbatim; germline identity/TAP/Abhinandan-Martin/Sapiens are not humanness substitutes.
+- **14** (info): scope guard — E2 numbering conflict is NOT an original-task blocker, out of scope; only the three frozen completion criteria assessed.
+- **15** (info): route-selection tool-contract evidence; local BioPhi/OASis CLI is single ready route; no provider/profile/model/grant switching; MAIN must confirm its own Boltzmann contract access independently.
+
+### 4. Parent interpretations (new IDs; do not overwrite leaf evidence)
+
+- **coord-bm05-1** (interpretation, warning): the KABAT-vs-IMGT split (wf-bm05-2 / scout-bm05-4,6 / bench-bm05-1,9) is the single most consequential open declaration. It is a genuine cross-leaf tension, not an error in either worker. MAIN must resolve it in the pre-run receipt; Graph C is the fallback if it cannot be resolved a priori.
+- **coord-bm05-2** (interpretation, warning): the scout's failed `skill_view('boltzmann:tools')` is an exact **denied/missing grant escalated to MAIN once**; it does not change route selection (no Boltzmann humanness job exists) and must NOT be routed around through another worker/tool or by searching another profile.
+- **coord-bm05-3** (interpretation, info): all four leaf records were inline; no leaf record file/hash exists. This is a **transport fact**, not a scientific failure. MAIN owns persistence, hashing, assembly and verification.
+
+### 5. Source artifacts with real sha256 digests (child-reported; MAIN to verify)
+
+`results_v2/benchmark_comparison.csv` `56c9535f98109d43aa7cde116cbe4f7d12ee3309aad43f17773d415e4c3baefd`; `results_v2/metrics.json` `9b034bf05d5811a729e5dde82603d1e2cac27bf6679c30c289bf3a2078175f5e`; `results_v2/report.md` `fe6857056a2dc34a77b5b8c08576f2893315d2278dab3f3e7a9148f3efa949c9`; `raw/seqq_v3/seq_quality.json` `2fc301aed5d054339b7fb7d6953358d4e37afaed61e44b8d380c9a679a64cc80`; `inputs/numbering_map.json` `9671a04270ccd4370ed2e4c8bbc483dd6bc5d6c55e8c26cb3ac941a732dd642f`; `inputs/glycan_convention_v2.json` `cbddb758cf22ed2e91f17f9983fc2caebe3c40e329ab40fca2aa384d2b0fb1f8`; `inputs/controls.json` `76d165c371fda82a8d6b4a33fafef93e5fb9a53b262a59e1b5707d8daefb1555`; `code/s08_md.py` `6e412cbb5b605ea5f8a655d3b2a3bf4ab8ecb79150de1208832aaa6c62206ae2`; `code/s09_md_analysis.py` `3e194ea481c5cd71c9eaf26789bfc02e84e2be62c206300f53588b8dc8bec5e0`; `code/s06_sasa_glycan.py` `d839aff8afe9c0cc8756fb749bad352420bf36d6d7cf7cf3eaf8c182744858eb`; `results/structures/CTRL-MUT1_complex.pdb` `873f3d65789a7cc99002298af5c42e4a25f34dc95298815eefa226b09307f4af`. Frozen assignment input `recovery.json` `744d9f702a26bcebb352b3b9e253163950151e344abe7de9482b31c54929b381` (unchanged). All under `/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task5_subagent/` unless absolute path given.
+
+### 6. Blockers, uncertainties and exact MAIN actions
+
+| Stage | Blocker / uncertainty | Owner | MAIN next action |
+|---|---|---|---|
+| PREP-GATE | Scheme KABAT vs IMGT unresolved; changes endpoint | MAIN | Choose and pin one in pre-run receipt; optionally Graph C |
+| BM05-01 | RAM gate ~23.1 GB DB vs 13 Gi available; shared locks unconfirmed | MAIN | Check headroom + shared RAM/GPU locks, serialize; if insufficient, block BM05-01 only |
+| BM05-01 | Decompressed DB sha256 sidecar not recomputed (180 s timeout); gzip md5 verified | MAIN | Optionally re-verify with longer-timeout qualified interpreter; record DB version/date; do not redownload |
+| BM05-03 | No study coordinates deposited; 50% GaMD occupancy vs local 44.89 Å are different measurement classes | MAIN | Graph B coordinate request/author retrieval or Zenodo 15066729; else keep "paper reproduction not achieved" label |
+| FINAL-REVIEW | New ledger/review not created; old ledger cannot certify recovery | MAIN | Initialize new ledger in recovery_root; preserve prior validated science and negative outcomes; obtain post-validation independent review |
+
+### 7. Reserved reviewer and manifest MAIN must freeze
+
+`monoclonal-evidence-reviewer-v2` is **reserved for MAIN's post-validation independent review and was NOT dispatched in this research phase**. MAIN should freeze a review manifest containing: the new recovery ledger/plan in `recovery_root`; the fresh OASis run receipt (scheme, cdr-definition, DB gzip md5 + decompressed sha256 + version/date, threshold, raw score + percentile, 7-arm identities, aggregation rule); the versioned corrected bundle with old/new values distinctly sourced and separated `not_comparable` columns for BM05-03/04; and all preserved prior artifacts with the digests in §5. The reviewer should audit native files, identities, mappings, calculations and claims, and preserve predictor disagreement and partial results.
+
+### 8. Requests for approval / escalations to parent
+
+- Escalate the scout's denied `skill_view('boltzmann:tools')` grant to MAIN once (coord-bm05-2); do not bypass.
+- MAIN decision required on numbering scheme before any OASis run (coord-bm05-1).
+- MAIN decision required on Graph B coordinate acquisition (author request / Zenodo) vs finalizing with non-matched labels.
+
+**Limits of this return:** research retrieval, artifact reading and synthesis only. No scientific execution, no job submission/polling, no uploads/downloads, no file writes, no ledger/state edits, and no formal `verify_handoff.py` run (that is MAIN's qualified-interpreter step). Digest values in §5 and §1 are child-reported and were not independently recomputed by me.

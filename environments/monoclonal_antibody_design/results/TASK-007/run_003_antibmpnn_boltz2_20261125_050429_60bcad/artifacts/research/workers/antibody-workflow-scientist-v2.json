@@ -1,0 +1,174 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_007_huj3_gp120_fixed_framework_design",
+  "run_id": "20261124_144106_4b9a2f",
+  "phase": "research",
+  "worker": "antibody-workflow-scientist-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "findings": [
+    {
+      "finding_id": "WS-001",
+      "claim": "A three-graph parallel portfolio is scientifically defensible for this task: G1 = CDR1 26-33 redesign on the frozen parent backbone with AntiBMPNN (antibody-trained generator); G2 = CDR3 edit-mask {97,101,103-106} redesign with vanilla-weight ProteinMPNN; G3 = the identical CDR3 scope with AntiBMPNN, giving a matched same-mask/same-parent/same-budget generator contrast. All three share one preparation trunk (P0 input verification -> P1 sequence-matched parent model -> P2 AG-008 freeze gate -> P3 mask-jsonl regeneration on 121-aa one-based parent numbering) and one downstream property/selection trunk; the three generation nodes are mutually independent and therefore parallelizable, with MAIN serializing GPU occupancy under the shared lock. Full node-level dependency graphs, exact executable commands, budgets, controls, expected outputs, validity steps and per-node alternatives are in the portfolio artifact.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antibody_workflow_scientist_v2_portfolio.md",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antigen-researcher-v2.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antibody-tool-scout-v2.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/monoclonal-benchmark-analyst.json",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_007_huj3_gp120_fixed_framework_design.md"
+      ],
+      "uncertainty": "Graphs are proposals only; no node was executed. G1-G3 generation-node runtimes are minutes-scale estimates from tool-scout evidence (TS-08 precedents are historical, not guarantees). Distinctness rests on design-region and generator-family changes, not on seeds or renames, per the portfolio skill's rule.",
+      "affected_stages": [
+        "input_preparation",
+        "parent_structure_freeze",
+        "candidate_generation",
+        "property_prediction",
+        "selection",
+        "reporting"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN freezes the portfolio (or a subset with recorded not-executed reasons) and executes P0->P3 before any generation node."
+    },
+    {
+      "finding_id": "WS-002",
+      "claim": "Parent-model route ordering overridden vs sibling AG-007: the portfolio makes Boltz-2 de novo monomer prediction of the 121-aa parent (AG-007 Option B / TS-04) the PRIMARY route, not Option A (7RI1 chain B 1-121 plus 14 framework substitutions with side-chain-only rebuild). Reason: Option A requires a side-chain rebuild tool that no sibling verified on this host, while the Boltz-2 route in the struct-filter env is the one route verified on this host for exactly this task (prior task_007 run precedent: huJ3 monomer predicted with Boltz-2 then frozen). Option A remains the same-operation alternative if a rebuild tool is first qualified; its scientific advantage (experimental paratope anchoring from the 2.55 A crystal) and its risk (unverified tool, antigen-bound packed conformation) are both recorded in the portfolio.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antigen-researcher-v2.json (AG-007)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antibody-tool-scout-v2.json (TS-04)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antibody_workflow_scientist_v2_portfolio.md (section 1, P1)"
+      ],
+      "uncertainty": "The prior-run precedent is source_reported (historical record), not re-verified in this session; Boltz-2's predicted CDR3 conformation is predictor-dependent and loses the experimental anchor relative to Option A. Either route must pass all AG-008 checks before freezing.",
+      "affected_stages": [
+        "input_preparation",
+        "parent_structure_freeze"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN runs the proposed P1 boltz predict command (exact string in portfolio section 1) under the GPU lock, then applies the AG-008 freeze checks in P2 before any design."
+    },
+    {
+      "finding_id": "WS-003",
+      "claim": "Generator-assignment constraints that protect graph identity: (i) G2 must pass vanilla ProteinMPNN weights explicitly (--path_to_model_weights /home/boltzmann10/agent_sci_boltpro_errors_tools/thermompnn/vanilla_model_weights, model v_48_020) because feb_work/ProteinMPNN/model_weights contains only abmpnn.pt, which would silently collapse the G2-vs-G3 generator contrast and mislabel the method; (ii) AntiBMPNN mask jsonl must be regenerated from the frozen 121-aa parent model (repo example huJ3 masks use ~130-residue 7RI1-chainB numbering); (iii) the frozen model's chain ID (Boltz-2 typically writes chain A) must be verified and recorded at P3; (iv) presence of a --seed flag in both runners should be confirmed via --help before launch (platform-frozen seed 37 is the declared value).",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antibody-tool-scout-v2.json (TS-01, TS-02)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antibody_tool_scout_v2_tools.md (A1, A2)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antibody_workflow_scientist_v2_portfolio.md (section 2, G2; section 5)"
+      ],
+      "uncertainty": "Static verification only (tool scout); neither runner was executed, so flag availability (notably --seed) and Boltz-2 output chain naming are unconfirmed at runtime.",
+      "affected_stages": [
+        "candidate_generation"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN confirms --help output for both runners at execution time and records the actual chain ID, checkpoint hashes and seed in run records."
+    },
+    {
+      "finding_id": "WS-004",
+      "claim": "Frozen pre-declaration set for all graphs (declared before any results exist, per task line 33): budget 1000 raw sequences per graph (--num_seq_per_target 1000, batch_size 10); sampling temperature 0.1; backbone noise 0 (fixed-backbone contract); seed 37; AntiBMPNN checkpoint antibmpnn_020.pt (sha256 3c1fbfae7d10654fcf536c1edd808291949d7721e6d358c150070e2a74b10b9b); ProteinMPNN vanilla v_48_020 with hash recorded at execution; endpoints PD1/PD2/PD3 via peptides==0.5.0 (physical_descriptors mean-over-segment; charge pH 7.4 Lehninger termini charged) over scopes S1 26-33, S2 {97,101,103,104,105,106} ascending, S3 94-110, S4 optional labelled; selection rule = per-graph rank aggregation of ascending |dPD1|,|dPD2|,|dPD3| versus fresh in-batch parent (selection scope S1 for G1, S3 for G2/G3), average ranks, take 5 smallest, ties broken by fewer in-mask substitutions then generation order; declared as a minimal-perturbation shortlist-construction objective only, with raw values and deltas reported separately, no favorable PD cutoff, no direction claimed beneficial, and a frozen fallback (structural ipTM shortlist if V3 enabled, else first 5 unique valid candidates labelled not property-ranked) if MAIN judges any cross-endpoint aggregation non-compliant with BA-004/BA-006.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/monoclonal-benchmark-analyst.json (BA-003, BA-004, BA-006)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antibody_workflow_scientist_v2_portfolio.md (section 2, shared declaration)",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_007_huj3_gp120_fixed_framework_design.md (line 33)"
+      ],
+      "uncertainty": "The rank-aggregation shortlist rule is a portfolio proposal; MAIN must freeze it (or the fallback) verbatim before generation. It constructs a shortlist only and is not a claim that any endpoint direction is beneficial, consistent with BA-004's no-favorable-cutoff rule.",
+      "affected_stages": [
+        "candidate_generation",
+        "property_prediction",
+        "selection",
+        "comparison_reporting"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN freezes the declaration table (portfolio section 2) in its manifest before launching any generation node."
+    },
+    {
+      "finding_id": "WS-005",
+      "claim": "Control set carried by every graph: (1) parent recomputed fresh in the same compute_pd.py batch, deltas versus this parent only; (2) no-design control - the parent sequence itself passes the validity gate and yields exactly zero deltas, any nonzero value indicates a pipeline bug and stops reporting; (3) per-generator parent in-mask segment recovery count over the 1000 samples as a sanity proxy (reported, no threshold); (4) mask-compliance validity gate per graph - length 121, in-mask-only edits, protected 98-100 STY intact, framework byte-identity to the sha256-verified parent outside masks, dedupe with counts; (5) calculator self-test reproducing the benchmark-analyst hand-derived parent values (GSIFNQYA -> -0.5175/-0.2162/-0.0072; ARSKSTYISYNSNGYDY -> -0.2947/+0.2406/+0.9858) to 4 dp before accepting PD outputs; (6) AG-008 freeze gate before generation; (7) input isolation with outputs hashed/frozen before evaluation.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/monoclonal-benchmark-analyst.json (BA-004, BA-005, BA-006)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antigen-researcher-v2.json (AG-008)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antibody_workflow_scientist_v2_portfolio.md (section 3)"
+      ],
+      "uncertainty": "Self-test constants are transcribed library constants verified by the benchmark analyst (BA-005), not an executed library; the executed library must reproduce them at V2 time.",
+      "affected_stages": [
+        "design_validity_checks",
+        "property_prediction",
+        "selection"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN implements the seven controls as gating steps in the execution pipeline."
+    },
+    {
+      "finding_id": "WS-006",
+      "claim": "Output-layout reconciliation: the user-requested task-root <run_id>/ directory and the antibody_design_bundle file set are both honored by placing the five bundle files (designed_sequences.fasta, property_predictions.csv, metrics.json, shortlist.csv, report.md) at the run-directory root with supporting trees 01_preparation (frozen parent model + sha256, residue maps, mask jsonl + hashes), 02_generation/g1_cdr1_antibmpnn|g2_cdr3_pmpnn|g3_cdr3_antibmpnn, 03_validity, 04_properties (raw peptides outputs incl. fresh parent), 05_structures (optional Boltz-2 complex artifacts) and logs/. The proposed concrete path prefix is <task_root>/20261124_144106_4b9a2f/.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/RESEARCH_ASSIGNMENT.md",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/tasks/monoclonal_antibody_design/task_007_huj3_gp120_fixed_framework_design.md (Expected Output)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antibody_workflow_scientist_v2_portfolio.md (section 0)"
+      ],
+      "uncertainty": "Layout is a proposal; MAIN owns the final run_id and directory creation. Execution artifacts stay outside the task-definition directory per the task's Important Instructions.",
+      "affected_stages": [
+        "reporting"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN creates the run directory per portfolio section 0 at execution start."
+    },
+    {
+      "finding_id": "WS-007",
+      "claim": "IgDesign CDR mode is deliberately NOT promoted to a graph (conditional same-operation alternative only): its editable install in the igdesign env points to a pruned scratch path (bare import fails; needs the task_015 sys.path wrapper pattern) and its dataset contract expects light+antigen chains, so light-chain-free VHH input is unverified. Activation requires explicit MAIN qualification: repair the install wrapper AND first verify dataset acceptance of a VHH-only config. Similarly, a temperature-sweep AntiBMPNN extension is not a distinct graph (sampling-parameter tweak without a new hypothesis); optional Boltz-2 complex scoring (V3) is a validation extension on shortlists, reported strictly as separate Boltz-2 ipTM/pTM/pLDDT endpoints, never substituted for AF3 ranking_score or PD endpoints.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antibody-tool-scout-v2.json (TS-03, TS-06)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/monoclonal-benchmark-analyst.json (BA-004)",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antibody_workflow_scientist_v2_portfolio.md (section 2 V3, section 5)"
+      ],
+      "uncertainty": "Whether the PdbAntibodyDataset accepts a no-light-chain VHH entry was not testable without a launch (TS-03); the VHH adaptation remains unvalidated until a qualified smoke test runs.",
+      "affected_stages": [
+        "candidate_generation",
+        "structure_assessment"
+      ],
+      "owner": "MAIN",
+      "severity": "warning",
+      "next_action": "MAIN keeps IgDesign conditional; if activated, reuse the task_015 run_igdesign.py wrapper pattern and verify VHH dataset acceptance before any production run."
+    },
+    {
+      "finding_id": "WS-008",
+      "claim": "All consequential sibling findings are carried into the graphs or explicitly overridden with reasons: AG-001..AG-006 (input identities, construct map, parent-vs-template distinction, interface context) ground P0/P1 and the hypotheses; AG-007 overridden in ordering only (WS-002, Option B primary over Option A, Option A retained as alternative); AG-008 fully implemented as the P2 freeze gate; AG-009 numbering discipline enforced (one-based 1-121 everywhere, antigen author numbering kept separate, missing-residue treatment recorded once); AG-010 immaterial to endpoints, carried as provenance note. TS-01/TS-02/TS-03/TS-04/TS-06/TS-08 map to generator choices, weights constraints, IgDesign conditionality, parent route and resource feasibility; TS-05 to the PD engine. BA-001..BA-007 fully define the V2 endpoint semantics, scopes, comparability rules, reporting protocol and the single merged benchmark source of record. No sibling finding bearing on graph construction was dropped.",
+      "basis": "interpretation",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antigen-researcher-v2.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antibody-tool-scout-v2.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/monoclonal-benchmark-analyst.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antibody_workflow_scientist_v2_portfolio.md"
+      ],
+      "uncertainty": "None material; the single override (AG-007 ordering) is documented under WS-002 with its reason.",
+      "affected_stages": [
+        "input_preparation",
+        "parent_structure_freeze",
+        "candidate_generation",
+        "property_prediction",
+        "comparison_reporting"
+      ],
+      "owner": "MAIN",
+      "severity": "info",
+      "next_action": "MAIN imports this mapping when creating task-ledger entries so each stage cites its supporting finding IDs."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_007_huj3_gp120_fixed_framework_design/research/workers/antibody_workflow_scientist_v2_portfolio.md",
+      "sha256": "34c8e43fc96408377792db0403d8e85193f1314eed079ccca2c01e4a0803dce6"
+    }
+  ],
+  "blockers": [],
+  "next_action": "MAIN freezes the portfolio declaration set (parent-model route per WS-002, per-graph budgets/sampling/seed/checkpoints, selection rule incl. fallback, PD definitions and comparability protocol, output layout per WS-006), then executes P0->P3 and the three parallel generation nodes G1/G2/G3 under the shared GPU/RAM locks, followed by validity gating, the single V2 PD batch with fresh parent, selection/reporting, and optional V3 Boltz-2 complex scoring as a separate endpoint."
+}

@@ -1,0 +1,385 @@
+{
+ "schema_version": "2.0",
+ "task_id": "task_014_fxi_igdesign_cdr_redesign",
+ "run_id": "run_001_subagent_20261128T051639Z",
+ "phase": "research",
+ "worker": "antibody-workflow-scientist-v2",
+ "status": "completed",
+ "scientific_execution_performed": false,
+ "native_run_id": "sa-0-9ea9d26c",
+ "parent_native_run_id": "sa-0-d525152c",
+ "findings": [
+  {
+   "finding_id": "workflow-armA-reselection",
+   "claim": "ARM A (optimization, NOT de-novo): re-select candidates from the EXISTING local IgDesign pool (70431eef, fp16, 202 local samples) using the independent per-CDR cross-entropy columns actually present in the CSVs (ce_loss_independent_hcdr1/hcdr2/hcdr3, LOWER better) combined with edit-level diversity. No new generation, no native passthrough, and NOT a reconstruction of best-of-100. Pool files verified on disk: results/raw/hcdr3_1shot_samples.csv, hcdr3_best100_samples.csv, hcdr123_1shot_samples.csv, hcdr123_best100_samples.csv (plus a3/a123 mirrors). Budget: <=12 distinct per mask stratum, <=24 distinct total + native; dedupe by full-Fv sequence hash; exclude native sequence and any sequence equal to a prior evaluated candidate unless explicitly flagged as re-use.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/raw/hcdr3_1shot_samples.csv",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/raw/hcdr3_best100_samples.csv",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/raw/hcdr123_1shot_samples.csv",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/results/raw/hcdr123_best100_samples.csv",
+    "scout-D1"
+   ],
+   "uncertainty": "Cross-entropy is IgDesign ACVR2B-holdout likelihood, not FXI affinity or experimental accuracy; diversity weighting is a prospective choice that must be fixed before scoring. Exact pool dedup count (202 vs CSV mirrors) is frozen by MAIN at preflight.",
+   "affected_stages": [
+    "armA",
+    "panel-freeze",
+    "endpoint",
+    "selection"
+   ],
+   "owner": "workflow-scientist",
+   "severity": "info",
+   "next_action": "MAIN: freeze the weighted score formula + seeds/order before any selection; then re-select and record draws/unique/eligible/selected."
+  },
+  {
+   "finding_id": "workflow-armB-antibmpnn",
+   "claim": "ARM B (genuinely distinct generation, changed hypothesis): hosted AntiBMPNN fixed-backbone on the prepared 6HHC Fv (A=VH/B=VL), 1-based residue_positions_to_design. B1 restricted-mutation: design ONLY HCDR3 1-based 97-109 (0-based 96-108), holding framework/HCDR1/HCDR2/VL fixed, <=12 distinct. B2 conditioned/changed-hypothesis: design HCDR123 1-based 26-33/51-58/97-109 (0-based 25-32/50-57/96-108), antigen-conditioned if the contract exposes it, <=12 distinct. Seeds: freeze a deterministic set at preflight; if the host does not expose a seed, label stochastic and record actual draw count. generation_count != uniqueness. Prior 40 hosted samples are NOT recounted. This is a different method family (fixed-backbone inverse folding with changed conditioning) from Arm A likelihood re-selection.",
+   "basis": "source_reported",
+   "sources": [
+    "scout-D2",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/alternatives_20261128T170632Z/research_intake.md"
+   ],
+   "uncertainty": "Host contract parameter names/version and seed controllability are worker-described only; MAIN must confirm exact API before submission. Antigen-conditioning availability unverified.",
+   "affected_stages": [
+    "armB",
+    "panel-freeze",
+    "endpoint",
+    "selection"
+   ],
+   "owner": "workflow-scientist",
+   "severity": "info",
+   "next_action": "MAIN: confirm AntiBMPNN contract/version and freeze seeds/masks/budgets before any generation; count draws/unique/eligible/selected separately. PRESERVED UNCHANGED per user correction 3 but SUPERSEDED FOR EXECUTION by workflow-armB-corrected: do NOT re-run the identical all-HCDR3 (97-109) / all-HCDR123 (26-33/51-58/97-109) AntiBMPNN masks and settings with fewer draws."
+  },
+  {
+   "finding_id": "workflow-armB-fallback",
+   "claim": "STAGE-PRESERVING REPLACEMENT for Arm B if AntiBMPNN is unavailable or returns invalid outputs: agcdr_diff (Antibody RFD3) antigen-conditioned CDR BACKBONE sampling (num_samples 1-100, num_steps 2-100) as a two-stage backbone->sequence workflow with a matched downstream sequence designer. This preserves the Arm B objective (distinct conditioned CDR redesign) rather than deleting the branch/endpoint; it is a PROSPECTIVE PROTOCOL AMENDMENT to be declared and qualified against antigen constraints, source policy, pilot geometry, controls and frozen benchmark definitions before use.",
+   "basis": "source_reported",
+   "sources": [
+    "scout-D3",
+    "scout-D2b"
+   ],
+   "uncertainty": "Setup-required; downstream sequence designer and geometry pilot not yet qualified. Hosted igdesign conditional alternative lacks HCDR3-only vs HCDR123 selector and has an unverified contract.",
+   "affected_stages": [
+    "armB",
+    "endpoint"
+   ],
+   "owner": "workflow-scientist",
+   "severity": "warning",
+   "next_action": "MAIN: qualify agcdr_diff + designer only if Arm B fails; do not reuse successful stages or silently change frozen criteria."
+  },
+  {
+   "finding_id": "workflow-endpoint-6hhc",
+   "claim": "MATCHED ENDPOINT: score a common frozen panel AND the exact experimental 6HHC native against the SAME reference geometry. Geometry contract (bench-004): Fv=VH120+VL107=227 CA; prepared Fv A=VH/B=VL; raw remap A=VL/B=VH/C=FXI; resolve roles by sequence+length NOT bare chain letters. CDR slices 0-based HCDR1 [25:33]=GFTFSQYG(8), HCDR2 [50:58]=IGPSGGST(8), HCDR3 [96:109]=TRGGPYYYYGMDV(13), union 29; framework=198 CA (VH 0..119 minus CDR slices =91 + all VL 107). ONE global Kabsch on 198 framework CA per member, applied to all 227 CA; NO regional refit; CA/angstrom, lower better; report hcdr1/hcdr2/hcdr3/hcdr123/fv. REJECT 227-CA whole-Fv fit and reject range(96,108). Native evaluated FIRST; native self-identity =0 is a control, NOT an improvement endpoint. Prior ABB3-predicted-native reference (prior best whole-Fv 0.2496 A, all 14 worse) is retained honestly as predicted-native agreement, NOT experimental accuracy.",
+   "basis": "interpretation",
+   "sources": [
+    "bench-003",
+    "bench-004",
+    "bench-001",
+    "bench-002",
+    "antigen-cdr-mapping",
+    "antigen-chain-mapping",
+    "scout-E2"
+   ],
+   "uncertainty": "Geometry files are physically present with matching hashes but not in the frozen assignment.inputs read grant; experimental coverage is isolated FXIa catalytic domain and Fv predictors do not evaluate antigen binding.",
+   "affected_stages": [
+    "endpoint",
+    "controls",
+    "panel-freeze",
+    "selection"
+   ],
+   "owner": "workflow-scientist",
+   "severity": "blocking",
+   "next_action": "MAIN: grant exact geometry paths, then implement the frozen geometry protocol and evaluate native first."
+  },
+  {
+   "finding_id": "workflow-predictors-separate",
+   "claim": "PREDICTOR MATCHING: prefer matched local ABB2 AND ABB3 on the identical panel + native, identical settings. Keep ABB2 refined vs unrefined (prior wrapper rank0 UNREFINED) and ABB3 onehot vs language-model (ProtT5) as SEPARATE endpoints; ABB3 onehot plddt-loss checkpoint verified on disk (sha 421aa6c5..., 86999570 bytes). Each predictor keeps its OWN target-native control. Never average predictors into a calibrated score; consensus/Pareto ranking retains each value separately. Verify library loss direction (cross-entropy/loss lower better) before ranking. If one predictor is unavailable, record exact coverage and execute the feasible independent alternative. Published numbers remain source-context only. Boltz2 is NOT the endpoint; 15 accepted/unknown jobs untouched (no resubmit/cancel/poll).",
+   "basis": "interpretation",
+   "sources": [
+    "scout-E1",
+    "scout-E1b",
+    "scout-E3",
+    "bench-006",
+    "bench-011"
+   ],
+   "uncertainty": "ABB2 availability depends on MAIN granting and qualifying the Task15 lead; ABB3-LM weights availability unconfirmed.",
+   "affected_stages": [
+    "endpoint",
+    "controls",
+    "selection"
+   ],
+   "owner": "workflow-scientist",
+   "severity": "info",
+   "next_action": "MAIN: qualify ABB2 with exact approved paths and the rl_structure interpreter before calling it available; keep predictors separate."
+  },
+  {
+   "finding_id": "workflow-freeze-block",
+   "claim": "FROZEN BEFORE GENERATION (must be recorded by MAIN before any new candidate is produced): (1) panel ceiling = 24 distinct candidates + native, exact member list recorded at freeze; shortfall logged if fewer eligible (no silent top-up). (2) Seeds/budgets: Arm A <=12 per stratum (<=24 total) re-selection from existing pool; Arm B <=12 per sub-arm (B1 restricted HCDR3, B2 HCDR123) with exact seeds or explicit stochastic label. (3) Edit masks: HCDR3-only 0-based 96-108 (13) or HCDR123 25-32/50-57/96-108 (29); protected framework 198 CA and ALL VL residues; no mutation outside mask. (4) Controls: corrected CTL-NATIVE-ID, CTL-RIGID-OK, CTL-PERTURB-NZ with tolerances frozen before measurement, plus sequence/chain-role echoes. (5) Selection rule: no evaluator-native recovery oracle, native AAR evaluator-only, dedupe across arms, count draws/unique/eligible/selected/structurally-evaluated separately. Any amendment is prospective and versioned; no threshold retuning after observing values.",
+   "basis": "interpretation",
+   "sources": [
+    "bench-003",
+    "bench-004",
+    "bench-007",
+    "bench-008",
+    "research_intake.md",
+    "task14/phase_packet.json"
+   ],
+   "uncertainty": "Freeze values are proposals by this worker; they become binding only when MAIN records them before generation. Exact numeric control tolerances and the Arm A diversity weighting are left for MAIN to set at freeze, not after measurement.",
+   "affected_stages": [
+    "panel-freeze",
+    "controls",
+    "selection",
+    "armA",
+    "armB",
+    "endpoint"
+   ],
+   "owner": "workflow-scientist",
+   "severity": "info",
+   "next_action": "MAIN: persist this freeze as a new versioned config under <artifact_root>/configs before generating any candidate. Correction-3 update: the Arm B part of the freeze must record corrected Arm B parameters (temp 0.30/0.30 vs prior 0.5, seed 7, HCDR3 0-based 96-108, <=12 draws/selected, native-conservative position/selection rule) rather than re-freezing the prior AntiBMPNN B1/B2 masks."
+  },
+  {
+   "finding_id": "workflow-selection-rule",
+   "claim": "PROSPECTIVE SELECTION RULE: rank candidates by agreement to the experimental 6HHC reference geometry under the frozen protocol (primary = whole-Fv 198-CA-fit CA RMSD, secondary = per-CDR), each predictor kept separate. A candidate is an 'improvement' only if it beats the prior best whole-Fv 0.2496 A on the matched protocol; passing is NOT forced and a valid negative is retained. No evaluator-native recovery oracle; native is a separate baseline and is NOT an eligible designed winner. Native AAR applies only to masked framework reconstruction. Do not reuse prior 100 as a new independent 100. Dedupe across arms by full-Fv sequence hash (a cross-arm duplicate counts once, credited to the arm that first selected it). If fewer than 24 eligible distinct sequences exist, record the shortfall; no top-up without a prospective amendment.",
+   "basis": "interpretation",
+   "sources": [
+    "bench-007",
+    "bench-008",
+    "bench-001",
+    "bench-003"
+   ],
+   "uncertainty": "Improvement is a geometry-proxy claim only; Fv predictors do not establish affinity or function. Statistical significance across 24 candidates is not assumed.",
+   "affected_stages": [
+    "selection",
+    "endpoint",
+    "panel-freeze"
+   ],
+   "owner": "workflow-scientist",
+   "severity": "info",
+   "next_action": "MAIN: freeze this rule, then apply uniformly to old + new + native panels and report actual comparison."
+  },
+  {
+   "finding_id": "workflow-correction1-control-math",
+   "claim": "DISPOSITION OF USER CORRECTION 1 (overrides bench-005/bench-008 'transformed copy gives expected nonzero'): a PURE rigid rotation+translation of IDENTICAL native coordinates MUST yield RMSD ~0 after correct 198-CA Kabsch recovery, NOT a nonzero expectation. Replaced by TWO separate MAIN-run nontrivial tests, tolerances FROZEN before measurement: (a) known proper rigid transform + translation => all regional RMSD near 0 after 198-CA framework fit (validates correct recovery; expected ~0); (b) perturb ONLY a held-out CDR coordinate by a known vector, keep fit-framework fixed => known NONZERO regional RMSD; for one perturbed CA with displacement d among N region CAs, expected regional RMSD = |d|/sqrt(N). Also test sequence echoes and chain-role echoes. No gate is relaxed to accommodate an impossible test expectation. Original bench-005/008 text is preserved unchanged in workflow-preserve-bench.",
+   "basis": "interpretation",
+   "sources": [
+    "bench-005",
+    "bench-008",
+    "user correction 1 (this phase)"
+   ],
+   "uncertainty": "The original nonzero expectation was mathematically wrong; the corrected protocol is a control-design change, not a scientific result. |d|/sqrt(N) assumes uniform weighting of N region CA atoms.",
+   "affected_stages": [
+    "controls",
+    "endpoint"
+   ],
+   "owner": "workflow-scientist",
+   "severity": "warning",
+   "next_action": "MAIN: implement CTL-RIGID-OK and CTL-PERTURB-NZ with frozen tolerances BEFORE native/candidate scoring."
+  },
+  {
+   "finding_id": "workflow-correction2-abb2",
+   "claim": "DISPOSITION OF USER CORRECTION 2 (overrides scout-E1b): ABB2 IS locally available. Task15 executed 13 ABB2 models today with /home/boltzmann10/anaconda3/envs/rl_structure/bin/python and local ImmuneBuilder weights; prior wrapper verified at /home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/code/run_abb2_lib.py (rank0 unrefined paired H/L). This worker confirmed that lead file and the rl_structure python both exist on disk. It is a LEAD for MAIN dependency introspection/qualification, NOT permission for children to read another task directory or copy its metrics. MAIN must provide exact approved source/checkpoint paths in a fresh supported input grant; check installed ImmuneBuilder with that interpreter before declaring ABB2 unavailable, and verify library loss direction. No extra download is needed if existing weights verify. Each predictor keeps its OWN target-native control. Original scout-E1b is preserved unchanged in workflow-preserve-scout.",
+   "basis": "artifact_observed",
+   "sources": [
+    "scout-E1b",
+    "user correction 2 (this phase)",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/src/code/run_abb2_lib.py",
+    "/home/boltzmann10/anaconda3/envs/rl_structure/bin/python"
+   ],
+   "uncertainty": "Worker confirmation is existence-only (path present); actual importability, weight integrity and API behavior require MAIN qualification under a proper grant.",
+   "affected_stages": [
+    "endpoint",
+    "controls"
+   ],
+   "owner": "workflow-scientist",
+   "severity": "blocking",
+   "next_action": "MAIN: grant exact ABB2 source/checkpoint paths and qualify with the rl_structure interpreter before endpoint execution."
+  },
+  {
+   "finding_id": "workflow-preserve-antigen",
+   "claim": "PRESERVED antigen leaf findings (unchanged claims, linked to stages): antigen-identity [FXI/FXIa P03951; Osocimab BAY 1213790 anti-FXIa; 6HHC authoritative experimental complex X-ray 2.70 A]; antigen-chain-mapping [auth A(asym C)=FXI catalytic 238aa, auth H(asym B)=Fab heavy 227aa incl CH1, auth L(asym A)=Fab kappa light 216aa incl C-kappa; confirms raw remap A=VL/B=VH/C=FXI and prepared Fv A=VH/B=VL; verify by sequence+length not chain letters]; antigen-cdr-mapping [GFTFSQYG [25:33], IGPSGGST [50:58], TRGGPYYYYGMDV [96:109], framework 198 CA, single global Kabsch no regional refit]; antigen-experimental-geometry-grant BLOCKING [inputs/fv_osocimab.pdb sha c59de3b4..., inputs/6hhc_seqres.pdb sha 630e6532... physically present/hash-matching but NOT in frozen assignment.inputs; MAIN must grant exact paths]; antigen-structure-coverage-conflict warning [only isolated FXIa catalytic domain 388-623 observed of 238-aa construct; S500 vs P03951 C500 discrepancy; RCSB/IMGT numbering != 0-based slices; low impact on Fv-only]; antigen-scope-discipline [Fv predictors do NOT evaluate antigen binding; 15 Boltz2 jobs untouched].",
+   "basis": "source_reported",
+   "sources": [
+    "antigen_researcher_record.json sha ed4bc998b73a3b3c73b09c615a9570de2a538dd5d974a41faeb6b8beca3eadbf",
+    "phase_inventory.json"
+   ],
+   "uncertainty": "Antigen record path was child-reported and not a recorded output of this assignment; this worker verified its on-disk sha256 but MAIN must reconcile provenance. Original claims retained verbatim.",
+   "affected_stages": [
+    "endpoint",
+    "controls",
+    "panel-freeze"
+   ],
+   "owner": "workflow-scientist",
+   "severity": "blocking",
+   "next_action": "MAIN: grant geometry files and reconcile the antigen record provenance before scoring."
+  },
+  {
+   "finding_id": "workflow-preserve-scout",
+   "claim": "PRESERVED scout leaf findings (unchanged claims, linked to stages): scout-D1 [IgDesign CSVs carry independent per-CDR cross-entropy, LOWER better; enables likelihood+diversity re-selection from existing 242 pool; label optimization not de-novo/best-of-100; ACVR2B-holdout, no FXI generalization claim]; scout-D2 [hosted AntiBMPNN fixed-backbone, 1-based residue_positions_to_design, supports conditioned sampling and restricted mutation, execution_blocked=false; generation_count != uniqueness; prior 40 hosted samples not recounted]; scout-D2b [hosted igdesign conditional alternative chain B=VH/A=VL/C=antigen, only pdb_path + fixed CDR sets, no HCDR3-only/HCDR123 selector, contract unverified]; scout-D3 [agcdr_diff/RFD3 antigen-conditioned CDR backbone sampling num_samples 1-100, num_steps 2-100, geometry only, needs downstream sequence designer, setup-required, two-stage]; scout-E1 [matched experimental-reference endpoint only with local ABB3 onehot plddt-loss checkpoint sha 421aa6c5..., 86999570 bytes, 198-CA global Kabsch, slices 25-32/50-57/96-108, native first, no self-zero endpoint, no threshold retuning, Fv-only]; scout-E1b [ORIGINAL: ABB2/ABB3-LM/ensemble said unavailable locally — SUPERSEDED by user correction 2; do not average predictors]; scout-E2 [Boltz2 is NOT the endpoint; 15 accepted/unknown jobs untouched]; scout-E3 [tm_align/MolProbity/Prodigy/ipSAE/stability-ddg are orthogonal QC proxies only]; scout-G1 [skill_view('boltzmann:tools') refused for scout; MAIN owns execution; no grant bypass]; scout-U1 [ToolUniverse no authenticated connector; information-only].",
+   "basis": "source_reported",
+   "sources": [
+    "tool_scout_record.json sha 67e40a3b8eb7992ce3176556a11d78a38ad826fe031f04c447034ef067661d3f"
+   ],
+   "uncertainty": "Scout API details are worker-described, not executed; scout-E1b is explicitly superseded by correction 2 but preserved verbatim.",
+   "affected_stages": [
+    "armA",
+    "armB",
+    "endpoint",
+    "selection"
+   ],
+   "owner": "workflow-scientist",
+   "severity": "info",
+   "next_action": "MAIN: use D1/D2 for arm definitions, D3 as fallback, E1 for endpoint; treat E1b per correction 2."
+  },
+  {
+   "finding_id": "workflow-preserve-bench",
+   "claim": "PRESERVED benchmark leaf findings (unchanged claims, linked to stages): bench-001 [prior negative valid but = predicted-native agreement, not experimental accuracy; native self 0 by construction; all 14 non-native Fv>0, best 0.2496 A]; bench-002 [new matched endpoint score common panel AND experimental native vs SAME 6HHC reference]; bench-003 [common panel ceiling 24 distinct + native, freeze member list, dedupe by sequence hash, native not eligible winner, log shortfall]; bench-004 [frozen 227-CA/198-CA geometry contract as detailed in workflow-endpoint-6hhc]; bench-005 [ORIGINAL: controls native first, identity=0; 'transformed copy gives expected nonzero' — MATH ERROR, dispositioned by workflow-correction1-control-math]; bench-006 [matched local ABB2 AND ABB3 on identical panel/native/settings, refined vs unrefined and onehot vs LM separate, Pareto/consensus no averaging]; bench-007 [no evaluator-native oracle, native AAR evaluator-only, no reusing prior100, dedupe, count draws/unique/eligible/selected/evaluated separately, freeze seeds/budgets/mask before generation]; bench-008 [endpoint table EP-EXP-* required, CTL-NATIVE-ID, CTL-KABSCH-NONTRIVIAL original nonzero expectation corrected]; bench-009 [Fv-only geometry proxies, no affinity/function]; bench-010 BLOCKING [same two geometry files not in frozen read grant]; bench-011 [15 Boltz2 accepted/unknown, no resubmit, worker timeout != no execution, cost/count not zero].",
+   "basis": "source_reported",
+   "sources": [
+    "benchmark_analyst_record.json sha 26c93a1c6d2f099a79f242214c7ebda5779cc3f843d6268e6964699ddbc3c67e"
+   ],
+   "uncertainty": "bench-005/008 nonzero expectation is preserved verbatim but explicitly overruled by user correction 1; all other claims retained unchanged.",
+   "affected_stages": [
+    "endpoint",
+    "controls",
+    "panel-freeze",
+    "selection"
+   ],
+   "owner": "workflow-scientist",
+   "severity": "blocking",
+   "next_action": "MAIN: apply bench-003/004/006/007/008 with correction 1, and grant geometry files."
+  },
+  {
+   "finding_id": "workflow-decision-graph",
+   "claim": "CONDITIONAL PRIORITY GRAPH: P0 (MAIN preflight) = grant geometry files, qualify ABB2, freeze seeds/budgets/masks/controls/selection rule as a versioned config. If P0 geometry grant fails -> matched endpoint blocked; Arm A may still produce a candidate list but cannot be scored against experiment (report partial, not success). If P0 passes -> run Arm A first (cheap reuse, no new generation, <=12/stratum), then Arm B (new generation, <=12/sub-arm). If AntiBMPNN unavailable/invalid -> Switch to qualified agcdr_diff two-stage as prospectively declared amendment (workflow-armB-fallback); do NOT delete the branch or endpoint, do NOT resubmit an unknown accepted job. Endpoint runs native-first controls (corrected), then ABB3 always if available, ABB2 if qualified; record coverage. Do not force a winner; retain negatives. Shared qualified prep (geometry mapping, panel dedupe, native baseline) is common to both arms; identical scientific operations are executed once and reused by input/tool/settings identity.",
+   "basis": "interpretation",
+   "sources": [
+    "workflow-freeze-block",
+    "workflow-armB-fallback",
+    "scout-D2",
+    "bench-007"
+   ],
+   "uncertainty": "Priority is reasoned from tool maturity and cost, not from a demonstrated accuracy ranking; the evidence cannot decide a winner a priori.",
+   "affected_stages": [
+    "armA",
+    "armB",
+    "endpoint",
+    "controls",
+    "selection"
+   ],
+   "owner": "workflow-scientist",
+   "severity": "info",
+   "next_action": "MAIN: execute P0 then follow the graph; freeze applicable evaluation/selection rules before inspecting outcomes. Correction-3 update: for Arm B execution use workflow-armB-corrected (LOCAL IgDesign lower-entropy temp 0.30 vs prior 0.5, frozen seed 7, <=12 draws/selected) as the primary new-generation branch; workflow-armB-antibmpnn is preserved as historical portfolio only, and agcdr_diff remains the stage-preserving fallback if qualified."
+  },
+  {
+   "finding_id": "workflow-counting-scope",
+   "claim": "COUNTING & SCOPE DISCIPLINE: report draws, unique sequences, eligible sequences, selected sequences and structurally-evaluated sequences as five separate counts per arm; dedupe across arms by full-Fv sequence hash. Prior 242 samples and 40 hosted AntiBMPNN samples are prior evidence, not new draws. Fv-only scope: geometry proxies only, no affinity/function/docking claim; EP-AAR/EP-BIND/EP-DOCKQ inapplicable; native separate baseline, not an eligible designed winner. Published scores are source-context only; weights are ACVR2B-holdout (no FXI generalization claim). 6HHC catalytic-domain-only coverage and S500/P03951-C500 discrepancy are low-impact cautions for Fv-only CDR scRMSD. Scientific improvement is NOT guaranteed; no gate relaxation or repeated search until pass.",
+   "basis": "interpretation",
+   "sources": [
+    "bench-007",
+    "bench-009",
+    "antigen-structure-coverage-conflict",
+    "scout-D1"
+   ],
+   "uncertainty": "Counts are definitions, not measured results; actual counts depend on MAIN execution. 227-CA whole-Fv fit and regional refit remain explicitly rejected.",
+   "affected_stages": [
+    "panel-freeze",
+    "selection",
+    "endpoint"
+   ],
+   "owner": "workflow-scientist",
+   "severity": "info",
+   "next_action": "MAIN: emit the five counts per arm and keep scope claims to geometry proxies."
+  },
+  {
+   "finding_id": "workflow-armB-corrected",
+   "claim": "CORRECTED ARM B (user correction 3; option ii selected on REAL local tool fit): genuinely distinct bounded GENERATION hypothesis = LOCAL IgDesign lower-entropy sampling. Exact change vs prior: lmdesign_pmpnn_logit_temperature 0.5 -> 0.30 AND lmdesign_output_logit_temperature 0.5 -> 0.30 (prior 0.5/0.5 verified in inputs/hcdr3_1shot.yaml and inputs/hcdr123_best100.yaml). These are real supported knobs: /home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign/src/igdesign/inference_utils.py lines 206-207,221-243 divide logits by both temperatures before Categorical sampling; README lines 57-58 documents both. Changed hypothesis (frozen before generation): concentrating the sampling distribution on higher model-likelihood CDR sequences improves geometry CONSERVATION to the experimental 6HHC reference (lower whole-Fv 198-CA-fit CA RMSD) relative to the temp-0.5 pool; a testable hypothesis, NOT assumed improvement, and a valid negative is retained. Tool/version: local IgDesign repo commit 70431eef0afa at /home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign, checkpoints igdesign_acvr2b_holdout.ckpt + igmpnn_acvr2b_holdout.ckpt (ACVR2B-holdout weights: no FXI affinity generalization claim), entry python predict.py --config_name <cfg> / run_inference(cfg=cfg). Mask and mutation budget: HCDR3 0-based [96..108] = 13 positions (1-based 97-109), <=13 mutated positions, ALL framework 198 CA and ALL VL residues protected; position-selection rule FROZEN before generation = fixed full 13-position HCDR3 mask (no ad-hoc subset), condition_on_light_chain=true, condition_on_antigen=true, predict_light_chain=false, antigen chain C / heavy B / light A, epitope all. Pre-frozen generation settings: random_seed=7 (distinct from prior seeds 0 and 1), num_decoding_orders=6 x num_pmpnn_seqs=2 x num_lm_seqs=1 x num_batches=1 = <=12 raw draws; <=12 distinct selected; shared panel ceiling 24 + native. Pre-frozen candidate rule: exclude native sequence passthrough and any sequence equal to a prior evaluated candidate; rank eligible by per-CDR cross-entropy (lower better, from the generated CSV), then lower full-HCDR3 Hamming distance to native as native-conservative tie-break, then deterministic sequence-hash order; log shortfall, no silent top-up. Native is used ONLY as the matched reference baseline and native AAR masked-framework reconstruction control; native evaluator answers are NOT exposed as de-novo recovery, no evaluator-native oracle, no threshold retuning. Five-count method (report separately per arm): draws (<=12 raw sampled sequences), unique (distinct full-Fv hashes), eligible (unique minus native/prior duplicates and mask/protected violations), selected (<=12 by frozen rule), structurally-evaluated (count with complete matched ABB3 scores). Prior 242-sample pool and 40 hosted AntiBMPNN samples are prior evidence, not new draws. Distinctness: Arm A is REUSE/OPTIMIZATION re-selection with NO new generation; the prior B1/B2 runs were hosted AntiBMPNN all-97-109/all-HCDR123 with unchanged settings; this branch is new LOCAL generation with a changed sampling distribution and explicit conservation hypothesis, not a changed seed/count/label.",
+   "basis": "interpretation",
+   "sources": [
+    "user correction 3 (this phase)",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_13_18_20261128T051639Z/alternatives_20261128T170632Z/research_intake.md",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/alternatives_20261128T170632Z/research/tool_scout_record.json",
+    "/home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign/README.md",
+    "/home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign/src/igdesign/inference_utils.py",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/hcdr3_1shot.yaml",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_014_fxi_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/inputs/hcdr123_best100.yaml",
+    "workflow-armB-antibmpnn (preserved, superseded for execution)"
+   ],
+   "uncertainty": "Lower entropy may reduce sequence diversity; unique/eligible can fall below 12 and the shortfall must be logged, not topped up. The geometry-conservation effect of temperature 0.30 is an untested hypothesis on ACVR2B-holdout weights; it may yield a valid negative. MAIN must grant exact compute/paths and record the frozen config before generation; this worker did not run IgDesign or any predictor. Hosted AntiBMPNN contract/version remains unverified but is no longer on the Arm B critical path; agcdr_diff remains the stage-preserving fallback if qualified.",
+   "affected_stages": [
+    "armB",
+    "panel-freeze",
+    "controls",
+    "endpoint",
+    "selection"
+   ],
+   "owner": "workflow-scientist",
+   "severity": "info",
+   "next_action": "MAIN: freeze the corrected Arm B config under <artifact_root>/configs BEFORE generation (temp 0.30/0.30 vs prior 0.5, seed 7, <=12 draws and <=12 selected, HCDR3 0-based 96-108, protected 198-CA framework + all VL, fixed position-selection and native-conservative tie-break); execute locally under GPU/RAM locks; emit the five counts and score with the matched native-first 6HHC/ABB3 protocol. Treat workflow-armB-antibmpnn as historical portfolio only (do NOT re-run identical all-HCDR3/all-HCDR123 masks); retain any negative outcome and keep final choices with MAIN."
+  },
+  {
+   "finding_id": "workflow-preserve-correction3",
+   "claim": "VERBATIM USER RULING (user correction 3; preserved unchanged): === USER CORRECTION 3 — ARM B IS NOT A NEW HYPOTHESIS (MANDATORY) ===\nThe user ruled: B1 (redesign ALL HCDR3 97-109) and B2 (HCDR123 26-33/51-58/97-109) are EXACTLY what the prior run already did with AntiBMPNN. Repeating identical masks/settings with fewer draws is NOT a new alternative design hypothesis. Preserve workflow-armB-antibmpnn unchanged, but ADD a corrected Arm B qualifying a REAL changed, bounded hypothesis. Acceptable options (choose by REAL API/weights fit, inspect actual APIs, do not invent unsupported controls): (i) genuinely SPARSE SUBSET within allowed CDR masks — a small explicit subset of positions with a pre-frozen native-conservative mutation budget and position-selection rule defined BEFORE generation; must differ materially from all-97-109; OR (ii) supported LOCAL IgDesign LOWER-ENTROPY sampling vs prior temperature 0.5 with an explicit geometry-conservation hypothesis AND frozen budget+seed; OR (iii) agcdr_diff backbone-conditioned two-stage with matched downstream designer (your fallback), if genuinely distinct and qualified. Requirements: prefer local where feasible (avoid external queue dependence); new design work MUST change a meaningful hypothesis beyond seed/count/label; do NOT expose native evaluator answers as de-novo recovery; native AAR evaluator-only; Arm A re-selection remains valid REUSE/OPTIMIZATION but NOT new generation. MAIN retains final choices/execution and all negative outcomes. DISPOSITION: workflow-armB-antibmpnn is PRESERVED UNCHANGED (its claim, sources and metadata are byte-identical in this amended record) but is SUPERSEDED FOR EXECUTION by workflow-armB-corrected; only affected next_action / conditional-priority text was updated to point to corrected Arm B. workflow-armB-fallback (agcdr_diff two-stage) is retained as the stage-preserving fallback. Arm A re-selection remains valid REUSE/OPTIMIZATION and NOT new generation. No native-evaluator answer is exposed as de-novo recovery; native AAR is evaluator-only. MAIN retains all final choices, execution and negative outcomes; this worker performed no scientific execution.",
+   "basis": "source_reported",
+   "sources": [
+    "user correction 3 (this phase)",
+    "research/workflow_scientist_record.json (pre-amendment sha a4c18293ceb36a579eec93170641d802509e03354939fbbbf127d0860e0341bd)",
+    "workflow-armB-antibmpnn",
+    "workflow-armB-corrected"
+   ],
+   "uncertainty": "This is a user ruling recorded verbatim, not a scientific result; it changes execution priority, not the frozen benchmark criteria. All prior findings are preserved with no loss; corrections 1 and 2 remain dispositioned as before.",
+   "affected_stages": [
+    "armB",
+    "panel-freeze",
+    "selection"
+   ],
+   "owner": "workflow-scientist",
+   "severity": "info",
+   "next_action": "MAIN: use corrected Arm B for the new-generation stage; keep the preserved AntiBMPNN finding as historical evidence only; do not re-run the identical prior masks/settings with fewer draws."
+  }
+ ],
+ "child_returns": [
+  {
+   "worker": "antigen-researcher",
+   "native_run_id": "sa-0-7c495a5f",
+   "status": "completed",
+   "record_path": "research/antigen_researcher_record.json",
+   "sha256": "ed4bc998b73a3b3c73b09c615a9570de2a538dd5d974a41faeb6b8beca3eadbf"
+  },
+  {
+   "worker": "tool-scout",
+   "native_run_id": "sa-1-837f2793",
+   "status": "completed",
+   "record_path": "research/tool_scout_record.json",
+   "sha256": "67e40a3b8eb7992ce3176556a11d78a38ad826fe031f04c447034ef067661d3f"
+  },
+  {
+   "worker": "benchmark-analyst",
+   "native_run_id": "sa-2-eaadde79",
+   "status": "completed",
+   "record_path": "research/benchmark_analyst_record.json",
+   "sha256": "26c93a1c6d2f099a79f242214c7ebda5779cc3f843d6268e6964699ddbc3c67e"
+  }
+ ],
+ "artifacts": [],
+ "blockers": [
+  {
+   "stage": "endpoint-geometry",
+   "reason": "inputs/fv_osocimab.pdb and inputs/6hhc_seqres.pdb are physically present with matching hashes but are not in the frozen assignment.inputs read grant; matched 6HHC scoring cannot run without exact-path grants.",
+   "owner": "MAIN",
+   "next_action": "Grant both exact paths in assignment.inputs/tasks.artifacts before native/candidate scoring."
+  },
+  {
+   "stage": "endpoint-ABB2",
+   "reason": "ABB2 lead (run_abb2_lib.py + rl_structure python) exists, but no exact approved source/checkpoint paths are granted to this worker and ImmuneBuilder importability is unqualified.",
+   "owner": "MAIN",
+   "next_action": "Provide exact approved paths in a fresh supported input grant and qualify with /home/boltzmann10/anaconda3/envs/rl_structure/bin/python before calling ABB2 available."
+  },
+  {
+   "stage": "generation-armA/armB",
+   "reason": "Scientific execution (predictors, hosted generation, job submission) belongs ONLY to MAIN; this worker produced a research portfolio only.",
+   "owner": "MAIN",
+   "next_action": "Freeze the config under <artifact_root>/configs, then execute Arm A re-selection and CORRECTED Arm B (local IgDesign lower-entropy) under resource locks; do not resubmit the 15 accepted/unknown Boltz2 jobs."
+  }
+ ],
+ "next_action": "MAIN: (1) grant geometry files + ABB2 paths and qualify dependencies; (2) persist the frozen portfolio config (panel ceiling 24+native, seeds/budgets, masks HCDR3-only 13 / HCDR123 29 with 198-CA framework + VL protected, corrected controls with pre-frozen tolerances, no-oracle selection rule) BEFORE generating; (3) execute Arm A re-selection then CORRECTED Arm B local IgDesign lower-entropy generation (temp 0.30/0.30 vs prior 0.5, seed 7, <=12 draws/selected, HCDR3 0-based 96-108) — the prior hosted AntiBMPNN all-HCDR3/all-HCDR123 B1/B2 finding is preserved but SUPERSEDED and must NOT be re-run; agcdr_diff two-stage remains the stage-preserving fallback if qualified; (4) score native-first against experimental 6HHC with ABB3 and, if qualified, ABB2 kept separate; (5) report actual old/new/native comparison with a valid negative retained. No forced pass, gate relaxation, provider change or Boltz2 resubmission."
+}

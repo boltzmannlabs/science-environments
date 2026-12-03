@@ -1,0 +1,373 @@
+{
+ "schema_version": "2.0",
+ "task_id": "task_001_her2_trastuzumab_interaction_optimization",
+ "run_id": "pre_run_research_20261123",
+ "phase": "research",
+ "worker": "antibody-tool-scout-v2",
+ "native_run_id": "sa-2-70f8dcf6",
+ "parent_native_run_id": "sa-0-a5c08434",
+ "status": "completed",
+ "scientific_execution_performed": false,
+ "findings": [
+  {
+   "finding_id": "SC-001",
+   "claim": "PRIMARY distinct generator = Boltzmann job 'igdesign' (active, module protein-toolbox). Route: boltzmann_upload(input_field='pdb_path') then boltzmann_submit(job_name='igdesign'). Schema: pdb_path (file, required only field). Scientific hypothesis distinct from run_001 AntiBMPNN: LM (ESM-2 3B) inverse folding + igMPNN decoder vs antibody-MPNN; fixed-backbone CDR redesign keeps 1N8Z context, framework and VH/VL pairing. Endpoint-compatible. CONTRACT TRAPS the docs state: supported layout is heavy chain B, light chain A, antigen chain C (task input complex_hl_a_seqres.pdb is H/L/A, so a relabeled copy is REQUIRED); CDR position sets are FIXED service-side, zero-based residue order, no automatic chain remapping or CDR reannotation; output is CSV of sampled CDR sequences + model scores and MAIN must confirm the fixed position sets equal the intended CDRs.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task1_subagent/research/tool_catalog.boltzmann.json",
+    "MAIN tool metadata export 2026-11-23"
+   ],
+   "uncertainty": "Catalog states 'known request facts; no claim of universal live verification' \u2014 service availability and whether the fixed position sets exactly equal the task's Kabat CDR mask are unverified until MAIN qualifies inputs; no live submission made.",
+   "affected_stages": [
+    "generation",
+    "preflight_review"
+   ],
+   "owner": "MAIN",
+   "severity": "warning",
+   "next_action": "At dispatch: prepare relabeled B/A/C copy of the fixed complex, verify fixed CDR position sets against the intended edit mask before submitting; if sets mismatch, use local igdesign route (SC-002) which allows explicit masks."
+  },
+  {
+   "finding_id": "SC-002",
+   "claim": "Local igdesign twin VERIFIED on disk this date: /home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign/ with igdesign_acvr2b_holdout.ckpt (11.51 GB) + unpacked dir + igmpnn_acvr2b_holdout.ckpt (0.01 GB), examples/1n8z.pdb (this exact complex), conda env 'igdesign' interpreter present. Memory-safe fp16 recipe documented (~17.5 GB peak GPU, load ~40 s, 100 samples ~1-2 min on RTX 3090; 6 patches; predict.py hardcodes a foreign /home/ubuntu sys.path needing wrapper). Same distinct LM-inverse-folding hypothesis as SC-001 but with explicit per-chain design positions (framework excluded by mask; condition_on_light_chain/condition_on_antigen true, predict_light_chain false). RAM caveat: ~9 GB free host RAM is below the 11.5 GB ckpt CPU-unpickle spike \u2014 the fp16/cuda map_location recipe is mandatory, not optional.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/research/tool_evidence.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/research/sources/S3_local-igdesign-runs.md",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/research/tool_evidence.md"
+   ],
+   "uncertainty": "Weights/env/recipe presence verified; runnability on THIS task's inputs not exercised (research-only). 0-based IMGT position mapping is the top silent-failure risk and must be re-derived via the dataset's own add_immunoglobulin/annotate_chain path.",
+   "affected_stages": [
+    "generation"
+   ],
+   "owner": "MAIN",
+   "severity": "warning",
+   "next_action": "If SC-001's fixed position sets mismatch: reuse the verified 6-patch wrapper recipe (copy forward, never retype), map Kabat mask to 0-based IMGT via the dataset's own annotation path, acquire shared_gpu_stage.lock for the bounded GPU stage."
+  },
+  {
+   "finding_id": "SC-003",
+   "claim": "FALLBACK #1 distinct generator = Boltzmann job 'agcdr_diff' (display 'Antibody RFD3', active). Route: boltzmann_upload(antibody_pdb_path, antigen_pdb_path) + boltzmann_submit(job_name='agcdr_diff', num_samples 1-100, num_steps 2-100, standard 50). Hypothesis distinct from run_001: diffusion sampling of CDR backbone conformations conditioned on the complex, framework and antigen preserved; sequence design is a SEPARATE step. Endpoint condition: CDR backbones move (fixed-1N8Z-CDR reading of the task is violated; framework+antigen are preserved), and the required follow-on sequence design changes scoring conditions vs run_001 \u2014 must be labelled non-comparable per benchmark provenance-matching rule. Inputs must be pre-positioned in one coordinate frame (split 1N8Z, verify per-chain atom counts); tool does not dock.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task1_subagent/research/tool_catalog.boltzmann.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/tooling/tool-assessment.json"
+   ],
+   "uncertainty": "Void-output risk documented historically (tool-side CDR RMSD small while whole antibody translated): verify framework RMSD per chain after superposition. Remote service availability unverified.",
+   "affected_stages": [
+    "generation",
+    "evaluation"
+   ],
+   "owner": "MAIN",
+   "severity": "warning",
+   "next_action": "Use only if igdesign lanes fail; plan the follow-on sequence-design step (igdesign or AntiBMPNN on regenerated backbones) and label evaluation non-comparable to run_001 matched conditions."
+  },
+  {
+   "finding_id": "SC-004",
+   "claim": "FALLBACK #2 distinct generator = Boltzmann job 'ppiflowantibody' (active, PPI Flow Antibody). Route: boltzmann_upload(antigen_pdb, framework_pdb) + boltzmann_submit(task_name='antibody', specified_hotspots='A23,A24' comma format WITHOUT colon, samples_per_target, optional cdr_length ranges, antigen_chain/heavy_chain/light_chain). Hypothesis distinct: flow-based de-novo paired CDR generation on the user framework. Framework preservation native (framework-only PDB), but requires IMGT-numbered framework PDB with CDR residues REMOVED leaving numbering gaps (H1,H2,H3,L1,L2,L3 order; wrapper detects integer jumps only, no insertion codes) \u2014 nontrivial input prep from 1N8Z. Outputs are CDR backbones needing sequence design + pose-retention verification.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task1_subagent/research/tool_catalog.boltzmann.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/tooling/tool-assessment.json"
+   ],
+   "uncertainty": "Hotspot set must be chosen from the dossier epitope evidence; binding-pose retention not guaranteed by generation. Service availability unverified.",
+   "affected_stages": [
+    "generation"
+   ],
+   "owner": "MAIN",
+   "severity": "warning",
+   "next_action": "Prepare IMGT-gapped framework PDB from 1N8Z and select dossier-backed hotspots before dispatch; verify pose retention in the evaluation ladder."
+  },
+  {
+   "finding_id": "SC-005",
+   "claim": "Additional conditional distinct generator = Boltzmann job 'rfdiffusion_proteinmpnn' (display 'RF-Antibody', active). Route: boltzmann_upload(antibody_pdb_path, antigen_pdb_path) + boltzmann_submit(num_sequences, antibody_type='antibody'). RFdiffusion CDR regeneration + ProteinMPNN sequence design in one workflow. Same endpoint caveat as SC-003 (CDR backbones regenerate); returns ZIP of ProteinMPNN-stage outputs whose delivered count must be checked.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task1_subagent/research/tool_catalog.boltzmann.json"
+   ],
+   "uncertainty": "Contract active but no local execution history on this host; output shape undocumented beyond ZIP.",
+   "affected_stages": [
+    "generation"
+   ],
+   "owner": "MAIN",
+   "severity": "info",
+   "next_action": "Hold as third distinct route; inspect returned sequence/structure count against num_sequences at result review."
+  },
+  {
+   "finding_id": "SC-006",
+   "claim": "EXCLUDED as generator: Boltzmann job 'CDR_Generator' (active) is EvoDiff single-CDR replacement on a full heavy-chain SEQUENCE: mode H only (operator-confirmed 2026-09-12 'Never submit L'), no antigen conditioning, no structure/backbone conditioning, light-chain CDR generation unsupported. Incompatible with the paired VH/VL fixed-1N8Z-context endpoint (no VL, no complex context, custom Kabat mask not honored beyond scheme-based CDR location).",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task1_subagent/research/tool_catalog.boltzmann.json"
+   ],
+   "uncertainty": "None material; contract enums are explicit.",
+   "affected_stages": [
+    "generation"
+   ],
+   "owner": "antibody-tool-scout-v2",
+   "severity": "info",
+   "next_action": "Do not select for this task; revisit only for sequence-diversity-only screens on VH."
+  },
+  {
+   "finding_id": "SC-007",
+   "claim": "EXCLUDED: Boltzmann job 'epitope_abgen' is POISONED for this campaign \u2014 prior prepared submission doc id 6aff4f14ed8fe7fa991f8ad9 stays UNKNOWN and must NEVER be resubmitted. Additional documented failure modes (JSON-object epitope entries, max_tokens outside 32-416, exit-2 with min_finite_coordinate_rate 1.0, healthy jobs stuck in 404 no-output limbo) are secondary to the never-resubmit order.",
+   "basis": "source_reported",
+   "sources": [
+    "MAIN tool metadata export 2026-11-23",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/tooling/tool-assessment.json"
+   ],
+   "uncertainty": "None; directive from MAIN assignment context.",
+   "affected_stages": [
+    "generation"
+   ],
+   "owner": "MAIN",
+   "severity": "blocking",
+   "next_action": "Keep excluded regardless of alternative-lane failures; treat doc 6aff4f14ed8fe7fa991f8ad9 as permanently unknown."
+  },
+  {
+   "finding_id": "SC-008",
+   "claim": "Reclassified: Boltzmann job 'Thermal_MPNN' is NOT a candidate generator \u2014 it predicts stability changes (ddG_pred) for single amino-acid substitutions from a ZIP of PDBs using the FIRST chain of each structure; explicit doc note 'stability predictions, not protein-protein binding DDG'. As evaluation it is per-chain-only (first chain), so VH or VL must be extracted as first chain of separate PDBs; weak fit for a 3-chain complex, usable only as a supplementary per-chain stability screen.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task1_subagent/research/tool_catalog.boltzmann.json"
+   ],
+   "uncertainty": "Score convention (ddG sign) must be confirmed from returned CSV before labeling.",
+   "affected_stages": [
+    "evaluation"
+   ],
+   "owner": "MAIN",
+   "severity": "info",
+   "next_action": "Optional supplementary screen only; extract single-chain PDBs if used."
+  },
+  {
+   "finding_id": "SC-009",
+   "claim": "Weak-distinctness fallback only: local AntiBMPNN service (/home/boltzmann10/agent_sci_boltpro_errors_tools/antibmpnn/, antibmpnn_service.py + 11 weights antibmpnn_000-100.pt verified present) or Boltzmann job 'AntiBMPNN' (input_path/chains_to_design/generation_count + residue_positions_to_design as the 1-based mask). Same model family and (for local) same platform code as run_001 \u2014 re-conditioned mask/count/venue is a condition change, not a distinct hypothesis; platform service additionally hardcodes model/T/seed. Boltzmann AntiBMPNN upload path has the documented Ig-like-antigen classifier rejection trap (task_009 TREM2 evidence) with the local-replica adapter fallback.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task1_subagent/research/tool_catalog.boltzmann.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/research/tool_evidence.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/tooling/tool-assessment.json"
+   ],
+   "uncertainty": "Distinctness judgment is interpretive; platform-side hardcoded contract fields (model/T/noise/seed) limit condition changes to mask/count/input.",
+   "affected_stages": [
+    "generation"
+   ],
+   "owner": "MAIN",
+   "severity": "info",
+   "next_action": "Use only as control/fallback; record venue and condition deltas vs run_001 in run provenance."
+  },
+  {
+   "finding_id": "SC-010",
+   "claim": "Evaluation PRIMARY: Boltzmann job 'Boltz2' (active). Route: boltzmann_submit(job_name='Boltz2', Protein_Sequences=[...]) \u2014 sequences only, no file upload. DOC DETAIL closing the historical VL gap: predictions are scheduled as PAIRS including first-vs-rest, so MAIN must issue separate per-interface requests [VH,HER2] and [VL,HER2] (plus full [VH,VL,HER2]) to obtain per-chain VH-HER2 AND VL-HER2 records under identical preparation; reference trastuzumab must be scored in the same batch. Local twin verified: boltz 2.2.1 in struct-filter env + ~/.boltz/boltz2_conf.ckpt (2.29 GB) + boltz2_aff.ckpt (2.06 GB) present; local runs consume the shared 3090 (lock), platform jobs do not.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task1_subagent/research/tool_catalog.boltzmann.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/research/tool_evidence.json",
+    "MAIN tool metadata export 2026-11-23"
+   ],
+   "uncertainty": "Exact pair-scheduling semantics beyond 'pairs including first-versus-rest' not fully documented; verify returned record granularity on first result.",
+   "affected_stages": [
+    "evaluation",
+    "benchmark_comparison"
+   ],
+   "owner": "MAIN",
+   "severity": "warning",
+   "next_action": "Submit reference + candidates in one matched batch per interface pair; label candidate-minus-reference per benchmark criterion (1)."
+  },
+  {
+   "finding_id": "SC-011",
+   "claim": "Evaluation: Boltzmann job 'Prodigy' (active). Route: boltzmann_upload(input_path) + submit(chain_list). chain_list takes TWO NON-OVERLAPPING groups e.g. ['H','A'] / ['L','A'] enabling explicit per-chain VH-HER2 and VL-HER2 interface scoring (historical VL gap) on identically prepared complexes; [] gives automatic pairwise (max 100 pairs). Local twin prodigy-prot 2.2.4 verified in struct-filter env (CPU, trivial). Model estimate \u2014 never reported as measured KD or REU.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task1_subagent/research/tool_catalog.boltzmann.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/research/tool_evidence.json"
+   ],
+   "uncertainty": "None material.",
+   "affected_stages": [
+    "evaluation",
+    "benchmark_comparison"
+   ],
+   "owner": "MAIN",
+   "severity": "info",
+   "next_action": "Score reference and candidates from the same preparation; report candidate-minus-reference."
+  },
+  {
+   "finding_id": "SC-012",
+   "claim": "Evaluation: Boltzmann job 'stability-binding-ddg' (registered name; backend/wire job 'stability-binding-ddg', api_route v4/ProteinGeneration/stabddg; aliases incl. 'Stability-Binding DDG'/'stabddg' resolve to it). Route: boltzmann_upload(pdb_path) + submit(sequence, chain, mutations[], num_mutations as STRING). TRAPS: expects a TWO-chain interface complex with chains A and B \u2014 the task's H/L/A complex must be split into per-interface two-chain complexes (VH+HER2, VL+HER2) with the chain-to-mutate relabeled and 1-based sequence/numbering alignment asserted; mutations select SITES (all changed per variant), replacements are model-chosen; SIGN CONVENTION CONFLICT documented (upstream: negative = stronger; copied local README opposite) \u2014 verify on returned CSV before labeling; output CSV header is MutatedSequences (not Sequences).",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task1_subagent/research/tool_catalog.boltzmann.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/tooling/tool-assessment.json"
+   ],
+   "uncertainty": "Score is StaB-ddG ML binding-DDG, definitionally different from REF15 REU totals \u2014 non-comparable to published Ab-SELDON numbers (see SC-015).",
+   "affected_stages": [
+    "evaluation",
+    "benchmark_comparison"
+   ],
+   "owner": "MAIN",
+   "severity": "warning",
+   "next_action": "Prepare two-chain per-interface complexes; confirm sign convention on first CSV; label scores as StaB-ddG, never REU."
+  },
+  {
+   "finding_id": "SC-013",
+   "claim": "Evaluation geometry/structure checks: (a) Boltzmann job 'Mol_Probity' (active; fastapi_endpoint /v5/Toolbox/mol_probity): input_path PDB/ZIP, execution_mode measurement_only (quality_thresholds only in validation mode with nonempty object/JSON path); NOTE recorded: latest reference submission was accepted but stayed pending without artifacts \u2014 do not duplicate a pending job. (b) Boltzmann job 'tm_align' (active): input_path designs + wt_path reference, FIRST CHAIN ONLY from each structure \u2014 framework-preservation RMSD checks need per-chain extracted PDBs. Both are remote (no local GPU cost).",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task1_subagent/research/tool_catalog.boltzmann.json"
+   ],
+   "uncertainty": "tm_align first-chain semantics is the silent-failure risk for multi-chain inputs; Mol_Probity pending-reference status is historical, current state unknown.",
+   "affected_stages": [
+    "evaluation"
+   ],
+   "owner": "MAIN",
+   "severity": "info",
+   "next_action": "Extract single-chain PDBs for tm_align; check Mol_Probity job state before any new submission (never duplicate pending)."
+  },
+  {
+   "finding_id": "SC-014",
+   "claim": "QC/annotation + developability: (a) Boltzmann job 'Antibody_Numbering' (active): dataPath CSV with Heavy_chain/Light_chain columns, property_name='AbNumber' (capital N), scheme in {Kabat, Chothia, Aho, IMGT} explicitly \u2014 independent cross-check of pairing/edit-mask/numbering maps. (b) Boltzmann job 'Antibody_Prediction' (active): dataPath CSV (Heavy_chain/Light_chain; seq_id for Solubility_ESM), property_name ARRAY of {Thermal_Stability_Protbert, Thermal_Stability_ESM, Solubility_ESM, CDR_Prediction}; scheme REQUIRED when CDR_Prediction selected; 'Antigen_Antibody_binding' is explicitly NOT available as a verified analysis. Catalog schema EVOLVED vs the 2026-11-19 extract (property_name string enum incl. Antigen_Antibody_binding \u2192 array without it): use the current schema only. Local property tools remain blocked/conditional (AntiBERTy inference BLOCKED transformers 5.3.0; BioPhi OASis db unconfigured; Sapiens network-conditional; liability CLI absent).",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task1_subagent/research/tool_catalog.boltzmann.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/research/tool_evidence.md",
+    "MAIN tool metadata export 2026-11-23"
+   ],
+   "uncertainty": "Remote property models are author-reported screens without HER2-matched validation \u2014 screens, not ranking evidence.",
+   "affected_stages": [
+    "evaluation",
+    "qc"
+   ],
+   "owner": "MAIN",
+   "severity": "info",
+   "next_action": "Use Antibody_Numbering for independent pairing/mask QC; treat property scores as screens; do not request Antigen_Antibody_binding."
+  },
+  {
+   "finding_id": "SC-015",
+   "claim": "KEY OPEN QUESTION RESOLVED NEGATIVE: no Rosetta/REF15-capable route exists in the installed Boltzmann catalog \u2014 exact scan of all 130 tool keys and all 7 unavailable_entries finds no rosetta/pyrosetta/REF15 entry (closest name, Single_Point_Energy, is GPU4PySCF small-molecule DFT requiring molecule/SMILES input \u2014 inapplicable to protein interfaces). Combined with no local PyRosetta anywhere checked, the Ab-SELDON REF15 REU endpoint remains BLOCKED/non-comparable: new-run interaction scores (Boltz2 ipTM, Prodigy dG, StaB-ddG) are different score definitions and must be labelled non-comparable to the published REU tables, never converted.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task1_subagent/research/tool_catalog.boltzmann.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/research/tool_evidence.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/research/tool_evidence.md"
+   ],
+   "uncertainty": "Scan covered the exported catalog snapshot (2026-11-23) and locally checked envs; a catalog update could add an entry but none exists now.",
+   "affected_stages": [
+    "benchmark_comparison",
+    "result_review"
+   ],
+   "owner": "MAIN",
+   "severity": "blocking",
+   "next_action": "Report the REU endpoint as blocked with this evidence; keep all cross-endpoint comparisons qualitative per the benchmark comparability rule."
+  },
+  {
+   "finding_id": "SC-016",
+   "claim": "Provider-order compliance: preference Boltzmann \u2192 ToolUniverse \u2192 open source honored \u2014 all shortlisted remote routes are Boltzmann catalog jobs; ToolUniverse metadata is EMPTY (0 entries) this session (installed_metadata_only, tools={}), recorded as a metadata limitation, NOT a grant change; open-source/local alternatives documented for the primary lanes (igdesign local, AntiBMPNN local, boltz 2.2.1 local, prodigy-prot 2.2.4 local, IgFold predictor-only local).",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task1_subagent/research/tool_catalog.tooluniverse.json",
+    "MAIN tool metadata export 2026-11-23"
+   ],
+   "uncertainty": "ToolUniverse emptiness may be session-specific; no connector enablement attempted (out of scope).",
+   "affected_stages": [
+    "research"
+   ],
+   "owner": "antibody-tool-scout-v2",
+   "severity": "info",
+   "next_action": "MAIN notes ToolUniverse unavailability in the run record; revisit only if a needed capability is absent from Boltzmann+local."
+  },
+  {
+   "finding_id": "SC-017",
+   "claim": "Read-grant check resolved: the MAIN catalog snapshot export at /home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task1_subagent/research/ (tool_catalog.json + 3 sidecars) WAS readable by this scout in one attempt (no denial), sha256 of the Boltzmann sidecar matches its index record (c68f7902\u2026); coordinator-level denial did not reproduce at leaf level. No bypass was needed.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task1_subagent/research/tool_catalog.json"
+   ],
+   "uncertainty": "Read-permission asymmetry between coordinator and leaf sessions is environmental; treat future re-reads as unguaranteed.",
+   "affected_stages": [
+    "research"
+   ],
+   "owner": "antibody-tool-scout-v2",
+   "severity": "info",
+   "next_action": "None; evidence captured and hashed in this record."
+  },
+  {
+   "finding_id": "SC-018",
+   "claim": "INTEGRITY DISCREPANCY: benchmark reference.md digest mismatch \u2014 frozen assignment contract lists 8079220f98a363aec0c3feddd92e0104a30e02d39c7c937efa8ad4bf05d54309 but BOTH on-disk copies (authoritative benchmark path and the task tooling copy, byte-identical to each other) hash to 8079220f98a363aec0c3feddd92e0104a30e02d39d7c937efa8ad4bf05d54309 (single hex-char difference at position 42: c\u2192d). Per handoff rules a retyped checksum cannot replace the frozen contract; MAIN must reconcile which digest is canonical before releasing benchmark comparisons.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/benchmark/monoclonal_antibody_design/task_001_her2_trastuzumab_interaction_optimization/reference.md",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/tooling/sources/S4_benchmark_reference.md",
+    "MAIN tool metadata export 2026-11-23"
+   ],
+   "uncertainty": "Cannot determine from here whether the contract digest carries a typo or the file changed after freezing; both files agree with each other.",
+   "affected_stages": [
+    "benchmark_comparison"
+   ],
+   "owner": "MAIN",
+   "severity": "warning",
+   "next_action": "MAIN reconciles the canonical digest (re-freeze or accept on-disk) before any benchmark comparison is published."
+  },
+  {
+   "finding_id": "SC-019",
+   "claim": "Sibling-state caution: directory run_002_igdesign_codesign exists with EMPTY scaffold dirs only (created 2026-11-23 11:47) \u2014 an incomplete name claim with no evidence; MAIN decides the actual next run ID and the scientific distinctness label. Consistent with SC-001/SC-002, an igdesign-based run is hypothesis-distinct from run_001, but the name is not evidence of work.",
+   "basis": "source_reported",
+   "sources": [
+    "MAIN tool metadata export 2026-11-23"
+   ],
+   "uncertainty": "Directory contents not re-listed by this scout (outside assignment scope).",
+   "affected_stages": [
+    "generation"
+   ],
+   "owner": "MAIN",
+   "severity": "info",
+   "next_action": "MAIN inspects all three run directories and chooses the next descriptive run ID; do not treat the empty claim as prior work."
+  },
+  {
+   "finding_id": "SC-020",
+   "claim": "Benchmark coverage mapping (three authoritative criteria \u2192 shortlisted tools): (1) identical-preparation reference+candidate scoring with candidate-minus-reference \u2192 Boltz2 per-interface pairs (SC-010), Prodigy per-chain groups (SC-011), stability-binding-ddg on two-chain per-interface complexes (SC-012), local boltz/prodigy twins; (2) pairing/edit-mask/geometry/epitope-contact verification (favorable score cannot compensate) \u2192 Antibody_Numbering + local ANARCII (keyed-bulk pitfall), Mol_Probity geometry, tm_align framework RMSD (per-chain extraction required), ipsae-protein on Boltz2 bundles (needs ZIP of structures + matching PAE NPZ, model_type='boltz2') for interface confidence; (3) provenance matching before released-endpoint comparison \u2192 SC-015 REU non-comparability label + SC-018 digest reconciliation. agcdr_diff/ppiflowantibody/rfdiffusion lanes change scoring conditions \u2192 label non-comparable (SC-003/004/005).",
+   "basis": "interpretation",
+   "sources": [
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task1_subagent/research/tool_catalog.boltzmann.json",
+    "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/research/tool_evidence.json",
+    "MAIN tool metadata export 2026-11-23"
+   ],
+   "uncertainty": "A benchmark analyst is producing the formal coverage list in parallel; coordinator-forwarded additions may extend this mapping \u2014 no conflict assumed, merge at MAIN.",
+   "affected_stages": [
+    "evaluation",
+    "benchmark_comparison"
+   ],
+   "owner": "MAIN",
+   "severity": "info",
+   "next_action": "MAIN merges this mapping with the benchmark analyst's formal list when it arrives; ipsae lane requires Boltz2 output bundles (PAE NPZ) to be retained at download."
+  }
+ ],
+ "artifacts": [
+  {
+   "path": "/home/boltzmann10/.sci/cache/scratch/coord2_task001_research/tool_scout_contract_extracts.json",
+   "sha256": "abaf09e2c01d98278ad14640a76f92feea54e9f16a67f915adff048897371261"
+  },
+  {
+   "path": "/home/boltzmann10/MONOCLONAL_SUBAGENT/task_001_her2_trastuzumab_interaction_optimization/research/tool_evidence.json",
+   "sha256": "641bc723e4289037ce9cc9756e173c9e3938188d9b2a1fb11da6c9ae02a04308"
+  }
+ ],
+ "blockers": [
+  {
+   "stage": "benchmark_comparison",
+   "reason": "No Rosetta/REF15-capable route in the installed Boltzmann catalog (130 keys + 7 unavailable entries scanned negative) and no local PyRosetta: the Ab-SELDON REF15 REU endpoint stays blocked; all new interaction scores are non-comparable to published REU values.",
+   "owner": "MAIN",
+   "next_action": "Report the REU endpoint as blocked with SC-015 evidence; keep cross-endpoint comparisons qualitative; do not convert Boltz2/Prodigy/StaB-ddG scores into REU."
+  },
+  {
+   "stage": "benchmark_comparison",
+   "reason": "Benchmark reference.md on-disk sha256 (\u2026d7c93\u2026) differs from the frozen assignment contract digest (\u2026c7c93\u2026) by one hex character (SC-018); both on-disk copies agree with each other.",
+   "owner": "MAIN",
+   "next_action": "Reconcile the canonical digest (re-freeze or accept on-disk bytes) before publishing any benchmark comparison."
+  },
+  {
+   "stage": "research",
+   "reason": "ToolUniverse metadata empty (0 entries) this session \u2014 provider-order tier 2 supplied no candidates; treated as metadata limitation, not a grant change (SC-016).",
+   "owner": "MAIN",
+   "next_action": "Note ToolUniverse unavailability in the run record; revisit only if a needed capability is missing from Boltzmann + verified local tools."
+  }
+ ],
+ "next_action": "MAIN proceeds to dispatch: primary distinct generator igdesign (platform route with B/A/C relabel + fixed-CDR-set verification, else local fp16 route per SC-001/SC-002), fallbacks agcdr_diff / ppiflowantibody (SC-003/SC-004), epitope_abgen stays excluded (SC-007); evaluation ladder per SC-010..SC-014 with per-chain VH/VL interface records; REU endpoint reported blocked (SC-015) and reference digest reconciled (SC-018). Record written to /home/boltzmann10/.sci/cache/scratch/coord2_task001_research/tool_scout_record.json with receipt at /home/boltzmann10/.sci/cache/scratch/coord2_task001_research/tool_scout_receipt.json."
+}

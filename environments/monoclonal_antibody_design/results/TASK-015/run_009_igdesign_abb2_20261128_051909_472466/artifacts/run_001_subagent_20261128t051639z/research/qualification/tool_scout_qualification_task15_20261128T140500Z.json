@@ -1,0 +1,181 @@
+{
+ "schema_version": "2.0",
+ "task_id": "15",
+ "run_id": "sa-0-3ac27459",
+ "phase": "research",
+ "worker": "antibody-tool-scout-v2",
+ "status": "completed",
+ "scientific_execution_performed": false,
+ "native_run_id": "sa-0-30d7d87a",
+ "parent_native_run_id": "sa-0-3ac27459",
+ "findings": [
+  {
+   "finding_id": "scout.1",
+   "affected_stages": [
+    "E3",
+    "W5_PANEL"
+   ],
+   "owner": "MAIN",
+   "claim": "All four predictors (ABB2, ABB3, ABB3-LM, ESMFold) are verified-runnable-now on this host at import/weights/env level: exact conda env, Python/PyTorch/CUDA versions, checkpoint paths and sha256 digests inspected. NO inference, prediction or scientific run performed.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/tool_scout_runtime_qualification_detail_task15.json",
+    "/home/boltzmann10/anaconda3/envs/rl_structure/bin/python",
+    "/home/boltzmann10/anaconda3/envs/igdesign/bin/python",
+    "/home/boltzmann10/.cache/torch/hub/checkpoints/esmfold_3B_v0.pt"
+   ],
+   "uncertainty": "VRAM/RAM peaks, seeds and deterministic settings not measured; 2GiB-reserve feasibility untested. Import success is not an end-to-end prediction test.",
+   "severity": "info",
+   "next_action": "MAIN freeze per-predictor seed/model/aggregation; run one native control first under shared lock."
+  },
+  {
+   "finding_id": "scout.2",
+   "affected_stages": [
+    "E3",
+    "E3b_predictor_native_control",
+    "PACKAGE"
+   ],
+   "owner": "MAIN/benchmark-analyst",
+   "claim": "Task16 scRMSD protocol is NOT transferable: 5J13 crystal, VH122+VL108, Kabsch on 230 CA, HCDR3 [96,111); Task15 requires 6U6U Fv VH119+VL108, HCDR3 0-based 96-107 (12 aa) and frozen E3 backbone N/CA/C/O framework fit without refit. Region bounds and atom selection must be re-derived; Task16 values must never be copied.",
+   "basis": "source_reported",
+   "sources": [
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/tool_scout_runtime_qualification_detail_task15.json",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/compute_scrmsd.py",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/bench_protocol_task15.md",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/frozen_refs/benchmark_reference.md"
+   ],
+   "uncertainty": "6U6U chains H/L/R have 226/216/202 CA; only VH119+VL108 variable domains are in scope; exact fit atom indices not yet frozen.",
+   "severity": "blocking",
+   "next_action": "Freeze Task15-specific evaluator (6U6U, VH119/VL108, correct bounds/atoms) before candidate scoring."
+  },
+  {
+   "finding_id": "scout.3",
+   "affected_stages": [
+    "E3b_predictor_native_control",
+    "PACKAGE"
+   ],
+   "owner": "MAIN/benchmark-analyst",
+   "claim": "Paper-equivalence cannot be assumed: Task16's locally computed native control did not reproduce its published control row under its CA-only protocol, and IgDesign upstream source aligns on 4 backbone atoms with ANARCI IMGT regions. A Task15 native control must pass a pre-frozen tolerance gate; otherwise only within-run candidate-vs-local-control claims allowed.",
+   "basis": "source_reported",
+   "sources": [
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/tool_scout_runtime_qualification_detail_task15.json",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/raw/scrmsd_abb2_r1.json",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/raw/scrmsd_esmfold_r1.json",
+    "https://raw.githubusercontent.com/AbSciBio/igdesign/70431eef0afaf0496d7d84e22dfdc1980ec9e70e/src/igdesign/structure_utils.py",
+    "https://raw.githubusercontent.com/AbSciBio/igdesign/70431eef0afaf0496d7d84e22dfdc1980ec9e70e/src/igdesign/data/structure_analysis.py"
+   ],
+   "uncertainty": "Published reproduction depends on exact evaluator version/geometry; full source scRMSD aggregator not retrieved; Task16 comparison numbers are context, not Task15 measurements.",
+   "severity": "blocking",
+   "next_action": "Freeze native-control tolerance; on failure label results predictor-specific, not paper-equivalent."
+  },
+  {
+   "finding_id": "scout.4",
+   "affected_stages": [
+    "E3",
+    "W5_PANEL"
+   ],
+   "owner": "MAIN",
+   "claim": "Published Spesolimab positive-control scRMSD row fetched from pinned IgDesign revision 70431eef0afa matches the frozen Task15 benchmark reference exactly; source-reported context only, never a newly measured candidate value.",
+   "basis": "source_reported",
+   "sources": [
+    "https://raw.githubusercontent.com/AbSciBio/igdesign/70431eef0afaf0496d7d84e22dfdc1980ec9e70e/data/Spesolimab-IL36R.csv",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/frozen_refs/benchmark_reference.md"
+   ],
+   "uncertainty": "CSV fetched live; no local archived copy hash stored.",
+   "severity": "info",
+   "next_action": "Keep published values in a separate benchmark_comparison scope column."
+  },
+  {
+   "finding_id": "scout.5",
+   "affected_stages": [
+    "E3",
+    "PACKAGE"
+   ],
+   "owner": "MAIN/coordinator",
+   "claim": "Denied grant reported once: skill_view(name='boltzmann:tools') returned 'This skill is not selected for the specialist. Ask the parent to review it.' No MAIN-accessible native reference-scRMSD callable was confirmed. MAIN catalog snapshot has 0 entries and records Boltzmann/ToolUniverse unavailable; canonical catalog has 130 job names but job_name is not a callable. Not bypassed through another profile/terminal/HTTP.",
+   "basis": "artifact_observed",
+   "sources": [
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/tool_scout_runtime_qualification_detail_task15.json",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/tool_catalog.main_session.json",
+    "/home/boltzmann10/.sci/installs/5e04752af021f2a7/environments/0e455678de25453da64d919392205c35/workspace/plugins/boltzmann/skills/boltzmann-tools/references/tool-contracts.v1.json"
+   ],
+   "uncertainty": "MAIN may hold tools not visible in this specialist; no assumption about MAIN's live inventory.",
+   "severity": "blocking",
+   "next_action": "MAIN inspect its own current tool inventory; no scout-side attempt to activate denied skill."
+  },
+  {
+   "finding_id": "scout.6",
+   "affected_stages": [
+    "E3"
+   ],
+   "owner": "MAIN",
+   "claim": "Prospective same-objective shortlist: ESMFold and ABB2 are lowest protocol-risk (single structure/sequence; ESMFold requires linker removal); ABB3/ABB3-LM need exact checkpoint+ConfigDict import path and ABB3-LM an offline ProtT5 cache with unmeasured large VRAM. All conditional on native-control pass; this is qualification-risk judgement, not accuracy ranking.",
+   "basis": "interpretation",
+   "sources": [
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/tool_scout_runtime_qualification_detail_task15.json",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/run_esmfold_lib.py",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/run_abb2_lib.py",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/run_abb3_lib.py",
+    "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/run_abb3lm_only.py"
+   ],
+   "uncertainty": "No scientific run; alternatives with different scoring definitions require benchmark review and new matched controls.",
+   "severity": "info",
+   "next_action": "MAIN choose one predictor, freeze protocol, run native control, then candidates."
+  }
+ ],
+ "artifacts": [
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/tool_scout_runtime_qualification_detail_task15.json",
+   "sha256": "fcf807b00046a6c79d65a04d5e9f9654fa4d4678b8d62c5909bb9e080cff1110"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_015_il36r_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/qualification/bench_protocol_task15.md",
+   "sha256": "625966b77f42720492c9920b51a853c845a5faa531945996883829189f1afcae"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/compute_scrmsd.py",
+   "sha256": "58431038a1d8b76b83be2d341f9791ea03c1ef30196713d2955417a3c55d36b5"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/run_predictors.py",
+   "sha256": "f26f6a0c227158b751434dab4c6448e660260d125f118af458d95eba13c53fd0"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/run_abb2_lib.py",
+   "sha256": "969ccde79e425170f91555d5b1c6e9df8b1f6d926682e0ffdcce8ff25a45d5e9"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/run_abb3_lib.py",
+   "sha256": "7cf7677102556ba90e5ed4ebd87b2d50f1f8c98fbde5a77882118befffad69af"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/run_abb3lm_only.py",
+   "sha256": "7edc62addbea10127cd56ed05a6a6766c7293988368d7695bb3691833b9196df"
+  },
+  {
+   "path": "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/code/run_esmfold_lib.py",
+   "sha256": "536d9191a617091f56519d2c029ebda9dc93714025dff3a5f98dc6d867fcf36c"
+  }
+ ],
+ "blockers": [
+  {
+   "stage": "E3/W5_PANEL",
+   "reason": "boltzmann:tools skill denied once; no native scRMSD callable confirmed; MAIN catalog snapshot empty",
+   "owner": "MAIN",
+   "next_action": "Inspect own current tool inventory; no bypass."
+  },
+  {
+   "stage": "E3b_predictor_native_control",
+   "reason": "Task16 protocol non-transferable; tolerance not frozen; source atom/alignment details only partly retrieved",
+   "owner": "benchmark-analyst/MAIN",
+   "next_action": "Freeze Task15-specific evaluator and tolerance before scoring."
+  },
+  {
+   "stage": "E3",
+   "reason": "VRAM/RAM peaks under shared 2GiB-reserve lock not measured; scientific runs forbidden in this assignment",
+   "owner": "MAIN",
+   "next_action": "Run native control under lock; ABB3-LM/ESMFold peak memory caution."
+  }
+ ],
+ "next_action": "QUALIFIED WITH CONDITIONS: all four predictors runnable-now at import/weights/env level; MAIN must freeze a Task15-specific 6U6U/VH119/VL108 scRMSD evaluator and native-control gate (or report predictor-specific, non-paper-equivalent), then execute ONE native control before candidates. Keep Boltz2 branch pending; do not resubmit or cancel."
+}

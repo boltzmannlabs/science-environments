@@ -1,0 +1,1 @@
+for k,v in {'sample1':0.539,'sample6':0.506,'sample9':0.537}.items(): print(k,round(v-0.423,3),round(v-0.431,3))

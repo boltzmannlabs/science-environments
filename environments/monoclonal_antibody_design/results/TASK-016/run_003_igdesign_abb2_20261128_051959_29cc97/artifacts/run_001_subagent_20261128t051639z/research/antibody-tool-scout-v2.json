@@ -1,0 +1,202 @@
+{
+  "schema_version": "2.0",
+  "task_id": "task_016_tslp_igdesign_cdr_redesign",
+  "run_id": "run_001_subagent_20261128T051639Z",
+  "phase": "research",
+  "worker": "antibody-tool-scout-v2",
+  "status": "completed",
+  "scientific_execution_performed": false,
+  "native_run_id": "sa-1-43fd03ec",
+  "parent_native_run_id": "sa-0-61e9988c",
+  "findings": [
+    {
+      "finding_id": "scout.001",
+      "claim": "User tool policy is Boltzmann -> ToolUniverse -> open source as a discovery preference, not an accuracy ranking; the reviewed catalog artifact records boltzmann and tooluniverse as UNAVAILABLE in this session and the deferred tool catalog contains only 5 Boltzmann transport helpers plus computer_use/session_search/terminal/todo, with no ToolUniverse or prediction/scRMSD service.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/tool_catalog.json",
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/research/tool_catalog.main_session.json",
+        "deferred tool_search/tool_describe (tool catalog inventory, checked 2026-11-28)",
+        "/home/boltzmann10/new_agent_scienece_env/science-environments/environments/antibody_design/ENVIRONMENT_SPEC.md"
+      ],
+      "uncertainty": "The MAIN full tool export was not persisted; only the forwarded metadata and the two catalog artifacts were available to this scout. Absence of a deferred connector is session evidence, not proof MAIN lacks a grant elsewhere.",
+      "affected_stages": [
+        "tool_selection",
+        "generation",
+        "evaluation"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "severity": "warning",
+      "next_action": "MAIN should treat open-source local tools as the executable path for this task and record the missing Boltzmann/ToolUniverse grants in the run record; do not infer a provider switch."
+    },
+    {
+      "finding_id": "scout.002",
+      "claim": "Boltzmann canonical catalog does expose an active job name 'igdesign' (module protein-toolbox) but its request_schema accepts only a PDB file 'pdb_path' with fixed heavy=B, light=A, antigen=C and fixed CDR position sets; it cannot express the task's region_order, 10x10x1 sampling, temperatures 0.5/0.5, seed 0, independent_loss, condition_on_light_chain/antigen, predict_light_chain or epitope='all', and it does no automatic chain remapping or CDR reannotation.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/Agent-Scientist/plugins/boltzmann/skills/boltzmann-tools/references/tool-contracts.v1.json (tools.igdesign, canonical schema_version 2)",
+        "https://github.com/AbSciBio/igdesign/tree/70431eef0afaf0496d7d84e22dfdc1980ec9e70e"
+      ],
+      "uncertainty": "Catalog state is 'active' with historical diagnostic evidence only; no live service check was performed, and 'job_name' is not a callable wrapper in this session.",
+      "affected_stages": [
+        "tool_selection",
+        "generation"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "severity": "warning",
+      "next_action": "Do not submit the Boltzmann 'igdesign' job as a substitute for the exact task configuration; if MAIN wants it as a cross-check, treat outputs as a different protocol with its own controls."
+    },
+    {
+      "finding_id": "scout.003",
+      "claim": "The exact task generation settings map onto the reviewed IgDesign commit 70431eef config 5ngv.yaml: region_order [hcdr1,hcdr2,hcdr3]; lmdesign_num_decoding_orders=10, lmdesign_num_pmpnn_seqs=10, lmdesign_num_lm_seqs=10 (100 rows); pmpnn and output logit temperature 0.5 each; independent_loss=true; condition_on_light_chain=true; condition_on_antigen=true; predict_light_chain=false; batch_size=1; num_batches=1; random_seed=0; epitope_idxs_or_all='all'. HCDR3-only and HCDR123 must be two separately labelled configs editing only positions 25-32/50-57/96-110 (zero-based VH).",
+      "basis": "source_reported",
+      "sources": [
+        "https://raw.githubusercontent.com/AbSciBio/igdesign/70431eef0afaf0496d7d84e22dfdc1980ec9e70e/configs/5ngv.yaml",
+        "https://github.com/AbSciBio/igdesign (README configuration section)",
+        "https://www.biorxiv.org/content/10.1101/2023.12.08.570889v2.full"
+      ],
+      "uncertainty": "The reviewed 5ngv.yaml chain IDs are antigen=A, heavy=H, light=L, whereas the supplied 5J13 construct uses A=TSLP, B=VL lambda, C=heavy; a task-specific config must remap chain IDs and verify the zero-based positions after cropping, since source positions are source-cropped variable-domain indices, not PDB or IMGT numbers.",
+      "affected_stages": [
+        "generation",
+        "sequence_validity",
+        "native_recovery"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "severity": "info",
+      "next_action": "MAIN should prepare two labelled configs with corrected chain IDs and masked position lists, and confirm the crop-derived zero-based indices before any sampling; report native sequence and sampling count in the evaluator."
+    },
+    {
+      "finding_id": "scout.004",
+      "claim": "Local IgDesign installation metadata is present: conda env /home/boltzmann10/anaconda3/envs/igdesign and ACVR2B-holdout checkpoints igdesign_acvr2b_holdout.ckpt and igmpnn_acvr2b_holdout.ckpt under /home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign/ckpts; the reviewed source ships a download_ckpts.sh for exactly these weights, and the paper reports LM-Design combining IgMPNN (ESM2-3B decoder side) with ESM2-3B, tested on A100/H100/Mi300x.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/anaconda3/envs/igdesign",
+        "/home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign/ckpts/igdesign_acvr2b_holdout.ckpt",
+        "/home/boltzmann10/agent_sci_boltpro_errors_tools/igdesign/ckpts/igmpnn_acvr2b_holdout.ckpt",
+        "https://github.com/AbSciBio/igdesign (README download_ckpts.sh and Hardware compatibility)",
+        "https://www.absci.com/wp-content/uploads/2024/05/IgDesign-Antibody-inverse-folding-with-in-vitro-validation.pdf"
+      ],
+      "uncertainty": "File presence is not a load test; commit identity of the installed package and checkpoint hashes were not independently verified here, and the 24GB RTX 3090 is below the documented A100/H100 class. No memory probe was run under this research-only assignment.",
+      "affected_stages": [
+        "generation",
+        "resource_planning"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "severity": "warning",
+      "next_action": "MAIN should verify installed commit/checkpoint hashes and use the memory-safe loading path on the constrained GPU (batch_size 1); do not assume headroom from the published hardware list."
+    },
+    {
+      "finding_id": "scout.005",
+      "claim": "Matched scRMSD protocol from the IgDesign paper: predict Fv for heavy and light variable sequences with ABB2, ABB3, ABB3-LM (ProtT5 embeddings) and ESMFold (heavy and light concatenated with a 25-glycine linker, linker removed afterwards, chains treated separately); Kabsch-align predicted Fv on C-alpha to the reference antibody; compute C-alpha RMSD over HCDR1, HCDR2, HCDR3, HCDR123 and whole Fv; drop missing framework residues from alignment and RMSD. ABB2 predictions use the closest-to-mean member of an ensemble of four models selected from ten trainings.",
+      "basis": "source_reported",
+      "sources": [
+        "https://biorxiv.org/content/10.1101/2023.12.08.570889v2.full (Methods and Appendix)",
+        "https://arxiv.org/html/2405.20863v1 (ABB3 / ABB3-LM definition)",
+        "https://academic.oup.com/bioinformatics/article/40/10/btae576/7810444"
+      ],
+      "uncertainty": "The released CSV does not publish per-run alignment code or atom lists beyond this prose, so exact reproduction requires MAIN to freeze one prep/atom/alignment implementation and apply it identically to reference and all candidates.",
+      "affected_stages": [
+        "evaluation",
+        "benchmarking"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "severity": "info",
+      "next_action": "MAIN should freeze a single Kabsch/C-alpha/region implementation, run the unmodified reference through the same four predictors, and record predictor, atoms, alignment, region and reference geometry per metric."
+    },
+    {
+      "finding_id": "scout.006",
+      "claim": "The released positive-control row in Tezepelumab-TSLP.csv at commit 70431eef exactly matches the benchmark reference table for all four predictors and five regions (ABB2 0.3149/0.5185/0.5838/0.5098/0.3738; ABB3 0.6294/0.6500/2.2169/1.6091/0.7503; ABB3-LM 0.8363/0.6691/2.3307/1.7101/0.7559; ESMFold 0.7065/1.1262/4.6754/3.3217/1.3585 Angstrom) with native HCDRs GFTFRTYG / IWYDGSNK / ARAPQWELVHEAFDI. The CSV has no AAR columns, confirming no released AAR.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/new_agent_scienece_env/antibody_design/task_016_tslp_igdesign_cdr_redesign/run_001_subagent_20261128T051639Z/../benchmark/monoclonal_antibody_design/task_016_tslp_igdesign_cdr_redesign/reference.md",
+        "https://raw.githubusercontent.com/AbSciBio/igdesign/70431eef0afaf0496d7d84e22dfdc1980ec9e70e/data/Tezepelumab-TSLP.csv"
+      ],
+      "uncertainty": "Values were transcribed from the released CSV; benchmark file states SHA-256 2cc6eaac6b6c97211549cb91d34b51056c448e0f4680b740e3b2a724fddc1ef0 for that source CSV. Newly computed scRMSD values belong to a separate scope and must not be merged with this row.",
+      "affected_stages": [
+        "benchmarking",
+        "evaluation"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "severity": "info",
+      "next_action": "Keep the positive-control row as labelled reference only; compute new AAR from the masked reconstruction rather than expecting a released baseline."
+    },
+    {
+      "finding_id": "scout.007",
+      "claim": "Predictor availability is mixed and none is reachable through a matched Boltzmann/ToolUniverse job here: ABB2 is present in conda rl_structure (/home/boltzmann10/anaconda3/envs/rl_structure/lib/python3.10/site-packages/ImmuneBuilder); ABB3 code is github.com/Exscientia/abodybuilder3 with weights in Zenodo 11354577 (output.tar.gz ~440.8 MB, CC-BY-4.0) and needs re-fetch per forwarded MAIN metadata; ESMFold v0 is present in conda igdesign and also under /home/boltzmann10/anaconda3/lib/python3.12/site-packages/esm/esmfold. The canonical Boltzmann catalog has no ABB2/ABB3/ESMFold/scRMSD job.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/anaconda3/envs/rl_structure/lib/python3.10/site-packages/ImmuneBuilder",
+        "/home/boltzmann10/anaconda3/lib/python3.12/site-packages/esm/esmfold",
+        "https://zenodo.org/records/11354577",
+        "https://github.com/exscientia/abodybuilder3",
+        "/home/boltzmann10/Agent-Scientist/plugins/boltzmann/skills/boltzmann-tools/references/tool-contracts.v1.json"
+      ],
+      "uncertainty": "Directory presence is not an execution or version check; ABB3 weights were not re-fetched and no predictor was run. One external catalog reports ABB3-LM needs L40S 48GB VRAM, which is source-reported and unverified on this RTX 3090 24GB.",
+      "affected_stages": [
+        "evaluation",
+        "resource_planning"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "severity": "warning",
+      "next_action": "MAIN must re-fetch/verify ABB3 weights, verify each predictor version, and decide how to fit ABB3-LM/ProtT5 on the available GPU before evaluation; do not claim matched scRMSD until all four predictors run under the frozen protocol."
+    },
+    {
+      "finding_id": "scout.008",
+      "claim": "Same-objective alternatives exist but none is a drop-in for the required endpoints: Boltzmann 'Antibody_Backbone_to_Sequence_Generation' (PiFold/ProDesign, chain A only), 'CDR_Generator' (single CDR via EvoDiff), 'AntiBMPNN' (structure-conditioned variants) and 'Protein_Structure_Prediction' (AlphaFold monomer) cannot reproduce IgDesign's LM-Design+IgMPNN conditioning or the four-predictor scRMSD definition; hosted ProteinIQ IgDesign and ToolUniverse listing docs are information/other-service options without a grant or authorization here.",
+      "basis": "artifact_observed",
+      "sources": [
+        "/home/boltzmann10/Agent-Scientist/plugins/boltzmann/skills/boltzmann-tools/references/tool-contracts.v1.json (tools.Antibody_Backbone_to_Sequence_Generation, CDR_Generator, AntiBMPNN, Protein_Structure_Prediction)",
+        "https://proteiniq.io/app/igdesign",
+        "https://zitniklab.hms.harvard.edu/ToolUniverse/guide/listing_tools.html"
+      ],
+      "uncertainty": "These judgments are schema/scope based; no alternative was invoked or benchmarked. A different generator or scorer would change scoring definitions and require new matched controls.",
+      "affected_stages": [
+        "tool_selection",
+        "generation",
+        "evaluation"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "severity": "info",
+      "next_action": "Keep the local IgDesign + local predictor route as primary; record any alternative as a separate protocol with its own control, not as a replacement endpoint."
+    },
+    {
+      "finding_id": "scout.009",
+      "claim": "The skills 'matched-predictor-scoring', 'igdesign-memory-safe-inference' and plugin skill 'boltzmann:tools' were not selected for this specialist; skill_view returned 'This skill is not selected for the specialist. Ask the parent to review it.' Metadata research proceeded from primary sources and the canonical contract file instead.",
+      "basis": "artifact_observed",
+      "sources": [
+        "skill_view responses for matched-predictor-scoring, igdesign-memory-safe-inference, boltzmann:tools"
+      ],
+      "uncertainty": "No content from those skills was used; their detailed local cautions may contain additional setup constraints not captured here.",
+      "affected_stages": [
+        "tool_selection",
+        "generation",
+        "evaluation"
+      ],
+      "owner": "antibody-tool-scout-v2",
+      "severity": "warning",
+      "next_action": "Parent/coordinator may review those skills for MAIN if the memory-safe loading or matched-scoring specifics is needed; this scout did not bypass the selection restriction."
+    }
+  ],
+  "artifacts": [],
+  "blockers": [
+    {
+      "stage": "generation/evaluation",
+      "reason": "Boltzmann and ToolUniverse are UNAVAILABLE in this session; Boltzmann's igdesign job schema cannot express the required sampling/conditioning settings and no matched scRMSD job exists.",
+      "owner": "MAIN",
+      "next_action": "Authorize and execute the reviewed local IgDesign config and local four-predictor scRMSD protocol; record the unavailable providers in the run record."
+    },
+    {
+      "stage": "evaluation",
+      "reason": "ABB3 weights require re-fetch from Zenodo 11354577, and ABB3-LM/ProtT5 resource fit on RTX 3090 24GB is unverified; no predictor version check was run under research-only scope.",
+      "owner": "MAIN",
+      "next_action": "Re-fetch/verify ABB3 weights and confirm a single frozen prep/atoms/alignment/region protocol across ABB2, ABB3, ABB3-LM and ESMFold before computing new scRMSD."
+    },
+    {
+      "stage": "generation",
+      "reason": "Selected skills matched-predictor-scoring, igdesign-memory-safe-inference and boltzmann:tools were not available to this specialist.",
+      "owner": "antibody-specialist-v2 / coordinator",
+      "next_action": "Review those skills for MAIN if additional memory-safe loading or matched-scoring constraints are required; no bypass was attempted."
+    }
+  ],
+  "next_action": "Tool shortlist delivered: primary generation = local IgDesign commit 70431eef with exact 5ngv-style settings and two labelled masks; primary evaluation = local ABB2/ABB3/ABB3-LM/ESMFold under the frozen IgDesign scRMSD protocol. MAIN owns execution."
+}
