@@ -1,0 +1,43 @@
+name: Post-training core
+
+on:
+  pull_request:
+    paths:
+      - 'src/science_envs/**'
+      - 'tests/**'
+      - 'pyproject.toml'
+      - 'docs/post-training/**'
+      - '.github/workflows/post-training.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'src/science_envs/**'
+      - 'tests/**'
+      - 'pyproject.toml'
+      - 'docs/post-training/**'
+      - '.github/workflows/post-training.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contract-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/science_envs
+            tests
+            docs/post-training
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m pip install --no-deps .
+      - run: python -m unittest discover -s tests -v
+      - run: science-envs demo --seed 42 --reference

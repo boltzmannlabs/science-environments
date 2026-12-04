@@ -6,8 +6,25 @@ This repository provides a consistent way to describe scientific work, configure
 
 > **Core principle:** A task defines what should be done; configuration defines how it should be done; a run records one execution; results preserve what that execution produced.
 
+## Post-training foundation
+
+An additive, framework-neutral Python core provides validated task and verifier
+records, fixed-denominator reward aggregation, declared partition checks, and a
+public analytical fixture with reverified training-data export. It has no runtime
+dependencies and runs locally on a CPU.
+
+- [Quick start and implemented capabilities](docs/post-training/quickstart.md)
+- [Repository readiness audit](docs/post-training/readiness-audit.md)
+- [Post-training and recursive improvement roadmap](docs/post-training/roadmap.md)
+- [Architecture decision](docs/decisions/0001-post-training-core.md)
+
+This first foundation does not establish training gains or recursive improvement.
+Existing domain environments retain their documented execution and evidence status;
+they are not automatically compatible with the shared interface.
+
 ## Contents
 
+- [Post-training foundation](#post-training-foundation)
 - [Repository structure](#repository-structure)
 - [Directory responsibilities](#directory-responsibilities)
 - [Environment documentation](#environment-documentation)
