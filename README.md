@@ -16,6 +16,7 @@ This repository provides a consistent way to describe scientific work, configure
 - [Worked example: Generic scientific task lifecycle](#worked-example-generic-scientific-task-lifecycle)
 - [Benchmark organization](#benchmark-organization)
 - [Validation and evidence](#validation-and-evidence)
+- [Evaluation framework](#evaluation-framework)
 - [Contribution workflow](#contribution-workflow)
 - [Naming conventions](#naming-conventions)
 - [Mandatory artifact filename format](#mandatory-artifact-filename-format)
@@ -738,6 +739,71 @@ Examples:
 - Experimental validation, where applicable.
 
 Passing technical tests does not establish scientific validity. A computational benchmark does not establish wet-lab performance unless experimental work was actually conducted.
+
+## Evaluation framework
+
+Each run may have one evaluation record at
+`results/<task-id>/<run-id>/evaluation.json`. The evaluation contains exactly four stages.
+Each stage has one binary classification and one regression score; do not add sub-scores.
+
+| Evaluation stage | Classification | Regression |
+|---|---|---:|
+| Hypothesis generation | Valid / Invalid | 0–10 |
+| Workflow planning | Correct / Incorrect | 0–10 |
+| Workflow execution | Successful / Unsuccessful | 0–10 |
+| Outcome | Accepted / Rejected | 0–10 |
+
+### Evaluation record format
+
+Use integer values for classification (`0 = Fail`, `1 = Pass`) and numeric values from
+`0` through `10` for regression (`0 = Completely incorrect`, `10 = Fully correct`).
+Evaluate classification and regression independently against predefined scientific criteria.
+Use `null` for either value when that part of the evaluation could not be performed.
+
+Example `evaluation.json`:
+
+```json
+{
+  "task_id": "TASK-001",
+  "run_id": "RUN-001",
+  "evaluation_status": "completed",
+  "hypothesis_generation": {
+    "classification": 1,
+    "regression": 8.0
+  },
+  "workflow_planning": {
+    "classification": 1,
+    "regression": 9.0
+  },
+  "workflow_execution": {
+    "classification": 1,
+    "regression": 7.0
+  },
+  "outcome": {
+    "classification": 0,
+    "regression": 6.0
+  }
+}
+```
+
+The values are illustrative. The four stage objects must contain only
+`classification` and `regression`; do not introduce stage-level sub-scores. Keep the
+existing results directory layout unchanged:
+
+```text
+results/
+└── TASK-001/
+    └── RUN-001/
+        ├── REPORT.md
+        ├── provenance.json
+        ├── artifacts/
+        └── evaluation.json
+```
+
+Validate that `task_id` and `run_id` match the containing task/run and corresponding
+run metadata. An evaluation that could not be performed must not be represented as a
+passing or zero-scored evaluation; use `null` for the unavailable value and set
+`evaluation_status` to reflect the actual evaluation state.
 
 ## Contribution workflow
 
