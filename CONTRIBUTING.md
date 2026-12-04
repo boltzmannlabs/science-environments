@@ -584,6 +584,58 @@ Suggested evidence labels: `synthetic`, `literature_reported`, `reproduced`, `co
 
 Preserve historical IDs and paths during migrations. If a legacy folder is renamed, include a migration map or clear cross-reference.
 
+## Evaluation record requirements
+
+When a run is evaluated, store one `evaluation.json` in the existing run-level result
+directory: `results/<task-id>/<run-id>/evaluation.json`. Do not create a separate
+evaluation directory or change the established task/run/results layout.
+
+The record must contain exactly these four evaluation stages:
+
+| Stage key | Classification meaning | Classification value | Regression range |
+|---|---|---:|---:|
+| `hypothesis_generation` | Valid / Invalid | 1 = Pass, 0 = Fail | 0–10 |
+| `workflow_planning` | Correct / Incorrect | 1 = Pass, 0 = Fail | 0–10 |
+| `workflow_execution` | Successful / Unsuccessful | 1 = Pass, 0 = Fail | 0–10 |
+| `outcome` | Accepted / Rejected | 1 = Pass, 0 = Fail | 0–10 |
+
+Each stage object must contain only `classification` and `regression`. Do not add
+sub-scores. Classification and regression are independent evaluations against
+predefined scientific criteria. Use `null` independently for a classification or
+regression value that could not be evaluated. Regression values must be numeric and
+within the inclusive range 0–10 when present.
+
+Example:
+
+```json
+{
+  "task_id": "TASK-001",
+  "run_id": "RUN-001",
+  "evaluation_status": "completed",
+  "hypothesis_generation": {
+    "classification": 1,
+    "regression": 8.0
+  },
+  "workflow_planning": {
+    "classification": 1,
+    "regression": 9.0
+  },
+  "workflow_execution": {
+    "classification": 1,
+    "regression": 7.0
+  },
+  "outcome": {
+    "classification": 0,
+    "regression": 6.0
+  }
+}
+```
+
+The example scores are illustrative, not acceptance thresholds. Keep `task_id` and
+`run_id` consistent with the corresponding run record and result directory. Set
+`evaluation_status` to the actual evaluation state; do not mark an incomplete or
+unperformed evaluation as completed. Do not convert unavailable values to zero.
+
 ## Commit message convention
 
 Use:
