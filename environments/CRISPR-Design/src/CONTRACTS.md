@@ -3,8 +3,8 @@
 **Evidence note.** The knockout stack below has executed end-to-end (Run-1, 2026-11-10).
 Active benchmark evidence is the [completed-only
 registry](../benchmark/BENCHMARK_RUNS.md) (seven native-model/endpoint evaluations;
-model benchmarks, not application validation); the older mixed-evidence archive is absent here (see
-[history availability])(../results/HISTORY.md).
+model benchmarks, not application validation). The Run-1 benchmark report is in the
+[historical archive](../results/HISTORY.md#historical-archive).
 
 **Protocol version:** v0.1 (draft). First executed runtime: **Run-1 (2026-11-10, task
 002/KIF11)** — `run_002_knockout.R` (enumerate → E1/E2/E4/E6) + `run_002_specificity.R`

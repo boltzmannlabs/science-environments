@@ -97,7 +97,10 @@ model; HDR efficiency never predicted beyond rules + context.
   [PRIDICT2.0 published grouped OOF outcomes](../results/benchmarks/005_PRIDICT2/Run-4_2026-11-12/REPORT.md) ·
   [DeepPrime base fixed test](../results/benchmarks/006_DeepPrime_PE2/Run-4_2026-11-12/REPORT.md) —
   PRIDICT2 grouped-OOF and DeepPrime HEK293T/PE2 fixed-test components; BE4 any-edit
-  efficiency separately. Result record [Run-2](../results/004_variant_correction_precision_repair/Run-2_2026-11-12/REPORT.md);
-  historical Run-2/Run-3 comparisons in [execution_history; archive unavailable](../results/HISTORY.md).
+  efficiency separately. Result record [Run-2](../results/004_variant_correction_precision_repair/Run-2_2026-11-12/REPORT.md).
+  Run-by-run comparison with the published reference:
+  [task benchmark page](../benchmark/004_crispr_variant-correction/README.md#run-history-and-comparison); archived records
+  [Run-2](../execution_history/before_completed_only_20261112T061830Z/benchmark/004_variant-correction/Run-2_2026-11-12/README.md) ·
+  [Run-3](../execution_history/before_completed_only_20261112T061830Z/benchmark/004_variant-correction/Run-3_2026-11-12/README.md).
 - **Gaps:** not allele-specific HBB repair or HDR validation; BE4 labels cannot validate
   BE4max intended purity; unexecuted evaluation slots stay `NOT_EXECUTED`.

@@ -120,8 +120,11 @@ baseline only).
   fresh native inference across six author-defined held-out cohorts with exact-20mer
   four-model training exclusions (23,629 unique contexts); CFD on 1,684 assay-matched
   sites. Result records: [Run-1 (executed workflow)](../results/002_knockout_gene_disruption/Run-1_2026-11-10/run_record_stage1.json) ·
-  [Run-2](../results/002_knockout_gene_disruption/Run-2_2026-11-12/REPORT.md); historical
-  Run-2/Run-3 comparisons in [execution_history; archive unavailable](../results/HISTORY.md).
+  [Run-2](../results/002_knockout_gene_disruption/Run-2_2026-11-12/REPORT.md).
+  Run-by-run comparison with the published reference:
+  [task benchmark page](../benchmark/002_crispr_knockout/README.md#run-history-and-comparison); archived records
+  [Run-2](../execution_history/before_completed_only_20261112T061830Z/benchmark/002_knockout/Run-2_2026-11-12/README.md) ·
+  [Run-3](../execution_history/before_completed_only_20261112T061830Z/benchmark/002_knockout/Run-3_2026-11-12/README.md).
 - **Gaps:** not an original CRISPRon_v0 internal-split or ≤3-mm-exclusion replication;
   RS3 Sequence+Target absent; no knockout-outcome validation for new KIF11/KRAS guides;
   shared component benchmarks are not independent task replications; unexecuted

@@ -14,4 +14,4 @@ No library-level essential-gene detection, enrichment, screen power, or target-d
 
 No wet-lab validation. best_design=null. NEEDS_EXPERIMENTAL_VALIDATION. Passing computational checks is not biological success. Draft design gates were not calibrated/frozen by these benchmarks.
 
-[Task benchmark](../../HISTORY.md) · [Campaign report](../../HISTORY.md)
+[Task benchmark](../../../execution_history/before_completed_only_20261112T061830Z/benchmark/011_library-screen-design/Run-2_2026-11-12/README.md) · [Campaign report](../../../execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/REPORT.md) · [Run history](../../../benchmark/011_crispr_library-screen-design/README.md#run-history-and-comparison)

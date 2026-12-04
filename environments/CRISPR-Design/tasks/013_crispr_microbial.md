@@ -85,8 +85,7 @@ any weighting.
   toxic seed motifs), Rousset 2018 (companion screen), CRISPy-web 3.0 (2025,
   curated-only). "CRISPRi-ML" as a named tool could not be verified — not used.
 - **Executed evidence (local):** MERF author gene/dataset-held-out scores — 642
-  comparisons, median ρ 0.381385 versus paper-rounded 0.396 ([Run-3 comparison,
-  execution_history; archive unavailable](../results/HISTORY.md);
+  comparisons, median ρ 0.381385 versus paper-rounded 0.396 ([run history and comparison](../benchmark/013_crispr_microbial/README.md#run-history-and-comparison);
   result record [Run-2](../results/013_microbial_crispr_design/Run-2_2026-11-12/REPORT.md)).
 - **Gaps:** not fresh bacterial inference or the independent 9-gene assay; the mismatch
   to the paper headline is retained; bacterial CRISPRi depletion cannot validate lacZ

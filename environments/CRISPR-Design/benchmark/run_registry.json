@@ -1,0 +1,1841 @@
+{
+  "schema_version": "1.0",
+  "environment_id": "crispr-design",
+  "purpose": "Explicit linkage of every benchmark execution to its task, configuration, run metadata and results, and of each run to the runs before it. Curated by hand; verified by tests/test_run_traceability.py. Numbers live in benchmark/run_comparison.csv.",
+  "path_conventions": {
+    "in_repo": "Paths are relative to the environment directory unless marked __external__.",
+    "external": "Evidence that stays in the source workspace. Listed with its SHA-256 so the content is identified even where the file is absent; a fresh clone does not contain it.",
+    "run_names": "Run-<number>_<YYYY-MM-DD>. Numbers identify campaigns, not per-task retries: Run-1 (2026-11-10) and Run-2, Run-3, Run-4 (2026-11-12). Moving files does not create a run."
+  },
+  "iteration_contract": [
+    "A run is compared against the published reference and against every earlier run of the same benchmark.",
+    "A value is compared across runs only when the cohort, endpoint and panel definition match; otherwise the cell says 'not reported'.",
+    "Repeated use of the same measured labels is reproducibility evidence, not an independent replication.",
+    "A later run supersedes an earlier one only for the evaluations it actually re-executed; other evidence keeps its original run."
+  ],
+  "runs": [
+    {
+      "run_id": "Run-1_2026-11-10",
+      "number": 1,
+      "date": "2026-11-10",
+      "status": "HISTORICAL",
+      "title": "First execution: knockout workflow and first benchmark",
+      "purpose": "Execute the task-002 knockout workflow end to end on KIF11 and run the first on-target benchmark against a published cohort.",
+      "config_delta_vs_prior": "Not applicable: this is the first run.",
+      "what_ran": "Stage 1 of the knockout workflow (8,421 NGG windows enumerated; 227 coding-valid guides scored on 6 endpoints: RuleSet1, RuleSet3-Sequence-Hsu2013, CRISPRater, CRISPRscan T7-context, CRISPRon, Lindel frameshift) and stage 2 (Bowtie off-target search, CFD, DRAFT gates, R2/R3 ranking; outputs not retained). One benchmark: the Xiang-2021 TRAP12K Day10+dox cohort (n = 11,461) scored with four frozen endpoints and a blind label join.",
+      "evidence": {
+        "workflow_record": "results/002_knockout_gene_disruption/Run-1_2026-11-10/run_record_stage1.json",
+        "workflow_inputs": [
+          "results/002_knockout_gene_disruption/Run-1_2026-11-10/00_inputs/requirement_brief.json",
+          "results/002_knockout_gene_disruption/Run-1_2026-11-10/00_inputs/thresholds.json"
+        ],
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/REPORT_2026-11-10_first-runs.md",
+        "benchmark_readme": "execution_history/before_completed_only_20261112T061830Z/benchmark/001_Xiang2021-clean-evaluation/README.md",
+        "benchmark_metrics": "execution_history/before_completed_only_20261112T061830Z/benchmark/001_Xiang2021-clean-evaluation/benchmark_metrics.json",
+        "benchmark_script": "execution_history/before_completed_only_20261112T061830Z/benchmark/001_Xiang2021-clean-evaluation/WORKFLOW.py",
+        "benchmark_joined_table": "execution_history/before_completed_only_20261112T061830Z/benchmark/001_Xiang2021-clean-evaluation/benchmark_joined_authoritative.csv"
+      },
+      "drawbacks": [
+        "One benchmark only: 1 of 5 pre-registered slots executed, on a single cohort; 12 of 13 tasks had no benchmark (first-runs report, section 5).",
+        "Training exposure was not controlled: CRISPRon was scored on a library in its own training data and RS3 on possibly exposed data; exact training-sequence overlap was not quantified (benchmark README, exposure disclosure).",
+        "nDCG@20 is degenerate at this cohort size: the top 20 of about 11.5k guides is 0.17% of the cohort, and even the replicate arm does not recover it (benchmark README).",
+        "The Day8-versus-Day10 replicate concordance (0.6149) was presented as the assay's upper bound; Run-2 records that it is not a predictor ceiling (first-runs report section 4; Run-2 report section 1).",
+        "A first-pass label misread (GEO read-count columns are QC statistics, not editing rates; |rho| about 0.09 for every endpoint) was corrected to the paper-supplementary total_indel_eff (first-runs report, issue 5).",
+        "Stage-2 workflow outputs (off-target sites, gate log, ranked shortlist, alignments, stage-2 record) were not retained; tests/test_first_run.py passes 3 of 8 checks on the retained record (see src/CONTRACTS.md, artifact retention)."
+      ],
+      "addressed_by": "Run-2_2026-11-12"
+    },
+    {
+      "run_id": "Run-2_2026-11-12",
+      "number": 2,
+      "date": "2026-11-12",
+      "status": "HISTORICAL",
+      "title": "Validated benchmark campaign and per-task example records",
+      "purpose": "Model-specific native evaluations on official splits with training exclusions, a coverage matrix for all 13 modalities, and computational example records for every task.",
+      "config_delta_vs_prior": "Six author-defined held-out Cas9 cohorts with exact-20mer training exclusions across four models replace the single exposed Xiang cohort; a deduplicated panel is reported alongside the source-weighted replay; within-gene rank loss and an explicitly defined nDCG@20 replace the degenerate nDCG. Seven further endpoint families were added (CFD specificity, BE-Hive BE4, PRIDICT2.0, DeepPrime, Cas13 RFcombined, a CRISPRi window component test, author-score replays for diagnostics, plant and microbial) plus example records for all 13 tasks.",
+      "what_ran": "Fresh native inference for RS3 Sequence, CRISPRon v1, CFD2016, BE-Hive BE4, PRIDICT2.0, DeepPrime base and 1,000 Cas13 RFcombined refits; author-score replays for DeepSpCas9, Rule Set 2, EasyDesign, plant and microbial; one geometric component test (CRISPRi TSS window); 13 task example records.",
+      "evidence": {
+        "campaign_dir": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12",
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/REPORT.md",
+        "readme": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/README.md",
+        "workflows_and_validation": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/WORKFLOWS_AND_VALIDATION.md",
+        "coverage_matrix": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/modality_performance_coverage_matrix.csv",
+        "task_status": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/task_execution_status.csv",
+        "integration_validation": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/integration_validation.json",
+        "provenance": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/PROVENANCE.json",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/PROVENANCE.sha256"
+        ],
+        "external_artifact_index": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/EXTERNAL_ARTIFACT_INDEX.json",
+        "cas13_completion_verification": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/cas13_completion_verification.json",
+        "protocols_dir": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/protocols",
+        "scripts_dir": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/scripts",
+        "reports_dir": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports"
+      },
+      "drawbacks": [
+        "Two Cas9 row weightings were reported side by side without a designated primary panel: the source-faithful replay keeps duplicate join keys (27,187 dataset observations) while the deduplicated panel has 26,915 (cas9_source_multiplicity_audit.json; Run-3 protocol names the deduplicated panel as primary).",
+        "Intervals were guide-row bootstraps; gene- or target-clustered uncertainty and paired model differences on identical rows were not computed (cas9_metric_definitions.json).",
+        "Fresh inference, author-score replays, a component-only test and blocked endpoints shared one tree, and superseded variants were stored next to the current authorities: specificity V1 (strict > 0.1%), the Cas13 globally-scaled pilot and the pooled-gene microbial first pass (Run-2 report, reproducibility section).",
+        "In the deduplicated Cas9 table the CRISPRon column is an author-score replay, while the fresh-inference values sit in a separate file (CRISPRon_fresh_external_panel_metrics.csv).",
+        "The diagnostics replay was incomplete: nonnumeric dash tokens were encountered, the edited script was not rerun, and no diagnostic number was accepted (task 010 Run-2 record).",
+        "Each task's benchmark page was a pointer into the shared campaign, without a run-to-run comparison table.",
+        "Fresh inference was executed once; no repeat inference showed that the predictions reproduce."
+      ],
+      "addressed_by": "Run-3_2026-11-12"
+    },
+    {
+      "run_id": "Run-3_2026-11-12",
+      "number": 3,
+      "date": "2026-11-12",
+      "status": "HISTORICAL",
+      "title": "Measured-label metric execution on retained predictions",
+      "purpose": "Re-execute the metrics on Run-2's retained predictions with clustered uncertainty, paired model comparisons and a publication-comparability ledger.",
+      "config_delta_vs_prior": "No new model inference and no new designs. Changes are metric-level: the deduplicated common prediction keys become the primary Cas9 panel; 1,000 percentile resamples with seed 20261112 using gene or target clusters where defined; paired RS3-minus-CRISPRon differences on identical rows; a per-publication comparability ledger; the diagnostics replay completed as a numeric-only author-score replay on common rows. Frozen in protocols/evaluation.json.",
+      "what_ran": "Metric re-execution for 18 correlation rows (Cas9 12, BE-Hive 1, DeepPrime 1, PRIDICT2.0 4), 6 paired Cas9 differences, the CFD specificity panel, the Cas13 refit distribution and 12 diagnostics rows. The first attempt failed at result serialization and was rerun under the same declared protocol.",
+      "evidence": {
+        "campaign_dir": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12",
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/REPORT.md",
+        "readme": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/README.md",
+        "comparability_ledger": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/publication_comparability.csv",
+        "evaluation_protocol": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/protocols/evaluation.json",
+        "task_status": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/task_execution_status.csv",
+        "validation": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/validation.json",
+        "execution_completed": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/execution_completed.json",
+        "input_provenance": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/input_provenance.json",
+        "script": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/scripts/publication_label_benchmark.py",
+        "attempt_1_failure": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/logs/attempt_1_failure.json",
+        "attempt_2_log": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/logs/attempt_2.log",
+        "measured_label_correlations": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/reports/measured_label_correlations.csv",
+        "cas9_paired_differences": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/reports/Cas9_paired_differences.csv",
+        "specificity": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/reports/specificity.json",
+        "cas13_refit_comparison": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/reports/cas13_refit_comparison.json",
+        "diagnostic_metrics": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/reports/diagnostic_metrics.csv",
+        "diagnostic_missingness": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/reports/diagnostic_missingness.csv"
+      },
+      "drawbacks": [
+        "Metrics only: predictions were retained from Run-2, so Run-3 cannot by itself show that the native inference reproduces (Run-3 report, what executed).",
+        "Still a mixed publication: author-score replays (diagnostics, plant, microbial), the component-only CRISPRi test and the blocked epigenetic endpoint shared the registry with fresh-inference results, separated only by status labels.",
+        "Fewer PRIDICT2.0 endpoints were reported than in Run-2 (the unedited fraction was dropped), and Run-2's guide-row intervals were replaced rather than shown alongside.",
+        "Task 010's status changed from Run-2 to Run-3 (incomplete replay to completed numeric replay); a reader of the Run-2 page alone sees the outdated status."
+      ],
+      "addressed_by": "Run-4_2026-11-12"
+    },
+    {
+      "run_id": "Run-4_2026-11-12",
+      "number": 4,
+      "date": "2026-11-12",
+      "status": "ACTIVE",
+      "title": "Completed-only publication with fresh native inference retries",
+      "purpose": "Publish only completed native-model/endpoint evaluations, and show by repeat inference that the published predictions reproduce.",
+      "config_delta_vs_prior": "No scientific change: the same features, weights, splits and seeds, with only the output root redirected (retry scope record). Five models were re-inferred natively (RS3 Sequence, BE-Hive BE4, PRIDICT2.0, DeepPrime, CFD2016) and their predictions verified identical to Run-2 at saved precision; CRISPRon v1 and RFcombined were retained from their completed native runs. Only completed evaluations entered the active registry; the Run-1 to Run-3 evidence was moved out of it.",
+      "what_ran": "Five fresh native inference retries, all exit code 0; metric files regenerated; 48 copied artifacts bound by SHA-256. Attempts to complete the CRISPRi/a model (environment created; full hg19/K562 chromatin inputs unavailable) and the CRISPRoff endpoint (series metadata retrieval failed) were not admitted.",
+      "evidence": {
+        "results_dir": "results/benchmarks",
+        "readme": "results/benchmarks/README.md",
+        "provenance": [
+          "results/benchmarks/PROVENANCE.json",
+          "results/benchmarks/PROVENANCE.sha256"
+        ],
+        "completed_ledger": [
+          "benchmark/completed_benchmarks.json",
+          "benchmark/completed_benchmarks.csv"
+        ]
+      },
+      "drawbacks": [
+        "Five tasks have no completed evaluation in the active registry: 007, 008, 010, 012 and 013. Their latest evidence is Run-2 or Run-3 and is not native inference, or is blocked.",
+        "CRISPRon v1 and RFcombined were not re-inferred in this run; their Run-4 packages carry the earlier native execution.",
+        "Reruns use the same measured labels: this is reproducibility evidence, not an independent replication.",
+        "The Run-4 reports state scope and limits but not the earlier runs or why they were replaced; the lineage is recorded in the run registry."
+      ],
+      "addressed_by": null
+    }
+  ],
+  "executions": [
+    {
+      "execution_id": "run1-xiang2021",
+      "run_id": "Run-1_2026-11-10",
+      "benchmark": "run1_xiang2021",
+      "area": "Cas9",
+      "title": "Xiang-2021 clean-cohort on-target evaluation",
+      "evidence_class": "FROZEN_LOCAL_ENDPOINTS",
+      "publication_status": "HISTORICAL",
+      "tasks": [
+        "002"
+      ],
+      "publication": "Xiang et al. 2021, Nat Commun 12:3238",
+      "configuration": {
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/001_Xiang2021-clean-evaluation/README.md"
+        ]
+      },
+      "run_metadata": {
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/001_Xiang2021-clean-evaluation/README.md"
+        ]
+      },
+      "results": {
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/001_Xiang2021-clean-evaluation/README.md",
+        "metrics": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/001_Xiang2021-clean-evaluation/benchmark_metrics.json"
+        ],
+        "table": "execution_history/before_completed_only_20261112T061830Z/benchmark/001_Xiang2021-clean-evaluation/benchmark_joined_authoritative.csv"
+      },
+      "script": "execution_history/before_completed_only_20261112T061830Z/benchmark/001_Xiang2021-clean-evaluation/WORKFLOW.py",
+      "superseded_by": "Run-2_2026-11-12",
+      "note": "Single exposed cohort; historical. Training exposure and treated-label conditions limit its independence.",
+      "kind": "benchmark"
+    },
+    {
+      "execution_id": "run1-workflow-002",
+      "run_id": "Run-1_2026-11-10",
+      "benchmark": "run1_workflow_002",
+      "area": "Knockout workflow",
+      "kind": "workflow",
+      "title": "Task 002 knockout workflow, stage 1 (KIF11)",
+      "evidence_class": "EXECUTED_WORKFLOW_STAGE_1",
+      "publication_status": "HISTORICAL",
+      "tasks": [
+        "002"
+      ],
+      "configuration": {
+        "files": [
+          "results/002_knockout_gene_disruption/Run-1_2026-11-10/00_inputs/requirement_brief.json",
+          "results/002_knockout_gene_disruption/Run-1_2026-11-10/00_inputs/thresholds.json"
+        ]
+      },
+      "run_metadata": {
+        "files": [
+          "results/002_knockout_gene_disruption/Run-1_2026-11-10/run_record_stage1.json"
+        ]
+      },
+      "results": {
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/REPORT_2026-11-10_first-runs.md",
+        "metrics": []
+      },
+      "script": "src/run_002_knockout.R",
+      "note": "Stage-2 outputs (src/run_002_specificity.R) were not retained; see src/CONTRACTS.md."
+    },
+    {
+      "execution_id": "run2-cas9",
+      "run_id": "Run-2_2026-11-12",
+      "benchmark": "cas9",
+      "area": "Cas9",
+      "title": "Cas9 activity: exact source-weighted replay and deduplicated panel",
+      "evidence_class": "FRESH_INFERENCE; AUTHOR_SCORE_REPLAY comparators",
+      "publication_status": "HISTORICAL",
+      "tasks": [
+        "001",
+        "002",
+        "011"
+      ],
+      "publication": "DeWeirdt et al. 2022, Nat Commun 13:5255 (PMC9448816); CRISPRon comparator Xiang et al. 2021 (PMC8163799)",
+      "configuration": {
+        "definition": "benchmark/002_crispr_knockout/README.md#evaluation-001",
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/protocols/cas9_RS3.json",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/protocols/cas9_exact_source_replay.json",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/protocols/cas9_metric_definitions.json",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/protocols/RS3_inference_identity.json",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/protocols/CRISPRon_external_panel.json"
+        ]
+      },
+      "run_metadata": {
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/task_execution_status.csv",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/integration_validation.json",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/cas9_reproduction_validation.json",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/cas9_source_replay_status.json",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/cas9_source_multiplicity_audit.json"
+        ]
+      },
+      "results": {
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/REPORT.md",
+        "metrics": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/cas9_exact_published_protocol_metrics.csv",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/cas9_RS3_protocol_metrics.csv",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/CRISPRon_fresh_external_panel_metrics.csv",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/cas9_exact_source_within_gene_rank_loss.csv"
+        ]
+      },
+      "scripts": [
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/scripts/freeze_cas9_cohorts.py",
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/scripts/rs3_fresh_inference.py",
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/scripts/verify_fresh_crispron.py",
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/scripts/evaluate_cas9_protocol.py",
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/scripts/reproduce_exact_RS3_metric_protocol.py"
+      ],
+      "superseded_by": "Run-4_2026-11-12",
+      "note": "Both row weightings are recorded; Run-3 and Run-4 use the deduplicated panel.",
+      "kind": "benchmark"
+    },
+    {
+      "execution_id": "run2-specificity-v1",
+      "run_id": "Run-2_2026-11-12",
+      "benchmark": "specificity_cfd",
+      "area": "Specificity",
+      "title": "CFD2016 assayed-site panel, definition V1 (strict > 0.1%)",
+      "evidence_class": "FRESH_INFERENCE",
+      "publication_status": "SUPERSEDED",
+      "tasks": [
+        "002",
+        "003"
+      ],
+      "publication": "Cameron et al. 2017, Nat Methods (PMID 28459459); curated data CRISPRoffT",
+      "configuration": {
+        "definition": "benchmark/003_crispr_therapeutic-in-vivo/README.md#evaluation-003",
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/protocols/specificity_CFD.json"
+        ]
+      },
+      "run_metadata": {
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/specificity_benchmark.json"
+        ]
+      },
+      "results": {
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/REPORT.md",
+        "metrics": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/specificity_benchmark.json"
+        ]
+      },
+      "scripts": [
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/scripts/freeze_specificity_cohort.py",
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/scripts/score_CFD.R"
+      ],
+      "superseded_by": "run2-specificity-v2",
+      "note": "Superseded inside Run-2 by the source-concordant definition; retained as a sensitivity record only.",
+      "kind": "benchmark"
+    },
+    {
+      "execution_id": "run2-specificity-v2",
+      "run_id": "Run-2_2026-11-12",
+      "benchmark": "specificity_cfd",
+      "area": "Specificity",
+      "title": "CFD2016 assayed-site panel, definition V2 (>= 0.1%, bulges excluded)",
+      "evidence_class": "FRESH_INFERENCE",
+      "publication_status": "HISTORICAL",
+      "tasks": [
+        "002",
+        "003"
+      ],
+      "publication": "Cameron et al. 2017, Nat Methods (PMID 28459459); curated data CRISPRoffT",
+      "configuration": {
+        "definition": "benchmark/003_crispr_therapeutic-in-vivo/README.md#evaluation-003",
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/protocols/specificity_CFD_v2.json",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/protocols/specificity_data_identity.json"
+        ]
+      },
+      "run_metadata": {
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/specificity_benchmark_source_concordant.json"
+        ]
+      },
+      "results": {
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/REPORT.md",
+        "metrics": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/specificity_benchmark_source_concordant.json",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/specificity_v2_per_guide_recall_at_K.csv"
+        ]
+      },
+      "scripts": [
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/scripts/evaluate_specificity.py",
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/scripts/correct_specificity_source_scope.py"
+      ],
+      "superseded_by": "Run-4_2026-11-12",
+      "note": "Definition carried forward unchanged into Run-3 and Run-4.",
+      "kind": "benchmark"
+    },
+    {
+      "execution_id": "run2-be-hive",
+      "run_id": "Run-2_2026-11-12",
+      "benchmark": "be_hive",
+      "area": "Base editing",
+      "title": "BE-Hive BE4 external-library any-edit efficiency",
+      "evidence_class": "FRESH_INFERENCE",
+      "publication_status": "HISTORICAL",
+      "tasks": [
+        "004",
+        "005"
+      ],
+      "publication": "Arbab et al. 2020, Cell 182:463 (PMC7384975)",
+      "configuration": {
+        "definition": "benchmark/005_crispr_base-editing/README.md#evaluation-004",
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/protocols/BEHive_external_BE4.json",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/protocols/BEHive_model_identity.json"
+        ]
+      },
+      "run_metadata": {
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/BEHive_external_efficiency_metrics.json"
+        ]
+      },
+      "results": {
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/REPORT.md",
+        "metrics": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/BEHive_external_efficiency_metrics.json"
+        ]
+      },
+      "scripts": [
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/scripts/score_BEHive_legacy.py",
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/scripts/freeze_BEHive_external.py"
+      ],
+      "superseded_by": "Run-4_2026-11-12",
+      "note": "Weak transfer retained; not intended-edit purity and not BE4max.",
+      "kind": "benchmark"
+    },
+    {
+      "execution_id": "run2-pridict2",
+      "run_id": "Run-2_2026-11-12",
+      "benchmark": "pe_pridict2",
+      "area": "Prime editing",
+      "title": "PRIDICT2.0 grouped out-of-fold outcomes",
+      "evidence_class": "FRESH_INFERENCE",
+      "publication_status": "HISTORICAL",
+      "tasks": [
+        "004",
+        "006"
+      ],
+      "publication": "Mathis et al., Nat Biotechnol 2024 (PMC7617539)",
+      "configuration": {
+        "definition": "benchmark/006_crispr_prime-editing/README.md#evaluation-005",
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/protocols/PRIDICT2_evaluation.json",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/protocols/PRIDICT2_fold_identity.json",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/protocols/PRIDICT2_official_split_workbook_identity.json"
+        ]
+      },
+      "run_metadata": {
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/PRIDICT2_status.json",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/PRIDICT2_original_split_and_score_concordance.json"
+        ]
+      },
+      "results": {
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/REPORT.md",
+        "metrics": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/PRIDICT2_measured_label_OOF_metrics.csv",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/PRIDICT2_target_cluster_confidence_intervals.csv"
+        ]
+      },
+      "scripts": [
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/scripts/evaluate_PRIDICT2_OOF.py",
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/scripts/freeze_PRIDICT2_folds.py",
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/scripts/verify_PRIDICT2_published_split_fidelity.py"
+      ],
+      "superseded_by": "Run-4_2026-11-12",
+      "note": "Full pretraining overlap remains unaudited; the unintended endpoint is not purity.",
+      "kind": "benchmark"
+    },
+    {
+      "execution_id": "run2-deepprime",
+      "run_id": "Run-2_2026-11-12",
+      "benchmark": "pe_deepprime",
+      "area": "Prime editing",
+      "title": "DeepPrime base, official HEK293T/PE2 fixed test",
+      "evidence_class": "FRESH_INFERENCE",
+      "publication_status": "HISTORICAL",
+      "tasks": [
+        "004",
+        "006"
+      ],
+      "publication": "Yu et al. 2023, Cell 186:2256 (github.com/hkimlab/DeepPrime)",
+      "configuration": {
+        "definition": "benchmark/006_crispr_prime-editing/README.md#evaluation-006",
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/protocols/DeepPrime_base_heldout.json",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/protocols/DeepPrime_inference_identity.json"
+        ]
+      },
+      "run_metadata": {
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/DeepPrime_base_heldout_metrics.json"
+        ]
+      },
+      "results": {
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/REPORT.md",
+        "metrics": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/DeepPrime_base_heldout_metrics.json"
+        ]
+      },
+      "scripts": [
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/scripts/evaluate_DeepPrime_test.py",
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/scripts/freeze_DeepPrime_heldout.py"
+      ],
+      "superseded_by": "Run-4_2026-11-12",
+      "note": "One matched editor/cell/scaffold condition only.",
+      "kind": "benchmark"
+    },
+    {
+      "execution_id": "run2-cas13-pilot",
+      "run_id": "Run-2_2026-11-12",
+      "benchmark": "cas13_rfcombined",
+      "area": "Cas13",
+      "title": "Cas13 RFcombined repeated hold-out, initial pilot",
+      "evidence_class": "NATIVE_REFITS",
+      "publication_status": "REJECTED",
+      "tasks": [
+        "009"
+      ],
+      "publication": "Wessels et al. 2020, Nat Biotechnol 38:1342 (PMC7294996)",
+      "configuration": {
+        "definition": "benchmark/009_crispr_rna-targeting-cas13/README.md#evaluation-007",
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/protocols/cas13_rejected_pilot.json"
+        ]
+      },
+      "run_metadata": {
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/protocols/cas13_rejected_pilot.json"
+        ]
+      },
+      "results": {
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/REPORT.md",
+        "metrics": []
+      },
+      "note": "Rejected, not validation: global instead of per-training-split scaling and an arbitrary seed schedule. Outputs stay outside the repository and must not be pooled with the corrected run.",
+      "kind": "benchmark"
+    },
+    {
+      "execution_id": "run2-cas13",
+      "run_id": "Run-2_2026-11-12",
+      "benchmark": "cas13_rfcombined",
+      "area": "Cas13",
+      "title": "Cas13 RFcombined: 1,000 corrected refits and leave-screen-out",
+      "evidence_class": "NATIVE_REFITS",
+      "publication_status": "HISTORICAL",
+      "tasks": [
+        "009"
+      ],
+      "publication": "Wessels et al. 2020, Nat Biotechnol 38:1342 (PMC7294996)",
+      "configuration": {
+        "definition": "benchmark/009_crispr_rna-targeting-cas13/README.md#evaluation-007",
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/protocols/cas13_RFcombined.json",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/protocols/cas13_recovered_seed_schedule.csv",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/protocols/cas13_feature_preprocessing.rds"
+        ]
+      },
+      "run_metadata": {
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/cas13_completion_verification.json",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/cas13_RFcombined_verified_summary.json"
+        ]
+      },
+      "results": {
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/REPORT.md",
+        "metrics": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/cas13_RFcombined_1000_resampling_metrics.csv",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/cas13_RFcombined_leave_screen_out.csv",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/cas13_author_metric_reference.json"
+        ]
+      },
+      "scripts": [
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/scripts/cas13_full_reproduction.R",
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/scripts/audit_cas13_source_correction.py"
+      ],
+      "superseded_by": "Run-4_2026-11-12",
+      "note": "Qualified reimplementation of the paper's 2000-tree/mtry-12 settings, not an exact replay of every code variant.",
+      "kind": "benchmark"
+    },
+    {
+      "execution_id": "run2-crispri-window",
+      "run_id": "Run-2_2026-11-12",
+      "benchmark": "crispri_window",
+      "area": "CRISPRi",
+      "title": "CRISPRi fixed TSS-window component test",
+      "evidence_class": "COMPONENT_ONLY",
+      "publication_status": "COMPONENT_ONLY",
+      "tasks": [
+        "007"
+      ],
+      "publication": "Horlbeck et al. 2016, eLife 5:e19760 (PMC5094855)",
+      "configuration": {
+        "definition": "benchmark/007_crispr_regulation/README.md#evaluation-007-window",
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/protocols/CRISPRi_window_component.json",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/protocols/CRISPRi_recovered_split_schema.json"
+        ]
+      },
+      "run_metadata": {
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/CRISPRi_component_phenotype_metrics.json"
+        ]
+      },
+      "results": {
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/REPORT.md",
+        "metrics": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/CRISPRi_component_phenotype_metrics.json"
+        ]
+      },
+      "scripts": [
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/scripts/evaluate_CRISPRi_window_component.py",
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/scripts/recover_crispria_original_splits.py"
+      ],
+      "note": "A geometric window gate, not the learned 808-feature CRISPRi model and not CRISPRa. No Run-4 entry: the model-setup attempt was not admitted.",
+      "kind": "benchmark"
+    },
+    {
+      "execution_id": "run2-diagnostics",
+      "run_id": "Run-2_2026-11-12",
+      "benchmark": "diagnostics_easydesign",
+      "area": "Diagnostics",
+      "title": "EasyDesign numeric-score replay (incomplete)",
+      "evidence_class": "AUTHOR_SCORE_REPLAY",
+      "publication_status": "INCOMPLETE",
+      "tasks": [
+        "010"
+      ],
+      "publication": "Huang et al. 2024, iMeta (PMC11316927)",
+      "configuration": {
+        "definition": "benchmark/010_crispr_diagnostics/README.md#evaluation-010",
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/manifests/diagnostic_epigenetic_data_manifest.json"
+        ]
+      },
+      "run_metadata": {
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/010_diagnostics/Run-2_2026-11-12/README.md"
+        ]
+      },
+      "results": {
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/010_diagnostics/Run-2_2026-11-12/README.md",
+        "metrics": []
+      },
+      "scripts": [
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/scripts/replay_diagnostic_numeric_metrics.py"
+      ],
+      "superseded_by": "run3-diagnostics",
+      "note": "No number accepted: nonnumeric dash tokens; the edited script was not rerun.",
+      "kind": "benchmark"
+    },
+    {
+      "execution_id": "run2-plant",
+      "run_id": "Run-2_2026-11-12",
+      "benchmark": "plant_assay",
+      "area": "Plant",
+      "title": "N. benthamiana assay-matched author-score replay",
+      "evidence_class": "AUTHOR_SCORE_REPLAY",
+      "publication_status": "AUTHOR_SCORE_REPLAY",
+      "tasks": [
+        "012"
+      ],
+      "publication": "doi:10.1007/s00299-026-03820-x",
+      "configuration": {
+        "definition": "benchmark/012_crispr_plant-editing/README.md#evaluation-012",
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/protocols/plant_metric_replay.json"
+        ]
+      },
+      "run_metadata": {
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/plant_validation_status.json"
+        ]
+      },
+      "results": {
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/REPORT.md",
+        "metrics": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/plant_assay_matched_score_replay.csv"
+        ]
+      },
+      "scripts": [
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/scripts/replay_plant_assay_metrics.py"
+      ],
+      "note": "Retained unchanged in Run-3. Not fresh inference; the task stays inactive.",
+      "kind": "benchmark"
+    },
+    {
+      "execution_id": "run2-microbial-pooled",
+      "run_id": "Run-2_2026-11-12",
+      "benchmark": "microbial_merf",
+      "area": "Microbial",
+      "title": "MERF bacterial CRISPRi replay, pooled-gene first pass",
+      "evidence_class": "AUTHOR_SCORE_REPLAY",
+      "publication_status": "SUPERSEDED",
+      "tasks": [
+        "013"
+      ],
+      "publication": "Yu et al. 2024, Genome Biol (PMC10782694)",
+      "configuration": {
+        "definition": "benchmark/013_crispr_microbial/README.md#evaluation-013",
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/bacterial_metric_replay.json"
+        ]
+      },
+      "run_metadata": {
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/bacterial_metric_replay.json"
+        ]
+      },
+      "results": {
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/REPORT.md",
+        "metrics": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/bacterial_metric_replay.json"
+        ]
+      },
+      "scripts": [
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/scripts/replay_bacterial_gene_CV_metrics.py"
+      ],
+      "superseded_by": "run2-microbial",
+      "note": "Retained as a sensitivity record; not the published endpoint aggregation.",
+      "kind": "benchmark"
+    },
+    {
+      "execution_id": "run2-microbial",
+      "run_id": "Run-2_2026-11-12",
+      "benchmark": "microbial_merf",
+      "area": "Microbial",
+      "title": "MERF bacterial CRISPRi replay, source-faithful gene-by-dataset aggregation",
+      "evidence_class": "AUTHOR_SCORE_REPLAY",
+      "publication_status": "AUTHOR_SCORE_REPLAY",
+      "tasks": [
+        "013"
+      ],
+      "publication": "Yu et al. 2024, Genome Biol (PMC10782694)",
+      "configuration": {
+        "definition": "benchmark/013_crispr_microbial/README.md#evaluation-013",
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/bacterial_source_faithful_replay.json"
+        ]
+      },
+      "run_metadata": {
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/bacterial_source_faithful_replay.json"
+        ]
+      },
+      "results": {
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/REPORT.md",
+        "metrics": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/bacterial_source_faithful_gene_dataset_metrics.csv",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/bacterial_source_faithful_replay.json"
+        ]
+      },
+      "scripts": [
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/scripts/replay_bacterial_source_aggregation.py"
+      ],
+      "note": "Retained unchanged in Run-3. Difference to the paper's rounded median remains unresolved.",
+      "kind": "benchmark"
+    },
+    {
+      "execution_id": "run2-epigenome",
+      "run_id": "Run-2_2026-11-12",
+      "benchmark": "epigenome",
+      "area": "Epigenome",
+      "title": "CRISPRoff durable-silencing endpoint",
+      "evidence_class": "NONE",
+      "publication_status": "BLOCKED",
+      "tasks": [
+        "008"
+      ],
+      "publication": "Nunez et al. 2021, Cell 184:2503 (PMC8376083; GSE168012)",
+      "configuration": {
+        "definition": "benchmark/008_crispr_epigenome-editing/README.md#evaluation-008",
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/manifests/diagnostic_epigenetic_data_manifest.json"
+        ]
+      },
+      "run_metadata": {
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/008_epigenome-editing/Run-2_2026-11-12/README.md"
+        ]
+      },
+      "results": {
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/008_epigenome-editing/Run-2_2026-11-12/README.md",
+        "metrics": []
+      },
+      "scripts": [
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/scripts/resolve_remaining_data_gaps.py"
+      ],
+      "note": "Blocked in Run-2, Run-3 and Run-4: functional methylation/durable-repression labels and a matched predictor adapter are missing.",
+      "kind": "benchmark"
+    },
+    {
+      "execution_id": "run3-measured-labels",
+      "run_id": "Run-3_2026-11-12",
+      "benchmark": "measured_label_metrics",
+      "area": "Cas9; Base editing; Prime editing",
+      "title": "Measured-label metric execution on retained predictions",
+      "evidence_class": "METRIC_EXECUTION",
+      "publication_status": "HISTORICAL",
+      "tasks": [
+        "001",
+        "002",
+        "011",
+        "004",
+        "005",
+        "006"
+      ],
+      "publication": "see comparability ledger",
+      "configuration": {
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/protocols/evaluation.json",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/publication_comparability.csv"
+        ]
+      },
+      "run_metadata": {
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/execution_completed.json",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/validation.json",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/input_provenance.json",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/logs/attempt_1_failure.json"
+        ]
+      },
+      "results": {
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/REPORT.md",
+        "metrics": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/reports/measured_label_correlations.csv",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/reports/Cas9_paired_differences.csv"
+        ]
+      },
+      "script": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/scripts/publication_label_benchmark.py",
+      "superseded_by": "Run-4_2026-11-12",
+      "note": "No new inference. All 18 Run-4 correlation rows equal the Run-3 rows exactly.",
+      "kind": "benchmark"
+    },
+    {
+      "execution_id": "run3-specificity",
+      "run_id": "Run-3_2026-11-12",
+      "benchmark": "specificity_cfd",
+      "area": "Specificity",
+      "title": "CFD2016 panel: cluster interval recomputed",
+      "evidence_class": "METRIC_EXECUTION",
+      "publication_status": "HISTORICAL",
+      "tasks": [
+        "002",
+        "003"
+      ],
+      "publication": "Cameron et al. 2017, Nat Methods (PMID 28459459)",
+      "configuration": {
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/protocols/evaluation.json"
+        ]
+      },
+      "run_metadata": {
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/validation.json"
+        ]
+      },
+      "results": {
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/REPORT.md",
+        "metrics": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/reports/specificity.json"
+        ]
+      },
+      "script": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/scripts/publication_label_benchmark.py",
+      "superseded_by": "Run-4_2026-11-12",
+      "kind": "benchmark"
+    },
+    {
+      "execution_id": "run3-cas13",
+      "run_id": "Run-3_2026-11-12",
+      "benchmark": "cas13_rfcombined",
+      "area": "Cas13",
+      "title": "Cas13 refit distribution recomputed",
+      "evidence_class": "METRIC_EXECUTION",
+      "publication_status": "HISTORICAL",
+      "tasks": [
+        "009"
+      ],
+      "publication": "Wessels et al. 2020, Nat Biotechnol 38:1342 (PMC7294996)",
+      "configuration": {
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/protocols/evaluation.json"
+        ]
+      },
+      "run_metadata": {
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/validation.json"
+        ]
+      },
+      "results": {
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/REPORT.md",
+        "metrics": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/reports/cas13_refit_comparison.json"
+        ]
+      },
+      "script": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/scripts/publication_label_benchmark.py",
+      "superseded_by": "Run-4_2026-11-12",
+      "kind": "benchmark"
+    },
+    {
+      "execution_id": "run3-diagnostics",
+      "run_id": "Run-3_2026-11-12",
+      "benchmark": "diagnostics_easydesign",
+      "area": "Diagnostics",
+      "title": "EasyDesign numeric author-score replay on common rows",
+      "evidence_class": "AUTHOR_NUMERIC_SCORE_REPLAY",
+      "publication_status": "AUTHOR_SCORE_REPLAY",
+      "tasks": [
+        "010"
+      ],
+      "publication": "Huang et al. 2024, iMeta (PMC11316927)",
+      "configuration": {
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/protocols/diagnostic_review_limits.json",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/data/diagnostic_numeric_inputs_only.csv"
+        ]
+      },
+      "run_metadata": {
+        "files": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/reports/diagnostic_missingness.csv",
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/validation.json"
+        ]
+      },
+      "results": {
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/REPORT.md",
+        "metrics": [
+          "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/reports/diagnostic_metrics.csv"
+        ]
+      },
+      "script": "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/scripts/publication_label_benchmark.py",
+      "note": "Numeric author scores only; no sequence columns loaded, no inference. Not in the completed-only registry.",
+      "kind": "benchmark"
+    },
+    {
+      "execution_id": "run4-RS3_Sequence",
+      "run_id": "Run-4_2026-11-12",
+      "benchmark": "cas9",
+      "title": "RS3 Sequence held-out activity",
+      "evidence_class": "FRESH_INFERENCE_VERIFIED",
+      "publication_status": "ACTIVE_COMPLETED",
+      "tasks": [
+        "001",
+        "002",
+        "011"
+      ],
+      "publication": "https://europepmc.org/articles/PMC9448816",
+      "benchmark_id": "001",
+      "configuration": {
+        "definition": "benchmark/002_crispr_knockout/README.md#evaluation-001",
+        "files": [
+          "results/benchmarks/001_RS3_Sequence/Run-4_2026-11-12/source_cohort_protocol.json",
+          "results/benchmarks/001_RS3_Sequence/Run-4_2026-11-12/source_replay_protocol.json",
+          "results/benchmarks/001_RS3_Sequence/Run-4_2026-11-12/model_identity.json"
+        ]
+      },
+      "run_metadata": {
+        "benchmark_record": "results/benchmarks/001_RS3_Sequence/Run-4_2026-11-12/benchmark_record.json",
+        "execution_log": "results/benchmarks/001_RS3_Sequence/Run-4_2026-11-12/execution.log",
+        "files": [
+          "results/benchmarks/001_RS3_Sequence/Run-4_2026-11-12/execution.json"
+        ],
+        "external_files": [
+          "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/06_completed_benchmark_retry/Run_20261112T060348Z/reports/fresh_native_verification.json"
+        ]
+      },
+      "results": {
+        "report": "results/benchmarks/001_RS3_Sequence/Run-4_2026-11-12/REPORT.md",
+        "metrics": [
+          "results/benchmarks/001_RS3_Sequence/Run-4_2026-11-12/metrics.csv"
+        ],
+        "predictions": "results/benchmarks/001_RS3_Sequence/Run-4_2026-11-12/predictions.csv"
+      },
+      "script": "scripts/benchmarks/001_RS3_Sequence/inference.py",
+      "prior_runs": [
+        {
+          "run_id": "Run-3_2026-11-12",
+          "relation": "metrics recomputed on Run-2 predictions; Run-4 value and interval are identical"
+        },
+        {
+          "run_id": "Run-2_2026-11-12",
+          "relation": "fresh inference repeated in Run-4 and verified identical"
+        }
+      ],
+      "scientific_limits": "RS3 Sequence only, not Sequence+Target. Gene-cluster intervals for genomewide cohorts, guide-row intervals otherwise. Original source duplicate-row weighting is a separate retained reproduction, not extra independent observations.",
+      "kind": "benchmark"
+    },
+    {
+      "execution_id": "run4-CRISPRon",
+      "run_id": "Run-4_2026-11-12",
+      "benchmark": "cas9",
+      "title": "CRISPRon v1 external activity",
+      "evidence_class": "RETAINED_NATIVE_RUN",
+      "publication_status": "ACTIVE_COMPLETED",
+      "tasks": [
+        "001",
+        "002",
+        "011"
+      ],
+      "publication": "https://europepmc.org/articles/PMC8163799 ; comparator protocol https://europepmc.org/articles/PMC9448816",
+      "benchmark_id": "002",
+      "configuration": {
+        "definition": "benchmark/002_crispr_knockout/README.md#evaluation-002",
+        "files": [
+          "results/benchmarks/002_CRISPRon/Run-4_2026-11-12/protocol.json"
+        ]
+      },
+      "run_metadata": {
+        "benchmark_record": "results/benchmarks/002_CRISPRon/Run-4_2026-11-12/benchmark_record.json",
+        "execution_log": "results/benchmarks/002_CRISPRon/Run-4_2026-11-12/execution.log",
+        "files": [],
+        "external_files": []
+      },
+      "results": {
+        "report": "results/benchmarks/002_CRISPRon/Run-4_2026-11-12/REPORT.md",
+        "metrics": [
+          "results/benchmarks/002_CRISPRon/Run-4_2026-11-12/metrics.csv",
+          "results/benchmarks/002_CRISPRon/Run-4_2026-11-12/paired_Cas9_comparison.csv",
+          "results/benchmarks/002_CRISPRon/Run-4_2026-11-12/prior_metrics.csv"
+        ],
+        "predictions": "results/benchmarks/002_CRISPRon/Run-4_2026-11-12/predictions.csv"
+      },
+      "script": null,
+      "prior_runs": [
+        {
+          "run_id": "Run-3_2026-11-12",
+          "relation": "metrics recomputed on Run-2 predictions; Run-4 value and interval are identical"
+        },
+        {
+          "run_id": "Run-2_2026-11-12",
+          "relation": "native execution retained from Run-2; not re-inferred"
+        }
+      ],
+      "scientific_limits": "This is the RS3 comparative held-out protocol, not CRISPRon_v0 internal0.80 reproduction or its different<=3mm training-exclusion procedure. No cross-assay universal superiority claim.",
+      "kind": "benchmark"
+    },
+    {
+      "execution_id": "run4-CFD2016",
+      "run_id": "Run-4_2026-11-12",
+      "benchmark": "specificity_cfd",
+      "title": "CFD2016 experimentally assayed specificity",
+      "evidence_class": "FRESH_INFERENCE_VERIFIED",
+      "publication_status": "ACTIVE_COMPLETED",
+      "tasks": [
+        "002",
+        "003"
+      ],
+      "publication": "Study PMID28459459; curated data https://ccsm.uth.edu/CRISPRoffT/",
+      "benchmark_id": "003",
+      "configuration": {
+        "definition": "benchmark/003_crispr_therapeutic-in-vivo/README.md#evaluation-003",
+        "files": [
+          "results/benchmarks/003_CFD2016/Run-4_2026-11-12/protocol.json"
+        ]
+      },
+      "run_metadata": {
+        "benchmark_record": "results/benchmarks/003_CFD2016/Run-4_2026-11-12/benchmark_record.json",
+        "execution_log": "results/benchmarks/003_CFD2016/Run-4_2026-11-12/execution.log",
+        "files": [
+          "results/benchmarks/003_CFD2016/Run-4_2026-11-12/execution.json"
+        ],
+        "external_files": [
+          "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/06_completed_benchmark_retry/Run_20261112T060348Z/reports/fresh_native_verification.json"
+        ]
+      },
+      "results": {
+        "report": "results/benchmarks/003_CFD2016/Run-4_2026-11-12/REPORT.md",
+        "metrics": [
+          "results/benchmarks/003_CFD2016/Run-4_2026-11-12/metrics.json",
+          "results/benchmarks/003_CFD2016/Run-4_2026-11-12/recall_at_K.csv"
+        ],
+        "predictions": "results/benchmarks/003_CFD2016/Run-4_2026-11-12/predictions.csv"
+      },
+      "script": "scripts/benchmarks/003_CFD2016/inference.R",
+      "prior_runs": [
+        {
+          "run_id": "Run-3_2026-11-12",
+          "relation": "metrics recomputed on Run-2 predictions; Run-4 value and interval are identical"
+        },
+        {
+          "run_id": "Run-2_2026-11-12",
+          "relation": "fresh inference repeated in Run-4 and verified identical"
+        }
+      ],
+      "scientific_limits": "Negatives mean below the assay threshold in this condition, not universal noncleavage. Nominal0.1%AmpliSeq sensitivity, no individual-site read-depthLoD. Recall@500saturates due to panel exhaustion and is not genomewide recall. No variant/haplotype/SV evaluation.",
+      "kind": "benchmark"
+    },
+    {
+      "execution_id": "run4-BEHive_BE4",
+      "run_id": "Run-4_2026-11-12",
+      "benchmark": "be_hive",
+      "title": "BE-Hive BE4 any-edit efficiency",
+      "evidence_class": "FRESH_INFERENCE_VERIFIED",
+      "publication_status": "ACTIVE_COMPLETED",
+      "tasks": [
+        "004",
+        "005"
+      ],
+      "publication": "https://europepmc.org/articles/PMC7384975",
+      "benchmark_id": "004",
+      "configuration": {
+        "definition": "benchmark/005_crispr_base-editing/README.md#evaluation-004",
+        "files": [
+          "results/benchmarks/004_BEHive_BE4/Run-4_2026-11-12/protocol.json",
+          "results/benchmarks/004_BEHive_BE4/Run-4_2026-11-12/model_identity.json",
+          "results/benchmarks/004_BEHive_BE4/Run-4_2026-11-12/fresh_metric.json"
+        ]
+      },
+      "run_metadata": {
+        "benchmark_record": "results/benchmarks/004_BEHive_BE4/Run-4_2026-11-12/benchmark_record.json",
+        "execution_log": "results/benchmarks/004_BEHive_BE4/Run-4_2026-11-12/execution.log",
+        "files": [
+          "results/benchmarks/004_BEHive_BE4/Run-4_2026-11-12/execution.json"
+        ],
+        "external_files": [
+          "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/06_completed_benchmark_retry/Run_20261112T060348Z/reports/fresh_native_verification.json"
+        ]
+      },
+      "results": {
+        "report": "results/benchmarks/004_BEHive_BE4/Run-4_2026-11-12/REPORT.md",
+        "metrics": [
+          "results/benchmarks/004_BEHive_BE4/Run-4_2026-11-12/metrics.csv"
+        ],
+        "predictions": "results/benchmarks/004_BEHive_BE4/Run-4_2026-11-12/predictions.csv"
+      },
+      "script": "scripts/benchmarks/004_BEHive_BE4/inference.py",
+      "prior_runs": [
+        {
+          "run_id": "Run-3_2026-11-12",
+          "relation": "metrics recomputed on Run-2 predictions; Run-4 value and interval are identical"
+        },
+        {
+          "run_id": "Run-2_2026-11-12",
+          "relation": "fresh inference repeated in Run-4 and verified identical"
+        }
+      ],
+      "scientific_limits": "BE4,notBE4max. Target is normalizedlogit any-edit efficiency,not intended-edit purity or genotype distribution. Original internal tuning membership/whole-gene exclusion not fully available. Weak transfer performance is retained.",
+      "kind": "benchmark"
+    },
+    {
+      "execution_id": "run4-PRIDICT2",
+      "run_id": "Run-4_2026-11-12",
+      "benchmark": "pe_pridict2",
+      "title": "PRIDICT2.0 published grouped OOF outcomes",
+      "evidence_class": "FRESH_INFERENCE_VERIFIED",
+      "publication_status": "ACTIVE_COMPLETED",
+      "tasks": [
+        "004",
+        "006"
+      ],
+      "publication": "https://europepmc.org/articles/PMC7617539",
+      "benchmark_id": "005",
+      "configuration": {
+        "definition": "benchmark/006_crispr_prime-editing/README.md#evaluation-005",
+        "files": [
+          "results/benchmarks/005_PRIDICT2/Run-4_2026-11-12/protocol.json",
+          "results/benchmarks/005_PRIDICT2/Run-4_2026-11-12/fold_identity.json",
+          "results/benchmarks/005_PRIDICT2/Run-4_2026-11-12/published_split_concordance.json"
+        ]
+      },
+      "run_metadata": {
+        "benchmark_record": "results/benchmarks/005_PRIDICT2/Run-4_2026-11-12/benchmark_record.json",
+        "execution_log": "results/benchmarks/005_PRIDICT2/Run-4_2026-11-12/execution.log",
+        "files": [
+          "results/benchmarks/005_PRIDICT2/Run-4_2026-11-12/execution.json"
+        ],
+        "external_files": [
+          "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/06_completed_benchmark_retry/Run_20261112T060348Z/reports/fresh_native_verification.json"
+        ]
+      },
+      "results": {
+        "report": "results/benchmarks/005_PRIDICT2/Run-4_2026-11-12/REPORT.md",
+        "metrics": [
+          "results/benchmarks/005_PRIDICT2/Run-4_2026-11-12/metrics.csv",
+          "results/benchmarks/005_PRIDICT2/Run-4_2026-11-12/native_metrics.csv"
+        ],
+        "predictions": "results/benchmarks/005_PRIDICT2/Run-4_2026-11-12/predictions.csv"
+      },
+      "script": "scripts/benchmarks/005_PRIDICT2/inference.py",
+      "prior_runs": [
+        {
+          "run_id": "Run-3_2026-11-12",
+          "relation": "metrics recomputed on Run-2 predictions; Run-4 value and interval are identical"
+        },
+        {
+          "run_id": "Run-2_2026-11-12",
+          "relation": "fresh inference repeated in Run-4 and verified identical"
+        }
+      ],
+      "scientific_limits": "Complete base-pretraining library overlap not audited. Intended and unintended edit fractions are separate endpoints; unintended-edit prediction is not purity validation. No PE3nick-design or all-editor transfer claim.",
+      "kind": "benchmark"
+    },
+    {
+      "execution_id": "run4-DeepPrime_PE2",
+      "run_id": "Run-4_2026-11-12",
+      "benchmark": "pe_deepprime",
+      "title": "DeepPrime base fixed test",
+      "evidence_class": "FRESH_INFERENCE_VERIFIED",
+      "publication_status": "ACTIVE_COMPLETED",
+      "tasks": [
+        "004",
+        "006"
+      ],
+      "publication": "https://github.com/hkimlab/DeepPrime",
+      "benchmark_id": "006",
+      "configuration": {
+        "definition": "benchmark/006_crispr_prime-editing/README.md#evaluation-006",
+        "files": [
+          "results/benchmarks/006_DeepPrime_PE2/Run-4_2026-11-12/protocol.json",
+          "results/benchmarks/006_DeepPrime_PE2/Run-4_2026-11-12/model_identity.json",
+          "results/benchmarks/006_DeepPrime_PE2/Run-4_2026-11-12/native_metrics.json"
+        ]
+      },
+      "run_metadata": {
+        "benchmark_record": "results/benchmarks/006_DeepPrime_PE2/Run-4_2026-11-12/benchmark_record.json",
+        "execution_log": "results/benchmarks/006_DeepPrime_PE2/Run-4_2026-11-12/execution.log",
+        "files": [
+          "results/benchmarks/006_DeepPrime_PE2/Run-4_2026-11-12/execution.json"
+        ],
+        "external_files": [
+          "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/06_completed_benchmark_retry/Run_20261112T060348Z/reports/fresh_native_verification.json"
+        ]
+      },
+      "results": {
+        "report": "results/benchmarks/006_DeepPrime_PE2/Run-4_2026-11-12/REPORT.md",
+        "metrics": [
+          "results/benchmarks/006_DeepPrime_PE2/Run-4_2026-11-12/metrics.csv"
+        ],
+        "predictions": "results/benchmarks/006_DeepPrime_PE2/Run-4_2026-11-12/predictions.csv"
+      },
+      "script": "scripts/benchmarks/006_DeepPrime_PE2/inference.py",
+      "prior_runs": [
+        {
+          "run_id": "Run-3_2026-11-12",
+          "relation": "metrics recomputed on Run-2 predictions; Run-4 value and interval are identical"
+        },
+        {
+          "run_id": "Run-2_2026-11-12",
+          "relation": "fresh inference repeated in Run-4 and verified identical"
+        }
+      ],
+      "scientific_limits": "Only this matched editor/cell/scaffold condition evaluated;author-provided upstreamDeepSpCas9 feature retained,not substituted. No unintended-edit or purity conclusion.",
+      "kind": "benchmark"
+    },
+    {
+      "execution_id": "run4-RFcombined",
+      "run_id": "Run-4_2026-11-12",
+      "benchmark": "cas13_rfcombined",
+      "title": "RFcombined published-method refit evaluation",
+      "evidence_class": "RETAINED_NATIVE_RUN",
+      "publication_status": "ACTIVE_COMPLETED",
+      "tasks": [
+        "009"
+      ],
+      "publication": "https://europepmc.org/articles/PMC7294996",
+      "benchmark_id": "007",
+      "configuration": {
+        "definition": "benchmark/009_crispr_rna-targeting-cas13/README.md#evaluation-007",
+        "files": [
+          "results/benchmarks/007_RFcombined/Run-4_2026-11-12/protocol.json",
+          "results/benchmarks/007_RFcombined/Run-4_2026-11-12/source_seed_schedule.csv"
+        ]
+      },
+      "run_metadata": {
+        "benchmark_record": "results/benchmarks/007_RFcombined/Run-4_2026-11-12/benchmark_record.json",
+        "execution_log": "results/benchmarks/007_RFcombined/Run-4_2026-11-12/execution.log",
+        "files": [],
+        "external_files": []
+      },
+      "results": {
+        "report": "results/benchmarks/007_RFcombined/Run-4_2026-11-12/REPORT.md",
+        "metrics": [
+          "results/benchmarks/007_RFcombined/Run-4_2026-11-12/metrics.csv",
+          "results/benchmarks/007_RFcombined/Run-4_2026-11-12/independent_verification.json",
+          "results/benchmarks/007_RFcombined/Run-4_2026-11-12/leave_screen_out.csv"
+        ],
+        "predictions": null
+      },
+      "script": "scripts/benchmarks/007_RFcombined/inference.R",
+      "prior_runs": [
+        {
+          "run_id": "Run-3_2026-11-12",
+          "relation": "refit distribution recomputed; identical"
+        },
+        {
+          "run_id": "Run-2_2026-11-12",
+          "relation": "native execution retained from Run-2; not re-inferred"
+        }
+      ],
+      "scientific_limits": "Completed qualified published-method reimplementation,not exact replay of conflicting source variants:comparative code uses defaults/finalCVmtry10. Published precomputed features/globalfeatureselection inherited. Refit percentile spread is not independent-targetCI. GFPLOSO0.294688 limits transfer.",
+      "kind": "benchmark"
+    }
+  ],
+  "task_records": [
+    {
+      "task_id": "001",
+      "application": "general",
+      "task_doc": "tasks/001_crispr_design_general.md",
+      "benchmark_page": "benchmark/001_crispr_design_general/README.md",
+      "result_record": {
+        "run_id": "Run-2_2026-11-12",
+        "design_status": "PARTIAL_COMPUTATIONAL_EXAMPLE",
+        "dir": "results/001_general/Run-2_2026-11-12",
+        "report": "results/001_general/Run-2_2026-11-12/REPORT.md",
+        "provenance": "results/001_general/Run-2_2026-11-12/provenance.json",
+        "brief": "results/001_general/Run-2_2026-11-12/00_inputs/requirement_brief.json",
+        "example_source": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/04_workflow_runs/session_archive_20261111T111620Z/crispr_examples_20261111T092524Z/tasks/001",
+        "benchmark_source": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/05_validated_benchmarks/Run_20261111T113324Z"
+      },
+      "run2_benchmark": {
+        "evidence_status": "SHARED_COMPONENT_BENCHMARKS",
+        "dir": "execution_history/before_completed_only_20261112T061830Z/benchmark/001_general-routing/Run-2_2026-11-12",
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/001_general-routing/Run-2_2026-11-12/README.md"
+      },
+      "run3_benchmark": {
+        "evidence_status": "SHARED_COMPONENT_BENCHMARKS",
+        "dir": "execution_history/before_completed_only_20261112T061830Z/benchmark/001_general-routing/Run-3_2026-11-12",
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/001_general-routing/Run-3_2026-11-12/README.md",
+        "status_file": "execution_history/before_completed_only_20261112T061830Z/benchmark/001_general-routing/Run-3_2026-11-12/execution_status.json"
+      },
+      "active_completed_benchmarks": [
+        "001",
+        "002"
+      ],
+      "latest_evidence": {
+        "run_id": "Run-4_2026-11-12",
+        "basis": "completed evaluation in the active registry"
+      }
+    },
+    {
+      "task_id": "002",
+      "application": "knockout_gene_disruption",
+      "task_doc": "tasks/002_crispr_knockout.md",
+      "benchmark_page": "benchmark/002_crispr_knockout/README.md",
+      "result_record": {
+        "run_id": "Run-2_2026-11-12",
+        "design_status": "PARTIAL_COMPUTATIONAL_EXAMPLE",
+        "dir": "results/002_knockout_gene_disruption/Run-2_2026-11-12",
+        "report": "results/002_knockout_gene_disruption/Run-2_2026-11-12/REPORT.md",
+        "provenance": "results/002_knockout_gene_disruption/Run-2_2026-11-12/provenance.json",
+        "brief": "results/002_knockout_gene_disruption/Run-2_2026-11-12/00_inputs/requirement_brief.json",
+        "example_source": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/04_workflow_runs/session_archive_20261111T111620Z/crispr_examples_20261111T092524Z/tasks/002",
+        "benchmark_source": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/05_validated_benchmarks/Run_20261111T113324Z"
+      },
+      "run2_benchmark": {
+        "evidence_status": "FRESH_CAS9_COMPONENT_EVALUATION",
+        "dir": "execution_history/before_completed_only_20261112T061830Z/benchmark/002_knockout/Run-2_2026-11-12",
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/002_knockout/Run-2_2026-11-12/README.md"
+      },
+      "run3_benchmark": {
+        "evidence_status": "FRESH_CAS9_COMPONENT_EVALUATION",
+        "dir": "execution_history/before_completed_only_20261112T061830Z/benchmark/002_knockout/Run-3_2026-11-12",
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/002_knockout/Run-3_2026-11-12/README.md",
+        "status_file": "execution_history/before_completed_only_20261112T061830Z/benchmark/002_knockout/Run-3_2026-11-12/execution_status.json"
+      },
+      "active_completed_benchmarks": [
+        "001",
+        "002",
+        "003"
+      ],
+      "latest_evidence": {
+        "run_id": "Run-4_2026-11-12",
+        "basis": "completed evaluation in the active registry"
+      }
+    },
+    {
+      "task_id": "003",
+      "application": "therapeutic_in_vivo_editing",
+      "task_doc": "tasks/003_crispr_therapeutic-in-vivo.md",
+      "benchmark_page": "benchmark/003_crispr_therapeutic-in-vivo/README.md",
+      "result_record": {
+        "run_id": "Run-2_2026-11-12",
+        "design_status": "PARTIAL_COMPUTATIONAL_EXAMPLE",
+        "dir": "results/003_therapeutic_in_vivo_editing/Run-2_2026-11-12",
+        "report": "results/003_therapeutic_in_vivo_editing/Run-2_2026-11-12/REPORT.md",
+        "provenance": "results/003_therapeutic_in_vivo_editing/Run-2_2026-11-12/provenance.json",
+        "brief": "results/003_therapeutic_in_vivo_editing/Run-2_2026-11-12/00_inputs/requirement_brief.json",
+        "example_source": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/04_workflow_runs/session_archive_20261111T111620Z/crispr_examples_20261111T092524Z/tasks/003",
+        "benchmark_source": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/05_validated_benchmarks/Run_20261111T113324Z"
+      },
+      "run2_benchmark": {
+        "evidence_status": "SPECIFICITY_COMPONENT_ONLY",
+        "dir": "execution_history/before_completed_only_20261112T061830Z/benchmark/003_therapeutic-in-vivo/Run-2_2026-11-12",
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/003_therapeutic-in-vivo/Run-2_2026-11-12/README.md"
+      },
+      "run3_benchmark": {
+        "evidence_status": "SPECIFICITY_COMPONENT_ONLY",
+        "dir": "execution_history/before_completed_only_20261112T061830Z/benchmark/003_therapeutic-in-vivo/Run-3_2026-11-12",
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/003_therapeutic-in-vivo/Run-3_2026-11-12/README.md",
+        "status_file": "execution_history/before_completed_only_20261112T061830Z/benchmark/003_therapeutic-in-vivo/Run-3_2026-11-12/execution_status.json"
+      },
+      "active_completed_benchmarks": [
+        "003"
+      ],
+      "latest_evidence": {
+        "run_id": "Run-4_2026-11-12",
+        "basis": "completed evaluation in the active registry"
+      }
+    },
+    {
+      "task_id": "004",
+      "application": "variant_correction_precision_repair",
+      "task_doc": "tasks/004_crispr_variant-correction.md",
+      "benchmark_page": "benchmark/004_crispr_variant-correction/README.md",
+      "result_record": {
+        "run_id": "Run-2_2026-11-12",
+        "design_status": "PARTIAL_COMPUTATIONAL_EXAMPLE",
+        "dir": "results/004_variant_correction_precision_repair/Run-2_2026-11-12",
+        "report": "results/004_variant_correction_precision_repair/Run-2_2026-11-12/REPORT.md",
+        "provenance": "results/004_variant_correction_precision_repair/Run-2_2026-11-12/provenance.json",
+        "brief": "results/004_variant_correction_precision_repair/Run-2_2026-11-12/00_inputs/requirement_brief.json",
+        "example_source": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/04_workflow_runs/session_archive_20261111T111620Z/crispr_examples_20261111T092524Z/tasks/004",
+        "benchmark_source": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/05_validated_benchmarks/Run_20261111T113324Z"
+      },
+      "run2_benchmark": {
+        "evidence_status": "MATCHED_MODEL_COMPONENT_EVALUATIONS",
+        "dir": "execution_history/before_completed_only_20261112T061830Z/benchmark/004_variant-correction/Run-2_2026-11-12",
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/004_variant-correction/Run-2_2026-11-12/README.md"
+      },
+      "run3_benchmark": {
+        "evidence_status": "MATCHED_MODEL_COMPONENT_EVALUATIONS",
+        "dir": "execution_history/before_completed_only_20261112T061830Z/benchmark/004_variant-correction/Run-3_2026-11-12",
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/004_variant-correction/Run-3_2026-11-12/README.md",
+        "status_file": "execution_history/before_completed_only_20261112T061830Z/benchmark/004_variant-correction/Run-3_2026-11-12/execution_status.json"
+      },
+      "active_completed_benchmarks": [
+        "004",
+        "005",
+        "006"
+      ],
+      "latest_evidence": {
+        "run_id": "Run-4_2026-11-12",
+        "basis": "completed evaluation in the active registry"
+      }
+    },
+    {
+      "task_id": "005",
+      "application": "base_editing",
+      "task_doc": "tasks/005_crispr_base-editing.md",
+      "benchmark_page": "benchmark/005_crispr_base-editing/README.md",
+      "result_record": {
+        "run_id": "Run-2_2026-11-12",
+        "design_status": "PARTIAL_COMPUTATIONAL_EXAMPLE",
+        "dir": "results/005_base_editing/Run-2_2026-11-12",
+        "report": "results/005_base_editing/Run-2_2026-11-12/REPORT.md",
+        "provenance": "results/005_base_editing/Run-2_2026-11-12/provenance.json",
+        "brief": "results/005_base_editing/Run-2_2026-11-12/00_inputs/requirement_brief.json",
+        "example_source": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/04_workflow_runs/session_archive_20261111T111620Z/crispr_examples_20261111T092524Z/tasks/005",
+        "benchmark_source": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/05_validated_benchmarks/Run_20261111T113324Z"
+      },
+      "run2_benchmark": {
+        "evidence_status": "FRESH_BE4_EFFICIENCY_EXTERNAL_TEST",
+        "dir": "execution_history/before_completed_only_20261112T061830Z/benchmark/005_base-editing/Run-2_2026-11-12",
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/005_base-editing/Run-2_2026-11-12/README.md"
+      },
+      "run3_benchmark": {
+        "evidence_status": "FRESH_BE4_EFFICIENCY_EXTERNAL_TEST",
+        "dir": "execution_history/before_completed_only_20261112T061830Z/benchmark/005_base-editing/Run-3_2026-11-12",
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/005_base-editing/Run-3_2026-11-12/README.md",
+        "status_file": "execution_history/before_completed_only_20261112T061830Z/benchmark/005_base-editing/Run-3_2026-11-12/execution_status.json"
+      },
+      "active_completed_benchmarks": [
+        "004"
+      ],
+      "latest_evidence": {
+        "run_id": "Run-4_2026-11-12",
+        "basis": "completed evaluation in the active registry"
+      }
+    },
+    {
+      "task_id": "006",
+      "application": "prime_editing",
+      "task_doc": "tasks/006_crispr_prime-editing.md",
+      "benchmark_page": "benchmark/006_crispr_prime-editing/README.md",
+      "result_record": {
+        "run_id": "Run-2_2026-11-12",
+        "design_status": "PARTIAL_COMPUTATIONAL_EXAMPLE",
+        "dir": "results/006_prime_editing/Run-2_2026-11-12",
+        "report": "results/006_prime_editing/Run-2_2026-11-12/REPORT.md",
+        "provenance": "results/006_prime_editing/Run-2_2026-11-12/provenance.json",
+        "brief": "results/006_prime_editing/Run-2_2026-11-12/00_inputs/requirement_brief.json",
+        "example_source": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/04_workflow_runs/session_archive_20261111T111620Z/crispr_examples_20261111T092524Z/tasks/006",
+        "benchmark_source": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/05_validated_benchmarks/Run_20261111T113324Z"
+      },
+      "run2_benchmark": {
+        "evidence_status": "FRESH_MATCHED_HELDOUT_OUTCOME_EVALUATIONS",
+        "dir": "execution_history/before_completed_only_20261112T061830Z/benchmark/006_prime-editing/Run-2_2026-11-12",
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/006_prime-editing/Run-2_2026-11-12/README.md"
+      },
+      "run3_benchmark": {
+        "evidence_status": "FRESH_MATCHED_HELDOUT_OUTCOME_EVALUATIONS",
+        "dir": "execution_history/before_completed_only_20261112T061830Z/benchmark/006_prime-editing/Run-3_2026-11-12",
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/006_prime-editing/Run-3_2026-11-12/README.md",
+        "status_file": "execution_history/before_completed_only_20261112T061830Z/benchmark/006_prime-editing/Run-3_2026-11-12/execution_status.json"
+      },
+      "active_completed_benchmarks": [
+        "005",
+        "006"
+      ],
+      "latest_evidence": {
+        "run_id": "Run-4_2026-11-12",
+        "basis": "completed evaluation in the active registry"
+      }
+    },
+    {
+      "task_id": "007",
+      "application": "crispr_regulation",
+      "task_doc": "tasks/007_crispr_regulation.md",
+      "benchmark_page": "benchmark/007_crispr_regulation/README.md",
+      "result_record": {
+        "run_id": "Run-2_2026-11-12",
+        "design_status": "PARTIAL_COMPUTATIONAL_EXAMPLE",
+        "dir": "results/007_crispr_regulation/Run-2_2026-11-12",
+        "report": "results/007_crispr_regulation/Run-2_2026-11-12/REPORT.md",
+        "provenance": "results/007_crispr_regulation/Run-2_2026-11-12/provenance.json",
+        "brief": "results/007_crispr_regulation/Run-2_2026-11-12/00_inputs/requirement_brief.json",
+        "example_source": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/04_workflow_runs/session_archive_20261111T111620Z/crispr_examples_20261111T092524Z/tasks/007",
+        "benchmark_source": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/05_validated_benchmarks/Run_20261111T113324Z"
+      },
+      "run2_benchmark": {
+        "evidence_status": "CRISPRI_WINDOW_COMPONENT_TEST_ONLY",
+        "dir": "execution_history/before_completed_only_20261112T061830Z/benchmark/007_regulation/Run-2_2026-11-12",
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/007_regulation/Run-2_2026-11-12/README.md"
+      },
+      "run3_benchmark": {
+        "evidence_status": "CRISPRI_WINDOW_COMPONENT_TEST_ONLY",
+        "dir": "execution_history/before_completed_only_20261112T061830Z/benchmark/007_regulation/Run-3_2026-11-12",
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/007_regulation/Run-3_2026-11-12/README.md",
+        "status_file": "execution_history/before_completed_only_20261112T061830Z/benchmark/007_regulation/Run-3_2026-11-12/execution_status.json"
+      },
+      "active_completed_benchmarks": [],
+      "latest_evidence": {
+        "run_id": "Run-2_2026-11-12",
+        "basis": "component test executed in Run-2; retained in Run-3; the Run-4 model-setup attempt was not admitted"
+      }
+    },
+    {
+      "task_id": "008",
+      "application": "epigenome_editing",
+      "task_doc": "tasks/008_crispr_epigenome-editing.md",
+      "benchmark_page": "benchmark/008_crispr_epigenome-editing/README.md",
+      "result_record": {
+        "run_id": "Run-2_2026-11-12",
+        "design_status": "PARTIAL_COMPUTATIONAL_EXAMPLE",
+        "dir": "results/008_epigenome_editing/Run-2_2026-11-12",
+        "report": "results/008_epigenome_editing/Run-2_2026-11-12/REPORT.md",
+        "provenance": "results/008_epigenome_editing/Run-2_2026-11-12/provenance.json",
+        "brief": "results/008_epigenome_editing/Run-2_2026-11-12/00_inputs/requirement_brief.json",
+        "example_source": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/04_workflow_runs/session_archive_20261111T111620Z/crispr_examples_20261111T092524Z/tasks/008",
+        "benchmark_source": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/05_validated_benchmarks/Run_20261111T113324Z"
+      },
+      "run2_benchmark": {
+        "evidence_status": "BLOCKED_MATCHED_EPIGENETIC_ENDPOINT",
+        "dir": "execution_history/before_completed_only_20261112T061830Z/benchmark/008_epigenome-editing/Run-2_2026-11-12",
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/008_epigenome-editing/Run-2_2026-11-12/README.md"
+      },
+      "run3_benchmark": {
+        "evidence_status": "BLOCKED_MATCHED_EPIGENETIC_ENDPOINT",
+        "dir": "execution_history/before_completed_only_20261112T061830Z/benchmark/008_epigenome-editing/Run-3_2026-11-12",
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/008_epigenome-editing/Run-3_2026-11-12/README.md",
+        "status_file": "execution_history/before_completed_only_20261112T061830Z/benchmark/008_epigenome-editing/Run-3_2026-11-12/execution_status.json"
+      },
+      "active_completed_benchmarks": [],
+      "latest_evidence": {
+        "run_id": null,
+        "basis": "no matched evaluation in any run: blocked in Run-2, Run-3 and Run-4"
+      }
+    },
+    {
+      "task_id": "009",
+      "application": "rna_targeting_cas13",
+      "task_doc": "tasks/009_crispr_rna-targeting-cas13.md",
+      "benchmark_page": "benchmark/009_crispr_rna-targeting-cas13/README.md",
+      "result_record": {
+        "run_id": "Run-2_2026-11-12",
+        "design_status": "PARTIAL_COMPUTATIONAL_EXAMPLE",
+        "dir": "results/009_rna_targeting_cas13/Run-2_2026-11-12",
+        "report": "results/009_rna_targeting_cas13/Run-2_2026-11-12/REPORT.md",
+        "provenance": "results/009_rna_targeting_cas13/Run-2_2026-11-12/provenance.json",
+        "brief": "results/009_rna_targeting_cas13/Run-2_2026-11-12/00_inputs/requirement_brief.json",
+        "example_source": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/04_workflow_runs/session_archive_20261111T111620Z/crispr_examples_20261111T092524Z/tasks/009",
+        "benchmark_source": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/05_validated_benchmarks/Run_20261111T113324Z"
+      },
+      "run2_benchmark": {
+        "evidence_status": "COMPLETED_QUALIFIED_RFCOMBINED_REIMPLEMENTATION",
+        "dir": "execution_history/before_completed_only_20261112T061830Z/benchmark/009_rna-targeting-cas13/Run-2_2026-11-12",
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/009_rna-targeting-cas13/Run-2_2026-11-12/README.md"
+      },
+      "run3_benchmark": {
+        "evidence_status": "COMPLETED_QUALIFIED_RFCOMBINED_REIMPLEMENTATION",
+        "dir": "execution_history/before_completed_only_20261112T061830Z/benchmark/009_rna-targeting-cas13/Run-3_2026-11-12",
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/009_rna-targeting-cas13/Run-3_2026-11-12/README.md",
+        "status_file": "execution_history/before_completed_only_20261112T061830Z/benchmark/009_rna-targeting-cas13/Run-3_2026-11-12/execution_status.json"
+      },
+      "active_completed_benchmarks": [
+        "007"
+      ],
+      "latest_evidence": {
+        "run_id": "Run-4_2026-11-12",
+        "basis": "completed evaluation in the active registry"
+      }
+    },
+    {
+      "task_id": "010",
+      "application": "diagnostics_pathogen",
+      "task_doc": "tasks/010_crispr_diagnostics.md",
+      "benchmark_page": "benchmark/010_crispr_diagnostics/README.md",
+      "result_record": {
+        "run_id": "Run-2_2026-11-12",
+        "design_status": "PARTIAL_COMPUTATIONAL_EXAMPLE",
+        "dir": "results/010_diagnostics_pathogen/Run-2_2026-11-12",
+        "report": "results/010_diagnostics_pathogen/Run-2_2026-11-12/REPORT.md",
+        "provenance": "results/010_diagnostics_pathogen/Run-2_2026-11-12/provenance.json",
+        "brief": "results/010_diagnostics_pathogen/Run-2_2026-11-12/00_inputs/requirement_brief.json",
+        "example_source": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/04_workflow_runs/session_archive_20261111T111620Z/crispr_examples_20261111T092524Z/tasks/010",
+        "benchmark_source": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/05_validated_benchmarks/Run_20261111T113324Z"
+      },
+      "run2_benchmark": {
+        "evidence_status": "REVIEW_ONLY_INCOMPLETE_METRIC_REPLAY",
+        "dir": "execution_history/before_completed_only_20261112T061830Z/benchmark/010_diagnostics/Run-2_2026-11-12",
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/010_diagnostics/Run-2_2026-11-12/README.md"
+      },
+      "run3_benchmark": {
+        "evidence_status": "COMPLETED_NUMERIC_AUTHOR_SCORE_REPLAY",
+        "dir": "execution_history/before_completed_only_20261112T061830Z/benchmark/010_diagnostics/Run-3_2026-11-12",
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/010_diagnostics/Run-3_2026-11-12/README.md",
+        "status_file": "execution_history/before_completed_only_20261112T061830Z/benchmark/010_diagnostics/Run-3_2026-11-12/execution_status.json"
+      },
+      "active_completed_benchmarks": [],
+      "latest_evidence": {
+        "run_id": "Run-3_2026-11-12",
+        "basis": "numeric author-score replay completed in Run-3; Run-2 replay was incomplete; not admitted to the completed-only registry"
+      }
+    },
+    {
+      "task_id": "011",
+      "application": "library_screen_design",
+      "task_doc": "tasks/011_crispr_library-screen-design.md",
+      "benchmark_page": "benchmark/011_crispr_library-screen-design/README.md",
+      "result_record": {
+        "run_id": "Run-2_2026-11-12",
+        "design_status": "PARTIAL_COMPUTATIONAL_EXAMPLE",
+        "dir": "results/011_library_screen_design/Run-2_2026-11-12",
+        "report": "results/011_library_screen_design/Run-2_2026-11-12/REPORT.md",
+        "provenance": "results/011_library_screen_design/Run-2_2026-11-12/provenance.json",
+        "brief": "results/011_library_screen_design/Run-2_2026-11-12/00_inputs/requirement_brief.json",
+        "example_source": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/04_workflow_runs/session_archive_20261111T111620Z/crispr_examples_20261111T092524Z/tasks/011",
+        "benchmark_source": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/05_validated_benchmarks/Run_20261111T113324Z"
+      },
+      "run2_benchmark": {
+        "evidence_status": "SHARED_GUIDE_METRICS_NOT_SCREEN_VALIDATION",
+        "dir": "execution_history/before_completed_only_20261112T061830Z/benchmark/011_library-screen-design/Run-2_2026-11-12",
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/011_library-screen-design/Run-2_2026-11-12/README.md"
+      },
+      "run3_benchmark": {
+        "evidence_status": "SHARED_GUIDE_METRICS_NOT_SCREEN_VALIDATION",
+        "dir": "execution_history/before_completed_only_20261112T061830Z/benchmark/011_library-screen-design/Run-3_2026-11-12",
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/011_library-screen-design/Run-3_2026-11-12/README.md",
+        "status_file": "execution_history/before_completed_only_20261112T061830Z/benchmark/011_library-screen-design/Run-3_2026-11-12/execution_status.json"
+      },
+      "active_completed_benchmarks": [
+        "001",
+        "002"
+      ],
+      "latest_evidence": {
+        "run_id": "Run-4_2026-11-12",
+        "basis": "completed evaluation in the active registry"
+      }
+    },
+    {
+      "task_id": "012",
+      "application": "plant_genome_editing",
+      "task_doc": "tasks/012_crispr_plant-editing.md",
+      "benchmark_page": "benchmark/012_crispr_plant-editing/README.md",
+      "result_record": {
+        "run_id": "Run-2_2026-11-12",
+        "design_status": "AUDIT_ONLY_INACTIVE",
+        "dir": "results/012_plant_genome_editing/Run-2_2026-11-12",
+        "report": "results/012_plant_genome_editing/Run-2_2026-11-12/REPORT.md",
+        "provenance": "results/012_plant_genome_editing/Run-2_2026-11-12/provenance.json",
+        "brief": "results/012_plant_genome_editing/Run-2_2026-11-12/00_inputs/requirement_brief.json",
+        "example_source": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/04_workflow_runs/session_archive_20261111T111620Z/crispr_examples_20261111T092524Z/tasks/012",
+        "benchmark_source": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/05_validated_benchmarks/Run_20261111T113324Z"
+      },
+      "run2_benchmark": {
+        "evidence_status": "PLANT_ASSAY_MATCHED_AUTHOR_SCORE_REPLAY",
+        "dir": "execution_history/before_completed_only_20261112T061830Z/benchmark/012_plant-editing/Run-2_2026-11-12",
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/012_plant-editing/Run-2_2026-11-12/README.md"
+      },
+      "run3_benchmark": {
+        "evidence_status": "PLANT_ASSAY_MATCHED_AUTHOR_SCORE_REPLAY",
+        "dir": "execution_history/before_completed_only_20261112T061830Z/benchmark/012_plant-editing/Run-3_2026-11-12",
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/012_plant-editing/Run-3_2026-11-12/README.md",
+        "status_file": "execution_history/before_completed_only_20261112T061830Z/benchmark/012_plant-editing/Run-3_2026-11-12/execution_status.json"
+      },
+      "active_completed_benchmarks": [],
+      "latest_evidence": {
+        "run_id": "Run-2_2026-11-12",
+        "basis": "author-score replay executed in Run-2 and retained in Run-3; not native inference; task inactive"
+      }
+    },
+    {
+      "task_id": "013",
+      "application": "microbial_crispr_design",
+      "task_doc": "tasks/013_crispr_microbial.md",
+      "benchmark_page": "benchmark/013_crispr_microbial/README.md",
+      "result_record": {
+        "run_id": "Run-2_2026-11-12",
+        "design_status": "PARTIAL_COMPUTATIONAL_EXAMPLE",
+        "dir": "results/013_microbial_crispr_design/Run-2_2026-11-12",
+        "report": "results/013_microbial_crispr_design/Run-2_2026-11-12/REPORT.md",
+        "provenance": "results/013_microbial_crispr_design/Run-2_2026-11-12/provenance.json",
+        "brief": "results/013_microbial_crispr_design/Run-2_2026-11-12/00_inputs/requirement_brief.json",
+        "example_source": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/04_workflow_runs/session_archive_20261111T111620Z/crispr_examples_20261111T092524Z/tasks/013",
+        "benchmark_source": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/05_validated_benchmarks/Run_20261111T113324Z"
+      },
+      "run2_benchmark": {
+        "evidence_status": "BACTERIAL_PHENOTYPE_AUTHOR_SCORE_REPLAY",
+        "dir": "execution_history/before_completed_only_20261112T061830Z/benchmark/013_microbial/Run-2_2026-11-12",
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/013_microbial/Run-2_2026-11-12/README.md"
+      },
+      "run3_benchmark": {
+        "evidence_status": "BACTERIAL_PHENOTYPE_AUTHOR_SCORE_REPLAY",
+        "dir": "execution_history/before_completed_only_20261112T061830Z/benchmark/013_microbial/Run-3_2026-11-12",
+        "report": "execution_history/before_completed_only_20261112T061830Z/benchmark/013_microbial/Run-3_2026-11-12/README.md",
+        "status_file": "execution_history/before_completed_only_20261112T061830Z/benchmark/013_microbial/Run-3_2026-11-12/execution_status.json"
+      },
+      "active_completed_benchmarks": [],
+      "latest_evidence": {
+        "run_id": "Run-2_2026-11-12",
+        "basis": "author-score replay executed in Run-2 and retained in Run-3; not native inference"
+      }
+    }
+  ],
+  "published_references": [
+    {
+      "key": "cas9.RS3 Sequence",
+      "metric": "spearman",
+      "value": null,
+      "text": "no per-cohort value recorded",
+      "match": "protocol-level",
+      "source": "DeWeirdt et al. 2022 (PMC9448816) defines the cohorts; the repo records protocol identity (23,629 unique held-out contexts match the source), not per-cohort headline values.",
+      "recorded_in": [
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/cas9_reproduction_validation.json"
+      ]
+    },
+    {
+      "key": "cas9.CRISPRon v1",
+      "metric": "spearman",
+      "value": null,
+      "text": "no per-cohort value recorded",
+      "match": "none",
+      "source": "Xiang et al. 2021 (PMC8163799) report an internal independent-test rho of 0.80 and external sets 0.46-0.68 under its own split protocol, which this panel does not reproduce.",
+      "recorded_in": [
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/001_Xiang2021-clean-evaluation/README.md"
+      ]
+    },
+    {
+      "key": "pridict2.hek.averageedited",
+      "metric": "spearman",
+      "value": 0.91,
+      "text": "ρ = 0.91",
+      "match": "matched",
+      "source": "Mathis et al., Nat Biotechnol 2024 (PMC7617539), Fig. 1o: Spearman R = 0.91 for intended editing in HEK293T, n = 22,619, grouped five-fold cross-validation on Library-Diverse.",
+      "recorded_in": [
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/REPORT.md",
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/publication_comparability.csv"
+      ]
+    },
+    {
+      "key": "pridict2.k562.averageedited",
+      "metric": "spearman",
+      "value": 0.81,
+      "text": "ρ = 0.81",
+      "match": "matched",
+      "source": "Mathis et al., Nat Biotechnol 2024 (PMC7617539), Fig. 1p: Spearman R = 0.81 for intended editing in K562, n = 22,752, same design.",
+      "recorded_in": [
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/REPORT.md",
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Publication-label-benchmarks/Run-3_2026-11-12/publication_comparability.csv"
+      ]
+    },
+    {
+      "key": "deepprime",
+      "metric": "spearman",
+      "value": null,
+      "text": "no matched value recorded",
+      "match": "none",
+      "source": "Yu et al. 2023 (github.com/hkimlab/DeepPrime) is recorded as a breadth standard (338,996 pairs; 8 PE systems x 7 cell types); the repo records no published value for this fixed test.",
+      "recorded_in": [
+        "MODELS_AND_TOOLS.md"
+      ]
+    },
+    {
+      "key": "behive",
+      "metric": "spearman",
+      "value": null,
+      "text": "R ≈ 0.7 on the paper's internal split (not like-for-like)",
+      "match": "none",
+      "source": "Arbab et al. 2020 (PMC7384975): efficiency R about 0.7 internally. The benchmark is an external-library transfer test with a different endpoint, so no difference is computed.",
+      "recorded_in": [
+        "ENVIRONMENT_SPEC.md"
+      ]
+    },
+    {
+      "key": "crispri",
+      "metric": "precision",
+      "value": null,
+      "text": "> 90% essential-gene detection with 5-guide libraries (not like-for-like)",
+      "match": "none",
+      "source": "Horlbeck et al. 2016 (PMC5094855): a library-level phenotypic result, not a per-guide activity benchmark.",
+      "recorded_in": [
+        "ENVIRONMENT_SPEC.md"
+      ]
+    },
+    {
+      "key": "cas13",
+      "metric": "spearman",
+      "value": 0.67,
+      "text": "≈ 0.67 (paper)",
+      "match": "approximate",
+      "source": "Wessels et al. 2020 (PMC7294996), as recorded in the Run-2 evidence: paper_reported_spearman_approx.",
+      "recorded_in": [
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/cas13_RFcombined_verified_summary.json"
+      ]
+    },
+    {
+      "key": "easydesign",
+      "metric": "spearman",
+      "value": 0.812,
+      "text": "ρ = 0.812 on 11,496 cases",
+      "match": "approximate",
+      "source": "Huang et al. 2024, iMeta (PMC11316927), as recorded in the curated references.",
+      "recorded_in": [
+        "ENVIRONMENT_SPEC.md"
+      ]
+    },
+    {
+      "key": "microbial",
+      "metric": "spearman",
+      "value": 0.396,
+      "text": "0.396 (rounded)",
+      "match": "matched",
+      "source": "Yu et al. 2024, Genome Biol (PMC10782694), as recorded in the Run-2 evidence: paper_reported_rounded_median.",
+      "recorded_in": [
+        "execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/evidence/reports/bacterial_source_faithful_replay.json"
+      ]
+    }
+  ],
+  "external_evidence": [
+    {
+      "path": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/06_completed_benchmark_retry/Run_20261112T060348Z/protocols/retry_scope.json",
+      "sha256": "05314757010d3ca048993f18f8307bdfe44079cee07e5ab556223fbe2ea831fd",
+      "role": "Run-4 scope: scientific changes NONE; retry list; prohibitions"
+    },
+    {
+      "path": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/06_completed_benchmark_retry/Run_20261112T060348Z/reports/fresh_native_verification.json",
+      "sha256": "7cb94e0d9900bcd640a7bce1deeb4da579c8019dba5f3ffa64ac67c8e2b51a12",
+      "role": "Run-4 fresh native inference verification for five models"
+    },
+    {
+      "path": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/06_completed_benchmark_retry/Run_20261112T060348Z/reports/native_execution_records.json",
+      "sha256": "92befcf7a93177c3ba0d9646415d861d671abbbfbe58381e5ef6082a681d6118",
+      "role": "Run-4 commands, exit codes and timings"
+    },
+    {
+      "path": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/06_completed_benchmark_retry/Run_20261112T060348Z/reports/completed_only_publication.json",
+      "sha256": "41a79ca2c2ec1a9992486dc3e333b9db8ad6ee6e9403efc0ac43a8f649c52f48",
+      "role": "Run-4 completed-only publication decision record"
+    },
+    {
+      "path": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/06_completed_benchmark_retry/Run_20261112T060348Z/reports/additional_tool_setup_attempts.json",
+      "sha256": "bd5c514ec7d1cf130c62702d2b0bced9baa8ef8f56a06357283bb4f54d7e273f",
+      "role": "Run-4 attempts to obtain remaining tool inputs (CRISPRi/a, CRISPRoff)"
+    },
+    {
+      "path": "/home/boltzmann13/IMRAN/NOV26/cirspr-sci-env/06_completed_benchmark_retry/Run_20261112T060348Z/reports/CRISPRia_final_setup.json",
+      "sha256": "d85b978b1bcb6838cda5ca5d4ec8dc28f526daccdb83a18f932e4f753cc5621e",
+      "role": "Run-4 CRISPRi/a environment created; benchmark not accepted"
+    }
+  ]
+}

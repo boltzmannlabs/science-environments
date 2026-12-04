@@ -95,7 +95,7 @@ stay computational.
   activity](../results/benchmarks/001_RS3_Sequence/Run-4_2026-11-12/REPORT.md) ·
   [CRISPRon v1 external activity](../results/benchmarks/002_CRISPRon/Run-4_2026-11-12/REPORT.md) —
   shared Cas9 guide-level and within-gene rank-loss evidence; supplemental
-  explicitly-defined nDCG retained ([Run-3 comparison, execution_history; archive unavailable](../results/HISTORY.md)).
+  explicitly-defined nDCG retained ([run history and comparison](../benchmark/011_crispr_library-screen-design/README.md#run-history-and-comparison)).
   Result record [Run-2](../results/011_library_screen_design/Run-2_2026-11-12/REPORT.md).
 - **Gaps:** no library-level essential-gene detection, enrichment, screen-power or
   target-diversity validation; shared guides are not independent task benchmarks;

@@ -4,8 +4,10 @@
 registry](benchmark/BENCHMARK_RUNS.md) (seven native-model/endpoint evaluations; model
 benchmarks, not application validation). Executed model evaluations, source-score
 replays and uninstalled tools are distinct states — read the availability markers below
-alongside the per-task evidence status in [tasks/README.md](tasks/README.md); older
-mixed-evidence archive is [unavailable in this checkout](results/HISTORY.md).
+alongside the per-task evidence status in [tasks/README.md](tasks/README.md) and the
+run-by-run comparisons on the [task benchmark pages](benchmark/README.md#task-benchmarks).
+The Run-1 to Run-3 evidence is preserved in the
+[historical archive](results/HISTORY.md#historical-archive).
 
 Curated 2026-11-10 from the source-verified registry
 (`~/IMRAN/NOV26/cirspr-sci-env/01_tools/TOOL_REGISTRY.csv` — full leakage notes, dataset

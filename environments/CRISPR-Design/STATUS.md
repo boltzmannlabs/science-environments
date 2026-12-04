@@ -17,15 +17,24 @@ executed benchmark 2026-11-10; completed-only benchmark registry published 2026-
   missing-feature imputation or surrogate endpoint was added; publication integrity is
   machine-checked ([tests/test_completed_benchmarks.py](tests/test_completed_benchmarks.py)
   → [completed_benchmarks_validation.json](tests/completed_benchmarks_validation.json)).
-- **Per-task records (Run-2_2026-11-12):** all 13 tasks have hash-bound result records
-  (brief + provenance + REPORT) under `results/00N_<application>/`, while the older
-  Run-2/Run-3 benchmark comparison archive is
-  [absent from this checkout](results/HISTORY.md).
-  Evidence classes are stated per task (fresh component evaluation · matched model
-  components · author-score replay · component-only test · blocked endpoint); the
-  [historical campaign report](results/HISTORY.md)
-  and [coverage matrix](results/HISTORY.md)
-  are unavailable here; those links explain the missing historical evidence.
+- **Run lineage and traceability (2026-12-04):** four benchmark campaigns are registered
+  in [run_registry.json](benchmark/run_registry.json) — Run-1 (2026-11-10), Run-2,
+  Run-3 and Run-4 (2026-11-12) — each with its configuration change against the prior
+  run and the drawback found in it
+  ([BENCHMARK_RUNS.md](benchmark/BENCHMARK_RUNS.md)). Every execution (27) is linked to
+  its task, configuration, run metadata and results. All 13 tasks have a benchmark page
+  comparing the published reference with every run; the tables are generated from the
+  recorded evidence ([run_comparison.csv](benchmark/run_comparison.csv), 262
+  measurements from 34 recorded files). Run-4 equals Run-3 on all 18 correlation rows
+  and its point estimates equal Run-2's.
+- **Per-task records (Run-2_2026-11-12):** all 13 tasks have result records
+  (brief + provenance + REPORT) under `results/00N_<application>/`. The Run-2/Run-3
+  benchmark evidence is in the [historical archive](results/HISTORY.md#historical-archive):
+  the [campaign report](execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/REPORT.md),
+  [coverage matrix](execution_history/before_completed_only_20261112T061830Z/benchmark/000_Protocol-reproduction/Run-2_2026-11-12/modality_performance_coverage_matrix.csv)
+  and per-task Run-2/Run-3 records. Evidence classes are stated per task (fresh
+  component evaluation · matched model components · author-score replay ·
+  component-only test · blocked endpoint).
 - **Runtime phase (2026-11-10, first executed):** task-002 Run-1 executed end-to-end —
   8,421 windows enumerated, 227 coding-valid scored on **6 endpoints** (RuleSet1,
   RuleSet3-Sequence-Hsu2013, CRISPRater, CRISPRscan-T7-context, **CRISPRon**, Lindel
@@ -44,8 +53,9 @@ executed benchmark 2026-11-10; completed-only benchmark registry published 2026-
   evaluation — RS3 **0.516 [0.500–0.530]**, CRISPRon 0.504 [0.489–0.519] (exposed), RS1
   0.222, CRISPRater 0.091 vs **D8/D10 assay concordance 0.615 (not a predictor
   ceiling)**; blind label join; no tuning; methodology correction documented (GEO
-  read-count columns ≠ editing rates) — historical report
-  [unavailable in this checkout](results/HISTORY.md).
+  read-count columns ≠ editing rates) —
+  [first-runs report](execution_history/before_completed_only_20261112T061830Z/benchmark/REPORT_2026-11-10_first-runs.md) and
+  [Xiang-2021 evaluation](execution_history/before_completed_only_20261112T061830Z/benchmark/001_Xiang2021-clean-evaluation/README.md).
 - **Curation (2026-11-10):** three-sweep source-verified tool/benchmark curation
   (on-target nucleases · precision editing & regulation · specificity/Cas13/diagnostics/
   libraries) with per-URL primary-source verification; 34-tool registry with licenses,
@@ -71,9 +81,12 @@ executed benchmark 2026-11-10; completed-only benchmark registry published 2026-
   structure, schema well-formedness, example-brief schema conformance, YAML invariants,
   benchmark-doc structure, results-tree conventions. See
   [tests/validation.json](tests/validation.json).
-- **Historical reorganization (2026-11-12):** prior documentation recorded 269 mixed
-  benchmark files under `execution_history/`. That archive and its inventory are
-  absent in this checkout; preservation is [unverified here](results/HISTORY.md).
+- **Historical archive (reorganized 2026-11-12; restored 2026-12-04):** 269 mixed
+  benchmark files are inventoried under `execution_history/`. The archive had been
+  removed from the repository in commit `ff7234f` and was restored byte-for-byte from
+  the preceding commit: all 269 inventory hashes match, the three provenance source
+  handles that point into it resolve, and all 399 Run-2 campaign artifacts verify.
+  See [evidence availability](results/HISTORY.md#historical-archive).
 
 ## Not established
 
@@ -83,16 +96,19 @@ yet built (CRISPRon/RS3/Lindel/CFD/Bowtie live; Elevation, variant-aware
 CRISPRitz/CRISPRme, PRIDICT2.0, BEDICT2.0, DeepCas12a pending); gates remain DRAFT
 (not calibrated, not frozen); no delivery prediction; plant and pathogen-diagnostics
 execution gated. Model benchmarks validate endpoints, not design applications: weak BE4
-transfer, GFP leave-screen-out CRISPRi performance, incomplete diagnostics replay,
-blocked epigenetic endpoint and author-score-replay-only plant/microbial evidence are
-all stated as limitations in the registry and task files.
+transfer, GFP leave-screen-out CRISPRi performance, the diagnostics replay that is a
+numeric author-score replay rather than inference, the blocked epigenetic endpoint and
+author-score-replay-only plant/microbial evidence are all stated as limitations in the
+registry and task files. Five tasks (007, 008, 010, 012, 013) have no completed
+evaluation in the active registry; their latest evidence is Run-2 or Run-3. Run-1's
+stage-2 workflow outputs were never retained.
 
 ## Open backlog
 
 1. Runtime phase: backend adapters + ranking implementation (R1–R3) + explorer loop (X1–X5).
 2. Threshold calibration on Kim-2019 held-out + Konstantakos 6-disjoint-set data → gate freeze v1.0.
-3. Remaining benchmark arms (pre-registered plan in
-   [historical plan; archive unavailable](results/HISTORY.md)):
+3. Remaining benchmark arms (pre-registered plan in the
+   [historical registry](execution_history/before_completed_only_20261112T061830Z/benchmark/BENCHMARK_RUNS.md)):
    CFD-vs-Elevation on CHANGE-seq; BEDICT2.0/DeepBE on BE-dataHIVE held-out editors;
    PRIDICT2.0 self-hosted CLI on Mathis held-out.
 4. Bulge-aware + VCF-aware off-target layer (CRISPRitz/CRISPRme install decision;
@@ -113,11 +129,11 @@ all stated as limitations in the registry and task files.
 - Documentation, test defaults and backend-probe references now use `src/`.
   Lightweight task evidence is eligible for Git tracking; large local outputs,
   references and runtime assets remain ignored.
-- Technical validation: package checks pass 10/10. Benchmark integrity records the
-  available artifact, inference-record, metric and link checks separately from the
-  failed source-copy verification and historical-archive checks; see
-  [current results](tests/completed_benchmarks_validation.json).
-- The historical archive and first-run stage-2 outputs were already absent. See
+- Technical validation after the archive restoration: package checks 10/10, benchmark
+  integrity 6/6 (source-copy verification and archive preservation now pass), run
+  traceability 13/13; see [benchmark results](tests/completed_benchmarks_validation.json)
+  and [traceability results](tests/run_traceability_validation.json).
+- First-run stage-2 outputs remain absent. See
   [evidence availability](results/HISTORY.md). No scientific workflow was rerun.
 - Work remains on the existing `imran/crispr-design` task branch. Issue assignment,
   commit, PR, manual review and merge remain pending under the contribution workflow.
@@ -125,3 +141,7 @@ all stated as limitations in the registry and task files.
 - Benchmark directories now follow task filenames (`00N_<task-name>/`); eight task
   indexes reference the seven shared evaluations. Execution records and hashes retain
   their existing model identifiers.
+- 2026-12-04: the historical archive was restored and the run lineage, the per-task
+  comparison pages, the traceability registry and their tests were added. No model was
+  run, no gate or threshold changed, and no number in the completed-only registry
+  changed.

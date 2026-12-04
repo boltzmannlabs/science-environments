@@ -95,8 +95,11 @@ here; licenses bind (CRISOT CC BY-NC — research-internal only).
 - **Executed evidence (local):** [CFD2016 experimentally assayed
   specificity](../results/benchmarks/003_CFD2016/Run-4_2026-11-12/REPORT.md) — WT SpCas9
   assay-matched CFD on 1,684 assayed sites (108 positives, 1,576 negatives, 9 guides).
-  Result record [Run-2](../results/003_therapeutic_in_vivo_editing/Run-2_2026-11-12/REPORT.md);
-  historical Run-2/Run-3 comparisons in [execution_history; archive unavailable](../results/HISTORY.md).
+  Result record [Run-2](../results/003_therapeutic_in_vivo_editing/Run-2_2026-11-12/REPORT.md).
+  Run-by-run comparison with the published reference:
+  [task benchmark page](../benchmark/003_crispr_therapeutic-in-vivo/README.md#run-history-and-comparison); archived records
+  [Run-2](../execution_history/before_completed_only_20261112T061830Z/benchmark/003_therapeutic-in-vivo/Run-2_2026-11-12/README.md) ·
+  [Run-3](../execution_history/before_completed_only_20261112T061830Z/benchmark/003_therapeutic-in-vivo/Run-3_2026-11-12/README.md).
 - **Gaps:** no delivery, in-vivo efficacy, patient-haplotype, therapeutic-safety or
   clinical detection-limit validation; the variant-aware layer (E3c) remains uninstalled;
   unexecuted evaluation slots stay `NOT_EXECUTED`.

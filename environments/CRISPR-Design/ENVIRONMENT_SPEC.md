@@ -6,8 +6,9 @@
 Protocol v0.1 (draft — no engine freeze yet); thresholds DRAFT v0.1
 (calibrate-then-freeze). Active benchmark evidence is the [completed-only
 registry](benchmark/BENCHMARK_RUNS.md): seven completed native-model/endpoint
-evaluations, with per-task result records under [results/](results/README.md) and the older
-mixed Run-2/Run-3 archive [absent from this checkout; see history availability](results/HISTORY.md).
+evaluations, with per-task result records under [results/](results/README.md), the
+run lineage in [BENCHMARK_RUNS.md](benchmark/BENCHMARK_RUNS.md), and the Run-1 to
+Run-3 evidence in the [historical archive](results/HISTORY.md#historical-archive).
 Model benchmarks validate endpoints, not design applications, and do not activate every
 application adapter or freeze the DRAFT gates; unimplemented stages stay `NOT_RUN(reason)`
 / `NOT_IMPLEMENTED`. No experimental validation is claimed.
@@ -121,11 +122,25 @@ Executed local evidence lives in the [completed-only registry](benchmark/BENCHMA
 seven completed native-model/endpoint evaluations (RS3 Sequence, CRISPRon, CFD2016,
 BE-Hive BE4, PRIDICT2.0, DeepPrime PE2, RFcombined), each with predictions, metrics,
 protocol manifest and limitations attached. These are endpoint-level model benchmarks —
-they do not validate any full design application. Older mixed evidence (Run-2/Run-3
-per-task comparisons, replays, blocked attempts) is
-[unavailable in this checkout; see history availability](results/HISTORY.md).
+they do not validate any full design application. The Run-1 to Run-3 evidence (native
+inference and protocols, metric re-execution, per-task comparisons, replays, blocked
+attempts) is preserved in the [historical archive](results/HISTORY.md#historical-archive)
+and is not part of the active registry.
 All published numbers below are source-verified (see
 [benchmark/README.md](benchmark/README.md) and [research references](../../research/CRISPR-Design/references.md)).
+
+**Run lineage and traceability (binding).** Benchmark runs are numbered by campaign
+(`Run-<number>_<YYYY-MM-DD>`): Run-1 (2026-11-10) executed one workflow and one
+benchmark; Run-2 (2026-11-12) ran the validated campaign and example records for all
+tasks; Run-3 (2026-11-12) re-executed metrics on Run-2's predictions; Run-4
+(2026-11-12) is the active completed-only publication. A later run supersedes an
+earlier one only for the evaluations it re-executed. Every benchmark execution is
+linked explicitly to its task, configuration, run metadata and results in
+[run_registry.json](benchmark/run_registry.json); each task's benchmark page states the
+published reference beside every run's result; and values are compared across runs only
+where cohort, endpoint and panel definition match. Comparison tables are generated from
+the recorded evidence and checked by
+[tests/test_run_traceability.py](tests/test_run_traceability.py).
 
 | Anchor | Cohort | Independence | Published headline |
 | --- | --- | --- | --- |

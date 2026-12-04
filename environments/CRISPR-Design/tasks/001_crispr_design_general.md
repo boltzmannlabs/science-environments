@@ -123,9 +123,11 @@ dependent claims.
 - **Executed evidence (local):** shared component benchmarks — [RS3 Sequence held-out
   activity](../results/benchmarks/001_RS3_Sequence/Run-4_2026-11-12/REPORT.md) ·
   [CRISPRon v1 external activity](../results/benchmarks/002_CRISPRon/Run-4_2026-11-12/REPORT.md);
-  result record [results/001_general/Run-2](../results/001_general/Run-2_2026-11-12/REPORT.md);
-  historical Run-2/Run-3 comparisons in
-  [execution_history; archive unavailable](../results/HISTORY.md).
+  result record [results/001_general/Run-2](../results/001_general/Run-2_2026-11-12/REPORT.md).
+  Run-by-run comparison with the published reference:
+  [task benchmark page](../benchmark/001_crispr_design_general/README.md#run-history-and-comparison); archived records
+  [Run-2](../execution_history/before_completed_only_20261112T061830Z/benchmark/001_general-routing/Run-2_2026-11-12/README.md) ·
+  [Run-3](../execution_history/before_completed_only_20261112T061830Z/benchmark/001_general-routing/Run-3_2026-11-12/README.md).
   These are endpoint-level model benchmarks, not routing validation: no labeled
   modality-routing corpus exists and no complete all-mode workflow has been validated.
 - **Honesty rules:** shared component benchmarks are not independent task replications;

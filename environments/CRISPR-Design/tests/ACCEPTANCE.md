@@ -1,11 +1,12 @@
 # Acceptance and validation plan
 
-Three validation layers: package validation (structure/links/schemas), executed-run
-validation (Run-1 artifacts), and completed-benchmark publication integrity. Active
-benchmark evidence is the [completed-only registry](../benchmark/BENCHMARK_RUNS.md) —
-seven completed native-model/endpoint evaluations; model benchmarks do not establish
-full design-application validation, and the older mixed-evidence archive is
-[unavailable in this checkout](../results/HISTORY.md).
+Four validation layers: package validation (structure/links/schemas), run-traceability
+validation (registry links, archive, comparison tables), executed-run validation (Run-1
+artifacts), and completed-benchmark publication integrity. Active benchmark evidence is
+the [completed-only registry](../benchmark/BENCHMARK_RUNS.md) — seven completed
+native-model/endpoint evaluations; model benchmarks do not establish full
+design-application validation. The Run-1 to Run-3 evidence is preserved in the
+[historical archive](../results/HISTORY.md#historical-archive) and is read-only history.
 
 ## Specification-package checks
 
@@ -29,6 +30,31 @@ These checks validate **this specification package** on structural fixtures only
 do not validate external backends, model predictions, database access or editing
 efficacy.
 
+## Run-traceability checks
+
+Run `python3 tests/test_run_traceability.py` (stdlib only). It records results to
+[run_traceability_validation.json](run_traceability_validation.json):
+
+| # | Check | What it verifies |
+| --- | --- | --- |
+| 1 | `registry_structure` | run_registry.json: four campaigns in order, each with a configuration delta vs the prior run and stated drawbacks; unique execution ids; 13 task records |
+| 2 | `execution_links` | every execution links a task, at least one configuration file, run metadata, a report and metrics; definition anchors resolve; script links resolve |
+| 3 | `run_directories_registered` | every `Run-*_*` directory under results/ and execution_history/ is named in the registry |
+| 4 | `active_agrees_with_ledger` | the seven ACTIVE executions match completed_benchmarks.json on run id, tasks, title and report |
+| 5 | `task_pages` | 13 benchmark pages: task-definition, result-record, Run-2 and Run-3 links present, and a run table with exactly Run-1..Run-4 rows |
+| 6 | `published_references` | each published value is recorded in the file the registry claims records it; matched comparators are identified as such |
+| 7 | `external_evidence` | source-workspace records are identified by SHA-256; those present on the machine match |
+| 8 | `archive_integrity` | all 269 inventoried archive files match their recorded SHA-256 |
+| 9 | `campaign_provenance` | all 399 Run-2 campaign artifacts match their recorded SHA-256 (directly or via the archive root) |
+| 10 | `comparison_rows` | run_comparison.csv: unique keys, every row names an existing recorded file, derivations declared, values numeric |
+| 11 | `run4_reproduces_prior_runs` | all 18 Run-4 correlation rows equal the Run-3 rows exactly (n, value, both interval bounds) |
+| 12 | `tables_rebuild` | the comparison CSV and all table blocks rebuild identically from the recorded evidence (`build_run_comparison.py --check`) |
+| 13 | `document_links` | every link in the benchmark pages and the history note resolves, including heading anchors |
+
+These checks show that the evidence is **linked and reproducible from its recorded
+files**. They do not rerun model inference and are not scientific validation; a value
+that reproduces across runs is reproducibility evidence, not an independent replication.
+
 ## Runtime behavior tests
 
 - **Executed-run validation:** `python3 tests/test_first_run.py [run_dir]` validates the
@@ -42,8 +68,10 @@ efficacy.
   never scores; run before every execution.
 - **Publication integrity:** `python3 tests/test_completed_benchmarks.py` (requires
   pandas/scipy/sklearn and the indexed source data roots) — completed-only scope,
-  copied-artifact hashes, fresh-native-inference verification, independent metric
-  recomputation, active-link resolution and archived-history preservation. Source-copy verification and archive checks fail because the archive and three indexed source files within it are absent; results to
+  copied-artifact hashes (48 destinations and 48 sources), fresh-native-inference
+  verification, independent metric recomputation, active-link resolution and
+  archived-history preservation. All six checks pass with the historical archive
+  restored; results to
   [completed_benchmarks_validation.json](completed_benchmarks_validation.json).
 
 ## Scientific validation status
@@ -56,8 +84,9 @@ efficacy.
   demand by `src/probe_backends.py`; first end-to-end execution recorded in Run-1.
 - **Executed benchmarks are endpoint-level** — the completed-only registry validates
   model endpoints on public measured labels; it does not validate any full design
-  application, and no wet-lab validation exists. Unexecuted evaluation slots remain
-  `NOT_EXECUTED` by design; remaining benchmark arms are tracked as backlog in
-  [STATUS](../STATUS.md).
+  application, and no wet-lab validation exists. Five tasks (007, 008, 010, 012, 013)
+  have no completed evaluation in the active registry; unexecuted evaluation slots
+  remain `NOT_EXECUTED` by design, and remaining benchmark arms are tracked as backlog
+  in [STATUS](../STATUS.md).
 - For repository release: link the contribution issue and complete the PR/review process
   per [CONTRIBUTING](../../../CONTRIBUTING.md).
