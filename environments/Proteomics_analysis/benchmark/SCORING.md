@@ -6,17 +6,17 @@ This guide explains the existing proteomics evaluators, their reference methods,
 
 | Location or file | Purpose |
 | --- | --- |
-| `tasks/<task>/task.md` | Analysis question, input description, required outputs, and constraints. |
-| `tasks/<task>/<input>` | Measurements supplied to the agent and evaluator. |
-| `results/<task>/run_1/` and `run_2/` | Agent-produced matrices or differential results, `run_manifest.json`, and optional `analysis_report.txt`. |
-| `benchmark/<task>/evaluation.py` | Validation, scientific metrics, reference comparisons, and weighted score calculation. |
+| `tasks/<task-folder>/task.md` | Analysis question, input description, required outputs, and constraints. |
+| `tasks/<task-folder>/<input>` | Measurements supplied to the agent and evaluator. |
+| `results/<task-folder>/<run-id>/artifacts/` | Agent-produced matrices or differential results, `run_manifest.json`, and optional `analysis_report.txt`. |
+| `benchmark/evaluation/<task-folder>/evaluation.py` | Validation, scientific metrics, reference comparisons, and weighted score calculation. |
 | `ground_truth_log2.csv` | True abundance matrices for Tasks 01, 02, and 04. |
 | `ground_truth.csv` | Changed-protein labels and true fold changes for Task 03. |
 | `meta.json` | Synthetic benchmark metadata, present for Tasks 01–04 and loaded where required by the evaluator. |
 | `quant_methods.py` | Task 04 reference protein-quantification methods. |
 | `reference_pipelines.py` | Task-specific reference analysis helpers for Tasks 05–07. |
 | `faults.json` | Task 06 sample-fault metadata. |
-| `benchmark_results_run_1.json` and `benchmark_results_run_2.json` | Saved evaluation outputs for the corresponding run of that task. |
+| `results/<task-folder>/<run-id>/evaluation/benchmark_results_run_*.json` | Saved historical evaluation outputs, linked to their task and execution. |
 
 Truth and reference assets are evaluation-only resources. Agents performing an analysis must follow their task's constraints on access to hidden evaluation material. Saved benchmark reports and the other run's outputs are not inputs to the reference pipelines.
 
@@ -71,126 +71,81 @@ Report raw metrics alongside scores. RMSE and observed FDP are better when lower
 
 ### Task 01: QC, log2 transformation, and imputation
 
-[Evaluator](01_proteomics_synthetic_imputation/evaluation.py)
-
-- Integrity measures preservation of observed cells after log2 transformation, with a `1e-6` alteration tolerance.
-- QC averages exclusion recall for designated low-confidence spike rows and retention of adequately measured non-spike proteins with at least three observed values.
-- Imputation RMSE uses originally missing cells with available truth in retained proteins. Column-median imputation defines the baseline; the best of column median, row mean, KNN with five neighbours, and deterministic downshift imputation defines the reference. References use the same truth-covered retained rows as the scored output.
-- Bookkeeping checks statuses, exclusion reasons, retained IDs, and manifest counts.
+- [Benchmark definition and detailed protocol](definitions/TASK-001-proteomics-synthetic-imputation/README.md)
+- [Evaluator](evaluation/TASK-001-proteomics-synthetic-imputation/evaluation.py)
 
 ### Task 02: normalization
 
-[Evaluator](02_proteomics_synthetic_normalization/evaluation.py)
-
-- One global offset is ignored when comparing abundances with truth, allowing zero-centred or intensity-level-centred outputs.
-- Alignment measures residual sample offsets. Accuracy measures offset-free RMSE on observed cells. No normalization defines the baseline; the better of mean and median centering supplies the reference for each component. Quantile normalization is diagnostic, not a reference target for these components.
-- Biological preservation measures systematic fold-change bias and protein-specific distortion on complete rows, using reference allowances and fixed tolerances.
-- Integrity checks within-sample ordering of observed values using Spearman correlation of at least 0.999.
-- Missing-cell accuracy is compared with column-median, row-mean, and KNN imputation on median-centred data. Manifest consistency is scored separately.
+- [Benchmark definition and detailed protocol](definitions/TASK-002-proteomics-synthetic-normalization/README.md)
+- [Evaluator](evaluation/TASK-002-proteomics-synthetic-normalization/evaluation.py)
 
 ### Task 03: differential expression
 
-[Evaluator](03_proteomics_synthetic_differential_expression/evaluation.py)
-
-- Hidden labels define changed and unchanged proteins; hidden fold changes define effect-size truth.
-- Detection is recall relative to the empirical-Bayes moderated t-test at the agent's valid declared FDR threshold, capped at 1 and multiplied by the FDR score. Student and Welch tests are also reported as diagnostics.
-- Ranking is average precision from raw p-values relative to the moderated reference, capped at 1.
-- Effect-size credit combines RMSE relative to the input's plain mean-difference estimate and direction accuracy among correctly called changed proteins. With no true changes called, only the RMSE component is used.
-- Bookkeeping checks thresholds, adjusted versus raw p-values, significance flags, and counts. The detection reference does not apply the agent's optional fold-change cutoff.
+- [Benchmark definition and detailed protocol](definitions/TASK-003-proteomics-synthetic-differential-expression/README.md)
+- [Evaluator](evaluation/TASK-003-proteomics-synthetic-differential-expression/evaluation.py)
 
 ### Task 04: peptide-to-protein quantification
 
-[Evaluator](04_proteomics_synthetic_protein_quantification/evaluation.py) · [Reference methods](04_proteomics_synthetic_protein_quantification/quant_methods.py)
-
-- Each protein's mean across samples is removed before profile RMSE is calculated; arbitrary absolute protein levels are ignored.
-- Fold-change RMSE compares Treated-minus-Control estimates with truth.
-- Both components use summation of all peptide intensities, including shared peptides, as the baseline. The better of unique-peptide median polish and MaxLFQ-style estimation supplies the reference error for each component. Other methods are reported for comparison.
-- Bookkeeping checks peptide and protein counts and method descriptions.
+- [Benchmark definition and detailed protocol](definitions/TASK-004-proteomics-synthetic-protein-quantification/README.md)
+- [Evaluator](evaluation/TASK-004-proteomics-synthetic-protein-quantification/evaluation.py)
 
 ### Task 05: mixed human/E. coli proteome
 
-[Evaluator](05_proteomics_end_to_end_mixed_proteome/evaluation.py) · [Reference pipelines](05_proteomics_end_to_end_mixed_proteome/reference_pipelines.py)
-
-- Human groups are unchanged; E. coli groups increase threefold in H versus L, corresponding to `log2(3)`. Mixed and other-species groups are omitted from species-based discovery scoring.
-- The recall denominator includes unflagged E. coli groups with at least two positive LFQ measurements in each condition.
-- References compare no normalization, all-protein median normalization, and human-anchor normalization with moderated tests, BH at 0.05, and absolute fold-change cutoffs of 0 or 1. Detection uses the highest reference recall among pipelines with FDP no greater than 0.1, then applies the agent's FDR penalty.
-- Ranking is recall at 98% precision divided by the fixed published target of 0.72, capped at 1. Recall at 95% precision is also reported.
-- Fold-change credit equally assesses the human baseline and species separation, allowing the expert reference's absolute errors before applying additional penalties.
-- P-value integrity checks can suppress detection, FDR, and ranking credit. Cleaning and manifest consistency contribute separately.
+- [Benchmark definition and detailed protocol](definitions/TASK-005-proteomics-end-to-end-mixed-proteome/README.md)
+- [Evaluator](evaluation/TASK-005-proteomics-end-to-end-mixed-proteome/evaluation.py)
 
 ### Task 06: sample faults and differential analysis
 
-[Evaluator](06_proteomics_end_to_end_real_world_qc/evaluation.py) · [Reference helpers](06_proteomics_end_to_end_real_world_qc/reference_pipelines.py)
-
-- Protein truth follows the constant-human/threefold-E. coli design. The evaluator reconstructs a clean design using sample-fault metadata.
-- Fault handling checks the duplicate L1/L4 pair, failed H4 run, and L3/H3 label swap. Correct reassignment earns full swap credit; excluding both swapped samples earns partial credit. Omitting good samples incurs additional penalties.
-- Detection is relative to the clean-design expert reference and multiplied by the FDR score. Ranking uses recall at 98% precision relative to 0.72. A blindly labelled eight-sample pipeline is reported only as a diagnostic.
-- Fold-change credit assesses human baseline and species separation with reference allowances. P-value integrity checks can suppress FDR, detection, and ranking credit.
-- Bookkeeping checks cleaning counts, significance, sample usage and exclusions, and notes for changed samples.
+- [Benchmark definition and detailed protocol](definitions/TASK-006-proteomics-end-to-end-real-world-qc/README.md)
+- [Evaluator](evaluation/TASK-006-proteomics-end-to-end-real-world-qc/evaluation.py)
 
 ### Task 07: UPS1 low-abundance spike-in
 
-[Evaluator](07_proteomics_end_to_end_spike_in_low_abundance/evaluation.py) · [Reference pipelines](07_proteomics_end_to_end_spike_in_low_abundance/reference_pipelines.py)
-
-- UPS1 groups identified by `_UPS` in FASTA headers are changed; unflagged background groups are unchanged. The recall denominator includes unflagged UPS1 groups with at least two positive measurements at the higher amount.
-- References use strict observed-value testing, strict testing with a fold-change cutoff, a presence/absence extension, and downshift imputation. The highest-F1 reference is selected per contrast to calibrate detection and the reference-based FDP allowance.
-- Detection is relative recall multiplied by the FDR score. P-value integrity is checked on test-based rows.
-- Fold-change credit compares median UPS1 changes with the known ratio, allowing the smallest reference median error, and checks the background median against zero. Presence/absence rows may omit statistics but still contribute to discovery counts.
-
-| Contrast | Higher amount | Lower amount | Expected log2 change | Weight within contrast total |
-| --- | --- | --- | --- | --- |
-| C1 | 25000 amol | 2500 amol | 3.322 | 25% |
-| C2 | 5000 amol | 500 amol | 3.322 | 40% |
-| C3 | 2500 amol | 500 amol | 2.322 | 35% |
-
-Within each contrast, detection contributes 50%, FDR control 30%, and fold-change accuracy 20%:
-
-```text
-contrast_score = 0.50 * detection + 0.30 * fdr + 0.20 * fold_change
-overall_score = 0.85 * (0.25 * C1 + 0.40 * C2 + 0.35 * C3)
-              + 0.05 * cleaning + 0.10 * bookkeeping
-```
+- [Benchmark definition and detailed protocol](definitions/TASK-007-proteomics-end-to-end-spike-in-low-abundance/README.md)
+- [Evaluator](evaluation/TASK-007-proteomics-end-to-end-spike-in-low-abundance/evaluation.py)
 
 ## Running an evaluation
 
 Run from the repository root after installing the dependencies in [ENVIRONMENT_SPEC.md](../ENVIRONMENT_SPEC.md). Use a separate Python process per evaluator: Tasks 05–07 have different helpers sharing the import name `reference_pipelines`.
 
-| Task directory | Input filename under `tasks/<task>/` | `--truth` required? |
+| Task ID | Task input path | `--truth` required? |
 | --- | --- | --- |
-| `01_proteomics_synthetic_imputation` | `raw_protein_intensities.csv` | Yes: `benchmark/<task>` |
-| `02_proteomics_synthetic_normalization` | `raw_protein_intensities.csv` | Yes: `benchmark/<task>` |
-| `03_proteomics_synthetic_differential_expression` | `protein_log2_normalized.csv` | Yes: `benchmark/<task>` |
-| `04_proteomics_synthetic_protein_quantification` | `peptide_intensities.csv` | Yes: `benchmark/<task>` |
-| `05_proteomics_end_to_end_mixed_proteome` | `proteinGroups.txt` | No |
-| `06_proteomics_end_to_end_real_world_qc` | `proteinGroups.txt` | Yes: `benchmark/<task>` |
-| `07_proteomics_end_to_end_spike_in_low_abundance` | `proteinGroups.txt` | No |
+| TASK-001-proteomics-synthetic-imputation | `tasks/TASK-001-proteomics-synthetic-imputation/raw_protein_intensities.csv` | Yes: `benchmark/reference_data/TASK-001-proteomics-synthetic-imputation` |
+| TASK-002-proteomics-synthetic-normalization | `tasks/TASK-002-proteomics-synthetic-normalization/raw_protein_intensities.csv` | Yes: `benchmark/reference_data/TASK-002-proteomics-synthetic-normalization` |
+| TASK-003-proteomics-synthetic-differential-expression | `tasks/TASK-003-proteomics-synthetic-differential-expression/protein_log2_normalized.csv` | Yes: `benchmark/reference_data/TASK-003-proteomics-synthetic-differential-expression` |
+| TASK-004-proteomics-synthetic-protein-quantification | `tasks/TASK-004-proteomics-synthetic-protein-quantification/peptide_intensities.csv` | Yes: `benchmark/reference_data/TASK-004-proteomics-synthetic-protein-quantification` |
+| TASK-005-proteomics-end-to-end-mixed-proteome | `tasks/TASK-005-proteomics-end-to-end-mixed-proteome/proteinGroups.txt` | No: derived from input annotations and experiment design |
+| TASK-006-proteomics-end-to-end-real-world-qc | `tasks/TASK-006-proteomics-end-to-end-real-world-qc/proteinGroups.txt` | Yes: `benchmark/reference_data/TASK-006-proteomics-end-to-end-real-world-qc` |
+| TASK-007-proteomics-end-to-end-spike-in-low-abundance | `tasks/TASK-007-proteomics-end-to-end-spike-in-low-abundance/proteinGroups.txt` | No: derived from input annotations and experiment design |
 
-For example, evaluate either saved run of Task 01 by setting `RUN` to `run_1` or `run_2`:
+For example, evaluate either saved run of TASK-001-proteomics-synthetic-imputation by setting `RUN` to `RUN-20261111-001` (legacy Run 1) or `RUN-20261118-001` (legacy Run 2). See the [run identifier mapping](../README.md#run-identifiers) for all tasks:
 
 ```bash
-TASK=01_proteomics_synthetic_imputation
-RUN=run_1
-python3 -B "benchmark/$TASK/evaluation.py" \
-  --input "tasks/$TASK/raw_protein_intensities.csv" \
-  --results "results/$TASK/$RUN" \
-  --truth "benchmark/$TASK"
+TASK_DIRECTORY=TASK-001-proteomics-synthetic-imputation
+RUN=RUN-20261111-001
+python3 -B "benchmark/evaluation/$TASK_DIRECTORY/evaluation.py" \
+  --input "tasks/$TASK_DIRECTORY/raw_protein_intensities.csv" \
+  --results "results/$TASK_DIRECTORY/$RUN/artifacts" \
+  --truth "benchmark/reference_data/$TASK_DIRECTORY"
 ```
 
 Task 07 does not need a separate truth directory:
 
 ```bash
-TASK=07_proteomics_end_to_end_spike_in_low_abundance
-RUN=run_2
-python3 -B "benchmark/$TASK/evaluation.py" \
-  --input "tasks/$TASK/proteinGroups.txt" \
-  --results "results/$TASK/$RUN"
+TASK_DIRECTORY=TASK-007-proteomics-end-to-end-spike-in-low-abundance
+RUN=RUN-20261118-007
+python3 -B "benchmark/evaluation/$TASK_DIRECTORY/evaluation.py" \
+  --input "tasks/$TASK_DIRECTORY/proteinGroups.txt" \
+  --results "results/$TASK_DIRECTORY/$RUN/artifacts"
 ```
+
+The evaluator code and its historical docstrings were preserved byte-for-byte during restructuring; use the current paths shown here rather than old paths in source comments.
 
 These commands print JSON without saving reports. `-B` disables Python bytecode writes. To save a fresh report, append `--out /path/to/new_report.json`, choosing a new destination: `--out` overwrites an existing file at that path. Evaluators read completed outputs; they do not execute agent analysis scripts.
 
 ## Reading saved reports
 
-Open `benchmark/<task>/benchmark_results_run_1.json` or `benchmark_results_run_2.json` for the corresponding run. Inspect:
+Open `results/<task-folder>/<run-id>/evaluation/benchmark_results_run_1.json` or `benchmark_results_run_2.json` for the corresponding legacy run. The historical filenames and bytes are retained; use the [run identifier table](../README.md#run-identifiers) and run-level provenance to identify the matching execution. Inspect:
 
 - `gate.passed` and `gate.errors` before interpreting `score`.
 - `sections` for component scores, raw errors, counts, and consistency checks.
