@@ -1,0 +1,5 @@
+# Historical analysis scripts
+
+Recovered scripts are grouped by task and run ID. They were checked for relevance by dataset/output names and matching result artifacts. Source-relative profile references and source checksums are in the migration inventory and each run's script manifest. To make the archive portable, machine-specific paths in recovered copies were replaced by relative defaults or environment variables; this adaptation is recorded in `MIGRATION.md`. For Task 05 and Task 06 Run 2, the same input files as Run 1 were provided (user-confirmed), but the manifests' links to Run 1 archive snapshots do not establish the directories used during Run 2. Their Run 2 script manifests mark the scripts unavailable.
+
+Review each script before execution. The adapted Task 03 and Task 07/08 scripts accept configurable paths through `OMICS_INPUT_FILE` and/or `OMICS_OUTPUT_DIR`; other scripts may use relative paths or retain run-specific assumptions. Run scripts from a separate working directory, restore required input names/layout, and create a fresh run record. Task 07 and Task 08 Run 2 analysis scripts are archived under their matching task and run folders.

@@ -1,0 +1,49 @@
+PBMC 3K: de novo single-cell expression analysis
+
+Input: 10x Genomics filtered hg19 gene-barcode matrix from https://cf.10xgenomics.com/samples/cell-exp/1.1.0/pbmc3k/pbmc3k_filtered_gene_bc_matrices.tar.gz
+SHA256 of downloaded archive: 847d6ebd9a1ec9a768f2be7e40ca42cbfe75ebeb6d76a4c24167041699dc28b5
+Input was inspected before filtering: 2700 distinct cell barcodes x 32738 genes; sparse nonnegative integer-valued counts, gene symbols and Ensembl gene IDs.
+Note: the vendor-provided matrix is already barcode-filtered, not an unfiltered droplet matrix. No independent empty-droplet identification was possible.
+
+Processing and provenance:
+  Python 3.13.18; scanpy 1.12.5, anndata 0.13.4, numpy 2.1.3, scipy 1.16.3, pandas 3.1.0, scrublet 0.2.3, leidenalg 0.12.0, umap-learn 0.5.12. Random seed 42.
+  Cell QC: keep >=200 and <=2500 detected genes, >=500 UMIs, and <10% mitochondrial counts; these conservative bounds remove obvious extremes without discarding common low-UMI immune cells.
+  Counts: input 2700 -> QC 2689 -> Scrublet-predicted doublets removed 36 -> retained 2653.
+  Doublets: Scrublet on QC-passing unnormalized counts, expected_doublet_rate=0.06, random_state=42, automatic score threshold 0.3021418000741179. Calls are predictions, not independently validated doublets; residual doublets may remain.
+  Genes: detected in >=3 retained cells; 13624 retained. Retained raw integer-valued counts preserved in layers["counts"].
+  Normalize each cell to 10,000 counts and log1p in X; select 2000 highly variable genes with seurat_v3 on raw counts, keeping all retained genes in the output.
+  PCA: 50 components from variable genes; graph 15 neighbors/30 PCs; UMAP random_state=42; Leiden resolution 0.6, igraph flavor, 2 iterations.
+  Wilcoxon one-versus-rest marker analysis on normalized log expression, Benjamini-Hochberg-adjusted p-values; exploratory cell-level tests are not biological-replicate inference.
+  No CellTypist model was downloaded or used; annotations are cluster-level hypotheses based on markers observed in this dataset, not validated ground truth.
+
+Cluster-level annotations and observed marker evidence (differential log2 fold change and adjusted p-value):
+  Cluster 0: Cytotoxic CD8 T cells [resolved], n=349; median genes=801, UMIs=2000, mitochondrial %=2.37, Scrublet score=0.056.
+    Evidence: CD3D (log2FC 2.18; FDR 8.2e-51; detected 89% vs 47% other cells); CD3E (log2FC 1.38; FDR 3.9e-19; detected 73% vs 44% other cells); CD8A (log2FC 3.91; FDR 7.5e-37; detected 49% vs 6% other cells); CD8B (log2FC 2.99; FDR 3.3e-20; detected 40% vs 8% other cells); CCL5 (log2FC 5.93; FDR 1e-164; detected 99% vs 22% other cells); GZMK (log2FC 5.00; FDR 1.4e-52; detected 56% vs 5% other cells); NKG7 (log2FC 5.08; FDR 1.2e-125; detected 94% vs 20% other cells).
+    Uncertainty: Subset may include other cytotoxic T phenotypes; CD8A/CD8B are not detected in every cell.
+  Cluster 1: IL7R+ helper-like T cells [tentative], n=511; median genes=877, UMIs=2493, mitochondrial %=1.69, Scrublet score=0.066.
+    Evidence: CD3D (log2FC 2.07; FDR 7e-57; detected 90% vs 43% other cells); CD3E (log2FC 1.77; FDR 7.6e-42; detected 80% vs 41% other cells); IL7R (log2FC 2.42; FDR 4.8e-68; detected 78% vs 31% other cells); LTB (log2FC 2.54; FDR 8.4e-103; detected 99% vs 63% other cells); AQP3 (log2FC 2.53; FDR 1.8e-27; detected 43% vs 10% other cells).
+    Uncertainty: CD4 transcripts are sparse; cannot prove all cells are CD4+ or distinguish naive from memory.
+  Cluster 2: B cells [resolved], n=343; median genes=672, UMIs=1756, mitochondrial %=2.07, Scrublet score=0.023.
+    Evidence: MS4A1 (log2FC 6.44; FDR 3.1e-134; detected 85% vs 5% other cells); CD79A (log2FC 7.81; FDR 5.8e-164; detected 93% vs 4% other cells); CD79B (log2FC 5.53; FDR 8.5e-149; detected 91% vs 14% other cells); CD74 (log2FC 4.13; FDR 1.4e-180; detected 100% vs 82% other cells); TCL1A (log2FC 7.16; FDR 5.6e-72; detected 62% vs 2% other cells).
+    Uncertainty: TCL1A suggests a naive-like subset but maturation status is not independently validated.
+  Cluster 3: Classical monocytes [resolved], n=478; median genes=855, UMIs=2315, mitochondrial %=2.24, Scrublet score=0.032.
+    Evidence: LYZ (log2FC 6.28; FDR 7.1e-248; detected 100% vs 51% other cells); FCN1 (log2FC 5.69; FDR 6.3e-208; detected 95% vs 15% other cells); S100A8 (log2FC 7.66; FDR 2.3e-236; detected 98% vs 12% other cells); S100A9 (log2FC 7.43; FDR 8.8e-245; detected 100% vs 21% other cells); CD14 (log2FC 6.44; FDR 3e-110; detected 67% vs 3% other cells).
+    Uncertainty: CD14 transcript dropout limits cell-level subtype certainty.
+  Cluster 4: Natural killer cells [resolved], n=150; median genes=886, UMIs=1882, mitochondrial %=1.96, Scrublet score=0.029.
+    Evidence: GNLY (log2FC 8.13; FDR 1e-85; detected 99% vs 13% other cells); NKG7 (log2FC 6.85; FDR 3.9e-85; detected 100% vs 26% other cells); GZMB (log2FC 7.79; FDR 5.3e-82; detected 97% vs 7% other cells); PRF1 (log2FC 6.33; FDR 6e-77; detected 95% vs 11% other cells); FCGR3A (log2FC 4.25; FDR 1.5e-44; detected 81% vs 14% other cells); FGFBP2 (log2FC 6.62; FDR 6e-62; detected 85% vs 6% other cells).
+    Uncertainty: Low CD3E can reflect background or a minority of NK/T-like cells.
+  Cluster 5: FCGR3A+ monocytes [resolved], n=160; median genes=1258, UMIs=3740, mitochondrial %=2.41, Scrublet score=0.029.
+    Evidence: FCGR3A (log2FC 5.73; FDR 3.9e-81; detected 97% vs 13% other cells); LST1 (log2FC 5.27; FDR 1.6e-88; detected 100% vs 31% other cells); MS4A7 (log2FC 5.14; FDR 2.4e-53; detected 79% vs 7% other cells); FCER1G (log2FC 4.83; FDR 1e-82; detected 99% vs 31% other cells); IFITM3 (log2FC 4.91; FDR 2.4e-74; detected 97% vs 17% other cells).
+    Uncertainty: FCGR3A+ monocytes may include intermediate/nonclassical states.
+  Cluster 6: CCR7+ naive-like T cells [tentative], n=624; median genes=760, UMIs=2226, mitochondrial %=1.81, Scrublet score=0.051.
+    Evidence: CD3D (log2FC 2.02; FDR 1.5e-59; detected 85% vs 42% other cells); CD3E (log2FC 1.58; FDR 2.2e-39; detected 73% vs 41% other cells); CCR7 (log2FC 2.93; FDR 2.5e-45; detected 47% vs 11% other cells); SELL (log2FC 1.00; FDR 1.3e-15; detected 62% vs 42% other cells); TCF7 (log2FC 1.61; FDR 3.6e-17; detected 40% vs 18% other cells); LEF1 (log2FC 2.33; FDR 2e-21; detected 36% vs 10% other cells); CD27 (log2FC 1.68; FDR 4.2e-21; detected 44% vs 18% other cells).
+    Uncertainty: CD4 and CD8 transcripts overlap; a single CD4/CD8 subtype is not supported.
+  Cluster 7: Conventional dendritic cells [tentative], n=26; median genes=1606, UMIs=5540, mitochondrial %=2.13, Scrublet score=0.080.
+    Evidence: FCER1A (log2FC 8.72; FDR 1.8e-11; detected 88% vs 1% other cells); CLEC10A (log2FC 6.87; FDR 3.2e-08; detected 77% vs 2% other cells); CD1C (log2FC 6.07; FDR 1.8e-06; detected 69% vs 2% other cells); CST3 (log2FC 5.25; FDR 1.7e-12; detected 100% vs 39% other cells); HLA-DRA (log2FC 4.92; FDR 1.3e-12; detected 100% vs 55% other cells).
+    Uncertainty: Small cluster; monocyte/dendritic continuum and doublets cannot be fully excluded.
+  Cluster 8: Platelets [tentative], n=12; median genes=348, UMIs=827, mitochondrial %=1.40, Scrublet score=0.183.
+    Evidence: PPBP (log2FC 13.06; FDR 1.9e-06; detected 100% vs 2% other cells); PF4 (log2FC 12.70; FDR 1.9e-06; detected 100% vs 1% other cells); SDPR (log2FC 12.05; FDR 1.9e-06; detected 100% vs 1% other cells); GNG11 (log2FC 12.57; FDR 1.9e-06; detected 100% vs 1% other cells); SPARC (log2FC 10.98; FDR 1.9e-06; detected 100% vs 1% other cells).
+    Uncertainty: Very small, low-UMI cluster; possible platelet-leukocyte aggregates or ambient platelet RNA.
+
+Interpretation caveats: markers and cell-type labels are descriptive, not causal findings. Sparse 3-prime RNA counts create dropouts; CD4/CD8 assignments, especially for cluster 6, and platelet/immune aggregates require orthogonal validation. Small populations (7, 8) are particularly sensitive to clustering/QC parameters. The matrix contains one sample without donor replicates; no donor-level differential-expression inference or independent annotation validation was performed.
+Output semantics: cluster_assignments.csv contains only retained original cell barcodes; marker statistics refer to clusters, not individual-cell certainty. The plotted embedding is descriptive, not proof of discrete biological states.
