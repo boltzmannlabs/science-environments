@@ -2,9 +2,8 @@
 
 **Task family:** application-aware CRISPR design — **CRISPR diagnostics (Cas12/Cas13
 biosensors, SHERLOCK/DETECTR class)**. **Status:** In Progress; protocol v0.1 (DRAFT
-gates). Executed evidence: incomplete — prior synthetic non-pathogen diagnostic geometry
-only; the EasyDesign numeric-score replay remains incomplete and no diagnostic model
-validation is accepted. **Pathogen-targeting sequence design is REVIEW-ONLY** (mirrors
+gates). Executed evidence: a numeric replay of published EasyDesign scores (Run-3) — not
+model inference, so no diagnostic model validation is accepted. **Pathogen-targeting sequence design is REVIEW-ONLY** (mirrors
 the siRNA environment's antiviral gate). Start from the
 [general task](001_crispr_design_general.md) for mode routing.
 
@@ -94,10 +93,12 @@ detection, specificity) from in-silico output alone.
 - **Published anchors:** EasyDesign (Huang 2024, *iMeta*: ρ 0.812, n=11,496; WS
   crispr.zhejianglab.com), PrimedSherlock (Mann 2022, *BMC Bioinform*: rule-based design,
   Flavivirus validation lineage). Gap: no independent diagnostics benchmark.
-- **Executed evidence (local):** incomplete — the EasyDesign numeric-score replay
-  encountered nonnumeric dash tokens and was not rerun; source prediction columns have
-  unequal coverage ([Run-3 record, execution_history](../execution_history/before_completed_only_20261112T061830Z/benchmark/010_diagnostics/Run-3_2026-11-12/README.md)).
+- **Executed evidence (local):** the EasyDesign numeric-score replay that was
+  incomplete in Run-2 was completed in Run-3 — six score columns against measured
+  fluorescence on 859 common rows; CNN12ae ρ 0.6724 there versus 0.8124 on its
+  1,358 available rows. Numeric scores only: no inference and no sequence columns
+  loaded ([run history and comparison](../benchmark/010_crispr_diagnostics/README.md#run-history-and-comparison)).
   Result record [Run-2](../results/010_diagnostics_pathogen/Run-2_2026-11-12/REPORT.md).
 - **Gaps:** no clinical sensitivity/specificity/LoD and no new pathogen design or
-  scoring; diagnostic model validation slots stay `NOT_EXECUTED` until the replay is
-  fixed and rerun.
+  scoring; the replay verifies neither model inference nor the original split, so
+  native diagnostic model validation slots stay `NOT_EXECUTED`.

@@ -2,7 +2,7 @@
 
 **Task family:** application-aware CRISPR design — **plant / crop editing**.
 **Status:** INACTIVE — this task documents the routing refusal and the activation
-requirements; no design workflow runs until a validated species adapter exists. Archived
+requirements; no design workflow runs until a validated species adapter exists. Executed
 evidence: author-score replay on 52 N. benthamiana guides (publication-comparison only —
 it does not activate plant design). Start from the
 [general task](001_crispr_design_general.md) for mode routing.
@@ -77,9 +77,9 @@ No silent degradation to mammalian scoring under any weighting; no partial activ
   anchors for the activation phase (CRISPR-P2.0 — Liu 2017 *Mol Plant*; CRISPR-GE — Xie
   lab; Cas-Designer — Park 2015 *BMC Genomics*; CHOPCHOP plant genomes — Labun 2019
   *NAR*) are curated, not executed.
-- **Archived evidence (publication comparison only):** 52 N. benthamiana guides across
+- **Executed evidence (local; author-score replay only):** 52 N. benthamiana guides across
   20-/32-guide cohorts; author model scores replayed against actual plant mean indel
-  measurements ([Run-3 comparison, execution_history](../execution_history/before_completed_only_20261112T061830Z/benchmark/012_plant-editing/Run-3_2026-11-12/README.md);
+  measurements ([run history and comparison](../benchmark/012_crispr_plant-editing/README.md#run-history-and-comparison);
   result record [Run-2](../results/012_plant_genome_editing/Run-2_2026-11-12/REPORT.md)).
   Not fresh inference or species-adapter validation; plant DESIGN remains inactive; no
   mammalian phenotype was used as surrogate.

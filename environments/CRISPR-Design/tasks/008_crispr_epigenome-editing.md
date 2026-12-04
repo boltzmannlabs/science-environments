@@ -87,9 +87,9 @@ methylation predictions are not made (no model exists).
   CRISPRi rules (proxy lineage disclosed). Gap: no dedicated designer tool (negative
   result recorded).
 - **Executed evidence (local):** blocked — functional methylation/durable-repression
-  labels and a matched predictor adapter are missing; GSE168012 metadata retrieval
-  failed; CpG count is not methylation efficacy ([Run-3 blocker record,
-  execution_history](../execution_history/before_completed_only_20261112T061830Z/benchmark/008_epigenome-editing/Run-3_2026-11-12/README.md)).
+  labels and a matched predictor adapter are missing; the GSE168012 series metadata was
+  retrieved but carries no per-guide functional labels; CpG count is not
+  methylation efficacy ([run history and comparison](../benchmark/008_crispr_epigenome-editing/README.md#run-history-and-comparison)).
   Result record [Run-2](../results/008_epigenome_editing/Run-2_2026-11-12/REPORT.md).
   Executed metrics from other modalities in the shared campaign do not substitute for
   this endpoint.
