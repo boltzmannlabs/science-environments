@@ -138,20 +138,6 @@ Passing technical tests does not automatically establish scientific validity. Th
 
 All repository contributions must follow the workflow documented in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
-The expected workflow is:
-
-1. Create or identify a GitHub issue describing the task, improvement, or bug.
-2. Create a separate branch for the work.
-3. Make changes within the appropriate directory.
-4. Update relevant documentation and validation evidence.
-5. Commit changes with a meaningful commit message.
-6. Raise a Pull Request against the `main` branch.
-7. Include the related issue, implementation summary, and testing evidence.
-8. Address review comments and required changes.
-9. Merge only after the required reviews and checks are completed.
-
-Use the repository's [Pull Request template](.github/PULL_REQUEST_TEMPLATE.md) when raising a PR.
-
 ## Important Notes
 
 - Maintain the defined directory structure across all scientific environments.
