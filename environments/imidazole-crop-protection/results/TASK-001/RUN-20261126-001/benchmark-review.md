@@ -1,5 +1,7 @@
 # BM-001 — Reference-run review
 
+This document is the benchmark review, not the structured machine-readable evaluation record referenced by `evaluation_record` in the provenance file. It records the comparison against the published imidazole crop-protection study.
+
 - Task ID `TASK-001`
 - Run ID `RUN-20261126-001`
 - [Benchmark protocol](../../../benchmark/definitions/BM-001/README.md)

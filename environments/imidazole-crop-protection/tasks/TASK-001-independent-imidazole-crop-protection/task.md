@@ -1,6 +1,6 @@
 # TASK-001 — Independent imidazole-based crop protection
 
-The source task identifier is `independent_imidazole_crop_protection`. See the [preserved execution prompt](execution-prompt.md), [source Google Doc](https://docs.google.com/document/d/1vyEoe0dHOsv_zkFI-ALep4gRoGND13m7a5mbRsWYxO8/edit), and [configuration](../../config/tasks/TASK-001.json).
+This environment's repository-assigned identifier is `TASK-001`; the source task identifier from the original request and archived run is `independent_imidazole_crop_protection`. The two identifiers refer to the same task and are kept distinct for repository organization. See the [preserved execution prompt](execution-prompt.md), [source Google Doc](https://docs.google.com/document/d/1vyEoe0dHOsv_zkFI-ALep4gRoGND13m7a5mbRsWYxO8/edit), and [configuration](../../config/tasks/TASK-001.json).
 
 ## Objective
 
