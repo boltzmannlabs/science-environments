@@ -38,8 +38,8 @@ def main():
     for field in ("task_id", "run_id"):
         check(run[field] == provenance[field] == manifest[field], field)
     config = run_path.parent / run["config_path"]
-    check(sha256(config.read_bytes()) == run["task_config_sha256"]
-          == provenance["task_config_sha256"], "repository configuration hash")
+    check(sha256(config.read_bytes()) == run["reconstructed_task_config_sha256"]
+          == provenance["reconstructed_task_config_sha256"], "repository configuration hash")
 
     artifacts = {}
     for entry in provenance["artifacts"]:
