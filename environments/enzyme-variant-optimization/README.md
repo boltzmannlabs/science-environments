@@ -44,6 +44,8 @@ enzyme-variant-optimization/
 - [Sun LEH study — Pythia mutation scoring](results/task_005_sun_leh_pythia/README.md)
 - [Zhang study — cellulase and beta-glucanase scoring](results/task_006_zhang_hydrolases/README.md)
 
+Per-run four-stage evaluation records (hypothesis / planning / execution / outcome, with FEV validation labels): [EVALUATION_INDEX.md](results/EVALUATION_INDEX.md).
+
 The registry includes 19 scientific workflow records: ten historical campaigns, five later Codex/DiscoveryRSI executions, and four HY4 assisted executions. Preparation-only starts and software fixtures are excluded. Native continuation sessions stay within their original logical run. All six tasks have specialist-assisted evidence.
 
 ## Execution

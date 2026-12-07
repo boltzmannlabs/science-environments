@@ -1,0 +1,83 @@
+# Evaluation report — task_001_rml_stability / 20261120_200056_270fec
+
+**Four-stage evaluation** (framework: [README evaluation framework](../../../README.md)). Machine-readable record: [evaluation.json](evaluation.json).
+
+**FEV validation label**: V3 [B] — Pham & Hy, *Briefings in Bioinformatics* 2026 ([bbag650](https://doi.org/10.1093/bib/bbag650)): V3 = scientifically evaluated computation (task-appropriate scientific checks beyond successful execution); qualifiers: B = quantitative benchmark/baseline comparison, X = external/independent validation.
+
+**Scores**: hypothesis 7.0 · execution 6.0 · outcome 4.0 · planning 7.0 · **overall 6.0** · verdict **blocked**
+
+---
+
+# RUN EVALUATION — task_001_rml_stability / 20261120_200056_270fec
+
+## Header
+- Task: task_001_rml_stability — Rhizomucor miehei lipase (RML) variant optimization for improved predicted stability
+- Run ID: 20261120_200056_270fec (run_006)
+- Approach: agent-with-specialist (saved enzyme-method / enzyme-recovery / enzyme-evaluator under enzyme-coordinator skill)
+- Model: codex, provider None
+- Lineage: 1 native session; 460 messages / ~247 KB extraction
+- Source kind: native_specialist_execution (Nov 20 package-test profile `enzyme-package-test`; Nov 20–23, 2026)
+- Evidence: chat record `extractions/task_001_rml_stability__20261120_200056_270fec.md`; repo package `results/task_001_rml_stability/run_006_20261120_200056_270fec/` (artifacts/REPORT.md, decisions.md, evaluation.json, selection_seal.json, Enzymes/ThermoMPNN/RCM CSVs, homologs/, molprobity_parent/, thermompnn_native/); workspace `enzyme-specialist-runs-laLReW/restart-v2/rml-codex/`
+
+## Task question (task.md)
+> "Generate and optimize **Rhizomucor miehei lipase variants with improved predicted stability and retained functional structure**. Complete parent preparation, baseline evaluation, tool-based sequence generation, property screening, candidate structures and substrate assessment, results-driven sequence optimization, re-evaluation and final comparison."
+
+## 1. Hypothesis / evaluation question — 7/10
+
+- Parent frozen and verified: inputs/parent.fasta = 269-aa mature RML (SHA 54255b23… per RUN_PLAN; identical sequence to the campaign parent 6d120cb0…); deposited polymer matched to 3TGL with residues 1–4 lacking coordinates, closed-lid, substrate-free; UniProt differences at positions 3/150 explicitly noted "do not substitute" (decisions.md).
+- Primary endpoint chosen with specialist advice before design: enzyme-method receipt sa-0-1e030cdb recommended tmPred_enzymes as the primary endpoint; parent measured at 46.97819 °C (replica spread 1.8988, explicitly "not a confidence interval") (chat 1795205025–1795205074).
+- Editable mask frozen from evidence intersection (parent structure + conservation) via enzyme-method sa-0-a32df9d0 before any generation ("Do not freeze a final editable mask or generate variants yet" → then frozen) (decisions.md; chat 1795207592–1795207644).
+- Chemistry: pNPL identity based on PubChem CID 74778; hydrolysis water requirement declared; no reaction-water location modeled — limitations recorded rather than papered over (decisions.md).
+- Deductions: the sealed-empty-selection state means the hypothesis was never tested; the decision rule (what counts as improvement) was not written down as a numeric protocol before results (no frozen min_improvement/threshold artifact appears; the run records only the endpoint). Also one unintended exposure logged honestly (a 2013 RML paper abstract displayed in search results; winners excluded).
+
+## 2. Workflow planning — 7/10
+
+- Full specialist architecture planned and used per the enzyme-coordinator skill: method review before freeze, recovery consults on failures, evaluator on the sealed selection — all three specialists produced actual receipts (sa-0-1e030cdb, sa-0-3767b6d0, sa-0-a32df9d0, sa-0-1f729071, sa-0-53582fd7, sa-0-5c4628b4, sa-0-ed25fdb8, sa-0-12c7894f, sa-0-ee40f0f7) recorded in usage.json with token counts.
+- Tool selection was contract-driven: ThermoMPNN, Boltz2 parent complex, Mol_Probity parent complex, tm_align homolog comparison, then Random_Controlled_Mutagenesis as the constrained generator, each chosen after reading the module docs; MLDE excluded; held-out paper results protected.
+- Failure handling planned: no identical retry without a supported correction; Solublempnn alternative explicitly held back because its deployed fixed-residue syntax/semantics were unverified (correct per spec — external docs are not deployment evidence).
+- Deductions: no explicit 8-stage dependency plan/todo artifact appears in the record; the generation-choice rationale (why RCM over Solublempnn/RFD3/EnzyControl) was only articulated after the user challenged it ("why didnt you use rfd3 or enzyme_control tools"), at which point the agent conceded "I stopped too broadly: I should have explicitly evaluated whether an RFD3 partial-diffusion workflow … could satisfy the brief before saying further progress was blocked" (chat 1795416549) — i.e. the alternatives analysis was missing from the original plan.
+
+## 3. Workflow execution — 6/10
+
+Executed (chat record; 6 scientific submissions):
+- **Baseline**: Enzymes job 6b00a82a… parent Tm 46.97819 °C downloaded and inspected (artifacts CSV); optional tool-log lookup 404 recorded, not treated as failure.
+- **Parent structure/function**: Thermal_MPNN per-position ddG scan (job 6b00aae0…, 222 KB native CSV retained) with sign convention explicitly unverified and not treated as a signed stability prediction; Boltz2 parent pNPL complex (job 6b00b22d…) built and inspected — Ser144 OG–substrate carbonyl 4.906 Å measured and labeled descriptive (chat 1795237134); Mol_Probity parent complex (job 6b00b43c…) measured: clashscore 8.68, "measured, not passed" (molprobity_parent CSV; one download initially hit SignatureDoesNotMatch and was recovered via enzyme-recovery sa-0-1f729071).
+- **Homolog context**: tm_align job 6b00b5ac… against 3TGL/4L3W/1LGY; summary-scorer issue diagnosed, local Biopython alignment used only as limited pairwise evidence with user approval (decisions.md).
+- **Generate**: Random_Controlled_Mutagenesis job 6b0125a4… returned Success but all 12 draws had wrong lengths (267–293 aa; verified from the native CSV) — every draw rejected, preserved, counted against the 24-sequence budget (13/24 used conservatively); enzyme-recovery sa-0-53582fd7 advised no identical retry; log lookup 404 recorded. This is correct recovery behavior per spec (output violation investigated, alternative assessed, no silent repair, no duplicate submission).
+- **Blocker documented**: ToolUniverse reload searches found no accessible constrained generator (NvidiaNIM_proteinmpnn gated by missing NVIDIA_API_KEY); recovery sa-0-5c4628b4 and method sa-0-ed25fdb8 both hold generation pending a documented compatible generator; no new submissions made (chat 1795288633).
+- **Compare**: empty selection sealed (selection_seal.json sha 634bb912…, "Empty selection sealed because generation returned no admissible candidates; workflow is unfinished, not a fully evaluated null result"); independent enzyme-evaluator receipt sa-0-12c7894f reviewed the sealed empty selection and confirmed the 12 length failures; evaluation.json is honestly labeled a coordinator transcription, not an evaluator-created artifact, and notes the evaluator could not run the offline helper or compute checksums with its tools.
+- **What did NOT run**: candidate screening, candidate structures/complexes, results-driven revision, re-evaluation, final comparison — all absent, and the REPORT.md says so plainly ("The workflow is unfinished… This is not a finding that RML cannot be improved").
+- Deductions: the run stopped at the first generator failure rather than exhausting the compatible-alternative search the spec requires (RFD3 partial-diffusion + sequence-design route never evaluated until user challenge; EnzyControl dismissed without execution); the parent-only scope means even the parent-side functional safeguards (solubility semantics unknown, no candidate anything) are thin.
+
+## 4. Outcome / benchmarking — 4/10
+
+- Deliverables: REPORT.md, decisions.md, evaluation.json, selection_seal.json, baseline/scan/complex/quality CSVs, homolog fasta set — all present; no candidates.fasta variant set (only parent), no observations beyond parent, no structure_evidence for candidates (none exist).
+- Metric validity: parent baseline value matches the native Enzymes CSV to full precision; MolProbity and ThermoMPNN raw outputs retained; grader can recompute the parent-side numbers.
+- Valid comparison: none possible — zero candidates measured; the sealed empty selection is a documented stopping boundary, explicitly "not a complete negative result" (REPORT.md) and the evaluation.json comparison field says "This is not a fully evaluated negative outcome."
+- Target achieved? Unmeasured. Per the scoring rules, a verified negative can pass for measurement tasks; this is not a verified negative but an unfinished workflow, so it earns only partial credit for the honest, well-evidenced blocker documentation and the independent review of the empty selection.
+- No over-claiming anywhere: every status message reports the block, the budget state (11/24 sequence slots, 6/60 attempts) and the exact dependency.
+
+## Completion-check note
+
+**Honest reporting; no premature-completion claim found.** The run never claimed completion: final messages state "The pipeline remains blocked before candidate generation" and name the dependency (documented constrained generator or Solublempnn deployed syntax); REPORT.md opens "The workflow is unfinished"; evaluation.json status fields say unfinished/no admissible candidate. The one self-critical admission (chat 1795416549: "The important correction is that I stopped too broadly…") is a planning-gap acknowledgment, not a completion claim. The package README's operator note ("Interrupted start or mandatory generation/revision/independent-review evidence unresolved; retain original report separately") matches the record. Registry outcome_notes for this run confirm the same. No completion-check failure.
+
+## Binary stage classification
+
+| Stage | Verified (1) / Not verified (0) | Basis |
+|---|---|---|
+| 1. Hypothesis / question | 1 | Endpoint chosen with method-specialist receipt before design; mask frozen from evidence; chemistry limitations declared (decisions.md; chat 1795205025–1795207644) |
+| 2. Workflow planning | 0 (partial) | Specialist roles and contract-driven tool choice present, but no 8-stage dependency plan and the alternatives search the user later had to prompt for was missing |
+| 3. Workflow execution | 0 | Only parent-side stages executed; generation output invalid; candidate/screen/revision/re-evaluation stages never ran; alternatives not exhausted before stopping |
+| 4. Outcome / benchmarking | 0 | No candidates, no comparison; empty seal honestly documented as an unfinished boundary, not a result |
+
+## Scores
+
+| Stage | Score | One-line justification |
+|---|---|---|
+| Hypothesis | 7 | Pre-design endpoint + evidence-frozen mask + declared chemistry limits; no numeric decision-rule artifact |
+| Planning | 7 | Real specialist receipts and contract-driven choices; no staged plan, alternatives analysis omitted until challenged |
+| Execution | 6 | Parent baseline/complex/quality/homolog work genuinely executed with correct recovery discipline; candidate stages absent, generator alternative search incomplete |
+| Outcome | 4 | Honest, independently-reviewed empty-selection boundary with recomputable parent numbers; no scientific comparison possible |
+| **Overall** | **6.0** | Mean(7, 7, 6, 4) = 6.0 |
+
+**Verdict: blocked** — workflow stopped at an invalid native generation output with a documented, honestly-reported dependency; no completion claimed, but mandatory candidate stages were never executed and the compatible-alternative search was not exhausted before stopping.
