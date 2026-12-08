@@ -2,8 +2,6 @@
 
 **Four-stage evaluation** (framework: [README evaluation framework](../../../README.md)). Machine-readable record: [evaluation.json](evaluation.json).
 
-**FEV validation label**: V2 [R] — Pham & Hy, *Briefings in Bioinformatics* 2026 ([bbag650](https://doi.org/10.1093/bib/bbag650)). V2 = replayable computation (inputs, parameters and traces recoverable). **Downgraded from V3**: all six specialist invocations timed out at 300 s, so no specialist independent review occurred, and the sealed selection contradicted the run's own frozen monomer protocol. Qualifier R = robustness/failure analysis documented.
-
 **Scores**: hypothesis 5.0 · planning 4.0 · execution 5.0 · outcome 4.0 · **overall 4.5** · verdict **partial**
 
 ---
