@@ -28,3 +28,15 @@ Each numbered folder represents one complete scientific task, not one tool call.
 ## Task 06 — Green-solvent Suzuki–Miyaura optimization
 
 [Task](task-06-green-solvent-suzuki-optimization/README.md) · [Literature benchmark](../benchmarks/task-06-green-solvent-suzuki-optimization/README.md) · [Results and comparisons](../results/task-06-green-solvent-suzuki-optimization/README.md). Blind solvent comparison against a verified 2025 ChemistryOpen paper; condition-aware design with a solvent-blind yield model; no experimental validation.
+
+## Task 07 — Pd/NHC Suzuki–Miyaura solvent screen
+
+[Task and inputs](task-07-pdnhc-suzuki-solvent-screen/README.md) · [Scoring](task-07-pdnhc-suzuki-solvent-screen/scoring.md). 10-condition-blind solvent screen benchmark (Suzuki–Miyaura, 4-chlorotoluene + phenylboronic acid → 4-phenyltoluene); yields withheld; model outputs reported as predictions, not measurements.
+
+## Task 08 — Bayesian optimization of continuous-flow Suzuki–Miyaura
+
+[Task and inputs](task-08-bayesian-optimization-flow-suzuki/README.md) · [Scoring](task-08-bayesian-optimization-flow-suzuki/scoring.md). Product/route-level validation of BO-optimized flow-Suzuki chemistry (sartan intermediate, 2-cyano-4′-methylbiphenyl); process-BO unenacted; no process-cost/PMI claims.
+
+## Task 09 — Single-atom Pd1@C3N4 Buchwald–Hartwig amination
+
+[Task and inputs](task-09-sac-buchwald-hartwig-amination/README.md) · [Scoring](task-09-sac-buchwald-hartwig-amination/scoring.md). Product/route/impurity validation of Buchwald–Hartwig amination on iodobenzene + morpholine; heterogeneous-catalyst operation unenacted; yield unavailable.
