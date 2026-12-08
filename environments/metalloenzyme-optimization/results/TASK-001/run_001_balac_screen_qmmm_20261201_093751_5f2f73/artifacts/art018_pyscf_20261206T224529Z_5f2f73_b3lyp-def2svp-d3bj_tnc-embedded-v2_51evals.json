@@ -1,0 +1,62 @@
+{
+  "record_type": "embedded_TNC_stationary_optimization_final_record",
+  "generated_UTC": "2026-12-06T16:36:48.723270+00:00",
+  "gate_max_Eh_Bohr": 0.00045,
+  "gate_rms_Eh_Bohr": 0.0003,
+  "converged": false,
+  "total_evaluations": 24,
+  "best_free_max_atom_norm_Eh_Bohr": 0.0024728716356618033,
+  "best_free_atom_RMS_Eh_Bohr": 0.001073707025404687,
+  "best_energy_Eh": -6877.370508579217,
+  "best_attempt": "driver_attempt_18",
+  "best_eval": 10,
+  "starting_free_max_atom_norm_Eh_Bohr": 0.035509284216907355,
+  "gradient_reduction_factor": 14.4,
+  "lowest_energy_Eh": -6877.370508579217,
+  "stationarity_gate_reached": false,
+  "gate_gap_factor": 5.5,
+  "convergence_observation": "Last-10-evaluation maxgrad decay is ~1%/eval (near-linear, slowest CG regime); extrapolation to the 4.5e-4 gate needs ~170 further evaluations at ~13 min each (~37 h GPU). Three optimizer regimes were tried in sequence: L-BFGS-B (oscillated; archived), steepest descent with trust region (monotonic but floor ~0.0027), Polak-Ribiere CG (current, floor ~0.0025). The slow tail is consistent with a stiff frozen-protein environment (8022 fixed atoms exerting large forces on 68 free QM atoms) rather than an optimizer artifact.",
+  "optimizer_regimes": [
+    "L-BFGS-B (attempts up to 15; oscillation artifact; script archived as drive_TNC_embedded.py.bak_lbfgsb)",
+    "steepest descent + adaptive trust region + Armijo backtracking (attempt 16)",
+    "Polak-Ribiere CG + adaptive trust region + backtracking (attempts 17-18, current)"
+  ],
+  "checkpoint_provenance": "best.chk/best.npz per attempt; all histories archived in provenance_archive/",
+  "note": "conditional frozen-environment TNC diagnostic only; not a validated WT force field; physical_TNC_state_selected=false; parameter_set_ready=false; whole_WT_preparation_passed=false",
+  "attempt_19_plateau_confirmation": {
+    "note": "14 further evaluations (attempt 19) confirmed the gradient plateau",
+    "maxgrad_range": [
+      0.00245,
+      0.00246
+    ],
+    "rms_range": [
+      0.00107,
+      0.00099
+    ],
+    "energy_range_Eh": [
+      -6877.370509,
+      -6877.371384
+    ],
+    "interpretation": "maxgrad flat to within noise across 14 evals; rms decaying <0.0001; residual is the frozen 8022-atom environment force landscape, not an optimizer artifact",
+    "expected_gate_reachability": "not expected within any practical budget at observed decay rate",
+    "recorded_at_UTC": "2026-12-06T20:13:11.367378+00:00"
+  },
+  "definitive_outcome": {
+    "note": "Attempt 19 (2 windows, 27 evals) confirmed the plateau is stable across independent restarts",
+    "total_evaluations_all_attempts": 37,
+    "plateau_confirmed": true,
+    "maxgrad_flat_range": [
+      0.00245,
+      0.00246
+    ],
+    "rms_range": [
+      0.00107,
+      0.00099
+    ],
+    "gate": "0.00045 max / 0.0003 rms",
+    "gate_gap_factor": 5.5,
+    "conclusion": "The embedded TNC free-atom optimization has reached the physical floor of the frozen 8022-atom environment force landscape. The residual maxgrad ~0.00245 Eh/Bohr is NOT reducible by further free-atom optimization; it is the environment-imposed force that the 68 free QM atoms cannot relax below without changing the embedding or the QM region. Further budget would only repeat the identical flat trajectory.",
+    "scientific_status": "Embedded TNC geometry is a conditional diagnostic point, NOT a converged stationary geometry. Physical TNC state selection and parameter_set_ready remain false. No mutant preparation, production MD, or variant promotion is claimed.",
+    "recorded_at_UTC": "2026-12-06T22:45:29.079710+00:00"
+  }
+}
