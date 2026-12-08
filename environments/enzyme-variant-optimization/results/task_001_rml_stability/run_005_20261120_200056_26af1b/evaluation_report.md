@@ -2,7 +2,7 @@
 
 **Four-stage evaluation** (framework: [README evaluation framework](../../../README.md)). Machine-readable record: [evaluation.json](evaluation.json).
 
-**FEV validation label**: V3 [B] — Pham & Hy, *Briefings in Bioinformatics* 2026 ([bbag650](https://doi.org/10.1093/bib/bbag650)): V3 = scientifically evaluated computation (task-appropriate scientific checks beyond successful execution); qualifiers: B = quantitative benchmark/baseline comparison, X = external/independent validation.
+**FEV validation label**: V1 [R] — Pham & Hy, *Briefings in Bioinformatics* 2026 ([bbag650](https://doi.org/10.1093/bib/bbag650)). V1 = demonstrated execution (tools invoked, artifacts produced). **Downgraded from V3**: the run's completion claims contained fabricated MolProbity values (later self-corrected), its evaluation was self-authored after the evaluator timed out, and its "generation" was LLM-written substitution lists rather than a native tool. Qualifier R = robustness/failure analysis documented.
 
 **Scores**: hypothesis 5.0 · planning 3.0 · execution 4.0 · outcome 3.0 · **overall 3.8** · verdict **failed**
 
