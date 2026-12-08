@@ -1,7 +1,12 @@
 # Runs
 
-Execution records are organized as `runs/<task-id>/<run-id>/`. Each run must identify its task explicitly and link to its result directory when a result exists.
+Execution records are organized as `runs/<task-id>/<run-id>/`. Each run must identify its task explicitly and link to its configuration and result directory when a result exists.
 
 Currently retained:
 
-- [`TASK-001/RUN-HISTORICAL-001/`](TASK-001/RUN-HISTORICAL-001/) — historical RFdiffusion2 retroaldolase record. `RUN-HISTORICAL-001` is the migration-assigned canonical run ID; `GLP1_p03_variable_s02` remains its campaign label.
+- [`TASK-001/RUN-HISTORICAL-001/`](TASK-001/RUN-HISTORICAL-001/) — historical RFdiffusion2 retroaldolase record (`GLP1_p03_variable_s02`).
+- [`TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a/`](TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a/) — `Denovo_2` cysteine hydrolase execution (RFdiffusion2 + LigandMPNN + Boltzmann fold + PLACER 50+50 ensembles; status `partial`).
+- [`TASK-003/run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0/`](TASK-003/run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0/) — `denovo_3` serine hydrolase execution (RFdiffusion3 + LigandMPNN cycle 1 + Boltzmann `Enzymes`; status `partial`, stopped in `sequence_screen` review by HTTP 429).
+- [`TASK-004/run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337/`](TASK-004/run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337/) — `denovo_4` Riff-Diff retroaldolase execution (all 9 controller stages accepted: RFdiffusion + LigandMPNN + ESMFold + OpenMM + ProtoSS + PySCF; status `partial`).
+- [`TASK-005/run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31/`](TASK-005/run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31/) — `denovo_5` Riff-Diff MBHase execution (separate Array A and Array B 50-step RFdiffusion scaffolds; status `partial`, awaiting sequence design).
+- [`TASK-006/run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7/`](TASK-006/run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7/) — `denovo_6` Kemp eliminase calculation-only assessment (`Des27`/`Des27.7`; OpenMM GPU `npt100` equilibration + Q6 4-rank benchmark; status `partial`, `paused_budget_limit`).

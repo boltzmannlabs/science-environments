@@ -1,0 +1,64 @@
+{
+  "physical_model": {
+    "force_field": "ff14SB (amber14sb / amber14-all protein.ff14SB)",
+    "water": "TIP3P",
+    "ions": "Joung-Cheatham (ionsjc_tip3p)",
+    "temperature_K": 300,
+    "pressure": "NVT after GROMACS NPT prep",
+    "timestep_fs": 2,
+    "box_clearance_A": 15
+  },
+  "protonation_models": {
+    "ph74": "deprotonated carboxyls, neutral His (HIE/HID)",
+    "ph50": "neutralized declared carboxyls (GLH/ASH), protonated declared His (HIP)",
+    "registry": "06_results/protonation_map.csv"
+  },
+  "sampling": {
+    "cpH_md_ns": null,
+    "metad": {
+      "replicas": 6,
+      "ns_per_replica": 0.1,
+      "declared_ns_per_replica": 1000,
+      "gauss_height_kJ": 10,
+      "gauss_width_rad": 0.35,
+      "deposit_steps": 1000,
+      "bias_factor": 10,
+      "features": "sin/cos psi of one torsion per loop"
+    },
+    "unbiased_ns_per_system": 0.1
+  },
+  "analysis": {
+    "cluster_linkage": "average",
+    "cluster_threshold_A": 1.2,
+    "alignment": "CDR heavy-atom centroid alignment (no rotational fit; adaptation)",
+    "frame_stride_steps": 5000,
+    "replica_combination": "pooled frames from 6 serial replicas",
+    "orientation": "CA SVD domain planes/axes; abs cosine; dc in Angstrom"
+  },
+  "adaptations": [
+    "sampling budget reduced >4000-fold for one GPU",
+    "pdb2gmx fixes of truncated side chains via PDBFixer",
+    "bias-exchange implemented as serial replica deposition with stored hill sets",
+    "CDR loop definitions derived from standard numbering",
+    "constant-pH dynamics replaced by fixed imposed protonation models (not physical titration)"
+  ],
+  "local_continuation": {
+    "record": "config/tasks/TASK-002/run_001_final/continuation_20261203.json",
+    "recorded_utc": "2026-12-03T11:31:16.367289+00:00",
+    "status": "INCOMPLETE",
+    "endpoint_state": "NEEDS_INPUT",
+    "target_identity_valid": false,
+    "historical_results_applicable_to_requested_antibody": false,
+    "primary_blocker": {
+      "category": "INPUT_IDENTITY",
+      "detail": "All four supplied input files are byte-identical to Task 001 inputs; sequence_edits.json explicitly identifies 4NYL, not required 9T46. The prepared parent ITP sequences independently match the supplied 4NYL coordinate sequences exactly in both chains. Existing prepared systems cannot be resumed as the required 40G5c panel.",
+      "evidence": "runs/TASK-002/run_001_final/resume_audit_20261203/identity_validation_corrected.json"
+    },
+    "runtime_issue_separate": {
+      "category": "LOCAL_RUNTIME",
+      "detail": "The existing local OpenMM 8.3.1 installation has Reference, CPU and OpenCL platforms, but no CUDA platform; the imported CUDA-required scripts fail their native platform lookup. This is not a universal lack of GPU/MD capability and does not cause or resolve the wrong-target error.",
+      "evidence": "runs/TASK-002/run_001_final/resume_audit_20261203/runtime_validation.json"
+    },
+    "new_MD_executed": false
+  }
+}

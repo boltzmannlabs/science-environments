@@ -18,4 +18,4 @@ Fixed protonation assignments do not estimate sampled protonation probabilities.
 
 Before production, verify format support, molecular context, parameter compatibility, licenses, required resources and the complete path from raw output to the requested observable. Record actual invocations, versions, input hashes, seeds, outputs and failures. A catalogue entry, pilot or script is not completed scientific execution. Missing capabilities remain explicit gaps.
 
-The detailed workflow and intended evidence requirements are in [ENVIRONMENT_SPEC.md](ENVIRONMENT_SPEC.md). Concrete runtime interfaces and an execution backend remain to be implemented.
+The detailed workflow is in [ENVIRONMENT_SPEC.md](ENVIRONMENT_SPEC.md).

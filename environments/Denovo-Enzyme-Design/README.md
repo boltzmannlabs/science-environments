@@ -27,11 +27,11 @@ Denovo-Enzyme-Design/
 | [ENVIRONMENT_SPEC.md](ENVIRONMENT_SPEC.md) | Scientific scope, end-to-end workflow, catalytic constraints, reaction-state preparation, chemistry evaluation and qualification criteria. |
 | [STATUS.md](STATUS.md) | Implemented work, current limitations and validation requirements. |
 | [MODELS_AND_TOOLS.md](MODELS_AND_TOOLS.md) | Required scientific capabilities, execution policy and tool-selection requirements. |
-| [config/](config/) | Environment policy, schemas under `schemas/`, and shared request examples under `shared/`. |
+| [config/](config/README.md) | Environment policy, schemas under `schemas/`, shared request examples under `shared/`, and compact task/run configurations under `tasks/<task-id>/<run-id>.json`. |
 | [tasks/](tasks/README.md) | Stable scientific task definitions organized by task ID. |
-| [runs/](runs/) | Execution records and run-specific workflow documentation, organized by task and run ID. |
-| [results/](results/) | Scientific outputs and result records organized by the same task and run IDs. |
-| [benchmark/](benchmark/) | Benchmark definitions and reference data; benchmark execution outputs remain with their corresponding results. |
+| [runs/](runs/README.md) | Execution records, inputs, scripts, logs and run-specific workflow documentation, organized by task and run ID. |
+| [results/](results/README.md) | Scientific outputs, normalized `artifacts/`, `REPORT.md`, `provenance.json` and four-stage `evaluation.json` records organized by the same task and run IDs. |
+| [benchmark/](benchmark/README.md) | Benchmark definitions, reference data and task-level comparison reports; run-specific comparison tables remain with their corresponding results. |
 | [scripts/](scripts/) | Controller launch, resume, status and package-validation entry points. |
 | [src/](src/) | Shared workflow code, agent instructions and runtime/evidence contracts. |
 | [tests/](tests/) | Technical and scientific validation resources. |
