@@ -1,0 +1,120 @@
+{
+  "schema_version": "denovo-enzyme-run-v1",
+  "task_id": "TASK-002",
+  "run_id": "run_001_rfd2_mpnn_placer_20261203_093411_ddb46a",
+  "environment": "Denovo-Enzyme-Design",
+  "sci_session_id": "20261203_093411_ddb46a",
+  "sci_session_title": "Denovo_2",
+  "controller_run_id": "de378636bc1b4ecb9c4229e8d67a9ccd",
+  "status": "partial",
+  "pipeline_execution_status": "end_to_end_round1_completed",
+  "scientific_qualification_status": "not_qualified",
+  "paths": {
+    "config": "config/tasks/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a.json",
+    "runs": "runs/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a",
+    "results": "results/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a"
+  },
+  "stages": [
+    {
+      "stage_id": "S0_controller_prep",
+      "purpose": "Verify 1PPN input via ToolUniverse, prepare 30-atom catalytic mask, execute frozen controller preparation/review/repair",
+      "status": "blocked_pre_generation",
+      "tools": [
+        "ToolUniverse MCP",
+        "RDKit",
+        "frozen scripts/run.py"
+      ]
+    },
+    {
+      "stage_id": "S1_conformer_repair",
+      "purpose": "Converge capped tetrahedral intermediate XTI conformer (R-stereochemistry, -1 charge, SG-C4 bond) with 30/30 fixed atoms unchanged and verify native RFdiffusion2 parsing",
+      "status": "completed",
+      "tools": [
+        "RDKit 2024.3.5",
+        "SciPy 1.13.1 L-BFGS-B",
+        "RFdiffusion2 native parser"
+      ],
+      "metrics": {
+        "iterations": 1827,
+        "covalent_S_C_A": 1.812,
+        "alpha_cat_deg": 76.38,
+        "chi_oxy_deg": 30.25
+      }
+    },
+    {
+      "stage_id": "S2_backbone_generation",
+      "purpose": "De novo 103-aa cysteine-hydrolase backbone denoising around repaired catalytic motif + XTI",
+      "status": "completed",
+      "tools": [
+        "RFdiffusion2 (RFD_173.pt, commit d365cbf4db3958814a9f8e4f6f94fa309dfebc2b)"
+      ],
+      "parameters": {
+        "length": 103,
+        "num_designs": 1,
+        "timesteps": 200,
+        "seed": 42,
+        "device": "cuda"
+      },
+      "elapsed_seconds": 1422.82
+    },
+    {
+      "stage_id": "S3_sequence_design",
+      "purpose": "Design 2 sequences with 6 catalytic residues fixed (A19 S, A20 C, A21 W, A55 H, A85 N, A92 Q)",
+      "status": "completed",
+      "tools": [
+        "LigandMPNN (s25_r010_t300_p.pt + s_300756.pt)"
+      ],
+      "parameters": {
+        "T": 0.1,
+        "seed": 4720,
+        "batch_size": 2,
+        "use_ligand_context": true,
+        "device": "cpu"
+      },
+      "elapsed_seconds": 8.12
+    },
+    {
+      "stage_id": "S4_independent_fold",
+      "purpose": "Independent sequence-only monomer fold prediction for TASK002_des0 and TASK002_des1",
+      "status": "completed",
+      "tools": [
+        "Boltzmann Protein_Structure_Prediction (job 6b12b1d9c6a4dbe3fbcefec0)"
+      ],
+      "outcomes": {
+        "TASK002_des0_ca_rmsd_A": 12.03,
+        "TASK002_des1_ca_rmsd_A": 21.05
+      }
+    },
+    {
+      "stage_id": "S5_placer_ensembles",
+      "purpose": "Generate 50-sample substrate-bound (XTI) and 50-sample acyl-enzyme (XAC) ensembles for TASK002_des0",
+      "status": "completed",
+      "tools": [
+        "PLACER (commit 7dc5563300e7143582d85636bdd413d4c7688e9a, local fixed-ligand crop patch, networkx 3.4.2)"
+      ],
+      "parameters": {
+        "samples_per_state": 50,
+        "rerank": "prmsd",
+        "device": "cpu",
+        "omp_num_threads": 8
+      },
+      "elapsed_seconds": {
+        "substrate_bound_50": 6026.18,
+        "acyl_enzyme_50": 5738.48
+      }
+    },
+    {
+      "stage_id": "S6_evaluation",
+      "purpose": "Evaluate 100 ensemble models against production backbone and catalytic geometry targets",
+      "status": "completed",
+      "tools": [
+        "evaluate_ensembles.py"
+      ]
+    },
+    {
+      "stage_id": "S7_refinement_and_review",
+      "purpose": "Multi-cycle redesign/FastRelax beyond round 1, TM-score novelty search, triad distance filters, and formal controller reviewer re-acceptance",
+      "status": "not_run"
+    }
+  ]
+}
