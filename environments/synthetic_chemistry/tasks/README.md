@@ -40,3 +40,27 @@ Each numbered folder represents one complete scientific task, not one tool call.
 ## Task 09 — Single-atom Pd1@C3N4 Buchwald–Hartwig amination
 
 [Task and inputs](task-09-sac-buchwald-hartwig-amination/README.md) · [Scoring](task-09-sac-buchwald-hartwig-amination/scoring.md). Product/route/impurity validation of Buchwald–Hartwig amination on iodobenzene + morpholine; heterogeneous-catalyst operation unenacted; yield unavailable.
+
+## Task 10 — Adagrasib second-generation process audit
+
+[Task and inputs](task-10-adagrasib-second-gen-process/README.md) · [Scoring](task-10-adagrasib-second-gen-process/scoring.md). Route audit of the second-generation adagrasib (MRTX849) manufacturing process (Org. Lett. 2023, 25(6):944–949, PMID 36723667, PMC9942190); paper-reported step yields (94/81/79/70/78/90/85%) held evaluator-only; model outputs reported as predictions.
+
+## Task 11 — Ceritinib DoE scale-up with source-gap disclosure
+
+[Task and inputs](task-11-ceritinib-doe-scaleup/README.md) · [Scoring](task-11-ceritinib-doe-scaleup/scoring.md). SNAr route-development task on ceritinib (PubChem CID 57379345) with explicit source-status disclosure: no verifiable ceritinib DoE paper exists; grounded on verified structure + verified DoE methodology paper; penalizes inventing ceritinib DoE numbers.
+
+## Task 12 — Pregabalin continuous-flow synthesis
+
+[Task and inputs](task-12-pregabalin-continuous-flow/README.md) · [Scoring](task-12-pregabalin-continuous-flow/scoring.md). Flow-process planning for the key asymmetric conjugate-addition step of pregabalin (ACS Omega 2026, 11(35):52312–52331, PMID 42730214, PMC13563991); flow-reactor simulation and sustainability metrics unenacted; review-reported numbers held evaluator-only.
+
+## Task 13 — Dilute extraction/workup DoE
+
+[Task and inputs](task-13-dilute-workup-doe/README.md) · [Scoring](task-13-dilute-workup-doe/scoring.md). Extraction/recovery optimization by DoE/RSM on a verified environmental SPE dataset (Heliyon 2024, 10(23):e40583, PMID 39654765, PMC11625260); source-status disclosure: no pharmaceutical-workup DoE paper found; penalizes fabricating workup numbers.
+
+## Task 14 — Shared synthetic routes for multiple APIs
+
+[Task and inputs](task-14-shared-api-routes/README.md) · [Scoring](task-14-shared-api-routes/scoring.md). Multi-API route-tree and shared-intermediate detection across clonidine + the Seeberger modular platform APIs (Comm. Chem. 2026, 9:331, PMC13683395 + ACS Omega 2026, 11(35), PMID 42730214); source-status disclosure: no single multi-API shared-route paper; portfolio economics must be model-predicted with stated assumptions.
+
+## Task 15 — DoE practical guide application (oxaborane optimization)
+
+[Task and inputs](task-15-doe-practical-guide/README.md) · [Scoring](task-15-doe-practical-guide/scoring.md). DoE sequence (categorical → 2-level full factorial → RSM) applied to the verified Case Study II oxaborane optimization (ACS Catal. 2025, 15:8885–8893, doi 10.1021/acscatal.5c01626, PMID 40502975, PMC12150262); 15-run RSM table held evaluator-only; predicted yields >100% interpreted as the quantitative-yield plateau.
