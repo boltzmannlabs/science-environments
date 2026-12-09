@@ -1,0 +1,62 @@
+{
+  "config_id": "CONFIG-TASK-005-RUN-0001",
+  "task_id": "TASK-005",
+  "run_id": "RUN-0001",
+  "config_version": "1.0.0",
+  "task_name": "TASK-005-fc-heterodimer-design",
+  "created_at_utc": "2026-12-03T00:00:00Z",
+  "description": "Fc heterodimer design — reference reconstruction & assembly preference (Leaver-Fay et al. 2016). Reference reconstruction of 4 mapped designs (7.8, 11.2, 20.8, 20.8.34) against published crystals; assembly-state assessment for AB vs relaxed AA/BB.",
+  "target": "IgG1 Fc CH3 assembly interface",
+  "template": "1L6X",
+  "source_paper": "Leaver-Fay et al., Structure 2016, doi:10.1016/j.str.2016.02.013",
+  "execution_mode": "Reference reconstruction + new-design assembly assessment",
+  "method": {
+    "interface_definition": "60 interface residues selected by the source-era convention: backbone heavy atoms of CH3-interface residues (resNum 340-412 region for design structures, filtered by any atom within 8 A of the opposite chain)",
+    "interface_rmsd": "Backbone heavy atoms (N, CA, C) of interface residue set; Kabsch alignment on CA of interface residues",
+    "sidechain_recovery": "chi1/chi2 dihedrals within 20 deg for non-Ala/non-Gly mutated sidechains (both angles must match); nine-structure source comparison set (4 mapped + 5 other published crystal structures where safely comparable; source-only designs excluded where mapping is ambiguous)",
+    "assembly_states": "AB (heterodimer) vs AA/BB homodimers; redocked/repacked competitors viarigid-body docking onto template backbone, overlap/clash assessment",
+    "note": "No Rosetta mpi_msd is installed in this environment; multistate design is NOT reproduced. Structural RMSD and sidechain recovery ARE computed from deposited structures."
+  },
+  "input_files": [
+    {
+      "pdb_id": "1L6X",
+      "local_path": "/home/boltzmann10/.sci/cache/scratch/1L6X.pdb",
+      "role": "template/parent Fc (Rituximab CH3 interface)"
+    },
+    {
+      "pdb_id": "5DJZ",
+      "local_path": "/home/boltzmann10/.sci/cache/scratch/5DJZ.pdb",
+      "role": "design 7.8 crystal"
+    },
+    {
+      "pdb_id": "5DJ0",
+      "local_path": "/home/boltzmann10/.sci/cache/scratch/5DJ0.pdb",
+      "role": "design 11.2 crystal"
+    },
+    {
+      "pdb_id": "5DJY",
+      "local_path": "/home/boltzmann10/.sci/cache/scratch/5DJY.pdb",
+      "role": "design 20.8 crystal"
+    },
+    {
+      "pdb_id": "5DK0",
+      "local_path": "/home/boltzmann10/.sci/cache/scratch/5DK0.pdb",
+      "role": "design 20.8.34 crystal"
+    }
+  ],
+  "reference_metrics": {
+    "interface_rmsd_range_angstrom": [0.24, 0.33],
+    "interface_rmsd_mean_angstrom": 0.27,
+    "sidechain_recovery_count": 14,
+    "sidechain_recovery_denominator": 20,
+    "sidechain_recovery_tolerance_deg": 20.0,
+    "source": "benchmark/definitions/TASK-005-fc-heterodimer-design/reference.md"
+  },
+  "software": {
+    "python": "3.14.7",
+    "biopython": "1.88",
+    "numpy": "2.5.4",
+    "pandas": "2.x",
+    "rosetta": "not installed"
+  }
+}

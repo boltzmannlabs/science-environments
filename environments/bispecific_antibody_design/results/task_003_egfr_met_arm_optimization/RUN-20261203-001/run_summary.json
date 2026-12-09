@@ -1,0 +1,59 @@
+{
+ "task": "TASK-003-egfr-met-arm-optimization",
+ "run": "RUN-20261203-001",
+ "generated": "2026-12-07T08:03:47.039686+00:00",
+ "workflows_completed": {
+  "A_stabddg_panel": {
+   "tool": "StaB-ddG (local conda env)",
+   "variants_scored": 6,
+   "input_pdb": "1yy9 chain A+CD (EGFR D1 domain + C225 CDRs)",
+   "key_findings": {
+    "N93E (VL CDR2)": -1.9876,
+    "T96N (VL CDR2)": 0.6131,
+    "T100D (VH CDR-H3)": -0.7397,
+    "S53R (VH CDR-L1)": 0.3004,
+    "triple_mutant": -1.8312
+   }
+  },
+  "B_boltz2_structure": {
+   "tool": "Boltz-2 via Boltzmann API",
+   "complexes_predicted": 3,
+   "key_findings": {
+    "WT_Fab_iptm": 0.9633554220199585,
+    "H1_Fab_iptm": 0.9630206823348999,
+    "H_Fab_iptm": 0.9654784202575684,
+    "WT_VL_EGFR_contacts": 24,
+    "H1_VL_EGFR_contacts": 18,
+    "H_VL_EGFR_contacts": 41
+   },
+   "note": "Boltz-2 split 3-entity complex into pairwise predictions (VL+VH, VL+EGFR); EGFR not in Fab prediction"
+  },
+  "C_boltzmann_scan": {
+   "tool": "Boltzmann stability-binding-ddg API",
+   "doc_id": "6b164fb8c6a4dbe3fbcf14ff",
+   "variants_scanned": 20,
+   "scan_positions": "VH 53 + 100 (CDR-L1 + CDR-H3)",
+   "key_findings": {
+    "range_kcal_mol": [
+     -0.79719085,
+     0.9918381
+    ],
+    "mean_kcal_mol": 0.1747,
+    "best_variant": {
+     "id": "18",
+     "ddg": -0.79719085,
+     "diffs": [
+      "S53A",
+      "T100E"
+     ]
+    },
+    "S53T_T100D_ddg": -0.3043869
+   }
+  }
+ },
+ "invalid_run": {
+  "doc_id": "6b16610729f8dfc6f002c9e5",
+  "reason": "Corrupted VL sequence (209 aa frameshift vs correct 211 aa VL_H2H3)",
+  "action": "Resubmitted as doc_id 6b16637a774c7c28d6a0ef12 with correct sequence"
+ }
+}

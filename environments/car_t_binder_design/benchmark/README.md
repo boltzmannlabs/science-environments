@@ -1,0 +1,13 @@
+# CAR-T and CAR-NK Extracellular Binder Design Benchmarks
+
+This directory holds **7** benchmark reference definitions, reference-data placeholders, and evaluation directories for `car_t_binder_design` (Partial (Barden et al. JITC 2024 affinity/tonic dataset + NbBench + matched VHH vs. scFv CAR studies)).
+
+| Task ID | Reference Definition | Linked Task | Evaluation Folder |
+|---|---|---|---|
+| `task_001_scfv_vs_vhh_car_aggregation_and_tonic_risk` | [reference.md](definitions/task_001_scfv_vs_vhh_car_aggregation_and_tonic_risk/reference.md) | [task.md](../tasks/task_001_scfv_vs_vhh_car_aggregation_and_tonic_risk/task.md) | `evaluation/task_001_scfv_vs_vhh_car_aggregation_and_tonic_risk/cross_run/` |
+| `task_002_car_affinity_detuning_for_antigen_density_selectivity` | [reference.md](definitions/task_002_car_affinity_detuning_for_antigen_density_selectivity/reference.md) | [task.md](../tasks/task_002_car_affinity_detuning_for_antigen_density_selectivity/task.md) | `evaluation/task_002_car_affinity_detuning_for_antigen_density_selectivity/cross_run/` |
+| `task_003_scfv_linker_and_framework_stabilization_for_car` | [reference.md](definitions/task_003_scfv_linker_and_framework_stabilization_for_car/reference.md) | [task.md](../tasks/task_003_scfv_linker_and_framework_stabilization_for_car/task.md) | `evaluation/task_003_scfv_linker_and_framework_stabilization_for_car/cross_run/` |
+| `task_004_epitope_membrane_distance_and_hinge_matching` | [reference.md](definitions/task_004_epitope_membrane_distance_and_hinge_matching/reference.md) | [task.md](../tasks/task_004_epitope_membrane_distance_and_hinge_matching/task.md) | `evaluation/task_004_epitope_membrane_distance_and_hinge_matching/cross_run/` |
+| `task_005_tandem_vhh_car_orientation_and_linker_design` | [reference.md](definitions/task_005_tandem_vhh_car_orientation_and_linker_design/reference.md) | [task.md](../tasks/task_005_tandem_vhh_car_orientation_and_linker_design/task.md) | `evaluation/task_005_tandem_vhh_car_orientation_and_linker_design/cross_run/` |
+| `task_006_car_vhh_humanization_without_tonic_gain` | [reference.md](definitions/task_006_car_vhh_humanization_without_tonic_gain/reference.md) | [task.md](../tasks/task_006_car_vhh_humanization_without_tonic_gain/task.md) | `evaluation/task_006_car_vhh_humanization_without_tonic_gain/cross_run/` |
+| `task_007_car_binder_kinetics_ka_kd_ranking` | [reference.md](definitions/task_007_car_binder_kinetics_ka_kd_ranking/reference.md) | [task.md](../tasks/task_007_car_binder_kinetics_ka_kd_ranking/task.md) | `evaluation/task_007_car_binder_kinetics_ka_kd_ranking/cross_run/` |

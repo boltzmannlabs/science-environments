@@ -1,0 +1,15 @@
+# Fc Effector, Isotype and PK Engineering Benchmarks
+
+This directory holds **9** benchmark reference definitions, reference-data placeholders, and evaluation directories for `fc_effector_pk_engineering` (Strong (FcGPT 8-FcR DMS Atlas >400M variants + YTE/LS/LALA-PG/S239D-I332E clinical panels)).
+
+| Task ID | Reference Definition | Linked Task | Evaluation Folder |
+|---|---|---|---|
+| `task_001_fcrn_ph_dependent_half_life_extension` | [reference.md](definitions/task_001_fcrn_ph_dependent_half_life_extension/reference.md) | [task.md](../tasks/task_001_fcrn_ph_dependent_half_life_extension/task.md) | `evaluation/task_001_fcrn_ph_dependent_half_life_extension/cross_run/` |
+| `task_002_fcgr3a_selective_adcc_enhancement` | [reference.md](definitions/task_002_fcgr3a_selective_adcc_enhancement/reference.md) | [task.md](../tasks/task_002_fcgr3a_selective_adcc_enhancement/task.md) | `evaluation/task_002_fcgr3a_selective_adcc_enhancement/cross_run/` |
+| `task_003_complete_fc_effector_silencing_panel` | [reference.md](definitions/task_003_complete_fc_effector_silencing_panel/reference.md) | [task.md](../tasks/task_003_complete_fc_effector_silencing_panel/task.md) | `evaluation/task_003_complete_fc_effector_silencing_panel/cross_run/` |
+| `task_004_fcgpt_8_receptor_programmable_profile_design` | [reference.md](definitions/task_004_fcgpt_8_receptor_programmable_profile_design/reference.md) | [task.md](../tasks/task_004_fcgpt_8_receptor_programmable_profile_design/task.md) | `evaluation/task_004_fcgpt_8_receptor_programmable_profile_design/cross_run/` |
+| `task_005_c1q_cdc_complement_activation_engineering` | [reference.md](definitions/task_005_c1q_cdc_complement_activation_engineering/reference.md) | [task.md](../tasks/task_005_c1q_cdc_complement_activation_engineering/task.md) | `evaluation/task_005_c1q_cdc_complement_activation_engineering/cross_run/` |
+| `task_006_aglycosylated_fc_stability_and_receptor_retention` | [reference.md](definitions/task_006_aglycosylated_fc_stability_and_receptor_retention/reference.md) | [task.md](../tasks/task_006_aglycosylated_fc_stability_and_receptor_retention/task.md) | `evaluation/task_006_aglycosylated_fc_stability_and_receptor_retention/cross_run/` |
+| `task_007_fc_allotype_robustness_assessment` | [reference.md](definitions/task_007_fc_allotype_robustness_assessment/reference.md) | [task.md](../tasks/task_007_fc_allotype_robustness_assessment/task.md) | `evaluation/task_007_fc_allotype_robustness_assessment/cross_run/` |
+| `task_008_fc_thermostability_ch2_repair` | [reference.md](definitions/task_008_fc_thermostability_ch2_repair/reference.md) | [task.md](../tasks/task_008_fc_thermostability_ch2_repair/task.md) | `evaluation/task_008_fc_thermostability_ch2_repair/cross_run/` |
+| `task_009_isotype_and_subclass_selection_audit` | [reference.md](definitions/task_009_isotype_and_subclass_selection_audit/reference.md) | [task.md](../tasks/task_009_isotype_and_subclass_selection_audit/task.md) | `evaluation/task_009_isotype_and_subclass_selection_audit/cross_run/` |

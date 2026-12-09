@@ -1,0 +1,75 @@
+{
+  "task_id": "task_002_tnf_il6r_tandem_scfv_optimization",
+  "run_id": "RUN-20261203-001",
+  "execution_mode": "reference_reconstruction",
+  "config_version": "1.0",
+  "methods": {
+    "structure_prediction": {
+      "tool": "Boltz-2 (Boltzmann platform)",
+      "job_name": "Boltz2",
+      "remote_doc_id": "6b11682fa2055e5de5161d80",
+      "remote_label": "Boltz-2 - 20261203-130133Z - af0035",
+      "status": "completed"
+    },
+    "interface_analysis": {
+      "tool": "custom heavy-atom contact analysis (code/analyze_boltz2.py)",
+      "contact_cutoff_angstrom": 4.5
+    },
+    "md": {
+      "tool": "GROMACS 2024.3 (conda env task002_md, CPU, OpenMP 40 threads)",
+      "forcefield": "amber99sb-ildn",
+      "water": "tip3p",
+      "box": "dodecahedron, 1.0 nm minimum distance",
+      "ions": {
+        "pname": "NA",
+        "nname": "CL",
+        "neutral": true,
+        "conc_molar": 0.15
+      },
+      "planned_production_ns": 100,
+      "production_status": "not_reached",
+      "nvt_status": "failed_lincs_step_0_to_2"
+    },
+    "agent_metadata": {
+      "model": "qwen4-35b",
+      "provider": "boltzmann_models",
+      "observed": true
+    }
+  },
+  "inputs": {
+    "construct_sequence_source": "assumed model #1: Ada VH-(G4S)3-VL-His6-G4S-Toci VH-(G4S)3-VL-His6 (492 aa); paper ESM inaccessible",
+    "parental_structures": [
+      "3WD5",
+      "1N26",
+      "8J6F"
+    ]
+  },
+  "budget": {
+    "gpu_lock": "/home/boltzmann10/new_agent_scienece_env/bispecific_agent_scientist_runs/gpu_0.lock",
+    "local_gpu_jobs": "serialized under flock; Boltz-2 executed remotely"
+  },
+  "effective_runtime": {
+    "gmx_version": "2024.3-conda_forge",
+    "gmx_binary": "/home/boltzmann10/anaconda3/envs/task002_md/bin/gmx",
+    "threads": "1 MPI x 40 OpenMP (CPU only; conda build has no CUDA offload)",
+    "emtol_kj_mol_nm": 250.0,
+    "em_converged": "Fmax < 250 in 9472 steps",
+    "system_atoms": 179121,
+    "protein_residues": 649,
+    "protein_heavy_plus_H_atoms": 9686,
+    "waters": 169101,
+    "ions": {
+      "NA": 164,
+      "CL": 170
+    },
+    "box_nm": [
+      13.69762,
+      13.69762,
+      9.68568
+    ],
+    "planned_production": "100 ns, dt 0.002 ps (md.mdp)",
+    "seeds": {
+      "nvt_gen_vel": "12345 (when gen_vel was enabled)"
+    }
+  }
+}

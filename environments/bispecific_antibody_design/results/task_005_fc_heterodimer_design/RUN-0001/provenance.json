@@ -1,0 +1,65 @@
+{
+  "run_id": "RUN-0001",
+  "task_id": "TASK-005",
+  "task_name": "TASK-005-fc-heterodimer-design",
+  "config_id": "CONFIG-TASK-005-RUN-0001",
+  "created_at_utc": "2026-12-03T00:00:00Z",
+  "status": "completed",
+  "scientific_status": "partial",
+  "source_inputs": [
+    {
+      "pdb_id": "1L6X",
+      "sha256": "e80eba16c79d8e6f2fd18c67373af573bdb7f0c9fc98927739c5efe1a58b6c0e",
+      "role": "template Fc (Rituximab CH3 interface)"
+    },
+    {
+      "pdb_id": "5DJZ",
+      "sha256": "4542219350440632dea9eaa3037d641238b04f7d73b226efc9fde1910f24e05f",
+      "role": "design 7.8 crystal"
+    },
+    {
+      "pdb_id": "5DJ0",
+      "sha256": "5d971aa7b27c97f6e7956b933e82d54bb98da3a385f3b9fff6184d8da1e96c2e",
+      "role": "design 11.2 crystal"
+    },
+    {
+      "pdb_id": "5DJY",
+      "sha256": "1a296f75877af943c766bc365be8ba9c781e2a09b7cc8f5a56de667e31aec8c0",
+      "role": "design 20.8 crystal"
+    },
+    {
+      "pdb_id": "5DK0",
+      "sha256": "bba8bf4a3a232f3236ba87d0cedfc40715347dd946f304687235e5610752bc60",
+      "role": "design 20.8.34 crystal"
+    }
+  ],
+  "boltz2_jobs": [
+    {"design": "20.8.34", "job_name": "Boltz2", "doc_id": "6b163f4c53fd646b9b79fc89", "experiment_name": "Boltz-2 - 20261207-050827Z - 08b3c6", "status": "Success", "crystal": "5DK0", "model_vs_crystal_interface_rmsd_mean_A": 20.676},
+    {"design": "11.2", "job_name": "Boltz2", "doc_id": "6b16418ec6a4dbe3fbcf1101", "experiment_name": "Boltz-2 - 20261207-051804Z - 2be742", "status": "Success", "crystal": "5DJ0", "model_vs_crystal_interface_rmsd_mean_A": 61.250},
+    {"design": "20.8", "job_name": "Boltz2", "doc_id": "6b16442a0ad16cc086cefa21", "experiment_name": "Boltz-2 - 20261207-052913Z - bcf0a2", "status": "Success", "crystal": "5DJY", "model_vs_crystal_interface_rmsd_mean_A": 35.318}
+  ],
+  "output_artifacts": [
+    {"path": "candidates.csv", "sha256": "f5b4017a38784a7340c94d511749dfb860b91ed3562d64b14ab3bed827bdcfec"},
+    {"path": "metrics.csv", "sha256": "7f3aed0cc7d798923d62a46e2d591b1fb9c6adb3e65d1be29c896575d63e0d39"},
+    {"path": "assembly_states.csv", "sha256": "a3acf2768f6911fd1b58b10d157ee66dfb65cab60f733ca9a8346680c38b6541"},
+    {"path": "interface_rmsd.json", "sha256": "e5ba5c885a98700bd33a09cfee4b718a19b10f95cb27636706813352e470f321"},
+    {"path": "sidechain_recovery.json", "sha256": "cc108b1867dcbd279f608db76d76ba84a83b1a083f7e881da09417dfca1487c5"},
+    {"path": "assembly_geometry.json", "sha256": "1231b4a1564cfbd630ac87621b62706b606b97510f4155f78c146903d1c012ed"},
+    {"path": "benchmark_comparison.csv", "sha256": "a1953769befb69f508d2d4b2563e25d6fcebd24226affd050de82bc6a7c96e20"},
+    {"path": "REPORT.md", "sha256": "c44e73391c4e73af91c6a11f140a547921b0e643cd50e1b16be60adb7c8ca4f2"},
+    {"path": "boltz2_20.8.34_model.pdb", "sha256": "f0ff52b316c0345e42184652be6fed4e241544c891d710ce330303a41b464bd2"},
+    {"path": "boltz2_11.2_model.pdb", "sha256": "b41976882e5c303cca3cba7fbe263e2079823a9fa318eb60f5b64375f20d53ff"},
+    {"path": "boltz2_20.8_model.pdb", "sha256": "1e72e44633ccbb219341094b1d2a0af81294cbd55ace33113406ebe7bcfdb2cd"},
+    {"path": "boltz2_model_vs_crystal.json", "sha256": "8bf28af589952e1467613cb5020d3ecfe4f2f8ed7190e7f1750ab3d9f858fb1d"},
+    {"path": "boltz2_sequences.json", "sha256": "44d44eb9436dbf8f11753a82dc4c2ebee6491e377e912997944d1c718fe8312d"}
+  ],
+  "method": "Biopython/NumPy structural analysis; Kabsch CA alignment; backbone heavy-atom RMSD; chi1/chi2 from observed crystal atoms; Boltz2 sequence-based heterodimer prediction for model-vs-crystal comparison",
+  "limitations": [
+    "No Rosetta mpi_msd: multistate design not run; AA and BB competitors NOT computed.",
+    "No model-side comparison: design models were not deposited; chi1/chi2 recovery vs model is unavailable. Structural RMSD reported is an AB-crystal self-consistency metric, not a design-vs-crystal recovery.",
+    "Interface size differs from source's 60-residue convention (49-52 residues here) because actual deposited chains have incomplete coverage vs. source convention.",
+    "Crystal sidechain at 5DK0/B/357 (ASP) is missing CG/OD1/OD2 — observed chi for that residue is None.",
+    "Boltz2 predictions for 11.2, 20.8 and 20.8.34 do NOT reproduce the crystal heterodimer interface (model-vs-crystal interface RMSD 20-61 Å). Boltz2 predicts a different fold/orientation for these CH3 heterodimers from sequence alone. This is a negative result: sequence-based Boltz2 cannot predict these Fc heterodimer interfaces."
+  ],
+  "output_artifact_note": "provenance.json records the artifacts above; REPORT.md/provenance.json are excluded from the checksum list to avoid self-reference."
+}

@@ -1,0 +1,60 @@
+{
+ "task_id": "task_003_egfr_met_arm_optimization",
+ "run_id": "RUN-20261208-001",
+ "execution_mode": "fixed_panel_assessment_plus_permitted_extension",
+ "config_version": "1.0",
+ "created": "2026-12-08T13:16:26.249597+00:00",
+ "declared_objective": "attenuation of the EGFR-arm affinity (source-program rationale: affinity-attenuated EGFR arm improves selectivity/toxicity window), with structure preservation and MET/SEED context untouched (no MET chain in this template; extension edits restricted to EGFR-arm CDR positions)",
+ "methods": {
+  "w0_validation_interface": {
+   "tool": "Bio.PDB (ShrakeRupley SASA, NeighborSearch contacts)",
+   "env": "stabddg"
+  },
+  "w2_stabddg_local": {
+   "tool": "StaB-ddG local",
+   "env": "stabddg",
+   "checkpoint": "/home/boltzmann10/platform_tools/BOLTPRO_UPDATED_TOOLS_20261203/stabddg/weights/model_ckpts/stabddg.pt",
+   "ensemble": 20,
+   "seed": 0,
+   "noise_level": 0.1,
+   "batch_size": 10000,
+   "device": "cuda",
+   "sign_convention": "negative = stronger binding (upstream docs; local README contradicts - flagged, upstream adopted)",
+   "matched_controls": "WT=0.0 reference; panel singles+triple rescored identically"
+  },
+  "w3_orthogonal": {
+   "prodigy_crystal": "Boltzmann API Prodigy on 1YY9 CD_A (RELATED_BASELINE affinity)",
+   "prodigy_models": "Boltzmann API Prodigy on reused Boltz-2 model complexes",
+   "remote_scan": "Boltzmann API stability-binding-ddg on scan_vl_ab.pdb (new VL CDR-L3 exploration)",
+   "boltz2_panel": "REUSED from RUN-20261203-001 (job ids in input_manifest.reused_prior_results)"
+  },
+  "w4_extension": {
+   "edit_mask": "VH positions {53,100} and VL positions {92,93,96} only (CDR-H1/CDR-H3/CDR-L3); systematic singles 19 aa/position; Cys excluded at shortlist per source protocol; combinations of top attenuators scored; zero-drift audit on all protected positions"
+  },
+  "w5_developability": {
+   "tool": "Boltzmann API Antibody_Prediction (deepsp_descriptors, deepstabp_prediction, deepviscosity, polyxpert) on WT/H/top-design VH+VL pairs"
+  }
+ },
+ "inputs": {
+  "pdb_id": "1YY9",
+  "description": "cetuximab Fab (VL chain C, VH chain D) + EGFR domain 1 (chain A); renumbered 1-based snapshot",
+  "snapshot_provenance": "copied byte-identical from runs/task_003_egfr_met_arm_optimization/RUN-20261203-001/inputs/stabddg/pdbs/1yy9.pdb (original RCSB 1YY9)",
+  "chains": {
+   "A": "EGFR D1",
+   "C": "VL (211 aa)",
+   "D": "VH (220 aa)"
+  },
+  "patent_mapping": "WO2017076492A1 hu225-L/M/H (SEQ IDs 43-46) -> 1YY9 numbering: S58R->S53R(VH), N108Y->N92Y(VL), T109D->T100D(VH), N109E->N93E(VL), T116N->T96N(VL)"
+ },
+ "budget": {
+  "local_gpu": "RTX 3090 24 GB (StaB-ddG)",
+  "remote": "Boltzmann API (Prodigy, stability-binding-ddg, Boltz-2, Antibody_Prediction)"
+ },
+ "resolved_paths": {
+  "task": "tasks/task_003_egfr_met_arm_optimization/task.md",
+  "run": "runs/task_003_egfr_met_arm_optimization/RUN-20261208-001/",
+  "results": "results/task_003_egfr_met_arm_optimization/RUN-20261208-001/",
+  "benchmark_definition": "benchmark/definitions/task_003_egfr_met_arm_optimization/reference.md",
+  "benchmark_evaluation": "benchmark/evaluation/task_003_egfr_met_arm_optimization/RUN-20261208-001/"
+ }
+}

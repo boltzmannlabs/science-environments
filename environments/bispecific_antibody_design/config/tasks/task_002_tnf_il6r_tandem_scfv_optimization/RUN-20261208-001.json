@@ -1,0 +1,73 @@
+{
+  "task_id": "task_002_tnf_il6r_tandem_scfv_optimization",
+  "run_id": "RUN-20261208-001",
+  "created_utc": "2026-12-08",
+  "skill": "bispecific-antibody-design v2.0.0",
+  "source_publication": {
+    "citation": "Heravi M, Damough S, Mafakher L, Talebkhan Y, Nematollahi L, Ghazizadeh L, Ajdari S. A novel bispecific antibody targeting TNF-\u03b1 and IL-6 receptor as a potent immunotherapeutic agent for inflammation. Apoptosis (2025). doi:10.1007/s00253-025-13596-x",
+    "pmc": "PMC12511189",
+    "full_text_xml": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12511189/fullTextXML",
+    "esm_docx": "253_2025_13596_MOESM1_ESM.docx (Springer MediaObjects, downloaded 2026-12-08)",
+    "main_figure_1": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/bd42/13498142/b6a0b33edfb2/253_2025_13596_Fig1_HTML.webp"
+  },
+  "benchmark_targets": {
+    "table_S6_mmgbsa_kcal_per_mol": {
+      "BisAb_TNFa": {"VDW": -90.87, "ELE": -336.99, "GB": 378.23, "SA": -11.46, "Total": -61.1},
+      "BisAb_IL6R": {"VDW": -93.78, "ELE": -143.29, "GB": 184.23, "SA": -12.06, "Total": -64.89},
+      "note": "Main text rounds to 'about -60 kcal/mol'. Components are MM/PBSA-style (gas VDW+ELE, solvation GB+SA)."
+    },
+    "fig3_trajectory_model_1": {
+      "rmsd_average_nm": 0.73,
+      "rg_start_nm": 4.5,
+      "rg_end_nm": 3.5,
+      "rmsf_bulk_nm": [0.1, 0.2],
+      "rmsf_il6r_residues_25_80_nm": 0.4,
+      "system": "single ternary trajectory: BisAb(Code #1) + TNF-\u03b1 + IL-6R, 100 ns"
+    },
+    "table_S5_developability_code1": {
+      "instability": 41.91, "gravy": -0.344, "aliphatic": 67.21, "molecular_weight_kDa": 52.45, "length_aa": 489
+    },
+    "experimental_elisa_kaff_M": {
+      "BisAb_TNFa": 7.7e-13, "Ada_scFv_TNFa": 9.4e-13,
+      "BisAb_IL6R": 1.65e-12, "Toci_scFv_IL6R": 1.87e-12,
+      "note": "experimental endpoints; kept in separate provenance class, never mixed with computed values"
+    }
+  },
+  "md_protocol_source_paper": {
+    "gromacs_version": "2022.7 (paper); local reproduction uses GROMACS 2024.3 from env task002_md (documented deviation)",
+    "force_field": "OPLS-AA (GROMACS built-in oplsaa.ff)",
+    "water": "paper says 'SPCE'; OPLS-AA standard is SPC \u2192 use SPC water (documented deviation)",
+    "box": "cubic, 1.0 nm from complex",
+    "ions": "neutralize with Na+/Cl- (paper silent on extra salt \u2192 neutralization only, documented)",
+    "minimization": "steepest descent, 500000 steps, fmax tolerance 100 kJ/mol/nm",
+    "electrostatics": "PME, 1.0 nm cutoff, 0.16 nm grid spacing",
+    "equilibration": "NVT then NPT (paper gives no durations/temperature \u2192 staged protocol: NVT 200 ps with positional restraints ramp, NPT 500 ps at 1 bar; documented)",
+    "temperature_K": "not stated in paper; 310 K assumed (physiological; expression work at 37 \u00b0C) \u2014 UNRESOLVED_SELECTION",
+    "production_ns": 100,
+    "timestep_fs": 2,
+    "constraints": "LINCS on bonds involving H (standard; prior run's NVT LINCS failure attributed to unrelaxed/incorrectly protonated input, fixed by pdbfixer + staged thermalization)",
+    "analysis": ["RMSD (BisAb backbone vs initial; per-component also reported)", "RMSF per-residue all chains", "Rg BisAb", "interface contacts"],
+    "mmgbsa_tool": "gmx_MMPBSA (paper does not name tool; component layout matches MMPBSA-style output) + AmberTools sander/pmemd",
+    "mmgbsa_frames": "UNRESOLVED_SELECTION \u2192 predeclared: last 50 ns, 1 frame / 100 ps = 500 frames, per-interface decomposition (BisAb/TNF-\u03b1, BisAb/IL-6R)"
+  },
+  "design_constraints": {
+    "panel": "8 source architectures (Code #1..#8) reconstructed from Fig 1 schematic + ESM Fig S1 legend + Fig S5 title",
+    "code1_architecture": "Met-AdaVL-(G4S)3-AdaVH-G4S-TociVH-(G2S)4-TociVL-His6 (confirmed by Fig S5 title: 'Met - Adalimumab VL - (G4S)3 - Adalimumab VH - G4S - Tocilizumab VH - (G2S)4 - Tocilizumab VL - His tag')",
+    "parent_domains": "adalimumab VH/VL from 3WD5 chains H/L; tocilizumab VH/VL from 8J6F chains H/L (frozen; architecture-only edits permitted; new arm sequences require separately declared extension)",
+    "domain_boundaries": "VH ends at ...WGQG(T|S)LVTVSS; VL ends at ...GQGTKVEIK (verified against 3WD5/8J6F sequences)",
+    "known_discrepancy": "crystal-derived domains give instability 40.79 vs published 41.91 (GRAVY -0.349 vs -0.344; aliphatic 67.40 vs 67.21) \u2192 source sequences (DrugBank-derived, per paper) differ from crystal chains by a few residues; boundary/tag/Met variant sweep does not close the gap; documented as unresolved evidence, architecture unaffected"
+  },
+  "structures_inputs": {
+    "3WD5": "TNF-\u03b1 (chain A, soluble monomer in ASU) + adalimumab Fab (H, L)",
+    "1N26": "IL-6R\u03b1 extracellular domain (chain A)",
+    "8J6F": "cryo-EM tocilizumab Fab / IL-6R complex (H, L = Fab; I = IL-6R; B = 80-atom peptide/label)"
+  },
+  "compute_backends": {
+    "gmx": "env task002_md (GROMACS 2024.3, OpenCL)",
+    "ambertools_gmx_MMPBSA": "env task002_md2 (building: ambertools + gmx_MMPBSA + python3.12; gmx unpinned \u2192 use task002_md gmx on PATH)",
+    "boltz2": "base env boltz CLI + torch 2.10.0+cu128, CUDA on RTX 3090 (shared with task_003 harness job; ~19 GB free)",
+    "sequence_tools": "base env Biopython (verified), pdbfixer in task002_md"
+  },
+  "write_policy": "exclusively under RUN-20261208-001 paths (config/, runs/, results/, benchmark/evaluation/); RUN-20261203-001 read-only; no git commit/push",
+  "prior_run_superseded": "RUN-20261203-001 assumed architecture (VH-first, two His6, 492 aa, no Met) \u2014 contradicted by Fig 1/Fig S5; its sequences.fasta is kept for provenance only"
+}

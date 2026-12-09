@@ -1,0 +1,14 @@
+# Antibody Literature Curation and Scientific QA Benchmarks
+
+This directory holds **8** benchmark reference definitions, reference-data placeholders, and evaluation directories for `antibody_literature_curation_qa` (Direct Agent Benchmarks (ABDataBench / ABCurator EMNLP 2026, TxBench-Ab 2025/2026)).
+
+| Task ID | Reference Definition | Linked Task | Evaluation Folder |
+|---|---|---|---|
+| `task_001_abdatabench_paper_22field_record_extraction` | [reference.md](definitions/task_001_abdatabench_paper_22field_record_extraction/reference.md) | [task.md](../tasks/task_001_abdatabench_paper_22field_record_extraction/task.md) | `evaluation/task_001_abdatabench_paper_22field_record_extraction/cross_run/` |
+| `task_002_patent_sequence_and_claim_entity_resolution` | [reference.md](definitions/task_002_patent_sequence_and_claim_entity_resolution/reference.md) | [task.md](../tasks/task_002_patent_sequence_and_claim_entity_resolution/task.md) | `evaluation/task_002_patent_sequence_and_claim_entity_resolution/cross_run/` |
+| `task_003_spr_bli_kinetics_and_avidity_audit` | [reference.md](definitions/task_003_spr_bli_kinetics_and_avidity_audit/reference.md) | [task.md](../tasks/task_003_spr_bli_kinetics_and_avidity_audit/task.md) | `evaluation/task_003_spr_bli_kinetics_and_avidity_audit/cross_run/` |
+| `task_004_assay_design_and_control_specification` | [reference.md](definitions/task_004_assay_design_and_control_specification/reference.md) | [task.md](../tasks/task_004_assay_design_and_control_specification/task.md) | `evaluation/task_004_assay_design_and_control_specification/cross_run/` |
+| `task_005_txbench_hit_selection_and_derisking_decisions` | [reference.md](definitions/task_005_txbench_hit_selection_and_derisking_decisions/reference.md) | [task.md](../tasks/task_005_txbench_hit_selection_and_derisking_decisions/task.md) | `evaluation/task_005_txbench_hit_selection_and_derisking_decisions/cross_run/` |
+| `task_006_cross_study_harmonization_and_provenance_mapping` | [reference.md](definitions/task_006_cross_study_harmonization_and_provenance_mapping/reference.md) | [task.md](../tasks/task_006_cross_study_harmonization_and_provenance_mapping/task.md) | `evaluation/task_006_cross_study_harmonization_and_provenance_mapping/cross_run/` |
+| `task_007_antibody_numbering_and_construct_verification` | [reference.md](definitions/task_007_antibody_numbering_and_construct_verification/reference.md) | [task.md](../tasks/task_007_antibody_numbering_and_construct_verification/task.md) | `evaluation/task_007_antibody_numbering_and_construct_verification/cross_run/` |
+| `task_008_evidence_tier_and_overclaim_detection` | [reference.md](definitions/task_008_evidence_tier_and_overclaim_detection/reference.md) | [task.md](../tasks/task_008_evidence_tier_and_overclaim_detection/task.md) | `evaluation/task_008_evidence_tier_and_overclaim_detection/cross_run/` |

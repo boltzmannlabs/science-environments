@@ -8,6 +8,7 @@ This repository provides a consistent way to describe scientific work, configure
 
 ## Contents
 
+- [Antibody environments](#antibody-environments)
 - [Repository structure](#repository-structure)
 - [Directory responsibilities](#directory-responsibilities)
 - [Environment documentation](#environment-documentation)
@@ -19,6 +20,25 @@ This repository provides a consistent way to describe scientific work, configure
 - [Contribution workflow](#contribution-workflow)
 - [Naming conventions](#naming-conventions)
 - [Mandatory artifact filename format](#mandatory-artifact-filename-format)
+
+## Antibody environments
+
+| Environment | Current contents | Entry point |
+|---|---|---|
+| `monoclonal_antibody_design` | 23 tasks, scientific runs, specialist profiles, code, results and benchmark comparisons. | [Monoclonal README](environments/monoclonal_antibody_design/README.md) |
+| `bispecific_antibody_design` | 20 task/reference specifications (chain pairing, cLC, CrossMab, DVD-Ig/CODV-Ig, TCEs, biparatopic clustering, ternary kinetics, developability, DAF & agonists), 26 published numerical records, and partial execution records (tasks 001–005). | [Bispecific README](environments/bispecific_antibody_design/README.md) |
+| `nanobody_design` | 17 VHH design tasks and 17 published benchmark reference definitions; awaiting execution runs. | [Nanobody Design README](environments/nanobody_design/README.md) |
+| `nanobody_bispecific_design` | 11 bispecific/multiformat VHH tasks and 11 benchmark reference definitions; awaiting execution runs. | [Nanobody Bispecific README](environments/nanobody_bispecific_design/README.md) |
+| `nanobody_therapeutic_engineering` | 13 VHH developability, humanization, stability and paratope tasks with 13 benchmark reference definitions; awaiting execution runs. | [Nanobody Therapeutic README](environments/nanobody_therapeutic_engineering/README.md) |
+| `ph_dependent_ag_release` | 5 pH-dependent antigen-release specification tasks (draft). | [pH-Dependent Ag Release README](environments/ph_dependent_ag_release/README.md) |
+| `antibody_developability_immunogenicity` | 12 mAb developability, PTM repair, humanization and MHC-II immunogenicity tasks (FLAb2, GDPa1/AbDev, Jain 2017, TAP, BioPhi). | [Developability & Immunogenicity README](environments/antibody_developability_immunogenicity/README.md) |
+| `fc_effector_pk_engineering` | 9 FcγR selectivity, ADCC/CDC, Fc silencing, FcRn half-life and isotype tasks (FcGPT 8-FcR atlas, YTE/LS/LALA-PG). | [Fc Effector & PK README](environments/fc_effector_pk_engineering/README.md) |
+| `viral_escape_breadth_neutralization` | 9 viral escape prediction, pan-variant breadth and conserved-epitope tasks (Bloom Lab DMS, EVEscape, CoV-AbDab, DENV-2). | [Viral Escape & Breadth README](environments/viral_escape_breadth_neutralization/README.md) |
+| `antibody_literature_curation_qa` | 8 evidence-grounded paper/patent extraction and discovery decision QA tasks (ABDataBench, TxBench-Ab). | [Literature Curation & QA README](environments/antibody_literature_curation_qa/README.md) |
+| `adc_antibody_drug_conjugate_design` | 8 ADC and nanobody-drug conjugate tasks: THIOMAB sites, DAR hydrophobicity, ADCdb ranking and Fc pairing. | [ADC Design README](environments/adc_antibody_drug_conjugate_design/README.md) |
+| `car_t_binder_design` | 7 CAR-T/CAR-NK scFv and VHH binder tasks: tonic signaling, affinity detuning, synapse geometry and tandem VHH-CARs. | [CAR-T Binder README](environments/car_t_binder_design/README.md) |
+
+Choose the environment that matches your molecular format and primary scientific objective; do not collapse orthogonal objectives (e.g., CDR affinity, Fc effector function, payload conjugation, and developability) into one undocumented score.
 
 ## Repository structure
 

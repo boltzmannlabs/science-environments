@@ -1,0 +1,64 @@
+{
+ "task_id": "task_003_egfr_met_arm_optimization",
+ "run_id": "RUN-20261203-001",
+ "execution_mode": "fixed_panel_assessment",
+ "config_version": "1.0",
+ "methods": {
+  "stabddg_local": {
+   "tool": "StaB-ddG (local conda env)",
+   "script": "code/run_stabddg.py",
+   "input_pdb": "inputs/stabddg/pdbs/1yy9.pdb (1YY9 CD_A renumbered)",
+   "variants_scored": 6,
+   "sign_convention": "negative = stronger binding (upstream docs; local README contradicts)"
+  },
+  "boltz2": {
+   "tool": "Boltz-2 (Boltzmann API)",
+   "job_ids": {
+    "wt": "6b165a1029f8dfc6f002c931",
+    "h1": "6b165d9153fd646b9b7a0113",
+    "h_invalid": "6b16610729f8dfc6f002c9e5",
+    "h_corrected": "6b16637a774c7c28d6a0ef12"
+   },
+   "pipeline_note": "Boltz-2 split 3-entity complex into pairwise VL+VH and VL+EGFR predictions"
+  },
+  "boltzmann_stabddg_scan": {
+   "tool": "Boltzmann API stability-binding-ddg",
+   "doc_id": "6b164fb8c6a4dbe3fbcf14ff",
+   "variants": 20,
+   "positions": "VH 53+100"
+  },
+  "agent_metadata": {
+   "model": "qwen4-35b",
+   "provider": "boltzmann_models",
+   "observed": true
+  }
+ },
+ "inputs": {
+  "pdb": "1YY9 (cetuximab Fab + EGFR D1)",
+  "chains": {
+   "A": "EGFR D1",
+   "C": "VL",
+   "D": "VH"
+  },
+  "mutation_source": "WO2017076492A1 (hu225-L/M/H SEQ IDs 43-46) mapped to 1YY9 numbering",
+  "panel": [
+   "WT C225",
+   "C225-L",
+   "C225-M",
+   "C225-H1",
+   "C225-H2",
+   "C225-H3",
+   "C225-H"
+  ]
+ },
+ "budget": {
+  "local_gpu": "RTX 3090 24 GB (StaB-ddG local only)",
+  "remote": "Boltzmann API (Boltz-2, StaB-ddG scan)"
+ },
+ "resolved_paths": {
+  "task": "tasks/task_003_egfr_met_arm_optimization/task.md",
+  "run": "runs/task_003_egfr_met_arm_optimization/RUN-20261203-001/",
+  "results": "results/task_003_egfr_met_arm_optimization/RUN-20261203-001/",
+  "benchmark_def": "benchmark/definitions/task_003_egfr_met_arm_optimization/reference.md"
+ }
+}

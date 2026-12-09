@@ -1,0 +1,17 @@
+# Nanobody Bispecific Design Tasks
+
+This directory contains all **11** task definitions for `nanobody_bispecific_design`. Each task folder contains a `task.md` defining objective, inputs, constraints, evaluation metrics, expected outputs and repository traceability.
+
+| Task ID | Summary | Benchmark Definition |
+|---|---|---|
+| [task_001_tandem_vhh_domain_order_linker_design](task_001_tandem_vhh_domain_order_linker_design/task.md) | Tandem VHH domain order and linker design for a two-target construct | [Reference](../benchmark/definitions/task_001_tandem_vhh_domain_order_linker_design/reference.md) |
+| [task_002_egfr_7d12_ega1_tandem_vhh_crosslinking](task_002_egfr_7d12_ega1_tandem_vhh_crosslinking/task.md) | EGFR 7D12 x EGA1 tandem VHH design with dual-epitope cross-linking geometry | [Reference](../benchmark/definitions/task_002_egfr_7d12_ega1_tandem_vhh_crosslinking/reference.md) |
+| [task_003_vhh_fc_dual_arm_igg_like_construct](task_003_vhh_fc_dual_arm_igg_like_construct/task.md) | VHH-Fc dual-arm IgG-like bispecific construct design | [Reference](../benchmark/definitions/task_003_vhh_fc_dual_arm_igg_like_construct/reference.md) |
+| [task_004_albumin_extended_bispecific_nanobody](task_004_albumin_extended_bispecific_nanobody/task.md) | Albumin-binding-arm bispecific nanobody for half-life extension | [Reference](../benchmark/definitions/task_004_albumin_extended_bispecific_nanobody/reference.md) |
+| [task_005_multi_interface_format_comparison](task_005_multi_interface_format_comparison/task.md) | Same target pair across multiple nanobody formats (joint multi-interface design) | [Reference](../benchmark/definitions/task_005_multi_interface_format_comparison/reference.md) |
+| [task_006_tetravalent_bispecific_nanobody_igg](task_006_tetravalent_bispecific_nanobody_igg/task.md) | Tetravalent bispecific nanobody-based IgG design for biparatopic engagement | [Reference](../benchmark/definitions/task_006_tetravalent_bispecific_nanobody_igg/reference.md) |
+| [task_007_noncanonical_amino_acid_bispecific_nanobody](task_007_noncanonical_amino_acid_bispecific_nanobody/task.md) | Noncanonical amino acid-aided bispecific nanobody design with oxime ligation | [Reference](../benchmark/definitions/task_007_noncanonical_amino_acid_bispecific_nanobody/reference.md) |
+| [task_008_vhh_fc_developability_prediction](task_008_vhh_fc_developability_prediction/task.md) | VHH-Fc developability prediction from large-scale IgG cross-format training | [Reference](../benchmark/definitions/task_008_vhh_fc_developability_prediction/reference.md) |
+| [task_009_multiformat_bispecific_nanobody_design_benchmark](task_009_multiformat_bispecific_nanobody_design_benchmark/task.md) | Multi-format bispecific nanobody design benchmark (tandem VHH, diabody, CODV) | [Reference](../benchmark/definitions/task_009_multiformat_bispecific_nanobody_design_benchmark/reference.md) |
+| [task_010_biparatopic_nanobody_single_antigen_engagement](task_010_biparatopic_nanobody_single_antigen_engagement/task.md) | Biparatopic nanobody design for simultaneous single-antigen engagement | [Reference](../benchmark/definitions/task_010_biparatopic_nanobody_single_antigen_engagement/reference.md) |
+| [task_011_nanobody_tcell_engager_format_screening](task_011_nanobody_tcell_engager_format_screening/task.md) | Nanobody-based T-cell engager format screening (VHH-CD3 constructs) | [Reference](../benchmark/definitions/task_011_nanobody_tcell_engager_format_screening/reference.md) |

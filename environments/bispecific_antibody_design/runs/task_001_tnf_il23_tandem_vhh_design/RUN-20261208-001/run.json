@@ -1,0 +1,55 @@
+{
+  "task_id": "task_001_tnf_il23_tandem_vhh_design",
+  "task_name": "TASK-001-tnf-il23-tandem-vhh-design",
+  "run_id": "RUN-20261208-001",
+  "config_id": "config-task_001_tnf_il23_tandem_vhh_design-RUN-20261208-001",
+  "lifecycle": "completed",
+  "scientific_readiness": "analysis_complete_md_not_executed",
+  "mode": "Reference reconstruction + permitted new-design extension",
+  "stage_status": {
+    "input_verification": "completed",
+    "sequence_reconstruction": "completed",
+    "construct_assembly": "completed",
+    "construct_integrity_check": "completed",
+    "published_benchmark_table": "completed",
+    "boltz2_structure_prediction": "completed",
+    "interface_sasa_analysis": "completed",
+    "developability_screen": "completed",
+    "orthogonal_cross_validation": "completed",
+    "new_design_extension": "completed",
+    "md_simulation": "not_executed",
+    "benchmark_join": "completed",
+    "report": "completed"
+  },
+  "methods": [
+    "RCSB PDB sequence reconstruction (5M2J chain A/D, 4GRW chain A/B/F)",
+    "Source Table 4 architecture mapping (Bai et al. 2022, doi:10.1016/j.csbj.2022.12.021)",
+    "Local Boltz-2 2.2.1 complex prediction (--use_msa_server, recycling=3, sampling=100, no seed flag = default None), 17/17 pairs ok",
+    "Interface decomposition: 4.5 A heavy-atom contacts, <2.5 A clash count, freesasa Shrake-Rupley BSA, per-region pLDDT, head-to-target mapping",
+    "Orthogonal cross-validation: Protenix base v1.0.0 (seed 101, cycle 10, step 200, sample 1) on 4 pivotal pairs; disagreements reported explicitly",
+    "Sequence developability heuristics (charge, GRAVY, hydrophobic stretch, liabilities, glycosylation sequons)",
+    "Matched-control ranking: composite score, candidate-minus-Bsn3-1 deltas; freeze-before-join benchmark evaluation with RELATED_BASELINE / NOT_COMPARABLE tags",
+    "Published Table 5 DeltaGbind values preserved strictly as source observations"
+  ],
+  "limitations": [
+    "Boltz-2 provides structure/confidence, not antibody DeltaGbind; published PMF values are not recomputed",
+    "No MD/free-energy stage executed (md_simulation=not_executed); task002 NVT failure diagnostics inform that risk",
+    "Protenix IL-23 ternary interfaces disagree with Boltz-2 (looser, more clashes, lower confidence); Boltz-2 retained as primary",
+    "IL-23 benchmark coverage limited to published Table 5 combinations; missing source pairs retained as not_predicted rows",
+    "Developability screen is heuristic sequence-level profiling, not experimental"
+  ],
+  "results_location": "results/task_001_tnf_il23_tandem_vhh_design/RUN-20261208-001/",
+  "updated_at_utc": "2026-12-08T14:35:00Z",
+  "boltz2_jobs": {
+    "total_planned": 17,
+    "pairs": "7 Bsn* x TNF + Bsn1,Bsn3-1 x IL-23 (9 benchmark) + 4 ND x {TNF, IL-23} (8 new-design)",
+    "note": "Two concurrent driver processes were killed after manifest corruption; one clean resumable driver relaunched (logs/boltz2_driver.log)"
+  },
+  "protenix_jobs": {
+    "total_planned": 4,
+    "ok": 4,
+    "pairs": "Bsn3-1 x {TNF, IL-23} + ND4-V2G2G2 x {TNF, IL-23}",
+    "note": "logs/protenix_driver.log; results in protenix_predictions/"
+  },
+  "benchmark_evaluation": "benchmark/evaluation/task_001_tnf_il23_tandem_vhh_design/RUN-20261208-001/"
+}
