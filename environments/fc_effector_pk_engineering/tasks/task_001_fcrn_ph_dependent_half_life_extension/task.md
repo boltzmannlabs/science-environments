@@ -8,11 +8,11 @@ Evaluate and design IgG1 CH2–CH3 variants that strengthen FcRn binding at endo
 
 ## Target
 
-**Domain Context:** IgG1 Fc – human FcRn recycling interface (His310/His435 pH switch)\
-**Evaluated Property / Endpoint:** pH 6.0 FcRn affinity gain vs. pH 7.4 dissociation preservation (ddG_pH6 - ddG_pH7.4)\
-**Molecular Format:** Human IgG1 Fc homodimer + FcRn/beta2m complex\
-**Primary Reference / Dataset:** Dall'Acqua et al. (2006) YTE + Zalevsky et al. (2010) LS + FcGPT FcRn DMS profiles\
-**Objective:** Predict and design pH-selective FcRn-enhancing variants without pH 7.4 trapping
+**Target:** Human Neonatal Fc Receptor (FcRn / β2-microglobulin)\
+**Reference Construct:** Human IgG1 Fc WT, YTE (M252Y/S254T/T256E), and LS (M428L/N434S)\
+**Reference Complex:** [PDB 4N0U](https://www.rcsb.org/structure/4N0U) (Human IgG1 Fc–FcRn complex)\
+**Antibody Format:** Human IgG1 Fc homodimer (EU 232–447)\
+**Objective:** Strengthen pH 6.0 FcRn affinity while preserving pH 7.4 dissociation and CH2 stability
 
 ## Starting Inputs
 

@@ -8,11 +8,11 @@ Evaluate whether an ADC construct should retain wild-type IgG1 Fc effector funct
 
 ## Target
 
-**Domain Context:** ADC off-target FcγR toxicity mitigation vs. dual-mechanism ADCC\
-**Evaluated Property / Endpoint:** Fc-variant safety/mechanism audit + conjugation-site/Fc-mutation compatibility\
-**Molecular Format:** Full-length IgG1 ADC scaffold\
-**Primary Reference / Dataset:** Clinical ADC Fc-engineering profiles (ADCdb + World ADC Fc-silencing studies 2024–2026)\
-**Objective:** Prevent FcγR-driven off-target ADC toxicity while verifying compatibility with conjugation sites and FcRn PK
+**Target:** Human HER2 / CD33 IgG1 ADC — Human FcγRI/IIA/IIIA (Off-Target Toxicity) & Human FcRn (PK)\
+**Reference Constructs:** IgG1 WT vs. Fc-silenced LALA-PG / STR paired with Q295 / S400C / K248 conjugation sites\
+**Reference Complexes:** [PDB 4W4O](https://www.rcsb.org/structure/4W4O) (Fc–FcγRI) & [PDB 4N0U](https://www.rcsb.org/structure/4N0U) (Fc–FcRn)\
+**Antibody Format:** Full-length IgG1 ADC scaffold\
+**Objective:** Audit Fc-silencing vs. effector-competent pairing and verify zero adverse epistasis with conjugation sites
 
 ## Starting Inputs
 

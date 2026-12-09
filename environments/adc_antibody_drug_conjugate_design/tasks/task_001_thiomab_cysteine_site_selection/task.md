@@ -8,11 +8,10 @@ Screen candidate heavy- and light-chain constant/framework positions on an IgG1 
 
 ## Target
 
-**Domain Context:** Site-specific cysteine-engineered IgG1 ADC (THIOMAB)\
-**Evaluated Property / Endpoint:** Conjugation-site suitability score (partial SASA, local positive electrostatics, folding ddG) vs. known THIOMAB benchmarks (HC-A114C, LC-V205C)\
-**Molecular Format:** Full-length IgG1 or Fab+Fc structure\
-**Primary Reference / Dataset:** Junutula et al. (*Nat Biotechnol* 2008) THIOMAB sites + Shen et al. (2012) site-dependent maleimide stability panels\
-**Objective:** Identify stable, homogeneous DAR=2 and double-cysteine DAR=4 conjugation sites without aggregation or disulfide scrambling
+**Target:** Human HER2 (ERBB2) — Trastuzumab IgG1 THIOMAB Site-Specific Conjugation Scaffold\
+**Reference Antibody & Sites:** Trastuzumab Fab ([PDB 1N8Z](https://www.rcsb.org/structure/1N8Z)) & IgG1 Fc ([PDB 1HZH](https://www.rcsb.org/structure/1HZH)); positive controls HC-A114C, LC-V205C, HC-S400C\
+**Antibody Format:** Full-length IgG1 / Fab + Fc THIOMAB\
+**Objective:** Rank engineered cysteine sites for high plasma maleimide stability, homogeneous DAR 2/4, and minimal folding ddG
 
 ## Starting Inputs
 

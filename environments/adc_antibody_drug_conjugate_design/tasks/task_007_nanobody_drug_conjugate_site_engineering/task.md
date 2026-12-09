@@ -8,11 +8,10 @@ Select site-specific conjugation positions (C-terminal Cys/sortase or distal fra
 
 ## Target
 
-**Domain Context:** Compact VHH nanobody-drug conjugate (NDC) for deep solid-tumor penetration\
-**Evaluated Property / Endpoint:** Conjugation-site distance from CDRs, VHH folding stability, and surface hydrophobicity/charge balance\
-**Molecular Format:** Single-domain VHH + linker-payload\
-**Primary Reference / Dataset:** Published anti-HER2 / anti-EGFR / anti-MHC-II VHH-drug conjugate constructs\
-**Objective:** Attach cytotoxic payloads to a compact VHH without losing affinity or causing aggregation
+**Target:** Human HER2 Domain I & Human EGFR Domain III (Nanobody-Drug Conjugates)\
+**Reference Nanobodies:** Anti-HER2 2Rs15d ([PDB 5MY6](https://www.rcsb.org/structure/5MY6)) & Anti-EGFR 7D12 ([PDB 4KRL](https://www.rcsb.org/structure/4KRL))\
+**Antibody Format:** Single-domain VHH (~15 kDa) + site-specific linker-payload\
+**Objective:** Select conjugation sites >=15 A from the paratope while protecting FR2 hallmarks and VHH stability
 
 ## Starting Inputs
 

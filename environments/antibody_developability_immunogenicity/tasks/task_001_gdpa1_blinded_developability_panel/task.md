@@ -8,11 +8,11 @@ Predict five standardized experimental developability endpoints (HIC hydrophobic
 
 ## Target
 
-**Domain Context:** Clinical-stage IgG1 mAb panel profiled on PROPHET-Ab\
-**Evaluated Property / Endpoint:** HIC, Tm, AC-SINS, HEK expression titer, PSR polyreactivity\
-**Molecular Format:** Paired VH/VL clinical IgG1\
-**Primary Reference / Dataset:** Ginkgo Datapoints GDPa1 (246 train/CV + 80 held-out AbDev test set)\
-**Objective:** Multi-endpoint blinded ranking and regression without sequence-cluster leakage
+**Target:** Clinical-Stage Therapeutic IgG1 mAb Panel (246 train/CV + 80 held-out mAbs, incl. adalimumab, trastuzumab, bevacizumab, nivolumab, pembrolizumab)\
+**Evaluated Property / Endpoint:** HIC hydrophobicity, Tm, AC-SINS self-association, HEK expression titer, PSR polyreactivity\
+**Reference Dataset:** Ginkgo Datapoints GDPa1 / AbDev Competition (PROPHET-Ab)\
+**Antibody Format:** Paired VH/VL clinical IgG1\
+**Objective:** Multi-endpoint blinded developability ranking and regression without sequence-cluster leakage
 
 ## Starting Inputs
 

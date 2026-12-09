@@ -8,11 +8,11 @@ Predict single-mutation antibody escape fractions across the SARS-CoV-2 Receptor
 
 ## Target
 
-**Domain Context:** SARS-CoV-2 RBD – clinical mAb complexes (Class 1–4)\
-**Evaluated Property / Endpoint:** Per-mutation and per-site escape fraction correlation vs. experimental DMS\
-**Molecular Format:** Paired mAb Fab/Fv + SARS-CoV-2 RBD\
-**Primary Reference / Dataset:** Bloom Lab SARS-CoV-2 RBD DMS escape atlases (GitHub / Zenodo)\
-**Objective:** Benchmark structure/ddG and PLM predictors on mutation-level viral escape
+**Target:** SARS-CoV-2 Spike Receptor-Binding Domain (RBD, Wuhan-Hu-1)\
+**Reference Antibodies:** Class 1–4 clinical mAbs — Etesevimab ([PDB 7C01](https://www.rcsb.org/structure/7C01)), Bamlanivimab ([PDB 7KMG](https://www.rcsb.org/structure/7KMG)), Sotrovimab/S309 ([PDB 6WPS](https://www.rcsb.org/structure/6WPS)), CR3022 ([PDB 6W41](https://www.rcsb.org/structure/6W41))\
+**Reference Dataset:** Bloom Lab SARS-CoV-2 RBD Deep Mutational Scanning (DMS) Escape Atlases\
+**Antibody Format:** Paired mAb Fab/Fv + SARS-CoV-2 RBD\
+**Objective:** Predict single-mutation and per-site viral escape fractions across all 4 RBD epitope classes
 
 ## Starting Inputs
 

@@ -8,10 +8,10 @@ Evaluate and compare Roche CrossMab domain-crossover formats (CrossMab-Fab, Cros
 
 ## Target
 
-**Targets:** Asymmetric IgG-like bispecific Fab domain-crossover arm\
-**Format:** CrossMab-Fab, CrossMab-CH1-CL, and CrossMab-VH-VL constructs\
-**Primary Reference / Dataset:** Roche CrossMab structural & Cryo-EM/SAXS/MD integrative modeling studies (Schaefer et al. *PNAS* 2011; 2020–2025 integrative modeling)\
-**Objective:** Quantify domain-crossover steric/energetic selectivity and detect non-native elbow strain or Bence-Jones side-product risk
+**Targets:** Human VEGF-A × Human Angiopoietin-2 (Ang-2)\
+**Reference Construct & Structures:** Faricimab / Vanucizumab (Roche CrossMab-CH1-CL); parental Fabs [PDB 1BJ1](https://www.rcsb.org/structure/1BJ1) (anti-VEGF) & [PDB 4ZFG](https://www.rcsb.org/structure/4ZFG) (anti-Ang-2)\
+**Format:** CrossMab-Fab, CrossMab-CH1-CL, and CrossMab-VH-VL domain-crossover arms\
+**Objective:** Quantify domain-crossover cognate vs. Bence-Jones pairing selectivity, elbow strain, and thermal stability
 
 ## Starting Inputs
 

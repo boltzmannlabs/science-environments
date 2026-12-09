@@ -8,11 +8,10 @@ Given a target biology profile and intended mechanism of action (blockade, agoni
 
 ## Target
 
-**Domain Context:** Preclinical therapeutic antibody discovery planning\
-**Evaluated Property / Endpoint:** Rubric-graded experimental design completeness and control validity\
-**Molecular Format:** Structured assay plan JSON + Markdown rationale\
-**Primary Reference / Dataset:** TxBench-Ab assay-design competency taxonomy (2025/2026)\
-**Objective:** Evaluate scientific reasoning on assay selection, receptor density, Fc controls and readout validity
+**Target:** Therapeutic Antibody Preclinical Validation Cascades (Blockade, Agonism, ADCC, Internalization, Neutralization)\
+**Reference Dataset:** TxBench-Ab Assay-Design Competency Taxonomy (2025/2026)\
+**Output Format:** Structured experimental assay plan JSON + control rationale\
+**Objective:** Specify valid target presentation, matched isotype, positive and negative/knockout controls
 
 ## Starting Inputs
 

@@ -8,11 +8,10 @@ Model and compare solvent-accessible hydrophobic surface expansion for hydrophob
 
 ## Target
 
-**Domain Context:** Hydrophobic-payload ADC solubility and PK optimization\
-**Evaluated Property / Endpoint:** Delta hydrophobic SASA / HIC-retention shift across DAR 2/4/8 and linker polarity variants\
-**Molecular Format:** Conjugated IgG1 Fab/Fc + linker-payload constructs\
-**Primary Reference / Dataset:** Published DAR-series HIC/aggregation benchmarks (e.g., Lyon et al. *Nat Biotechnol* 2015 PEGylated/hydrophilic linkers; ADCdb DAR records)\
-**Objective:** Enable homogeneous DAR 4–8 loading without triggering rapid hepatic/RES clearance
+**Target:** Human CD30 (Brentuximab–MMAE, DAR 2/4/8) & Human HER2 (Trastuzumab–DXd, DAR 8)\
+**Reference Constructs:** Brentuximab vedotin (Val-Cit-MMAE) & Trastuzumab deruxtecan (GGFG-DXd) + Lyon et al. (*Nat Biotechnol* 2015) PEG-masked DAR=8 linkers\
+**Antibody Format:** Conjugated IgG1 Fab/Fc + hydrophobic linker-payloads\
+**Objective:** Mitigate DAR 4–8 hydrophobic surface expansion and RES-clearance risk via polar/zwitterionic linkers
 
 ## Starting Inputs
 

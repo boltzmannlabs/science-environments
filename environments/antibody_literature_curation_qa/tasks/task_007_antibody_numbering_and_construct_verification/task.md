@@ -8,11 +8,10 @@ Verify variable-domain sequences, map residue indices accurately across IMGT, Ka
 
 ## Target
 
-**Domain Context:** Foundational antibody sequence-to-structure hygiene\
-**Evaluated Property / Endpoint:** 100% residue-mapping accuracy and defect-detection F1\
-**Molecular Format:** Numbering crosswalk JSON/CSV + defect audit\
-**Primary Reference / Dataset:** IMGT / SAbDab / Thera-SAbDab verified sequences + synthetic/real defect panel\
-**Objective:** Eliminate off-by-one CDR and mutation-position errors in downstream design pipelines
+**Target:** Paired VH/VL & VHH Variable-Domain Sequences Across IMGT, Kabat, Chothia & AHo Schemes\
+**Reference Dataset:** IMGT / SAbDab / Thera-SAbDab verified sequences + planted construct-defect test suite\
+**Output Format:** Residue-index crosswalk JSON/CSV + defect audit\
+**Objective:** Achieve 100% numbering crosswalk accuracy and catch truncations, leader peptides, chain swaps and broken disulfides
 
 ## Starting Inputs
 

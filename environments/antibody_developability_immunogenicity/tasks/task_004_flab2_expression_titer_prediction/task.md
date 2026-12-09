@@ -8,11 +8,11 @@ Benchmark sequence and structure models on multi-study mammalian (HEK/CHO) antib
 
 ## Target
 
-**Domain Context:** Multi-family therapeutic antibody expression datasets\
-**Evaluated Property / Endpoint:** Purified expression titer (mg/L) or normalized enrichment\
-**Molecular Format:** Paired VH/VL IgG constructs\
-**Primary Reference / Dataset:** FLAb2 expression benchmark subsets (Gray Lab, Dec 2025)\
-**Objective:** Predict expression yield across diverse germlines and engineered variants
+**Target:** Multi-Family Therapeutic Antibody Mammalian Expression Cohort (HEK293 / CHO titers in FLAb2)\
+**Evaluated Property / Endpoint:** Purified expression titer (mg/L) and normalized expression enrichment\
+**Reference Dataset:** FLAb2 Expression Benchmark Subsets (Gray Lab, Dec 2025) + Jain et al. (2017)\
+**Antibody Format:** Paired VH/VL IgG constructs\
+**Objective:** Predict mammalian expression yield and triage bottom-20% low expressors
 
 ## Starting Inputs
 

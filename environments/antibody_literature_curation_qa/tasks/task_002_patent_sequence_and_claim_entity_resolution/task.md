@@ -8,11 +8,10 @@ Parse antibody patent specifications, claims, and ST.25/ST.26 sequence listings 
 
 ## Target
 
-**Domain Context:** Patent intelligence and sequence-to-property curation\
-**Evaluated Property / Endpoint:** Paired-chain SEQ ID NO resolution accuracy and claim-scope precision\
-**Molecular Format:** Structured clone-to-SEQ-ID crosswalk CSV/JSON + FASTA\
-**Primary Reference / Dataset:** ABDataBench patent subset + public USPTO/EPO antibody patents\
-**Objective:** Eliminate heavy/light mispairing and claim-vs-example confusion in patent curation
+**Target:** Therapeutic Antibody Patent Specifications & WIPO ST.25/ST.26 Sequence Listings (SEQ ID NOs)\
+**Reference Dataset:** ABDataBench Patent Subset + Public USPTO/EPO Antibody Patents\
+**Output Format:** Paired VH/VL/VHH clone-to-SEQ-ID crosswalk CSV/JSON + FASTA\
+**Objective:** Achieve 100% residue-exact heavy/light pairing and claim-vs-exemplified clone resolution
 
 ## Starting Inputs
 

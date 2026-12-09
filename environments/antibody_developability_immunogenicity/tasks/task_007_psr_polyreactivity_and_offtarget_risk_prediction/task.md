@@ -8,11 +8,11 @@ Predict polyspecificity reagent (PSR) and non-specific binding liabilities acros
 
 ## Target
 
-**Domain Context:** Non-specific binding and fast-clearance risk in therapeutic mAbs\
-**Evaluated Property / Endpoint:** PSR score, BVP ELISA, DNA/insulin polyreactivity\
-**Molecular Format:** Paired VH/VL IgG\
-**Primary Reference / Dataset:** Jain 2017 PSR/BVP + GDPa1 PSR + FLAb2 polyreactivity studies\
-**Objective:** Identify polyreactive antibodies using sequence, PLM and 3D positive-patch models
+**Target:** Clinical & Discovery Polyreactive mAb Cohort (high-PSR controls: bococizumab, briakinumab; low-PSR control: trastuzumab)\
+**Evaluated Property / Endpoint:** Polyspecificity reagent (PSR), BVP ELISA, and DNA/insulin polyreactivity\
+**Reference Dataset:** Jain 2017 PSR/BVP + GDPa1 PSR + FLAb2 polyreactivity studies\
+**Antibody Format:** Paired VH/VL IgG\
+**Objective:** Detect polyreactive antibodies under cluster-grouped (<=80% CDRH3 identity) splits
 
 ## Starting Inputs
 

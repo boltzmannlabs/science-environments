@@ -8,10 +8,10 @@ Model N-terminal dual-variable-domain (DVD-Ig / CODV-Ig) and C-terminal IgG-scFv
 
 ## Target
 
-**Targets:** Dual-target symmetric tetravalent bispecific (Outer Fv + Inner Fv)\
-**Format:** DVD-Ig, CODV-Ig, and IgG-scFv (N- or C-terminal appended)\
-**Primary Reference / Dataset:** 2020–2025 computational MD/SAXS/docking studies on DVD-Ig, CODV-Ig, and IgG-scFv steric hindrance & linker geometry\
-**Objective:** Eliminate inner-domain affinity loss caused by outer-domain steric crowding via computational linker and domain-order optimization
+**Targets:** Human IL-1α × Human IL-1β (DVD-Ig) & Human IL-4 × Human IL-13 (CODV-Ig)\
+**Reference Constructs & Structures:** Lutikizumab / ABT-981 DVD-Ig ([PDB 4HJJ](https://www.rcsb.org/structure/4HJJ)) & SAR156597 CODV-Ig\
+**Format:** Symmetric tetravalent DVD-Ig, CODV-Ig, and IgG-scFv (short vs. long linkers, A-outer/B-inner vs. B-outer/A-inner)\
+**Objective:** Eliminate inner-domain steric occlusion by optimizing linker length and domain order
 
 ## Starting Inputs
 

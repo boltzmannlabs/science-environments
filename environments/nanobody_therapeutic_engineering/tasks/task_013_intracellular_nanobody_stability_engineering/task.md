@@ -8,6 +8,7 @@ Engineer nanobodies that fold and bind in the reducing intracellular environment
 
 ## Target and references
 
+- **Pinned Intracellular Target & VHH:** Green Fluorescent Protein (GFP) — Anti-GFP Enhancer VHH / GBP1 ([PDB 3K1K](https://www.rcsb.org/structure/3K1K)) engineered for disulfide-free stability in the reducing cytoplasm
 - declared intrabody-target antibody sequences (peptide/histone-modification binders)
 - intracellular target structures or peptide models
 - declared stability assessment protocol (folding propensity, aggregation, redox sensitivity)

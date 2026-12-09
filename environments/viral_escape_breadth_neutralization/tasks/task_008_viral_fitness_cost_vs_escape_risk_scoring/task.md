@@ -8,11 +8,10 @@ Combine evolutionary viral fitness models (EVE / ESM-1v / DMS expression) with a
 
 ## Target
 
-**Domain Context:** Biologically realistic viral escape forecasting\
-**Evaluated Property / Endpoint:** Joint fitness-weighted escape AUROC on real circulating VOC mutations\
-**Molecular Format:** Viral surface glycoprotein + antibody complex\
-**Primary Reference / Dataset:** EVEscape (*Nature* 2023) + GISAID circulating variant benchmark splits\
-**Objective:** Separate viable circulating escape mutations from lethal interface disruptions
+**Target:** SARS-CoV-2 Spike RBD & Influenza A Hemagglutinin (H1/H3) Temporally Held-Out Circulating Variants\
+**Reference Dataset:** EVEscape (*Nature* 2023) + Bloom Lab RBD expression/ACE2 DMS + GISAID temporal holdout\
+**Antibody Format:** Viral surface glycoprotein + antibody complexes\
+**Objective:** Integrate evolutionary viral fitness with interface ddG to prioritize replication-competent VOC escape mutations
 
 ## Starting Inputs
 

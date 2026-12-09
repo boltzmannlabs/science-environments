@@ -8,6 +8,7 @@ Given a complete declared VHH framework and a target epitope with hotspot residu
 
 ## Target and references
 
+- **Pinned Target & Complex:** Human EGFR Domain III — Anti-EGFR 7D12 VHH ([PDB 4KRL](https://www.rcsb.org/structure/4KRL)) fixed framework with CDRH3 de novo redesign
 - declared target structure with epitope hotspot map
 - declared humanized VHH framework (sequence + internal backbone coordinates)
 - coordinate-preservation tolerance declared before evaluation

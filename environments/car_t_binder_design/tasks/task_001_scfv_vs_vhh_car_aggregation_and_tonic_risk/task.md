@@ -8,11 +8,10 @@ Evaluate and compare scFv and VHH CAR ectodomains for exposed hydrophobic/cation
 
 ## Target
 
-**Domain Context:** Antigen-independent CAR tonic signaling & T-cell exhaustion prevention\
-**Evaluated Property / Endpoint:** Surface aggregation/patch risk score and tonic-signaling classification (high vs. low tonic)\
-**Molecular Format:** scFv (VH–linker–VL) and single-domain VHH ectodomains\
-**Primary Reference / Dataset:** Matched scFv vs. VHH CAR panels (e.g., CD123, BCMA, GD2 14g2a high-tonic vs. CD19 FMC63 low-tonic benchmarks)\
-**Objective:** Distinguish tonic-signaling-prone binders (e.g., GD2 14g2a scFv) from low-tonic scFv/VHH binders before T-cell transduction
+**Target:** Human GD2 (14g2a high-tonic scFv, [PDB 4TUJ](https://www.rcsb.org/structure/4TUJ)), Human CD19 (FMC63 low-tonic scFv, [PDB 7URV](https://www.rcsb.org/structure/7URV)), & Human CD123 (Matched scFv vs. VHH CARs)\
+**Evaluated Property / Endpoint:** Exposed hydrophobic/cationic patches (PSH/PPC), VH–VL stability, tonic-signaling classification\
+**Antibody Format:** scFv (VH–linker–VL) and single-domain VHH CAR ectodomains\
+**Objective:** Screen and separate high-tonic aggregation-prone binders from low-tonic scFv/VHH CAR binders
 
 ## Starting Inputs
 

@@ -8,6 +8,7 @@ Assemble tandem-VHH-on-Fc constructs in monovalent, bivalent and tandem formats 
 
 ## Target and references
 
+- **Pinned Targets & Complexes:** Human PD-L1 (Envafolimab / KN035 VHH, [PDB 5JDS](https://www.rcsb.org/structure/5JDS)) × Human CTLA-4 (KN046 lineage) on human IgG1 Fc ([PDB 1L6X](https://www.rcsb.org/structure/1L6X))
 - declared two-epitope target pair with reference binders
 - human IgG1 Fc template structure
 - declared format variants (monovalent, bivalent, tandem-on-Fc)

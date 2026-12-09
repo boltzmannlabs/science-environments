@@ -8,11 +8,11 @@ Design and rank IgG1 Fc variants that enhance activating FcγRIIIA binding (ADCC
 
 ## Target
 
-**Domain Context:** Human IgG1 Fc – FcγRIIIA / FcγRIIB / FcγRIIIB selectivity engineering\
-**Evaluated Property / Endpoint:** FcγRIIIA affinity gain + FcγRIIIA/FcγRIIB and FcγRIIIA/FcγRIIIB selectivity ratios\
-**Molecular Format:** Human IgG1 Fc dimer (with N297 glycan context documented)\
-**Primary Reference / Dataset:** Lazar et al. (2006) S239D/I332E + FcGPT 8-receptor DMS dataset (Reddy Lab 2025/2026)\
-**Objective:** Achieve selective FcγRIIIA engagement despite overlapping receptor footprints
+**Target:** Human FcγRIIIA (CD16a-158V/F) vs. Inhibitory FcγRIIB (CD32b) and Decoy FcγRIIIB (CD16b)\
+**Reference Construct:** Human IgG1 Fc WT and S239D/I332E (DE)\
+**Reference Complexes:** [PDB 3SGJ](https://www.rcsb.org/structure/3SGJ) (Fc–FcγRIIIA) & [PDB 3WJJ](https://www.rcsb.org/structure/3WJJ) (Fc–FcγRIIB)\
+**Antibody Format:** Human IgG1 Fc dimer (N297 glycan context documented)\
+**Objective:** Enhance activating FcγRIIIA binding while minimizing FcγRIIB and >95%-identical FcγRIIIB engagement
 
 ## Starting Inputs
 

@@ -8,11 +8,10 @@ Humanize a camelid VHH CAR binder to reduce anti-CAR humoral/cellular immunogeni
 
 ## Target
 
-**Domain Context:** Immunogenicity mitigation for camelid VHH-CAR therapies\
-**Evaluated Property / Endpoint:** Humanness gain (OASis / germline %) + preserved FR2 solubility & zero tonic-patch regression\
-**Molecular Format:** Camelid VHH -> humanized VHH CAR ectodomain\
-**Primary Reference / Dataset:** NbBench / AbNatiV VHH humanness benchmarks + clinical VHH-CAR humanization cases\
-**Objective:** Increase human IGHV3 germline identity without exposing hydrophobic FR2 patches
+**Target:** Human BCMA & Human CD123 Camelid VHH CAR Ectodomains → Human IGHV3-23 Framework\
+**Reference Dataset:** NbBench (2024–2025) & AbNatiV VHH nativeness benchmark\
+**Antibody Format:** Camelid VHH → humanized VHH CAR ectodomain\
+**Objective:** Increase humanness and lower MHC-II epitopes while preserving FR2 hydrophilicity (no tonic-patch gain)
 
 ## Starting Inputs
 

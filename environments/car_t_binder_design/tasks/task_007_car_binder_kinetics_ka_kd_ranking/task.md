@@ -8,11 +8,10 @@ Rank a mutational panel of CAR ectodomain variants against experimental binding 
 
 ## Target
 
-**Domain Context:** Quantitative CAR binder mutation ranking\
-**Evaluated Property / Endpoint:** Signed Spearman rho against experimental affinity/kinetics and top-K identification of optimal functional-window variants\
-**Molecular Format:** Mutational variant panel of a reference CAR binder\
-**Primary Reference / Dataset:** Barden et al. (*JITC* 2024, doi:10.1136/jitc-2024-010208) + NbBench VHH affinity regression subsets\
-**Objective:** Evaluate predictive ranking of CAR binder mutants across affinity and tonic-signaling axes
+**Target:** Human CEA (CEACAM5) & Human HER2 — Affinity- and Tonic-Tuned CAR Ectodomain Mutational Panel\
+**Reference Study:** Barden et al., *JITC* (2024, `doi:10.1136/jitc-2024-010208`) + NbBench VHH affinity regression\
+**Antibody Format:** Mutational panel of anti-CEA / anti-HER2 CAR ectodomains\
+**Objective:** Rank binder kinetics (k_a, k_d, K_D) and identify variants in the non-monotonic optimal CAR functional window
 
 ## Starting Inputs
 

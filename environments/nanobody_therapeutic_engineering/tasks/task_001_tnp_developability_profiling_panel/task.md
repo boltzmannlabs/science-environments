@@ -8,6 +8,7 @@ Profile a declared set of clinical-stage and lead VHH sequences with nanobody-sp
 
 ## Target and references
 
+- **Pinned Clinical Nanobody Panel:** Caplacizumab (anti-vWF, [PDB 7EOW](https://www.rcsb.org/structure/7EOW)), Ozoralizumab (anti-TNF-α), Sonelokimab (anti-IL-17A/F), Envafolimab (anti-PD-L1, [PDB 5JDS](https://www.rcsb.org/structure/5JDS)), and VHH72 ([PDB 6WAQ](https://www.rcsb.org/structure/6WAQ))
 - declared VHH candidate panel with sequences
 - TNP metric definitions and guideline thresholds
 - clinical-stage calibration reference set

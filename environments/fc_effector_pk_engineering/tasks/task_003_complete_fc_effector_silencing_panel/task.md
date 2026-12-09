@@ -8,11 +8,11 @@ Evaluate and design effector-silent IgG1 Fc variants that abolish binding across
 
 ## Target
 
-**Domain Context:** Safety-critical Fc silencing for checkpoint blockers, TCEs and ADCs\
-**Evaluated Property / Endpoint:** Abolition of FcγRI/IIA/IIIA/C1q binding + retention of FcRn & Tm\
-**Molecular Format:** Human IgG1 Fc (EU 232–447)\
-**Primary Reference / Dataset:** Classical silencing panels (LALA, LALA-PG, STR: L234S/L235T/G236R, N297A/G) + FcGPT silent cluster\
-**Objective:** Eliminate residual FcγRI/C1q activity without destabilizing CH2 or introducing T-cell epitopes
+**Target:** Human FcγRI (CD64), FcγRIIA/IIB (CD32a/b), FcγRIIIA (CD16a), C1q (Abolish) & Human FcRn (Preserve)\
+**Reference Construct:** Human IgG1 Fc WT, LALA (L234A/L235A), LALA-PG (L234A/L235A/P329G), STR (L234S/L235T/G236R)\
+**Reference Complexes:** [PDB 4W4O](https://www.rcsb.org/structure/4W4O) (Fc–FcγRI) & [PDB 4N0U](https://www.rcsb.org/structure/4N0U) (Fc–FcRn)\
+**Antibody Format:** Human IgG1 Fc (EU 232–447)\
+**Objective:** Completely abolish FcγR and C1q effector binding while preserving FcRn recycling and CH2 stability
 
 ## Starting Inputs
 

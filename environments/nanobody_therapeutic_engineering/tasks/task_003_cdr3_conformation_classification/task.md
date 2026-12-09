@@ -8,6 +8,7 @@ Classify candidate CDR3 conformations into compact and extended subtypes, relate
 
 ## Target and references
 
+- **Pinned Structural Panel (Extended vs. Bent/Kinked CDR3):** cAb-Lys3 (extended, [PDB 1MEL](https://www.rcsb.org/structure/1MEL)), 7D12 (kinked, [PDB 4KRL](https://www.rcsb.org/structure/4KRL)), VHH72 ([PDB 6WAQ](https://www.rcsb.org/structure/6WAQ)), and 2Rs15d ([PDB 5MY6](https://www.rcsb.org/structure/5MY6))
 - declared VHH candidate panel with structures or reliable models
 - CDR3 boundary definition under a declared numbering scheme
 - developability descriptor panel with parameter settings

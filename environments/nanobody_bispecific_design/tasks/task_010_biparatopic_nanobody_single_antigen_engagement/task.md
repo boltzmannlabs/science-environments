@@ -8,6 +8,7 @@ Design nanobody pairs engaging two distinct non-overlapping epitopes on the same
 
 ## Target and references
 
+- **Pinned Target & Dual Epitopes:** Human EGFR Domain III — Epitope 1 (7D12 VHH, [PDB 4KRL](https://www.rcsb.org/structure/4KRL)) × Epitope 2 (9G8/EGA1 VHH, [PDB 4KRP](https://www.rcsb.org/structure/4KRP))
 - antigen structure with declared candidate epitope sites
 - two or more nanobody sequences/structures targeting declared epitopes
 - epitope binning reference data where available

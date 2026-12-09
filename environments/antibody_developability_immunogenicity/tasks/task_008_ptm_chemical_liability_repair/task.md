@@ -8,11 +8,11 @@ Detect solvent-exposed chemical degradation motifs (Asn deamidation NG/NS/NT, As
 
 ## Target
 
-**Domain Context:** CMC chemical stability and shelf-life engineering for therapeutic mAbs\
-**Evaluated Property / Endpoint:** Solvent-exposed PTM liability elimination + interface ddG & CDR RMSD retention\
-**Molecular Format:** Antibody–antigen complex (Fab/Fv)\
-**Primary Reference / Dataset:** Curated therapeutic mAb PTM liability complexes from Thera-SAbDab / SAbDab\
-**Objective:** Eliminate high-risk solvent-exposed CDR PTM motifs with minimal affinity loss
+**Target:** Human HER2 (ERBB2) & Human VEGF-A — CDR Chemical Liability Sites\
+**Reference Antibodies:** Trastuzumab (CDR-L1 Asn30 deamidation / CDR-H2 Asp102 isomerization, [PDB 1N8Z](https://www.rcsb.org/structure/1N8Z)) & Bevacizumab ([PDB 1BJ1](https://www.rcsb.org/structure/1BJ1))\
+**Evaluated Property / Endpoint:** Solvent-exposed CDR PTM motif removal + interface ddG & CDR RMSD retention\
+**Antibody Format:** Paired VH/VL Fab–antigen complexes\
+**Objective:** Eliminate exposed Asn/Asp/Met/Trp/N-glycan CDR liabilities while preserving antigen binding
 
 ## Starting Inputs
 

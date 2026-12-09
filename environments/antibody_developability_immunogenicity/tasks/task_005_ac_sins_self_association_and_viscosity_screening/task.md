@@ -8,11 +8,11 @@ Predict antibody self-association (AC-SINS plasmon wavelength shift) and high-co
 
 ## Target
 
-**Domain Context:** High-concentration subcutaneous therapeutic mAb formulation\
+**Target:** Subcutaneous High-Concentration Clinical mAbs (Jain 2017 & GDPa1 AC-SINS + Sharma 2014 viscosity panel, e.g., omalizumab / clinical IgG1s at 150 mg/mL)\
 **Evaluated Property / Endpoint:** AC-SINS delta-lambda-max (nm) and viscosity (cP at 150 mg/mL)\
-**Molecular Format:** Paired VH/VL Fv and full IgG1\
-**Primary Reference / Dataset:** Jain 2017 AC-SINS, GDPa1 AC-SINS, and published clinical mAb viscosity panels\
-**Objective:** Identify self-associating and high-viscosity antibodies prior to formulation
+**Reference Dataset:** Jain 2017 AC-SINS, GDPa1 AC-SINS, Sharma et al. (*PNAS* 2014) clinical viscosity panel\
+**Antibody Format:** Paired VH/VL Fv and full-length IgG1\
+**Objective:** Screen self-association and high-viscosity liabilities prior to subcutaneous formulation
 
 ## Starting Inputs
 

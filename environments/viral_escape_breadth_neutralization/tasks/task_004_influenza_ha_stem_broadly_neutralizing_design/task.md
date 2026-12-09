@@ -8,11 +8,10 @@ Evaluate and optimize antibody or VHH binders targeting the conserved Influenza 
 
 ## Target
 
-**Domain Context:** Conserved Influenza HA stem cross-group breadth\
-**Evaluated Property / Endpoint:** Multi-subtype interface energy & geometric compatibility across H1/H5/H3/H7 (including Group 2 N38 glycan clash avoidance)\
-**Molecular Format:** mAb Fab or VHH + trimeric HA stem\
-**Primary Reference / Dataset:** Published HA stem bnAb complexes (FI6v3, CR9114, MEDI8852, SD36/SD38 VHHs) + Bloom Lab HA DMS\
-**Objective:** Achieve cross-group HA stem breadth while accommodating Group 2 glycosylation
+**Target:** Influenza A Hemagglutinin (HA) Stem — Group 1 (H1N1, H5N1) & Group 2 (H3N2, H7N9, with conserved HA1-N38 glycan)\
+**Reference Binders:** CR9114 ([PDB 4FQI](https://www.rcsb.org/structure/4FQI)), FI6v3 ([PDB 3ZTJ](https://www.rcsb.org/structure/3ZTJ)), and VHH SD36/SD38 ([PDB 6FYU](https://www.rcsb.org/structure/6FYU))\
+**Antibody Format:** mAb Fab or VHH + trimeric HA stem\
+**Objective:** Optimize cross-group Group 1 + Group 2 HA stem breadth while avoiding Group 2 N38 glycan clash
 
 ## Starting Inputs
 

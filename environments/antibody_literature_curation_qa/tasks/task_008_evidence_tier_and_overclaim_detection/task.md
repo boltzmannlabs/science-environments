@@ -8,11 +8,10 @@ Audit computational antibody design reports and manuscripts to classify every cl
 
 ## Target
 
-**Domain Context:** Scientific integrity and automated peer-review auditing\
-**Evaluated Property / Endpoint:** Evidence-tier classification F1 and overclaim-detection recall/precision\
-**Molecular Format:** Claim audit JSON + annotated review report\
-**Primary Reference / Dataset:** Curated computational antibody reports + repository evidence-honesty test cases\
-**Objective:** Enforce strict separation between computational predictions and experimental/clinical claims
+**Target:** Computational Antibody & Nanobody Design Reports (Repository Run Reports + Published Preprints on SAbDab/FLAb)\
+**Reference Standard:** Repository 3-Tier Evidence Governance (`computational_proxy` vs. `in_vitro_measured` vs. `in_vivo_or_clinical`) + FDA Immunogenicity Guidance\
+**Output Format:** Sentence-level claim audit JSON + annotated review report\
+**Objective:** Classify every quantitative claim accurately and flag unsupported experimental/clinical overclaims
 
 ## Starting Inputs
 

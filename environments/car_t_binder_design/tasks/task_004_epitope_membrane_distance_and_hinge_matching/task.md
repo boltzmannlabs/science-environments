@@ -8,11 +8,10 @@ Compute the distance of a candidate scFv/VHH epitope from the target-cell plasma
 
 ## Target
 
-**Domain Context:** Kinetic-segregation immunological synapse geometry for CAR-T activation\
-**Evaluated Property / Endpoint:** Predicted inter-membrane synapse span (nm) and optimal spacer-class match\
-**Molecular Format:** Binder–antigen ectodomain complex + membrane-anchor coordinates\
-**Primary Reference / Dataset:** Published epitope-distance vs. spacer-length CAR benchmarks (e.g., ROR1, CD22, MUC1, HER2 proximal vs. distal epitopes)\
-**Objective:** Prevent non-functional CAR constructs caused by epitope/spacer geometric mismatch
+**Target:** Human ROR1 (Membrane-Proximal R11 vs. Distal R12 Epitopes), Human CD22, & Human HER2 Ectodomains\
+**Reference Benchmark:** Hudecek et al. (*Cancer Immunol Res* 2015) ROR1 spacer tuning & Xiao et al. (*Nat Commun* 2022)\
+**Antibody Format:** Binder–antigen ectodomain complex + CAR hinge/spacer (CD8a, CD28, IgG4-CH3, IgG4-CH2CH3)\
+**Objective:** Match epitope membrane-proximity to optimal spacer length achieving ~13–15 nm synapse gap for CD45 exclusion
 
 ## Starting Inputs
 

@@ -8,11 +8,10 @@ Build and evaluate a multi-modal predictor combining antibody sequence embedding
 
 ## Target
 
-**Domain Context:** Data-driven ADC activity and selectivity modeling\
-**Evaluated Property / Endpoint:** Signed Spearman rho and AUROC for potent/selective ADCs on held-out target/scaffold splits\
-**Molecular Format:** Multi-modal ADC record (mAb sequence + linker/payload SMILES + DAR + cell line)\
-**Primary Reference / Dataset:** ADCdb (Shen et al. / Feng Zhu Lab, *Nucleic Acids Research* 52(D1), 2024)\
-**Objective:** Benchmark multi-modal ML models on real ADCdb entries under leak-free target/payload splits
+**Target:** Multi-Target Clinical & Preclinical ADC Panel (HER2, TROP2, CD30, CD79b, Nectin-4, BCMA in ADCdb)\
+**Reference Dataset:** ADCdb (Shen et al. / Feng Zhu Lab, *Nucleic Acids Research* 52(D1), 2024)\
+**Antibody Format:** Multi-modal ADC (mAb sequence + linker/payload SMILES + DAR + cell line)\
+**Objective:** Rank ADC cellular IC50 and antigen-positive vs. negative selectivity under target/payload-grouped splits
 
 ## Starting Inputs
 

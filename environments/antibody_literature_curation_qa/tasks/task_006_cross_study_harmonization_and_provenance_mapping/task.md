@@ -8,11 +8,10 @@ Reconcile conflicting affinity, potency, or developability measurements reported
 
 ## Target
 
-**Domain Context:** Multi-source biomedical dataset deduplication and conflict resolution\
-**Evaluated Property / Endpoint:** Accurate conflict-cause attribution and canonical sequence-hash deduplication\
-**Molecular Format:** Harmonized provenance table CSV + conflict report\
-**Primary Reference / Dataset:** Cross-linked SAbDab / Thera-SAbDab / ABDataBench multi-document clusters\
-**Objective:** Prevent silent averaging of incompatible measurements across Fab vs. IgG or different antigen constructs
+**Target:** Overlapping Clinical & Research Antibody Clones Across SAbDab, Thera-SAbDab, CoV-AbDab & Patents\
+**Reference Dataset:** Cross-linked SAbDab / Thera-SAbDab / ABDataBench multi-document clusters\
+**Output Format:** Sequence-hash-canonicalized provenance table CSV + conflict attribution report\
+**Objective:** Reconcile conflicting affinity/potency reports by tracing format (Fab vs. IgG) and construct differences
 
 ## Starting Inputs
 

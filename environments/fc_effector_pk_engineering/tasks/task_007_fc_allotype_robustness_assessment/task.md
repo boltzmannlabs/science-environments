@@ -8,11 +8,11 @@ Evaluate whether candidate effector-enhanced Fc variants maintain balanced bindi
 
 ## Target
 
-**Domain Context:** Patient-population-agnostic effector function engineering\
-**Evaluated Property / Endpoint:** Allotype affinity ratio (158V/158F and 131H/131R)\
-**Molecular Format:** Human IgG1 Fc + polymorphic FcγR complexes\
-**Primary Reference / Dataset:** Published polymorphic FcγR binding panels + FcGPT allotype-resolved DMS data\
-**Objective:** Minimize patient-genotype efficacy gap for 158F/F and 131R/R carriers
+**Target:** Human Polymorphic FcγRIIIA (158V vs. 158F) & FcγRIIA (131H vs. 131R) Allotypes\
+**Reference Construct:** Human IgG1 Fc WT vs. S239D/I332E & GASDALIE controls\
+**Reference Complexes:** [PDB 3SGJ](https://www.rcsb.org/structure/3SGJ) (FcγRIIIA) & [PDB 3RY6](https://www.rcsb.org/structure/3RY6) (FcγRIIA)\
+**Antibody Format:** Human IgG1 Fc + polymorphic FcγR complexes\
+**Objective:** Minimize affinity loss on low-affinity 158F and 131R patient allotypes
 
 ## Starting Inputs
 

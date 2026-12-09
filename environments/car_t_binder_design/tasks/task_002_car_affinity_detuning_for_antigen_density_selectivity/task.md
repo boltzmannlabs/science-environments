@@ -8,11 +8,10 @@ Design controlled CDR point mutations on an ultra-high-affinity parent binder (e
 
 ## Target
 
-**Domain Context:** On-target/off-tumor toxicity mitigation via affinity tuning\
-**Evaluated Property / Endpoint:** Controlled positive ddG shift (+1.5 to +3.5 kcal/mol) without abolishing binding or destabilizing fold\
-**Molecular Format:** scFv or VHH bound to tumor-associated antigen (e.g., HER2, EGFR, CEA)\
-**Primary Reference / Dataset:** Barden et al. (*JITC* 2024) rational CAR affinity/tonic panel + Liu et al. (*Cancer Res* 2015) HER2/EGFR affinity-tuned CAR series\
-**Objective:** Hit a declared intermediate affinity window ('Goldilocks' zone) rather than maximizing binding energy
+**Target:** Human HER2 (ERBB2) & Human EGFR (Solid-Tumor High-Density vs. Normal-Epithelium Low-Density)\
+**Reference Binders:** Anti-HER2 4D5 / Trastuzumab scFv ([PDB 1N8Z](https://www.rcsb.org/structure/1N8Z)) & Anti-EGFR Cetuximab scFv ([PDB 1YY9](https://www.rcsb.org/structure/1YY9))\
+**Antibody Format:** scFv or VHH CAR ectodomain bound to tumor antigen\
+**Objective:** Rationally weaken affinity into a calibrated +1.5 to +3.5 kcal/mol ddG window to spare low-antigen healthy tissues
 
 ## Starting Inputs
 

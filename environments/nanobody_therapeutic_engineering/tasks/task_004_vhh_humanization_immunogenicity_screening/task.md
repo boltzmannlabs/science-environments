@@ -8,6 +8,7 @@ Humanize lead camelid VHHs onto a declared humanized framework while retaining b
 
 ## Target and references
 
+- **Pinned Target & Lead Camelid VHHs:** Anti-HER2 2Rs15d ([PDB 5MY6](https://www.rcsb.org/structure/5MY6)) & Anti-EGFR 7D12 ([PDB 4KRL](https://www.rcsb.org/structure/4KRL)) humanized onto human IGHV3-23 framework
 - declared lead camelid VHH with binding regions
 - declared humanized framework
 - therapeutic-CDR and random-CDR control panels

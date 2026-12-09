@@ -8,11 +8,11 @@ Rank a panel of monoclonal antibodies and nanobodies by binding retention across
 
 ## Target
 
-**Domain Context:** Multi-lineage antigenic drift breadth evaluation\
-**Evaluated Property / Endpoint:** Per-variant binding retention and overall breadth count (variants retained)\
-**Molecular Format:** Mixed mAb Fab/Fv and VHH nanobody panel\
-**Primary Reference / Dataset:** CoV-AbDab + published multi-variant neutralization/SPR panels (e.g., Cao et al. / Bloom Lab / LmPro-Nano VHH panels)\
-**Objective:** Predict which mAbs and VHHs retain broad binding across extreme combinatorial drift
+**Target:** SARS-CoV-2 Spike RBD Multi-Variant Panel (Wuhan, Beta, Delta, BA.1, BA.5, XBB.1.5, JN.1)\
+**Reference Binders:** CoV-AbDab clinical mAbs (S309, REGN10933/10987, LY-CoV1404) & VHH nanobodies (VHH72 [PDB 6WAQ](https://www.rcsb.org/structure/6WAQ), Nb21)\
+**Reference Dataset:** CoV-AbDab + Cao et al. / Bloom Lab multi-variant panels\
+**Antibody Format:** Mixed paired mAb Fab/Fv and single-domain VHH panel\
+**Objective:** Predict per-lineage binding retention and pan-Omicron breadth across combinatorial antigenic drift
 
 ## Starting Inputs
 

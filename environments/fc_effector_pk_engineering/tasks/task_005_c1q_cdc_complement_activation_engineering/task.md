@@ -8,11 +8,11 @@ Evaluate and design Fc variants that modulate C1q complement recruitment either 
 
 ## Target
 
-**Domain Context:** Complement-dependent cytotoxicity (CDC) enhancement or ablation\
-**Evaluated Property / Endpoint:** Fc–C1q interface energy and Fc–Fc hexamerization propensity\
-**Molecular Format:** Human IgG1 Fc monomer and hexameric ring assembly\
-**Primary Reference / Dataset:** Diebolder et al. (*Science* 2014) hexamerization + Moore et al. (*mAbs* 2010) C1q-enhanced Fc panels\
-**Objective:** Distinguish direct C1q-interface effects from Fc–Fc hexamerization mechanisms
+**Target:** Human Complement C1q Globular Head & IgG1 Fc–Fc Hexamerization Interface\
+**Reference Construct:** Human IgG1 Fc WT, E345R/E430G/S440Y (RGY hexamer), and K326W/E333S (direct C1q)\
+**Reference Complexes:** [PDB 1HZH](https://www.rcsb.org/structure/1HZH) (hexameric IgG1) & [PDB 6FCZ](https://www.rcsb.org/structure/6FCZ) (IgG1–C1q)\
+**Antibody Format:** Human IgG1 Fc monomer and hexameric ring assembly\
+**Objective:** Engineer C1q recruitment and on-target Fc hexamerization without spontaneous solution aggregation
 
 ## Starting Inputs
 

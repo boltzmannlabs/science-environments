@@ -8,6 +8,7 @@ Design a bispecific construct fusing an anti-albumin VHH half-life-extension arm
 
 ## Target and references
 
+- **Pinned Targets & Complexes:** Human TNF-α (Ozoralizumab / ATN-103 VHH, [PDB 5M2J](https://www.rcsb.org/structure/5M2J)) × Human Serum Albumin (HSA, anti-HSA VHH [PDB 5VNW](https://www.rcsb.org/structure/5VNW))
 - declared target-binding VHH with complex
 - anti-albumin VHH reference with mapped albumin epitope
 - human serum albumin structure

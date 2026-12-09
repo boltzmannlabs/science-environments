@@ -8,11 +8,10 @@ Given target 8-receptor binding profiles across human FcγRI, FcγRIIA-H/R, Fcγ
 
 ## Target
 
-**Domain Context:** Programmable multi-objective Fc receptor engineering\
-**Evaluated Property / Endpoint:** 8-receptor profile match accuracy (F1 / exact-profile match)\
-**Molecular Format:** Human IgG1 Fc domain\
-**Primary Reference / Dataset:** FcGPT 8-receptor deep mutational learning atlas (>400M yeast-displayed variants, ETH Zürich 2025/2026)\
-**Objective:** Multi-objective sequence generation and multi-label binding prediction across 8 Fc receptors
+**Target:** 8 Human Fc Receptors (FcγRI, FcγRIIA-131H, FcγRIIA-131R, FcγRIIB, FcγRIIIA-158V, FcγRIIIA-158F, FcγRIIIB, FcRn)\
+**Reference Dataset:** FcGPT 8-Receptor Deep Mutational Learning Atlas (>400M IgG1 Fc variants, ETH Zürich 2025/2026)\
+**Antibody Format:** Human IgG1 Fc domain\
+**Objective:** Generate or rank synthetic Fc sequences matching user-defined 8-receptor bind/no-bind profiles
 
 ## Starting Inputs
 

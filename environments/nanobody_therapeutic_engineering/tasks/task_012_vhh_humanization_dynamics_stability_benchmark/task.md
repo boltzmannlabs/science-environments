@@ -8,6 +8,7 @@ Assess the structural and dynamic consequences of humanization mutations on VHH 
 
 ## Target and references
 
+- **Pinned Parental → Humanized VHH Pair:** Camelid NbBCII10 ([PDB 3DWT](https://www.rcsb.org/structure/3DWT)) → Humanized h-NbBCII10FGLA ([PDB 3EAK](https://www.rcsb.org/structure/3EAK)) targeting β-lactamase
 - declared camelid VHH sequences with published humanized variants
 - Vernier zone and Hallmark residue annotations (IMGT numbering)
 - declared MD protocol (force field, solvent, timescale)

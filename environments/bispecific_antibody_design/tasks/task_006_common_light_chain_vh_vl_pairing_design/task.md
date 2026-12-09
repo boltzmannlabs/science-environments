@@ -8,10 +8,10 @@ Design and evaluate a single common light chain (cLC) capable of stably pairing 
 
 ## Target
 
-**Targets:** Two distinct therapeutic antigens paired onto one shared VL scaffold\
+**Targets:** Human Coagulation Factor IXa × Factor X (Emicizumab cLC) & Human EGFR × HER3 (Duligotuzumab / Zenocutuzumab cLC)\
+**Reference Constructs & Structures:** Emicizumab ([PDB 7B7I](https://www.rcsb.org/structure/7B7I)) + AI-guided common light chain benchmark (bioRxiv, Oct 2025)\
 **Format:** Asymmetric IgG-like bispecific with shared common light chain (VH1+VL, VH2+VL)\
-**Primary Reference / Dataset:** AI-guided common light chain bispecific benchmark (bioRxiv, Oct 2025) + clinical cLC references (e.g., emicizumab)\
-**Objective:** Optimize shared VL framework and CDR-L positions to preserve both VH1–VL and VH2–VL packing and dual-antigen interfaces
+**Objective:** Optimize shared VL framework/CDR-L positions to preserve both VH1–VL and VH2–VL packing and dual-antigen interfaces
 
 ## Starting Inputs
 

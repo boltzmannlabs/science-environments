@@ -8,6 +8,7 @@ For one declared target pair, generate designs in tandem-VHH and at least one al
 
 ## Target and references
 
+- **Pinned Targets & Complexes:** Human EGFR (7D12 VHH, [PDB 4KRL](https://www.rcsb.org/structure/4KRL)) × Human HER2 (2Rs15d VHH, [PDB 5MY6](https://www.rcsb.org/structure/5MY6))
 - declared target pair with both epitope maps
 - at least two declared formats with geometry constraints
 - reference binders or reference complex energies per arm

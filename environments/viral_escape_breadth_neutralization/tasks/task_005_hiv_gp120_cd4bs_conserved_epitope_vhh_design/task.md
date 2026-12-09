@@ -8,11 +8,11 @@ Design and evaluate long-CDR3 VHH nanobodies (or VRC01-class mAb variants) targe
 
 ## Target
 
-**Domain Context:** Recessed, heavily glycosylated viral canyon epitope (HIV-1 gp120)\
-**Evaluated Property / Endpoint:** CD4bs pocket burial, glycan-shield clearance and multi-clade breadth (Clades A, B, C)\
-**Molecular Format:** Long-CDR3 VHH (e.g., J3 lineage) or VRC01-class Fab + gp120/SOSIP trimer\
-**Primary Reference / Dataset:** CATNAP HIV bnAb database + J3 VHH / VRC01-class crystal structures\
-**Objective:** Exploit compact VHH geometry and extended CDR3 loops to penetrate the gp120 glycan shield
+**Target:** HIV-1 Envelope gp120 / SOSIP Trimer CD4-Binding Site (Clades A, B, C — with N276/N386 glycan shield)\
+**Reference Binders:** J3 VHH ([PDB 7LPN](https://www.rcsb.org/structure/7LPN)) & VRC01 Fab ([PDB 3NGB](https://www.rcsb.org/structure/3NGB))\
+**Reference Dataset:** CATNAP HIV-1 bnAb neutralization database\
+**Antibody Format:** Long-CDR3 VHH or VRC01-class Fab + gp120/SOSIP trimer\
+**Objective:** Design glycan-compatible CD4bs binders achieving multi-clade breadth
 
 ## Starting Inputs
 

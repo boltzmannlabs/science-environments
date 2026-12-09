@@ -8,6 +8,7 @@ Assess aggregation propensity of candidate VHHs with structure-aware and FR2-spe
 
 ## Target and references
 
+- **Pinned VHH Reference Panel:** cAb-Lys3 ([PDB 1MEL](https://www.rcsb.org/structure/1MEL)), humanized NbBCII10 ([PDB 3EAK](https://www.rcsb.org/structure/3EAK)), anti-EGFR 7D12 ([PDB 4KRL](https://www.rcsb.org/structure/4KRL)), and anti-HER2 2Rs15d ([PDB 5MY6](https://www.rcsb.org/structure/5MY6))
 - declared VHH candidate panel
 - native VHH control panel with measured or reference aggregation behavior
 - FR2 residue definition under a declared numbering scheme

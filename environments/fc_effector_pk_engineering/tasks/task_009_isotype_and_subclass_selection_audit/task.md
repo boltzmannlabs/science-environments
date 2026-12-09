@@ -8,11 +8,10 @@ Given target biology, tissue compartment (systemic vs. mucosal), antigen valency
 
 ## Target
 
-**Domain Context:** Constant-region isotype selection and hinge-stabilization audit\
-**Evaluated Property / Endpoint:** Mechanism-matched isotype contract + hinge/assembly liability audit\
-**Molecular Format:** Full-length IgG1/2/4, monomeric/dimeric IgA, pentameric IgM\
-**Primary Reference / Dataset:** Curated clinical therapeutic antibody isotype/mechanism registry (Thera-SAbDab)\
-**Objective:** Prevent constant-region mechanism mismatches (e.g., IgG4 Fab-arm exchange without S228P, IgG2 disulfide heterogeneity)
+**Target:** Human Immunoglobulin Constant Regions (IgG1, IgG2, IgG4-S228P, monomeric/dimeric IgA, pentameric IgM)\
+**Reference Dataset:** Thera-SAbDab Clinical Antibody Isotype & Mechanism-of-Action Registry\
+**Antibody Format:** Full-length IgG1/2/4, IgA, and IgM constant regions\
+**Objective:** Select mechanism-matched isotype/subclass and audit hinge/Fab-arm-exchange/FcRn liabilities
 
 ## Starting Inputs
 

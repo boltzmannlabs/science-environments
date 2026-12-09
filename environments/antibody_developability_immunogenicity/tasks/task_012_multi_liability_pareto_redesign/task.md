@@ -8,11 +8,11 @@ Given a reference antibody exhibiting at least two concurrent developability lia
 
 ## Target
 
-**Domain Context:** Lead optimization of a multi-liability therapeutic mAb candidate\
-**Evaluated Property / Endpoint:** Simultaneous improvement across >=2 developability axes + retained complex interface\
-**Molecular Format:** Antibody–antigen complex (Fab/Fv)\
-**Primary Reference / Dataset:** Multi-liability clinical/preclinical mAb complexes (Jain 2017 / SAbDab overlap)\
-**Objective:** Generate Pareto-optimal lead-optimization variants without trading one liability for another
+**Target:** Human PCSK9 (Proprotein Convertase Subtilisin/Kexin Type 9)\
+**Reference Antibody:** Bococizumab (multi-liability clinical mAb: high HIC, high PSR, high AC-SINS, high ADA) — PCSK9 complex ([PDB 3SQO](https://www.rcsb.org/structure/3SQO) / clinical bococizumab Fab)\
+**Evaluated Property / Endpoint:** Simultaneous improvement across >=2 developability axes + retained PCSK9 interface\
+**Antibody Format:** Paired VH/VL Fab–antigen complex\
+**Objective:** Generate <=5-mutation Pareto-optimal variants repairing multiple liabilities without losing target affinity
 
 ## Starting Inputs
 

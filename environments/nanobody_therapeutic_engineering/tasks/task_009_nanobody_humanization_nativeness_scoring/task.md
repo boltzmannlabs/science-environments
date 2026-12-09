@@ -8,6 +8,7 @@ Score nanobody nativeness (likelihood of belonging to natural distribution) usin
 
 ## Target and references
 
+- **Pinned Clinical-Stage Nanobody Panel (AbNatiV Benchmark):** Caplacizumab ([PDB 7EOW](https://www.rcsb.org/structure/7EOW)), Ozoralizumab, Envafolimab ([PDB 5JDS](https://www.rcsb.org/structure/5JDS)), Sonelokimab, and VHH72 ([PDB 6WAQ](https://www.rcsb.org/structure/6WAQ)) — AbNatiV VHH nativeness & immunogenicity benchmark
 - **Clinical-stage nanobody panel:** Published nanobody sequences with experimentally measured immunogenicity endpoints (T-cell epitope assays, anti-drug antibody incidence from clinical trials) and developability properties (solubility, aggregation, thermal stability); calibration sets from clinical programs
 - **AbNatiV model:** Deep learning nativeness scorer (https://github.com/PhEMisTa/AbNatiV); pre-trained weights, scoring protocol, and per-residue nativeness contribution outputs; model version and training data provenance
 - **Humanization variant panel:** Paired wild-type and humanized nanobody sequences for nativeness shift analysis; framework region mutations annotated; humanization strategies from published sources (Verniers et al. 2024 benchmark)

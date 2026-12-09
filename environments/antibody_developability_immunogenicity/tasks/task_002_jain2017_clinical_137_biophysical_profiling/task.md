@@ -8,11 +8,11 @@ Compute 3D structural and sequence developability descriptors across the 137 cli
 
 ## Target
 
-**Domain Context:** 137 clinical-stage therapeutic antibodies (Phase II/III & approved)\
+**Target:** 137 Clinical-Stage Therapeutic mAbs (Phase II/III & FDA/EMA-approved, e.g., trastuzumab, adalimumab, bococizumab, briakinumab)\
 **Evaluated Property / Endpoint:** 12 biophysical assays (HEK titer, Tm, SEC, CSI-BLI, SMAC, AC-SINS, HIC, CIC, ELISA, PSR, BVP, SGAC-SINS)\
-**Molecular Format:** Paired VH/VL variable domains (IgG1 backbone in source assay)\
-**Primary Reference / Dataset:** Jain et al., PNAS 2017 (137 clinical mAbs, 12 assays)\
-**Objective:** Benchmark clinical developability flag prediction and assay-cluster correlation
+**Reference Dataset:** Jain et al., *PNAS* 2017 (137 clinical mAbs) + OPIG TAP guidelines\
+**Antibody Format:** Paired VH/VL variable domains in IgG1 backbone\
+**Objective:** Clinical biophysical risk-flag prediction and 3D structural descriptor benchmarking
 
 ## Starting Inputs
 

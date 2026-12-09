@@ -8,11 +8,10 @@ Design and evaluate placement of enzymatic conjugation motifs (microbial transgl
 
 ## Target
 
-**Domain Context:** Chemoenzymatic site-specific ADC conjugation\
-**Evaluated Property / Endpoint:** Motif solvent accessibility, conformational flexibility, FcRn/FcγR non-interference and immunogenicity risk\
-**Molecular Format:** IgG1 Fc / Fab with engineered enzymatic recognition site\
-**Primary Reference / Dataset:** Published mTGase (Q295 / aglycosylated N297Q) and Sortase A / AJICAP conjugation site panels\
-**Objective:** Maximize site-specific enzymatic accessibility without disrupting FcRn recycling or introducing T-cell epitopes
+**Target:** Human IgG1 Fc Native Q295 (mTGase) & K248/K288 (AJICAP) + Trastuzumab C-Terminal Sortase A (LPETG) Sites\
+**Reference Structures:** Human IgG1 ([PDB 1HZH](https://www.rcsb.org/structure/1HZH)) & IgG1 Fc–FcRn ([PDB 4N0U](https://www.rcsb.org/structure/4N0U))\
+**Antibody Format:** IgG1 Fc / Fab chemoenzymatic conjugation scaffold\
+**Objective:** Optimize enzymatic tag/site accessibility while preserving FcRn recycling and avoiding MHC-II epitopes
 
 ## Starting Inputs
 

@@ -8,11 +8,11 @@ Redesign CDR contacts of a reference anti-viral antibody or VHH to shift binding
 
 ## Target
 
-**Domain Context:** Preemptive immune-proofing of therapeutic antiviral antibodies\
-**Evaluated Property / Endpoint:** Contact-weighted EVEscape vulnerability reduction + wild-type & mutant interface retention\
-**Molecular Format:** mAb Fab/Fv or VHH bound to viral antigen\
-**Primary Reference / Dataset:** EVEscape (*Nature* 2023, evescape.org) + structural viral complexes\
-**Objective:** Lower predicted escape vulnerability without losing wild-type binding affinity
+**Target:** SARS-CoV-2 Spike RBD (Ancestral Wuhan-Hu-1 → Temporally Held-Out Omicron XBB.1.5 / JN.1)\
+**Reference Antibodies:** Sotrovimab / S309 ([PDB 6WPS](https://www.rcsb.org/structure/6WPS)) & Bebtelovimab / LY-CoV1404 ([PDB 7MMO](https://www.rcsb.org/structure/7MMO))\
+**Reference Dataset:** Pre-Omicron EVEscape residue scores (*Nature* 2023, evescape.org)\
+**Antibody Format:** mAb Fab/Fv bound to SARS-CoV-2 RBD\
+**Objective:** Redesign CDR contacts away from high-EVEscape hotspots toward evolutionarily constrained epitope residues
 
 ## Starting Inputs
 

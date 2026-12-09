@@ -8,11 +8,11 @@ Operationalize the repository's DENV-2 EDIII / DV87.1 reference-variant benchmar
 
 ## Target
 
-**Domain Context:** Flavivirus Envelope Domain III (EDIII) across DENV1–4 serotypes\
-**Evaluated Property / Endpoint:** Paired VH/VL variant binding retention/improvement across DENV-1/2/3/4 EDIII\
-**Molecular Format:** Paired VH/VL DV87.1-derived Fab/Fv + DENV1–4 EDIII\
-**Primary Reference / Dataset:** Local repo DENV-2/DV87.1 benchmark notes (`research/antibody_design/DENV2_Computational_Antibody_Benchmark.md`)\
-**Objective:** Improve or balance pan-serotype EDIII binding while strictly separating isolated-EDIII proxies from virion neutralization or ADE
+**Target:** Dengue Virus Envelope Domain III — Pan-Serotype Panel (DENV-1, DENV-2, DENV-3, DENV-4 EDIII)\
+**Reference Antibody:** DV87.1 (paired VH/VL anti-DENV-2 EDIII reference clone)\
+**Reference Dataset:** Repository `research/antibody_design/DENV2_Computational_Antibody_Benchmark.md`\
+**Antibody Format:** Paired VH/VL Fab/Fv + DENV1–4 EDIII\
+**Objective:** Optimize pan-serotype EDIII binding breadth while strictly separating isolated-EDIII proxies from virion neutralization/ADE
 
 ## Starting Inputs
 

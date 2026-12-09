@@ -8,6 +8,7 @@ Predict post-round enrichment of nanobody variants from sparse single-sort seque
 
 ## Target and references
 
+- **Pinned Target & Complex:** Human Beta-2 Adrenergic Receptor (β2AR) — Nb80 / Nb6B9 yeast-display maturation series ([PDB 3P0G](https://www.rcsb.org/structure/3P0G), [PDB 4LDO](https://www.rcsb.org/structure/4LDO))
 - public nanobody affinity-maturation sequencing/sorting datasets (or declared synthetic equivalent)
 - declared ranking model classes (linear, deep, semi-supervised)
 - held-out validated substitution set with affinity measurements

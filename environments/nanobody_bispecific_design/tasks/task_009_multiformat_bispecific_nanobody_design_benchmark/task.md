@@ -8,6 +8,7 @@ Evaluate format-conditioned de novo bispecific design across tandem VHH, diabody
 
 ## Target and references
 
+- **Pinned Targets & Complexes:** Human PD-L1 (KN035 VHH, [PDB 5JDS](https://www.rcsb.org/structure/5JDS)) × Human VEGF-A (anti-VEGF VHH / [PDB 1BJ1](https://www.rcsb.org/structure/1BJ1)) across tandem VHH, diabody and CODV formats
 - declared dual-target antigen pairs with per-target hotspot definitions
 - declared format set (tandem VHH, diabody, CODV) with linker/geometry constraints
 - ternary complex structural references for supervision

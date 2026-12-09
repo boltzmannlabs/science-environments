@@ -8,11 +8,10 @@ Extract complete, evidence-grounded antibody records from heterogeneous scientif
 
 ## Target
 
-**Domain Context:** Automated biomedical literature curation for AI-ready antibody datasets\
-**Evaluated Property / Endpoint:** Entity F1, field-level exact/semantic accuracy, sequence accuracy, and hallucination/over-generation rate\
-**Molecular Format:** Structured JSON records + provenance spans\
-**Primary Reference / Dataset:** ABDataBench (`GAIR-NLP/ABDataBench`, EMNLP / ACL Anthology 2026)\
-**Objective:** Assemble clean antibody-level records without sequence attribution errors or over-generation
+**Target:** Therapeutic Antibody Research Papers & Supplementary Tables (ABDataBench 22-Field Schema)\
+**Reference Dataset:** `GAIR-NLP/ABDataBench` (EMNLP / ACL Anthology 2026) & ABCurator baseline\
+**Output Format:** Structured 22-field JSON antibody records with exact source-span citations\
+**Objective:** Extract complete paired sequences, targets, kinetics and assay metadata without attribution errors
 
 ## Starting Inputs
 

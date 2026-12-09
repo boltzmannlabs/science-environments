@@ -8,11 +8,11 @@ Assess and design mutations that restore CH2 conformational stability and select
 
 ## Target
 
-**Domain Context:** Aglycosylated IgG1 Fc (N297A/Q/G or T299A) engineering\
-**Evaluated Property / Endpoint:** CH2 thermal stability recovery and selective FcγR binding without N297 glycan\
-**Molecular Format:** Aglycosylated human IgG1 Fc\
-**Primary Reference / Dataset:** Published aglycosylated Fc variants (e.g., 299A-IYG, S298G/T299A, Jung et al. / Georgiou lab panels)\
-**Objective:** Compensate for C'E-loop destabilization caused by N297 glycan removal
+**Target:** Human IgG1 Fc CH2 C'E-Loop & Human FcγRIIA / FcγRIIIA (Aglycosylated Context)\
+**Reference Construct:** Aglycosylated IgG1 Fc (N297A/G control vs. engineered T299A / S298G-T299A / 299A-IYG)\
+**Reference Complex:** [PDB 3S7G](https://www.rcsb.org/structure/3S7G) (Aglycosylated human IgG1 Fc)\
+**Antibody Format:** Aglycosylated human IgG1 Fc\
+**Objective:** Recover CH2 conformational stability and selective FcγR engagement without N297 glycosylation
 
 ## Starting Inputs
 

@@ -8,6 +8,7 @@ Graft or generate CDRH3 sequences conditioned on a mapped epitope into one decla
 
 ## Target and references
 
+- **Pinned Target & Complex:** Human HER2 Domain I — Anti-HER2 2Rs15d CDRH3 ([PDB 5MY6](https://www.rcsb.org/structure/5MY6)) grafted onto humanized NbBCII10 framework ([PDB 3EAK](https://www.rcsb.org/structure/3EAK))
 - declared humanized VHH framework with CDR boundaries
 - mapped target epitope with residue identities
 - random-CDR and therapeutic-CDR control panels

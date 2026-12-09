@@ -8,6 +8,7 @@ Take a verified therapeutic camelid VHH-antigen complex, propose paratope and CD
 
 ## Target and references
 
+- **Pinned Target & Complex:** SARS-CoV-2 Spike RBD — VHH72 ([PDB 6WAQ](https://www.rcsb.org/structure/6WAQ)) reference VHH affinity maturation
 - declared therapeutic VHH-antigen complex with verified chain mapping
 - declared edit mask (permitted CDR/paratope positions)
 - frozen native reference structure and sequence

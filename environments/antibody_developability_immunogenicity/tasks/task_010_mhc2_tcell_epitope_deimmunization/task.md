@@ -8,11 +8,11 @@ Scan therapeutic antibody sequences for promiscuous HLA-II (DR/DP/DQ) T-cell epi
 
 ## Target
 
-**Domain Context:** Clinical immunogenicity (ADA) risk assessment for therapeutic mAbs\
-**Evaluated Property / Endpoint:** Non-germline MHC-II epitope burden vs. clinical ADA rate (%)\
-**Molecular Format:** Paired VH/VL therapeutic mAbs\
-**Primary Reference / Dataset:** Thera-SAbDab / clinical ADA incidence datasets + BioPhi / NetMHCIIpan reference alleles\
-**Objective:** Predict ADA risk and propose epitope-disrupting point edits without breaking paratope/stability
+**Target:** Clinical Therapeutic mAb ADA Cohort (chimeric: infliximab, rituximab; humanized: trastuzumab, bococizumab; human: adalimumab, ustekinumab)\
+**Evaluated Property / Endpoint:** Non-germline HLA-II (27-allele IEDB supertype) T-cell epitope burden vs. clinical ADA (%)\
+**Reference Dataset:** Thera-SAbDab / FLAb2 clinical ADA incidence dataset\
+**Antibody Format:** Paired VH/VL therapeutic mAbs\
+**Objective:** Predict clinical ADA risk and propose MHC-II epitope-disrupting edits without breaking paratope/fold
 
 ## Starting Inputs
 

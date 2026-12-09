@@ -8,11 +8,10 @@ Optimize scFv domain orientation (VH-VL vs. VL-VH), linker sequence/length ((G4S
 
 ## Target
 
-**Domain Context:** Eliminating scFv misfolding and intermolecular domain swapping in CARs\
-**Evaluated Property / Endpoint:** VH–VL interface packing energy, monomer stability, and surface patch reduction\
-**Molecular Format:** scFv ectodomain (VH-VL and VL-VH orientations)\
-**Primary Reference / Dataset:** Published CAR scFv framework-grafting & linker-stabilization panels (e.g., GD2/CD19 framework-swapped CARs)\
-**Objective:** Stabilize monomeric scFv folding without perturbing CDR conformation
+**Target:** Human GD2 (14g2a scFv, [PDB 4TUJ](https://www.rcsb.org/structure/4TUJ)) & Human CD19 (FMC63 scFv, [PDB 7URV](https://www.rcsb.org/structure/7URV))\
+**Evaluated Property / Endpoint:** VH–VL interface packing energy, domain-swapping oligomerization risk, CDR RMSD (<0.8 A)\
+**Antibody Format:** scFv ectodomain (VH-VL vs. VL-VH orientations; (G4S)3, (G4S)4, Whitlow 218 linkers)\
+**Objective:** Stabilize monomeric scFv folding and suppress domain-swapped CAR clustering
 
 ## Starting Inputs
 

@@ -8,6 +8,7 @@ Design nanobody CDR3 sequences with a deep generative model (AiCDR-style with du
 
 ## Target and references
 
+- **Pinned 6-Target Panel:** Human PD-L1 ([PDB 5JDS](https://www.rcsb.org/structure/5JDS)), EGFR ([PDB 4KRL](https://www.rcsb.org/structure/4KRL)), HER2 ([PDB 5MY6](https://www.rcsb.org/structure/5MY6)), SARS-CoV-2 RBD ([PDB 6WAQ](https://www.rcsb.org/structure/6WAQ)), Influenza HA ([PDB 6FYU](https://www.rcsb.org/structure/6FYU)), and Hen Egg-White Lysozyme ([PDB 1MEL](https://www.rcsb.org/structure/1MEL))
 - declared target antigen structures and epitope definitions (six-target or subset)
 - declared generative model (AiCDR or equivalent) with guider configuration
 - docking and scoring protocol declarations

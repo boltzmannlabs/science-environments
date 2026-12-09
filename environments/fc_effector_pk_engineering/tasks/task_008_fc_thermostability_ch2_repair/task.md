@@ -8,11 +8,11 @@ Design stabilizing CH2 substitutions (including engineered intradomain disulfide
 
 ## Target
 
-**Domain Context:** CMC stability rescue of engineered IgG1 Fc domains\
-**Evaluated Property / Endpoint:** CH2 unfolding ddG / Tm recovery without disrupting engineered FcγR or FcRn activity\
-**Molecular Format:** Engineered human IgG1 Fc\
-**Primary Reference / Dataset:** Published CH2-stabilized Fc variants (e.g., R292C/V302C disulfide, L242C/K334C, ThermoMPNN/FoldX Fc stability panels)\
-**Objective:** Recover CH2 Tm (>=65–70 deg C) while maintaining parent effector/FcRn mutations
+**Target:** Human IgG1 Fc CH2 Domain (Destabilized Effector/PK Parents: YTE & S239D/A330L/I332E)\
+**Reference Construct:** WT IgG1 Fc & R292C/V302C engineered CH2-disulfide control\
+**Reference Structure:** [PDB 1L6X](https://www.rcsb.org/structure/1L6X) (Human IgG1 Fc)\
+**Antibody Format:** Engineered human IgG1 Fc\
+**Objective:** Rescue CH2 Tm (>=65–70 deg C) while preserving protected FcRn/FcγR effector mutations
 
 ## Starting Inputs
 

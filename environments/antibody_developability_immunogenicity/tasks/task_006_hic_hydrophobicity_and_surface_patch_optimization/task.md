@@ -8,11 +8,11 @@ Predict Hydrophobic Interaction Chromatography (HIC) retention time and design m
 
 ## Target
 
-**Domain Context:** Therapeutic mAb hydrophobicity and aggregation risk\
+**Target:** Human PCSK9 / High-HIC Clinical mAbs (GDPa1 & Jain 2017 HIC panels; patch-repair parent: Bococizumab, [PDB 3SQO](https://www.rcsb.org/structure/3SQO) / clinical high-HIC mAbs)\
 **Evaluated Property / Endpoint:** HIC retention time (min) and 3D hydrophobic patch area (PSH / SAP)\
-**Molecular Format:** Paired VH/VL Fv\
-**Primary Reference / Dataset:** GDPa1 HIC + Jain 2017 HIC clinical panels\
-**Objective:** Rank HIC retention and propose minimal patch-reducing mutations with preserved stability
+**Reference Dataset:** GDPa1 HIC + Jain 2017 HIC clinical panels + OPIG TAP\
+**Antibody Format:** Paired VH/VL Fv / Fab\
+**Objective:** Predict HIC retention and design <=4 non-paratope substitutions reducing hydrophobic patches
 
 ## Starting Inputs
 

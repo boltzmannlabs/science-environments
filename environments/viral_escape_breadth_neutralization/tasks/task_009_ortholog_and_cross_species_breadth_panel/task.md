@@ -8,11 +8,10 @@ Engineer or rank antibody/VHH variants that retain high-affinity binding to huma
 
 ## Target
 
-**Domain Context:** Translational species cross-reactivity & paralog selectivity\
-**Evaluated Property / Endpoint:** Positive-panel retention (human + cyno/mouse) + negative-panel rejection (human paralog)\
-**Molecular Format:** Paired mAb or VHH + ortholog/paralog target panel\
-**Primary Reference / Dataset:** Curated therapeutic target ortholog/paralog complex panels (SAbDab / UniProt)\
-**Objective:** Achieve translational species cross-reactivity without sacrificing paralog specificity
+**Target:** Human PD-1 (Positive), Cynomolgus Monkey PD-1 (Positive), Mouse PD-1 (Positive) vs. Human CD28 & CTLA-4 (Negative Paralogs)\
+**Reference Antibodies:** Pembrolizumab ([PDB 5GGS](https://www.rcsb.org/structure/5GGS)) & Nivolumab ([PDB 5WT9](https://www.rcsb.org/structure/5WT9))\
+**Antibody Format:** Paired VH/VL Fab/Fv + ortholog/paralog target panel\
+**Objective:** Engineer human/cyno/mouse cross-reactivity for GLP toxicology while maintaining strict paralog rejection
 
 ## Starting Inputs
 

@@ -8,11 +8,10 @@ Review experimental binding assay descriptions and numerical tables (SPR, BLI, E
 
 ## Target
 
-**Domain Context:** Biophysical assay interpretation and kinetic QC\
-**Evaluated Property / Endpoint:** Deterministic audit accuracy (true monovalent Kd vs. apparent avidity EC50/Kd)\
-**Molecular Format:** Structured assay audit JSON + report\
-**Primary Reference / Dataset:** TxBench-Ab kinetics competency examples + curated SPR/BLI literature cases\
-**Objective:** Prevent agents from conflating ELISA EC50 or bivalent avidity with true monovalent affinity
+**Target:** Therapeutic Antibody SPR, BLI & ELISA Binding Assay Tables (Monovalent vs. Bivalent Avidity Cases)\
+**Reference Dataset:** TxBench-Ab Kinetics Competency Examples (`benchmarks.bio/txbench-ab`, 2025/2026)\
+**Output Format:** Structured kinetics QC & avidity-audit JSON + report\
+**Objective:** Detect bivalent avidity confounding, ELISA-as-Kd errors, and koff/kon arithmetic mismatches
 
 ## Starting Inputs
 

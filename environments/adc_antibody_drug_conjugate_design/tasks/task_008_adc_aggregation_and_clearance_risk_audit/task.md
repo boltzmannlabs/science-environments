@@ -8,11 +8,10 @@ Quantify how conjugating a declared linker-payload at DAR 2–8 shifts a parent 
 
 ## Target
 
-**Domain Context:** Lead selection of naked mAbs for ADC manufacturability\
-**Evaluated Property / Endpoint:** Delta-developability risk score (ADC vs. naked parent) across a multi-clone candidate panel\
-**Molecular Format:** Panel of paired VH/VL IgG1 candidates +/- conjugated linker-payload\
-**Primary Reference / Dataset:** Clinical ADC parent mAbs overlapping Jain 2017 / GDPa1 / ADCdb\
-**Objective:** Identify parent mAbs that tolerate hydrophobic payload conjugation without crossing aggregation thresholds
+**Target:** Clinical ADC Parent mAbs (Trastuzumab, Brentuximab, Sacituzumab, Enfortumab, Polatuzumab) +/- DAR 4–8 Payloads\
+**Reference Dataset:** Jain 2017 / GDPa1 naked mAb baselines + ADCdb conjugated records\
+**Antibody Format:** Paired VH/VL IgG1 naked vs. conjugated panel\
+**Objective:** Quantify payload-induced developability shift (HIC, SAP/PSH, Tm) to triage ADC-ready naked mAb leads
 
 ## Starting Inputs
 

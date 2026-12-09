@@ -8,6 +8,7 @@ Evaluate anti-albumin VHH fusion candidates for half-life extension: verify albu
 
 ## Target and references
 
+- **Pinned Targets & Fusion Constructs:** Anti-TNF-α VHH (Ozoralizumab) / Anti-IL-17A/F VHH (Sonelokimab) fused to Anti-HSA VHH ([PDB 5VNW](https://www.rcsb.org/structure/5VNW))
 - declared target-binding VHH
 - anti-albumin VHH reference with mapped epitope
 - human serum albumin structure

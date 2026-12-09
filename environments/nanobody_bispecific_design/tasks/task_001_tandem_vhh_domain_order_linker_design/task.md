@@ -8,6 +8,7 @@ Build tandem VHH constructs (VHH-linker-VHH) for two declared targets, compare N
 
 ## Target and references
 
+- **Pinned Targets & Complexes:** Human TNF-α (VHH2, [PDB 5M2J](https://www.rcsb.org/structure/5M2J)) × Human IL-23 (37D5, [PDB 4GRW](https://www.rcsb.org/structure/4GRW))
 - two declared target-antigen structures with verified chain mapping
 - two declared reference VHH binders with complexes
 - declared linker library (flexible and rigid, multiple lengths)

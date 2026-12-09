@@ -8,11 +8,10 @@ Given target internalization kinetics, tumor antigen heterogeneity (bystander re
 
 ## Target
 
-**Domain Context:** ADC linker-payload mechanism matching\
-**Evaluated Property / Endpoint:** Mechanism-matched linker selection + membrane permeability / bystander risk score\
-**Molecular Format:** Structured ADC construct specification + payload/linker SMILES\
-**Primary Reference / Dataset:** Approved clinical ADC linker-payload registry (ADCdb: T-DM1, T-DXd, brentuximab vedotin, sacituzumab govitecan)\
-**Objective:** Match linker cleavage chemistry and payload permeability to target heterogeneity and safety window
+**Target:** Human HER2 (T-DM1 Non-Cleavable SMCC-DM1 vs. T-DXd Cleavable GGFG-DXd) & Human TROP2 (Sacituzumab Govitecan CL2A-SN38)\
+**Reference Dataset:** Approved Clinical ADC Linker-Payload Registry in ADCdb (*NAR* 2024)\
+**Antibody Format:** Intact ADC & released intracellular catabolite structures\
+**Objective:** Match cleavable vs. non-cleavable linker chemistry and catabolite permeability to tumor antigen heterogeneity
 
 ## Starting Inputs
 

@@ -8,11 +8,11 @@ Predict abnormal non-specific systemic clearance in cynomolgus monkey and human 
 
 ## Target
 
-**Domain Context:** Linear/non-specific clearance risk independent of TMDD\
-**Evaluated Property / Endpoint:** Systemic clearance CL (mL/day/kg) and fast-clearance flag (>8–10 mL/day/kg)\
-**Molecular Format:** Paired VH/VL IgG1/IgG2/IgG4\
-**Primary Reference / Dataset:** FLAb2 PK / clearance datasets (e.g., Grinshpun / Avery / Sharma clinical PK panels)\
-**Objective:** Flag mAbs at risk of rapid non-specific clearance before NHP PK studies
+**Target:** Clinical & Cynomolgus Linear-Clearance mAb Cohort (fast-clearance control: briakinumab; normal-clearance control: ustekinumab, trastuzumab)\
+**Evaluated Property / Endpoint:** Systemic linear clearance CL (mL/day/kg) independent of TMDD\
+**Reference Dataset:** FLAb2 PK subset + Sharma et al. (*PNAS* 2014) & Avery et al. (*mAbs* 2018) PK panels\
+**Antibody Format:** Paired VH/VL IgG1 / IgG2 / IgG4\
+**Objective:** Flag antibodies at risk of rapid non-specific clearance from Fv charge, pI and hydrophobicity
 
 ## Starting Inputs
 

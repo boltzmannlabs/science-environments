@@ -8,11 +8,10 @@ Analyze multi-assay experimental data packages (binding, cellular potency, epito
 
 ## Target
 
-**Domain Context:** End-to-end therapeutic antibody pipeline decision-making\
-**Evaluated Property / Endpoint:** Deterministic go/no-go decision accuracy and evidence-grounded justification\
-**Molecular Format:** Decision record JSON + evidence matrix CSV\
-**Primary Reference / Dataset:** TxBench-Ab public examples + curated real-study progression cases (2025/2026)\
-**Objective:** Test whether an agent can weigh competing affinity, mechanism, specificity and developability evidence
+**Target:** Multi-Assay Therapeutic Antibody Candidate Packages (Binding, Potency, Epitope Bin, Cross-Reactivity, Developability)\
+**Reference Dataset:** TxBench-Ab Public Examples & Real-Study Progression Cases (2025/2026)\
+**Output Format:** Deterministic advance/optimize/kill decision JSON + evidence matrix\
+**Objective:** Make verifiable pipeline go/no-go decisions grounded in exact experimental rows
 
 ## Starting Inputs
 

@@ -8,11 +8,11 @@ Evaluate zero-shot and supervised sequence/structure predictors on the FLAb2 the
 
 ## Target
 
-**Domain Context:** Multi-study therapeutic and engineered antibody Tm datasets\
+**Target:** Multi-Family Therapeutic & Engineered Antibody Fab/Fv Thermostability Cohort (FLAb2 Tm studies)\
 **Evaluated Property / Endpoint:** Fab / Fv melting temperature Tm (deg C)\
-**Molecular Format:** Paired VH/VL antibodies\
-**Primary Reference / Dataset:** FLAb2 thermostability benchmark (Gray Lab, Dec 2025)\
-**Objective:** Predict absolute and relative thermostability across antibody lineages
+**Reference Dataset:** FLAb2 Thermostability Benchmark (Gray Lab, Dec 2025)\
+**Antibody Format:** Paired VH/VL antibodies\
+**Objective:** Zero-shot and supervised thermostability ranking across antibody lineages
 
 ## Starting Inputs
 

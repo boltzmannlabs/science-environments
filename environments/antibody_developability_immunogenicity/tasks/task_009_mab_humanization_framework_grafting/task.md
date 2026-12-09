@@ -8,11 +8,11 @@ Humanize non-human (murine/rabbit) reference antibodies onto human germline fram
 
 ## Target
 
-**Domain Context:** Preclinical mouse/rabbit-to-human therapeutic mAb conversion\
-**Evaluated Property / Endpoint:** OASis humanness identity/percentile, Vernier back-mutation count, structural/interface retention\
-**Molecular Format:** Paired VH/VL Fv / Fab\
-**Primary Reference / Dataset:** BioPhi / Hu-mAb clinical humanization benchmark pairs (parent non-human vs. clinical humanized mAb)\
-**Objective:** Recover or improve clinical humanization trajectories without compromising CDR conformation
+**Target:** 25 Paired Non-Human → Clinical Humanized Therapeutic mAbs (incl. mu4D5 → Trastuzumab [HER2, [PDB 1N8Z](https://www.rcsb.org/structure/1N8Z)] & A4.6.1 → Bevacizumab [VEGF-A, [PDB 1BJ1](https://www.rcsb.org/structure/1BJ1)])\
+**Evaluated Property / Endpoint:** OASis humanness identity/percentile, Vernier back-mutation count, CDR RMSD retention\
+**Reference Dataset:** BioPhi / Sapiens 25-pair clinical humanization benchmark + Hu-mAb\
+**Antibody Format:** Paired VH/VL Fv / Fab\
+**Objective:** Humanize murine/rabbit variable domains while preserving Vernier geometry and antigen binding
 
 ## Starting Inputs
 

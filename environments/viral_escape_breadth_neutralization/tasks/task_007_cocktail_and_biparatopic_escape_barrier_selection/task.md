@@ -8,11 +8,11 @@ Select an optimal pair of non-overlapping mAbs or VHHs (cocktail or biparatopic 
 
 ## Target
 
-**Domain Context:** Combination antiviral therapy design (cocktail vs. biparatopic VHH)\
-**Evaluated Property / Endpoint:** Joint escape-site overlap minimization + simultaneous steric compatibility\
-**Molecular Format:** Dual-antibody or biparatopic VHH–antigen ternary complex\
-**Primary Reference / Dataset:** Bloom Lab multi-antibody DMS escape matrix + EVEscape viral fitness\
-**Objective:** Find non-competing antibody pairs requiring >=2 independent viral mutations for escape
+**Target:** SARS-CoV-2 Spike RBD (Non-Overlapping Dual-Epitope Ternary Complex)\
+**Reference Cocktail:** Casirivimab (REGN10933) + Imdevimab (REGN10987), [PDB 6XDG](https://www.rcsb.org/structure/6XDG)\
+**Reference Dataset:** Bloom Lab multi-antibody DMS escape matrix + EVEscape scores\
+**Antibody Format:** Dual-mAb cocktail or biparatopic VHH ternary complex\
+**Objective:** Select clash-free non-overlapping binder pairs requiring >=2 independent viral mutations for escape
 
 ## Starting Inputs
 

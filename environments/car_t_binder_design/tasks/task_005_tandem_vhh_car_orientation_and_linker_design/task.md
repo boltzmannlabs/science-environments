@@ -8,11 +8,10 @@ Design and compare domain order (VHH_A–linker–VHH_B vs. VHH_B–linker–VHH
 
 ## Target
 
-**Domain Context:** Antigen-escape-resistant dual-targeting VHH-CAR (OR-gate)\
-**Evaluated Property / Endpoint:** Simultaneous/independent target accessibility, zero inter-domain clash, and tandem folding/aggregation score\
-**Molecular Format:** Tandem VHH_A–linker–VHH_B CAR ectodomain\
-**Primary Reference / Dataset:** Published tandem VHH-CAR constructs (e.g., cilta-cel biparatopic anti-BCMA VHH-CAR; dual CD19/CD20 and BCMA/CD38 tandem VHH-CARs)\
-**Objective:** Select optimal domain order and linker so both VHH domains fold independently and access their respective membrane-bound epitopes
+**Target:** Human BCMA (Cilta-cel Biparatopic Tandem VHH-CAR) & Human CD19 × CD20 Dual-Targeting VHH-CAR\
+**Reference Construct:** Cilta-cel (JNJ-4528) biparatopic anti-BCMA VHH-CAR & dual CD19/CD20 tandem VHH-CARs\
+**Antibody Format:** Tandem VHH_A–linker–VHH_B CAR ectodomain\
+**Objective:** Optimize domain order (A-B vs. B-A) and linker length for clash-free dual-target membrane accessibility
 
 ## Starting Inputs
 
