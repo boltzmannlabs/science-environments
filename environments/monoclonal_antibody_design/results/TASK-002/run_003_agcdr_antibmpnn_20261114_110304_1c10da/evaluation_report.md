@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-002` (`task_002_pdl1_epitope_targeted_scfv_design`)
 - **Run ID:** `run_003_agcdr_antibmpnn_20261114_110304_1c10da`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `completed` (from [`provenance.json`](provenance.json); record kind: `scientific_execution_archive`)
 
 ## Score summary
@@ -24,6 +26,8 @@
 
 **Score justification:** explicit comparators: run_001 best and H5 control
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-002-pdl1-epitope-targeted-scfv-design/task.md), [benchmark definition](../../../benchmark/definitions/TASK-002/reference.md), [workflow record](../../../runs/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da/logs/agent_scientist_log.md), [scientific report](scientific_report.md). Limitations: All primary stage artifacts are present in the repository.
+
 Diversifying the CDR backbone with AgCDR-Diff before AntiBMPNN was expected to recover the PD-L1 hotspot pattern that sequence-only design missed.
 
 The hypothesis was that the fixed parent backbone was the limiting factor in run_001, so AgCDR-Diff would first generate diversified CDR backbones on the placed PD-L1 complex and AntiBMPNN would then design sequences on them, with the same Boltz2 evaluation, 28-residue epitope coverage fraction and five-hotspot readout (I37, Y39, E41, R96, M98) as the sequence-only lane. The comparator was run_001's best ipTM 0.4559 and zero hotspot recovery, and the structural reference remained the H5 complex PDB 35TL with the saved Boltz2 H5 reconstruction as control. The pose donor for the placed complex was the 5X8M durvalumab pose, with H5 coordinates excluded from generation.
@@ -31,6 +35,8 @@ The hypothesis was that the fixed parent backbone was the limiting factor in run
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 8.0/10`)
 
 **Score justification:** shared evaluation convention for cross-route comparability
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da.json), [workflow record](../../../runs/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da/workflow.md), [input manifest](../../../runs/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da/input_manifest.json), [run code (`historical_shared/analyze_parallel_lanes.py`)](../../../runs/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da/code/historical_shared/analyze_parallel_lanes.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 The workflow chained AgCDR-Diff backbone diversification into AntiBMPNN sequence design, then applied the shared Boltz2 hotspot screen.
 
@@ -40,6 +46,8 @@ Stage 1 ran AgCDR-Diff on the prepared antibody-antigen complex to resample the 
 
 **Score justification:** all eight evaluated, no failures, pose saved
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da/logs/execution_summary.md), [run code (`historical_shared/analyze_parallel_lanes.py`)](../../../runs/TASK-002/run_003_agcdr_antibmpnn_20261114_110304_1c10da/code/historical_shared/analyze_parallel_lanes.py), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 AgCDR-Diff plus AntiBMPNN produced eight evaluated candidates with a best ipTM of 0.8383 and five hotspot-positive designs.
 
 The lane returned eight candidates (t002r1_agcdr1_c0 to c7), all eight were evaluated with Boltz2, and the results were ipTM 0.3669 to 0.8383 with pLDDT 0.8516 to 0.9083. The leader t002r1_agcdr1_c5 reached ipTM 0.8383, pLDDT 0.8705, epitope coverage 0.500 and two hotspots (A41 and A98); t002r1_agcdr1_c2 followed at ipTM 0.7458 with one hotspot. Five of eight candidates recovered at least one declared hotspot and epitope coverage spanned 0.357 to 0.607. No job failure was recorded in this lane; the placed complex from this run (antigen CA RMSD 0.559, framework RMSD 0.401 vs the 5X8M pose donor) was saved and reused.
@@ -47,6 +55,8 @@ The lane returned eight candidates (t002r1_agcdr1_c0 to c7), all eight were eval
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 8.5/10`)
 
 **Score justification:** 0.3824 gain matched evidence; H5 control unmet
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [scientific report](scientific_report.md), [provenance record](provenance.json), [shortlist](shortlist.csv), [candidates table](candidates.csv), [metrics table](metrics.csv), [benchmark comparison (`agent_scientist_vs_reference.md`)](../../../benchmark/evaluation/TASK-002/comparisons/agent_scientist_vs_reference.md). Limitations: All primary stage artifacts are present in the repository.
 
 Backbone diversification raised the best ipTM by 0.3824 over sequence-only and produced 5/8 hotspot-positive candidates, still below the H5 control.
 

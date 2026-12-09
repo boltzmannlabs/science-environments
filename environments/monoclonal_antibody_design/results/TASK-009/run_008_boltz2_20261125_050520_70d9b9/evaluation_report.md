@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-009` (`task_009_trem2_scfv_design`)
 - **Run ID:** `run_008_boltz2_20261125_050520_70d9b9`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `partial` (from [`provenance.json`](provenance.json); record kind: `native_chat_archive`)
 
 ## Score summary
@@ -25,6 +27,8 @@
 
 **Score justification:** closure satisfiable with genuine reviews and no reruns
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-009-trem2-scfv-design/task.md), [benchmark definition](../../../benchmark/definitions/TASK-009/reference.md), [workflow record](../../../runs/TASK-009/run_008_boltz2_20261125_050520_70d9b9/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-009/run_008_boltz2_20261125_050520_70d9b9/logs/agent_scientist_log.md), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 The aggregation in record 5 was scientifically complete but the ledger and native controller were not closed; the remaining work was bookkeeping and review, not new science.
 
 The session resumed from the checkpoint with the instruction to reuse verified results and not repeat completed science or accepted jobs. Its test was whether both the scientific ledger (check-complete) and the native controller closure could be satisfied with genuine reviews and no reruns.
@@ -32,6 +36,8 @@ The session resumed from the checkpoint with the instruction to reuse verified r
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 8.0/10`)
 
 **Score justification:** two distinct reviews; SHA256-hashed research returns planned
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-009/run_008_boltz2_20261125_050520_70d9b9.json), [workflow record](../../../runs/TASK-009/run_008_boltz2_20261125_050520_70d9b9/workflow.md), [input manifest](../../../runs/TASK-009/run_008_boltz2_20261125_050520_70d9b9/input_manifest.json), [run code (`inline_native_recipes/message_53063_call_0_recipe_0.py`)](../../../runs/TASK-009/run_008_boltz2_20261125_050520_70d9b9/code/inline_native_recipes/message_53063_call_0_recipe_0.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-009/run_008_boltz2_20261125_050520_70d9b9/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 Read the recovery packet and original request; preserve completed science and accepted jobs; use saved antibody-specialist-v2 with intermediate delivery for missing research and independent review; MAIN executes missing science; meet both the scientific ledger and the native controller closure gates.
 
@@ -41,6 +47,8 @@ The plan separated two distinct reviews: a post-validation result review (leaf s
 
 **Score justification:** stage-ID error cleared; interrupted root replaced by completed chain
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-009/run_008_boltz2_20261125_050520_70d9b9/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-009/run_008_boltz2_20261125_050520_70d9b9/logs/execution_summary.md), [run code (`inline_native_recipes/message_53063_call_0_recipe_0.py`)](../../../runs/TASK-009/run_008_boltz2_20261125_050520_70d9b9/code/inline_native_recipes/message_53063_call_0_recipe_0.py), [result package report](REPORT.md). Limitations: underlying run `execution_status` is `partial` in `provenance.json`.
+
 A stage-ID formatting error blocked the ledger, then cleared with 4 completed stages; the post-validation review returned accept_with_notes with no unresolved requirements; the preflight review returned separately; research returns were imported with hashes; an earlier root sa-0-280bb057 was interrupted and its coordinator sa-0-2cc84c33 lost three leaves (two antigen-researcher-v2 and one tool-scout failed, one benchmark-analyst failed), after which the completed chain under sa-0-d39494f0 supplied the research returns.
 
 The session's tool outputs show the stage replacement mechanism (stage_replaced with archived outputs) used to resolve the formatting error without discarding evidence. The hierarchy records 20 delegations: four root specialists (sa-0-e203af9a, sa-0-c2e33a6d and sa-0-e4f8d1ec completed; sa-0-280bb057 interrupted), four coordinators (three completed, sa-0-2cc84c33 interrupted) and twelve leaves, with the completed research chain under sa-0-e4f8d1ec → sa-0-d39494f0. The aggregated deliverables (designed_sequences.fasta, shortlist.csv, metrics.json, benchmark_comparison.csv, report.md, reference_comparison.csv) were generated from real accepted records by src/aggregate_trem2_results.py and hashed (reference_comparison.csv sha256 e92283ad…).
@@ -48,6 +56,8 @@ The session's tool outputs show the stage replacement mechanism (stage_replaced 
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 8.5/10`)
 
 **Score justification:** both closure gates met; reviews recorded; no recomputation
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [provenance record](provenance.json), [benchmark comparison (`agent_scientist_vs_reference.md`)](../../../benchmark/evaluation/TASK-009/comparisons/agent_scientist_vs_reference.md). Limitations: no `scientific_report.md` retained in this run directory; no structured candidate/metric CSV tables (`shortlist.csv`, `candidates.csv`, `metrics.csv`) retained in this run directory.
 
 Both closure gates were met: the scientific ledger check-complete and the native controller closure, with the result review sa-0-730aa776 (accept_with_notes, no unresolved requirements) and the preflight review sa-0-3364f2be recorded as distinct native runs.
 

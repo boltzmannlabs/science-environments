@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-003` (`task_003_pd1_framework_guided_cdr_design`)
 - **Run ID:** `run_001_rfantibody_20261114_110401_625a94`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `completed` (from [`provenance.json`](provenance.json); record kind: `scientific_execution_archive`)
 
 ## Score summary
@@ -24,6 +26,8 @@
 
 **Score justification:** Gates named as decision criteria; H965 reference; deliverable specified
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-003-pd1-framework-guided-cdr-design/task.md), [benchmark definition](../../../benchmark/definitions/TASK-003/reference.md), [workflow record](../../../runs/TASK-003/run_001_rfantibody_20261114_110401_625a94/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-003/run_001_rfantibody_20261114_110401_625a94/logs/agent_scientist_log.md), [scientific report](scientific_report.md). Limitations: All primary stage artifacts are present in the repository.
+
 RF-Antibody scaffold redesign was expected to produce paired VH/VL candidates on the paper's fixed humanized framework.
 
 The task is the PD-1 framework-guided CDR design from PMC12815924 (DOI 10.1038/s41467-025-67361-9): the fixed humanized framework IGHV3-23*01/IGKV1-5*01 with IGHJ4*02/IGKJ1*01 (Chothia CDR lengths H1 7, H2 6, H3 7-18, L1 11, L2 7, L3 9-11) with only the six CDRs editable, targeting the PD-1 ligand-binding surface (4ZQK chain B, Q15116 33-146; PD-L1 interface about residues 63-84 and 124-134) and the published H965 design (KD 81.6 nM) as reference. The hypothesis was that RF-Antibody (rfdiffusion_proteinmpnn) scaffold redesign would return paired designs that pass the framework-identity and CDR-length gates; the expected deliverable was a candidate inventory, shortlist and sequences file scored against the gate contract.
@@ -31,6 +35,8 @@ The task is the PD-1 framework-guided CDR design from PMC12815924 (DOI 10.1038/s
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 7.5/10`)
 
 **Score justification:** Three-stage route matches hypothesis; explicit gates, no fallbacks
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-003/run_001_rfantibody_20261114_110401_625a94.json), [workflow record](../../../runs/TASK-003/run_001_rfantibody_20261114_110401_625a94/workflow.md), [input manifest](../../../runs/TASK-003/run_001_rfantibody_20261114_110401_625a94/input_manifest.json), [run code (`historical_shared/assemble_metrics.py`)](../../../runs/TASK-003/run_001_rfantibody_20261114_110401_625a94/code/historical_shared/assemble_metrics.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-003/run_001_rfantibody_20261114_110401_625a94/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 The workflow was RF-Antibody generation followed by a sequence-identity, framework-preservation and CDR-length gate.
 
@@ -40,6 +46,8 @@ Stage 1 ran RF-Antibody (Boltzmann platform) to generate 40 paired candidate ide
 
 **Score justification:** Gate admitted zero as designed; artifacts retained, no job failure
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-003/run_001_rfantibody_20261114_110401_625a94/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-003/run_001_rfantibody_20261114_110401_625a94/logs/execution_summary.md), [run code (`historical_shared/assemble_metrics.py`)](../../../runs/TASK-003/run_001_rfantibody_20261114_110401_625a94/code/historical_shared/assemble_metrics.py), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 RF-Antibody returned 40 candidate identities (80 chain records) and the framework/CDR-length gate admitted zero.
 
 The generation tables held 80 heavy/light sequence records for 40 candidate identities; the sequence-identity map linked each original tag to its candidate, and the framework and CDR-length assessment yielded 0 eligible candidates for the fixed-framework contract. The later audit attributed the zero to systematic H2 and junctional edits outside the allowed CDR windows (140 designed, 0 gate-passing across the route's attempts). No Boltz2 structural prediction was run because no candidate passed the gates, so shortlist.csv stayed empty; the generation library, identity map and gate results were retained as the route's delivered outputs. No platform job failure was recorded for the RF-Antibody job itself.
@@ -47,6 +55,8 @@ The generation tables held 80 heavy/light sequence records for 40 candidate iden
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 7.0/10`)
 
 **Score justification:** Honest zero evidenced; structural endpoints explicitly not established
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [scientific report](scientific_report.md), [provenance record](provenance.json), [shortlist](shortlist.csv), [candidates table](candidates.csv), [metrics table](metrics.csv), [benchmark comparison (`agent_scientist_vs_reference.md`)](../../../benchmark/evaluation/TASK-003/comparisons/agent_scientist_vs_reference.md). Limitations: All primary stage artifacts are present in the repository.
 
 The route closed as an honest zero: 40 assessed, 0 eligible, with no structural score and no shortlist.
 

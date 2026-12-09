@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-023` (`task_023_abagym_antibody_interface_mutation_scoring`)
 - **Run ID:** `run_001_thermompnn_freesasa_20261129_110321_08ccd5`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `completed` (from [`provenance.json`](provenance.json); record kind: `scientific_execution_archive`)
 
 ## Score summary
@@ -25,6 +27,8 @@
 
 **Score justification:** three pre-registered scores, directions fixed, cetuximab-only evaluation defined
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-023-abagym-antibody-interface-mutation-scoring/task.md), [benchmark definition](../../../benchmark/definitions/TASK-023/reference.md), [workflow record](../../../runs/TASK-023/run_001_thermompnn_freesasa_20261129_110321_08ccd5/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-023/run_001_thermompnn_freesasa_20261129_110321_08ccd5/logs/agent_scientist_log.md), [scientific report](scientific_report.md). Limitations: All primary stage artifacts are present in the repository.
+
 Would a per-substitution stability ΔΔG from ThermoMPNN, an in-complex solvent-accessibility baseline, or their equal-weight rank aggregate order the 659 cetuximab interface mutations by the EGFR DMS score?
 
 The specialist asked whether three pre-registered scores computed on the AbAgym-prepared cetuximab–EGFR complex (`Cetuximab_1yy9.pdb`, chains H/L antibody, A antigen) would rank the 659 antibody H/L substitutions of `EGFR_2013_Cetuximab` in agreement with the source DMS measurement: WF1 ThermoMPNN ens1 stability ΔΔG (higher = more disruptive), WF2 relative solvent accessibility of the WT residue in complex (buried = more disruptive, score −RSA), and WF3 a 0.5/0.5 mean of within-method percentile ranks. The benchmark reference's Table 1 averages (FoldX5.1 ρ 0.25 / AUC 0.72, RSA baseline ρ 0.28 / AUC 0.69, seven other predictors) are mixed-target means, so the task-matched test was a cetuximab-only Spearman ρ and a top-5%-disruptive ROC-AUC computed within this one DMS experiment.
@@ -32,6 +36,8 @@ The specialist asked whether three pre-registered scores computed on the AbAgym-
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 9.5/10`)
 
 **Score justification:** preregistration.json fixed population, thresholds, ties; numbering verified 659/659
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-023/run_001_thermompnn_freesasa_20261129_110321_08ccd5.json), [workflow record](../../../runs/TASK-023/run_001_thermompnn_freesasa_20261129_110321_08ccd5/workflow.md), [input manifest](../../../runs/TASK-023/run_001_thermompnn_freesasa_20261129_110321_08ccd5/input_manifest.json), [run code (`original/src/task_023_abagym_antibody_interface_mutation_scoring/run_001_subagent_20261129t105945z/code/build_numbering_map.py`)](../../../runs/TASK-023/run_001_thermompnn_freesasa_20261129_110321_08ccd5/code/original/src/task_023_abagym_antibody_interface_mutation_scoring/run_001_subagent_20261129t105945z/code/build_numbering_map.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-023/run_001_thermompnn_freesasa_20261129_110321_08ccd5/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 Ruled out the binding-specific platform tool for explicit substitutions, pre-registered three local workflows with frozen score directions, and fixed the population, numbering map and evaluation rule before any label column was read.
 
@@ -41,6 +47,8 @@ Boltzmann `stability-binding-ddg` was inspected first: it accepts residue positi
 
 **Score justification:** seven stages first attempt; frozen before label join; doc fix
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-023/run_001_thermompnn_freesasa_20261129_110321_08ccd5/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-023/run_001_thermompnn_freesasa_20261129_110321_08ccd5/logs/execution_summary.md), [run code (`original/src/task_023_abagym_antibody_interface_mutation_scoring/run_001_subagent_20261129t105945z/code/build_numbering_map.py`)](../../../runs/TASK-023/run_001_thermompnn_freesasa_20261129_110321_08ccd5/code/original/src/task_023_abagym_antibody_interface_mutation_scoring/run_001_subagent_20261129t105945z/code/build_numbering_map.py), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 Ran ThermoMPNN saturation over the 1,044-residue complex and FreeSASA over 8,019 heavy atoms, froze all three score files with hashes at 12:04:34Z, and evaluated after a separate label join.
 
 Seven stages completed on the first attempt: `S0_prep`, `S1_prereg`, `S2_wf1`, `S3_wf2`, `S4_wf3`, `S5_eval`, `S6_package`. The WF1 log shows the ProteinMPNN `v_48_020.pt` weights loading, dropout set to 0.0, and single-mutant predictions for the 1,044-residue protein generated in 0.68 s, with `n_scored` 659 and `n_failed` 0 (`WF1_thermompnn_scores.json`, sha256 `86765cc0…`). WF2 FreeSASA produced 659 RSA scores (`6928bb3d…`) and WF3 the aggregate (`2613c917…`). `frozen_scores.json` (sha256 `3d4ac120…`) and its sha256 manifest were written at 2026-11-29T12:04:34Z with the barrier note that no label column had been read; only then were `DMS_score`, `MinMax_normalized_DMS_score` and `Rank_quartile_normalized_DMS_score` joined into `raw/evaluation_labels_isolated.csv`, and `S5_eval` computed Spearman, ROC-AUC and bootstrap intervals. The session took five specialist delegations between 11:03 and 13:04 UTC. A post-validation reviewer finding (evidence-reviewer-final.13) corrected the documented alternative-orientation rule: the positive class is the 33 highest-DMS variants selected by rank, not a literal `>=` 95th-percentile cutoff, which has 72 tied variants; AUC values were unchanged. The result package was then assembled with seven required deliverables, the isolated label table, the three raw score files and a sha256 manifest.
@@ -48,6 +56,8 @@ Seven stages completed on the first attempt: `S0_prep`, `S1_prereg`, `S2_wf1`, `
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 9.0/10`)
 
 **Score justification:** negative AUC retained; orientation sensitivity flagged not_used_for_method_selection
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [scientific report](scientific_report.md), [provenance record](provenance.json), [shortlist](shortlist.csv), [candidates table](candidates.csv), [metrics table](metrics.csv), [benchmark comparison (`specialist_vs_reference.md`)](../../../benchmark/evaluation/TASK-023/comparisons/specialist_vs_reference.md). Limitations: All primary stage artifacts are present in the repository.
 
 Within-EGFR Spearman was 0.1920 (ThermoMPNN), 0.3184 (RSA) and 0.3585 (aggregate); top-5%-disruptive AUC was 0.4413, 0.5228 and 0.4464, and a source-implied orientation flipped AUC to 0.5315 / 0.6519 / 0.6257 without changing ρ.
 

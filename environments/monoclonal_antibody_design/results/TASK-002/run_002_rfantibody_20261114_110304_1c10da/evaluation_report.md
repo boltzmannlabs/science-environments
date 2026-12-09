@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-002` (`task_002_pdl1_epitope_targeted_scfv_design`)
 - **Run ID:** `run_002_rfantibody_20261114_110304_1c10da`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `completed` (from [`provenance.json`](provenance.json); record kind: `scientific_execution_archive`)
 
 ## Score summary
@@ -24,6 +26,8 @@
 
 **Score justification:** paired-format eligibility question with declared comparator
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-002-pdl1-epitope-targeted-scfv-design/task.md), [benchmark definition](../../../benchmark/definitions/TASK-002/reference.md), [workflow record](../../../runs/TASK-002/run_002_rfantibody_20261114_110304_1c10da/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-002/run_002_rfantibody_20261114_110304_1c10da/logs/agent_scientist_log.md), [scientific report](scientific_report.md). Limitations: All primary stage artifacts are present in the repository.
+
 RF-Antibody de novo generation was expected to return paired VH/VL scFv candidates for the PD-L1 epitope task.
 
 Within the Germinal PD-L1/H5 task, this lane asked whether RF-Antibody (rfdiffusion_proteinmpnn) conditioned on the PD-L1 V-like domain and the trastuzumab-derived parent framework would return designs that satisfy the task's paired VH/VL scFv contract, with the same hotspot set (I37, Y39, E41, R96, M98) and PDB 35TL reference as the comparator. The expected deliverable was a sequence library whose chain format could be screened for eligibility before any Boltz2 evaluation; the hypothesis under test was that RF-Antibody would supply a different backbone family from AntiBMPNN and so broaden the candidate pool rather than improve any single score.
@@ -31,6 +35,8 @@ Within the Germinal PD-L1/H5 task, this lane asked whether RF-Antibody (rfdiffus
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 8.0/10`)
 
 **Score justification:** format gate with empty-shortlist fallback pre-defined
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-002/run_002_rfantibody_20261114_110304_1c10da.json), [workflow record](../../../runs/TASK-002/run_002_rfantibody_20261114_110304_1c10da/workflow.md), [input manifest](../../../runs/TASK-002/run_002_rfantibody_20261114_110304_1c10da/input_manifest.json), [run code (`historical_shared/analyze_parallel_lanes.py`)](../../../runs/TASK-002/run_002_rfantibody_20261114_110304_1c10da/code/historical_shared/analyze_parallel_lanes.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-002/run_002_rfantibody_20261114_110304_1c10da/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 The workflow was an RF-Antibody generation step followed by a chain-format eligibility screen against the paired-antibody contract.
 
@@ -40,6 +46,8 @@ Stage 1 ran RF-Antibody on the prepared PD-L1 target with the framework context,
 
 **Score justification:** 16 returned, 0 eligible, full library retained
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-002/run_002_rfantibody_20261114_110304_1c10da/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-002/run_002_rfantibody_20261114_110304_1c10da/logs/execution_summary.md), [run code (`historical_shared/analyze_parallel_lanes.py`)](../../../runs/TASK-002/run_002_rfantibody_20261114_110304_1c10da/code/historical_shared/analyze_parallel_lanes.py), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 RF-Antibody returned 16 VH-only designs and the eligibility screen admitted zero paired candidates.
 
 RF-Antibody returned 16 designs, all VH-only; the sequence-format assessment recorded 16 returned rows and 0 paired-eligible candidates against the VH/VL requirement, so no Boltz2 complex prediction was run for this route and shortlist.csv stayed empty. The native sequence tables retained the full 16-row library and the candidate inventory recorded the group-level eligibility result. One RF-Antibody row was later carried into the task-level candidate inventory as the excluded contrast. Because the route produced no evaluable candidate, the planning table recorded its outcome as a completed generation with a negative eligibility result rather than a failure, and the task moved to the AgCDR-Diff plus AntiBMPNN lane.
@@ -47,6 +55,8 @@ RF-Antibody returned 16 designs, all VH-only; the sequence-format assessment rec
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 7.5/10`)
 
 **Score justification:** negative eligibility result honestly scoped
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [scientific report](scientific_report.md), [provenance record](provenance.json), [shortlist](shortlist.csv), [candidates table](candidates.csv), [benchmark comparison](benchmark_comparison.csv), [benchmark comparison (`agent_scientist_vs_reference.md`)](../../../benchmark/evaluation/TASK-002/comparisons/agent_scientist_vs_reference.md). Limitations: All primary stage artifacts are present in the repository.
 
 The route closed with 16 VH-only returns, 0 paired-eligible candidates and no scored complex.
 

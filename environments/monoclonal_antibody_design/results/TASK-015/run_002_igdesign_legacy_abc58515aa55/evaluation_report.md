@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-015` (`task_015_il36r_igdesign_cdr_redesign`)
 - **Run ID:** `run_002_igdesign_legacy_abc58515aa55`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `completed` (from [`provenance.json`](provenance.json); record kind: `scientific_execution_archive`)
 
 ## Score summary
@@ -24,6 +26,8 @@
 
 **Score justification:** per-CDR recovery question; native again the evaluator key
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-015-il36r-igdesign-cdr-redesign/task.md), [benchmark definition](../../../benchmark/definitions/TASK-015/reference.md), [workflow record](../../../runs/TASK-015/run_002_igdesign_legacy_abc58515aa55/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-015/run_002_igdesign_legacy_abc58515aa55/logs/agent_scientist_log.md), [scientific report](scientific_report.md). Limitations: All primary stage artifacts are present in the repository.
+
 Masking all three Spesolimab heavy CDRs (GYSFTSSW, INPGNVRT, TVVFYGEPYFPY) together on the 6U6U Fv would give per-CDR recovery rates that differ from the HCDR3-only case and a summed-CE ranking that identifies a three-member structural panel.
 
 The second lane asked how IgDesign behaves when HCDR1 25–32, HCDR2 50–57 and HCDR3 96–107 are masked simultaneously with framework, whole VL and IL-36R protected: whether the easier HCDR1/HCDR2 loops are recovered at high rate while the 12-residue HCDR3 stays low, and whether a pooled 100-sample pool contains sequences that recover each CDR well even if no single sample recovers all three. The native was again the evaluator key and structural evaluation was deferred to record 5.
@@ -31,6 +35,8 @@ The second lane asked how IgDesign behaves when HCDR1 25–32, HCDR2 50–57 and
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 8.5/10`)
 
 **Score justification:** per-CDR maxima kept as explicitly separate statistics
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-015/run_002_igdesign_legacy_abc58515aa55.json), [workflow record](../../../runs/TASK-015/run_002_igdesign_legacy_abc58515aa55/workflow.md), [input manifest](../../../runs/TASK-015/run_002_igdesign_legacy_abc58515aa55/input_manifest.json), [run code (`compute_aar.py`)](../../../runs/TASK-015/run_002_igdesign_legacy_abc58515aa55/code/compute_aar.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-015/run_002_igdesign_legacy_abc58515aa55/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 The same two-budget IgDesign configuration pattern as record 1 applied to the HCDR123 mask, per-CDR position-aligned AAR with separate per-CDR maxima, and selection of three panel members by ascending summed CDR cross-entropy over distinct sequences.
 
@@ -40,6 +46,8 @@ The agent kept the per-CDR maxima explicitly as separate statistics that need no
 
 **Score justification:** 101 mask-verified; audit corrected no numbers
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-015/run_002_igdesign_legacy_abc58515aa55/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-015/run_002_igdesign_legacy_abc58515aa55/logs/execution_summary.md), [run code (`compute_aar.py`)](../../../runs/TASK-015/run_002_igdesign_legacy_abc58515aa55/code/compute_aar.py), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 IgDesign returned 1 sample 1-shot and 100 samples in the pool, 101 mask-verified; per-CDR AAR and per-CDR maxima were computed, and three distinct sequences (igdesign_hcdr123_top1–top3) were selected by summed CE for the record-5 panel.
 
 Generation completed without failure. Record 8's audit verified the package and corrected no numbers in this run. Lineage is "Independent completed generation run" with no parent; the run is a base run in the cross-run benchmark and in record 6's `base_vs_specialist.json`.
@@ -47,6 +55,8 @@ Generation completed without failure. Record 8's audit verified the package and 
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 7.5/10`)
 
 **Score justification:** structural values live in record 5 only
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [scientific report](scientific_report.md), [provenance record](provenance.json), [shortlist](shortlist.csv), [candidates table](candidates.csv), [metrics table](metrics.csv), [benchmark comparison (`agent_scientist_vs_reference.md`)](../../../benchmark/evaluation/TASK-015/comparisons/agent_scientist_vs_reference.md). Limitations: All primary stage artifacts are present in the repository.
 
 1-shot AAR HCDR1/HCDR2/HCDR3 0.7500/0.6250/0.5833; per-CDR maxima over 100 samples 1.0000/0.7500/0.8333. No structural value in this run; in record 5 igdesign_hcdr123_top1 reached Fv 0.5538 Å, top2 Fv 0.5912 Å (HCDR3 0.6926 Å, the lowest candidate HCDR3 of the panel) and top3 Fv 0.5669 Å, against the native control's 0.3178 Å.
 

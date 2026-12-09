@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-013` (`task_013_c5_igdesign_cdr_redesign`)
 - **Run ID:** `run_003_igdesign_esmfold_20261128_051728_e6c85f`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `completed` (from [`provenance.json`](provenance.json); record kind: `scientific_execution_archive`)
 
 ## Score summary
@@ -25,6 +27,8 @@
 
 **Score justification:** comparison basis set before interpreting; packaging-only scope declared
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-013-c5-igdesign-cdr-redesign/task.md), [benchmark definition](../../../benchmark/definitions/TASK-013/reference.md), [workflow record](../../../runs/TASK-013/run_003_igdesign_esmfold_20261128_051728_e6c85f/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-013/run_003_igdesign_esmfold_20261128_051728_e6c85f/logs/agent_scientist_log.md), [scientific report](scientific_report.md). Limitations: All primary stage artifacts are present in the repository.
+
 The question for packaging was whether the specialist recovery and structural measurements, once compared each to its own control basis, would support a claim of specialist superiority over the two earlier base runs or a matched gain against the published reference.
 
 The package carries the record 2 result (HCDR3 1-shot 0.4667, 100-pool max 0.6667, HCDR123 joint max 0.7419, ig123_s084 Fv 0.263 Å) as retained provenance and sets the comparison basis before interpreting it: AAR rows compare only within the same scope and budget, candidate-versus-predicted-native RMSD is compared only against another candidate-versus-predicted-native number, and the released ABB2/ABB3/ABB3-LM/ESMFold rows are native-versus-crystal. No sequence generation, model inference or accepted platform job was to be repeated during packaging.
@@ -32,6 +36,8 @@ The package carries the record 2 result (HCDR3 1-shot 0.4667, 100-pool max 0.666
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 8.0/10`)
 
 **Score justification:** verdict files hash-pinned; no new execution to be repeated
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-013/run_003_igdesign_esmfold_20261128_051728_e6c85f.json), [workflow record](../../../runs/TASK-013/run_003_igdesign_esmfold_20261128_051728_e6c85f/workflow.md), [input manifest](../../../runs/TASK-013/run_003_igdesign_esmfold_20261128_051728_e6c85f/input_manifest.json), [run code (`original/code/build_bundle.py`)](../../../runs/TASK-013/run_003_igdesign_esmfold_20261128_051728_e6c85f/code/original/code/build_bundle.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-013/run_003_igdesign_esmfold_20261128_051728_e6c85f/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 Repository run record over the existing execution: retain the original report verbatim, add a qualified interpretation section, and record two machine-readable comparison verdicts.
 
@@ -41,6 +47,8 @@ The stage table lists the original campaign stages with their evidence paths und
 
 **Score justification:** artifacts imported unaltered; hashes recomputed; review findings closed
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-013/run_003_igdesign_esmfold_20261128_051728_e6c85f/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-013/run_003_igdesign_esmfold_20261128_051728_e6c85f/logs/execution_summary.md), [run code (`original/code/build_bundle.py`)](../../../runs/TASK-013/run_003_igdesign_esmfold_20261128_051728_e6c85f/code/original/code/build_bundle.py), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 The packaging reused the original native session `20261128_051728_e6c85f` and imported the execution artifacts, the retained report, and both addenda without altering any scientific value.
 
 The addenda close four documentation warnings in total. EVR-RR-06 recorded that the benchmark `comparison.md` addendum section was present on disk (8162 bytes, appended after the two earlier run sections) although the reviewer's read grant was denied for task-owned paths. EVR-RR-07 and rr-evidence-008 labelled the two pLDDT conventions: 84.17–84.73 is the mean over all 244 residues of the VH–linker15–VL construct, 87.41–87.99 is the Fv-only mean over VH 1–122 plus VL 138–244 with the linker excluded; neither enters AAR or scRMSD ranking. rr-evidence-009 stated that `scfv_sha256` hashes the normalized sequence construct, not the ESMFold PDB bytes, and that the authoritative structure hashes are in `configs/stage_manifest.json`. The fresh post-validation review had 9 findings (7 positive confirmations, 2 warnings) and MAIN recomputed the artifact hashes against the leaf record hash `6b740be6…`.
@@ -48,6 +56,8 @@ The addenda close four documentation warnings in total. EVR-RR-06 recorded that 
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 9.0/10`)
 
 **Score justification:** verdicts all false; independently reviewed; corrections resolved
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [scientific report](scientific_report.md), [provenance record](provenance.json), [shortlist](shortlist.csv), [candidates table](candidates.csv), [metrics table](metrics.csv), [benchmark comparison (`agent_scientist_vs_reference.md`)](../../../benchmark/evaluation/TASK-013/comparisons/agent_scientist_vs_reference.md). Limitations: All primary stage artifacts are present in the repository.
 
 `base_vs_specialist.json` records status `not_a_controlled_agent_comparison` with `controlled_harness_superiority_established: false`, `matched_antibody_reference_gain: false` and `published_benchmark_superiority_confirmed: false`; `matched_reference_finding.json` records `confirmed_paper_equivalent_benchmark_win: false` and `matched_reference_numeric_gain: false`.
 

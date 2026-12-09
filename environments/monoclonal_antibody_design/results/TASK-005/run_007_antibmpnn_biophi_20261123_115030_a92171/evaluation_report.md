@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-005` (`task_005_gal3bp_glycan_aware_interface_refinement`)
 - **Run ID:** `run_007_antibmpnn_biophi_20261123_115030_a92171`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `partial` (from [`provenance.json`](provenance.json); record kind: `native_chat_archive`)
 
 ## Score summary
@@ -25,6 +27,8 @@
 
 **Score justification:** ledger refinement plus recovery questions with named controls
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-005-gal3bp-glycan-aware-interface-refinement/task.md), [benchmark definition](../../../benchmark/definitions/TASK-005/reference.md), [workflow record](../../../runs/TASK-005/run_007_antibmpnn_biophi_20261123_115030_a92171/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-005/run_007_antibmpnn_biophi_20261123_115030_a92171/logs/agent_scientist_log.md), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 The specialist campaign asked whether a ledger-driven AntiBMPNN E1-matched refinement with published Mut1 control, followed by a benchmark recovery, could satisfy the task's endpoints and survive independent review and closure checks.
 
 The session (task5_subagent, 20261123_115030_a92171, 2689 messages) was the fresh MAIN for task_005 under antibody-specialist-v2 and monoclonal-main-execution. Its first hypothesis was run_003's: that a reused 40-candidate AntiBMPNN CDR-only library evaluated on a paper-exact-E1 spine for 7 arms (CTRL-REF, CTRL-MUT1, 5 candidates) under 23 endpoints would show E1 engagement and stability comparable to or better than the controls. After closure, the benchmark recovery asked whether the missing humanness endpoint (BM05-01/02) could be computed with BioPhi OASis on the frozen panel and whether the Mut1-bridge and MD/glycan comparisons (BM05-03/04) could be correctly labelled.
@@ -32,6 +36,8 @@ The session (task5_subagent, 20261123_115030_a92171, 2689 messages) was the fres
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 9.0/10`)
 
 **Score justification:** frozen ledger plus PREP-GATE and conditional recovery graphs
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-005/run_007_antibmpnn_biophi_20261123_115030_a92171.json), [workflow record](../../../runs/TASK-005/run_007_antibmpnn_biophi_20261123_115030_a92171/workflow.md), [input manifest](../../../runs/TASK-005/run_007_antibmpnn_biophi_20261123_115030_a92171/input_manifest.json), [run code (`inline_native_recipes/message_41850_call_0_recipe_0.py`)](../../../runs/TASK-005/run_007_antibmpnn_biophi_20261123_115030_a92171/code/inline_native_recipes/message_41850_call_0_recipe_0.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-005/run_007_antibmpnn_biophi_20261123_115030_a92171/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 The campaign planned a frozen 17-stage, 23-endpoint ledger through five research workers and an independent reviewer, then a recovery plan of a PREP-GATE, an executable OASis graph and two conditional graphs.
 
@@ -41,6 +47,8 @@ Research (antibody-specialist-v2, delivery intermediate, five approved workers, 
 
 **Score justification:** 17 stages complete; audited return-key migration, 43 tests passed
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-005/run_007_antibmpnn_biophi_20261123_115030_a92171/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-005/run_007_antibmpnn_biophi_20261123_115030_a92171/logs/execution_summary.md), [run code (`inline_native_recipes/message_41850_call_0_recipe_0.py`)](../../../runs/TASK-005/run_007_antibmpnn_biophi_20261123_115030_a92171/code/inline_native_recipes/message_41850_call_0_recipe_0.py), [result package report](REPORT.md). Limitations: underlying run `execution_status` is `partial` in `provenance.json`.
+
 The original run closed with 17 stages complete, 7 x 5 AFM models, 21/21 MD replicas and MolProbity on 7 arms; the recovery ran one OASis job on 14 chain records, and closure needed a ledger return-key migration after 43 tests passed.
 
 Original execution: AntiBMPNN library reused by scientific identity (job 6b001b888113790ff9a8b5d5), 7 arms built with 0 framework edits and E1 RMSD 0.40 to 0.60 A, CTRL-S1 PASS (job 6b045803e20bc548f6f4f2d7, 5/5 on-interface, rank-1 ipTM 0.30), voided submission 6b0456d2 recorded, 7 Multimer jobs, 21/21 MD replicas, MolProbity job 6b05554a274b4c9537b25ec1; the H-bond definition and the Prodigy regex were repaired mid-run and StaB-ddG was dropped after a checked trial. Review sa-0-1e00cc79 passed with corrections, all six applied; check-complete returned complete true. Recovery: one BioPhi OASis 1.0.11 run (kabat/kabat, 10% threshold, DB gzip md5 28fa1813 reverified, under the shared RAM lock) produced XLSX sha 201476e6 and percentiles CTRL-REF 0.291, CTRL-MUT1 0.329, F1-02 0.386, F1-15 0.487, F1-33 0.449, F1-34 0.408, F1-37 0.433; BM05-03/04 were relabelled and E2 untouched. Result review ran sa-0-f067f6b3 to sa-0-3084dba3 to leaf sa-0-80ce0e15 (accept_with_notes) with a fresh confirmation sa-0-6bebbab4. The one closure roadblock (benchmark-analyst return keyed under the alias task5_subagent instead of leaf sa-1-c4a5e0e0) was resolved by a backed-up, audited migrate-return-key API; 43 tests passed and both check-complete and controller closure returned complete true with reasons empty.
@@ -48,6 +56,8 @@ Original execution: AntiBMPNN library reused by scientific identity (job 6b001b8
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 7.5/10`)
 
 **Score justification:** closed complete; Mut1 NOT_ACQUIRED, affinity unresolved
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [provenance record](provenance.json), [benchmark comparison (`agent_scientist_vs_reference.md`)](../../../benchmark/evaluation/TASK-005/comparisons/agent_scientist_vs_reference.md). Limitations: no `scientific_report.md` retained in this run directory; no structured candidate/metric CSV tables (`shortlist.csv`, `candidates.csv`, `metrics.csv`) retained in this run directory.
 
 The campaign closed complete with G3BP-F1-34 the strongest MD candidate (3.37 A), OASis humanness gain 0.291 to 0.487 for G3BP-F1-15 over CTRL-REF, paper comparisons relabelled not_comparable, and exact Mut1 reproduction left NOT_ACQUIRED.
 

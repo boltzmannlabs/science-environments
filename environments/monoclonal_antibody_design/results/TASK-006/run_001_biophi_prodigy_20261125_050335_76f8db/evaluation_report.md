@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-006` (`task_006_vhh_ha_rsv_fixed_framework_design`)
 - **Run ID:** `run_001_biophi_prodigy_20261125_050335_76f8db`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `completed` (from [`provenance.json`](provenance.json); record kind: `scientific_execution_archive`)
 
 ## Score summary
@@ -25,6 +27,8 @@
 
 **Score justification:** OASis above 0.6134 parent; decoy specificity; parent control
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-006-vhh-ha-rsv-fixed-framework-design/task.md), [benchmark definition](../../../benchmark/definitions/TASK-006/reference.md), [workflow record](../../../runs/TASK-006/run_001_biophi_prodigy_20261125_050335_76f8db/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-006/run_001_biophi_prodigy_20261125_050335_76f8db/logs/agent_scientist_log.md), [scientific report](scientific_report.md). Limitations: All primary stage artifacts are present in the repository.
+
 CDR-only redesign of the 3EAK VHH scaffold, frozen for HA and for the RSV A305 epitope, should raise OASis humanness above the 0.6134 parent while keeping PRODIGY on-target dG near the -17.1 kcal/mol HA parent.
 
 The campaign treated the matched 3EAK scaffold parent (OASis Identity 0.6134, Aggrescan3D native mean -0.5044, PRODIGY on-target dG -17.1 for HA and -15.9 for RSV) as its control. Two tracks were run: an HA scaffold campaign and an RSV campaign that reused the same scaffold with the RSV post-fusion glycoprotein A305 epitope. The expected change was an in-mask CDR sequence change that moves humanness toward the therapeutic range without worsening the aggregation or interface-energy descriptors; a decoy antigen was used to measure specificity as dG(on-target) minus dG(decoy).
@@ -32,6 +36,8 @@ The campaign treated the matched 3EAK scaffold parent (OASis Identity 0.6134, Ag
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 9.0/10`)
 
 **Score justification:** predeclared mean-rank rule; stage gates requiring validated artifacts
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-006/run_001_biophi_prodigy_20261125_050335_76f8db.json), [workflow record](../../../runs/TASK-006/run_001_biophi_prodigy_20261125_050335_76f8db/workflow.md), [input manifest](../../../runs/TASK-006/run_001_biophi_prodigy_20261125_050335_76f8db/input_manifest.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-006/run_001_biophi_prodigy_20261125_050335_76f8db/logs/agent_scientist_log.md). Limitations: no `runs/.../code/` scripts retained.
 
 AntiBMPNN frozen-backbone CDR generation on the fixed scaffold, then OASis, SAP, Aggrescan3D 2.0, BioPhi and PRODIGY scoring with a predeclared mean-rank selection rule.
 
@@ -41,6 +47,8 @@ The plan fixed the scaffold backbone and let AntiBMPNN edit only the CDR loops, 
 
 **Score justification:** threading rebuilt; parser and Aggrescan3D fixed; review accepted
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-006/run_001_biophi_prodigy_20261125_050335_76f8db/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-006/run_001_biophi_prodigy_20261125_050335_76f8db/logs/execution_summary.md), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 The Nov 24 session generated 10 HA and 10 RSV-A305 PPIFlow nanobodies and 16 AntiBMPNN sequences (platform job 6b05ed30…), then the Nov 25 session rebuilt the threading structure, fixed the PRODIGY parser after 8 no-contact failures and produced 108 scores over 53 complex pairs.
 
 PPIFlow generation on Nov 24 yielded 10 HA sequences and 10 RSV-A305 sequences; the RSV-B456 epitope run failed and was dropped. AntiBMPNN platform job 6b05ed30… returned 16 sequences, which became antibmpnn_00 to antibmpnn_15. The Nov 25 session reused these sequences without regenerating. It first rebuilt the VHH structure by threading the designed CDRs onto the fixed scaffold because the original threading output was invalid, then ran PRODIGY on 53 complex pairs: the first pass produced 106 scores (98 ok, 8 no_contacts), and after a parser fix the final set held 108 scores (100 ok, 8 no_contacts). OASis was run against a 23 GB reference database; Aggrescan3D 2.0 initially failed on 37 backbone-only inputs and passed 37/37 after the fix; BioPhi supplied the specificity split. Five stages were validated, 58 findings were disposed and the review leaf sa-0-ea07211d returned accept_with_notes under coordinator sa-0-b3311c3b.
@@ -48,6 +56,8 @@ PPIFlow generation on Nov 24 yielded 10 HA sequences and 10 RSV-A305 sequences; 
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 7.5/10`)
 
 **Score justification:** OASis gain evidenced; dG unimproved, no controlled comparison
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [scientific report](scientific_report.md), [provenance record](provenance.json), [shortlist](shortlist.csv), [candidates table](candidates.csv), [metrics table](metrics.csv), [benchmark comparison (`agent_scientist_vs_reference.md`)](../../../benchmark/evaluation/TASK-006/comparisons/agent_scientist_vs_reference.md). Limitations: All primary stage artifacts are present in the repository.
 
 OASis Identity rose from 0.6134 to 0.7143 for antibmpnn_10 and the shortlist holds 5 HA and 5 RSV candidates, but PRODIGY on-target dG did not improve and no controlled comparison or published win was established.
 

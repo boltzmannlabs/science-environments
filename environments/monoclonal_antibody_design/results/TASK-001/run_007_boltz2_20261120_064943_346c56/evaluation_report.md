@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-001` (`task_001_her2_trastuzumab_interaction_optimization`)
 - **Run ID:** `run_007_boltz2_20261120_064943_346c56`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `partial` (from [`provenance.json`](provenance.json); record kind: `native_chat_archive`)
 
 ## Score summary
@@ -25,6 +27,8 @@
 
 **Score justification:** reference-first qualification idea; control implicit
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-001-her2-trastuzumab-interaction-optimization/task.md), [benchmark definition](../../../benchmark/definitions/TASK-001/reference.md), [workflow record](../../../runs/TASK-001/run_007_boltz2_20261120_064943_346c56/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-001/run_007_boltz2_20261120_064943_346c56/logs/agent_scientist_log.md), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 Could a separate route qualify the reference in a matched evaluation?
 
 The working idea was that Boltz2 with an empty MSA on the full 607-aa HER2 construct, run on the reference first, could qualify as the matched evaluation lane that Protenix had failed to be in record 6, and that the four repair pairs from that session could then be scored under it.
@@ -32,6 +36,8 @@ The working idea was that Boltz2 with an empty MSA on the full 607-aa HER2 const
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 7.5/10`)
 
 **Score justification:** manifest reconciliation plus no-redo instruction
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-001/run_007_boltz2_20261120_064943_346c56.json), [workflow record](../../../runs/TASK-001/run_007_boltz2_20261120_064943_346c56/workflow.md), [input manifest](../../../runs/TASK-001/run_007_boltz2_20261120_064943_346c56/input_manifest.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-001/run_007_boltz2_20261120_064943_346c56/logs/agent_scientist_log.md). Limitations: no `runs/.../code/` scripts retained.
 
 Prepared and checked a reference-first execution plan.
 
@@ -41,6 +47,8 @@ The user asked MAIN to resume the saved Task 001 state, keep MAIN as the scienti
 
 **Score justification:** msa defect fixed, YAMLs validated; heavy step deferred
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-001/run_007_boltz2_20261120_064943_346c56/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-001/run_007_boltz2_20261120_064943_346c56/logs/execution_summary.md), [result package report](REPORT.md). Limitations: underlying run `execution_status` is `partial` in `provenance.json`.
+
 Performed readiness checks and input preparation. No new inference was recorded in the checkpoint.
 
 The execution analyst (`sa-0-b18d516e`) produced `EVALUATION_READY_CHECKPOINT` v2.1. It found and fixed an input defect: the v1 YAMLs omitted `msa`, but Boltz 2.2.1 defaults a missing `msa` field to auto-generate and then raises "Missing MSA's in input" without the server flag; only `msa: "empty"` maps to single-sequence. All five YAMLs (reference + C01–C04, chain A = HER2 607 aa, H = VH 120, L = VL 107) were regenerated and validated with the installed parser (5/5, three protein chains, msa_id −1). The 1N8Z source was hash-verified, SEQRES-to-observed-residue relationships were computed position-wise (581/581), the 26 unobserved deposited positions were listed, and two round-trip-verified residue maps were written. The `boltz predict --help` contract was snapshotted and the frozen argv flags checked against it. The GPU launch guard (≥20,480 MiB free) was not met because an unrelated process held the card at 99% utilisation, so the heavy step was deferred. The session also hit a dispatch-gate refusal that required the specialist name in a user chat message; after the user supplied it the delegation proceeded.
@@ -48,6 +56,8 @@ The execution analyst (`sa-0-b18d516e`) produced `EVALUATION_READY_CHECKPOINT` v
 ## 4. Outcome — Rejected (`classification: 0`, `regression: 4.5/10`)
 
 **Score justification:** results byte-copies; no prediction, no ranking
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [provenance record](provenance.json), [benchmark comparison (`agent_scientist_vs_reference.md`)](../../../benchmark/evaluation/TASK-001/comparisons/agent_scientist_vs_reference.md). Limitations: no `scientific_report.md` retained in this run directory; no structured candidate/metric CSV tables (`shortlist.csv`, `candidates.csv`, `metrics.csv`) retained in this run directory.
 
 This record's her2_results files are byte-copies of record 6's Branch C bundle, so no new outcome credit is earned.
 

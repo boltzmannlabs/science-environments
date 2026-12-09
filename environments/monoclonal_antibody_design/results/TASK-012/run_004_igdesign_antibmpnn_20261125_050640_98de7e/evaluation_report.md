@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-012` (`task_012_acvr2b_igdesign_cdr_redesign`)
 - **Run ID:** `run_004_igdesign_antibmpnn_20261125_050640_98de7e`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `partial` (from [`provenance.json`](provenance.json); record kind: `native_chat_archive`)
 
 ## Score summary
@@ -25,6 +27,8 @@
 
 **Score justification:** independent review would confirm bundle without numeric defect
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-012-acvr2b-igdesign-cdr-redesign/task.md), [benchmark definition](../../../benchmark/definitions/TASK-012/reference.md), [workflow record](../../../runs/TASK-012/run_004_igdesign_antibmpnn_20261125_050640_98de7e/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-012/run_004_igdesign_antibmpnn_20261125_050640_98de7e/logs/agent_scientist_log.md), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 With the science complete, the remaining question was whether the ledger's findings and an independent review through the named hierarchy would confirm the bundle without a numeric defect.
 
 The session resumed from `discoveryrsi_resume_20261125T050234Z/task12_subagent/checkpoint.json` with instructions to reuse the verified results and research, repeat no completed science or accepted job, and complete only the missing matched benchmarking and result review. The working expectation was that the 57 imported research findings could each be dispositioned against the existing records and that the reviewer would pass the native control (Fv 0.2644 Å against the 2.25 Å tripwire) and the nine-candidate scRMSD table.
@@ -32,6 +36,8 @@ The session resumed from `discoveryrsi_resume_20261125T050234Z/task12_subagent/c
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 8.0/10`)
 
 **Score justification:** three bounded steps; hashed manifest; lineage objective added
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-012/run_004_igdesign_antibmpnn_20261125_050640_98de7e.json), [workflow record](../../../runs/TASK-012/run_004_igdesign_antibmpnn_20261125_050640_98de7e/workflow.md), [input manifest](../../../runs/TASK-012/run_004_igdesign_antibmpnn_20261125_050640_98de7e/input_manifest.json), [run code (`inline_native_recipes/message_53067_call_0_recipe_0.py`)](../../../runs/TASK-012/run_004_igdesign_antibmpnn_20261125_050640_98de7e/code/inline_native_recipes/message_53067_call_0_recipe_0.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-012/run_004_igdesign_antibmpnn_20261125_050640_98de7e/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 Three bounded steps: record a grounded disposition for every finding, dispatch `monoclonal-evidence-reviewer-v2` through the coordinator and specialist with a hashed manifest, and write the completion state.
 
@@ -41,6 +47,8 @@ The hierarchy was leaf `sa-0-c601af7b` (phase `result_review`) → coordinator `
 
 **Score justification:** read-only-verified lineage repair; dispositions and addendum complete
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-012/run_004_igdesign_antibmpnn_20261125_050640_98de7e/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-012/run_004_igdesign_antibmpnn_20261125_050640_98de7e/logs/execution_summary.md), [run code (`inline_native_recipes/message_53067_call_0_recipe_0.py`)](../../../runs/TASK-012/run_004_igdesign_antibmpnn_20261125_050640_98de7e/code/inline_native_recipes/message_53067_call_0_recipe_0.py), [result package report](REPORT.md). Limitations: underlying run `execution_status` is `partial` in `provenance.json`.
+
 57 findings dispositioned by 07:06, review returned at 07:12 with 5 passes and 3 traceability concerns, addendum written at 07:13, and a read-only-verified two-session controller repair applied at 11:26.
 
 The dispositions were 54 `incorporated` and 3 `conflict_resolved` (KD-unit conflict, AntiBMPNN mask semantics, IgDesign env-import gap). The reviewer confirmed the AntiBMPNN scRMSD keys differ from the global candidate IDs by a +88 offset and that report sections 5/6 name the canonical files while the manifest covers the lean `_v2` files; MAIN verified both against the actual files, wrote `acvr2b_results/REVIEW_ADDENDUM_v1.md` with the six-row crosswalk and recorded `accept_with_notes` without touching validated outputs. `STATE.md` was written and verified against the manifest hashes. After about thirty identical monitor re-fires between 09:51 and 11:19, each answered without work, an 11:23 recovery request exposed the native controller's eight lineage reasons; the agent verified every consumed `delegate_task` envelope in `~/.sci/state.db` (schema_valid on all five leaves, intermediate delivery on the entry dispatch), simulated the two-session addition read-only (`closure(complete=true, reasons=[])`), backed up the config, applied it, and confirmed `tick(read_only=True)` returned `action=verified_complete`.
@@ -48,6 +56,8 @@ The dispositions were 54 `incorporated` and 3 `conflict_resolved` (KD-unit confl
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 9.0/10`)
 
 **Score justification:** ledger and controller closure complete; no scientific value changed
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [provenance record](provenance.json), [benchmark comparison (`agent_scientist_vs_reference.md`)](../../../benchmark/evaluation/TASK-012/comparisons/agent_scientist_vs_reference.md). Limitations: no `scientific_report.md` retained in this run directory; no structured candidate/metric CSV tables (`shortlist.csv`, `candidates.csv`, `metrics.csv`) retained in this run directory.
 
 Ledger `check-complete` and controller closure both returned complete with no reasons; all 6 accepted Boltzmann jobs (`6b05b5b6…`, `6b05b658…`, `6b05b67a…`, `6b05b743…`, `6b05bae0…`, `6b05e504…`) succeeded; no scientific value changed.
 

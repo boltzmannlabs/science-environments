@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-020` (`task_020_flab_antibody_developability_ranking`)
 - **Run ID:** `run_001_progen2_esm2_20261129_110256_917dfe`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `completed` (from [`provenance.json`](provenance.json); record kind: `scientific_execution_archive`)
 
 ## Score summary
@@ -25,6 +27,8 @@
 
 **Score justification:** published Pearson/Spearman/Kendall targets; second arm explicitly non-reproduction
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-020-flab-antibody-developability-ranking/task.md), [benchmark definition](../../../benchmark/definitions/TASK-020/reference.md), [workflow record](../../../runs/TASK-020/run_001_progen2_esm2_20261129_110256_917dfe/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-020/run_001_progen2_esm2_20261129_110256_917dfe/logs/agent_scientist_log.md), [scientific report](scientific_report.md). Limitations: All primary stage artifacts are present in the repository.
+
 Could a reproduction of the FLAb ProGen2-Small perplexity scorer recover the published Koenig G6.31 expression-enrichment correlations on all 4,275 paired variants?
 
 The specialist asked whether the FLAb-pinned autoregressive token perplexity for ProGen2-Small, with heavy and light chains scored separately and averaged, would rank the Koenig 2017 G6.31 single-point variants by expression enrichment at the published level of Pearson 0.56160, Spearman 0.44928 and Kendall 0.30745. A second arm, ESM-2 150M masked pseudo-perplexity, was included as an independent ranking on the same population; no published Koenig G6 row exists for that model, so it was never framed as a reproduction. The endpoint was expression enrichment only, with binding, thermostability, immunogenicity and yield out of scope.
@@ -32,6 +36,8 @@ The specialist asked whether the FLAb-pinned autoregressive token perplexity for
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 9.5/10`)
 
 **Score justification:** method_freeze.json, sign rule, labels separated; preflight defect caught
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-020/run_001_progen2_esm2_20261129_110256_917dfe.json), [workflow record](../../../runs/TASK-020/run_001_progen2_esm2_20261129_110256_917dfe/workflow.md), [input manifest](../../../runs/TASK-020/run_001_progen2_esm2_20261129_110256_917dfe/input_manifest.json), [run code (`original/src/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129t105945z/code/build_comparison.py`)](../../../runs/TASK-020/run_001_progen2_esm2_20261129_110256_917dfe/code/original/src/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129t105945z/code/build_comparison.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-020/run_001_progen2_esm2_20261129_110256_917dfe/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 Separated an unlabeled scoring panel from evaluator-only labels, froze the method, sign rule and top-20 rule, and pre-declared two scoring arms with a frozen-rank join before any metric.
 
@@ -41,6 +47,8 @@ The hierarchy (`antibody-specialist-v2` root `sa-0-ad8f0062` → coordinator `sa
 
 **Score justification:** adapter repaired, zero-failure shards; blocking CI finding fixed iteratively
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-020/run_001_progen2_esm2_20261129_110256_917dfe/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-020/run_001_progen2_esm2_20261129_110256_917dfe/logs/execution_summary.md), [run code (`original/src/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129t105945z/code/build_comparison.py`)](../../../runs/TASK-020/run_001_progen2_esm2_20261129_110256_917dfe/code/original/src/task_020_flab_antibody_developability_ranking/run_001_subagent_20261129t105945z/code/build_comparison.py), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 Repaired the pinned adapter, scored 4,275 pairs with two models in nine shards each with zero failures, froze both rankings at 13:51:22Z, and joined labels only afterwards.
 
 The first two pilot rows failed with `AttributeError: 'ProGenModel' object has no attribute 'get_head_mask'` under the TensorFlow 5.3-incompatible environment; the failed CSVs are retained under `raw/failed_attempts/`. MAIN repaired the seven missing parentheses, adapted the runtime tokenizer, and ran both arms as nine deterministic shards (eight of 500 rows, final shard 275) under shared RAM→GPU locks with a 2 GiB reserve. G1 ProGen2-Small (weights `hugohrban/progen2-small`) and G2 ESM-2 150M each returned 4,275 finite scores with `failed_count` 0. `ranking_freeze_manifest.json` froze both top-20 tables at 2026-11-29T13:51:22Z with shard hashes and recorded `label_file_read: false`; four IDs overlap between the two top-20 lists. `evaluate.py` then produced the first version of the metrics, and the independent reviewer (`monoclonal-evidence-reviewer-v2`, `sa-0-bc7b9c9c`) raised a blocking finding on the missing bootstrap confidence intervals. Two further evaluation and package iterations (`EVAL_LABELS_v2/v3`, `PACKAGE_G2_v2/v3`) followed, and the final review reproduced all six signed correlations and closed with `accept_with_notes`, leaving three non-blocking documentation notes: stale CI prose in the `run.json` stage summary, a superseded `build_comparison.py` generator, and a swapped native-ID pair in the benchmark-analyst leaf.
@@ -48,6 +56,8 @@ The first two pilot rows failed with `AttributeError: 'ProGenModel' object has n
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 9.0/10`)
 
 **Score justification:** all six correlations reported; shortfall attributed and independently reviewed
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [scientific report](scientific_report.md), [provenance record](provenance.json), [shortlist](shortlist.csv), [candidates table](candidates.csv), [metrics table](metrics.csv), [benchmark comparison (`specialist_vs_reference.md`)](../../../benchmark/evaluation/TASK-020/comparisons/specialist_vs_reference.md). Limitations: All primary stage artifacts are present in the repository.
 
 ProGen2-Small fell short of the published row on all three coefficients (0.31804 / 0.38634 / 0.26376 versus 0.56160 / 0.44928 / 0.30745); ESM-2 150M reached 0.46469 / 0.44202 / 0.30031 with no published comparator.
 

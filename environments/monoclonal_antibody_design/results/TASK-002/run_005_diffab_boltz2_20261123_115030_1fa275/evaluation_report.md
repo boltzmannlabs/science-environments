@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-002` (`task_002_pdl1_epitope_targeted_scfv_design`)
 - **Run ID:** `run_005_diffab_boltz2_20261123_115030_1fa275`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `completed` (from [`provenance.json`](provenance.json); record kind: `scientific_execution_archive`)
 
 ## Score summary
@@ -25,6 +27,8 @@
 
 **Score justification:** matched-gain question with named comparators
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-002-pdl1-epitope-targeted-scfv-design/task.md), [benchmark definition](../../../benchmark/definitions/TASK-002/reference.md), [workflow record](../../../runs/TASK-002/run_005_diffab_boltz2_20261123_115030_1fa275/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-002/run_005_diffab_boltz2_20261123_115030_1fa275/logs/agent_scientist_log.md), [scientific report](scientific_report.md). Limitations: All primary stage artifacts are present in the repository.
+
 The package recorded the specialist DiffAb codesign execution and tested whether it represented a gain over the earlier base runs and the parent control.
 
 The package was created to give a repository run record for the specialist execution (native session 20261123_115030_1fa275) that produced run_004's DiffAb codesign result; its scientific question was whether the specialist record's best candidate ipTM 0.8796 constituted a matched gain over the earlier base runs (run_001 to run_003, best ipTM 0.8383) and the unmodified parent control (ipTM 0.6644) on the same PD-L1 hotspot set. The antigen, parent scFv, placed complex and H5 reference (35TL) were identical to run_004; the expected deliverable was a packaged candidates.csv, shortlist.csv, sequences.fasta, metrics.csv and benchmark_comparison.csv with a qualified base-versus-specialist interpretation rather than a new generation.
@@ -32,6 +36,8 @@ The package was created to give a repository run record for the specialist execu
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 8.5/10`)
 
 **Score justification:** packaging with comparability limits, no rerun, lineage kept
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-002/run_005_diffab_boltz2_20261123_115030_1fa275.json), [workflow record](../../../runs/TASK-002/run_005_diffab_boltz2_20261123_115030_1fa275/workflow.md), [input manifest](../../../runs/TASK-002/run_005_diffab_boltz2_20261123_115030_1fa275/input_manifest.json), [run code (`original/execution/rebuild_ledger_versioned.py`)](../../../runs/TASK-002/run_005_diffab_boltz2_20261123_115030_1fa275/code/original/execution/rebuild_ledger_versioned.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-002/run_005_diffab_boltz2_20261123_115030_1fa275/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 The packaging workflow reproduced run_004's inventory and added a base-versus-specialist record with explicit comparability limits.
 
@@ -41,6 +47,8 @@ The package retained the original report as raw/original_report.md, rebuilt cand
 
 **Score justification:** five files rebuilt from outputs; no upstream file modified
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-002/run_005_diffab_boltz2_20261123_115030_1fa275/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-002/run_005_diffab_boltz2_20261123_115030_1fa275/logs/execution_summary.md), [run code (`original/execution/rebuild_ledger_versioned.py`)](../../../runs/TASK-002/run_005_diffab_boltz2_20261123_115030_1fa275/code/original/execution/rebuild_ledger_versioned.py), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 Packaging copied the saved panel of 16 DiffAb candidates and computed the descriptive comparison without rerunning generation, prediction or evaluation.
 
 The package wrote candidates.csv, shortlist.csv, sequences.fasta, metrics.csv and benchmark_comparison.csv from the existing run_004 outputs; the original report text was retained verbatim under the original numerical report section. The base-versus-specialist record computed the descriptive difference of 0.0413 in best ipTM (0.8796 vs 0.8383) and flagged that generation method, evaluation settings and epitope definitions differ. The matched reference finding recorded Boltz2 ipTM 0.6644 for the parent control and 0.8796 for t002r4_diffab_11 as a matched antibody/control comparison. Status was completed_with_reported_limitations; no sequence generation, model inference or accepted platform job was repeated, and no file in run_001 to run_003 or run_004 was modified.
@@ -48,6 +56,8 @@ The package wrote candidates.csv, shortlist.csv, sequences.fasta, metrics.csv an
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 8.5/10`)
 
 **Score justification:** parent-control gain recorded; non-controlled difference flagged
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [scientific report](scientific_report.md), [provenance record](provenance.json), [shortlist](shortlist.csv), [candidates table](candidates.csv), [metrics table](metrics.csv), [benchmark comparison (`agent_scientist_vs_reference.md`)](../../../benchmark/evaluation/TASK-002/comparisons/agent_scientist_vs_reference.md). Limitations: All primary stage artifacts are present in the repository.
 
 The package established a matched parent-control gain of 0.6644 to 0.8796 ipTM and recorded the 0.0413 base-versus-specialist difference as non-controlled.
 

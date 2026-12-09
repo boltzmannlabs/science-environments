@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-012` (`task_012_acvr2b_igdesign_cdr_redesign`)
 - **Run ID:** `run_001_igdesign_antibmpnn_legacy_fceb4ff358f5`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `completed` (from [`provenance.json`](provenance.json); record kind: `scientific_execution_archive`)
 
 ## Score summary
@@ -25,6 +27,8 @@
 
 **Score justification:** within native control self-consistency; 2.25 Å tripwire pre-declared
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-012-acvr2b-igdesign-cdr-redesign/task.md), [benchmark definition](../../../benchmark/definitions/TASK-012/reference.md), [workflow record](../../../runs/TASK-012/run_001_igdesign_antibmpnn_legacy_fceb4ff358f5/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-012/run_001_igdesign_antibmpnn_legacy_fceb4ff358f5/logs/agent_scientist_log.md), [scientific report](scientific_report.md). Limitations: All primary stage artifacts are present in the repository.
+
 Two generators conditioned on the fixed 5NGV Bimagrumab–ACVR2B complex, each under an HCDR3-only and an HCDR123 mask, would yield redesigned heavy-chain CDRs whose antigen-free Fv geometry stays within the native control's self-consistency under Boltz2.
 
 The reference was PDB 5NGV (2.00 Å, chains H = VH 113 aa resnum 2–114, L = VLκ 111 aa 2–112, A = ACVR2B ECD 93 aa 25–117 with 93/93 identity to UniProt Q13705), and the released `Bimagrumab-ACVR2B.csv` (SHA-256 `5775fdfa…cae9`, byte-identical to the benchmark-declared hash) supplied native CDRs HCDR1 `GYTFTSSY` (0-based 24–31), HCDR2 `INPVSGST` (49–56) and HCDR3 `ARGGWFDY` (95–102). IgDesign (rev 70431eef, ACVR2B-holdout checkpoints `7aa89778…`/`5ead311d…`) was expected to recover the native CDRs better than AntiBMPNN (`antibmpnn_020`) because it conditions on the light chain and antigen, and AntiBMPNN's backend-fixed temperature of 0.1 was expected to concentrate its samples. The control was the unmodified Bimagrumab Fv predicted through the identical Boltz2 Fv-only lane, with a pre-declared 2.25 Å tripwire.
@@ -32,6 +36,8 @@ The reference was PDB 5NGV (2.00 Å, chains H = VH 113 aa resnum 2–114, L = VL
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 9.5/10`)
 
 **Score justification:** frozen ledger sha; metric-agnostic pre-declared selection rule
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-012/run_001_igdesign_antibmpnn_legacy_fceb4ff358f5.json), [workflow record](../../../runs/TASK-012/run_001_igdesign_antibmpnn_legacy_fceb4ff358f5/workflow.md), [input manifest](../../../runs/TASK-012/run_001_igdesign_antibmpnn_legacy_fceb4ff358f5/input_manifest.json), [run code (`aar_v2.py`)](../../../runs/TASK-012/run_001_igdesign_antibmpnn_legacy_fceb4ff358f5/code/aar_v2.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-012/run_001_igdesign_antibmpnn_legacy_fceb4ff358f5/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 A 12-stage, 16-endpoint ledger (frozen sha `16bb2890…`) across four cells with a frozen benchmark protocol, an AntiBMPNN mask-encoding gate and a metric-agnostic selection rule.
 
@@ -41,6 +47,8 @@ The research phase (`antibody-specialist-v2` → `monoclonal-research-coordinato
 
 **Score justification:** deadlock replaced; off-by-one and parser artifact fixed
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-012/run_001_igdesign_antibmpnn_legacy_fceb4ff358f5/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-012/run_001_igdesign_antibmpnn_legacy_fceb4ff358f5/logs/execution_summary.md), [run code (`aar_v2.py`)](../../../runs/TASK-012/run_001_igdesign_antibmpnn_legacy_fceb4ff358f5/code/aar_v2.py), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 402 samples passed integrity across eight cells; the AntiBMPNN mask encoding was resolved by probe; WFA self-deadlocked on a double flock and was replaced; 27 Boltz2 jobs scored nine shortlisted candidates.
 
 The SN2 probe (job `6b05b5b61715676d0340605a`) established that `residue_positions_to_design` is a 1-based chain-sequence index, so the masks were encoded as HCDR3 `96-103` and HCDR123 `25-32,50-57,96-103`. WFA's first attempt self-deadlocked because the stage command called `flock` on the GPU lock the scheduler already held; it was replaced by WFA_v3 without scientific loss, and WFB_v2 was blocked and replaced the same way. The ledger shows SN0–SN3, EVAL, STRUCT and REPORT each blocked once and completed as `_v2`, with WFA reaching v3. All four AntiBMPNN cells verified at exact counts (1/100/1/100), 100% mask-conformant with L and A fixed; the returned CSV `light_chain` column dropped one terminal Trp (a parser artifact), so the evaluator used the FASTA as authoritative. An `embed_vh` off-by-one that produced 114-aa heavy chains was fixed. Native Boltz2 control replicates scored Fv 0.256/0.274/0.263 Å (mean 0.264 ± 0.009). WFB waited while sibling task_010 legitimately held the GPU lock. Nine shortlisted candidates received 3 Boltz2 replicates each (27 jobs). The bundle held 175 candidate records, 12 shortlist rows and 108 comparison rows.
@@ -48,6 +56,8 @@ The SN2 probe (job `6b05b5b61715676d0340605a`) established that `residue_positio
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 8.0/10`)
 
 **Score justification:** gain within run-to-run variation; holdout provenance unverified
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [scientific report](scientific_report.md), [provenance record](provenance.json), [shortlist](shortlist.csv), [benchmark comparison](benchmark_comparison.csv), [benchmark comparison (`agent_scientist_vs_reference.md`)](../../../benchmark/evaluation/TASK-012/comparisons/agent_scientist_vs_reference.md). Limitations: All primary stage artifacts are present in the repository.
 
 IgDesign HCDR3 1-shot recovery was 0.875 and best-of-100 0.875; `IgDesign_hcdr3_only_002` reached Fv 0.231 ± 0.029 Å against the 0.264 ± 0.009 Å native control, a difference within run-to-run variation.
 

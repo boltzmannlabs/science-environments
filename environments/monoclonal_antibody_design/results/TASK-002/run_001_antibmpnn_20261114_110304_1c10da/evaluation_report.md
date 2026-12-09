@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-002` (`task_002_pdl1_epitope_targeted_scfv_design`)
 - **Run ID:** `run_001_antibmpnn_20261114_110304_1c10da`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `completed` (from [`provenance.json`](provenance.json); record kind: `scientific_execution_archive`)
 
 ## Score summary
@@ -24,6 +26,8 @@
 
 **Score justification:** declared hotspot readout with matched parent negative control
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-002-pdl1-epitope-targeted-scfv-design/task.md), [benchmark definition](../../../benchmark/definitions/TASK-002/reference.md), [workflow record](../../../runs/TASK-002/run_001_antibmpnn_20261114_110304_1c10da/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-002/run_001_antibmpnn_20261114_110304_1c10da/logs/agent_scientist_log.md), [scientific report](scientific_report.md). Limitations: All primary stage artifacts are present in the repository.
+
 Fixed-backbone CDR sequence redesign alone was expected to engage the H5 PD-L1 hotspot set.
 
 The task is the Germinal PD-L1/H5 study: the parent is the trastuzumab-derived scFv (VH(120)-linker-VL(107)) and the target is the human PD-L1 V-like domain, with the experimental H5 complex PDB 35TL (EMD-77181) as reference and hotspot residues I37, Y39, E41, R96 and M98 declared as the engagement readout. The run asked whether AntiBMPNN sequence design on the prepared paired-framework backbone, without any backbone movement, could produce scFv candidates whose Boltz2-predicted pose contacts those hotspots with higher ipTM than the unmodified parent, which was carried as the matched negative control. The H5 reconstruction (published AF3 global CA RMSD 1.25 A) served as a separate structural-control endpoint and was not treated as ground truth for new candidates.
@@ -31,6 +35,8 @@ The task is the Germinal PD-L1/H5 study: the parent is the trastuzumab-derived s
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 8.0/10`)
 
 **Score justification:** fixed hotspot/coverage screen; ipTM ranking defined
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-002/run_001_antibmpnn_20261114_110304_1c10da.json), [workflow record](../../../runs/TASK-002/run_001_antibmpnn_20261114_110304_1c10da/workflow.md), [input manifest](../../../runs/TASK-002/run_001_antibmpnn_20261114_110304_1c10da/input_manifest.json), [run code (`historical_shared/analyze_parallel_lanes.py`)](../../../runs/TASK-002/run_001_antibmpnn_20261114_110304_1c10da/code/historical_shared/analyze_parallel_lanes.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-002/run_001_antibmpnn_20261114_110304_1c10da/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 The workflow was an AntiBMPNN sequence-only lane followed by Boltz2 complex prediction and a fixed hotspot/coverage screen.
 
@@ -40,6 +46,8 @@ Stage 1 ran AntiBMPNN (Boltzmann platform) on the prepared scFv framework with t
 
 **Score justification:** five of eight evaluated; three designs never carried
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-002/run_001_antibmpnn_20261114_110304_1c10da/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-002/run_001_antibmpnn_20261114_110304_1c10da/logs/execution_summary.md), [run code (`historical_shared/analyze_parallel_lanes.py`)](../../../runs/TASK-002/run_001_antibmpnn_20261114_110304_1c10da/code/historical_shared/analyze_parallel_lanes.py), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 AntiBMPNN returned eight paired designs, five were evaluated with Boltz2 and none recovered a declared hotspot.
 
 AntiBMPNN produced eight paired sequence designs; five candidates (t002r1_bmpnn_00 to _03 and the recombination record t002r1_bmpnn_recomb23) received Boltz2 evaluation and the full epitope analysis. The best candidate, t002r1_bmpnn_02, reached ipTM 0.4559 with complex pLDDT 0.8980 and epitope coverage 0.536; the remaining four scored ipTM 0.2809 to 0.4427 with coverage between 0.000 and 0.429. Hotspot recovery was 0 for all five evaluated candidates. Three returned designs were not carried into evaluation. No Boltz2 or AntiBMPNN job failures were recorded for this route, and the run did not rerun the H5 reconstruction; the saved H5 Boltz2 control (RMSD 2.05 A vs 35TL, ipTM 0.9265) was produced in this task's control stage and reused by the later routes.
@@ -47,6 +55,8 @@ AntiBMPNN produced eight paired sequence designs; five candidates (t002r1_bmpnn_
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 7.5/10`)
 
 **Score justification:** negative result honestly quantified against both controls
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [scientific report](scientific_report.md), [provenance record](provenance.json), [shortlist](shortlist.csv), [candidates table](candidates.csv), [metrics table](metrics.csv), [benchmark comparison (`agent_scientist_vs_reference.md`)](../../../benchmark/evaluation/TASK-002/comparisons/agent_scientist_vs_reference.md). Limitations: All primary stage artifacts are present in the repository.
 
 Sequence-only redesign gave a best ipTM of 0.4559 and no hotspot engagement, below the backbone-plus-sequence route and the H5 control.
 

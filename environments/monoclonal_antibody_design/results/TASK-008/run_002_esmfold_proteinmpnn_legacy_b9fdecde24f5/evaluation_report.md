@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-008` (`task_008_egfr_scfv_design`)
 - **Run ID:** `run_002_esmfold_proteinmpnn_legacy_b9fdecde24f5`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `completed` (from [`provenance.json`](provenance.json); record kind: `scientific_execution_archive`)
 
 ## Score summary
@@ -24,6 +26,8 @@
 
 **Score justification:** own-backbone NLL gain question; reference scored identically
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-008-egfr-scfv-design/task.md), [benchmark definition](../../../benchmark/definitions/TASK-008/reference.md), [workflow record](../../../runs/TASK-008/run_002_esmfold_proteinmpnn_legacy_b9fdecde24f5/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-008/run_002_esmfold_proteinmpnn_legacy_b9fdecde24f5/logs/agent_scientist_log.md), [scientific report](scientific_report.md). Limitations: All primary stage artifacts are present in the repository.
+
 The same six AntiBMPNN candidates, folded by ESMFold and scored by ProteinMPNN on their own backbones, would show whether CDR-only edits improve sequence–backbone consistency relative to the cetuximab reference.
 
 The follow-up asked a different question from the interface screen: whether the designs are more compatible with their own predicted fold than the reference is with its fold. The control was the reference scFv folded and scored under identical settings. The expected change was a lower ProteinMPNN NLL (nats, lower is better) for at least one candidate, with ESMFold mean pLDDT as the fold-stability check.
@@ -31,6 +35,8 @@ The follow-up asked a different question from the interface screen: whether the 
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 8.5/10`)
 
 **Score justification:** same seven entities, per-entity logs, metrics table planned
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-008/run_002_esmfold_proteinmpnn_legacy_b9fdecde24f5.json), [workflow record](../../../runs/TASK-008/run_002_esmfold_proteinmpnn_legacy_b9fdecde24f5/workflow.md), [input manifest](../../../runs/TASK-008/run_002_esmfold_proteinmpnn_legacy_b9fdecde24f5/input_manifest.json), [run code (`_mpnn_score_impl.py`)](../../../runs/TASK-008/run_002_esmfold_proteinmpnn_legacy_b9fdecde24f5/code/_mpnn_score_impl.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-008/run_002_esmfold_proteinmpnn_legacy_b9fdecde24f5/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 ESMFold (esm-fold CLI) on reference plus six candidates, ProteinMPNN score_only with the v_48_020 weights through the her2_design runner on each candidate's own ESMFold backbone, then per-entity assembly with CDR recovery, pI and MW.
 
@@ -40,6 +46,8 @@ The agent planned the sequence-compatibility lane with the same seven entities a
 
 **Score justification:** 7/7 both tools; scratch run exited 1, superseded
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-008/run_002_esmfold_proteinmpnn_legacy_b9fdecde24f5/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-008/run_002_esmfold_proteinmpnn_legacy_b9fdecde24f5/logs/execution_summary.md), [run code (`_mpnn_score_impl.py`)](../../../runs/TASK-008/run_002_esmfold_proteinmpnn_legacy_b9fdecde24f5/code/_mpnn_score_impl.py), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 ESMFold returned 7/7 structures with reference mean pLDDT 85.4 and candidates 85.07–85.84; ProteinMPNN score_only on 7/7 npz gave reference NLL 1.4692 and best s18 1.4510; sequence recovery 0.921–0.942; an earlier scratch ESMFold of 24 candidates exited 1 and was superseded.
 
 The ESMFold run covered reference and the six shortlisted candidates (pLDDT 85.40 reference; 85.84 s02, 85.07 s06, 85.33 s08, 85.58 s14, 85.59 s15). ProteinMPNN v_48_020 scored all seven own-backbone npz files: reference 1.4692, s18 1.4510 (best), s02 1.4718, s06 1.5384, s08 1.5123, s14 1.5124, s15 1.5138. Full recovery versus reference was 0.9212–0.9419 and CDR recovery 0.62–0.72; mutations 14–19. A scratch ESMFold of 24 candidates had exited 1 and was superseded by the seven-entity run.
@@ -47,6 +55,8 @@ The ESMFold run covered reference and the six shortlisted candidates (pLDDT 85.4
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 7.5/10`)
 
 **Score justification:** NLL gain evidenced; discordance unresolved, single run
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [scientific report](scientific_report.md), [provenance record](provenance.json), [shortlist](shortlist.csv), [candidates table](candidates.csv), [metrics table](metrics.csv), [benchmark comparison (`agent_scientist_vs_reference.md`)](../../../benchmark/evaluation/TASK-008/comparisons/agent_scientist_vs_reference.md). Limitations: All primary stage artifacts are present in the repository.
 
 Best own-backbone NLL was s18 at 1.4510 versus reference 1.4692 (a sequence-compatibility gain), while ESMFold pLDDT changed little (85.84 best versus 85.4); the interface result in record 1 stayed negative.
 

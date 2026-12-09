@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-012` (`task_012_acvr2b_igdesign_cdr_redesign`)
 - **Run ID:** `run_005_igdesign_legacy_08abe0a9448e`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `completed` (from [`provenance.json`](provenance.json); record kind: `scientific_execution_archive`)
 
 ## Score summary
@@ -24,6 +26,8 @@
 
 **Score justification:** clear native 0.4434 Å bar; hypothesis reconstructed from report
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-012-acvr2b-igdesign-cdr-redesign/task.md), [benchmark definition](../../../benchmark/definitions/TASK-012/reference.md), [workflow record](../../../runs/TASK-012/run_005_igdesign_legacy_08abe0a9448e/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-012/run_005_igdesign_legacy_08abe0a9448e/logs/agent_scientist_log.md), [scientific report](scientific_report.md). Limitations: All primary stage artifacts are present in the repository.
+
 Reference-backbone-conditioned IgDesign redesign of the Bimagrumab heavy-chain CDRs, in HCDR3-only and HCDR123 scopes, would produce candidates whose AlphaFold2-predicted CDR geometry deviates no more from the 5NGV crystal than the native Fv does.
 
 The run used the same Bimagrumab Fv (PDB 5NGV: chain H = VH 113 aa, chain L = VL 111 aa) and the ACVR2B reference construct (chain A fragment, UniProt Q13705 mature residues 25–117, 93 aa, verified 93/93) with CDR windows HCDR1 24:32, HCDR2 49:57 and HCDR3 95:103 (0-indexed). The native reference was the control: its predicted HCDR123 C-alpha RMSD of 0.4434 Å after whole-Fv superposition defined the bar a candidate had to clear. No chat or session record accompanies this run (model `discoveryrsi-27b`, session 20261112), so the hypothesis is reconstructed from the report.
@@ -31,6 +35,8 @@ The run used the same Bimagrumab Fv (PDB 5NGV: chain H = VH 113 aa, chain L = VL
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 8.0/10`)
 
 **Score justification:** top-10 per scope by summed loss; one identical AF2 protocol
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-012/run_005_igdesign_legacy_08abe0a9448e.json), [workflow record](../../../runs/TASK-012/run_005_igdesign_legacy_08abe0a9448e/workflow.md), [input manifest](../../../runs/TASK-012/run_005_igdesign_legacy_08abe0a9448e/input_manifest.json), [run code (`build_bundle.py`)](../../../runs/TASK-012/run_005_igdesign_legacy_08abe0a9448e/code/build_bundle.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-012/run_005_igdesign_legacy_08abe0a9448e/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 Two IgDesign scopes at 100 samples each, top 10 per scope by summed cross-entropy loss, then one AlphaFold2-Multimer v3 protocol for reference and all 20 candidates.
 
@@ -40,6 +46,8 @@ IgDesign (ACVR2B-holdout checkpoint with ProteinMPNN) generated 100 samples per 
 
 **Score justification:** no job IDs or incidents; log is retrospective summary only
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-012/run_005_igdesign_legacy_08abe0a9448e/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-012/run_005_igdesign_legacy_08abe0a9448e/logs/execution_summary.md), [run code (`build_bundle.py`)](../../../runs/TASK-012/run_005_igdesign_legacy_08abe0a9448e/code/build_bundle.py), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 200 IgDesign samples were reduced to 133 unique candidates and 20 were modelled; the harness self-test and the native reference were scored in the same pass.
 
 The recorded step table lists input verification by PDB parsing and UniProt alignment, the two 100-sample IgDesign pools (44 and 89 unique), position-aligned per-CDR AAR, top-10-per-scope selection, and 21 AlphaFold2-Multimer v3 predictions (native + 20). Wall-clock times were not reconstructed. No job IDs, gate failures or incidents are recorded in the execution summary; the log is a retrospective summary compiled from the saved inputs, output tables and predicted structures. The results folder retains the top five candidates by HCDR123 scRMSD (T12-C008, C007, C001, C011, C017), with the complete twenty-candidate run archived elsewhere in the workspace.
@@ -47,6 +55,8 @@ The recorded step table lists input verification by PDB parsing and UniProt alig
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 7.0/10`)
 
 **Score justification:** 17/20 matched or beat native bar; chat unverified
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [scientific report](scientific_report.md), [provenance record](provenance.json), [shortlist](shortlist.csv), [candidates table](candidates.csv), [metrics table](metrics.csv), [benchmark comparison (`agent_scientist_vs_reference.md`)](../../../benchmark/evaluation/TASK-012/comparisons/agent_scientist_vs_reference.md). Limitations: All primary stage artifacts are present in the repository.
 
 17 of 20 candidates matched or beat the native HCDR123 RMSD of 0.4434 Å; T12-C008 led at 0.3803 Å (HCDR3 ARGGWFDY→ARGSEFDY) and T12-C011 was the best three-CDR redesign at 0.3879 Å.
 

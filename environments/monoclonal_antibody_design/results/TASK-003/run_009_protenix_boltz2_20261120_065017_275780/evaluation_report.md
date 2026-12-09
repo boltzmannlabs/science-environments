@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-003` (`task_003_pd1_framework_guided_cdr_design`)
 - **Run ID:** `run_009_protenix_boltz2_20261120_065017_275780`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `partial` (from [`provenance.json`](provenance.json); record kind: `native_chat_archive`)
 
 ## Score summary
@@ -25,6 +27,8 @@
 
 **Score justification:** Readiness question only; no molecular hypothesis or control criterion
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-003-pd1-framework-guided-cdr-design/task.md), [benchmark definition](../../../benchmark/definitions/TASK-003/reference.md), [workflow record](../../../runs/TASK-003/run_009_protenix_boltz2_20261120_065017_275780/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-003/run_009_protenix_boltz2_20261120_065017_275780/logs/agent_scientist_log.md), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 The session was a resume and readiness checkpoint over the saved Nov 19 specialist state and formed no new molecular hypothesis.
 
 The session's object was the existing task_003 directory under MONOCLONAL_SUBAGENT: completed research, three design lanes (W1 AntiBMPNN, W2 IgDesign, W3 DiffAb, 82 candidates), a frozen Protenix-plus-Boltz-2 evaluation (720 poses), final deliverables and a Nov 20 final review. The question was whether the new antibody-specialist-v2 routing could be verified with a bounded research/readiness checkpoint that reused and verified the existing dossier, tool evidence, workflow plan and benchmark evidence, reporting only consequential gaps, before any further scientific execution.
@@ -32,6 +36,8 @@ The session's object was the existing task_003 directory under MONOCLONAL_SUBAGE
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 7.5/10`)
 
 **Score justification:** Bounded verification dispatch plan; no-redo rule explicit
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-003/run_009_protenix_boltz2_20261120_065017_275780.json), [workflow record](../../../runs/TASK-003/run_009_protenix_boltz2_20261120_065017_275780/workflow.md), [input manifest](../../../runs/TASK-003/run_009_protenix_boltz2_20261120_065017_275780/input_manifest.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-003/run_009_protenix_boltz2_20261120_065017_275780/logs/agent_scientist_log.md). Limitations: no `runs/.../code/` scripts retained.
 
 The plan was to reconcile the saved report and run manifests, verify the specialist catalog, and dispatch one intermediate-delivery checkpoint through monoclonal-research-coordinator and its five workers.
 
@@ -41,6 +47,8 @@ The session first loaded monoclonal-main-execution and the task file, checked fo
 
 **Score justification:** Dispatch interrupted before returning; only reconciliation completed
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-003/run_009_protenix_boltz2_20261120_065017_275780/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-003/run_009_protenix_boltz2_20261120_065017_275780/logs/execution_summary.md), [result package report](REPORT.md). Limitations: underlying run `execution_status` is `partial` in `provenance.json`.
+
 The saved state was reconciled (three lanes, 82 candidates, 720-pose evaluation, errata confirmed) and the checkpoint dispatch was issued, then the operation was interrupted.
 
 An initial glob returned zero task_003 directories, contradicting the saved state; a direct check confirmed the directory existed and antibody-specialist-v2 was in the catalog. The session reconciled the state as completed research, three design lanes with 82 candidates, a frozen Protenix and Boltz-2 evaluation with 720 poses, final deliverables and a final review whose two major report defects had been corrected through an Errata section (confirmed in report.md lines 18, 51 and 60-64). It dispatched the bounded verification checkpoint with delivery intermediate and no new science; the delegate_task child was interrupted before returning, and the session ended with Operation interrupted.
@@ -48,6 +56,8 @@ An initial glob returned zero task_003 directories, contradicting the saved stat
 ## 4. Outcome — Rejected (`classification: 0`, `regression: 2.5/10`)
 
 **Score justification:** Closed interrupted, checkpoint undelivered, no usable new result
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [provenance record](provenance.json), [benchmark comparison (`agent_scientist_vs_reference.md`)](../../../benchmark/evaluation/TASK-003/comparisons/agent_scientist_vs_reference.md). Limitations: no `scientific_report.md` retained in this run directory; no structured candidate/metric CSV tables (`shortlist.csv`, `candidates.csv`, `metrics.csv`) retained in this run directory.
 
 The session closed interrupted with the checkpoint undelivered and no new result; the Nov 19 state was confirmed but not extended.
 

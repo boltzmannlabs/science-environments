@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-015` (`task_015_il36r_igdesign_cdr_redesign`)
 - **Run ID:** `run_004_antibmpnn_legacy_9d9b882000c9`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `completed` (from [`provenance.json`](provenance.json); record kind: `scientific_execution_archive`)
 
 ## Score summary
@@ -24,6 +26,8 @@
 
 **Score justification:** diversity and geometry questions; native control named
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-015-il36r-igdesign-cdr-redesign/task.md), [benchmark definition](../../../benchmark/definitions/TASK-015/reference.md), [workflow record](../../../runs/TASK-015/run_004_antibmpnn_legacy_9d9b882000c9/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-015/run_004_antibmpnn_legacy_9d9b882000c9/logs/agent_scientist_log.md), [scientific report](scientific_report.md). Limitations: All primary stage artifacts are present in the repository.
+
 The same AntiBMPNN fixed-backbone route masked to all three heavy CDRs (H 26–33, 51–58, 97–108) would produce a distinct 40-sequence pool whose top-scored members retain native-like Fv geometry under Boltz2, to be compared with the HCDR3-only panel.
 
 The agent asked whether widening the mask to HCDR123 raises diversity (all 40 distinct versus 24 in the HCDR3-only pool) while still confining edits to the declared spans and preserving the VL, and whether the resulting three-member panel folds as close to the native as the HCDR3-only panel. The native control and the shared Boltz2 evaluation in record 5 were the comparators.
@@ -31,6 +35,8 @@ The agent asked whether widening the mask to HCDR123 raises diversity (all 40 di
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 6.5/10`)
 
 **Score justification:** same descending-NLL selection defect retained
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-015/run_004_antibmpnn_legacy_9d9b882000c9.json), [workflow record](../../../runs/TASK-015/run_004_antibmpnn_legacy_9d9b882000c9/workflow.md), [input manifest](../../../runs/TASK-015/run_004_antibmpnn_legacy_9d9b882000c9/input_manifest.json), [run code (`prep_complex_pdb.py`)](../../../runs/TASK-015/run_004_antibmpnn_legacy_9d9b882000c9/code/prep_complex_pdb.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-015/run_004_antibmpnn_legacy_9d9b882000c9/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 Identical to record 3 with the HCDR123 mask: saved complex and declared edit mask, AntiBMPNN at 40 samples, three-member panel in descending reported score order, shared Boltz2 evaluation in record 5.
 
@@ -40,6 +46,8 @@ The workflow record states the AntiBMPNN selection used descending negative log 
 
 **Score justification:** best-sample claim corrected to grounded 0.7115
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-015/run_004_antibmpnn_legacy_9d9b882000c9/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-015/run_004_antibmpnn_legacy_9d9b882000c9/logs/execution_summary.md), [run code (`prep_complex_pdb.py`)](../../../runs/TASK-015/run_004_antibmpnn_legacy_9d9b882000c9/code/prep_complex_pdb.py), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 AntiBMPNN returned 40 samples, all distinct, 40/40 native VL, zero outside-mask edits, all VH 119 aa; antibmpnn_hcdr123_top1–top3 were selected and evaluated in record 5.
 
 Record 8's audit applied one data fix to this run: the best-sample claim was corrected to the grounded value (sample 17, score 0.7115) after the earlier 0.8013/sample 29 figure was found unverified; no inference was rerun. Lineage "Independent completed generation run".
@@ -47,6 +55,8 @@ Record 8's audit applied one data fix to this run: the best-sample claim was cor
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 7.0/10`)
 
 **Score justification:** no AAR; corrected best score disclosed
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [scientific report](scientific_report.md), [provenance record](provenance.json), [shortlist](shortlist.csv), [candidates table](candidates.csv), [metrics table](metrics.csv), [benchmark comparison (`agent_scientist_vs_reference.md`)](../../../benchmark/evaluation/TASK-015/comparisons/agent_scientist_vs_reference.md). Limitations: All primary stage artifacts are present in the repository.
 
 No AAR is reported for this design run; in the record-5 Boltz2 panel antibmpnn_hcdr123_top2 reached Fv 0.4822 Å, top1 0.5507 Å and top3 0.6374 Å (the highest candidate Fv), against the native control's 0.3178 Å. The corrected best AntiBMPNN score is sample 17 at 0.7115 (lower NLL preferred).
 

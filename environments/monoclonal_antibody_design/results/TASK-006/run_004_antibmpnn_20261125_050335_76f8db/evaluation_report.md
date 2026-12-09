@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-006` (`task_006_vhh_ha_rsv_fixed_framework_design`)
 - **Run ID:** `run_004_antibmpnn_20261125_050335_76f8db`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `partial` (from [`provenance.json`](provenance.json); record kind: `native_chat_archive`)
 
 ## Score summary
@@ -25,6 +27,8 @@
 
 **Score justification:** beat parent humanness without losing energy; 3EAK control
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-006-vhh-ha-rsv-fixed-framework-design/task.md), [benchmark definition](../../../benchmark/definitions/TASK-006/reference.md), [workflow record](../../../runs/TASK-006/run_004_antibmpnn_20261125_050335_76f8db/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-006/run_004_antibmpnn_20261125_050335_76f8db/logs/agent_scientist_log.md), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 The Nov 24 sequences, once scored under matched conditions against the 3EAK parent, would show whether CDR-only AntiBMPNN designs beat the parent on humanness without losing interface energy or specificity.
 
 The session resumed from the Nov 24 checkpoint with the hypothesis that the already-generated panel could be evaluated under the predeclared selection rule without any regeneration. It treated the unmodified 3EAK scaffold as the matched control for every descriptor and required the HA and RSV campaigns to be scored separately. Specificity was defined as the PRODIGY dG difference between the on-target antigen and the decoy, with the expectation that a specific design keeps on-target dG more negative than decoy dG.
@@ -32,6 +36,8 @@ The session resumed from the Nov 24 checkpoint with the hypothesis that the alre
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 8.5/10`)
 
 **Score justification:** timestamped predeclared rule; five validated stages; review
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-006/run_004_antibmpnn_20261125_050335_76f8db.json), [workflow record](../../../runs/TASK-006/run_004_antibmpnn_20261125_050335_76f8db/workflow.md), [input manifest](../../../runs/TASK-006/run_004_antibmpnn_20261125_050335_76f8db/input_manifest.json), [run code (`inline_native_recipes/message_53017_call_0_recipe_0.py`)](../../../runs/TASK-006/run_004_antibmpnn_20261125_050335_76f8db/code/inline_native_recipes/message_53017_call_0_recipe_0.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-006/run_004_antibmpnn_20261125_050335_76f8db/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 Reused generation; planned structural rebuild by threading, PRODIGY on 53 complex pairs, OASis humanness, Aggrescan3D 2.0 aggregation, BioPhi specificity, a predeclared mean-rank shortlist, then a five-stage validated ledger with independent review.
 
@@ -41,6 +47,8 @@ The session reused the Nov 24 PPIFlow and AntiBMPNN sequences and planned no new
 
 **Score justification:** rebuild, parser fix, 37/37 passed; two review chains closed
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-006/run_004_antibmpnn_20261125_050335_76f8db/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-006/run_004_antibmpnn_20261125_050335_76f8db/logs/execution_summary.md), [run code (`inline_native_recipes/message_53017_call_0_recipe_0.py`)](../../../runs/TASK-006/run_004_antibmpnn_20261125_050335_76f8db/code/inline_native_recipes/message_53017_call_0_recipe_0.py), [result package report](REPORT.md). Limitations: underlying run `execution_status` is `partial` in `provenance.json`.
+
 Threading was invalid and rebuilt; PRODIGY first pass gave 106 scores (98 ok, 8 no_contacts), the parser was fixed and the final set was 108 (100 ok, 8 no_contacts); Aggrescan3D 2.0 failed on backbone-only inputs then passed 37/37; 58 findings were disposed; review sa-0-ea07211d accepted with notes; a second fresh review sa-0-04c409f2 closed the ledger after repair.
 
 The first threading output could not be used, so the VHH structure was rebuilt by re-threading the designed CDRs onto the fixed scaffold. PRODIGY ran on 53 complex pairs and returned 106 scores, of which 8 were flagged no_contacts; a parser fix removed the format error and the rerun produced 108 scores with 100 ok and 8 genuine no-contact results retained. OASis Identity was computed for all 37 candidates. Aggrescan3D 2.0 initially failed on all 37 backbone-only inputs and passed 37/37 after the structure fix. BioPhi supplied specificity. The shortlist took the top 5 per campaign under the predeclared rule. The ledger was repaired with native_run_id attribution so each stage pointed at the real native run; 58 findings were disposed; the first review chain (entry sa-0-01e7dabf, coordinator sa-0-b3311c3b, leaf sa-0-ea07211d) returned accept_with_notes, and a second chain (entry sa-0-04020734, coordinator sa-0-128b9216, leaf sa-0-04c409f2) disposed the evrev3 findings and the controller recorded closure.
@@ -48,6 +56,8 @@ The first threading output could not be used, so the VHH structure was rebuilt b
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 7.5/10`)
 
 **Score justification:** 37-candidate bundle evidenced; RSV specificity negative, honestly scoped
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [provenance record](provenance.json), [benchmark comparison (`agent_scientist_vs_reference.md`)](../../../benchmark/evaluation/TASK-006/comparisons/agent_scientist_vs_reference.md). Limitations: no `scientific_report.md` retained in this run directory; no structured candidate/metric CSV tables (`shortlist.csv`, `candidates.csv`, `metrics.csv`) retained in this run directory.
 
 The scored bundle holds 37 candidates with OASis Identity 0.6134 to 0.7143 for the best design, PRODIGY on-target dG unchanged or weaker than the parent, and a 10-row shortlist; no controlled base-versus-specialist comparison or published win was recorded.
 

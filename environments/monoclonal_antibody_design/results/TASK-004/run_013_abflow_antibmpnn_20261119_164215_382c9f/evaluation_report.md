@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-004` (`task_004_lcat_reference_fab_cdrh3_reconstruction`)
 - **Run ID:** `run_013_abflow_antibmpnn_20261119_164215_382c9f`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `partial` (from [`provenance.json`](provenance.json); record kind: `native_chat_archive`)
 
 ## Score summary
@@ -25,11 +27,15 @@
 
 **Score justification:** Six-lane portfolio hypothesis, frozen assignment, aggregate comparator
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-004-lcat-reference-fab-cdrh3-reconstruction/task.md), [benchmark definition](../../../benchmark/definitions/TASK-004/reference.md), [workflow record](../../../runs/TASK-004/run_013_abflow_antibmpnn_20261119_164215_382c9f/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-004/run_013_abflow_antibmpnn_20261119_164215_382c9f/logs/agent_scientist_log.md), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 The specialist screening asked which of six reviewed generation lanes could reconstruct the 5BV7 CDR-H3 from a coordinates-removed mask and how their sequence recoveries compared under one frozen assignment.
 
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 8.5/10`)
 
 **Score justification:** Three-phase hierarchy; explicit exclusions with rationales
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-004/run_013_abflow_antibmpnn_20261119_164215_382c9f.json), [workflow record](../../../runs/TASK-004/run_013_abflow_antibmpnn_20261119_164215_382c9f/workflow.md), [input manifest](../../../runs/TASK-004/run_013_abflow_antibmpnn_20261119_164215_382c9f/input_manifest.json), [run code (`inline_native_recipes/message_28962_call_0_recipe_0.py`)](../../../runs/TASK-004/run_013_abflow_antibmpnn_20261119_164215_382c9f/code/inline_native_recipes/message_28962_call_0_recipe_0.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-004/run_013_abflow_antibmpnn_20261119_164215_382c9f/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 The plan was three phases under the hierarchy: research and ranking, generation with freeze-before-evaluate, then evaluation and bundle, with PXDesign excluded and wf5 gated.
 
@@ -39,6 +45,8 @@ Phase 1 (specialist sa-0-ef84ac13 with children sa-0-acfe4cbd, sa-1-e0620542, sa
 
 **Score justification:** Three of six lanes ran; wf4 blocked; metrics reimplemented
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-004/run_013_abflow_antibmpnn_20261119_164215_382c9f/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-004/run_013_abflow_antibmpnn_20261119_164215_382c9f/logs/execution_summary.md), [run code (`inline_native_recipes/message_28962_call_0_recipe_0.py`)](../../../runs/TASK-004/run_013_abflow_antibmpnn_20261119_164215_382c9f/code/inline_native_recipes/message_28962_call_0_recipe_0.py), [result package report](REPORT.md). Limitations: underlying run `execution_status` is `partial` in `provenance.json`.
+
 Three of six lanes executed (wf1 AbFlow 34 raw/5 unique AAR 0.5263, wf2 DiffAb 16 raw AAR 0.2928, wf3 AntiBMPNN 8 sequences AAR 0.2566), wf4 was blocked pre-submission by 6 frozen-contract refusals, and the bundle closed at 116 FASTA records and 58 shortlisted.
 
 The masked input passed a 10/10 gate (coordinates removed for the 19-residue H3, chain mapping C/B/A and L4F/N5D verified). wf1 AbFlow gave 34 raw and 5 unique with AAR 0.5263, CAAR 0.2857, RMSD 2.65/2.00 A, TM 0.947 and lDDT-win 0.538, DockQ null from a driver gap; wf2 DiffAb gave 16 raw with AAR 0.2928, CAAR 0.1250, RMSD 4.13/2.79 A, lDDT-win 0.664 and DockQ 0.0002; wf3 AntiBMPNN gave 8 sequences with AAR 0.2566 and CAAR 0.0536 and no structure metrics (no adapter, not fabricated). wf4 agcdr_diff never ran: the delegate runtime refused 6 attempts to freeze tool_arguments and max_submissions onto the assignment ('This assignment already has a frozen contract'), all pre-run with 0 submissions, 0 uploads and 0 charges. TM, lDDT and DockQ were declared reimplementations because USalign and pip-dockq were absent; the bundle held 195 files (about 30 MB) and MAIN verified its hashes.
@@ -46,6 +54,8 @@ The masked input passed a 10/10 gate (coordinates removed for the 19-residue H3,
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 6.0/10`)
 
 **Score justification:** Lane outcomes evidenced; five of ten review findings unresolved
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [provenance record](provenance.json), [benchmark comparison (`agent_scientist_vs_reference.md`)](../../../benchmark/evaluation/TASK-004/comparisons/agent_scientist_vs_reference.md). Limitations: no `scientific_report.md` retained in this run directory; no structured candidate/metric CSV tables (`shortlist.csv`, `candidates.csv`, `metrics.csv`) retained in this run directory.
 
 The screening completed with 3 of 6 lanes executed, 116 FASTA records and 58 shortlisted candidates, AbFlow leading at AAR 0.5263, and the wf4 blocker, wf1 DockQ null and the RMSD definition discrepancy left open.
 

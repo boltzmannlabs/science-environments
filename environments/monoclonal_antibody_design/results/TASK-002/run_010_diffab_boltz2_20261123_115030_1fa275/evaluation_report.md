@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-002` (`task_002_pdl1_epitope_targeted_scfv_design`)
 - **Run ID:** `run_010_diffab_boltz2_20261123_115030_1fa275`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `partial` (from [`provenance.json`](provenance.json); record kind: `native_chat_archive`)
 
 ## Score summary
@@ -25,6 +27,8 @@
 
 **Score justification:** codesign gain plus review-survival question; controls named
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-002-pdl1-epitope-targeted-scfv-design/task.md), [benchmark definition](../../../benchmark/definitions/TASK-002/reference.md), [workflow record](../../../runs/TASK-002/run_010_diffab_boltz2_20261123_115030_1fa275/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-002/run_010_diffab_boltz2_20261123_115030_1fa275/logs/agent_scientist_log.md), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 The specialist campaign asked whether a frozen DiffAb all-CDR codesign chain on the placed PD-L1 complex could out-score the parent control and survive an independent evidence review.
 
 The campaign's hypothesis matched run_004: that DiffAb codesign_multicdrs on the run_003 placed complex (5X8M durvalumab pose donor, antigen CA RMSD 0.559) would yield scFv candidates with higher Boltz2 ipTM and fuller engagement of the five PD-L1 hotspots (A37, A39, A41, A96, A98) than the unmodified parent (control) and the earlier AgCDR route (0.8383). The target was the PD-L1 V-like domain (115 aa) with the chain-B VHH-like seed excluded and H5 coordinates (35TL) evaluation-only; the deliverable was the pdl1_results bundle with five required files plus the run_004 environment package.
@@ -32,6 +36,8 @@ The campaign's hypothesis matched run_004: that DiffAb codesign_multicdrs on the
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 9.0/10`)
 
 **Score justification:** frozen stage plan, findings dispositioned, review chain defined
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-002/run_010_diffab_boltz2_20261123_115030_1fa275.json), [workflow record](../../../runs/TASK-002/run_010_diffab_boltz2_20261123_115030_1fa275/workflow.md), [input manifest](../../../runs/TASK-002/run_010_diffab_boltz2_20261123_115030_1fa275/input_manifest.json), [run code (`continuation_20261120/pa_interface_analysis.py`)](../../../runs/TASK-002/run_010_diffab_boltz2_20261123_115030_1fa275/code/continuation_20261120/pa_interface_analysis.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-002/run_010_diffab_boltz2_20261123_115030_1fa275/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 MAIN froze a nine-stage plan (sha 4545ac41) with conditional WF-1 over WF-2 and WF-3, dispatched five research roles, and later ran a closure review through antibody-specialist-v2.
 
@@ -41,6 +47,8 @@ The stage plan was S00 frozen-input verification, S01 DiffAb generation, S02 ext
 
 **Score justification:** multiple defects corrected and disclosed; log restored from bytes
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-002/run_010_diffab_boltz2_20261123_115030_1fa275/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-002/run_010_diffab_boltz2_20261123_115030_1fa275/logs/execution_summary.md), [run code (`continuation_20261120/pa_interface_analysis.py`)](../../../runs/TASK-002/run_010_diffab_boltz2_20261123_115030_1fa275/code/continuation_20261120/pa_interface_analysis.py), [result package report](REPORT.md). Limitations: underlying run `execution_status` is `partial` in `provenance.json`.
+
 Local DiffAb ran 16 samples after hosted upload approval failed; the first assembly failed 0/16 on a trimmed VL K107, was repaired, and Boltz2 scored 16/16 plus the parent before closure needed two repair rounds.
 
 Hosted agcdr_diff, AntiBMPNN and Boltz2 were blocked (boltzmann_upload approval_required, two clarify timeouts), so local DiffAb ran through the ledger scheduler under the shared GPU lock after two driver fixes; S01R3 exited 0 in 37 s with 16 complexes. DiffAb trimmed VL position 107, so the first assembly failed 0/16; S02R3 restored protected positions and S03 passed 16/16, and Boltz2 scored all candidates plus the parent. Closure required a continuation (W-C and P-C pilots) whose post-review erratum corrected 30 regenerated ipsae companion files (18/18 value-identical), two invalid-length digests in stage_manifest_CONT.json, the transcription of 0.389942 for the best W-C ipsae (artifact-backed value 0.279497, negative P-C result robust) and a stale deliverable-hash line. During a later rebuild MAIN mistakenly let the ledger relaunch the frozen DiffAb command once, overwriting diffab_run.log; the original bytes were restored from the Nov 23 log, the copy preserved as OVERWRITTEN_BY_RERUN and the incident disclosed.
@@ -48,6 +56,8 @@ Hosted agcdr_diff, AntiBMPNN and Boltz2 were blocked (boltzmann_upload approval_
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 8.5/10`)
 
 **Score justification:** accept_with_notes, zero blockers; deliverables byte-identical
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [provenance record](provenance.json), [benchmark comparison (`agent_scientist_vs_reference.md`)](../../../benchmark/evaluation/TASK-002/comparisons/agent_scientist_vs_reference.md). Limitations: no `scientific_report.md` retained in this run directory; no structured candidate/metric CSV tables (`shortlist.csv`, `candidates.csv`, `metrics.csv`) retained in this run directory.
 
 The chain delivered t002r4_diffab_11 at ipTM 0.8796 against a parent control of 0.6644, passed both closure gates with an accept_with_notes review, and left WF-2 blocked and the P-C pilot negative.
 

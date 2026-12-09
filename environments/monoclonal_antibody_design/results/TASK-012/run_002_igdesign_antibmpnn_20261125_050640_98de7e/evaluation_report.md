@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-012` (`task_012_acvr2b_igdesign_cdr_redesign`)
 - **Run ID:** `run_002_igdesign_antibmpnn_20261125_050640_98de7e`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `completed` (from [`provenance.json`](provenance.json); record kind: `scientific_execution_archive`)
 
 ## Score summary
@@ -25,6 +27,8 @@
 
 **Score justification:** qualified matched-reference gain without establishing a benchmark win
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-012-acvr2b-igdesign-cdr-redesign/task.md), [benchmark definition](../../../benchmark/definitions/TASK-012/reference.md), [workflow record](../../../runs/TASK-012/run_002_igdesign_antibmpnn_20261125_050640_98de7e/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-012/run_002_igdesign_antibmpnn_20261125_050640_98de7e/logs/agent_scientist_log.md), [scientific report](scientific_report.md). Limitations: All primary stage artifacts are present in the repository.
+
 The completed four-cell computation, once its 57 research findings were dispositioned and an independent review consumed, would support a qualified matched-reference gain for one candidate without establishing a benchmark win.
 
 The package treats `IgDesign_hcdr3_only_002` (HCDR3 ARGGDFDY) as the candidate of interest: its Boltz2 Fv scRMSD over three replicates was expected to sit below the native control's 0.2644 Å by a margin that the replicate spread might or might not support. The control was the unmodified Bimagrumab Fv in the identical Fv-only Boltz2 lane. The scientific state carried in was `completed_with_reported_limitations`; no sequence generation, model inference or platform job was to be repeated during packaging.
@@ -32,6 +36,8 @@ The package treats `IgDesign_hcdr3_only_002` (HCDR3 ARGGDFDY) as the candidate o
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 9.0/10`)
 
 **Score justification:** reuse frozen bundle by hash; hashed 12-file review manifest
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-012/run_002_igdesign_antibmpnn_20261125_050640_98de7e.json), [workflow record](../../../runs/TASK-012/run_002_igdesign_antibmpnn_20261125_050640_98de7e/workflow.md), [input manifest](../../../runs/TASK-012/run_002_igdesign_antibmpnn_20261125_050640_98de7e/input_manifest.json), [run code (`original/code/aar_v2.py`)](../../../runs/TASK-012/run_002_igdesign_antibmpnn_20261125_050640_98de7e/code/original/code/aar_v2.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-012/run_002_igdesign_antibmpnn_20261125_050640_98de7e/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 Reuse the frozen v2 bundle by hash, disposition every ledger finding, run the final result review through the named hierarchy, and record any traceability concern as an additive addendum rather than a rebaseline.
 
@@ -41,6 +47,8 @@ The stage table shows EVAL_cells, REPORT_bundle, SN0, SN1, SN2, SN3 and STRUCT_b
 
 **Score justification:** 57 findings resolved; concerns closed in additive addendum
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-012/run_002_igdesign_antibmpnn_20261125_050640_98de7e/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-012/run_002_igdesign_antibmpnn_20261125_050640_98de7e/logs/execution_summary.md), [run code (`original/code/aar_v2.py`)](../../../runs/TASK-012/run_002_igdesign_antibmpnn_20261125_050640_98de7e/code/original/code/aar_v2.py), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 The Nov 25 session resolved 57 findings (54 `incorporated`, 3 `conflict_resolved`), obtained an `accept_with_notes` review with 5 passes and 3 traceability concerns, and closed them in `REVIEW_ADDENDUM_v1.md` without altering any validated file.
 
 The three conflicts resolved were the KD-unit conflict, AntiBMPNN mask semantics and the IgDesign env-import gap. The reviewer (`sa-0-c601af7b`, via `sa-0-d102da6b` and `sa-0-dc6dcf69`) passed CHK1, CHK3, CHK4, CHK6 and CHK7 and raised CHK2, CHK5 and CHK8: the AntiBMPNN scRMSD keys used per-cell indices (`_048/_049/_050`, `_085/_086/_087`) while the candidate library used global IDs (`_136.._138`, `_173.._175`), a +88 offset confirmed by exact HCDR3 sequence identity; and report sections 5/6 named the canonical `shortlist.csv`/`benchmark_comparison.csv` while the hash manifest covered the lean `_v2` files, both pairs holding the same ranked set. The addendum tabulated the crosswalk (AntiBMPNN_hcdr3_only_048 = _136 ARGGVMDY 0.290 ± 0.0413 Å, through hcdr123_087 = _175 ARGGVMDY 0.2863 ± 0.0186 Å). The ledger returned `check-complete: complete=true` with no open reasons, `STATE.md` was written, and later monitor re-fires were answered from `monitor/COMPLETE_STATUS.json` without work.
@@ -48,6 +56,8 @@ The three conflicts resolved were the KD-unit conflict, AntiBMPNN mask semantics
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 8.5/10`)
 
 **Score justification:** numeric gain flagged with overlapping uncertainty; no benchmark win
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [scientific report](scientific_report.md), [provenance record](provenance.json), [shortlist](shortlist.csv), [candidates table](candidates.csv), [metrics table](metrics.csv), [benchmark comparison (`agent_scientist_vs_reference.md`)](../../../benchmark/evaluation/TASK-012/comparisons/agent_scientist_vs_reference.md). Limitations: All primary stage artifacts are present in the repository.
 
 The matched reference finding records baseline 0.26442741144048804 Å → candidate 0.231 Å for `IgDesign_hcdr3_only_002`, flagged as a numeric gain with overlapping uncertainty and not a benchmark win.
 

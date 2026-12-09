@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-011` (`task_011_il17a_igdesign_cdr_redesign`)
 - **Run ID:** `run_002_abb2_20261124_111938_b27932`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `partial` (from [`provenance.json`](provenance.json); record kind: `scientific_execution_archive`)
 
 ## Score summary
@@ -25,6 +27,8 @@
 
 **Score justification:** identity-label and frozen matched-predictor control hypotheses stated
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-011-il17a-igdesign-cdr-redesign/task.md), [benchmark definition](../../../benchmark/definitions/TASK-011/reference.md), [workflow record](../../../runs/TASK-011/run_002_abb2_20261124_111938_b27932/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-011/run_002_abb2_20261124_111938_b27932/logs/agent_scientist_log.md), [scientific report](scientific_report.md). Limitations: All primary stage artifacts are present in the repository.
+
 The "IL17A" label on the released benchmark system would not survive a primary-source identity check, and a predictor-matched native control could be recomputed under a frozen protocol without touching the blocked IL-17A arm.
 
 The recovery (ledger `benchmark_recovery_20261126T050919Z`, authorized 2026-11-26T05:09:19Z against issue report BM11-01/02/03) started from the observation that the IgDesign preprint's own Table 2 maps the "IL17A"/Afasevikumab system to PDB 6PPG with antigen chain G, which is deposited Interleukin-17F. The hypothesis was threefold: the CSV label is an assay label rather than structural antigen verification (BM11-01/02); the released ABB2/ABB3/ABB3-LM/ESMFold scRMSD rows are source-reported context that cannot be pooled with executed values (BM11-03); and an ABodyBuilder2 (ImmuneBuilder 1.2) native control, run in the same predictor family as the released ABB2 row under a protocol frozen before outcomes were inspected, would land on the expected ABB2 scale and so validate a matched comparison. The control was the native VH/VL (123/108 aa) predicted antigen-free from 6PPG geometry.
@@ -32,6 +36,8 @@ The recovery (ledger `benchmark_recovery_20261126T050919Z`, authorized 2026-11-2
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 9.0/10`)
 
 **Score justification:** protocol frozen before outcomes; fail-closed IL-17A arm rule
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-011/run_002_abb2_20261124_111938_b27932.json), [workflow record](../../../runs/TASK-011/run_002_abb2_20261124_111938_b27932/workflow.md), [input manifest](../../../runs/TASK-011/run_002_abb2_20261124_111938_b27932/input_manifest.json), [run code (`original/code/compute_matched_scrmsd.py`)](../../../runs/TASK-011/run_002_abb2_20261124_111938_b27932/code/original/code/compute_matched_scrmsd.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-011/run_002_abb2_20261124_111938_b27932/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 Four versioned workflows under a fresh recovery ledger, a strict identity gate first, and a fail-closed rule for the exact IL-17A arm.
 
@@ -41,6 +47,8 @@ The plan had four arms: WF-A1 scope erratum and benchmark-source reconciliation,
 
 **Score justification:** HTTP controls; defects fixed on synthetic data before measurement
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-011/run_002_abb2_20261124_111938_b27932/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-011/run_002_abb2_20261124_111938_b27932/logs/execution_summary.md), [run code (`original/code/compute_matched_scrmsd.py`)](../../../runs/TASK-011/run_002_abb2_20261124_111938_b27932/code/original/code/compute_matched_scrmsd.py), [result package report](REPORT.md). Limitations: underlying run `execution_status` is `partial` in `provenance.json`.
+
 Identity gate, reconciliation and erratum completed; two ABodyBuilder2 implementation defects were fixed before the measurement was accepted; the exact IL-17A arm was closed fail-closed without any design or evaluation.
 
 The identity gate (ANTIGEN.001–008, all `supported`) found that all 179 CSV rows carry Target='IL17A' as an assay label with no PDB ID, chain or antigen sequence, that 6PPG chains F/G are IL-17F (UniProt Q96PD4), that IL-17A complexes exist only with other antibodies (2VXS, 8DY5, 8DY1, 9SFX, 7WKX, 9SG0, 8B7W, 7Z2M), and that Thera-SAbDab's 'IL17A' annotation conflicts with the PDB title. Reconciliation v2 re-ran every RCSB query with HTTP status capture: 'afasevikumab' and 'IL17A AND afasevikumab' returned 204 with an empty JSON-typed body, validated by a nonsense-string negative control (204) and an 'interleukin' positive control (200, total_count=16918), so the earlier rate-limit uncertainty was resolved to confirmed negative. The transcription check found 20/20 released values matching the hashed CSV at four decimals. ABodyBuilder2 (Zenodo 7258553 weights, torch 2.10.0+cu128, 24,116 MiB VRAM and 13,672 MiB RAM free at qualification) predicted the native VH/VL; an IMGT insertion-code residue-ID lookup was fixed by sequential-index alignment and an inverted Kabsch rotation was fixed to U@Vt and verified on synthetic data before the measurement was accepted. The ledger shows `S_matched_scrmsd_v1` and `_v2` blocked and `_v3` completed, with `S_predictor_qualify_v1` superseded by `S_package_v2`.
@@ -48,6 +56,8 @@ The identity gate (ANTIGEN.001–008, all `supported`) found that all 179 CSV ro
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 7.0/10`)
 
 **Score justification:** reviewer warned objective remains blocked, not scientific completion
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [scientific report](scientific_report.md), [provenance record](provenance.json), [shortlist](shortlist.csv), [candidates table](candidates.csv), [metrics table](metrics.csv), [benchmark comparison (`specialist_vs_reference.md`)](../../../benchmark/evaluation/TASK-011/comparisons/specialist_vs_reference.md). Limitations: All primary stage artifacts are present in the repository.
 
 The executed ABB2 native control (Fv 0.6553 Å) sat on the ABB2 scale; the exact IL-17A objective stayed blocked and no candidate was re-scored or newly generated.
 

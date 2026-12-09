@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-003` (`task_003_pd1_framework_guided_cdr_design`)
 - **Run ID:** `run_004_diffab_igdesign_20261123_115029_42680d`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `completed` (from [`provenance.json`](provenance.json); record kind: `scientific_execution_archive`)
 
 ## Score summary
@@ -24,6 +26,8 @@
 
 **Score justification:** Pre-registered deliverable, matched comparators, pre-decided ipTM and overlap metrics
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-003-pd1-framework-guided-cdr-design/task.md), [benchmark definition](../../../benchmark/definitions/TASK-003/reference.md), [workflow record](../../../runs/TASK-003/run_004_diffab_igdesign_20261123_115029_42680d/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-003/run_004_diffab_igdesign_20261123_115029_42680d/logs/agent_scientist_log.md), [scientific report](scientific_report.md). Limitations: All primary stage artifacts are present in the repository.
+
 DiffAb structure-plus-sequence codesign or IgDesign antigen-conditioned LM redesign was expected to give better PD-1 CDR-H3/L3 candidates on the frozen humanized framework under a matched evaluation.
 
 The hypothesis was that two mechanistically distinct generators, DiffAb codesign_multicdrs (SE(3) diffusion of structure and sequence) and IgDesign ESM-2 3B LMDesign (antigen-conditioned language-model redesign), run on the identical byte-protected IGHV3-23*01+IGHJ4*02/IGKV1-5*01+IGKJ1*01 framework in complex with PD-1 ECD Q15116 mature 25-150 (UniProt-canonical C93), would differ in Protenix-predicted ipTM and overlap with the 26-residue 4ZQK PD-L1 footprint. The matched comparators were the published H965 design and the D12 (8AS0) sequence scored in the same stack; the expected deliverable was a pre-registered shortlist, metrics, benchmark comparison and a two-predictor concordance record.
@@ -31,6 +35,8 @@ The hypothesis was that two mechanistically distinct generators, DiffAb codesign
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 9.0/10`)
 
 **Score justification:** Frozen deterministic selection with timestamp, input hashes, review hierarchy
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-003/run_004_diffab_igdesign_20261123_115029_42680d.json), [workflow record](../../../runs/TASK-003/run_004_diffab_igdesign_20261123_115029_42680d/workflow.md), [input manifest](../../../runs/TASK-003/run_004_diffab_igdesign_20261123_115029_42680d/input_manifest.json), [run code (`anarci_calls.py`)](../../../runs/TASK-003/run_004_diffab_igdesign_20261123_115029_42680d/code/anarci_calls.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-003/run_004_diffab_igdesign_20261123_115029_42680d/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 The workflow was a two-arm matched stack: sequence gates, Protenix screening, frozen selection, Protenix refinement and a Boltz-2 concordance check.
 
@@ -40,6 +46,8 @@ Arm A ran DiffAb codesign_multicdrs.pt on CDR-H3 plus CDR-L3 with seed 20261123 
 
 **Score justification:** Gates, screening, refinement, review ran; back-filled receipt disclosures
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-003/run_004_diffab_igdesign_20261123_115029_42680d/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-003/run_004_diffab_igdesign_20261123_115029_42680d/logs/execution_summary.md), [run code (`anarci_calls.py`)](../../../runs/TASK-003/run_004_diffab_igdesign_20261123_115029_42680d/code/anarci_calls.py), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 DiffAb and IgDesign produced 62 unique candidates, 55 passed the gates with 7 DiffAb N-glycosylation failures, and 48 records were evaluated with 33/46 candidates above the matched H965 ipTM.
 
 Generation gave 32 DiffAb and 32 IgDesign raw samples, 62 unique paired candidates with framework byte-exact on 64/64 records; the gate passed 55 and failed 7, all DiffAb designs carrying an N-glycosylation NX(S/T) motif in a CDR. The evaluated pool was 48 records (46 candidates by lane-balanced cap plus H965 and D12). Screening medians were DiffAb ipTM 0.6357 (range 0.5684-0.8073, n=21) and IgDesign 0.7046 (0.6523-0.8221, n=25); epitope-overlap medians 0.1154 and 0.1923; CDR-H3/L3 pLDDT medians 85.11 and 81.63. H965 scored 0.6501 ipTM, 0.0769 overlap, 90.25 CDR pLDDT and Boltz-2 0.7502; D12 scored 0.6154, 0.0385, 86.62 and 0.8512. 33/46 candidates exceeded H965 ipTM and 43/46 exceeded D12. The strict-cap shortlist held 8 members (4 per arm) led by W2_006 at 0.8221; refinement ran 10/10 x 15 poses with 7/8 above H965 best-of-15 (w3_diffab_010 at 0.6500 below, corrected per review). Process disclosures included back-filled receipts for direct MAIN launches, the S1 invalidate-to-v2 chain after the frozen E5 collector annotated the shortlist, and the E5 reporting-count fix.
@@ -47,6 +55,8 @@ Generation gave 32 DiffAb and 32 IgDesign raw samples, 62 unique paired candidat
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 8.5/10`)
 
 **Score justification:** Review accept_with_notes, 27 findings resolved; discordance preserved not averaged
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [scientific report](scientific_report.md), [provenance record](provenance.json), [shortlist](shortlist.csv), [candidates table](candidates.csv), [metrics table](metrics.csv), [benchmark comparison (`agent_scientist_vs_reference.md`)](../../../benchmark/evaluation/TASK-003/comparisons/agent_scientist_vs_reference.md). Limitations: All primary stage artifacts are present in the repository.
 
 IgDesign led DiffAb on median ipTM (0.7046 vs 0.6357), 33/46 candidates exceeded the matched H965 (0.6501), and Boltz-2 concordance was discordant at 12/28 global and 14/28 pair sign agreement.
 

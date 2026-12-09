@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-017` (`task_017_tnfrsf9_igdesign_cdr_redesign`)
 - **Run ID:** `run_001_igdesign_20261128_052008_e63d41`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `completed` (from [`provenance.json`](provenance.json); record kind: `scientific_execution_archive`)
 
 ## Score summary
@@ -25,6 +27,8 @@
 
 **Score justification:** native control folded under same protocol; 'at least as well'
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-017-tnfrsf9-igdesign-cdr-redesign/task.md), [benchmark definition](../../../benchmark/definitions/TASK-017/reference.md), [workflow record](../../../runs/TASK-017/run_001_igdesign_20261128_052008_e63d41/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-017/run_001_igdesign_20261128_052008_e63d41/logs/agent_scientist_log.md), [scientific report](scientific_report.md). Limitations: All primary stage artifacts are present in the repository.
+
 Utomilumab HCDR variants sampled by IgDesign on the 6MI2 crystal Fv, folded with a template-free AF2-multimer protocol, could reach HCDR3/HCDR123 geometry as close to the 6MI2 crystal as the identically folded native control.
 
 The specialist session (`antibody-specialist-v2` root `sa-0-16b9d074`, original execution `run_001_subagent_20261128T051639Z`) tested whether masked native reconstruction of Utomilumab heavy CDRs conditioned on the 6MI2 4-1BB complex (chains A heavy, B light, C antigen) would produce HCDR3-only and HCDR123 variants whose antigen-free paired Fv, predicted by ColabFold AF2-multimer v3 without templates, superposes onto the 6MI2 crystal Fv at least as well as the native sequence folded under the same protocol. Because ABB2, ABB3, ABB3-LM and ESMFold are internal AbSci predictors not available in the Boltzmann catalog, the released positive-control rows were carried as transcribed context only, and the comparison was framed as within-fold-set against the native control.
@@ -32,6 +36,8 @@ The specialist session (`antibody-specialist-v2` root `sa-0-16b9d074`, original 
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 9.0/10`)
 
 **Score justification:** frozen manifest, declared 1-shot/best-of-100 definitions, five-file bundle, hashes
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-017/run_001_igdesign_20261128_052008_e63d41.json), [workflow record](../../../runs/TASK-017/run_001_igdesign_20261128_052008_e63d41/workflow.md), [input manifest](../../../runs/TASK-017/run_001_igdesign_20261128_052008_e63d41/input_manifest.json), [run code (`original/code/build_bundle.py`)](../../../runs/TASK-017/run_001_igdesign_20261128_052008_e63d41/code/original/code/build_bundle.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-017/run_001_igdesign_20261128_052008_e63d41/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 A wf_hcdr3_only/wf_hcdr123 staged chain (PREP → GEN_HCDR3 / GEN_HCDR123 → EVAL_AAR → BUNDLE) with the structural track registered separately, and a frozen stage manifest recording sampling, masks and the declared 1-shot and best-of-100 definitions.
 
@@ -41,6 +47,8 @@ Both scopes were fixed at 10 decoding orders × 10 ProteinMPNN × 1 LM = 100 sam
 
 **Score justification:** blocked stages rerun manually; mislabelled job relabelled; hcdr123 rank1 UNAVAILABLE
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-017/run_001_igdesign_20261128_052008_e63d41/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-017/run_001_igdesign_20261128_052008_e63d41/logs/execution_summary.md), [run code (`original/code/build_bundle.py`)](../../../runs/TASK-017/run_001_igdesign_20261128_052008_e63d41/code/original/code/build_bundle.py), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 Three kinds of stage friction were recorded. GEN_HCDR3 and GEN_HCDR123 were blocked in the scheduler because it lacked an explicit `gpu_mb`, so the outputs were produced through a MAIN-approved local tool under the shared lock and re-registered as `GEN_HCDR3_manual` and `GEN_HCDR123_manual` (both completed). EVAL_AAR failed with return code 1 under the base interpreter and was re-run as `EVAL_AAR_manual`. Four BUNDLE attempts stayed blocked while structural attribution was corrected; `BUNDLE_final_docs` completed.
 
 Generation produced 200 samples (100 per scope) giving 34 distinct HCDR3-only and 90 distinct HCDR123 CDR triples. Eleven AF2-multimer jobs were submitted for the native Fv plus the top candidates; one job was submitted with the hcdr3_only_rank3 sequence instead of hcdr123_rank1, and it was relabelled `hcdr3_only_rank3_replicate` from its actual folded sequence identity and reported as a genuine replicate, leaving hcdr123 rank1 as UNAVAILABLE. Every model was sequence-verified against the submitted design. The runner-compatibility amendment was recorded in `research/runner_compatibility_amendment.md` with no scientific setting changed, and a post-validation `monoclonal-evidence-reviewer-v2` review was renewed before closure.
@@ -48,6 +56,8 @@ Generation produced 200 samples (100 per scope) giving 34 distinct HCDR3-only an
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 8.0/10`)
 
 **Score justification:** candidates closer than native own-protocol; comparability and affinity limits stated
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [scientific report](scientific_report.md), [provenance record](provenance.json), [shortlist](shortlist.csv), [candidates table](candidates.csv), [metrics table](metrics.csv), [benchmark comparison (`specialist_vs_reference.md`)](../../../benchmark/evaluation/TASK-017/comparisons/specialist_vs_reference.md). Limitations: All primary stage artifacts are present in the repository.
 
 HCDR3-only AAR 0.889 for both 1-shot and best-of-100 (ARGEGIFDY, 8/9); HCDR123 1-shot 0.840 (HCDR1 0.750, HCDR2 1.000, HCDR3 0.778) and best-of-100 per-CDR maxima 0.875/1.000/0.889. HCDR2 was recovered exactly in all 100 samples; HCDR3 never, with a consistent E-for-Y substitution at position 4.
 

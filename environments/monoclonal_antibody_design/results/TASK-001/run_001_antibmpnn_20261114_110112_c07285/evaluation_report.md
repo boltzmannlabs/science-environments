@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-001` (`task_001_her2_trastuzumab_interaction_optimization`)
 - **Run ID:** `run_001_antibmpnn_20261114_110112_c07285`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `completed` (from [`provenance.json`](provenance.json); record kind: `scientific_execution_archive`)
 
 ## Score summary
@@ -25,6 +27,8 @@
 
 **Score justification:** unmodified 1N8Z control named; no pre-decided metrics
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-001-her2-trastuzumab-interaction-optimization/task.md), [benchmark definition](../../../benchmark/definitions/TASK-001/reference.md), [workflow record](../../../runs/TASK-001/run_001_antibmpnn_20261114_110112_c07285/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-001/run_001_antibmpnn_20261114_110112_c07285/logs/agent_scientist_log.md), [scientific report](scientific_report.md). Limitations: All primary stage artifacts are present in the repository.
+
 Could constrained changes improve the predicted interaction and preserve the reference binding region?
 
 The agent treated the unmodified 1N8Z trastuzumab–HER2 complex as its control. It expected that edits confined to the binding loops could improve predicted interaction while preserving the paired framework and the original binding region.
@@ -32,6 +36,8 @@ The agent treated the unmodified 1N8Z trastuzumab–HER2 complex as its control.
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 7.5/10`)
 
 **Score justification:** matched Boltz2/Prodigy route with checks; no frozen rank rule
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-001/run_001_antibmpnn_20261114_110112_c07285.json), [workflow record](../../../runs/TASK-001/run_001_antibmpnn_20261114_110112_c07285/workflow.md), [input manifest](../../../runs/TASK-001/run_001_antibmpnn_20261114_110112_c07285/input_manifest.json), [run code (`stage0_fetch_verify.py`)](../../../runs/TASK-001/run_001_antibmpnn_20261114_110112_c07285/code/stage0_fetch_verify.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-001/run_001_antibmpnn_20261114_110112_c07285/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 AntiBMPNN fixed-backbone route with matched Boltz2/Prodigy evaluation; AgCDR and IgDesign recorded as non-executed alternatives.
 
@@ -41,6 +47,8 @@ The agent selected AntiBMPNN for the fixed-backbone route. It planned sequence c
 
 **Score justification:** four failed attempts corrected; structures, metrics, shortlist saved
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-001/run_001_antibmpnn_20261114_110112_c07285/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-001/run_001_antibmpnn_20261114_110112_c07285/logs/execution_summary.md), [run code (`stage0_fetch_verify.py`)](../../../runs/TASK-001/run_001_antibmpnn_20261114_110112_c07285/code/stage0_fetch_verify.py), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 Four AntiBMPNN attempts failed on residue numbering before the fifth produced 40 samples; eight unique candidates plus the reference were evaluated under matched Boltz2/Prodigy settings.
 
 The first four AntiBMPNN attempts failed on residue numbering. The corrected input produced 40 samples, with 38 unique candidates after sequence checks and deduplication. Eight candidates went through matched evaluation alongside unmodified trastuzumab. Boltz2 returned separate heavy-chain and light-chain complexes. After correcting the archive format for PRODIGY, the agent saved the structures, metrics, shortlist and report.
@@ -48,6 +56,8 @@ The first four AntiBMPNN attempts failed on residue numbering. The corrected inp
 ## 4. Outcome — Rejected (`classification: 0`, `regression: 5.0/10`)
 
 **Score justification:** retention unverified; shortlist order contradicts stated mean-energy rule
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [scientific report](scientific_report.md), [provenance record](provenance.json), [shortlist](shortlist.csv), [candidates table](candidates.csv), [metrics table](metrics.csv), [benchmark comparison (`agent_scientist_vs_reference.md`)](../../../benchmark/evaluation/TASK-001/comparisons/agent_scientist_vs_reference.md). Limitations: All primary stage artifacts are present in the repository.
 
 Every evaluated candidate beat the reference on light-chain interface confidence, but contact overlap stayed at 0–6.2% and only 8 of 38 variants were evaluated.
 

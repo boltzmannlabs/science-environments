@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-022` (`task_022_abbind_antibody_binding_ddg_prediction`)
 - **Run ID:** `run_001_foldx_discovery_studio_20261129_110313_ec9fc3`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `completed` (from [`provenance.json`](provenance.json); record kind: `scientific_execution_archive`)
 
 ## Score summary
@@ -25,6 +27,8 @@
 
 **Score justification:** pre-registered endpoints incl. strict-AUC transfer; archived route stated
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-022-abbind-antibody-binding-ddg-prediction/task.md), [benchmark definition](../../../benchmark/definitions/TASK-022/reference.md), [workflow record](../../../runs/TASK-022/run_001_foldx_discovery_studio_20261129_110313_ec9fc3/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-022/run_001_foldx_discovery_studio_20261129_110313_ec9fc3/logs/agent_scientist_log.md), [scientific report](scientific_report.md). Limitations: All primary stage artifacts are present in the repository.
+
 Would the AB-Bind repository's published predictor scores for the 38 trastuzumab–HER2 1N8Z variants correlate with the measured ΔΔG values on that subset, and would a strict |ΔΔG| > 1 kcal/mol classification transfer from the paper?
 
 The specialist asked whether the FoldX, STATIUM, Rosetta and Discovery Studio scores archived with AB-Bind (sarahsirin/AB-Bind-Database at `f5af13df…`) reproduce experimental binding energy changes across the exact `#PDB = 1N8Z` records when joined to the experimental table with the sign retained (positive = weakened binding). The pre-registered endpoints were Pearson r, Spearman ρ, ROC-AUC on the improved/weakened classes and ROC-AUC on the paper's strict |ΔΔG| > 1 kcal/mol subset. The hypothesis was conditioned on fresh model execution being possible; when it was not, the archived-score route was the question actually tested.
@@ -32,6 +36,8 @@ The specialist asked whether the FoldX, STATIUM, Rosetta and Discovery Studio sc
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 9.0/10`)
 
 **Score justification:** non-executable tools documented; plan_v2 frozen; exposure disclosed
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-022/run_001_foldx_discovery_studio_20261129_110313_ec9fc3.json), [workflow record](../../../runs/TASK-022/run_001_foldx_discovery_studio_20261129_110313_ec9fc3/workflow.md), [input manifest](../../../runs/TASK-022/run_001_foldx_discovery_studio_20261129_110313_ec9fc3/input_manifest.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-022/run_001_foldx_discovery_studio_20261129_110313_ec9fc3/logs/agent_scientist_log.md). Limitations: no `runs/.../code/` scripts retained.
 
 Proposed GearBind and Stability-Binding DDG first, found both non-executable for explicit substitutions, and fell back to a frozen archived-prediction plan with pre-declared endpoints and a disclosed label exposure.
 
@@ -41,6 +47,8 @@ The hierarchy (lead `sa-0-df23e1e4`, coordinator `sa-0-dcb884cd`) returned five 
 
 **Score justification:** four tables joined, coverage honest, review recomputed <1e-15
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-022/run_001_foldx_discovery_studio_20261129_110313_ec9fc3/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-022/run_001_foldx_discovery_studio_20261129_110313_ec9fc3/logs/execution_summary.md), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 Joined four archived predictor tables to the 38-row panel, froze predictions at 11:50:00Z with no sign flip or calibration, and evaluated with labels joined once afterwards through three ledger-validated reuse stages.
 
 FoldX and STATIUM covered all 38 rows (36 and 37 unique 1N8Z constructs joined to the repeated rows); Rosetta and Discovery Studio matched 32 rows each with 6 unscored and were never imputed. `raw_prediction_freeze.json` froze the four prediction files with per-file hashes at 2026-11-29T11:50:00Z under `no_sign_flip`, `no_calibration` and `identity_transform` all true, and recorded the provenance as published computational scores from `ABbind_compt_data.zip` (sha256 `0a9e71bf…`) rather than fresh inference. The original stages were `PREP_panel_freeze`, `SCORE_FoldX_archive`, `SCORE_STATIUM_archive`, `SCORE_Rosetta_archive`, `SCORE_DStudio_archive` and `EVAL_label_join` (scipy.stats + sklearn.metrics, seed 20261129); labels were joined only in `raw/evaluation_table.csv`. A clean ledger (`_ledger_v2`) then registered the validated bytes through `REUSE_prepared_inputs_v2`, `REUSE_calibrated_scores_v2` and `PACK_deliverables_v2` without recomputation, and the session log ends with the closeout reporting all seven required deliverables present. A new review chain (`antibody-specialist-v2` `sa-0-f159868c` → coordinator `sa-0-aee553a3` → `monoclonal-evidence-reviewer-v2` `sa-1-401e7e7b`, benchmark analyst `sa-0-f918c7a2`) recomputed all four metrics from the evaluation table to < 1e-15, verified 38/36/2/4 row accounting and EP04 undefined, recorded 26 findings with no consequential correction, and returned `accept_with_notes`.
@@ -48,6 +56,8 @@ FoldX and STATIUM covered all 38 rows (36 and 37 unique 1N8Z constructs joined t
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 8.0/10`)
 
 **Score justification:** per-method correlations; EP04 unavailable; 'fresh scoring remains unverified'
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [scientific report](scientific_report.md), [provenance record](provenance.json), [shortlist](shortlist.csv), [candidates table](candidates.csv), [metrics table](metrics.csv), [benchmark comparison (`specialist_vs_reference.md`)](../../../benchmark/evaluation/TASK-022/comparisons/specialist_vs_reference.md). Limitations: All primary stage artifacts are present in the repository.
 
 On the 38 HER2 rows FoldX gave Pearson 0.379 and Spearman 0.375, Discovery Studio 0.509 / 0.486 on 32 rows, STATIUM and Rosetta were near zero, and the strict |ΔΔG| > 1 AUC was undefined because no variant improved binding.
 

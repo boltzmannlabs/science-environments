@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-001` (`task_001_her2_trastuzumab_interaction_optimization`)
 - **Run ID:** `run_003_igdesign_boltz2_20261123_115029_258435`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `completed` (from [`provenance.json`](provenance.json); record kind: `scientific_execution_archive`)
 
 ## Score summary
@@ -25,6 +27,8 @@
 
 **Score justification:** matched-lane question; identical-protocol reference control identified
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-001-her2-trastuzumab-interaction-optimization/task.md), [benchmark definition](../../../benchmark/definitions/TASK-001/reference.md), [workflow record](../../../runs/TASK-001/run_003_igdesign_boltz2_20261123_115029_258435/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-001/run_003_igdesign_boltz2_20261123_115029_258435/logs/agent_scientist_log.md), [scientific report](scientific_report.md). Limitations: All primary stage artifacts are present in the repository.
+
 Could the matched full-complex workflow establish predicted improvement against the control?
 
 The specialist's question was whether running the reference and the IgDesign candidates through one matched full-ECD trimer lane, rather than the pairwise dimer records the normal agent had accepted, would show a real predicted-interaction gain over unmodified trastuzumab. The control was the same predicted trastuzumab reference under the identical protocol, so the comparison is antibody-versus-reference, not a base-agent ablation.
@@ -33,6 +37,8 @@ The specialist's question was whether running the reference and the IgDesign can
 
 **Score justification:** nine frozen stages, hash manifest, uncontrolled comparison pre-declared
 
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-001/run_003_igdesign_boltz2_20261123_115029_258435.json), [workflow record](../../../runs/TASK-001/run_003_igdesign_boltz2_20261123_115029_258435/workflow.md), [input manifest](../../../runs/TASK-001/run_003_igdesign_boltz2_20261123_115029_258435/input_manifest.json), [run code (`original/research_artifacts/15d0aecc7da18596_stage6_evaluate.py`)](../../../runs/TASK-001/run_003_igdesign_boltz2_20261123_115029_258435/code/original/research_artifacts/15d0aecc7da18596_stage6_evaluate.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-001/run_003_igdesign_boltz2_20261123_115029_258435/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
+
 Used the frozen plan and independent review of the same scientific execution as record 2.
 
 The nine-stage plan (plan `2d53c9e9…`) was: S0 prep/freeze with hash manifest and ANARCI-checked index map → S1 IgDesign generation → S2 candidate verification, dedupe and frozen-rule selection → S3 EV-0 reference-first lane gate → S5 candidate trimers → S6 confidence + Prodigy → S7 retention A–D + clashes + frozen PASS gate → S8 benchmark/shortlist bundle → S9 publish. MAIN executed the scientific tools; the saved hierarchy (`antibody-specialist-v2` → `monoclonal-research-coordinator` → five approved workers) returned research, tool-scout, workflow, benchmark and independent-review handoffs, all with native return IDs retained. The base-versus-specialist comparison was pre-declared as uncontrolled, since the AntiBMPNN dimers and the IgDesign trimers are different lanes.
@@ -40,6 +46,8 @@ The nine-stage plan (plan `2d53c9e9…`) was: S0 prep/freeze with hash manifest 
 ## 3. Workflow execution — Successful (`classification: 1`, `regression: 8.5/10`)
 
 **Score justification:** stage ledger preserves blocks, v2 replacements, review dispositions
+
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-001/run_003_igdesign_boltz2_20261123_115029_258435/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-001/run_003_igdesign_boltz2_20261123_115029_258435/logs/execution_summary.md), [run code (`original/research_artifacts/15d0aecc7da18596_stage6_evaluate.py`)](../../../runs/TASK-001/run_003_igdesign_boltz2_20261123_115029_258435/code/original/research_artifacts/15d0aecc7da18596_stage6_evaluate.py), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
 
 Preserved completed replacement stages, raw outputs and review dispositions. Packaging added evidence without repeating inference.
 
@@ -50,6 +58,8 @@ Stage ledger (`workflow.md`): S0, S1, S2, S6, S7, S8 and S9 completed on the fir
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 8.5/10`)
 
 **Score justification:** errata resolved; matched gain confirmed, benchmark win false
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [scientific report](scientific_report.md), [provenance record](provenance.json), [shortlist](shortlist.csv), [candidates table](candidates.csv), [metrics table](metrics.csv), [benchmark comparison (`agent_scientist_vs_reference.md`)](../../../benchmark/evaluation/TASK-001/comparisons/agent_scientist_vs_reference.md). Limitations: All primary stage artifacts are present in the repository.
 
 The matched energy improvement survived review. The corrected top row had lower pair confidence than reference, and a published-protocol win was unverified.
 

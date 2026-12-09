@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-018` (`task_018_iggm_paired_cdr_sequence_structure_codesign`)
 - **Run ID:** `run_001_iggm_20261128_052016_87d8b1`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `completed` (from [`provenance.json`](provenance.json); record kind: `scientific_execution_archive`)
 
 ## Score summary
@@ -25,6 +27,8 @@
 
 **Score justification:** native loops and lengths specified; native and scrambled controls
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-018-iggm-paired-cdr-sequence-structure-codesign/task.md), [benchmark definition](../../../benchmark/definitions/TASK-018/reference.md), [workflow record](../../../runs/TASK-018/run_001_iggm_20261128_052016_87d8b1/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-018/run_001_iggm_20261128_052016_87d8b1/logs/agent_scientist_log.md), [scientific report](scientific_report.md). Limitations: All primary stage artifacts are present in the repository.
+
 IgGM six-CDR sequence/structure co-design on the SNS-101 Fab framework, conditioned only on the VISTA antigen and a masked paired VH/VL, would reconstruct the native IMGT loops H1 `SGFTFD`, H2 `EWVSYISSDADTI`, H3 `CAREAGGVLGRVDFQHW`, L1 `SQDI`, L2 `PKLLIYD` and L3 `FTISSLQPE` at their native lengths with high per-loop recovery and low backbone deviation.
 
 The reference was PDB 8TBQ (human VISTA ectodomain in complex with SNS-101 Fab; author chains H, L, P) with its triple Asn→Gln construct substitutions and NAG glycans traced to the RCSB entry; the polymer-only cleaned file used for generation omitted glycans, declared as a construct limitation. Framework residues, chain pairing and native loop lengths were protected, and generation inputs withheld native CDR identities and all native antibody coordinates (masked paired FASTA, antigen-only coordinates, a 14-residue epitope list mapped to antigen indices 54–159, framework sequences). A second branch (WF-B) tested a distinct structural-prior hypothesis: the same model and inputs initialised with reference H/L framework backbone frames whose CDR frames are displaced. Controls were the native 8TBQ H/L rescored through the same path and a fixed-seed scrambled-CDR negative.
@@ -32,6 +36,8 @@ The reference was PDB 8TBQ (human VISTA ectodomain in complex with SNS-101 Fab; 
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 9.0/10`)
 
 **Score justification:** shortlist_rule.json frozen pre-unblinding; six endpoints; explicit tie-break
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-018/run_001_iggm_20261128_052016_87d8b1.json), [workflow record](../../../runs/TASK-018/run_001_iggm_20261128_052016_87d8b1/workflow.md), [input manifest](../../../runs/TASK-018/run_001_iggm_20261128_052016_87d8b1/input_manifest.json), [run code (`original/code/assemble_results.py`)](../../../runs/TASK-018/run_001_iggm_20261128_052016_87d8b1/code/original/code/assemble_results.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-018/run_001_iggm_20261128_052016_87d8b1/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 Two matched branches of five fixed seeds each, a frozen pre-unblinding ranking rule, six endpoints and a hierarchical review, laid out as 13 ledger stages.
 
@@ -41,6 +47,8 @@ Sampling settings were identical across branches: five fixed seeds (20261128–2
 
 **Score justification:** OOM retry, ledger rebuilt via replace-stage; models registered, not rerun
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-018/run_001_iggm_20261128_052016_87d8b1/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-018/run_001_iggm_20261128_052016_87d8b1/logs/execution_summary.md), [run code (`original/code/assemble_results.py`)](../../../runs/TASK-018/run_001_iggm_20261128_052016_87d8b1/code/original/code/assemble_results.py), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 Ten IgGM models were generated (five per branch) under the shared GPU lock; one WF-A seed was regenerated at chunk_size 16 after an OOM; scoring produced 170 metric rows; a scheduler-admission block on the generation stages left the first ledger incomplete until a versioned reconciliation.
 
 A pilot OOM at 05:44 was transient contention with a sibling task (561 MiB free at 06:06); the driver was stopped and the single failed WF-A seed (20261129) re-run with chunk_size 16, a documented resource-only deviation, and a checkpoint-download attempt was repaired by reusing verified checkpoint bytes. The driver finished `ALL_DONE` at 06:11:20Z. The first review (`antibody-specialist-v2` `sa-0-56022557` → `sa-0-7241892d` → `monoclonal-evidence-reviewer-v2` `sa-0-9f581cad`, `accept_with_notes`) required the controls to be executed and the drift, retry and endpoint disclosures corrected. Because the installed ledger had no unblock path for never-executed stages, the blocked stages were recovered through the supported `replace-stage` path and a clean authoritative ledger (`_ledger_v3`) was built with 13 validated stages (A_GEN_1–5, A_SCORE, B_GEN_1–5, B_SCORE, PACK), 5 research returns and 64 decided findings, registering the ten existing models without re-running any. A genuine new post-validation review `sa-0-245c0147` was then recorded.
@@ -48,6 +56,8 @@ A pilot OOM at 05:44 was transient contention with a sibling task (561 MiB free 
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 8.0/10`)
 
 **Score justification:** negative result fully evidenced; all ten failed E6; controls behaved
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [scientific report](scientific_report.md), [provenance record](provenance.json), [shortlist](shortlist.csv), [candidates table](candidates.csv), [metrics table](metrics.csv), [benchmark comparison (`specialist_vs_reference.md`)](../../../benchmark/evaluation/TASK-018/comparisons/specialist_vs_reference.md). Limitations: All primary stage artifacts are present in the repository.
 
 All ten candidates failed E6: every output carried CDR lengths [6, 15, 0, 4, 7, 11] against the native [6, 13, 17, 4, 7, 9], with zero framework edits in every case, so no eligible shortlist exists and the scientific state is `completed_negative_all_candidates_ineligible`.
 

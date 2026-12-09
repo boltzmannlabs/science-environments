@@ -2,15 +2,19 @@
 """Validate all four-stage evaluation records, reports, and package parity.
 
 Checks performed (read-only):
-1. Every evaluation.json conforms to config/schemas/evaluation.schema.json
-   (exact keys, no sub-scores, integer 0/1/null classification, numeric 0-10/null
-   regression, and evaluation_status consistency with null values).
+1. Mandatory JSON Schema validation (Draft 2020-12 via `jsonschema`) against
+   config/schemas/evaluation.schema.json, plus strict semantic checks
+   (no booleans as ints, exact task_id/run_id match, and evaluation_status
+   consistency with null values in partial/not_evaluated records).
 2. 1:1 (task_id, run_id) parity across runs/, config/tasks/, and results/.
 3. Every result directory contains REPORT.md, provenance.json, evaluation.json,
    and evaluation_report.md.
-4. Every evaluation_report.md matches the scores in evaluation.json, documents
-   all four stages, contains no local absolute paths, and every relative
-   Markdown evidence link resolves to an existing repository file.
+4. Every evaluation_report.md records evaluation method (AI, SME, or AI_SME)
+   and evaluator identity, includes non-empty score justifications and evidence
+   references for all four stages, matches the scores in evaluation.json
+   (including null values for partial/not_evaluated stages), contains no local
+   absolute paths, and every relative Markdown evidence link resolves to an
+   existing repository file.
 """
 
 from __future__ import annotations
@@ -21,6 +25,14 @@ import json
 import re
 import sys
 from pathlib import Path
+
+try:
+    import jsonschema  # type: ignore
+except ImportError as exc:  # pragma: no cover - mandatory dependency check
+    raise SystemExit(
+        "ERROR: 'jsonschema' is required for mandatory JSON Schema validation. "
+        "Install it with: pip install jsonschema"
+    ) from exc
 
 ENV_ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_PATH = ENV_ROOT / "config" / "schemas" / "evaluation.schema.json"
@@ -46,7 +58,10 @@ STAGE_HEADINGS = [
     "## 3. Workflow execution",
     "## 4. Outcome",
 ]
+ALLOWED_EVAL_METHODS = {"AI", "SME", "AI_SME"}
 LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+METHOD_RE = re.compile(r"\*\*Evaluation method:\*\*\s*`([^`]+)`")
+EVALUATOR_RE = re.compile(r"\*\*Evaluator:\*\*\s*`([^`]+)`")
 
 
 def sha256_file(path: Path) -> str:
@@ -57,11 +72,37 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def validate_record_schema(data: object, task_id: str, run_id: str, rel: str) -> list[str]:
+def format_stage_score_snippet(classification: int | None, regression: int | float | None) -> str:
+    cls_str = "null" if classification is None else str(classification)
+    reg_str = "null" if regression is None else f"{float(regression):.1f}/10"
+    return f"`classification: {cls_str}`, `regression: {reg_str}`"
+
+
+def load_schema_validator(schema_path: Path) -> jsonschema.Draft202012Validator:
+    if not schema_path.is_file():
+        raise FileNotFoundError(f"Mandatory schema file not found: {schema_path}")
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    jsonschema.Draft202012Validator.check_schema(schema)
+    return jsonschema.Draft202012Validator(schema)
+
+
+def validate_record_schema(
+    data: object,
+    task_id: str,
+    run_id: str,
+    rel: str,
+    js_validator: jsonschema.Draft202012Validator,
+) -> list[str]:
     errors: list[str] = []
     if not isinstance(data, dict):
         return [f"{rel}: root JSON value must be an object"]
 
+    # Mandatory JSON Schema validation
+    for err in js_validator.iter_errors(data):
+        path_str = ".".join(str(p) for p in err.path) or "<root>"
+        errors.append(f"{rel} [jsonschema @ {path_str}]: {err.message}")
+
+    # Strict semantic checks beyond JSON Schema
     if set(data.keys()) != REQUIRED_TOP_KEYS:
         extra = sorted(set(data.keys()) - REQUIRED_TOP_KEYS)
         missing = sorted(REQUIRED_TOP_KEYS - set(data.keys()))
@@ -90,7 +131,7 @@ def validate_record_schema(data: object, task_id: str, run_id: str, rel: str) ->
         if cls_val is None:
             null_count += 1
         elif type(cls_val) is not int or cls_val not in (0, 1):
-            errors.append(f"{rel}: {stage}.classification must be 0, 1, or null (got {cls_val!r})")
+            errors.append(f"{rel}: {stage}.classification must be integer 0, 1, or null (got {cls_val!r})")
         if reg_val is None:
             null_count += 1
         elif type(reg_val) not in (int, float) or not (0.0 <= float(reg_val) <= 10.0):
@@ -106,24 +147,92 @@ def validate_record_schema(data: object, task_id: str, run_id: str, rel: str) ->
     return errors
 
 
+def validate_report_file(
+    rep_path: Path,
+    res_dir: Path,
+    rel_dir: str,
+    eval_data: dict | None,
+) -> tuple[list[str], int]:
+    errors: list[str] = []
+    link_count = 0
+    text = rep_path.read_text(encoding="utf-8")
+
+    if "/home/" in text or "file://" in text:
+        errors.append(f"{rel_dir}/evaluation_report.md: contains local absolute path")
+
+    # Verify evaluation method and evaluator attribution
+    method_match = METHOD_RE.search(text)
+    if not method_match or method_match.group(1) not in ALLOWED_EVAL_METHODS:
+        errors.append(
+            f"{rel_dir}/evaluation_report.md: missing or invalid Evaluation method "
+            f"(expected one of {sorted(ALLOWED_EVAL_METHODS)})"
+        )
+    eval_match = EVALUATOR_RE.search(text)
+    if not eval_match or not eval_match.group(1).strip():
+        errors.append(f"{rel_dir}/evaluation_report.md: missing Evaluator identity")
+
+    # Verify all 4 stage headings and non-empty per-stage justifications
+    positions: list[tuple[str, int]] = []
+    for heading in STAGE_HEADINGS:
+        idx = text.find(heading)
+        if idx == -1:
+            errors.append(f"{rel_dir}/evaluation_report.md: missing heading {heading!r}")
+        else:
+            positions.append((heading, idx))
+
+    if len(positions) == len(STAGE_HEADINGS):
+        for i, (heading, pos) in enumerate(positions):
+            end = positions[i + 1][1] if i + 1 < len(positions) else len(text)
+            section = text[pos:end]
+            j_match = re.search(r"\*\*Score justification:\*\*\s*(.+)", section)
+            if not j_match or not j_match.group(1).strip():
+                errors.append(f"{rel_dir}/evaluation_report.md: missing score justification under {heading!r}")
+            if "**Evidence & limitations:**" not in section:
+                errors.append(f"{rel_dir}/evaluation_report.md: missing Evidence & limitations under {heading!r}")
+
+    # Verify score parity with evaluation.json (safely handling null values)
+    if eval_data is not None and all(
+        isinstance(eval_data.get(stage), dict)
+        and "classification" in eval_data[stage]
+        and "regression" in eval_data[stage]
+        for stage in STAGES
+    ):
+        for stage in STAGES:
+            c = eval_data[stage]["classification"]
+            r = eval_data[stage]["regression"]
+            # Guard against invalid types already reported by schema validation
+            if c is not None and type(c) is not int:
+                continue
+            if r is not None and type(r) not in (int, float):
+                continue
+            expected_snippet = format_stage_score_snippet(c, r)
+            if expected_snippet not in text:
+                errors.append(
+                    f"{rel_dir}/evaluation_report.md: score mismatch for {stage} "
+                    f"(expected {expected_snippet})"
+                )
+
+    # Verify all relative links resolve to existing repository files
+    found_links = 0
+    for raw_target in LINK_RE.findall(text):
+        target = raw_target.strip("<>").split("#", 1)[0]
+        if not target or target.startswith(("http://", "https://", "mailto:")):
+            continue
+        found_links += 1
+        link_count += 1
+        resolved = (res_dir / target).resolve()
+        if not resolved.is_file():
+            errors.append(f"{rel_dir}/evaluation_report.md: broken evidence link {raw_target!r}")
+    if found_links == 0:
+        errors.append(f"{rel_dir}/evaluation_report.md: no relative evidence links found")
+
+    return errors, link_count
+
+
 def validate_environment(env_root: Path = ENV_ROOT) -> dict:
     errors: list[str] = []
     schema_path = env_root / "config" / "schemas" / "evaluation.schema.json"
-    if not schema_path.is_file():
-        errors.append(f"Missing schema file: {schema_path.relative_to(env_root)}")
-        schema = None
-    else:
-        schema = json.loads(schema_path.read_text(encoding="utf-8"))
-
-    # Optional jsonschema validator if installed
-    js_validator = None
-    if schema is not None:
-        try:
-            import jsonschema  # type: ignore
-
-            js_validator = jsonschema.Draft202012Validator(schema)
-        except Exception:
-            js_validator = None
+    js_validator = load_schema_validator(schema_path)
 
     runs_set = {
         (p.parent.name, p.name)
@@ -185,12 +294,13 @@ def validate_environment(env_root: Path = ENV_ROOT) -> dict:
             try:
                 eval_data = json.loads(eval_path.read_text(encoding="utf-8"))
                 eval_count += 1
-                st = str(eval_data.get("evaluation_status", "unknown"))
+                st = str(eval_data.get("evaluation_status", "unknown")) if isinstance(eval_data, dict) else "invalid"
                 eval_statuses[st] = eval_statuses.get(st, 0) + 1
-                errors.extend(validate_record_schema(eval_data, task_id, run_id, f"{rel_dir}/evaluation.json"))
-                if js_validator is not None:
-                    for err in js_validator.iter_errors(eval_data):
-                        errors.append(f"{rel_dir}/evaluation.json [jsonschema]: {err.message}")
+                errors.extend(
+                    validate_record_schema(
+                        eval_data, task_id, run_id, f"{rel_dir}/evaluation.json", js_validator
+                    )
+                )
             except Exception as exc:
                 errors.append(f"{rel_dir}/evaluation.json: invalid JSON ({exc})")
 
@@ -198,37 +308,11 @@ def validate_environment(env_root: Path = ENV_ROOT) -> dict:
         rep_path = res_dir / "evaluation_report.md"
         if rep_path.is_file():
             report_count += 1
-            text = rep_path.read_text(encoding="utf-8")
-            if "/home/" in text or "file://" in text:
-                errors.append(f"{rel_dir}/evaluation_report.md: contains local absolute path")
-            for heading in STAGE_HEADINGS:
-                if heading not in text:
-                    errors.append(f"{rel_dir}/evaluation_report.md: missing heading {heading!r}")
-            if eval_data is not None:
-                for stage in STAGES:
-                    c = eval_data[stage]["classification"]
-                    r = eval_data[stage]["regression"]
-                    expected_snippet = f"`classification: {c}`, `regression: {float(r):.1f}/10`"
-                    if expected_snippet not in text:
-                        errors.append(
-                            f"{rel_dir}/evaluation_report.md: score mismatch for {stage} "
-                            f"(expected {expected_snippet})"
-                        )
-            # Check all relative links resolve to existing files
-            found_links = 0
-            for raw_target in LINK_RE.findall(text):
-                target = raw_target.strip("<>").split("#", 1)[0]
-                if not target or target.startswith(("http://", "https://", "mailto:")):
-                    continue
-                found_links += 1
-                link_count += 1
-                resolved = (res_dir / target).resolve()
-                if not resolved.is_file():
-                    errors.append(
-                        f"{rel_dir}/evaluation_report.md: broken evidence link {raw_target!r}"
-                    )
-            if found_links == 0:
-                errors.append(f"{rel_dir}/evaluation_report.md: no relative evidence links found")
+            rep_errors, rep_links = validate_report_file(
+                rep_path, res_dir, rel_dir, eval_data if isinstance(eval_data, dict) else None
+            )
+            errors.extend(rep_errors)
+            link_count += rep_links
 
     # Verify SHA-256 checksums for TASK-004/run_005 newly completed package
     r5_prov_path = (
@@ -256,7 +340,7 @@ def validate_environment(env_root: Path = ENV_ROOT) -> dict:
         "evidence_links_verified": link_count,
         "evaluation_status_counts": eval_statuses,
         "execution_status_counts": exec_statuses,
-        "jsonschema_used": js_validator is not None,
+        "jsonschema_mandatory": True,
         "errors": errors,
     }
 
@@ -286,7 +370,7 @@ def main() -> int:
         )
         print(f"evaluation_status counts: {summary['evaluation_status_counts']}")
         print(f"underlying execution_status counts: {summary['execution_status_counts']}")
-        print(f"jsonschema validator active: {summary['jsonschema_used']}")
+        print(f"jsonschema mandatory validation: {summary['jsonschema_mandatory']}")
         if summary["errors"]:
             print(f"ERRORS ({len(summary['errors'])}):")
             for err in summary["errors"][:50]:

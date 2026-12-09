@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-003` (`task_003_pd1_framework_guided_cdr_design`)
 - **Run ID:** `run_006_rfdiffusion_20261110_130630_cc1e25`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `partial` (from [`provenance.json`](provenance.json); record kind: `native_chat_archive`)
 
 ## Score summary
@@ -25,6 +27,8 @@
 
 **Score justification:** Reproduction targets are decision criteria; two-route question clear
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-003-pd1-framework-guided-cdr-design/task.md), [benchmark definition](../../../benchmark/definitions/TASK-003/reference.md), [workflow record](../../../runs/TASK-003/run_006_rfdiffusion_20261110_130630_cc1e25/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-003/run_006_rfdiffusion_20261110_130630_cc1e25/logs/agent_scientist_log.md), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 The campaign attempted a Boltzmann-platform PD-1 design workflow and separately reproduced the paper's tFold benchmark, asking how far each could be completed.
 
 The task's scientific objects were the PD-1 framework-guided design (H965 reference, Table-1 framework, CDR-H3 and epitope inputs) and the paper's tFold benchmark (screening AUROC 0.76, top-1% enrichment 7.41, CDR-H3 AAR 0.317, design-campaign AUROC 0.95). The campaign's hypothesis was that a platform rfdiffusion_proteinmpnn workflow could generate framework-constrained candidates and that the tFold screening and recovery endpoints could be reproduced locally from released checkpoints; the historical local ProteinMPNN plus Boltz-2 subset was the only candidate-design evidence available when the platform route stalled.
@@ -32,6 +36,8 @@ The task's scientific objects were the PD-1 framework-guided design (H965 refere
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 8.0/10`)
 
 **Score justification:** Two detailed stage plans; explicit non-merging rule
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-003/run_006_rfdiffusion_20261110_130630_cc1e25.json), [workflow record](../../../runs/TASK-003/run_006_rfdiffusion_20261110_130630_cc1e25/workflow.md), [input manifest](../../../runs/TASK-003/run_006_rfdiffusion_20261110_130630_cc1e25/input_manifest.json), [run code (`inline_native_recipes/message_10012_call_0_recipe_0.py`)](../../../runs/TASK-003/run_006_rfdiffusion_20261110_130630_cc1e25/code/inline_native_recipes/message_10012_call_0_recipe_0.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-003/run_006_rfdiffusion_20261110_130630_cc1e25/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 Two separate workflows were planned: a framework-constrained candidate-design campaign on Boltzmann, and a tFold benchmark-reproduction workflow on local open-source tools.
 
@@ -41,6 +47,8 @@ The candidate-design plan had stages for task and reference setup, framework-con
 
 **Score justification:** Platform lane aborted without retry; tFold lane largely reproduced
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-003/run_006_rfdiffusion_20261110_130630_cc1e25/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-003/run_006_rfdiffusion_20261110_130630_cc1e25/logs/execution_summary.md), [run code (`inline_native_recipes/message_10012_call_0_recipe_0.py`)](../../../runs/TASK-003/run_006_rfdiffusion_20261110_130630_cc1e25/code/inline_native_recipes/message_10012_call_0_recipe_0.py), [result package report](REPORT.md). Limitations: underlying run `execution_status` is `partial` in `provenance.json`.
+
 The Boltzmann upload approval timed out so no platform job ran; locally ProteinMPNN gave 20 H965 H3 designs and tFold reproduced 745/745 screening with AUROC 0.742907 and AAR 0.316630.
 
 One boltzmann_upload for the planned rfdiffusion_proteinmpnn workflow returned partial validation and the approval prompt timed out; no retry with allow_partial_validation was made, so no Boltzmann job was submitted and no job ID or platform candidate exists (recorded in the 20261110_pd1_framework_stage0_pending execution.md). Locally, ProteinMPNN redesigned only H965 CDR-H3 to 20 designs with 17 unique sequences, Boltz-2 predicted H965 and the top 3 local candidates, and ipTM, pLDDT, PAE, framework preservation, CDR numbering and contacts were recorded for that subset. The tFold workflow completed the full PD-1 screening panel 745/745 with AUROC 0.742907 (published 0.76) and top-1% enrichment 7.4074 (published 7.41), DesignAb features for 50 cases, CDR-H3 single-step recovery 50/50 and macro-AAR 0.316630 (published 0.317); the exact stepwise protocol was partial (GPU memory/time limits) and the design-campaign AUROC 0.95 was not run because no runnable labelled campaign panel existed.
@@ -48,6 +56,8 @@ One boltzmann_upload for the planned rfdiffusion_proteinmpnn workflow returned p
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 6.0/10`)
 
 **Score justification:** Partial honest result; platform candidates and campaign AUROC missing
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [provenance record](provenance.json), [benchmark comparison (`agent_scientist_vs_reference.md`)](../../../benchmark/evaluation/TASK-003/comparisons/agent_scientist_vs_reference.md). Limitations: no `scientific_report.md` retained in this run directory; no structured candidate/metric CSV tables (`shortlist.csv`, `candidates.csv`, `metrics.csv`) retained in this run directory.
 
 No Boltzmann scientific workflow executed; the candidate-design route stayed a local H965-H3 subset and the tFold reproduction matched enrichment and AAR but not AUROC exactly.
 

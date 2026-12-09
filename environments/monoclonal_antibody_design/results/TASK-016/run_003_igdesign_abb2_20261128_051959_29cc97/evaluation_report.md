@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-016` (`task_016_tslp_igdesign_cdr_redesign`)
 - **Run ID:** `run_003_igdesign_abb2_20261128_051959_29cc97`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `partial` (from [`provenance.json`](provenance.json); record kind: `native_chat_archive`)
 
 ## Score summary
@@ -25,6 +27,8 @@
 
 **Score justification:** archive-integrity question: matched reviewed result vs unreviewed intermediate
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-016-tslp-igdesign-cdr-redesign/task.md), [benchmark definition](../../../benchmark/definitions/TASK-016/reference.md), [workflow record](../../../runs/TASK-016/run_003_igdesign_abb2_20261128_051959_29cc97/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-016/run_003_igdesign_abb2_20261128_051959_29cc97/logs/agent_scientist_log.md), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 Re-reading the 28 November specialist conversation could establish whether the ABB2/ABB3 structural evaluation it contained was a matched, reviewed result rather than an unreviewed intermediate.
 
 The archive record `run_003_igdesign_abb2_abb3_specialist_20261128` repackages native session `20261128_051959_29cc97` (the same `task16_subagent` session that produced record 1) and was created to answer whether the ABB2/ABB3 predictor work visible in that chat was executed under the frozen wfA protocol with independent review and verified closure. The archive summary states explicitly that it is an archive view of existing work and not a new molecular execution, so the hypothesis it tested was about evidence integrity of the chat, not about any new candidate.
@@ -32,6 +36,8 @@ The archive record `run_003_igdesign_abb2_abb3_specialist_20261128` repackages n
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 9.0/10`)
 
 **Score justification:** hash-match-only rule, unresolved files left unresolved, no substitution
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-016/run_003_igdesign_abb2_20261128_051959_29cc97.json), [workflow record](../../../runs/TASK-016/run_003_igdesign_abb2_20261128_051959_29cc97/workflow.md), [input manifest](../../../runs/TASK-016/run_003_igdesign_abb2_20261128_051959_29cc97/input_manifest.json), [run code (`inline_native_recipes/message_64980_call_1_recipe_0.py`)](../../../runs/TASK-016/run_003_igdesign_abb2_20261128_051959_29cc97/code/inline_native_recipes/message_64980_call_1_recipe_0.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-016/run_003_igdesign_abb2_20261128_051959_29cc97/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 An archive assembly that reads 505 stored message rows and 20 saved-specialist delegation records, resolves observed artifacts by full source hash, and links the run record, configuration, artifact inventory and the existing scientific result in record 1.
 
@@ -41,6 +47,8 @@ The hierarchy captured in `delegation_hierarchy.json` has 20 completed nodes at 
 
 **Score justification:** read 505 rows, 20 records; inventory and REPORT.md produced
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-016/run_003_igdesign_abb2_20261128_051959_29cc97/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-016/run_003_igdesign_abb2_20261128_051959_29cc97/logs/execution_summary.md), [run code (`inline_native_recipes/message_64980_call_1_recipe_0.py`)](../../../runs/TASK-016/run_003_igdesign_abb2_20261128_051959_29cc97/code/inline_native_recipes/message_64980_call_1_recipe_0.py), [result package report](REPORT.md). Limitations: underlying run `execution_status` is `partial` in `provenance.json`.
+
 The archive job read the 505 message rows and 20 delegation records, built `artifact_observations.csv`, and produced a `REPORT.md` pointing at record 1's `REPORT.md` as the existing scientific result; no generation, inference or accepted platform job was repeated.
 
 The execution record for this run is `evidence_type=execution_record_archive`, `status=partial`, `original_status=cli_close`, with `lineage.relationship` set to "New archive view of an existing conversation; not a new candidate-generation or benchmark run" and `related_scientific_runs` pointing to `run_001_specialist_20261130`. The scientific content visible in the chat is the same staged chain described in record 1: IgDesign generation on 5J13, four-predictor folding, Kabsch scRMSD against the crystal Fv, and the S5 self-reference diagnostic labelled non-comparable.
@@ -48,6 +56,8 @@ The execution record for this run is `evidence_type=execution_record_archive`, `
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 8.0/10`)
 
 **Score justification:** provenance established; explicitly no new experiment or benchmark win
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [provenance record](provenance.json), [benchmark comparison (`specialist_vs_reference.md`)](../../../benchmark/evaluation/TASK-016/comparisons/specialist_vs_reference.md). Limitations: no `scientific_report.md` retained in this run directory; no structured candidate/metric CSV tables (`shortlist.csv`, `candidates.csv`, `metrics.csv`) retained in this run directory.
 
 The archive itself reports no new numbers; the scientific endpoints it references are record 1's AAR 0.761/0.806 (HCDR123 1-shot/best-of-100), HCDR3-only 0.533/0.667, and the predictor-specific structural comparison in which ESMFold HCDR3 improved to 1.425 Å from 4.607 Å while ABB2 whole-Fv did not.
 

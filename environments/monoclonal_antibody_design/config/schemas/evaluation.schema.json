@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/boltzmannlabs/science-environments/environments/monoclonal_antibody_design/config/schemas/evaluation.schema.json",
   "title": "Four-Stage Run Evaluation Record",
-  "description": "Machine-readable four-stage evaluation record for a single archived run under results/<task-id>/<run-id>/evaluation.json. evaluation_status reflects completion of the evaluation itself (all four stages graded without null values), not whether the underlying scientific run succeeded or completed.",
+  "description": "Machine-readable four-stage evaluation record for a single archived run under results/<task-id>/<run-id>/evaluation.json. evaluation_status: 'completed' means all four stages were assessed from available repository evidence (no null stage scores), even when the underlying scientific execution was partial or failed.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -28,7 +28,7 @@
     "evaluation_status": {
       "type": "string",
       "enum": ["completed", "partial", "not_evaluated"],
-      "description": "State of the evaluation itself: 'completed' when all four stages have non-null classification and regression scores; 'partial' when one or more stage values are null; 'not_evaluated' when no stage could be evaluated. Does not imply that the underlying scientific run completed successfully."
+      "description": "State of the evaluation itself: 'completed' means all four stages were assessed with non-null classification and regression scores (even when the underlying scientific execution was partial or failed); 'partial' when one or more stage values are null; 'not_evaluated' when no stage could be evaluated."
     },
     "hypothesis_generation": { "$ref": "#/$defs/stage_score" },
     "workflow_planning": { "$ref": "#/$defs/stage_score" },

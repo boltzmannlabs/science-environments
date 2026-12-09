@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-013` (`task_013_c5_igdesign_cdr_redesign`)
 - **Run ID:** `run_002_igdesign_legacy_11ba79c1058d`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `completed` (from [`provenance.json`](provenance.json); record kind: `scientific_execution_archive`)
 
 ## Score summary
@@ -24,6 +26,8 @@
 
 **Score justification:** released Eculizumab-C5.csv rows named as numeric comparator
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-013-c5-igdesign-cdr-redesign/task.md), [benchmark definition](../../../benchmark/definitions/TASK-013/reference.md), [workflow record](../../../runs/TASK-013/run_002_igdesign_legacy_11ba79c1058d/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-013/run_002_igdesign_legacy_11ba79c1058d/logs/agent_scientist_log.md), [scientific report](scientific_report.md). Limitations: All primary stage artifacts are present in the repository.
+
 Masked IgDesign native reconstruction of the Eculizumab heavy chain, in HCDR3-only and HCDR123 scopes with a 1-shot and a separate 100-sample pool each, would reproduce the released IgDesign recovery figures on the same reference and supply four designs for a shared structural panel.
 
 The run reused the record 1 VH/VL pair and edit masks (HCDR3 97–111; HCDR1 26–33, HCDR2 51–58, HCDR3 97–111) on the 5I5K Fv with VL and framework fixed. The comparator was the released `Eculizumab-C5.csv` inverse-folding rows: HCDR3-only mean/max HCDR3 AAR 0.4828/0.5333 over 62 and HCDR123 HCDR1/2/3 0.625/0.75/0.4776 over 67. The expectation was that a local IgDesign run with the ACVR2B-holdout checkpoint would land near those values and that the top joint-AAR designs would be structurally plausible in the record 1 predictors.
@@ -31,6 +35,8 @@ The run reused the record 1 VH/VL pair and edit masks (HCDR3 97–111; HCDR1 26�
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 8.0/10`)
 
 **Score justification:** budgets never pooled; computed rows placed beside released rows
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-013/run_002_igdesign_legacy_11ba79c1058d.json), [workflow record](../../../runs/TASK-013/run_002_igdesign_legacy_11ba79c1058d/workflow.md), [input manifest](../../../runs/TASK-013/run_002_igdesign_legacy_11ba79c1058d/input_manifest.json), [run code (`.gitkeep`)](../../../runs/TASK-013/run_002_igdesign_legacy_11ba79c1058d/code/.gitkeep), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-013/run_002_igdesign_legacy_11ba79c1058d/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 Four recorded steps: generate the HCDR3 pool, generate the HCDR123 pool, measure position-aligned AAR, and hand four designs to the shared evaluation panel.
 
@@ -40,6 +46,8 @@ Each scope ran as two separate IgDesign executions (1-shot and 100-sample) so th
 
 **Score justification:** SEQRES bug and conda crash fixed; four stages exit 0
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-013/run_002_igdesign_legacy_11ba79c1058d/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-013/run_002_igdesign_legacy_11ba79c1058d/logs/execution_summary.md), [run code (`.gitkeep`)](../../../runs/TASK-013/run_002_igdesign_legacy_11ba79c1058d/code/.gitkeep), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 All four IgDesign stages exited 0 and yielded 202 samples (101 per scope); getting there required fixing a SEQRES chain-ID column bug and bypassing a conda login-shell crash.
 
 The first launch failed on `SEQRES info for chain H not found` because the generated SEQRES put the chain ID one column off from the parser's read position; a second launch died before inference in `conda.activate._get_deactivate_scripts` (TypeError) with a non-locking `echo` standing in for `flock`. Invoking the igdesign environment's python binary directly under a real `flock` resolved both, and the four configs (hcdr3_1shot, hcdr123_1shot, hcdr3_100, hcdr123_100) then ran to completion. The AAR table has 14 rows (8 computed, 6 released) and `benchmark_comparison.csv` is byte-identical to it. Packaging later fixed a cross-run path so that run_002 references its own byte-identical copy of `Eculizumab-C5.csv` (SHA-256 `787d4406…`).
@@ -47,6 +55,8 @@ The first launch failed on `SEQRES info for chain H not found` because the gener
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 7.5/10`)
 
 **Score justification:** computed rows explicitly compared to released; n_full_recovery 0
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [scientific report](scientific_report.md), [provenance record](provenance.json), [shortlist](shortlist.csv), [candidates table](candidates.csv), [metrics table](metrics.csv), [benchmark comparison (`agent_scientist_vs_reference.md`)](../../../benchmark/evaluation/TASK-013/comparisons/agent_scientist_vs_reference.md). Limitations: All primary stage artifacts are present in the repository.
 
 HCDR3-only 1-shot AAR was 0.4667; the 100-pool reached mean 0.5193 and max 0.6667 against the released 0.4828/0.5333; HCDR123 1-shot HCDR1/2/3 were 0.625/0.5/0.5333 and the pool 0.645/0.725/0.516 with maxima 0.75/0.875/0.6667.
 

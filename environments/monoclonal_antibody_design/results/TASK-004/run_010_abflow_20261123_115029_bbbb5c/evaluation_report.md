@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-004` (`task_004_lcat_reference_fab_cdrh3_reconstruction`)
 - **Run ID:** `run_010_abflow_20261123_115029_bbbb5c`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `partial` (from [`provenance.json`](provenance.json); record kind: `scientific_execution_archive`)
 
 ## Score summary
@@ -25,6 +27,8 @@
 
 **Score justification:** Matched-comparison question against published 60-case means
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-004-lcat-reference-fab-cdrh3-reconstruction/task.md), [benchmark definition](../../../benchmark/definitions/TASK-004/reference.md), [workflow record](../../../runs/TASK-004/run_010_abflow_20261123_115029_bbbb5c/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-004/run_010_abflow_20261123_115029_bbbb5c/logs/agent_scientist_log.md), [scientific report](scientific_report.md). Limitations: All primary stage artifacts are present in the repository.
+
 The package archived the specialist benchmark-recovery execution (ledger benchmark_recovery_20261126T050919Z) and asked whether its recovered sequence endpoints represented a valid matched reference finding against the published aggregate.
 
 The package is the repository run record for the existing specialist execution in native session 20261123_115029_bbbb5c (task4_subagent), whose scientific question was whether run_007's 32 frozen H3 sequences could be realized as valid full-atom complexes and whether the recovered AAR/CAAR constitute a matched comparison with the published 60-case AbFlow means. Packaging did not submit or rerun any scientific job; the original status was closed_partial_invalid_structures. Base runs were run_001 to run_005 with use_subagent false.
@@ -32,6 +36,8 @@ The package is the repository run record for the existing specialist execution i
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 8.0/10`)
 
 **Score justification:** Rebuild-from-ledger plan with hashes and status flags
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-004/run_010_abflow_20261123_115029_bbbb5c.json), [workflow record](../../../runs/TASK-004/run_010_abflow_20261123_115029_bbbb5c/workflow.md), [input manifest](../../../runs/TASK-004/run_010_abflow_20261123_115029_bbbb5c/input_manifest.json), [run code (`original/src/build_injected_inputs.py`)](../../../runs/TASK-004/run_010_abflow_20261123_115029_bbbb5c/code/original/src/build_injected_inputs.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-004/run_010_abflow_20261123_115029_bbbb5c/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 The packaging workflow rebuilt the result tree from the recovery ledger's deliverables and added base-versus-specialist and matched-reference records with explicit status flags.
 
@@ -41,6 +47,8 @@ The package assembled REPORT.md, scientific_report.md, report_recovery.md and fi
 
 **Score justification:** Full package assembled; original status preserved; no rerun
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-004/run_010_abflow_20261123_115029_bbbb5c/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-004/run_010_abflow_20261123_115029_bbbb5c/logs/execution_summary.md), [run code (`original/src/build_injected_inputs.py`)](../../../runs/TASK-004/run_010_abflow_20261123_115029_bbbb5c/code/original/src/build_injected_inputs.py), [result package report](REPORT.md). Limitations: underlying run `execution_status` is `partial` in `provenance.json`.
+
 Packaging copied the recovery ledger's outputs without rerunning generation, folding, evaluation or review, and preserved the original status.
 
 The package's run.json records status partial, original status closed_partial_invalid_structures, lineage original_run_id benchmark_recovery_20261126T050919Z with the original execution root under MONOCLONAL_SUBAGENT/subagent_tasks_1_5_20261123T111449Z/task4_subagent, relationship 'New repository run record for existing specialist execution; packaging did not submit or rerun scientific jobs', reused_results false and base_run_ids run_001 to run_005. The REPORT.md states the archive records existing computation and that technical packaging does not establish benchmark reproduction. The copied benchmark_comparison_recovery.csv carries the seven endpoint rows (AAR, CAAR, TM, lDDT, RMSD, DockQ, contacts) with this_recovery_5BV7 values 0.2665 and 0.1667 and the rest UNAVAILABLE, each noted as single-case context bands with no reproduction claim.
@@ -48,6 +56,8 @@ The package's run.json records status partial, original status closed_partial_in
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 7.5/10`)
 
 **Score justification:** Sequence finding supported; structural endpoints UNAVAILABLE, honest
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [scientific report](scientific_report.md), [provenance record](provenance.json), [shortlist](shortlist.csv), [candidates table](candidates.csv), [metrics table](metrics.csv), [benchmark comparison (`agent_scientist_vs_reference.md`)](../../../benchmark/evaluation/TASK-004/comparisons/agent_scientist_vs_reference.md). Limitations: All primary stage artifacts are present in the repository.
 
 The package established a matched-reference sequence finding of AAR 0.2665 versus the published 0.4234 and CAAR 0.1667 versus 0.2824, with all structural and interface endpoints UNAVAILABLE and the run closed partial.
 

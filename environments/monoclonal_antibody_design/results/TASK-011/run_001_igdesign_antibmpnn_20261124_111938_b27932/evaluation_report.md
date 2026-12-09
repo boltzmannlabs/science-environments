@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-011` (`task_011_il17a_igdesign_cdr_redesign`)
 - **Run ID:** `run_001_igdesign_antibmpnn_20261124_111938_b27932`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `completed` (from [`provenance.json`](provenance.json); record kind: `scientific_execution_archive`)
 
 ## Score summary
@@ -25,6 +27,8 @@
 
 **Score justification:** recover native CDRs, stay structurally close; unmodified Fv control
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-011-il17a-igdesign-cdr-redesign/task.md), [benchmark definition](../../../benchmark/definitions/TASK-011/reference.md), [workflow record](../../../runs/TASK-011/run_001_igdesign_antibmpnn_20261124_111938_b27932/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-011/run_001_igdesign_antibmpnn_20261124_111938_b27932/logs/agent_scientist_log.md), [scientific report](scientific_report.md). Limitations: All primary stage artifacts are present in the repository.
+
 Masked IgDesign reconstruction of the Afasevikumab heavy-chain CDRs on the 6PPG Fv should recover the native CDRs and stay structurally close to the crystal Fv, with HCDR3 the hardest region.
 
 The session conditioned generation on PDB 6PPG (X-ray 2.75 Å), the only deposited Afasevikumab (MCAF5352A) complex, using the released `Afasevikumab-IL17A.csv` (SHA-256 `71aeb844…dd44`) positive-control CDRs HCDR1 `GFTFDDYA` (VH 26–33), HCDR2 `INWSSGGI` (51–58) and HCDR3 `ARDIGGFGEFYWNFGL` (97–112, 16 aa). The CSV VH/VL were verified as exact 1-based prefixes of 6PPG chains H/L. A PDB search confirmed 6PPG is the only deposited complex and that its antigen is the IL-17FF homodimer (chains F, G), not IL-17A; contact analysis (198/209 heavy-atom contacts below 5 Å to VH/VL on chain F versus crystal-packing contacts only on chain G) selected chain F as the antigen-conditioning chain. The native sequence was held only in the evaluator, never in the generation config, and the unmodified Fv was the same-protocol control for every scRMSD measurement.
@@ -32,6 +36,8 @@ The session conditioned generation on PDB 6PPG (X-ray 2.75 Å), the only deposit
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 9.0/10`)
 
 **Score justification:** sequence identity verified before scoring; masks positionally verified
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-011/run_001_igdesign_antibmpnn_20261124_111938_b27932.json), [workflow record](../../../runs/TASK-011/run_001_igdesign_antibmpnn_20261124_111938_b27932/workflow.md), [input manifest](../../../runs/TASK-011/run_001_igdesign_antibmpnn_20261124_111938_b27932/input_manifest.json), [run code (`analyze_boltz2.py`)](../../../runs/TASK-011/run_001_igdesign_antibmpnn_20261124_111938_b27932/code/analyze_boltz2.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-011/run_001_igdesign_antibmpnn_20261124_111938_b27932/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 Five workflows on one Fv: two IgDesign masked-reconstruction scopes, two AntiBMPNN fixed-backbone redesign scopes and a 12-candidate plus native Boltz2 panel, under a 10-stage ledger.
 
@@ -41,6 +47,8 @@ The plan imported at 14:4xZ carried 10 stages and 5 endpoints. IgDesign (rev 704
 
 **Score justification:** transposed Kabsch caught by control; review dispatch blocked
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-011/run_001_igdesign_antibmpnn_20261124_111938_b27932/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-011/run_001_igdesign_antibmpnn_20261124_111938_b27932/logs/execution_summary.md), [run code (`analyze_boltz2.py`)](../../../runs/TASK-011/run_001_igdesign_antibmpnn_20261124_111938_b27932/code/analyze_boltz2.py), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 202 IgDesign samples, 80 AntiBMPNN sequences and 13 Boltz2 models were produced; four Boltz2 submissions were excluded on payload or service defects and a transposed Kabsch rotation was caught by the native control.
 
 IgDesign delivered 202 samples (1-shot + 100 per scope; HCDR3 released 14:47:44Z), AntiBMPNN jobs `6b05a35d…` (HCDR3) and `6b05a36d…` (HCDR123) each returned 40 mask-verified sequences, and the AAR and the 12-plus-native panel were assembled at 14:5xZ. Thirteen Boltz2 jobs were submitted between 14:58 and 15:05Z; two hand-typed payloads were excluded for transcription errors (one corrupted CDR3, one duplicated native payload), one submission failed service-side with an empty PDB and was replaced by a linked resubmission, and one duplicate native payload was caught, all logged in `raw/boltz2_job_map.json`. The first scRMSD pass inflated every value about 20-fold because the local Kabsch implementation transposed the rotation; the native-control sanity check exposed it, the fit was corrected, and all 13 members were re-scored. Research dispatch hit a provider rate limit at 12:1xZ, the local generation stages stayed scheduler-pending on RAM admission, and the specialist-hierarchy review dispatch was blocked by an empty conversation snapshot at 16:0xZ, so the run closed as `completed_computational_execution_review_pending`.
@@ -48,6 +56,8 @@ IgDesign delivered 202 samples (1-shot + 100 per scope; HCDR3 released 14:47:44Z
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 6.5/10`)
 
 **Score justification:** IL-17F-conditioned results only; no IL-17A binding tested
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [scientific report](scientific_report.md), [provenance record](provenance.json), [shortlist](shortlist.csv), [candidates table](candidates.csv), [metrics table](metrics.csv), [benchmark comparison (`specialist_vs_reference.md`)](../../../benchmark/evaluation/TASK-011/comparisons/specialist_vs_reference.md). Limitations: All primary stage artifacts are present in the repository.
 
 Best-of-100 HCDR1/HCDR2 recovery reached 0.875/1.000 but HCDR3 only 0.6875; every candidate had larger Fv deviation than the 0.6316 Å native control, best `igdesign_hcdr3_top1` at 0.8161 Å.
 

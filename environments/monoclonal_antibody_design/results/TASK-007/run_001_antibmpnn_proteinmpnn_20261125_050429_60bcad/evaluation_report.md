@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-007` (`task_007_huj3_gp120_fixed_framework_design`)
 - **Run ID:** `run_001_antibmpnn_proteinmpnn_20261125_050429_60bcad`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `completed` (from [`provenance.json`](provenance.json); record kind: `scientific_execution_archive`)
 
 ## Score summary
@@ -25,6 +27,8 @@
 
 **Score justification:** descriptors move measurably; in-batch parent zero-delta control
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-007-huj3-gp120-fixed-framework-design/task.md), [benchmark definition](../../../benchmark/definitions/TASK-007/reference.md), [workflow record](../../../runs/TASK-007/run_001_antibmpnn_proteinmpnn_20261125_050429_60bcad/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-007/run_001_antibmpnn_proteinmpnn_20261125_050429_60bcad/logs/agent_scientist_log.md), [scientific report](scientific_report.md). Limitations: All primary stage artifacts are present in the repository.
+
 In-mask CDR edits on a frozen huJ3 backbone would change the three physicochemical descriptors (PD1 volume, PD2 hydrophilicity, PD3 net charge at pH 7.4) measurably while the framework stayed byte-identical to the parent.
 
 The run used the supplied 121-aa humanized J3 VHH (sha256 ce830e00…) as parent and control; the parent recomputed in-batch gives exactly zero deltas, which served as the C2 no-design control. Two edit masks were defined in parent numbering: G1 CDR1 positions 26–33 (GSIFNQYA, whole segment designable) and G2/G3 CDR3 positions 97, 101, 103–106 with 98–100 (STY) protected. No direction of descriptor change was declared beneficial; the question was whether constrained designs move the descriptors at all under matched conditions.
@@ -32,6 +36,8 @@ The run used the supplied 121-aa humanized J3 VHH (sha256 ce830e00…) as parent
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 9.0/10`)
 
 **Score justification:** freeze_gate and predeclaration.json before generation; validity gate
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-007/run_001_antibmpnn_proteinmpnn_20261125_050429_60bcad.json), [workflow record](../../../runs/TASK-007/run_001_antibmpnn_proteinmpnn_20261125_050429_60bcad/workflow.md), [input manifest](../../../runs/TASK-007/run_001_antibmpnn_proteinmpnn_20261125_050429_60bcad/input_manifest.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-007/run_001_antibmpnn_proteinmpnn_20261125_050429_60bcad/logs/agent_scientist_log.md). Limitations: no `runs/.../code/` scripts retained.
 
 Boltz-2 parent monomer frozen as backbone; three generation graphs with predeclared settings (1000 seqs per graph, batch 10, temperature 0.1, backbone noise 0, seed 37); validity gate; peptides 0.5.0 descriptor computation; predeclared minimal-perturbation rank rule.
 
@@ -41,6 +47,8 @@ The plan built the parent structure with Boltz-2 2.2.1 de novo monomer predictio
 
 **Score justification:** launch recipes repaired twice; complex scoring reserved, not run
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-007/run_001_antibmpnn_proteinmpnn_20261125_050429_60bcad/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-007/run_001_antibmpnn_proteinmpnn_20261125_050429_60bcad/logs/execution_summary.md), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 G1, G2 and G3 each returned 1000 valid samples but only 4, 14 and 22 unique sequences at temperature 0.1; launch recipes had to be repaired for script/model-path and jsonl-key format; the ledger closed after a controller known_session_ids repair and the shortlist holds 14 rows.
 
 Generation ran on the GPU under the shared lock after two launch-recipe repairs (script and model-path errors, jsonl key and position-type format errors) documented in logs/generation.log and 02_generation/run_generation_fixed.sh; the scientific settings were unchanged. G1 (AntiBMPNN, CDR1) gave 1000 raw and 4 unique valid sequences with 0 parent in-mask recovery; G2 (ProteinMPNN, CDR3 mask) 1000 raw and 14 unique; G3 (AntiBMPNN, CDR3 mask) 1000 raw and 22 unique. The validity gate excluded 0 samples in all three graphs. The ledger ran stages S1–S6, the controller's known_session_ids list had to be repaired so the native runs were attributed correctly, and the shortlist took 14 rows (G1 4, G2 5, G3 5). 05_structures/ was reserved for Boltz-2 complex scoring of new candidates but that step was not run.
@@ -48,6 +56,8 @@ Generation ran on the GPU under the shared lock after two launch-recipe repairs 
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 7.5/10`)
 
 **Score justification:** 14-row shortlist deltas evidenced; no beneficial direction claimed
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [scientific report](scientific_report.md), [provenance record](provenance.json), [shortlist](shortlist.csv), [candidates table](candidates.csv), [metrics table](metrics.csv), [benchmark comparison (`agent_scientist_vs_reference.md`)](../../../benchmark/evaluation/TASK-007/comparisons/agent_scientist_vs_reference.md). Limitations: All primary stage artifacts are present in the repository.
 
 Parent in-mask recovery was 0 for every graph; the 14-row shortlist shows PD deltas versus parent such as G1_c0002 (0.02, -0.12, 0.0) and G2_c0011 (0.0406, 0.0047, -0.997); matched_reference_numeric_gain is false because no beneficial direction was declared.
 

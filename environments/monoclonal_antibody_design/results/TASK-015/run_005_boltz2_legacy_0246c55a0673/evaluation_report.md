@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-015` (`task_015_il36r_igdesign_cdr_redesign`)
 - **Run ID:** `run_005_boltz2_legacy_0246c55a0673`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `completed` (from [`provenance.json`](provenance.json); record kind: `scientific_execution_archive`)
 
 ## Score summary
@@ -24,6 +26,8 @@
 
 **Score justification:** candidate below the native would be a genuine gain
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-015-il36r-igdesign-cdr-redesign/task.md), [benchmark definition](../../../benchmark/definitions/TASK-015/reference.md), [workflow record](../../../runs/TASK-015/run_005_boltz2_legacy_0246c55a0673/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-015/run_005_boltz2_legacy_0246c55a0673/logs/agent_scientist_log.md), [scientific report](scientific_report.md). Limitations: All primary stage artifacts are present in the repository.
+
 A 13-member Fv panel (native reference plus top-3 from each of the four generation routes) folded by Boltz-2 under matched settings and framework-aligned onto the 6U6U crystal would show whether any redesigned candidate keeps native-like Fv geometry.
 
 The structural lane asked whether IgDesign- or AntiBMPNN-derived HCDR variants, paired with the native VL and folded without the antigen, deviate from the experimental 6U6U Fv by less than or comparable to the native control's own Boltz-2 deviation, measured over N/Cα/C/O backbone atoms after a framework Kabsch fit. The native control anchors the scale: its deviation is the predictor's floor, and a candidate below the native would be a genuine gain within this predictor.
@@ -31,6 +35,8 @@ The structural lane asked whether IgDesign- or AntiBMPNN-derived HCDR variants, 
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 8.5/10`)
 
 **Score justification:** exact sequence verification of every model planned
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-015/run_005_boltz2_legacy_0246c55a0673.json), [workflow record](../../../runs/TASK-015/run_005_boltz2_legacy_0246c55a0673/workflow.md), [input manifest](../../../runs/TASK-015/run_005_boltz2_legacy_0246c55a0673/input_manifest.json), [run code (`analyze_boltz2.py`)](../../../runs/TASK-015/run_005_boltz2_legacy_0246c55a0673/code/analyze_boltz2.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-015/run_005_boltz2_legacy_0246c55a0673/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 Saved `boltz2_panel.json` of 12 designs plus reference with exact sequence pairs, Boltz-2 prediction under matched settings, exact VH/VL sequence verification of every model, and framework Kabsch fit with per-region HCDR1/HCDR2/HCDR3/HCDR123/Fv deviation versus 6U6U.
 
@@ -40,6 +46,8 @@ The panel was assembled from records 1–4 (three per route) so that generator a
 
 **Score justification:** transcription error excluded with corrected resubmission recorded
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-015/run_005_boltz2_legacy_0246c55a0673/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-015/run_005_boltz2_legacy_0246c55a0673/logs/execution_summary.md), [run code (`analyze_boltz2.py`)](../../../runs/TASK-015/run_005_boltz2_legacy_0246c55a0673/code/analyze_boltz2.py), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 Boltz-2 accepted 13 models (reference doc 6afb16c5d29658acc30565c0 and twelve candidates, docs 6afb16ec… through 6afb1768…), each sequence-verified; deviations were computed against the 6U6U crystal after framework alignment, giving 12 ranked candidates and the native control. An earlier submission (doc 6afb1723d29658acc30565dd) carried a single VL transcription error (RLASGGVDR for RLASGVPDR at position 58) and was excluded with the corrected job 6afb1748d29658acc30565ea resubmitted; the exclusion is recorded in `job_map.json`.
 
 Record 8's audit reused the 13 downloaded predictions throughout, reran no scientific jobs, and verified all typed payloads against the panel. Lineage "Independent completed generation run".
@@ -47,6 +55,8 @@ Record 8's audit reused the 13 downloaded predictions throughout, reran no scien
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 8.5/10`)
 
 **Score justification:** no candidate beat native; comparison rows kept separate
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [scientific report](scientific_report.md), [provenance record](provenance.json), [shortlist](shortlist.csv), [candidates table](candidates.csv), [metrics table](metrics.csv), [benchmark comparison (`agent_scientist_vs_reference.md`)](../../../benchmark/evaluation/TASK-015/comparisons/agent_scientist_vs_reference.md). Limitations: All primary stage artifacts are present in the repository.
 
 Native control Fv 0.3178 Å (HCDR1 0.5299, HCDR2 0.3994, HCDR3 0.3713, HCDR123 0.43). Lowest candidate Fv antibmpnn_hcdr3_top3 0.4022 Å; lowest candidate HCDR3 igdesign_hcdr123_top2 0.6926 Å; highest candidate Fv antibmpnn_hcdr123_top3 0.6374 Å. No candidate beat the native control on whole Fv.
 

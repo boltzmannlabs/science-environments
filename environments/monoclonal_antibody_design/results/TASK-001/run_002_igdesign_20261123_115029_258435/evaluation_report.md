@@ -3,7 +3,9 @@
 - **Task ID:** `TASK-001` (`task_001_her2_trastuzumab_interaction_optimization`)
 - **Run ID:** `run_002_igdesign_20261123_115029_258435`
 - **Machine-readable record:** [`evaluation.json`](evaluation.json)
-- **Evaluation status:** `completed` — indicates that all four evaluation stages were graded from preserved repository evidence (no `null` scores). This reflects **evaluation completion only** and does **not** imply that the underlying scientific run succeeded or completed.
+- **Evaluation method:** `AI` (rubric-grounded AI scoring from archived repository evidence)
+- **Evaluator:** `Nagajyothi12345`
+- **Evaluation status:** `completed` — means all four stages were assessed from available repository evidence (no `null` stage scores), **even when the underlying scientific execution was `partial` or failed**. It does **not** imply that the underlying scientific run completed successfully.
 - **Underlying run execution status:** `completed` (from [`provenance.json`](provenance.json); record kind: `scientific_execution_archive`)
 
 ## Score summary
@@ -24,6 +26,8 @@
 
 **Score justification:** fixed-geometry attribution mechanism with matched reference control
 
+**Evidence & limitations:** Cited: [task definition](../../../tasks/TASK-001-her2-trastuzumab-interaction-optimization/task.md), [benchmark definition](../../../benchmark/definitions/TASK-001/reference.md), [workflow record](../../../runs/TASK-001/run_002_igdesign_20261123_115029_258435/workflow.md), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-001/run_002_igdesign_20261123_115029_258435/logs/agent_scientist_log.md), [scientific report](scientific_report.md). Limitations: All primary stage artifacts are present in the repository.
+
 Could an alternative generator produce eligible designs with better scores than the matched reference?
 
 The specialist started from a different idea than the normal agent. Language-model inverse folding (ESM-2 3B + igMPNN, the IgDesign decoder) conditioned on the fixed 1N8Z complex with the paired light chain and HER2 present should sample CDR sequences more compatible with the crystal paratope–epitope geometry than AntiBMPNN's per-chain sampling did. The CDR backbones and framework are unchanged by construction, so any predicted interaction change is attributable to interface sequence complementarity at fixed geometry.
@@ -31,6 +35,8 @@ The specialist started from a different idea than the normal agent. Language-mod
 ## 2. Workflow planning — Correct (`classification: 1`, `regression: 9.5/10`)
 
 **Score justification:** froze selection rule, PASS gate, identical evaluation before scoring
+
+**Evidence & limitations:** Cited: [run configuration](../../../config/tasks/TASK-001/run_002_igdesign_20261123_115029_258435.json), [workflow record](../../../runs/TASK-001/run_002_igdesign_20261123_115029_258435/workflow.md), [input manifest](../../../runs/TASK-001/run_002_igdesign_20261123_115029_258435/input_manifest.json), [run code (`boltz_metrics.py`)](../../../runs/TASK-001/run_002_igdesign_20261123_115029_258435/code/boltz_metrics.py), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-001/run_002_igdesign_20261123_115029_258435/logs/agent_scientist_log.md). Limitations: All primary stage artifacts are present in the repository.
 
 Froze the selection rule, reference check, evaluation protocol and quality gates.
 
@@ -40,6 +46,8 @@ The plan was written down before any scoring. Edit scope was mask (a): 47 CDR po
 
 **Score justification:** verified reuse, reference-first qualification, format defects repaired v2
 
+**Evidence & limitations:** Cited: [provenance record](provenance.json), [execution log (`agent_scientist_log.md`)](../../../runs/TASK-001/run_002_igdesign_20261123_115029_258435/logs/agent_scientist_log.md), [execution log (`execution_summary.md`)](../../../runs/TASK-001/run_002_igdesign_20261123_115029_258435/logs/execution_summary.md), [run code (`boltz_metrics.py`)](../../../runs/TASK-001/run_002_igdesign_20261123_115029_258435/code/boltz_metrics.py), [result package report](REPORT.md). Limitations: All primary stage artifacts are present in the repository.
+
 Reused an accepted generation output and ran a matched panel of eight candidates plus reference.
 
 The IgDesign generation was not resubmitted. The previously accepted platform job (doc `6b00316e0d6c…`) had an input identical to the pinned copy apart from one REVDAT header line, so its 1,000 samples were reused; 990 unique pairs passed the verification suite (lengths 120/107, framework byte-identity, no new Cys, disulfides unchanged, edits inside the mask, none equal to reference) and 8 were selected by the frozen rule as T001-D-001…008. The lane was qualified reference-first: the reference trimer returned all 19 crystal epitope residues (recall_A 1.000), which validated the converter before any candidate was modelled. Two pre-model input-format failures (FASTA headers; missing MSA) were kept as evidence without any scientific compute. The first reference-lane and candidate-structure stages were blocked on these format defects and completed in v2 replacements. The platform pair lane was deliberately not used because it returns pairwise dimers only. Each of the 9 constructs then received Boltz2 confidence (trimer ipTM, per-pair chain ipTM), CDR-local pLDDT over the mask, Prodigy dG on identically extracted VH–HER2 and VL–HER2 pair PDBs, retention metrics A–D against frozen crystal sets, and heavy-atom clashes below 2.2 Å.
@@ -47,6 +55,8 @@ The IgDesign generation was not resubmitted. The previously accepted platform jo
 ## 4. Outcome — Accepted (`classification: 1`, `regression: 8.0/10`)
 
 **Score justification:** ipTM sentence corrected; DDG, humanness, benchmark unresolved
+
+**Evidence & limitations:** Cited: [result package report](REPORT.md), [scientific report](scientific_report.md), [provenance record](provenance.json), [shortlist](shortlist.csv), [candidates table](candidates.csv), [metrics table](metrics.csv), [benchmark comparison (`agent_scientist_vs_reference.md`)](../../../benchmark/evaluation/TASK-001/comparisons/agent_scientist_vs_reference.md). Limitations: All primary stage artifacts are present in the repository.
 
 Seven passed the recorded gate. Mean predicted energy reached −9.30 versus −8.55 kcal/mol. The claimed confidence improvement for the top row required correction.
 
