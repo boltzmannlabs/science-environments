@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/boltzmannlabs/science-environments/environments/monoclonal_antibody_design/config/schemas/evaluation.schema.json",
+  "title": "Four-Stage Run Evaluation Record",
+  "description": "Machine-readable four-stage evaluation record for a single archived run under results/<task-id>/<run-id>/evaluation.json. evaluation_status: 'completed' means all four stages were assessed from available repository evidence (no null stage scores), even when the underlying scientific execution was partial or failed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_id",
+    "run_id",
+    "evaluation_status",
+    "hypothesis_generation",
+    "workflow_planning",
+    "workflow_execution",
+    "outcome"
+  ],
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "pattern": "^TASK-[0-9]{3}$",
+      "description": "Stable task identifier matching the containing results/<task-id>/ directory."
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable run identifier matching the containing results/<task-id>/<run-id>/ directory and run record."
+    },
+    "evaluation_status": {
+      "type": "string",
+      "enum": ["completed", "partial", "not_evaluated"],
+      "description": "State of the evaluation itself: 'completed' means all four stages were assessed with non-null classification and regression scores (even when the underlying scientific execution was partial or failed); 'partial' when one or more stage values are null; 'not_evaluated' when no stage could be evaluated."
+    },
+    "hypothesis_generation": { "$ref": "#/$defs/stage_score" },
+    "workflow_planning": { "$ref": "#/$defs/stage_score" },
+    "workflow_execution": { "$ref": "#/$defs/stage_score" },
+    "outcome": { "$ref": "#/$defs/stage_score" }
+  },
+  "$defs": {
+    "stage_score": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classification", "regression"],
+      "properties": {
+        "classification": {
+          "type": ["integer", "null"],
+          "enum": [0, 1, null],
+          "description": "Independent binary pass/fail judgment (1 = Pass, 0 = Fail, null = could not be evaluated)."
+        },
+        "regression": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 10,
+          "description": "Independent numeric quality score in [0, 10] (0 = completely incorrect, 10 = fully correct, null = could not be evaluated)."
+        }
+      }
+    }
+  }
+}
