@@ -111,6 +111,41 @@ def main():
                   if row["endpoint"] in {"water_half_life", "soil_half_life", "sediment_half_life"}),
               "compartment persistence coverage")
 
+        # Endpoint-status classification: unavailable/failed persistence endpoints must carry
+        # an explicit status, not merely blank result values.
+        env_rows = tables["environmental"]
+        unexecuted = {"water_half_life", "sediment_half_life", "fish_acute_NIC",
+                      "earthworm_CONCERT", "algae_classification", "activated_sludge_EC50"}
+        gated = {"trout_96h_LC50", "soil_half_life", "daphnia_48h_LC50"}
+        check(all(row["validation_status"] == "" and row["query_status"] in {"no_compatible_executed_model", "identity_hold"}
+                  for row in env_rows if row["endpoint"] in unexecuted),
+              "unexecuted endpoint statuses")
+        check(all(row["validation_status"] == "validation_gate_failed"
+                  and row["query_status"] in {"validation_gate_failed", "identity_hold"}
+                  for row in env_rows if row["endpoint"] in gated),
+              "validation-gate-failed endpoint statuses")
+        allowed_query = {"identity_hold", "outside_domain", "negative_screen", "positive_screen",
+                         "supported_numeric_screen", "in_domain_without_supported_class_call",
+                         "no_compatible_executed_model", "validation_gate_failed"}
+        check(all(row["query_status"] in allowed_query for row in env_rows), "environment query vocabulary")
+        check(all(row["query_status"] == "identity_hold" for row in env_rows if row["id"] not in eligible),
+              "environment identity-hold statuses")
+        check(all(row["validation_status"] == "validated_screen" for row in env_rows if row["value"]),
+              "environment valued rows validated")
+        check(all(row["independent_class"] for row in env_rows
+                  if row["query_status"] in {"positive_screen", "negative_screen"}),
+              "environment screen classes")
+        check(all(row["decision_score"] for row in tables["activity"]
+                  if row["status"] == "descriptive_only"), "activity descriptive scores")
+        check(all(row["status"] in {"descriptive_only", "identity_hold"}
+                  for row in tables["activity"] if row["validation_status"] == ""),
+              "activity blank-validation statuses")
+        check(all(row["status"] == "identity_hold"
+                  for row in tables["activity"] if row["validation_status"] == "insufficient_training_data"),
+              "activity insufficient-training statuses")
+        check(all(not row["decision_score"] for row in tables["activity"]
+                  if row["status"] != "descriptive_only"), "activity descriptive-only exclusivity")
+
         # Apply the gate to stored metrics. Coordinates are not used to derive them.
         controls = rows(artifacts["target_validation_summary.csv"])
         gates = {}

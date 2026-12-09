@@ -18,6 +18,16 @@ The verifier is read-only and requires Python 3 with its standard library. It ch
 
 Re-executing the original models and docking workflows would require the historical execution environment and dependencies listed in the [original evidence manifest](results/TASK-001/RUN-20261126-001/artifacts/sha256-c31ba7190c1b2fc2_gpt-6.2-sol_20261126T065142Z_run-20261126-001_gpt-6.2-sol_compounds32_targets7.md), which are not packaged in this repository.
 
+## Tests
+
+Negative tests for the verifier live in [`tests/test_verify_archived_run.py`](tests/test_verify_archived_run.py). They copy the environment into a temporary directory, corrupt one aspect (artifact hash, missing file, task/run identity mismatch, artifact mapping, endpoint status), and assert the verifier exits non-zero with a clear `FAIL` message. Run them from the repository root:
+
+```sh
+python -m pytest environments/imidazole-crop-protection/tests/test_verify_archived_run.py -q
+```
+
+The tests require pytest; the verifier itself requires only the Python standard library.
+
 ## Execution and verification
 
 The archived run is available as a completed reference record. The verification command above is the intended execution step for this repository; it does not reproduce the original predictions. Original runtime start and completion timestamps, the source Git revision, and the resolved runtime configuration hash are unavailable and are documented in the [run record](runs/TASK-001/RUN-20261126-001/run.json).
