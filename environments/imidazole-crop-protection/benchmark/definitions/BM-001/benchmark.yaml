@@ -1,0 +1,62 @@
+benchmark_id: BM-001
+version: 2
+task_ids: [TASK-001]
+task_definition: ../../../tasks/TASK-001-independent-imidazole-crop-protection/task.md
+dataset:
+  source: https://doi.org/10.3390/molecules31183166
+  supplement: https://www.mdpi.com/article/10.3390/molecules31183166/s1
+  evidence_type: published_computational_study
+  identity:
+    records: 32
+    record_set: Table S1 of the published study (DOI 10.3390/molecules31183166)
+    version: published supplement as retrieved 2026-11-26
+    snapshot: ../../../runs/TASK-001/RUN-20261126-001/input/molecules-4513180-supplementary.pdf
+    snapshot_sha256: 0cafb769d31266a86fe9d291e16fd80baed27b6daebbcce3dd37bc0677b0da62
+    checksum_basis: SHA-256 of the archived supplement PDF recorded in the run input manifest; the identity set is the 32 Table S1 records, not a separate dataset file.
+splits:
+  train: not_applicable
+  test: not_applicable
+  baseline: not_applicable
+  rationale: >
+    BM-001 is a retrospective comparison of one archived reference run against one
+    published study over a fixed library of 32 compounds. There is no model training,
+    no held-out split, and no competing baseline system, so train/test splits and a
+    baseline arm do not apply. The published study's own predictions serve as the
+    comparison reference; they are not a reproducible baseline because the original
+    execution environment is not archived.
+protocol:
+  definition: README.md
+  metrics:
+    - name: identity_coverage
+      formula: accounted_ids / 32
+      definition: Source IDs accounted for out of the 32 Table S1 IDs.
+      range: [0.0, 1.0]
+    - name: physicochemical_screen_agreement
+      formula: matching_cutoff_ids / comparable_ids
+      definition: Count of comparable compound IDs with matching cutoff outcomes.
+      range: [0.0, 1.0]
+      denominator_rule: comparable_ids must be reported with the score; IDs whose cLogP methods differ are excluded from the comparable set.
+    - name: endpoint_coverage
+      formula: supported_predictions / eligible_ids  (per endpoint)
+      definition: Supported predictions over eligible IDs per endpoint.
+      range: [0.0, 1.0]
+    - name: nomination_agreement
+      formula: "|shared_nominated_ids| / |published_nominated_ids|"
+      definition: Shared IDs between published nominations and supported independent efficacy priorities.
+      range: [0.0, 1.0]
+      denominator_rule: published nomination panel (IDs 29-32) is the denominator; a zero score means the independent gates supported no published nomination.
+aggregation:
+  method: per_metric_reporting
+  detail: >
+    Metrics are reported per metric with their denominators; no single composite
+    score is computed. Coverage metrics (identity_coverage, endpoint_coverage) and
+    concordance metrics (physicochemical_screen_agreement, nomination_agreement)
+    are reported separately and must not be averaged together, because they measure
+    different properties (completeness vs concordance).
+acceptance_criteria:
+  - Every Table S1 ID must have a disposition (retained neutral, ionic, unresolved, or excluded) before compound-level comparisons.
+  - Every reported cutoff comparison must state the number of comparable IDs in the denominator.
+  - Activity and environmental comparisons must be marked comparable only when species, endpoint, duration, units, and evidence status match.
+  - No shared nomination is accepted unless the independent efficacy gate supports it.
+  - Docking comparisons must report the original protocol, units, and control validation status for each target.
+  - A review result is accepted when it reports identity, screen, efficacy, environmental, and docking comparisons with their sources and applicability limits; no experimental efficacy or safety claim is accepted from this benchmark.
