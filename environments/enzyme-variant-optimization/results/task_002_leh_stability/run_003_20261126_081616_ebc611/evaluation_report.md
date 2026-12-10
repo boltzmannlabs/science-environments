@@ -1,4 +1,4 @@
-# Evaluation report — task_002_leh_stability / 20261126_081616_ebc611
+# Evaluation report — TASK-002 / run_003_20261126_081616_ebc611
 
 **Four-stage evaluation** (framework: [README evaluation framework](../../../README.md)). Machine-readable record: [evaluation.json](evaluation.json).
 
@@ -6,15 +6,15 @@
 
 ---
 
-# RUN EVALUATION — task_002_leh_stability / 20261126_081616_ebc611
+# RUN EVALUATION — TASK-002 / run_003_20261126_081616_ebc611
 
 ## Header
-- Task: task_002_leh_stability — LEH variant optimization for improved predicted stability with preserved catalytic structure
-- Run ID: 20261126_081616_ebc611 (run_003)
+- Task: TASK-002 (`task_002_leh_stability`) — LEH variant optimization for improved predicted stability with preserved catalytic structure
+- Run ID: `run_003_20261126_081616_ebc611`
 - Approach: agent-with-specialist (enzyme-method, enzyme-recovery, enzyme-evaluator via delegate_task)
 - Model: hy4-flash-free (opencode-go, reasoning xhigh); source kind: hy4_specialist_execution
 - Lineage: 1 native session + 1 associated session (20261126_081646_298432); 334 messages / ~156 KB extraction; Nov 26 2026, 08:16–10:23 UTC (~2.1 h)
-- Evidence: chat record `extractions/task_002_leh_stability__20261126_081616_ebc611.md` (read fully); exported package `results/task_002_leh_stability/run_003_20261126_081616_ebc611/` (README, WORKFLOW, artifacts/REPORT.md, decisions.md, evaluation.json, selection_seal.json, candidates.fasta, candidate_history.csv, observations.csv, evaluation_observations.csv, structure_evidence/{parent,round1,round2,final}/); operator reports `enzyme_hy4_v12_20261126T081604Z/monitoring/STATUS.md` + `FAILURES_AND_AGENT_ERRORS.md`
+- Evidence: [run.json](../../../runs/task_002_leh_stability/run_003_20261126_081616_ebc611/run.json), [run_plan.json](../../../runs/task_002_leh_stability/run_003_20261126_081616_ebc611/run_plan.json), [frozen_evaluation.json](../../../runs/task_002_leh_stability/run_003_20261126_081616_ebc611/frozen_evaluation.json), [jobs.json](../../../runs/task_002_leh_stability/run_003_20261126_081616_ebc611/jobs.json), [decisions.md](../../../runs/task_002_leh_stability/run_003_20261126_081616_ebc611/decisions.md), [usage.json](../../../runs/task_002_leh_stability/run_003_20261126_081616_ebc611/usage.json), [README.md](README.md), [WORKFLOW.md](WORKFLOW.md), [artifacts/REPORT.md](artifacts/REPORT.md), [artifacts/decisions.md](artifacts/decisions.md), [artifacts/evaluation.json](artifacts/evaluation.json), [provenance.json](provenance.json)
 
 ## Task question (task.md, quoted)
 > "Generate and optimize **limonene epoxide hydrolase variants with improved predicted stability and preserved catalytic structure**. Execute parent preparation, parent baseline evaluation, tool-based sequence generation, property screening, structural and substrate assessment, results-driven sequence optimization, re-evaluation and final comparison."
@@ -91,7 +91,7 @@ Frozen protocol (run's own `frozen_evaluation.json`, quoted in evaluation.json):
 **Verdict: COMPLETE** (valid negative outcome). All required stages executed and independently reviewed; the run meets the environment's completion rule ("finding no supported improved candidates is a valid result") and honestly reports zero qualification.
 
 ## Key citations
-- Chat record: `extractions/task_002_leh_stability__20261126_081616_ebc611.md` (method receipt ~L122; RCM failure ~L272–277; ddG recovery ~L326–354; revision ~L430–454; round-2 screen ~L503; seal/evaluator ~L594–631; final message L637–649)
+- Chat record: SCI native session record (method receipt ~L122; RCM failure ~L272–277; ddG recovery ~L326–354; revision ~L430–454; round-2 screen ~L503; seal/evaluator ~L594–631; final message L637–649)
 - Package: `results/task_002_leh_stability/run_003_20261126_081616_ebc611/artifacts/` (REPORT.md, decisions.md, evaluation.json, selection_seal.json, structure_evidence/round2/6b07fee2…enzymes CSV)
 - Operator review: `enzyme_hy4_v12_20261126T081604Z/monitoring/STATUS.md` (row 0: "Completed negative outcome, supported by saved independent evaluation"); `FAILURES_AND_AGENT_ERRORS.md` (4 LEH entries + cross-run jobs.json logging gap)
 - Task/spec: `tasks/task_002_leh_stability/task.md`; `ENVIRONMENT_SPEC.md` (completion rule)

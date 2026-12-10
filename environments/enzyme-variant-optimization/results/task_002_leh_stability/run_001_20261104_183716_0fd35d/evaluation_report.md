@@ -1,4 +1,4 @@
-# Evaluation report — task_002_leh_stability / 20261104_183716_0fd35d
+# Evaluation report — TASK-002 / run_001_20261104_183716_0fd35d
 
 **Four-stage evaluation** (framework: [README evaluation framework](../../../README.md)). Machine-readable record: [evaluation.json](evaluation.json).
 
@@ -6,15 +6,15 @@
 
 ---
 
-# RUN EVALUATION — task_002_leh_stability / 20261104_183716_0fd35d
+# RUN EVALUATION — TASK-002 / run_001_20261104_183716_0fd35d
 
 ## Header
-- Task: task_002_leh_stability — LEH (Rhodococcus erythropolis limonene epoxide hydrolase) variant optimization for improved predicted stability with preserved catalytic structure
-- Run ID: 20261104_183716_0fd35d (run_001)
+- Task: TASK-002 (`task_002_leh_stability`) — LEH (Rhodococcus erythropolis limonene epoxide hydrolase) variant optimization for improved predicted stability with preserved catalytic structure
+- Run ID: `run_001_20261104_183716_0fd35d`
 - Approach: agent-alone (no delegation permitted)
 - Model: gpt-6.1-sol (openai-codex); source kind: historical_publication
 - Lineage: 13 native sessions, Nov 4–8 2026 (campaign monitoring recorded 253 h 46 m elapsed / 86.37 h activity span; ~4,867 messages / 2.9 MB extraction)
-- Evidence: chat record `extractions/task_002_leh_stability__20261104_183716_0fd35d.md`; campaign workspace `case_pair_runs_20261104T173813Z/leh/agent-alone/`; exported package `results/task_002_leh_stability/run_001_20261104_183716_0fd35d/`; closure docs `enzyme_campaigns_20261112/monitoring/FINAL_CAMPAIGN_REPORT.md`, `.../independent_evaluation/leh/INDEPENDENT_REVIEW_OF_SEALED_NOSELECTION.md`, `.../leh_paired_terminal_review_20261116/PAIRED_REPORT.md`
+- Evidence: [run.json](../../../runs/task_002_leh_stability/run_001_20261104_183716_0fd35d/run.json), [README.md](README.md), [WORKFLOW.md](WORKFLOW.md), [provenance.json](provenance.json)
 
 ## Task question (task.md, quoted)
 > "Generate and optimize **limonene epoxide hydrolase variants with improved predicted stability and preserved catalytic structure**. Execute parent preparation, parent baseline evaluation, tool-based sequence generation, property screening, structural and substrate assessment, results-driven sequence optimization, re-evaluation and final comparison."
@@ -95,7 +95,7 @@
 **Verdict: PARTIAL** — design-side workflow complete with a reviewed, honestly sealed empty selection (a valid negative under the environment's completion rule), but the run's own completion criterion (independent evaluator acceptance + common-protocol comparison) was never satisfied, and the task's supported-candidate output is zero.
 
 ## Key citations
-- Chat record: `extractions/task_002_leh_stability__20261104_183716_0fd35d.md` (launch ~L47; RCM failure L221/L669; ProteinMPNN rejection L669; revision L474; final disposition L8653–8699)
+- Chat record: SCI native session record (launch ~L47; RCM failure L221/L669; ProteinMPNN rejection L669; revision L474; final disposition L8653–8699)
 - Workspace: `/home/boltzmann11/Tools_inputs/enzyme_variant_clean_20261104/case_pair_runs_20261104T173813Z/leh/agent-alone/` (RUN_PLAN.json, REPORT.md, selection_seal.json, decisions.md)
 - Package: `results/task_002_leh_stability/run_001_20261104_183716_0fd35d/` (README.md, WORKFLOW.md, steps/07_ddgun_stability/, reference_comparison/, steps/03_review seal)
 - Independent reviews: `case_pair_runs_20261104T173813Z/independent_evaluation/leh/INDEPENDENT_REVIEW_OF_SEALED_NOSELECTION.md`; `.../leh_paired_terminal_review_20261116/PAIRED_REPORT.md`

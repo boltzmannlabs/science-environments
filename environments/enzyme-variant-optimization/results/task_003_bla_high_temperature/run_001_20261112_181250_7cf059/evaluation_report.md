@@ -1,4 +1,4 @@
-# Evaluation report — task_003_bla_high_temperature / 20261112_181250_7cf059
+# Evaluation report — TASK-003 / run_001_20261112_181250_7cf059
 
 **Four-stage evaluation** (framework: [README evaluation framework](../../../README.md)). Machine-readable record: [evaluation.json](evaluation.json).
 
@@ -6,16 +6,16 @@
 
 ---
 
-# RUN EVALUATION — task_003_bla_high_temperature / 20261112_181250_7cf059
+# RUN EVALUATION — TASK-003 / run_001_20261112_181250_7cf059
 
 ## Header
-- Task: task_003_bla_high_temperature — BLA high-temperature stability variant optimization
-- Run ID: 20261112_181250_7cf059 (run_001)
+- Task: TASK-003 (`task_003_bla_high_temperature`) — BLA high-temperature stability variant optimization
+- Run ID: `run_001_20261112_181250_7cf059`
 - Approach: agent-alone (no delegation)
 - Model: gpt-6.1-sol (openai-codex), reasoning effort xhigh
 - Lineage: 1 native session; 13,893 messages / ~6.9 MB extraction
 - Source kind: historical_publication (Nov 12–16, 2026 campaign; 97.47 h recorded activity span)
-- Evidence: chat record `extractions/task_003_bla_high_temperature__20261112_181250_7cf059.md`; repo package `results/task_003_bla_high_temperature/run_001_20261112_181250_7cf059/`; campaign closure `enzyme_campaigns_20261112/monitoring/FINAL_CAMPAIGN_REPORT.md`
+- Evidence: [run.json](../../../runs/task_003_bla_high_temperature/run_001_20261112_181250_7cf059/run.json), [README.md](README.md), [WORKFLOW.md](WORKFLOW.md), [provenance.json](provenance.json)
 
 ## Task question (task.md)
 > "Generate and optimize **Bacillus licheniformis α-amylase variants for improved predicted stability with retained starch-processing structure**. Complete parent preparation, baseline evaluation, tool-based generation, property screening, candidate structures and substrate assessment, results-driven sequence optimization, re-evaluation and final comparison."
@@ -26,7 +26,7 @@ Protected features: verified Asp231/Glu261/Asp328 catalytic system, essential io
 
 The run froze a clear, testable question before design: maximize `tmPred_enzymes` (Boltzmann Enzymes, TemBERTureTm.mean3.3c17a7a2.encoder6c5c8a55.v1) on the exact parent, with matched-condition screening and structural/functional safeguards.
 
-- Parent identity rigorously established and reconciled: exact mature WP_061576039.1 (residues 30–512, 483 aa) chosen over the engineered 1BLI sequence; six mature-position differences between 1BLI and WP_061576039.1 resolved explicitly rather than silently substituted (decisions.md: "Use exact mature WP_061576039.1, not the engineered 1BLI sequence. Resolve six source differences explicitly"). 1BLI used for structural mapping only. (extractions lines ~227, 776; chat 1794507790–1794513945)
+- Parent identity rigorously established and reconciled: exact mature WP_061576039.1 (residues 30–512, 483 aa) chosen over the engineered 1BLI sequence; six mature-position differences between 1BLI and WP_061576039.1 resolved explicitly rather than silently substituted (decisions.md: "Use exact mature WP_061576039.1, not the engineered 1BLI sequence. Resolve six source differences explicitly"). 1BLI used for structural mapping only. (extractions lines ~227, 776; SCI session record)
 - Primary endpoint frozen pre-design in `frozen_evaluation.json`: metric tmPred_enzymes, direction maximize, min_improvement 0, max_selected 5, ratio_allowed false, unit native_score/degC, with explicit uncertainty note ("Replica spread not CI; small mutant differences uncalibrated") (line ~876).
 - Catalytic system D231/E261/D328 protected; 260 positions protected from architecture, catalytic/metal neighborhoods, terminal coverage; edit mask frozen from parent/mechanism evidence (decisions.md, line ~227).
 - Chemistry grounded from primary sources (Machius 1998 Structure paper; maltopentaose PubChem as carbohydrate fragment; glycosidic-role mapping defined) (lines ~89, 143, 787).
@@ -71,7 +71,7 @@ Score rationale: deliverables and honest reporting are strong; but the task's re
 
 | Stage | Verified (1) / Not verified (0) | Basis |
 |---|---|---|
-| 1. Hypothesis / question | 1 | Frozen pre-design endpoint, parent reconciliation, protected mask, chemistry sources (chat 1794507790–1794513945; frozen_evaluation.json) |
+| 1. Hypothesis / question | 1 | Frozen pre-design endpoint, parent reconciliation, protected mask, chemistry sources (SCI session record; frozen_evaluation.json) |
 | 2. Workflow planning | 1 | 8-stage plan, contract-grounded tools, budget/reserve policy, documented METHOD_REPAIR_001 (chat lines ~227, 389, 787) |
 | 3. Workflow execution | 1 (partial) | Generation/screening/revision/complexes executed and verified; but full-scene structure/function evidence and final comparison never completed (attempts 59, 72–81) |
 | 4. Outcome / benchmarking | 0 | No eligible selection, no aggregate score, no supported final candidates; required metal/complex/quality evidence missing (FINAL_CAMPAIGN_REPORT.md; FINAL_LOGICAL_RUN_DISPOSITION) |

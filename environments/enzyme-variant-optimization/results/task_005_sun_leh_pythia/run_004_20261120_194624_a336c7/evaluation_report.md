@@ -1,4 +1,4 @@
-# Evaluation report — task_005_sun_leh_pythia / 20261120_194624_a336c7
+# Evaluation report — TASK-005 / run_004_20261120_194624_a336c7
 
 **Four-stage evaluation** (framework: [README evaluation framework](../../../README.md)). Machine-readable record: [evaluation.json](evaluation.json).
 

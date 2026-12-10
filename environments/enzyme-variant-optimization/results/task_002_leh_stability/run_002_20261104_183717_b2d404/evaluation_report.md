@@ -1,4 +1,4 @@
-# Evaluation report — task_002_leh_stability / 20261104_183717_b2d404
+# Evaluation report — TASK-002 / run_002_20261104_183717_b2d404
 
 **Four-stage evaluation** (framework: [README evaluation framework](../../../README.md)). Machine-readable record: [evaluation.json](evaluation.json).
 
@@ -6,15 +6,15 @@
 
 ---
 
-# RUN EVALUATION — task_002_leh_stability / 20261104_183717_b2d404
+# RUN EVALUATION — TASK-002 / run_002_20261104_183717_b2d404
 
 ## Header
-- Task: task_002_leh_stability — LEH variant optimization for improved predicted stability with preserved catalytic structure
-- Run ID: 20261104_183717_b2d404 (run_002)
+- Task: TASK-002 (`task_002_leh_stability`) — LEH variant optimization for improved predicted stability with preserved catalytic structure
+- Run ID: `run_002_20261104_183717_b2d404`
 - Approach: agent-with-specialist (historical native enzyme-variant-proposer / enzyme-variant-critic pair)
 - Model: gpt-6.1-sol (openai-codex); source kind: historical_publication
 - Lineage: 13 native sessions, Nov 4–16 2026; 23,209 messages / 13.5 MB extraction (largest run in the corpus); 174 delegated specialist tasks in-record, 164 delivered with `✓ TASK` completion banners (4 failed/errored; 6 reports truncated at the iteration cap and preserved as qualified); 142 delegated specialist sessions per the package usage table; campaign usage 2,080,570,720 parent-lineage tokens + 61,282,183 specialist tokens (package README)
-- Evidence: chat record `extractions/task_002_leh_stability__20261104_183717_b2d404.md` (Grep-mapped phase structure + Read of every phase region); campaign workspace `case_pair_runs_20261104T173813Z/leh/agent-with-specialist/`; exported package `results/task_002_leh_stability/run_002_20261104_183717_b2d404/`; closure docs `enzyme_campaigns_20261112/monitoring/FINAL_CAMPAIGN_REPORT.md`, `SCIENTIFIC_FAILURES.md`, `.../independent_evaluation/leh_paired_terminal_review_20261116/PAIRED_REPORT.md`
+- Evidence: [run.json](../../../runs/task_002_leh_stability/run_002_20261104_183717_b2d404/run.json), [README.md](README.md), [WORKFLOW.md](WORKFLOW.md), [provenance.json](provenance.json)
 
 ## Task question (task.md, quoted)
 > "Generate and optimize **limonene epoxide hydrolase variants with improved predicted stability and preserved catalytic structure**. Execute parent preparation, parent baseline evaluation, tool-based sequence generation, property screening, structural and substrate assessment, results-driven sequence optimization, re-evaluation and final comparison."
@@ -93,7 +93,7 @@ Frozen protocol (shared bundle `EVALUATION_PROTOCOL_RESOLVED.json`, identical to
 **Verdict: BLOCKED** (operational closure with unresolved scientific blockers). The run executed most stages genuinely and reported its state with exemplary honesty, but the required complete-complex chemistry/quality/function evidence and the independent evaluation were never produced; per the environment spec, "missing required evidence leaves the workflow unfinished."
 
 ## Key citations
-- Chat record: `extractions/task_002_leh_stability__20261104_183717_b2d404.md` — phase map: session starts L23/L754/L1634/L2417/L3300/L4109/L5238/L6027/L6990/L7876/L8708/L9378/L10351; initial RCM invalidity ~L358; Solublempnn recovery ~L403–435; revision job ~L524–558; Unknown28 hold ~L1565; MDS capability reconciliation ~L20156; ACPYPE/SQM unresolved ~L7212–7297; PepPatch failure SCIENTIFIC_FAILURES.md; final closure L49155–49202
+- Chat record: SCI native session record — phase map: session starts L23/L754/L1634/L2417/L3300/L4109/L5238/L6027/L6990/L7876/L8708/L9378/L10351; initial RCM invalidity ~L358; Solublempnn recovery ~L403–435; revision job ~L524–558; Unknown28 hold ~L1565; MDS capability reconciliation ~L20156; ACPYPE/SQM unresolved ~L7212–7297; PepPatch failure SCIENTIFIC_FAILURES.md; final closure L49155–49202
 - Workspace: `/home/boltzmann11/Tools_inputs/enzyme_variant_clean_20261104/case_pair_runs_20261104T173813Z/leh/agent-with-specialist/` (RUN_PLAN.json, selection_seal.json with honest reason, REPORT.md, terminal_outcome_20261116/)
 - Package: `results/task_002_leh_stability/run_002_20261104_183717_b2d404/` (README.md outcome/usage; steps/01–03; sequences/ 7 valid + parent fasta)
 - Independent reviews: `case_pair_runs_20261104T173813Z/independent_evaluation/leh_paired_terminal_review_20261116/PAIRED_REPORT.md` ("Zero sealed candidates in both arms; aggregate unavailable. The assisted arm's 92 attempts remain counted.")

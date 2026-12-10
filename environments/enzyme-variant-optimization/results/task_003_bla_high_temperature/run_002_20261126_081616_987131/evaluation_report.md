@@ -1,4 +1,4 @@
-# Evaluation report — task_003_bla_high_temperature / 20261126_081616_987131
+# Evaluation report — TASK-003 / run_002_20261126_081616_987131
 
 **Four-stage evaluation** (framework: [README evaluation framework](../../../README.md)). Machine-readable record: [evaluation.json](evaluation.json).
 
@@ -6,15 +6,15 @@
 
 ---
 
-# RUN EVALUATION — task_003_bla_high_temperature / 20261126_081616_987131
+# RUN EVALUATION — TASK-003 / run_002_20261126_081616_987131
 
 ## Header
-- Task: task_003_bla_high_temperature — BLA high-temperature stability variant optimization
-- Run ID: 20261126_081616_987131 (run_002)
+- Task: TASK-003 (`task_003_bla_high_temperature`) — BLA high-temperature stability variant optimization
+- Run ID: `run_002_20261126_081616_987131`
 - Approach: agent-with-specialist (hy4-flash-free, opencode-go, reasoning xhigh)
 - Lineage: 1 native session; 430 messages / ~195 KB extraction
 - Source kind: hy4_specialist_execution (Nov 26, 2026; 08:16–13:15 UTC, ~5 h)
-- Evidence: chat record `extractions/task_003_bla_high_temperature__20261126_081616_987131.md`; repo package `results/task_003_bla_high_temperature/run_002_20261126_081616_987131/`; operator reports `enzyme_hy4_v12_20261126T081604Z/monitoring/STATUS.md` + `FAILURES_AND_AGENT_ERRORS.md`
+- Evidence: [run.json](../../../runs/task_003_bla_high_temperature/run_002_20261126_081616_987131/run.json), [run_plan.json](../../../runs/task_003_bla_high_temperature/run_002_20261126_081616_987131/run_plan.json), [frozen_evaluation.json](../../../runs/task_003_bla_high_temperature/run_002_20261126_081616_987131/frozen_evaluation.json), [jobs.json](../../../runs/task_003_bla_high_temperature/run_002_20261126_081616_987131/jobs.json), [decisions.md](../../../runs/task_003_bla_high_temperature/run_002_20261126_081616_987131/decisions.md), [usage.json](../../../runs/task_003_bla_high_temperature/run_002_20261126_081616_987131/usage.json), [README.md](README.md), [WORKFLOW.md](WORKFLOW.md), [artifacts/REPORT.md](artifacts/REPORT.md), [artifacts/decisions.md](artifacts/decisions.md), [artifacts/evaluation.json](artifacts/evaluation.json), [provenance.json](provenance.json)
 
 ## Task question (task.md)
 > "Generate and optimize **Bacillus licheniformis α-amylase variants for improved predicted stability with retained starch-processing structure**. Complete parent preparation, baseline evaluation, tool-based generation, property screening, candidate structures and substrate assessment, results-driven sequence optimization, re-evaluation and final comparison."
@@ -76,7 +76,7 @@ Score rationale: strong metric validity, sealed comparison, honest negative/weak
 | Stage | Verified (1) / Not verified (0) | Basis |
 |---|---|---|
 | 1. Hypothesis / question | 1 | Frozen pre-design endpoint + mask + parent reconciliation (RUN_PLAN.json; evaluation.json frozen_protocol VERIFIED) |
-| 2. Workflow planning | 1 | 8-stage todo plan, contract-verified tool readiness, specialist roles (chat 1794507015–1794507097) |
+| 2. Workflow planning | 1 | 8-stage todo plan, contract-verified tool readiness, specialist roles (SCI session record) |
 | 3. Workflow execution | 1 (partial) | All 8 stages executed with native tools and verified outputs; candidate complex/metal evidence incomplete (Boltz2 failure, ion-free models) |
 | 4. Outcome / benchmarking | 1 (partial) | Sealed scored comparison with reproducible arithmetic; but no supported improved candidates beyond sub-noise deltas and missing required safeguards |
 

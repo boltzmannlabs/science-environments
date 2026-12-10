@@ -1,4 +1,4 @@
-# Evaluation report — task_004_athol1_substrate / 20261126_081616_9622ce
+# Evaluation report — TASK-004 / run_002_20261126_081616_9622ce
 
 **Four-stage evaluation** (framework: [README evaluation framework](../../../README.md)). Machine-readable record: [evaluation.json](evaluation.json).
 
@@ -6,15 +6,15 @@
 
 ---
 
-# RUN EVALUATION — task_004_athol1_substrate / 20261126_081616_9622ce
+# RUN EVALUATION — TASK-004 / run_002_20261126_081616_9622ce
 
 ## Header
-- Task: task_004_athol1_substrate — AtHOL1 non-native-substrate (ethyl iodide) variant optimization
-- Run ID: 20261126_081616_9622ce (run_002)
+- Task: TASK-004 (`task_004_athol1_substrate`) — AtHOL1 non-native-substrate (ethyl iodide) variant optimization
+- Run ID: `run_002_20261126_081616_9622ce`
 - Approach: agent-with-specialist (hy4-flash-free, opencode-go, reasoning xhigh)
 - Lineage: 1 native session; 283 messages / ~142 KB extraction
 - Source kind: hy4_specialist_execution (Nov 26, 2026; 08:16–10:35 UTC, ~2.3 h)
-- Evidence: chat record `extractions/task_004_athol1_substrate__20261126_081616_9622ce.md`; repo package `results/task_004_athol1_substrate/run_002_20261126_081616_9622ce/`; operator reports `enzyme_hy4_v12_20261126T081604Z/monitoring/STATUS.md` + `FAILURES_AND_AGENT_ERRORS.md`
+- Evidence: [run.json](../../../runs/task_004_athol1_substrate/run_002_20261126_081616_9622ce/run.json), [run_plan.json](../../../runs/task_004_athol1_substrate/run_002_20261126_081616_9622ce/run_plan.json), [frozen_evaluation.json](../../../runs/task_004_athol1_substrate/run_002_20261126_081616_9622ce/frozen_evaluation.json), [jobs.json](../../../runs/task_004_athol1_substrate/run_002_20261126_081616_9622ce/jobs.json), [decisions.md](../../../runs/task_004_athol1_substrate/run_002_20261126_081616_9622ce/decisions.md), [usage.json](../../../runs/task_004_athol1_substrate/run_002_20261126_081616_9622ce/usage.json), [README.md](README.md), [WORKFLOW.md](WORKFLOW.md), [artifacts/REPORT.md](artifacts/REPORT.md), [artifacts/decisions.md](artifacts/decisions.md), [artifacts/evaluation.json](artifacts/evaluation.json), [provenance.json](provenance.json)
 
 ## Task question (task.md)
 > "Generate and optimize **AtHOL1 variants for improved computational support of a non-native substrate, ethyl iodide**. Complete parent preparation, baseline evaluation, tool-based sequence generation, property screening, candidate structures and reaction-complex assessment, results-driven sequence optimization, re-evaluation and final comparison."

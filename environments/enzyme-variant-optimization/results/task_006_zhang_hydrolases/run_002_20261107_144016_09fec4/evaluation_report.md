@@ -1,4 +1,4 @@
-# Evaluation report — task_006_zhang_hydrolases / 20261107_144016_09fec4
+# Evaluation report — TASK-006 / run_002_20261107_144016_09fec4
 
 **Four-stage evaluation** (framework: [README evaluation framework](../../../README.md)). Machine-readable record: [evaluation.json](evaluation.json).
 

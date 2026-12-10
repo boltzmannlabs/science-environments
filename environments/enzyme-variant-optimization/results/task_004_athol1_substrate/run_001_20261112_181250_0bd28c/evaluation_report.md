@@ -1,4 +1,4 @@
-# Evaluation report — task_004_athol1_substrate / 20261112_181250_0bd28c
+# Evaluation report — TASK-004 / run_001_20261112_181250_0bd28c
 
 **Four-stage evaluation** (framework: [README evaluation framework](../../../README.md)). Machine-readable record: [evaluation.json](evaluation.json).
 
@@ -6,16 +6,16 @@
 
 ---
 
-# RUN EVALUATION — task_004_athol1_substrate / 20261112_181250_0bd28c
+# RUN EVALUATION — TASK-004 / run_001_20261112_181250_0bd28c
 
 ## Header
-- Task: task_004_athol1_substrate — AtHOL1 non-native-substrate (ethyl iodide) variant optimization
-- Run ID: 20261112_181250_0bd28c (run_001)
+- Task: TASK-004 (`task_004_athol1_substrate`) — AtHOL1 non-native-substrate (ethyl iodide) variant optimization
+- Run ID: `run_001_20261112_181250_0bd28c`
 - Approach: agent-alone (no delegation)
 - Model: gpt-6.1-sol (openai-codex), reasoning effort xhigh
 - Lineage: 1 native session; 2,198 messages / ~1.1 MB extraction
 - Source kind: historical_publication (Nov 12–16, 2026 campaign; 83.45 h recorded activity span)
-- Evidence: chat record `extractions/task_004_athol1_substrate__20261112_181250_0bd28c.md`; repo package `results/task_004_athol1_substrate/run_001_20261112_181250_0bd28c/`; campaign closure `enzyme_campaigns_20261112/monitoring/FINAL_CAMPAIGN_REPORT.md`
+- Evidence: [run.json](../../../runs/task_004_athol1_substrate/run_001_20261112_181250_0bd28c/run.json), [README.md](README.md), [WORKFLOW.md](WORKFLOW.md), [provenance.json](provenance.json)
 
 ## Task question (task.md)
 > "Generate and optimize **AtHOL1 variants for improved computational support of a non-native substrate, ethyl iodide**. Complete parent preparation, baseline evaluation, tool-based sequence generation, property screening, candidate structures and reaction-complex assessment, results-driven sequence optimization, re-evaluation and final comparison."
