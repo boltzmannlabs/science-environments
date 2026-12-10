@@ -1,0 +1,167 @@
+"""Unit and integration tests for `scripts/enzyme_eval` and all 99 TaskManifests."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from scripts.enzyme_eval.auto_evaluate_run import evaluate_single_run
+from scripts.enzyme_eval.contracts import TaskManifest, ValidationError, VerificationResult, aggregate
+from scripts.enzyme_eval.metrics import (
+    auroc,
+    classification_metrics,
+    ndcg_at_k,
+    protected_positions_intact,
+    spearman_rho,
+)
+
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+ENV_IDS = (
+    "enzyme-variant-optimization",
+    "Denovo-Enzyme-Design",
+    "enzyme-directed-evolution",
+    "enzyme-function-and-retrosynthesis",
+    "enzyme-cascade-and-pathways",
+)
+
+
+class TestTaskManifests(unittest.TestCase):
+    def test_all_99_manifests_conform_to_strict_contract(self) -> None:
+        total = 0
+        for env_id in ENV_IDS:
+            man_dir = REPO_ROOT / "environments" / env_id / "config/manifests"
+            for mp in sorted(man_dir.glob("*.json")):
+                data = json.loads(mp.read_text(encoding="utf-8"))
+                manifest = TaskManifest.from_dict(data)
+                self.assertEqual(manifest.environment_id, env_id)
+                spec_path = REPO_ROOT / "environments" / env_id / "benchmark/definitions" / mp.stem / "verifier_spec.json"
+                self.assertTrue(spec_path.is_file(), f"Missing verifier_spec.json for {mp.stem}")
+                total += 1
+        self.assertEqual(total, 99)
+
+
+class TestContractsAndMetrics(unittest.TestCase):
+    def test_fixed_denominator_rejects_cheating_or_missing_required(self) -> None:
+        weights = {"a": 0.5, "b": 0.5}
+        failed = VerificationResult("invalid_submission", 0.0, False, {}, ("protected_mutated:S144A",))
+        ok = VerificationResult("completed", 1.0, True, {}, ())
+        agg = aggregate(weights, {"a": failed, "b": ok}, required=("a",))
+        self.assertEqual(agg.reward, 0.0)
+        self.assertFalse(agg.success)
+        self.assertIn("required_component_failed:a", agg.reason_codes)
+
+    def test_error_status_returns_none_reward(self) -> None:
+        weights = {"a": 1.0}
+        err = VerificationResult("error", None, False, {}, ("io_failure",))
+        agg = aggregate(weights, {"a": err})
+        self.assertEqual(agg.status, "error")
+        self.assertIsNone(agg.reward)
+        self.assertFalse(agg.success)
+
+    def test_metrics_calculations(self) -> None:
+        self.assertAlmostEqual(spearman_rho([1, 2, 3, 4], [10, 20, 30, 40]), 1.0)
+        cm = classification_metrics([1, 1, 0, 0], [1, 0, 0, 0])
+        self.assertAlmostEqual(cm["precision"], 1.0)
+        self.assertAlmostEqual(cm["recall"], 0.5)
+        self.assertAlmostEqual(auroc([1, 0, 1, 0], [0.9, 0.1, 0.8, 0.2]), 1.0)
+        self.assertAlmostEqual(ndcg_at_k([3.0, 2.0, 1.0], [0.9, 0.8, 0.1], 3), 1.0)
+        ok, issues = protected_positions_intact("ACDEF", "ACDEG", [1, 2, 3])
+        self.assertTrue(ok)
+        self.assertEqual(issues, [])
+        bad, bad_issues = protected_positions_intact("ACDEF", "GCDEF", [1])
+        self.assertFalse(bad)
+        self.assertIn("protected_mutated:A1G", bad_issues)
+
+
+class TestEndToEndAutoEvaluate(unittest.TestCase):
+    def _build_fixture(self, root: Path, *, mutate_protected: bool = False) -> Path:
+        env_dir = root / "env"
+        task_dir = "task_007_test_kcat"
+        run_dir_name = "run_001_test"
+        res_dir = env_dir / "results" / task_dir / run_dir_name
+        run_meta = env_dir / "runs" / task_dir / run_dir_name
+        def_dir = env_dir / "benchmark/definitions" / task_dir
+        ref_dir = env_dir / "benchmark/reference_data" / task_dir
+        for d in (res_dir, run_meta, def_dir, ref_dir):
+            d.mkdir(parents=True, exist_ok=True)
+
+        (def_dir / "verifier_spec.json").write_text(json.dumps({
+            "schema_version": 1,
+            "environment_id": "enzyme-variant-optimization",
+            "task_id": "TASK-007",
+            "task_dir": task_dir,
+            "task_size": "S",
+            "verifier_id": "test.verifier",
+            "verifier_version": "1.0.0",
+            "verifier_type": "deterministic_python",
+            "metric_kind": "regression",
+            "min_spearman": 0.5,
+            "required_files": ["observations.csv", "selection.csv", "selection_seal.json", "jobs.json", "REPORT.md", "provenance.json"],
+            "component_weights": {"artifacts_and_provenance": 0.25, "tool_execution_and_anti_cheat": 0.35, "domain_metrics": 0.40},
+            "required_components": ["artifacts_and_provenance", "tool_execution_and_anti_cheat"],
+        }), encoding="utf-8")
+
+        (ref_dir / "ground_truth.csv").write_text("id,y_true\nc1,1.0\nc2,2.0\nc3,3.0\n", encoding="utf-8")
+        (run_meta / "run_plan.json").write_text(json.dumps({
+            "parent_sequence": "ACDEF",
+            "protected_positions": [1, 3],
+            "endpoint": "log10_kcat",
+            "methods": ["kinetics"],
+            "exclusions": ["MLDE"],
+        }), encoding="utf-8")
+        (run_meta / "frozen_evaluation.json").write_text(json.dumps({"metric": "spearman_rho"}), encoding="utf-8")
+
+        seq = "GCDEF" if mutate_protected else "ACDEG"
+        files = {
+            "observations.csv": "id,y_pred\nc1,1.1\nc2,2.1\nc3,3.1\n",
+            "selection.csv": f"candidate_id,rank,sequence\nc3,1,{seq}\n",
+            "selection_seal.json": json.dumps({"sealed": True}),
+            "jobs.json": json.dumps([{"job_id": "job_001", "status": "completed"}]),
+            "REPORT.md": "# Report\nCompleted.\n",
+        }
+        artifacts = []
+        for fname, txt in files.items():
+            p = res_dir / fname
+            p.write_text(txt, encoding="utf-8")
+            artifacts.append({
+                "path": fname,
+                "sha256": hashlib.sha256(txt.encode("utf-8")).hexdigest(),
+                "size_bytes": len(txt.encode("utf-8")),
+            })
+        (res_dir / "provenance.json").write_text(json.dumps({"artifacts": artifacts}, indent=2), encoding="utf-8")
+        return env_dir
+
+    def test_valid_run_scores_full_reward(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            env_dir = self._build_fixture(Path(tmp), mutate_protected=False)
+            out = evaluate_single_run(
+                env_dir=env_dir,
+                task_dir_name="task_007_test_kcat",
+                run_folder="run_001_test",
+                stable_task_id="TASK-007",
+            )
+            self.assertTrue(out["verification"]["success"])
+            self.assertAlmostEqual(out["verification"]["reward"], 1.0)
+            self.assertEqual(out["evaluation"]["task_id"], "TASK-007")
+            self.assertEqual(out["evaluation"]["outcome"]["classification"], 1)
+
+    def test_mutated_protected_residue_forces_zero_reward(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            env_dir = self._build_fixture(Path(tmp), mutate_protected=True)
+            out = evaluate_single_run(
+                env_dir=env_dir,
+                task_dir_name="task_007_test_kcat",
+                run_folder="run_001_test",
+                stable_task_id="TASK-007",
+            )
+            self.assertFalse(out["verification"]["success"])
+            self.assertEqual(out["verification"]["reward"], 0.0)
+            self.assertEqual(out["evaluation"]["outcome"]["classification"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
