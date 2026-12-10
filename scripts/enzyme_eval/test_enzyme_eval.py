@@ -38,8 +38,25 @@ class TestTaskManifests(unittest.TestCase):
                 data = json.loads(mp.read_text(encoding="utf-8"))
                 manifest = TaskManifest.from_dict(data)
                 self.assertEqual(manifest.environment_id, env_id)
+
                 spec_path = REPO_ROOT / "environments" / env_id / "benchmark/definitions" / mp.stem / "verifier_spec.json"
                 self.assertTrue(spec_path.is_file(), f"Missing verifier_spec.json for {mp.stem}")
+                spec = json.loads(spec_path.read_text(encoding="utf-8"))
+                self.assertIn("metric_kind", spec)
+                self.assertIn("target_metrics", spec)
+                self.assertIn("ground_truth_schema", spec)
+
+                task_dir = REPO_ROOT / "environments" / env_id / "tasks" / mp.stem
+                im_path = task_dir / "inputs/input_manifest.json"
+                self.assertTrue(im_path.is_file(), f"Missing input_manifest.json for {mp.stem}")
+                im_bytes = im_path.read_bytes()
+                self.assertNotIn(b"https://", im_bytes)
+                self.assertNotIn(b"http://", im_bytes)
+
+                expected_sha = hashlib.sha256(
+                    (task_dir / "task.md").read_bytes() + b"\n---\n" + im_bytes
+                ).hexdigest()
+                self.assertEqual(manifest.input_sha256, expected_sha, f"input_sha256 mismatch for {mp.stem}")
                 total += 1
         self.assertEqual(total, 99)
 
