@@ -66,6 +66,16 @@ Not executable with available tools: constant-current electrolysis; electrode/el
 - Charge-passing calculations require cell geometry the toolset cannot model.
 - Fused polycyclic products are underrepresented; forward-prediction reliability will be low.
 
+## Public tools and sources for unenacted capabilities
+
+The Boltzmann toolset cannot enact the capabilities below, but the following publicly available tools/databases support planning, mechanism evaluation and post-hoc verification (they do not replace physical execution):
+
+| Unenacted capability | Public tools / sources |
+|---|---|
+| constant-current electrolysis | DWSIM (open-source process simulator); OpenFOAM (open CFD); pyDOE3 (open DoE); published reactor designs/electrochemical profiles in paper SI |
+| electrode/electrolyte selection | protocols.io (open protocols); paper Supporting Information; Zenodo / Figshare (open datasets) |
+| charge-passing measurement | protocols.io (open protocols); paper Supporting Information; Zenodo / Figshare (open datasets) |
+
 ## Known blinding issue
 
 Standard practice: agent-facing workflow runs in blind mode (evaluator-only reference data withheld). If the agent sees the reference data before execution, the benchmark is no longer blind and must be re-run.

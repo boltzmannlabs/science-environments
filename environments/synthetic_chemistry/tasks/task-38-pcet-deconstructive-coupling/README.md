@@ -66,6 +66,16 @@ Not executable with available tools: PCET catalysis/photoredox; radical intermed
 - Radical intermediates cannot be enumerated by SMILES-based tools.
 - Deconstructive (bond-cleaving) chemistry is underrepresented in forward-prediction data.
 
+## Public tools and sources for unenacted capabilities
+
+The Boltzmann toolset cannot enact the capabilities below, but the following publicly available tools/databases support planning, mechanism evaluation and post-hoc verification (they do not replace physical execution):
+
+| Unenacted capability | Public tools / sources |
+|---|---|
+| PCET catalysis/photoredox | protocols.io (open protocol repository); Organic Syntheses / journal Supporting Information (free method texts); Reaxys / SciFinder (subscription; method & precedent lookup); Google Patents / Espacenet (free process patents) |
+| radical intermediate probing | protocols.io (open protocols); paper Supporting Information; Zenodo / Figshare (open datasets) |
+| bond-selectivity measurement | protocols.io (open protocols); paper Supporting Information; Zenodo / Figshare (open datasets) |
+
 ## Known blinding issue
 
 Standard practice: agent-facing workflow runs in blind mode (evaluator-only reference data withheld). If the agent sees the reference data before execution, the benchmark is no longer blind and must be re-run.

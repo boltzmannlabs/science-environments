@@ -69,6 +69,16 @@ Not executable with available tools: directed evolution / NNK library screening;
 - Hydrazone tautomerism complicates a single canonical SMILES; both tautomers must be documented.
 - ee predictions from small-molecule tools are not justified; any ee number must be labeled as an unsupported guess.
 
+## Public tools and sources for unenacted capabilities
+
+The Boltzmann toolset cannot enact the capabilities below, but the following publicly available tools/databases support planning, mechanism evaluation and post-hoc verification (they do not replace physical execution):
+
+| Unenacted capability | Public tools / sources |
+|---|---|
+| directed evolution / NNK library screening | ORCA (free DFT); xtb / GFN2-xTB (free semiempirical); Materials Project / OQMD / AFLOW (open DFT databases) |
+| UPLC conversion assay | ChEMBL / PubChem BioAssay / BindingDB (activity data); BRENDA (enzyme kinetics); PDB / AlphaFold DB (structures); RNAcentral (RNA sequences) |
+| enzyme variant handling | ChEMBL / PubChem BioAssay / BindingDB (activity data); BRENDA (enzyme kinetics); PDB / AlphaFold DB (structures); RNAcentral (RNA sequences) |
+
 ## Known blinding issue
 
 Standard practice: agent-facing workflow runs in blind mode (evaluator-only reference data withheld). If the agent sees the reference data before execution, the benchmark is no longer blind and must be re-run.

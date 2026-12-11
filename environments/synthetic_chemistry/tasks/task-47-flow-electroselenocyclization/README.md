@@ -66,6 +66,16 @@ Not executable with available tools: flow electrolysis operation; electrolyte sc
 - Selenium electrophile intermediates cannot be enumerated by SMILES-based tools.
 - Regiochemical control prediction is not supported by current tools.
 
+## Public tools and sources for unenacted capabilities
+
+The Boltzmann toolset cannot enact the capabilities below, but the following publicly available tools/databases support planning, mechanism evaluation and post-hoc verification (they do not replace physical execution):
+
+| Unenacted capability | Public tools / sources |
+|---|---|
+| flow electrolysis operation | DWSIM (open-source process simulator); OpenFOAM (open CFD); pyDOE3 (open DoE); published reactor designs/electrochemical profiles in paper SI; protocols.io (open protocol repository); Organic Syntheses / journal Supporting Information (free method texts); Reaxys / SciFinder (subscription; method & precedent lookup); Google Patents / Espacenet (free process patents) |
+| electrolyte screening | pyDOE3 / pyDOE2 (open DoE design); Molport (free reaction/similarity search); published condition tables in paper SI |
+| selenocyclization control | protocols.io (open protocol repository); Organic Syntheses / journal Supporting Information (free method texts); Reaxys / SciFinder (subscription; method & precedent lookup); Google Patents / Espacenet (free process patents) |
+
 ## Known blinding issue
 
 Standard practice: agent-facing workflow runs in blind mode (evaluator-only reference data withheld). If the agent sees the reference data before execution, the benchmark is no longer blind and must be re-run.

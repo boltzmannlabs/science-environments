@@ -66,6 +66,16 @@ Not executable with available tools: Cu/hypervalent iodine radical chemistry; de
 - Deuterium-labeled reagents (CD3SSO3Na) have non-standard SMILES; canonical form must be documented.
 - Radical mechanism cannot be probed with SMILES-based tools.
 
+## Public tools and sources for unenacted capabilities
+
+The Boltzmann toolset cannot enact the capabilities below, but the following publicly available tools/databases support planning, mechanism evaluation and post-hoc verification (they do not replace physical execution):
+
+| Unenacted capability | Public tools / sources |
+|---|---|
+| Cu/hypervalent iodine radical chemistry | protocols.io (open protocols); paper Supporting Information; Zenodo / Figshare (open datasets) |
+| deuterium-labeling protocol | protocols.io (open protocols); paper Supporting Information; Zenodo / Figshare (open datasets) |
+| radical mechanism probing | ORCA / xtb (free quantum chemistry); RDKit + OpenMM (free molecular mechanics) |
+
 ## Known blinding issue
 
 Standard practice: agent-facing workflow runs in blind mode (evaluator-only reference data withheld). If the agent sees the reference data before execution, the benchmark is no longer blind and must be re-run.

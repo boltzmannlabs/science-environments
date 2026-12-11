@@ -66,6 +66,16 @@ Not executable with available tools: packed-bed flow operation; residence-time c
 - Residence time and back-pressure are outside condition_recommendation's interface.
 - alpha,alpha-difluoromethylene amines are underrepresented in training data; tool predictions will be weakly grounded.
 
+## Public tools and sources for unenacted capabilities
+
+The Boltzmann toolset cannot enact the capabilities below, but the following publicly available tools/databases support planning, mechanism evaluation and post-hoc verification (they do not replace physical execution):
+
+| Unenacted capability | Public tools / sources |
+|---|---|
+| packed-bed flow operation | DWSIM (open-source process simulator); OpenFOAM (open CFD); pyDOE3 (open DoE); published reactor designs/electrochemical profiles in paper SI; protocols.io (open protocol repository); Organic Syntheses / journal Supporting Information (free method texts); Reaxys / SciFinder (subscription; method & precedent lookup); Google Patents / Espacenet (free process patents) |
+| residence-time control | protocols.io (open protocols); paper Supporting Information; Zenodo / Figshare (open datasets) |
+| anion additive screening | ORCA (free DFT); xtb / GFN2-xTB (free semiempirical); Materials Project / OQMD / AFLOW (open DFT databases); MassBank / mzCloud (free tier) / GNPS (open MS/MS libraries) |
+
 ## Known blinding issue
 
 Standard practice: agent-facing workflow runs in blind mode (evaluator-only reference data withheld). If the agent sees the reference data before execution, the benchmark is no longer blind and must be re-run.

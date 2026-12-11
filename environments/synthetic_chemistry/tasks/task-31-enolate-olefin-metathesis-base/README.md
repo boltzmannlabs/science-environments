@@ -66,6 +66,16 @@ Not executable with available tools: base-promoted metathesis operation; diglyme
 - Metathesis mechanism cannot be probed with SMILES-based tools.
 - Phenanthrenone products are underrepresented; forward-prediction reliability will be low.
 
+## Public tools and sources for unenacted capabilities
+
+The Boltzmann toolset cannot enact the capabilities below, but the following publicly available tools/databases support planning, mechanism evaluation and post-hoc verification (they do not replace physical execution):
+
+| Unenacted capability | Public tools / sources |
+|---|---|
+| base-promoted metathesis operation | protocols.io (open protocol repository); Organic Syntheses / journal Supporting Information (free method texts); Reaxys / SciFinder (subscription; method & precedent lookup); Google Patents / Espacenet (free process patents) |
+| diglyme reflux conditions | protocols.io (open protocols); paper Supporting Information; Zenodo / Figshare (open datasets) |
+| metathesis mechanism probing | ORCA / xtb (free quantum chemistry); RDKit + OpenMM (free molecular mechanics); protocols.io (open protocol repository); Organic Syntheses / journal Supporting Information (free method texts); Reaxys / SciFinder (subscription; method & precedent lookup); Google Patents / Espacenet (free process patents) |
+
 ## Known blinding issue
 
 Standard practice: agent-facing workflow runs in blind mode (evaluator-only reference data withheld). If the agent sees the reference data before execution, the benchmark is no longer blind and must be re-run.

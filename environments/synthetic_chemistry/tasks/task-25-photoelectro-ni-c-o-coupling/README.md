@@ -68,6 +68,16 @@ Not executable with available tools: photoelectrochemical cells; current/wavelen
 - Ni(I) regeneration mechanism is paper-reported; tools cannot probe it.
 - Aliphatic alcohol C–O coupling substrates are underrepresented in forward-prediction data.
 
+## Public tools and sources for unenacted capabilities
+
+The Boltzmann toolset cannot enact the capabilities below, but the following publicly available tools/databases support planning, mechanism evaluation and post-hoc verification (they do not replace physical execution):
+
+| Unenacted capability | Public tools / sources |
+|---|---|
+| photoelectrochemical cells | ChEMBL / PubChem BioAssay / BindingDB (activity data); BRENDA (enzyme kinetics); PDB / AlphaFold DB (structures); RNAcentral (RNA sequences); DWSIM (open-source process simulator); OpenFOAM (open CFD); pyDOE3 (open DoE); published reactor designs/electrochemical profiles in paper SI |
+| current/wavelength control | protocols.io (open protocols); paper Supporting Information; Zenodo / Figshare (open datasets) |
+| Ni(I) mechanistic probes | ORCA / xtb (free quantum chemistry); RDKit + OpenMM (free molecular mechanics) |
+
 ## Known blinding issue
 
 Standard practice: agent-facing workflow runs in blind mode (evaluator-only reference data withheld). If the agent sees the reference data before execution, the benchmark is no longer blind and must be re-run.

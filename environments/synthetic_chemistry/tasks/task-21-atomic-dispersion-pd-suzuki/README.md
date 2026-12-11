@@ -66,6 +66,16 @@ Not executable with available tools: EXAFS/XANES characterization; heterogeneous
 - EXAFS, TON/TOF and recycling data are unenactable; activity claims must stay qualitative.
 - Low-temperature (25 °C) heterogeneous operation is outside condition_recommendation's interface.
 
+## Public tools and sources for unenacted capabilities
+
+The Boltzmann toolset cannot enact the capabilities below, but the following publicly available tools/databases support planning, mechanism evaluation and post-hoc verification (they do not replace physical execution):
+
+| Unenacted capability | Public tools / sources |
+|---|---|
+| EXAFS/XANES characterization | Materials Project / ICSD (subscription) / C2DB (open materials data); paper SI + Zenodo/Figshare (open instrument data) |
+| heterogeneous catalyst loading studies | protocols.io (open protocols); paper Supporting Information; Zenodo / Figshare (open datasets) |
+| TON/TOF measurement | protocols.io (open protocols); paper Supporting Information; Zenodo / Figshare (open datasets) |
+
 ## Known blinding issue
 
 Standard practice: agent-facing workflow runs in blind mode (evaluator-only reference data withheld). If the agent sees the reference data before execution, the benchmark is no longer blind and must be re-run.

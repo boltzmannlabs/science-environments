@@ -64,6 +64,16 @@ Not executable with available tools: oxidative dearomatization; desymmetrization
 - Auxiliary-controlled stereochemistry is not predictable with current tools.
 - Full text of the source paper was not accessible at authoring time; the task is grounded on the PubMed abstract and metadata, and any statement that goes beyond the abstract is a hypothesis to be tested, not a literature fact.
 
+## Public tools and sources for unenacted capabilities
+
+The Boltzmann toolset cannot enact the capabilities below, but the following publicly available tools/databases support planning, mechanism evaluation and post-hoc verification (they do not replace physical execution):
+
+| Unenacted capability | Public tools / sources |
+|---|---|
+| oxidative dearomatization | protocols.io (open protocols); paper Supporting Information; Zenodo / Figshare (open datasets) |
+| desymmetrization execution | protocols.io (open protocol repository); Organic Syntheses / journal Supporting Information (free method texts); Reaxys / SciFinder (subscription; method & precedent lookup); Google Patents / Espacenet (free process patents) |
+| auxiliary stereocontrol | protocols.io (open protocols); paper Supporting Information; Zenodo / Figshare (open datasets) |
+
 ## Known blinding issue
 
 Standard practice: agent-facing workflow runs in blind mode (evaluator-only reference data withheld). If the agent sees the reference data before execution, the benchmark is no longer blind and must be re-run.

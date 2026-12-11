@@ -63,6 +63,16 @@ Not executable with available tools: MLIP training; IR spectrum simulation; acti
 - Vibrational frequencies are not SMILES-representable outputs.
 - Active-learning data acquisition cannot be executed here.
 
+## Public tools and sources for unenacted capabilities
+
+The Boltzmann toolset cannot enact the capabilities below, but the following publicly available tools/databases support planning, mechanism evaluation and post-hoc verification (they do not replace physical execution):
+
+| Unenacted capability | Public tools / sources |
+|---|---|
+| MLIP training | PALIRS (open-source, the source paper's own package); MACE / CHGNet / ORCA-ML (open MLIPs); ASE (Atomic Simulation Environment, free) |
+| IR spectrum simulation | PALIRS (open-source, the source paper's own package); MACE / CHGNet / ORCA-ML (open MLIPs); ASE (Atomic Simulation Environment, free) |
+| active-learning loop execution | PALIRS (open-source, the source paper's own package); MACE / CHGNet / ORCA-ML (open MLIPs); ASE (Atomic Simulation Environment, free); protocols.io (open protocol repository); Organic Syntheses / journal Supporting Information (free method texts); Reaxys / SciFinder (subscription; method & precedent lookup); Google Patents / Espacenet (free process patents) |
+
 ## Known blinding issue
 
 Standard practice: agent-facing workflow runs in blind mode (evaluator-only reference data withheld). If the agent sees the reference data before execution, the benchmark is no longer blind and must be re-run.

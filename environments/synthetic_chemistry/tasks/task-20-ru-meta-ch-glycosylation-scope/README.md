@@ -66,6 +66,16 @@ Not executable with available tools: Ru photocatalysis/light-source chemistry; g
 - Glycoside stereochemistry is partially outside canonical-SMILES expressivity for planning tools.
 - meta-Selectivity rationale depends on catalyst-substrate interaction data not available to tools.
 
+## Public tools and sources for unenacted capabilities
+
+The Boltzmann toolset cannot enact the capabilities below, but the following publicly available tools/databases support planning, mechanism evaluation and post-hoc verification (they do not replace physical execution):
+
+| Unenacted capability | Public tools / sources |
+|---|---|
+| Ru photocatalysis/light-source chemistry | protocols.io (open protocol repository); Organic Syntheses / journal Supporting Information (free method texts); Reaxys / SciFinder (subscription; method & precedent lookup); Google Patents / Espacenet (free process patents) |
+| glovebox handling | protocols.io (open protocols); paper Supporting Information; Zenodo / Figshare (open datasets) |
+| glycoside stereocontrol assays | ChEMBL / PubChem BioAssay / BindingDB (activity data); BRENDA (enzyme kinetics); PDB / AlphaFold DB (structures); RNAcentral (RNA sequences) |
+
 ## Known blinding issue
 
 Standard practice: agent-facing workflow runs in blind mode (evaluator-only reference data withheld). If the agent sees the reference data before execution, the benchmark is no longer blind and must be re-run.

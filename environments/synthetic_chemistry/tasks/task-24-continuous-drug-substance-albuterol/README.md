@@ -66,6 +66,17 @@ Not executable with available tools: LFR operation; PAT/process analytical techn
 - Albuterol sulfate is a salt; SMILES identity applies to the free base only.
 - Throughput (mg/h) claims cannot be verified or predicted with planning tools.
 
+## Public tools and sources for unenacted capabilities
+
+The Boltzmann toolset cannot enact the capabilities below, but the following publicly available tools/databases support planning, mechanism evaluation and post-hoc verification (they do not replace physical execution):
+
+| Unenacted capability | Public tools / sources |
+|---|---|
+| LFR operation | protocols.io (open protocol repository); Organic Syntheses / journal Supporting Information (free method texts); Reaxys / SciFinder (subscription; method & precedent lookup); Google Patents / Espacenet (free process patents) |
+| PAT/process analytical technology | protocols.io (open protocols); paper Supporting Information; Zenodo / Figshare (open datasets) |
+| salt-form crystallization | protocols.io (open protocols); paper Supporting Information; Zenodo / Figshare (open datasets) |
+| throughput scaling | protocols.io (open protocols); paper Supporting Information; Zenodo / Figshare (open datasets) |
+
 ## Known blinding issue
 
 Standard practice: agent-facing workflow runs in blind mode (evaluator-only reference data withheld). If the agent sees the reference data before execution, the benchmark is no longer blind and must be re-run.

@@ -63,6 +63,16 @@ Not executable with available tools: full multi-route literature comparison; pro
 - Protecting-group strategy and stereocontrol are outside condition_recommendation's interface.
 - Full multi-route comparison requires literature access the toolset does not provide.
 
+## Public tools and sources for unenacted capabilities
+
+The Boltzmann toolset cannot enact the capabilities below, but the following publicly available tools/databases support planning, mechanism evaluation and post-hoc verification (they do not replace physical execution):
+
+| Unenacted capability | Public tools / sources |
+|---|---|
+| full multi-route literature comparison | protocols.io (open protocols); paper Supporting Information; Zenodo / Figshare (open datasets) |
+| protecting-group strategy design | protocols.io (open protocols); paper Supporting Information; Zenodo / Figshare (open datasets) |
+| stereochemical pathway modeling | protocols.io (open protocols); paper Supporting Information; Zenodo / Figshare (open datasets) |
+
 ## Known blinding issue
 
 Standard practice: agent-facing workflow runs in blind mode (evaluator-only reference data withheld). If the agent sees the reference data before execution, the benchmark is no longer blind and must be re-run.
