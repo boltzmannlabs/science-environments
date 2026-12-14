@@ -10,6 +10,7 @@ import unittest
 
 from scripts.enzyme_eval.auto_evaluate_run import evaluate_single_run
 from scripts.enzyme_eval.contracts import TaskManifest, ValidationError, VerificationResult, aggregate
+from scripts.enzyme_eval.launch_enzyme_task import stage_single_run
 from scripts.enzyme_eval.metrics import (
     auroc,
     classification_metrics,
@@ -178,6 +179,27 @@ class TestEndToEndAutoEvaluate(unittest.TestCase):
             self.assertFalse(out["verification"]["success"])
             self.assertEqual(out["verification"]["reward"], 0.0)
             self.assertEqual(out["evaluation"]["outcome"]["classification"], 0)
+
+    def test_stage_single_run_isolates_workspace(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            rec = stage_single_run(
+                repo_root=REPO_ROOT,
+                env_id="enzyme-directed-evolution",
+                task_dir_name="EDE-01-tem-1-beta-lactamase-zero-shot-fitness-ran",
+                workspace_root=Path(tmp),
+                profile="enzyme-wave1-alone",
+                approach="agent-alone",
+                model="inkling",
+                provider="boltzmann_models",
+                fetch_pdb=False,
+            )
+            ws = Path(rec["workspace_dir"])
+            self.assertTrue((ws / "brief/TASK.md").is_file())
+            self.assertTrue((ws / "brief/ENVIRONMENT_SPEC.md").is_file())
+            self.assertTrue((ws / "inputs/input_manifest.json").is_file())
+            self.assertTrue((ws / "launch_settings.json").is_file())
+            self.assertTrue((ws / "START_SCI_TASK.txt").is_file())
+            self.assertFalse((ws / "benchmark").exists())
 
 
 if __name__ == "__main__":
