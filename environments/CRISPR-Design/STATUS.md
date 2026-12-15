@@ -145,3 +145,5 @@ stage-2 workflow outputs were never retained.
   comparison pages, the traceability registry and their tests were added. No model was
   run, no gate or threshold changed, and no number in the completed-only registry
   changed.
+
+- 2026-12-15: validation harness v0.2 shipped (`scoring/`): per-modality fidelity packs (base editing / prime editing / regulation / Cas13), flag-unless-brief-veto gate semantics codified from the draft config, brief-integrity checking (--config; D8 disqualifier + A7), variant-aware RNA sequence matching, genome-stub guards. All 10 paper-task validation runs re-scored; evaluations regenerated as four-stage `evaluation.json` per run.

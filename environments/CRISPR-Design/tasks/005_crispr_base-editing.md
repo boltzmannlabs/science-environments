@@ -88,6 +88,8 @@ Resolved per request ([005 example brief](../config/005_base-editing.request.exa
 
 ## Expected Output
 
+Deliverables additionally must satisfy the base-editing fidelity pack (harness v0.2): spacer/PAM rows anchored at genomic coordinates, a named gate artifact (`gate_log.json` verdicts or `gate_log.csv` statuses), bystander/enumeration and editor-efficiency artifacts, and per-run `evaluation.json` via `scoring/make_evaluation.py`.
+
 Ranked guide–editor combinations (counted separately from unique spacers) with intended
 fraction, purity, bystander table, off-target record, provenance, `NEEDS_EXPERIMENTAL_VALIDATION`.
 

@@ -77,6 +77,8 @@ Resolved per request ([007 example brief](../config/007_crispr-regulation.reques
 
 ## Expected Output
 
+Deliverables additionally must satisfy the regulation fidelity pack (harness v0.2): TSS-window rows with genomic or transcript anchoring (consistent within the run), a named gate artifact, and per-run `evaluation.json` via `scoring/make_evaluation.py`.
+
 Ranked guides with TSS-window placement, activity evidence, off-target record,
 provenance, `NEEDS_EXPERIMENTAL_VALIDATION`.
 

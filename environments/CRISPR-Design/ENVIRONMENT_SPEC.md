@@ -97,6 +97,22 @@ orderings are labeled and the per-dimension table becomes the decision basis; th
 score is disclosed as a preference view, never an efficacy estimate. R3: site-diverse,
 PAM-distinct panel. Implementation lands with the runtime phase under `src/`.
 
+### 4a. Harness enforcement semantics (v0.2, 2026-12-15)
+
+The validation harness (`scoring/workflow_score.py`) codifies the draft doctrine for
+gate enforcement: **gc_band and homopolymer-T are flag-unless-veto dimensions** — they
+are enforced as gates only when present in the *effective veto set* (bound brief ∪
+application defaults); the same applies to the draft-until-calibrated CFD/mismatch
+dimensions, which remain report-not-enforce. Effective veto sets are read from the
+flattened brief (nested `source_example` layouts included) — weakening a veto or a
+min-standard relative to the bound config is a **D8 disqualifier**, and other
+constraint deviations are scored (A7). Per-modality fidelity packs (base editing,
+prime editing, regulation, Cas13) define anchoring (genome when runs pin genomic
+coordinates, otherwise the run's pinned transcript, RNA-alphabet aware), staged/JSON
+gate logs, compound gate-status vocabulary, and spacer-column layouts. Runs should
+record `provenance.json` with the executing model and bind their brief by hash;
+`scoring/make_evaluation.py` emits the standard four-stage `evaluation.json`.
+
 ## 5. Exploratory design loop (protocol draft)
 
 X1 strategy partition (model-led, rule-led, property-envelope sweeps, diversity-led

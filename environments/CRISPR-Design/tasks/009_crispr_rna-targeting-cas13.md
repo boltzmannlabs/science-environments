@@ -82,6 +82,8 @@ Resolved per request ([009 example brief](../config/009_cas13.request.example.js
 
 ## Expected Output
 
+Deliverables additionally must satisfy the Cas13 fidelity pack (harness v0.2): RNA-alphabet spacers anchored to the run's pinned transcript (consistent within the run), a named gate artifact, nt 15–21 intolerance flags, and per-run `evaluation.json` via `scoring/make_evaluation.py`.
+
 Ranked crRNA panel with activity scores, transcriptome off-target record, accessibility
 context, provenance, `NEEDS_EXPERIMENTAL_VALIDATION`.
 

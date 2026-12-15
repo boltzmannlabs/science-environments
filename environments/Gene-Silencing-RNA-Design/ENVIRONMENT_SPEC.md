@@ -62,13 +62,13 @@ Battery stages (per candidate; per-dimension outputs never blended except the di
 | E5b | allele discrimination: verified variant + RNAduplex ΔΔG mutant vs WT | energies + margin |
 | E5c | chemistry/delivery context: ESC/ESC+ rule cards, conjugate annotations | context only; no predictor exists — stated, never approximated |
 | E5d | tissue expression context (GTEx/HPA via ToolUniverse) | qualitative context |
-| E6 | physico-chem: GC, Tm (method stated), homopolymers, self-complementarity | values + flags |
+| E6 | physico-chem: GC, Tm (method stated), homopolymers, self-complementarity — completed per-run by `runtime/e6_enrich.py` (Wallace + verified nearest-neighbor Tm; closes the standing E6 output gap) | values + flags |
 
 Generation uses the local OligoFormer/RNA-FM installation (research-use; score semantics ×1.341 disclosed). Failed/missing stages are `NOT_RUN(reason)` — never imputed; a failed stage blocks only dependent claims.
 
 ## 4. Requirement-aware ranking (protocol v1.1)
 
-R1 hard vetoes: brief ∪ application defaults ∪ frozen gates. R2: requirement-weighted **cohort-percentile** ordering (per-target normalization), with mandatory ±25% weight-perturbation stability; unstable orderings are labeled and the per-dimension table becomes the decision basis; the weighted score is disclosed as a preference view, never an efficacy estimate. R3: seed-distinct, site-diverse panel. Implementation: `runtime/rank_by_requirements.py`.
+R1 hard vetoes: brief ∪ application defaults ∪ frozen gates. R2: requirement-weighted **cohort-percentile** ordering (per-target normalization), with mandatory ±25% weight-perturbation stability; unstable orderings are labeled and the per-dimension table becomes the decision basis; the weighted score is disclosed as a preference view, never an efficacy estimate. R3: seed-distinct, site-diverse panel. Implementation: `runtime/rank_by_requirements.py` (v1.1, unchanged for reproducibility of prior runs) with **v1.2** at `runtime/rank_by_requirements_v12.py`: the brief's immune weight is now active — cohort-percentile GU-fraction (lower GU better), the TLR7/8 proxy per Hornung 2005 / Judge 2005; UGUGU remains a hard veto upstream. Regression guarantee: briefs with zero immune weight are byte-identical to v1.1; immune ±25% perturbation entries are included in the stability report. Prior v1.1 runs remain valid and are not re-ranked.
 
 ## 5. Exploratory design loop (protocol v1.2)
 

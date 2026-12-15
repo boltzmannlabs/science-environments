@@ -77,6 +77,8 @@ Resolved per request ([006 example brief](../config/006_prime-editing.request.ex
 
 ## Expected Output
 
+Deliverables additionally must satisfy the prime-editing fidelity pack (harness v0.2): pegRNA design/efficiency artifacts under the run's stage layout, a named gate artifact, panel rows with coordinates, and per-run `evaluation.json` via `scoring/make_evaluation.py`.
+
 Ranked pegRNA (± nicking) candidates with intended/unintended predictions, design
 records, off-target evidence, provenance, `NEEDS_EXPERIMENTAL_VALIDATION`.
 

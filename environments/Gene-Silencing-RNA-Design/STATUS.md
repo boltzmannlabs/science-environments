@@ -30,3 +30,5 @@ No wet-lab validation of any candidate; no delivery/chemistry prediction (none e
 ## Source workspace
 
 `~/IMRAN/NOV26/siRNA-Design-Task-Specific` — curation, freezes, validation program, case studies, liveness audit, head-to-head v1/v2, master validity ledger (`BENCHMARKS.md`). Both repo copies (canonical `~/IMRAN/science-environments` and `~/IMRAN/NOV26/science-environments`) are kept in sync.
+
+- 2026-12-15: E6 physico-chem battery gap closed (`runtime/e6_enrich.py`: Wallace + Biopython-verified nearest-neighbor Tm, homopolymer runs, poly-U flag, self-complementarity) and ranking v1.2 shipped (`runtime/rank_by_requirements_v12.py`: immune brief weight active via cohort-percentile GU-fraction; zero-immune briefs byte-identical to v1.1 — regression-tested). Prior v1.1 runs are not re-ranked.
