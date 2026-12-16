@@ -28,4 +28,14 @@ Recorded dependency combinations are historical and may need verification before
 
 Structural and provenance checks are separate from scientific script execution. Recovered scientific scripts require their corresponding packages and original input layout; they were not executed as part of the archive checks.
 
+## Validation dependencies
+
+| Check | Needs | What it does |
+|---|---|---|
+| [validate_structure.py](scripts/validate_structure.py) | Python standard library, plus git to compare pre-migration checksums with the base commit | Reads records, resolves paths and compares checksums; never runs recovered code |
+| Validator contract tests (`tests/test_validate_structure.py`) | Python standard library | Build small synthetic archives and check one validator rule each |
+| Scorer contract tests (`tests/test_pbmc_scorer.py`) | numpy and pandas; skipped when either is missing | Run the repaired PBMC scorer on tiny synthetic fixtures; no archived output is rescored |
+
+The tests run under pytest or the standard-library `unittest` runner; see [Validate this archive](README.md#validate-this-archive). None of them installs a scientific environment, reruns an analysis or evaluates scientific validity.
+
 Scientific packages and models retain their original third-party licenses/access requirements. Tool source URLs and exact license terms are not fully inventoried here; verify them against the actual distributions before redistribution or new execution. See upstream package metadata and [status](STATUS.md) for limitations.

@@ -15,7 +15,7 @@ Ten independent omics-analysis tasks with historical computational outputs, benc
 
 ```text
 Omics_analysis/
-├── README.md, ENVIRONMENT_SPEC.md, STATUS.md, MODELS_AND_TOOLS.md
+├── README.md, ENVIRONMENT_SPEC.md, STATUS.md, MODELS_AND_TOOLS.md, MIGRATION.md
 ├── tasks/
 │   ├── README.md
 │   └── <TASK-NNN-<slug>>/task.md
@@ -30,11 +30,16 @@ Omics_analysis/
 │   ├── provenance.json
 │   ├── artifacts/
 │   └── evaluation/               # present for result packages with saved scores
-├── scripts/analysis/<TASK-NNN-<slug>>/<run-id>/  # recovered analysis scripts by run
+│       ├── historical_metrics.json   # original saved benchmark score
+│       └── evaluation.json           # manual four-stage evaluation
+├── scripts/
+│   ├── validate_structure.py     # read-only archive validator
+│   └── analysis/<TASK-NNN-<slug>>/<run-id>/  # recovered analysis scripts by run
+├── tests/                        # validator and scorer contract tests
 ├── benchmark/
-    ├── definitions/
-    ├── reference_data/
-    └── evaluation/                 # benchmark scorers and evaluators
+│   ├── definitions/
+│   ├── reference_data/
+│   └── evaluation/               # benchmark scorers and evaluators
 └── migration_map.json
 ```
 
@@ -42,9 +47,24 @@ Task folders use the complete `TASK-NNN-<slug>` name consistently under `tasks/`
 
 Task slugs use lowercase kebab-case. Historical folder names were normalized through the mapping in `migration_map.json`; stable task IDs and scientific content were preserved.
 
-This archive currently has no environment-local `config/`, `tests/`, `src/`, or `docs/decisions/` directory. No verified configuration snapshots or reusable source package are included; available run config identifiers and hashes are retained as recorded metadata. Tests and decision records are not part of this environment's current contents. These directories are omitted because they have no current contents to organize.
+This archive has no environment-local `config/`, `src/`, or `docs/decisions/` directory: there are no verified configuration snapshots, reusable source package or decision records to place there, so those directories are omitted. Available run config identifiers and hashes are retained as recorded metadata.
 
 Benchmark evaluator code is under `benchmark/evaluation/`; `scripts/analysis/` holds recovered analysis code associated with task runs.
+
+## Validate this archive
+
+From the repository root:
+
+```bash
+python3 -B environments/Omics_analysis/scripts/validate_structure.py --json
+python3 -B -m pytest environments/Omics_analysis/tests -q -p no:cacheprovider
+```
+
+Both commands need only the Python standard library, apart from the scorer tests, which need numpy and pandas and are skipped when either is missing. The tests also run with `python3 -B -m unittest discover -s environments/Omics_analysis/tests -p 'test_*.py'`.
+
+The validator reads records, resolves paths and compares checksums; it never executes recovered code and never writes to the archive. The tests use small synthetic fixtures in a temporary directory and do not read the archived outputs. Together they show that the archive is internally consistent. They rerun no analysis, rescore nothing, and are not a scientific validation or proof of reproducibility. The current result of both commands is recorded under "Validation" in the [status](STATUS.md#validation), and the validator's rules are summarised in the [environment contract](ENVIRONMENT_SPEC.md#acceptance-and-failure-handling).
+
+To have the validator also compare the pre-migration checksums in `migration_map.json` with git, fetch the branch that holds the migration base commit first (`git fetch origin saneeya/omic`); otherwise it reports that this comparison was skipped.
 
 ## Tasks and runs
 
@@ -80,9 +100,13 @@ Across the recorded executions, Run 1 used GPT-6-sol and every Run 2 used Discov
 
 Scores use task-specific benchmark definitions and should only be compared within the same task. Task 04's re-scores apply the same five sections to both runs; their exact section scores, scored weight, evaluator code hashes, reference hashes and output hashes are in the linked JSON files. The five Run 1 section scores exactly reproduce the saved Run 1 section values. The original full Run 1 evaluation remains preserved at `evaluation/historical_metrics.json`. For Tasks 07 and 08 Run 2, `evaluation/historical_metrics.json` is the unchanged historical benchmark result JSON migrated from `benchmark/07_melanoma_tumor_ecosystem/benchmark_result_run2.json` and `benchmark/08_dlpfc_spatial_domain_identification/benchmark_result_run2.json`, respectively; the original-to-current paths and checksums are recorded in [`migration_map.json`](migration_map.json).
 
+Each `evaluation/` folder also holds an `evaluation.json`: a manual four-stage evaluation (hypothesis generation, workflow planning, workflow execution, outcome) added after the migration. The `outcome` stage uses the saved benchmark score above, multiplied by 10. These are human judgements of the saved reports and outputs. They were not produced by rerunning any analysis, and the structural checks do not validate them.
+
+Task 08 Run 2: the saved score's recorded input checksums do not match the archived output files for that run (the archive holds 7 domains, the saved metrics describe 14). Treat that score as historical and unverified until the scored files are located.
+
 ## Reproduction and evidence limits
 
-Read the run record, input manifest and script manifest before rerunning anything. Recovered scripts are historical snapshots; machine-specific paths have been removed, and scripts that had fixed input/output locations use portable relative defaults or `OMICS_INPUT_FILE` / `OMICS_OUTPUT_DIR` environment variables. Review each script before running it in a separate working directory because it may overwrite outputs. Portable `profile://` references in manifests and migration records identify a source profile and a path relative to that profile; they are provenance labels, not filesystem paths. For Task 05 and Task 06 Run 2, the same input files as Run 1 were provided to the agent, based on user confirmation. The manifests point to preserved copies in the Run 1 archive for traceability; the actual Run 2 input directory is unknown. Run 2 analysis scripts remain unavailable, so the exact workflow cannot be reproduced from the archived packages alone. Record future reruns under new run IDs rather than replacing history.
+Read the run record, input manifest and script manifest before rerunning anything. Recovered scripts are historical snapshots; machine-specific paths have been removed, and scripts that had fixed input/output locations use portable relative defaults or `OMICS_INPUT_FILE` / `OMICS_OUTPUT_DIR` environment variables. Review each script before running it in a separate working directory because it may overwrite outputs. Portable `profile://` references in manifests and migration records identify a source profile and a path relative to that profile; they are provenance labels, not filesystem paths. Large inputs that are byte-identical across runs are stored once and referenced by checksum; the sizes and reasons for keeping every large file are in the [storage review](MIGRATION.md#large-datasets-and-storage). For Task 05 and Task 06 Run 2, the same input files as Run 1 were provided to the agent, based on user confirmation. The manifests point to preserved copies in the Run 1 archive for traceability; the actual Run 2 input directory is unknown. Run 2 analysis scripts remain unavailable, so the exact workflow cannot be reproduced from the archived packages alone. Record future reruns under new run IDs rather than replacing history.
 
 Keep `benchmark/` and evaluator scripts out of a task-solving agent's workspace. References and hidden labels are evaluation-only. Saved scores are historical and were not recomputed. Report-dependent PBMC scoring is unavailable; task 01's QC-only rubric is unaffected; see the [PBMC scorer guide](benchmark/evaluation/pbmc3k_benchmark/scripts_pbmc3k_benchmark_README.md).
 
