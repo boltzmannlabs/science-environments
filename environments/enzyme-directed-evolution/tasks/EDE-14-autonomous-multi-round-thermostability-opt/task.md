@@ -14,6 +14,18 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | *Streptomyces* sp. Bgl3 $\beta$-glucosidase combinatorial thermostability ($T_{50}$) landscape (simulated `an appropriate computational tool` autonomous BO loop over the Bgl3 chimeric/combinatorial space; budget $N=100$ evaluations across 10 rounds of $B=10$). |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Streptomyces sp. Bgl3 beta-glucosidase
+- **Organism / Scope:** Streptomyces sp.
+- **Public PDB IDs:** `1GNX` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `Q59976`
+- **EC Classification:** `3.2.1.21`
+- **Protected Catalytic / Motif Residues:** `E178, E383`
+- **Public Dataset / Benchmark Source:** Public Bgl3 beta-glucosidase combinatorial thermostability (T50) landscape (Romero et al. / EVOLVEpro)
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

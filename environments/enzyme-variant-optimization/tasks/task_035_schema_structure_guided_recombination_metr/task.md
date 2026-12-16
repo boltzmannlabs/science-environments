@@ -14,6 +14,19 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | Homologous fungal cellulase (CBH II) or bacterial P450 (CYP102A1/A2/A3) 3-parent block recombination library. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Priestia megaterium Cytochrome P450 BM3 (CYP102A1) + CYP102A2/A3 3-parent recombination
+- **Organism / Scope:** Priestia megaterium
+- **Public PDB IDs:** `1BU7` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P14779, O08394, O08336`
+- **EC Classification:** `1.14.14.1`
+- **Cofactor / Metal Specification:** Heme b
+- **Protected Catalytic / Motif Residues:** `C400, T268, F87`
+- **Public Dataset / Benchmark Source:** Public CYP102A1/A2/A3 (1BU7) 3-parent SCHEMA structure-guided block recombination
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

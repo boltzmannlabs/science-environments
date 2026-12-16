@@ -14,6 +14,20 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | an appropriate computational tool reaction-fingerprint + ESM-1b $k_{\text{cat}}$ test split (kinetically uncharacterized enzyme–reaction pairs). |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Escherichia coli dihydrofolate reductase (ecDHFR) & uncharacterized EC panel
+- **Organism / Scope:** Escherichia coli
+- **Public PDB IDs:** `1RX2` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P0ABQ4`
+- **EC Classification:** `1.5.1.3`
+- **Cofactor / Metal Specification:** NADPH
+- **Substrate SMILES:** `Nc1nc(=O)c2c([nH]1)NCC(CNc1ccc(C(=O)N[C@@H](CCC(=O)O)C(=O)O)cc1)=N2`
+- **Protected Catalytic / Motif Residues:** `D27, I5, M20`
+- **Public Dataset / Benchmark Source:** Public BRENDA/SABIO-RK low-similarity kcat benchmark for uncharacterized enzymes
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

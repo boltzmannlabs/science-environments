@@ -14,6 +14,18 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | Deduplicated single-point enzyme mutation subset from ProThermDB + FireProtDB (with experimental $\Delta\Delta G$ and $\Delta T_m$). |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Bacteriophage T4 lysozyme (T4L) & FireProtDB/ProThermDB single-point panel
+- **Organism / Scope:** Escherichia virus T4
+- **Public PDB IDs:** `2LZM` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P00720`
+- **EC Classification:** `3.2.1.17`
+- **Protected Catalytic / Motif Residues:** `E11, D20`
+- **Public Dataset / Benchmark Source:** Deduplicated public ProThermDB + FireProtDB single-point enzyme ddG/dTm benchmark
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

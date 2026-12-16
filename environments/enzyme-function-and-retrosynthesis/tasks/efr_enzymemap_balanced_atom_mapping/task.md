@@ -14,6 +14,16 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | See task specification |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** EnzymeMap balanced enzymatic reaction atom-to-atom mapping
+- **Public PDB IDs:** `1EMD` (auto-fetched into `./inputs/` when staged)
+- **EC Classification:** `1-6 (BRENDA/Rhea balanced reactions)`
+- **Reaction SMILES:** `O=C(O)C[C@H](O)C(=O)O>>O=C(O)CC(=O)C(=O)O`
+- **Public Dataset / Benchmark Source:** Public EnzymeMap (Heid et al. 2023) balanced atom-mapped enzymatic reaction benchmark
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

@@ -14,6 +14,22 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | PETase (`Ser–His–Asp` catalytic triad) multimodal scaffolding prompts. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** De novo PET-hydrolase scaffolding Ser-His-Asp catalytic triad from IsPETase
+- **Organism / Scope:** De novo (IsPETase triad motif)
+- **Public PDB IDs:** `5XJH` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `A0A0K8P6T7`
+- **EC Classification:** `3.1.1.101`
+- **Assembly Mode:** `monomer`
+- **Cofactor / Metal Specification:** none
+- **Substrate SMILES:** `OCCOC(=O)c1ccc(C(=O)OCCO)cc1`
+- **Product SMILES:** `OCCOC(=O)c1ccc(C(=O)O)cc1.OCCO`
+- **Protected Catalytic / Motif Residues:** `S160, D206, H237`
+- **Public Dataset / Benchmark Source:** Public IsPETase (5XJH) Ser160-Asp206-His237 triad + BHET substrate for de novo scaffolding
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

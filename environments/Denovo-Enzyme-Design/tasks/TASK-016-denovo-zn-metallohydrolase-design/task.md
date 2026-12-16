@@ -14,6 +14,22 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | Tetrahedral `Zn(II)-(His)_3-OH_2` metalloesterase / metallohydrolase DFT theozyme (4-MU ester/amide hydrolysis). |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** De novo tetrahedral Zn(II)-(His)3-OH2 metallohydrolase (carbonic anhydrase / MID1sc10 motif)
+- **Organism / Scope:** De novo (metalloprotein Zn(II) extension)
+- **Public PDB IDs:** `2CBA` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P00918`
+- **EC Classification:** `3.1.1.-`
+- **Assembly Mode:** `monomer`
+- **Cofactor / Metal Specification:** Zn(II) coordinated by His94-His96-His119 + catalytic water [explicit metalloprotein extension]
+- **Substrate SMILES:** `Cc1cc(=O)oc2cc(OC(C)=O)ccc12`
+- **Product SMILES:** `Cc1cc(=O)oc2cc(O)ccc12.CC(=O)O`
+- **Protected Catalytic / Motif Residues:** `H94, H96, H119, T199`
+- **Public Dataset / Benchmark Source:** Public tetrahedral Zn(II)-(His)3 motif from hCAII (2CBA) + 4-methylumbelliferyl acetate hydrolysis (explicit Zn(II) cofactor extension)
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

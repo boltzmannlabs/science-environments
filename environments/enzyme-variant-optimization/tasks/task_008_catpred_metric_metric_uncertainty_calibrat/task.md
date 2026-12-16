@@ -14,6 +14,19 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | an appropriate computational tool-DB $K_m$ (~41k entries) and $K_i$ (~12k entries) splits. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Pseudomonas putida mandelate racemase & BRENDA/SABIO-RK Km/Ki panel
+- **Organism / Scope:** Pseudomonas putida
+- **Public PDB IDs:** `2MNR` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P11444`
+- **EC Classification:** `5.1.2.2`
+- **Substrate SMILES:** `O=C(O)[C@H](O)c1ccccc1`
+- **Protected Catalytic / Motif Residues:** `K166, H297, D195, E221, E247`
+- **Public Dataset / Benchmark Source:** BRENDA / SABIO-RK public Km & Ki uncertainty-calibration splits
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

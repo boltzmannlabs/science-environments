@@ -14,6 +14,15 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | Automated kinetic parameter ($k_{cat}$, $K_m$, $K_i$) imputation and uncertainty quantification across EC-annotated reactions in `iML1515` (*E. coli*) or `Yeast8` (*S. cerevisiae*) prior to ecGEM construction. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Escherichia coli iML1515 / core GEM kinetic parameter (kcat/Km) imputation
+- **Public PDB IDs:** `1EMD` (auto-fetched into `./inputs/` when staged)
+- **EC Classification:** `Central carbon EC 1-6`
+- **Public Dataset / Benchmark Source:** Public BiGG E. coli iML1515 / e_coli_core GEM + BRENDA/SABIO-RK kcat/Km priors
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

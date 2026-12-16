@@ -14,6 +14,21 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | Designed Kemp eliminase (Des27 / Des27.7) and esterase nucleophilic-attack MD trajectories. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** De novo Kemp eliminase (KE07 / HG3.17) NAC & local electric field screening
+- **Organism / Scope:** De novo (HG3.17 Kemp eliminase)
+- **Public PDB IDs:** `4BS0` (auto-fetched into `./inputs/` when staged)
+- **EC Classification:** `4.2.1.-`
+- **Assembly Mode:** `monomer`
+- **Cofactor / Metal Specification:** none
+- **Substrate SMILES:** `O=[N+]([O-])c1ccc2oncc2c1`
+- **Product SMILES:** `N#Cc1cc([N+](=O)[O-])ccc1O`
+- **Protected Catalytic / Motif Residues:** `D127, Q50`
+- **Public Dataset / Benchmark Source:** Public Kemp eliminase HG3.17 (4BS0) + 5-nitrobenzisoxazole reactant/product for NAC & LEF screening
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

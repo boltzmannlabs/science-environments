@@ -14,6 +14,20 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | EZSpecificity benchmark splits (halogenase/esterase/acyltransferase enzyme–substrate pairs). |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Streptomyces fungicidicus tryptophan 7-halogenase (PrnA) & esterase substrate panel
+- **Organism / Scope:** Pseudomonas fluorescens
+- **Public PDB IDs:** `2AQJ` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P95480`
+- **EC Classification:** `1.14.19.9`
+- **Cofactor / Metal Specification:** FAD
+- **Substrate SMILES:** `N[C@@H](Cc1c[nH]c2ccccc12)C(=O)O`
+- **Protected Catalytic / Motif Residues:** `K79, E346`
+- **Public Dataset / Benchmark Source:** Public EZSpecificity enzyme-substrate specificity panel (halogenase PrnA 2AQJ + non-native indoles)
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

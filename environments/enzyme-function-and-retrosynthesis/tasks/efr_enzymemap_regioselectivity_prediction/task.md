@@ -14,6 +14,17 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | See task specification |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** EnzymeMap site-of-metabolism / regioselectivity prediction (CYP & UGT panel)
+- **Public PDB IDs:** `1BU7` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P14779`
+- **EC Classification:** `1.14.14.1 / 2.4.1.17`
+- **Substrate SMILES:** `COc1ccc(CC(=O)O)cc1`
+- **Public Dataset / Benchmark Source:** Public EnzymeMap regioselectivity benchmark (aromatic hydroxylation / O-methylation / esterification)
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

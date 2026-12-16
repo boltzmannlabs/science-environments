@@ -14,6 +14,19 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | Multi-property enzyme variant library (balancing 4 objectives: $\Delta\Delta G$ stability, $k_{\text{cat}}/K_m$ activity, an appropriate computational tool solubility, and active-site structural RMSD). |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Ideonella sakaiensis PETase (IsPETase) 4-objective Pareto variant cocktail selection
+- **Organism / Scope:** Ideonella sakaiensis
+- **Public PDB IDs:** `5XJH` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `A0A0K8P6T7`
+- **EC Classification:** `3.1.1.101`
+- **Substrate SMILES:** `OCCOC(=O)c1ccc(C(=O)OCCO)cc1`
+- **Protected Catalytic / Motif Residues:** `S160, D206, H237`
+- **Public Dataset / Benchmark Source:** Public IsPETase (5XJH) 4-objective (ddG, kcat/Km, solubility, pHopt) Pareto cocktail selection
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

@@ -14,6 +14,22 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | SAM-dependent methyltransferase QM-cluster models (up to 545 atoms) + an appropriate computational tool NEB paths. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Catechol O-methyltransferase (COMT) SAM-dependent methyltransferase active-site barrier
+- **Organism / Scope:** Homo sapiens / Rattus norvegicus (SAM-MTase extension)
+- **Public PDB IDs:** `3BWM` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P21964`
+- **EC Classification:** `2.1.1.6`
+- **Assembly Mode:** `monomer`
+- **Cofactor / Metal Specification:** S-adenosyl-L-methionine (SAM), Mg(II) [cofactor-extension task]
+- **Substrate SMILES:** `Oc1ccccc1O`
+- **Product SMILES:** `COc1ccccc1O`
+- **Protected Catalytic / Motif Residues:** `K144, D141, D169, N170, E199`
+- **Public Dataset / Benchmark Source:** Public COMT (3BWM) SAM-dependent methyltransferase active-site cluster + catechol/guaiacol SMILES (cofactor extension)
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

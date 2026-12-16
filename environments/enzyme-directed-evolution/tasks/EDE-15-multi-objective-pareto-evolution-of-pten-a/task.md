@@ -14,6 +14,18 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | Joint PTEN DMS dataset intersecting lipid phosphatase activity (`Mighell_2018`) and cellular abundance/stability (`Matreyek_2018`). 5-fold CV or multi-round MOBO budget $N=200$ to recover the 2D Pareto frontier (high activity + high abundance). |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Homo sapiens PTEN lipid phosphatase
+- **Organism / Scope:** Homo sapiens
+- **Public PDB IDs:** `1D5R` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P60484`
+- **EC Classification:** `3.1.3.67`
+- **Protected Catalytic / Motif Residues:** `C124, R130`
+- **Public Dataset / Benchmark Source:** ProteinGym joint PTEN DMS: PTEN_HUMAN_Mighell_2018 (activity) + PTEN_HUMAN_Matreyek_2021 (abundance)
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

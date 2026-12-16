@@ -14,6 +14,15 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | *E. coli* `eciML1515` parameterized with quantitative proteomics data and simultaneous thermodynamic constraints (`an appropriate computational tool`), using MILP relaxation to resolve infeasible enzyme-bound clashes across carbon sources. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Escherichia coli eciML1515 proteomics + thermodynamic-constrained GEM
+- **Public PDB IDs:** `1EMD` (auto-fetched into `./inputs/` when staged)
+- **EC Classification:** `Central carbon EC 1-6`
+- **Public Dataset / Benchmark Source:** Public E. coli eciML1515 / iML1515 GEM + quantitative proteomics & dG thermodynamic constraints
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

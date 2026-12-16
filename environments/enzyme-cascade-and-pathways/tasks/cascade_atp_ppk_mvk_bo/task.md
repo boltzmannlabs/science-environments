@@ -14,6 +14,18 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | Polyphosphate kinase (PPK)-catalyzed ATP production/regeneration loop coupled to mevalonate kinase (MVK) phosphorylation of mevalonate to mevalonate-5-phosphate. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Polyphosphate kinase (PPK2) + Mevalonate kinase (MVK) ATP-regenerating cascade
+- **Public PDB IDs:** `3CZP, 1KVK` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `Q83XD3, P07277`
+- **EC Classification:** `2.7.4.1 / 2.7.1.36`
+- **Cofactor / Metal Specification:** ATP/ADP, polyphosphate, Mg(II)
+- **Substrate SMILES:** `CC(O)(CCO)CC(=O)O`
+- **Public Dataset / Benchmark Source:** Public PPK2-MVK ATP-regeneration Michaelis-Menten ODE & Bayesian optimization cascade
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

@@ -14,6 +14,16 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | Multi-enzyme calibration suite spanning 4 ProteinGym enzyme assays (`BLAT_ECOLX_Stiffler_2015`, `AMIE_PSEAE_Wrenbeck_2017`, `TPMT_HUMAN_Matreyek_2018`, `NUD15_HUMAN_Suiter_2020`) on 5-fold splits, with standardized EnzymeML JSON/OMEX metadata export for top-20 selected variants per enzyme. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Cross-enzyme 4-assay ProteinGym calibration suite (TEM-1, AmiE, DHFR, LGK)
+- **Organism / Scope:** Multi-organism
+- **Public PDB IDs:** `1BTL, 2UXY, 1RX2, 4ZFV` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P62593, P11436, P0ABQ4, B3VI55`
+- **Public Dataset / Benchmark Source:** ProteinGym 4-assay suite: BLAT_ECOLX_Stiffler_2015, AMIE_PSEAE_Wrenbeck_2017, DYR_ECOLI_Thompson_2020, LGK_LIPST_Klesmith_2015
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

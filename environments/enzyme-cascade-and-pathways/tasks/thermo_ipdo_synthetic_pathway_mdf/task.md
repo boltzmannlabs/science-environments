@@ -14,6 +14,16 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | Four non-natural biosynthetic pathways (Routes A, B, C, and D) converting central carbon precursors to isopentyldiol (IPDO) in *E. coli*, evaluated with `an appropriate computational tool-api` / `an appropriate computational tool-pathway`. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Four non-natural biosynthetic pathways (Routes A-D) to isopentenol / isoprenol
+- **Public PDB IDs:** `1KVK` (auto-fetched into `./inputs/` when staged)
+- **EC Classification:** `2.7.1.36 / 4.1.1.33 / 3.1.3.-`
+- **Product SMILES:** `C=C(C)CCO`
+- **Public Dataset / Benchmark Source:** Public 4-route synthetic isopentenol (C=C(C)CCO) pathway thermodynamics & MDF comparison
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

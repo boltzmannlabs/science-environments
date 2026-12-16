@@ -14,6 +14,19 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | Mesophilic neutral hydrolase (e.g., GH11 xylanase / cellulase) adapted for high-temperature alkaline industrial pulping/detergent conditions. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Bacillus circulans GH11 xylanase (BCX) thermophilic + alkaline dual adaptation
+- **Organism / Scope:** Niallia circulans
+- **Public PDB IDs:** `1XNB` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P09850`
+- **EC Classification:** `3.2.1.8`
+- **Substrate SMILES:** `OC1COC(O)C(O)C1O`
+- **Protected Catalytic / Motif Residues:** `E78, E172`
+- **Public Dataset / Benchmark Source:** Public GH11 xylanase (1XNB) dual Topt increase + alkaline pHopt shift multi-objective engineering
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

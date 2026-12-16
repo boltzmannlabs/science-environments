@@ -14,6 +14,15 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | Protein/enzyme-constrained *Pseudomonas putida* KT2440 GEM simulating simultaneous glucose + cellobiose co-utilization (via heterologous $\beta$-glucosidase / phosphorolytic module) and aerobic pyruvate overflow. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Pseudomonas putida KT2440 iJN1463 glucose + cellobiose co-utilization ecGEM
+- **Public PDB IDs:** `1GNX` (auto-fetched into `./inputs/` when staged)
+- **EC Classification:** `3.2.1.21 / 1.1.1.49`
+- **Public Dataset / Benchmark Source:** Public BiGG P. putida KT2440 iJN1463 enzyme-constrained GEM for glucose + cellobiose pyruvate production
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

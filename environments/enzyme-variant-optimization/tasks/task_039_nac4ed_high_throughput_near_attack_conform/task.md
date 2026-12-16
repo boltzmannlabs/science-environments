@@ -14,6 +14,19 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | Prochiral ketone/ester hydrolase or reductase modeled with $(R)$- and $(S)$-enantiomer poses in MD. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Candida antarctica lipase B (CalB) (R)- vs (S)-1-phenylethanol enantioselectivity
+- **Organism / Scope:** Moesziomyces antarcticus
+- **Public PDB IDs:** `1LBS` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P41365`
+- **EC Classification:** `3.1.1.3`
+- **Substrate SMILES:** `C[C@H](O)c1ccccc1`
+- **Protected Catalytic / Motif Residues:** `S105, D187, H224, T40, Q106`
+- **Public Dataset / Benchmark Source:** Public CalB (1LBS) Near-Attack Conformation (NAC) (R)/(S)-1-phenylethanol enantiomer screening
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

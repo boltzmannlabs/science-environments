@@ -14,6 +14,18 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | ProteinGym `DMS_substitutions` assay `AMIE_PSEAE_Wrenbeck_2017` (*Pseudomonas aeruginosa* aliphatic amidase single-mutant fitness landscape; zero-shot evaluation across all variants). |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Pseudomonas aeruginosa aliphatic amidase (AmiE)
+- **Organism / Scope:** Pseudomonas aeruginosa
+- **Public PDB IDs:** `2UXY` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P11436`
+- **EC Classification:** `3.5.1.4`
+- **Protected Catalytic / Motif Residues:** `C166, E59, K134`
+- **Public Dataset / Benchmark Source:** ProteinGym DMS_substitutions: AMIE_PSEAE_Wrenbeck_2017
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

@@ -14,6 +14,16 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | See task specification |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** EC-Bench standardized multi-class Swiss-Prot EC prediction suite
+- **Public PDB IDs:** `1BTL, 1TCA, 1RX2` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P62593, P41365, P0ABQ4`
+- **EC Classification:** `3.5.2.6 / 3.1.1.3 / 1.5.1.3`
+- **Public Dataset / Benchmark Source:** Public Swiss-Prot EC-Bench sequence-to-EC benchmark panel
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

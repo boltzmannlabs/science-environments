@@ -14,6 +14,17 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | Central carbon metabolism benchmarks (EMP glycolysis, Entner–Doudoroff pathway, and oxidative pentose phosphate pathway) parameterized via `an appropriate computational tool-api` with pH, ionic strength, $\mathrm{Mg}^{2+}$ binding, and full $\Delta_r G'^\circ$ covariance matrix. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Central carbon metabolism pathways (EMP glycolysis, Entner-Doudoroff, oxidative PPP)
+- **Public PDB IDs:** `1EMD` (auto-fetched into `./inputs/` when staged)
+- **EC Classification:** `2.7.1.1 / 4.1.2.13 / 1.1.1.49`
+- **Substrate SMILES:** `OC[C@H]1OC(O)[C@H](O)[C@@H](O)[C@@H]1O`
+- **Product SMILES:** `CC(=O)C(=O)O`
+- **Public Dataset / Benchmark Source:** Public eQuilibrator-3.0 central carbon EMP / ED / PPP MDF & Mg2+ uncertainty benchmark
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

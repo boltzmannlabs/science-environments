@@ -14,6 +14,15 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | `ecYeast8` (*S. cerevisiae* consensus enzyme-constrained GEM) constrained by total protein pool ($\sigma \cdot f \cdot P_{tot}$) to maximize intracellular heme / heterologous pathway flux under aerobic glucose-limited conditions. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Saccharomyces cerevisiae ecYeast8 proteome-constrained heme biosynthesis GEM
+- **Public PDB IDs:** `1LBY` (auto-fetched into `./inputs/` when staged)
+- **EC Classification:** `2.3.1.37 / 4.2.1.24 / 4.99.1.1`
+- **Public Dataset / Benchmark Source:** Public Yeast8 / ecYeast8 GECKO3 proteome-constrained GEM for heterologous heme flux
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

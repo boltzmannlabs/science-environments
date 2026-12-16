@@ -14,6 +14,18 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | FLIP2 `IRED` (*Streptosporangium roseum* imine reductase, SrIRED, error-prone PCR microfluidic screening activity dataset) using FLIP2 `number` and `random` splits. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Streptosporangium roseum imine reductase (SrIRED)
+- **Organism / Scope:** Streptosporangium roseum
+- **Public PDB IDs:** `5OCM` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `D2B4M4`
+- **EC Classification:** `1.5.1.48`
+- **Cofactor / Metal Specification:** NADPH
+- **Public Dataset / Benchmark Source:** FLIP2 IRED benchmark (SrIRED microfluidic error-prone PCR library)
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

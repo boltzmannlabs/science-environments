@@ -14,6 +14,21 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | Pre-generated serine hydrolase / retroaldolase design libraries evaluated in apo & substrate/intermediate states with an appropriate computational tool. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** De novo serine hydrolase / retro-aldolase active-site preorganization ensemble
+- **Organism / Scope:** De novo (RA95.5-8F / serine hydrolase reference)
+- **Public PDB IDs:** `5AN7` (auto-fetched into `./inputs/` when staged)
+- **EC Classification:** `4.1.2.13`
+- **Assembly Mode:** `monomer`
+- **Cofactor / Metal Specification:** none
+- **Substrate SMILES:** `COc1ccc2cc([C@@H](O)CC(C)=O)ccc2c1`
+- **Product SMILES:** `COc1ccc2cc(C=O)ccc2c1.CC(C)=O`
+- **Protected Catalytic / Motif Residues:** `K83, Y51, N110, Y180`
+- **Public Dataset / Benchmark Source:** Public retro-aldolase RA95.5-8F (5AN7) + methodol substrate for apo/holo conformational preorganization
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

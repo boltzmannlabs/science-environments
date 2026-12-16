@@ -14,6 +14,19 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | TrpB 4-residue active-site combinatorial landscape ($20^4 = 160{,}000$ variants, ~159k assayed). Multi-round active-learning loop: 1st round = 96 random/diverse seed variants, followed by 3–4 rounds of batch size $B=96$ (total query budget $N=384$). |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Pyrococcus furiosus tryptophan synthase beta-subunit (PfTrpB)
+- **Organism / Scope:** Pyrococcus furiosus
+- **Public PDB IDs:** `5DW0` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `Q8U093`
+- **EC Classification:** `4.2.1.20`
+- **Cofactor / Metal Specification:** PLP
+- **Protected Catalytic / Motif Residues:** `K82`
+- **Public Dataset / Benchmark Source:** Public TrpB 4-site active-site combinatorial landscape (Johnston et al. 2024, 160k variants at V183/F184/T227/S228)
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

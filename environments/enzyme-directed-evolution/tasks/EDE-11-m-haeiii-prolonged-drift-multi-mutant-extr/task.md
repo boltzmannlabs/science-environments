@@ -14,6 +14,18 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | `MTH3_HAEAE_RockahShmuel_2015` (*Haemophilus haemolyticus* DNA methyltransferase M.HaeIII prolonged-drift library) — 5-fold `random` and low-to-high mutation-count split. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Haemophilus haemolyticus DNA methyltransferase M.HaeIII
+- **Organism / Scope:** Haemophilus haemolyticus
+- **Public PDB IDs:** `1DCT` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P20589`
+- **EC Classification:** `2.1.1.37`
+- **Protected Catalytic / Motif Residues:** `C71`
+- **Public Dataset / Benchmark Source:** ProteinGym DMS_substitutions: MTH3_HAEAE_RockahShmuel_2015
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

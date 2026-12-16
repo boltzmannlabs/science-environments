@@ -14,6 +14,16 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | See task specification |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Structure-aware joint active-site and EC prediction (Price-149 / M-CSA panel)
+- **Public PDB IDs:** `1ACB, 1BTL, 1TCA, 1XNB` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P00766, P62593, P41365, P09850`
+- **EC Classification:** `3.4.21.1 / 3.5.2.6 / 3.1.1.3 / 3.2.1.8`
+- **Public Dataset / Benchmark Source:** Public M-CSA + PDB structure-conditioned EC & catalytic-site joint prediction panel
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

@@ -14,6 +14,20 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | Whole-enzyme `[4+2]` cycloaddition Diels–Alderase pockets (`endo` vs `exo` pathways). |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** De novo bimolecular Diels-Alderase (DA_20_10) endo/exo transition-state pocket
+- **Organism / Scope:** De novo (DA_20_10)
+- **Public PDB IDs:** `3I1C` (auto-fetched into `./inputs/` when staged)
+- **EC Classification:** `4.2.1.-`
+- **Assembly Mode:** `monomer`
+- **Cofactor / Metal Specification:** none
+- **Substrate SMILES:** `C=CC=CC(=O)NCc1ccccc1.O=C1C=CC(=O)N1C`
+- **Protected Catalytic / Motif Residues:** `Q195, Y121`
+- **Public Dataset / Benchmark Source:** Public DA_20_10 Diels-Alderase (3I1C) + 4-carboxybenzyl-trans-1,3-butadiene-1-carbamate & N-methylmaleimide
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

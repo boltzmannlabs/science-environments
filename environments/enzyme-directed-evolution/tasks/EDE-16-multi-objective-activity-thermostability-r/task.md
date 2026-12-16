@@ -14,6 +14,19 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | Curated benchmark of *Ideonella sakaiensis* PETase (*Is*PETase) & homologous PET-hydrolase engineered variants (e.g., DuraPETase, Fast-PETase, HotPETase, ThermoPETase trajectories) with paired experimental $T_m$ ($^\circ\text{C}$) and relative PET-degrading catalytic activity; leave-one-clade/campaign-out split. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Ideonella sakaiensis PETase (IsPETase) multi-objective activity + thermostability benchmark
+- **Organism / Scope:** Ideonella sakaiensis
+- **Public PDB IDs:** `5XJH, 7SH6` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `A0A0K8P6T7`
+- **EC Classification:** `3.1.1.101`
+- **Substrate SMILES:** `OCCOC(=O)c1ccc(C(=O)OCCO)cc1`
+- **Protected Catalytic / Motif Residues:** `S160, D206, H237, W185`
+- **Public Dataset / Benchmark Source:** Public IsPETase (5XJH) & ThermoPETase/FAST-PETase (7SH6) multi-objective Tm + PET-hydrolysis ranking benchmark
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

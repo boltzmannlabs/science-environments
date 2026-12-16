@@ -14,6 +14,18 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | *Flavobacterium* PafA alkaline phosphatase microfluidic HT-MEK kinetic DMS dataset (~1,036 single variants with measured $\log_{10}(k_{\text{cat}}/K_m)$), 5-fold cross-validation + low-$N$ ($N=96$) random split. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Flavobacterium sp. PafA alkaline phosphatase
+- **Organism / Scope:** Flavobacterium sp.
+- **Public PDB IDs:** `5TJ3` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `A0A0D5Y6H9`
+- **EC Classification:** `3.1.3.1`
+- **Protected Catalytic / Motif Residues:** `T79`
+- **Public Dataset / Benchmark Source:** Public HT-MEK PafA microfluidic kinetic DMS dataset (Markin et al. 2021, ~1,036 single variants)
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

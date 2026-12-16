@@ -14,6 +14,17 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | Synthetic 17-reaction CETCH cycle (crotonyl-CoA/ethylmalonyl-CoA/hydroxybutyryl-CoA) and engineered glycolyl-CoA carboxylase variants coupled with ATP/NADPH regeneration modules for in vitro $\text{CO}_2$ fixation to glyoxylate/malate. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Synthetic 17-reaction CETCH CO2-fixation cycle (crotonyl-CoA/ethylmalonyl-CoA/hydroxybutyryl-CoA)
+- **Public PDB IDs:** `4GI2` (auto-fetched into `./inputs/` when staged)
+- **EC Classification:** `1.3.1.85 / 5.4.99.2 / 4.1.3.24`
+- **Substrate SMILES:** `O=C=O`
+- **Product SMILES:** `O=CC(=O)O`
+- **Public Dataset / Benchmark Source:** Public Schwander et al. (Science 2016) 17-reaction CETCH cycle stoichiometry + eQuilibrator-3.0 OptMDF
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

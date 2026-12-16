@@ -14,6 +14,22 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | Atomic Motif Enzyme (AME) benchmark — 41 M-CSA catalytic sites (EC 1–5) as unindexed atom-level functional groups + ligand/TS coordinates. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** AME representative M-CSA catalytic-triad hydrolase/aldolase motif starter set
+- **Organism / Scope:** De novo (M-CSA reference motifs)
+- **Public PDB IDs:** `1ACB, 1YNA` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P00766`
+- **EC Classification:** `3.4.21.1`
+- **Assembly Mode:** `monomer`
+- **Cofactor / Metal Specification:** none
+- **Substrate SMILES:** `CC(=O)Oc1ccc([N+](=O)[O-])cc1`
+- **Product SMILES:** `CC(=O)O.O=[N+]([O-])c1ccc(O)cc1`
+- **Protected Catalytic / Motif Residues:** `H57, D102, S195`
+- **Public Dataset / Benchmark Source:** Public M-CSA / AME catalytic-site motif scaffolding starter templates (1ACB Ser-His-Asp triad, 1YNA Glu-Glu glycosidase)
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

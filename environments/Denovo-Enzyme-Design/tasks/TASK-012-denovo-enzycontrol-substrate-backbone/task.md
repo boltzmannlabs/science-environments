@@ -14,6 +14,22 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | EnzyBind (11,100 PDBbind enzyme–substrate pairs) & EnzyBench (3,157 enzyme families). |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Substrate-conditioned de novo esterase/hydrolase backbone design (EnzyBind/EnzyBench)
+- **Organism / Scope:** De novo (PDBbind esterase reference)
+- **Public PDB IDs:** `1VA4` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P22862`
+- **EC Classification:** `3.1.1.1`
+- **Assembly Mode:** `monomer`
+- **Cofactor / Metal Specification:** none
+- **Substrate SMILES:** `CC(=O)Oc1ccc([N+](=O)[O-])cc1`
+- **Product SMILES:** `CC(=O)O.O=[N+]([O-])c1ccc(O)cc1`
+- **Protected Catalytic / Motif Residues:** `S94, D222, H251`
+- **Public Dataset / Benchmark Source:** Public EnzyBind/PDBbind esterase template (1VA4) + p-nitrophenyl acetate substrate SMILES
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

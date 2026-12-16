@@ -14,6 +14,16 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | See task specification |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** ECReact forward enzymatic reaction product prediction
+- **Public PDB IDs:** `1TCA` (auto-fetched into `./inputs/` when staged)
+- **EC Classification:** `1.1.1.1 / 3.1.1.1 / 2.6.1.1`
+- **Reaction SMILES:** `CC(=O)c1ccccc1>>C[C@@H](O)c1ccccc1`
+- **Public Dataset / Benchmark Source:** Public ECReact (Rhea/BRENDA/PathBank/MetaNetX) EC-conditioned forward reaction benchmark
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

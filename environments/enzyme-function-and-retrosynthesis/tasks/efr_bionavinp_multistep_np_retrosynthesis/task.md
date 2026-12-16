@@ -14,6 +14,16 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | See task specification |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Multi-step natural-product biosynthetic retrosynthesis (artemisinic acid / resveratrol / taxadiene targets)
+- **Public PDB IDs:** `3P5P` (auto-fetched into `./inputs/` when staged)
+- **EC Classification:** `1.14.-.- / 2.3.1.- / 4.2.3.-`
+- **Substrate SMILES:** `Oc1ccc(/C=C/c2cc(O)cc(O)c2)cc1`
+- **Public Dataset / Benchmark Source:** Public BioNavi-NP natural-product retrosynthesis target set (resveratrol, naringenin, artemisinic acid SMILES)
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

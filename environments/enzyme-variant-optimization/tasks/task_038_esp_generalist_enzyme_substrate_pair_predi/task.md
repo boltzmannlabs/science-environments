@@ -14,6 +14,20 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | ESP GO-curated enzyme–substrate pair test set (0–40% sequence identity bin). |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Escherichia coli alcohol dehydrogenase (AdhP) & GO-curated 0-40% seq-id ESP panel
+- **Organism / Scope:** Escherichia coli
+- **Public PDB IDs:** `4GKV` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P39451`
+- **EC Classification:** `1.1.1.1`
+- **Cofactor / Metal Specification:** NAD+, Zn(II)
+- **Substrate SMILES:** `CCO`
+- **Protected Catalytic / Motif Residues:** `C46, H67, C174`
+- **Public Dataset / Benchmark Source:** Public GO-curated enzyme-substrate pair (ESP) 0-40% sequence-identity OOD test panel
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

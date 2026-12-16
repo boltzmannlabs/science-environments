@@ -14,6 +14,17 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | 3-enzyme + cofactor-recycling in vitro cascade (engineered ribosyl-1-kinase + uridine phosphorylase + pyruvate oxidase / acetate kinase ATP- & phosphate-recycling module) converting 5-isobutyryl-D-ribose and uracil/N4-hydroxycytidine to molnupiravir intermediate. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Engineered ribosyl-1-kinase (MTRK) + uridine phosphorylase (UP) + pyruvate oxidase/acetate kinase
+- **Public PDB IDs:** `1K9Y, 1RXC` (auto-fetched into `./inputs/` when staged)
+- **EC Classification:** `2.7.1.100 / 2.4.2.3 / 2.7.2.1`
+- **Cofactor / Metal Specification:** ATP/ADP, Pi
+- **Substrate SMILES:** `OC[C@H]1O[C@@H](O)[C@H](O)[C@@H]1O`
+- **Public Dataset / Benchmark Source:** Public McIntosh et al. (ACS Cent. Sci. 2021) 3-enzyme molnupiravir ribosylation ODE cascade
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

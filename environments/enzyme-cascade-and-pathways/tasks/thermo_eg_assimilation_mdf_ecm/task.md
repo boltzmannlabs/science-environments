@@ -14,6 +14,16 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | Ethylene glycol (EG, PET-derived C2 feedstock) assimilation pathways—including $\beta$-hydroxyaspartate cycle (BHAC), synthetic acetyl-CoA (SACA) pathway, and glycerate/glyoxylate routes—supplying acetyl-CoA / central precursors for platform chemicals (e.g., muconic acid). |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Ethylene glycol (EG) assimilation pathways (BHAC, tartronyl-CoA, glycerate, glyoxylate shunt)
+- **Public PDB IDs:** `6Q1S` (auto-fetched into `./inputs/` when staged)
+- **EC Classification:** `1.1.1.77 / 1.2.1.21 / 2.6.1.45`
+- **Substrate SMILES:** `OCCO`
+- **Public Dataset / Benchmark Source:** Public PET-derived ethylene glycol (OCCO) assimilation pathways + eQuilibrator-3.0 MDF & ECM
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

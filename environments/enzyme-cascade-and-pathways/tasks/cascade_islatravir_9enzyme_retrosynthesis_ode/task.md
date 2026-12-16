@@ -14,6 +14,17 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | Full 9-enzyme one-pot biocatalytic cascade from 2-ethynylglycerol to islatravir: galactose oxidase (GOase) + catalase + horseradish peroxidase (HRP) + pantothenate kinase (PanK) + deoxyribose-5-phosphate aldolase (DERA) + phosphopentomutase (PPM) + purine nucleoside phosphorylase (PNP) + sucrose phosphorylase (SP) + acetate kinase (AcK) for ATP/phosphate/$\mathrm{H}_2\mathrm{O}_2$ management. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Merck 9-enzyme islatravir biocatalytic cascade (GOase, PanK, AcK, DERA, PPM, PNP + auxiliary)
+- **Public PDB IDs:** `1GOG, 1JCL` (auto-fetched into `./inputs/` when staged)
+- **EC Classification:** `1.1.3.9 / 2.7.1.33 / 4.1.2.4 / 5.4.2.7 / 2.4.2.1`
+- **Substrate SMILES:** `C#CC(O)(CO)CO`
+- **Product SMILES:** `C#C[C@]1(CO)O[C@H](n2cnc3c(N)nc(F)nc32)C[C@@H]1O`
+- **Public Dataset / Benchmark Source:** Public Huffman et al. (Science 2019) 9-enzyme islatravir biocatalytic cascade ODE model
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

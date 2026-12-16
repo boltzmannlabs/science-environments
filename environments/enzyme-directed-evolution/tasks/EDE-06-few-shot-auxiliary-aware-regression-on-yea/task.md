@@ -14,6 +14,17 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | ProteinGym `HIS7_YEAST_Pokusaeva_2019` (yeast imidazoleglycerol-phosphate dehydratase / HIS7 combinatorial orthologous variants) using ProteinGym 5-fold supervised random/modulo/contiguous splits (focus on 5-fold `random` and `modulo` splits). |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Saccharomyces cerevisiae imidazoleglycerol-phosphate dehydratase (HIS7)
+- **Organism / Scope:** Saccharomyces cerevisiae
+- **Public PDB IDs:** `6EZM` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P06633`
+- **EC Classification:** `4.2.1.19`
+- **Public Dataset / Benchmark Source:** ProteinGym DMS_substitutions: HIS7_YEAST_Pokusaeva_2019
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

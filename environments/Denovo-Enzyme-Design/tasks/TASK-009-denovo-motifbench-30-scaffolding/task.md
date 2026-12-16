@@ -14,6 +14,19 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | MotifBench 30 PDB-derived motif-scaffolding cases with an appropriate computational tool + an appropriate computational tool/AF2 + an appropriate computational tool-Cluster. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** MotifBench standardized PDB catalytic/functional motif scaffolding templates
+- **Organism / Scope:** De novo (MotifBench PDB motifs)
+- **Public PDB IDs:** `1PRW, 1BCF, 1YCR` (auto-fetched into `./inputs/` when staged)
+- **EC Classification:** `N/A (motif scaffolding)`
+- **Assembly Mode:** `monomer`
+- **Cofactor / Metal Specification:** none
+- **Protected Catalytic / Motif Residues:** `motif-segment-preserved`
+- **Public Dataset / Benchmark Source:** Public MotifBench 30-case PDB-derived motif-scaffolding templates (starter subset 1PRW, 1BCF, 1YCR)
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

@@ -14,6 +14,20 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | Rossmann-fold oxidoreductase bound to NADP(H) or NAD(H) (e.g., ketoreductase / alcohol dehydrogenase / xylose reductase). |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Candida tenuis xylose reductase (CtXR) NADPH-to-NADH cofactor specificity reversal
+- **Organism / Scope:** Yamadazyma tenuis
+- **Public PDB IDs:** `1K8C` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `O74237`
+- **EC Classification:** `1.1.1.307`
+- **Cofactor / Metal Specification:** NADPH -> NADH
+- **Substrate SMILES:** `O=C[C@H](O)[C@@H](O)[C@H](O)CO`
+- **Protected Catalytic / Motif Residues:** `D46, Y51, K80, H113`
+- **Public Dataset / Benchmark Source:** Public CtXR (1K8C) Rossmann/TIM-barrel 2'-phosphate loop NADP(H)->NAD(H) cofactor reversal
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

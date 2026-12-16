@@ -14,6 +14,18 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | Enzyme with hydrophobic surface patches; fix core + $8\text{ \AA}$ active-site shell and redesign only solvent-exposed non-catalytic residues using an appropriate computational tool / an appropriate computational tool. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Bacillus subtilis lipase A (LipA) surface hydrophobic patch solubilization
+- **Organism / Scope:** Bacillus subtilis
+- **Public PDB IDs:** `1ISP` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P37957`
+- **EC Classification:** `3.1.1.3`
+- **Protected Catalytic / Motif Residues:** `S77, D133, H156`
+- **Public Dataset / Benchmark Source:** Public B. subtilis LipA (1ISP) solvent-exposed surface solubilization keeping 8A active site fixed
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

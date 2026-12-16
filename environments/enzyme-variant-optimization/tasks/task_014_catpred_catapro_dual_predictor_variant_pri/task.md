@@ -14,6 +14,20 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | End-to-end variant generation & dual-predictor kinetic prioritization on a benchmark enzyme (e.g., SsCSO or BRENDA-anchored hydrolase) with active-site preservation. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Streptomyces sp. cholesterol oxidase (SsCSO)
+- **Organism / Scope:** Streptomyces sp. SA-COO
+- **Public PDB IDs:** `1B4V` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P12676`
+- **EC Classification:** `1.1.3.6`
+- **Cofactor / Metal Specification:** FAD
+- **Substrate SMILES:** `CC(C)CCCC(C)C1CCC2C3CC=C4CC(O)CCC4(C)C3CCC12C`
+- **Protected Catalytic / Motif Residues:** `E361, H447, N485`
+- **Public Dataset / Benchmark Source:** Public SsCSO parent structure + dual-predictor kinetic prioritization protocol
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

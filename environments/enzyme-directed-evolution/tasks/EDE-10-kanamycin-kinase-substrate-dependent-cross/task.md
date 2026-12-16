@@ -14,6 +14,18 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | `KKA2_KLEPN_Melnikov_2014` (*Klebsiella pneumoniae* aminoglycoside 3'-phosphotransferase IIa) — ProteinGym 5-fold `contiguous` and `modulo` splits (testing positional generalization across kinase subdomains). |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Klebsiella pneumoniae aminoglycoside 3'-phosphotransferase IIa (APH(3')-IIa / KKA2)
+- **Organism / Scope:** Klebsiella pneumoniae
+- **Public PDB IDs:** `1ND4` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P00552`
+- **EC Classification:** `2.7.1.95`
+- **Protected Catalytic / Motif Residues:** `D190, N195, D208`
+- **Public Dataset / Benchmark Source:** ProteinGym DMS_substitutions: KKA2_KLEPN_Melnikov_2014
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

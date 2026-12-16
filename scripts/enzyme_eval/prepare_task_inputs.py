@@ -24,26 +24,56 @@ def _download_with_sha256(url: str, dest: Path) -> str:
 
 def prepare_inputs(manifest_path: Path, out_dir: Path) -> dict:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    pdb_ids = manifest.get("public_inputs", {}).get("pdb_ids", [])
+    pub = manifest.get("public_inputs", {})
+    pdb_ids = pub.get("pdb_ids", [])
+    uniprot_ids = pub.get("uniprot_ids", [])
+    out_dir.mkdir(parents=True, exist_ok=True)
     fetched: list[dict] = []
+    errors: list[dict] = []
+
     for pdb_id in pdb_ids:
         pdb_upper = pdb_id.upper()
         pdb_dest = out_dir / f"{pdb_upper}.pdb"
         fasta_dest = out_dir / f"{pdb_upper}.fasta"
-        pdb_sha = _download_with_sha256(f"https://files.rcsb.org/download/{pdb_upper}.pdb", pdb_dest)
-        fasta_sha = _download_with_sha256(f"https://www.rcsb.org/fasta/entry/{pdb_upper}", fasta_dest)
-        fetched.append({
-            "pdb_id": pdb_upper,
-            "pdb_file": pdb_dest.name,
-            "pdb_sha256": pdb_sha,
-            "fasta_file": fasta_dest.name,
-            "fasta_sha256": fasta_sha,
-        })
+        try:
+            pdb_sha = _download_with_sha256(f"https://files.rcsb.org/download/{pdb_upper}.pdb", pdb_dest)
+            fasta_sha = _download_with_sha256(f"https://www.rcsb.org/fasta/entry/{pdb_upper}", fasta_dest)
+            fetched.append({
+                "pdb_id": pdb_upper,
+                "pdb_file": pdb_dest.name,
+                "pdb_sha256": pdb_sha,
+                "fasta_file": fasta_dest.name,
+                "fasta_sha256": fasta_sha,
+            })
+        except Exception as exc:
+            errors.append({"pdb_id": pdb_upper, "error": str(exc)})
+
+    for uid in uniprot_ids:
+        uid_upper = uid.upper()
+        fasta_dest = out_dir / f"{uid_upper}.fasta"
+        try:
+            fasta_sha = _download_with_sha256(f"https://rest.uniprot.org/uniprotkb/{uid_upper}.fasta", fasta_dest)
+            fetched.append({
+                "uniprot_id": uid_upper,
+                "fasta_file": fasta_dest.name,
+                "fasta_sha256": fasta_sha,
+            })
+        except Exception as exc:
+            errors.append({"uniprot_id": uid_upper, "error": str(exc)})
+
+    starter_payload = {
+        "task_id": manifest["task_id"],
+        "environment_id": manifest["environment_id"],
+        "public_inputs": pub,
+    }
+    (out_dir / "starter_inputs.json").write_text(json.dumps(starter_payload, indent=2) + "\n", encoding="utf-8")
+
     receipt = {
         "task_id": manifest["task_id"],
         "environment_id": manifest["environment_id"],
         "source_manifest": str(manifest_path),
         "fetched": fetched,
+        "errors": errors,
     }
     (out_dir / "fetched_inputs_receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
     return receipt

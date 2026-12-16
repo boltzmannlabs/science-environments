@@ -14,6 +14,19 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | an appropriate computational tool / CatOpt acid-resistance benchmark (shifting neutral/alkaline enzyme $\text{pH}_{\text{opt}}$ downward for acidic bioprocessing). |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Bacillus circulans GH11 xylanase (BCX) — neutral-to-acidic pHopt shift target
+- **Organism / Scope:** Niallia circulans
+- **Public PDB IDs:** `1XNB` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P09850`
+- **EC Classification:** `3.2.1.8`
+- **Substrate SMILES:** `OC1COC(O)C(O)C1O`
+- **Protected Catalytic / Motif Residues:** `E78, E172, Y69, Y80`
+- **Public Dataset / Benchmark Source:** Public GH11 xylanase (1XNB, WT pHopt ~5.7) downward pHopt acid-resistance engineering
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

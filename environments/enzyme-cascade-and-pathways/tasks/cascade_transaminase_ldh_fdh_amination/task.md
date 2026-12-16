@@ -14,6 +14,18 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | $\omega$-transaminase (`\omega`-TA) bioamination of biomass-derived aldehyde using L/D-alanine donor, coupled with lactate dehydrogenase (`LDH`) to pull thermodynamic equilibrium by reducing inhibitory pyruvate to lactate, and formate dehydrogenase (`FDH`) to regenerate NADH from formate. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Chromobacterium violaceum omega-transaminase (CvTA) + LDH + FDH cofactor-recycling cascade
+- **Public PDB IDs:** `4A6T, 2NAD` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `Q7NWG4, P33160`
+- **EC Classification:** `2.6.1.18 / 1.1.1.27 / 1.17.1.9`
+- **Cofactor / Metal Specification:** PLP, NADH/NAD+
+- **Substrate SMILES:** `O=Cc1ccccc1`
+- **Public Dataset / Benchmark Source:** Public omega-TA + LDH + FDH equilibrium-shifted bioamination ODE cascade
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

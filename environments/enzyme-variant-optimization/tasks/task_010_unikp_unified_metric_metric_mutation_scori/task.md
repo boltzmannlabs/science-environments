@@ -14,6 +14,20 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | an appropriate computational tool wild-type & mutant $k_{\text{cat}}$/$K_m$ evaluation set (e.g., tyrosine ammonia lyase / PET-degrading or model hydrolase variants). |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Rhodobacter sphaeroides tyrosine ammonia-lyase (RsTAL)
+- **Organism / Scope:** Rhodobacter sphaeroides
+- **Public PDB IDs:** `2O6Y` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `Q3IWB0`
+- **EC Classification:** `4.3.1.23`
+- **Substrate SMILES:** `N[C@@H](Cc1ccc(O)cc1)C(=O)O`
+- **Product SMILES:** `O=C(O)/C=C/c1ccc(O)cc1`
+- **Protected Catalytic / Motif Residues:** `A149, S150, G151, H89`
+- **Public Dataset / Benchmark Source:** Public RsTAL wild-type & mutant kcat/Km kinetic evaluation set
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

@@ -14,6 +14,19 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | EnzyArena literature-derived mutagenesis datasets contrasting zero-shot PLMs (e.g., an appropriate computational tool/an appropriate computational tool) vs. supervised kinetic predictors + consensus ensembling. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Candida antarctica lipase B (CalB) mutagenesis benchmark
+- **Organism / Scope:** Moesziomyces antarcticus
+- **Public PDB IDs:** `1TCA` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P41365`
+- **EC Classification:** `3.1.1.3`
+- **Substrate SMILES:** `CCCC(=O)Oc1ccc([N+](=O)[O-])cc1`
+- **Protected Catalytic / Motif Residues:** `S105, D187, H224`
+- **Public Dataset / Benchmark Source:** EnzyArena public literature mutagenesis benchmark for zero-shot vs supervised ranking
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

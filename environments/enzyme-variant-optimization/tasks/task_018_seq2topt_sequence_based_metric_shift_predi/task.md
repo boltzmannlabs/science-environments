@@ -14,6 +14,19 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | an appropriate computational tool curated enzyme $T_{\text{opt}}$ test split + mesophilic-to-thermophilic engineering pairs. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Trichoderma reesei endo-1,4-beta-xylanase II (XynII)
+- **Organism / Scope:** Trichoderma reesei
+- **Public PDB IDs:** `1XYP` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P36217`
+- **EC Classification:** `3.2.1.8`
+- **Substrate SMILES:** `OC1COC(O)C(O)C1O`
+- **Protected Catalytic / Motif Residues:** `E86, E177`
+- **Public Dataset / Benchmark Source:** Public BRENDA enzyme Topt test split + mesophilic XynII thermophilic engineering panel
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

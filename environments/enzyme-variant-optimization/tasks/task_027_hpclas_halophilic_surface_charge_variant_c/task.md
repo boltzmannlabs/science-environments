@@ -14,6 +14,20 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | an appropriate computational tool halophilic vs. non-halophilic benchmark + surface-acidification engineering of a mesophilic hydrolase (increasing surface Asp/Glu ratio). |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Escherichia coli carbonic anhydrase / mesophilic malate dehydrogenase surface acidification
+- **Organism / Scope:** Escherichia coli
+- **Public PDB IDs:** `1EMD` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P61889`
+- **EC Classification:** `1.1.1.37`
+- **Cofactor / Metal Specification:** NAD+
+- **Substrate SMILES:** `O=C(O)C[C@H](O)C(=O)O`
+- **Protected Catalytic / Motif Residues:** `H177, D150, R81, R153`
+- **Public Dataset / Benchmark Source:** Public mesophilic E. coli MDH (1EMD) surface acidification for high-salt halophilic stability
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

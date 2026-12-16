@@ -14,6 +14,19 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | an appropriate computational tool-DB $k_{\text{cat}}$ benchmark (~23k curated BRENDA/SABIO-RK entries); OOD low-sequence-identity test split. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Escherichia coli beta-galactosidase (LacZ) & OOD BRENDA/SABIO-RK enzyme panel
+- **Organism / Scope:** Escherichia coli
+- **Public PDB IDs:** `1DP0` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P00722`
+- **EC Classification:** `3.2.1.23`
+- **Substrate SMILES:** `OC[C@H]1O[C@@H](O[C@H]2[C@H](O)[C@@H](O)[C@H](O)O[C@@H]2CO)[C@H](O)[C@@H](O)[C@H]1O`
+- **Protected Catalytic / Motif Residues:** `E461, E537, Y503`
+- **Public Dataset / Benchmark Source:** BRENDA / SABIO-RK public kcat benchmark (sequence-identity OOD split <40% seq-id)
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

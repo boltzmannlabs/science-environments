@@ -14,6 +14,20 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | Cofactor-free diphenylterazine (DTZ) oxidative chemiluminescence in NTF2-like / an appropriate computational tool pockets. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** De novo cofactor-free diphenylterazine (DTZ) luciferase (LuxSit-i / NTF2 scaffold)
+- **Organism / Scope:** De novo (NTF2-like scaffold)
+- **Public PDB IDs:** `7QXR` (auto-fetched into `./inputs/` when staged)
+- **EC Classification:** `1.13.12.-`
+- **Assembly Mode:** `monomer`
+- **Cofactor / Metal Specification:** none (cofactor-free O2-dependent chemiluminescence)
+- **Substrate SMILES:** `O=c1c(Cc2ccccc2)nc2cc(-c3ccccc3)cnc2n1`
+- **Protected Catalytic / Motif Residues:** `R98`
+- **Public Dataset / Benchmark Source:** Public NTF2-like de novo luciferase template (7QXR) + diphenylterazine (DTZ) substrate SMILES
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

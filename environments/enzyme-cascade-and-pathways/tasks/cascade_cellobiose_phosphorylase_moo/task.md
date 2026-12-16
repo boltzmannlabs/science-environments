@@ -14,6 +14,17 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | One-pot two-step disaccharide phosphorylase cascade (sucrose phosphorylase ScP + *Cellulomonas uda* cellobiose phosphorylase CbP) shuttling $\alpha$-D-glucose 1-phosphate (G1P) using substoichiometric inorganic phosphate (`<= 27 mol%` of substrate), including two-site glucose substrate inhibition on CbP and sugar-dependent bulk microviscosity scaling. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Sucrose phosphorylase (ScP) + Cellulomonas uda cellobiose phosphorylase (CuCBP)
+- **Public PDB IDs:** `1R7A, 2CQT` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `Q84HQ2, Q7WTR6`
+- **EC Classification:** `2.4.1.7 / 2.4.1.20`
+- **Substrate SMILES:** `OC[C@H]1O[C@H](O[C@]2(CO)O[C@H](CO)[C@@H](O)[C@@H]2O)[C@H](O)[C@@H](O)[C@@H]1O`
+- **Public Dataset / Benchmark Source:** Public ScP + CuCBP two-step disaccharide phosphorylase one-pot ODE cascade
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

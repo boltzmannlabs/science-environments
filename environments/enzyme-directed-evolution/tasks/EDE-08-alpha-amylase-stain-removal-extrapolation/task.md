@@ -14,6 +14,18 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | FLIP2 `AMYLASE` (*Bacillus subtilis* $\alpha$-amylase stain-removal activity variants) evaluated across all three FLIP2 generalization splits: `number` (mutation count extrapolation), `position` (unseen residue positions), and `mutation` (unseen amino acid substitutions). |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Bacillus subtilis alpha-amylase
+- **Organism / Scope:** Bacillus subtilis
+- **Public PDB IDs:** `1BAG` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P00691`
+- **EC Classification:** `3.2.1.1`
+- **Protected Catalytic / Motif Residues:** `D176, E208, D269`
+- **Public Dataset / Benchmark Source:** FLIP2 AMYLASE benchmark (stain-removal activity extrapolation splits)
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

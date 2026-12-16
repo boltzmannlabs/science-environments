@@ -14,6 +14,18 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | GH11 xylanase / glycoside hydrolase structure with conserved catalytic acid/base Glu and nucleophile Glu. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Bacillus circulans GH11 xylanase (BCX) catalytic Glu78/Glu172 pKa benchmark
+- **Organism / Scope:** Niallia circulans
+- **Public PDB IDs:** `1XNB` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P09850`
+- **EC Classification:** `3.2.1.8`
+- **Protected Catalytic / Motif Residues:** `E78, E172, N35`
+- **Public Dataset / Benchmark Source:** Public GH11 xylanase (1XNB) active-site catalytic acid/base Glu172 pKa shift benchmark
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

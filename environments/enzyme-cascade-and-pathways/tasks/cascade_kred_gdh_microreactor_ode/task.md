@@ -14,6 +14,18 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | Continuous-flow plug-flow microreactor containing immobilized stereoselective ketoreductase (`Gre2`) coupled with glucose dehydrogenase (`GDH`) for in situ NADPH regeneration from glucose. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Saccharomyces cerevisiae Gre2 ketoreductase + Bacillus megaterium glucose dehydrogenase (GDH)
+- **Public PDB IDs:** `4PVC, 1GCO` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `Q12068, P10528`
+- **EC Classification:** `1.1.1.283 / 1.1.1.47`
+- **Cofactor / Metal Specification:** NADPH/NADP+
+- **Substrate SMILES:** `CC(=O)c1ccccc1`
+- **Public Dataset / Benchmark Source:** Public immobilized Gre2-GDH continuous-flow microreactor plug-flow ODE cascade
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

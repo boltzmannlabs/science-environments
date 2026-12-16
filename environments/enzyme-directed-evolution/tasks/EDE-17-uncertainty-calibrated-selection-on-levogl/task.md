@@ -14,6 +14,17 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | ProteinGym `LGK_LIPST_Klesmith_2015` (*Lipomyces starkeyi* levoglucosan kinase) 5-fold `random` and `modulo` splits, requiring both mean fitness predictions $\hat{\mu}_i$ and predictive standard deviations $\hat{\sigma}_i$. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Lipomyces starkeyi levoglucosan kinase (LGK)
+- **Organism / Scope:** Lipomyces starkeyi
+- **Public PDB IDs:** `4ZFV` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `B3VI55`
+- **EC Classification:** `2.7.1.143`
+- **Public Dataset / Benchmark Source:** ProteinGym DMS_substitutions: LGK_LIPST_Klesmith_2015
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

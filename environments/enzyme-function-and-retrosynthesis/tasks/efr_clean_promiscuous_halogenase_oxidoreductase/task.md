@@ -14,6 +14,16 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | See task specification |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Promiscuous halogenase & oxidoreductase multi-EC annotation (PrnA, RebH, CYP102A1)
+- **Public PDB IDs:** `2AQJ, 2OA1, 1BU7` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P95480, Q8KHZ8, P14779`
+- **EC Classification:** `1.14.19.9 / 1.14.14.1`
+- **Public Dataset / Benchmark Source:** Public promiscuous halogenase/oxidoreductase Swiss-Prot panel (PrnA 2AQJ, RebH 2OA1, CYP102A1 1BU7)
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

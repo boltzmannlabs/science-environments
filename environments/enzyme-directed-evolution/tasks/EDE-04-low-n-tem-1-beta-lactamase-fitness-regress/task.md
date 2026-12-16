@@ -14,6 +14,18 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | TEM-1 $\beta$-lactamase (`BLAT_ECOLX_Stiffler_2015` / Firnberg et al. standardized split) with $N \in \{24, 48, 96\}$ randomly sampled single-mutant training sequences (5 fixed seeds) and held-out evaluation on the remaining variants. |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Escherichia coli TEM-1 beta-lactamase
+- **Organism / Scope:** Escherichia coli
+- **Public PDB IDs:** `1BTL` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P62593`
+- **EC Classification:** `3.5.2.6`
+- **Protected Catalytic / Motif Residues:** `S70, K73, S130, E166`
+- **Public Dataset / Benchmark Source:** ProteinGym DMS_substitutions: BLAT_ECOLX_Stiffler_2015 / Firnberg low-N splits
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

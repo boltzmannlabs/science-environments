@@ -14,6 +14,17 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | See task specification |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** ReactZyme temporal & enzyme-cluster OOD enzyme-reaction retrieval
+- **Public PDB IDs:** `1BTL, 1VA4` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P62593, P22862`
+- **EC Classification:** `Multi-class EC`
+- **Reaction SMILES:** `CC(=O)Oc1ccc([N+](=O)[O-])cc1.O>>CC(=O)O.O=[N+]([O-])c1ccc(O)cc1`
+- **Public Dataset / Benchmark Source:** Public ReactZyme time-split & enzyme-OOD enzyme-reaction matching benchmark
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

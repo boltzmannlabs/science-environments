@@ -14,6 +14,19 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | EnzyArena condition-matched mutagenesis campaigns (grouped by assay pH, temperature, and buffer). |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Pseudomonas fluorescens esterase (PFE) condition-matched mutagenesis panel
+- **Organism / Scope:** Pseudomonas fluorescens
+- **Public PDB IDs:** `1VA4` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `P22862`
+- **EC Classification:** `3.1.1.1`
+- **Substrate SMILES:** `CC(=O)Oc1ccc([N+](=O)[O-])cc1`
+- **Protected Catalytic / Motif Residues:** `S94, D222, H251`
+- **Public Dataset / Benchmark Source:** EnzyArena public condition-matched mutagenesis campaigns (matched pH/T/buffer)
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.

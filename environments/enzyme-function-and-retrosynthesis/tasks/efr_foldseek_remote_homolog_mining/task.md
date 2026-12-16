@@ -14,6 +14,16 @@ Agent-Scientist selects appropriate tools independently from **Boltzmann, ToolUn
 | System / Dataset | See task specification |
 | Objective | Solve the stated scientific prediction, design, or optimization problem using reproducible *in silico* evidence and preserve all physical, chemical, and split constraints. |
 
+## Public Starting Inputs
+
+The following verified public starting identifiers are provided so the agent can fetch/curate structures, sequences, reactions, or benchmark splits directly (no held-out labels or winning mutations are included):
+
+- **Target System / Parent Enzyme:** Twilight-zone (<20% seq-id) remote-homolog PET-hydrolase & esterase mining
+- **Public PDB IDs:** `5XJH, 4EB0` (auto-fetched into `./inputs/` when staged)
+- **Public UniProt IDs:** `A0A0K8P6T7, G9BY57`
+- **EC Classification:** `3.1.1.101 / 3.1.1.74`
+- **Public Dataset / Benchmark Source:** Public PDB / AlphaFoldDB structural homolog mining seeded from IsPETase (5XJH) and LCC (4EB0)
+
 ## Design Constraints
 
 - Preserve verified input constructs, residue numbering, chemical states, and train/test split boundaries.
