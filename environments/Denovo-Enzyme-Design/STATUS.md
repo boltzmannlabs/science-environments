@@ -6,7 +6,7 @@
 
 Tracking: [issue #86](https://github.com/boltzmannlabs/science-environments/issues/86). Publish the latest execution-policy and scientific-contract changes together with the standard environment layout. The CLI is `scripts/run.py`, supporting code is in `src/`, schemas/examples are in `config/`, and validation entrypoints are in `scripts/`. The generic agent instruction is `src/TASK.md`.
 
-`tasks/` contains [seven scientific task definitions](tasks/README.md). Configuration, task definitions, run records, results and benchmark materials follow the repository-wide separation of responsibilities. Tasks `TASK-001` through `TASK-006` have retained execution records organized under matching task and run identities in `config/tasks/`, `runs/`, `results/`, and `benchmark/` (`TASK-007` is still running locally and is excluded from this publication package):
+`tasks/` contains [seven scientific task definitions](tasks/README.md). Configuration, task definitions, run records, results and benchmark materials follow the repository-wide separation of responsibilities. Tasks `TASK-001` through `TASK-007` are retained in the publication package with matching `task_id`/`run_id`/`config_sha256` bindings in `config/tasks/`, `runs/`, `results/`, and `benchmark/`:
 
 - `TASK-001` / [`RUN-HISTORICAL-001`](results/TASK-001/RUN-HISTORICAL-001/REPORT.md) — historical RFdiffusion2 retroaldolase package (`GLP1_p03_variable_s02`).
 - `TASK-002` / [`run_001_rfd2_mpnn_placer_20261203_093411_ddb46a`](results/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a/REPORT.md) — `Denovo_2` cysteine hydrolase (`partial`; [`evaluation.json`](results/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a/evaluation.json): Rejected).
@@ -14,16 +14,19 @@ Tracking: [issue #86](https://github.com/boltzmannlabs/science-environments/issu
 - `TASK-004` / [`run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337`](results/TASK-004/run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337/REPORT.md) — `denovo_4` Riff-Diff retroaldolase (`partial`, all 9 controller stages accepted; [`evaluation.json`](results/TASK-004/run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337/evaluation.json): Rejected).
 - `TASK-005` / [`run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31`](results/TASK-005/run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31/REPORT.md) — `denovo_5` Riff-Diff MBHase (`partial`, Array A & B scaffolds; [`evaluation.json`](results/TASK-005/run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31/evaluation.json): Rejected).
 - `TASK-006` / [`run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7`](results/TASK-006/run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7/REPORT.md) — `denovo_6` Kemp eliminases (`partial`, paused at 49 GPU-h ceiling in `npt100`; [`evaluation.json`](results/TASK-006/run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7/evaluation.json): Rejected).
+- `TASK-007` / [`run_20261203T105711Z`](results/TASK-007/run_20261203T105711Z/REPORT.md) — `task_007 continuation` Kemp elimination reaction-surface assessment (`partial`, sampling in progress; [`evaluation.json`](results/TASK-007/run_20261203T105711Z/evaluation.json): Rejected / `in_progress`; KE07 and KE10(V131N) fully sampled, KE15/KE16/aqueous_acetate in flight).
 
 ## Preserved implementation and test history
 
 The reviewed package and its full original regression suite are preserved in [pre-layout commit 7c81252](https://github.com/boltzmannlabs/science-environments/commit/7c81252d67857d1025103a1042d09f58e2671812). Earlier frozen runs must continue with their own runtime and accounting; reorganizing this package does not migrate or renew them. The latest implementation requires new run snapshots.
 
+The `TASK-007` run record was assembled on 17 December 2026 from the approved reconstructed plan (SHA `5c767402...`, 148 frozen inputs verified) and the live controller (KE07/KE10(V131N) completed, KE15/KE16/aqueous_acetate partially sampled). No activation free energy has been computed. `evaluation.json` is honestly marked `in_progress` with outcome `Rejected` because sampling, surface reconstruction and independent review are not complete.
+
 `scripts/check_regressions.py` reads that pinned commit from local Git history, adapts file-location assumptions and executes the existing tests in a temporary directory against the current package. It requires Python, jsonschema, PyYAML and NumPy. OpenMM-specific coverage is skipped when unavailable. Use a Git checkout containing the pinned commit; a source ZIP or depth-one clone may omit it. The script performs no network fetch or scientific-provider submission.
 
 ## Validation
 
-Reorganization and provenance checks on 27 November 2026: **280 specification checks passed; 64 regression tests ran, with 63 passed and one optional OpenMM test skipped**. No scientific or live-agent jobs were submitted. These are software and contract checks, not enzyme qualification.
+Reorganization and provenance checks on 27 November 2026 and 17 December 2026: **611 specification checks passed** (TASK-007 record included). No scientific or live-agent jobs were submitted. These are software and contract checks, not enzyme qualification.
 
 Reproduce current checks from this directory:
 
