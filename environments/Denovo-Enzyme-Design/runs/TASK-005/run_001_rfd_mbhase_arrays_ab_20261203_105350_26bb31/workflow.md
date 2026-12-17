@@ -20,7 +20,7 @@ Separately scaffold two MBHase catalytic arrays — **Array A** (BH32.14-derived
 
 ## Configuration and results
 
-- [Run configuration](../../../config/tasks/TASK-005/run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31.json)
+- [Run configuration](../../../config/tasks/TASK-005.json)
 - [Run metadata](run.json)
 - [Input manifest](input_manifest.json)
 - [Result report](../../../results/TASK-005/run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31/REPORT.md)

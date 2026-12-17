@@ -1,6 +1,6 @@
 # Results
 
-Result packages are organized as `results/<task-id>/<run-id>/` and use the same identifiers as their run records and compact configurations under `config/tasks/<task-id>/<run-id>.json`.
+Result packages are organized as `results/<task-id>/<run-id>/` and use the same identifiers as their run records and task configurations under `config/tasks/<task-id>.json` (with run-specific resolved configurations under `runs/<task-id>/<run-id>/resolved_config.json`).
 
 Each evaluated run package includes:
 

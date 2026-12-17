@@ -6,7 +6,7 @@
 
 | Run ID | Mode | Execution status | Scientific outcome | Files |
 | --- | --- | --- | --- | --- |
-| `run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31` | Agent Scientist (`denovo_5`, local RFdiffusion for Array A & Array B) | `partial` (scaffolds generated; awaiting sequence design) | `Rejected` (`0` qualified designs up to stop point) | [config](../../../../config/tasks/TASK-005/run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31.json) · [run](../../../../runs/TASK-005/run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31/run.json) · [report](../../../../results/TASK-005/run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31/REPORT.md) · [evaluation](../../../../results/TASK-005/run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31/evaluation.json) |
+| `run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31` | Agent Scientist (`denovo_5`, local RFdiffusion for Array A & Array B) | `partial` (scaffolds generated; awaiting sequence design) | `Rejected` (`0` qualified designs up to stop point) | [config](../../../../config/tasks/TASK-005.json) · [run](../../../../runs/TASK-005/run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31/run.json) · [report](../../../../results/TASK-005/run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31/REPORT.md) · [evaluation](../../../../results/TASK-005/run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31/evaluation.json) |
 
 ## Quantitative comparison against published criteria
 

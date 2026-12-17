@@ -20,7 +20,7 @@ Proxy fixed-charge miniature run (`previous_run_id: run_20261123T2112Z`). Lightw
 Fixed-charge proxy, not the required constant-pH/GaMD method; ~20 ps sampling cannot support pH-dependence conclusions. No landscape claim is made.
 
 ## Reproducibility
-- [Run configuration](../../../config/tasks/TASK-001/run_003_server.json)
+- [Run configuration](../../../config/tasks/TASK-001.json)
 - [Run record](../../../runs/TASK-001/run_003_server/run.json)
 - [Input manifest](../../../runs/TASK-001/run_003_server/input_manifest.json)
 - [Provenance](provenance.json)

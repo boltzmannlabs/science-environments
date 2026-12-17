@@ -8,7 +8,7 @@ This comparison evaluates the retained `TASK-002` Agent Scientist execution (`De
 
 | Run ID | Mode | Execution status | Scientific outcome | Files |
 | --- | --- | --- | --- | --- |
-| `run_001_rfd2_mpnn_placer_20261203_093411_ddb46a` | Agent Scientist (`Denovo_2`, local RFdiffusion2/LigandMPNN/PLACER + hosted Boltzmann fold) | `partial` (round-1 pipeline complete; multi-cycle refinement not run) | `Rejected` (`0` qualified designs) | [config](../../../../config/tasks/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a.json) · [run](../../../../runs/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a/run.json) · [report](../../../../results/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a/REPORT.md) · [evaluation](../../../../results/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a/evaluation.json) |
+| `run_001_rfd2_mpnn_placer_20261203_093411_ddb46a` | Agent Scientist (`Denovo_2`, local RFdiffusion2/LigandMPNN/PLACER + hosted Boltzmann fold) | `partial` (round-1 pipeline complete; multi-cycle refinement not run) | `Rejected` (`0` qualified designs) | [config](../../../../config/tasks/TASK-002.json) · [run](../../../../runs/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a/run.json) · [report](../../../../results/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a/REPORT.md) · [evaluation](../../../../results/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a/evaluation.json) |
 
 ## Quantitative comparison against published criteria
 

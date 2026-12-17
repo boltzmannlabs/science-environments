@@ -30,7 +30,7 @@ Raw source coordinates are preserved in [`inputs/raw/`](inputs/raw/1ppn_source.p
 
 ## Configuration and results
 
-- [Run configuration](../../../config/tasks/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a.json)
+- [Run configuration](../../../config/tasks/TASK-002.json)
 - [Run metadata](run.json)
 - [Input manifest](input_manifest.json)
 - [Result report](../../../results/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a/REPORT.md)

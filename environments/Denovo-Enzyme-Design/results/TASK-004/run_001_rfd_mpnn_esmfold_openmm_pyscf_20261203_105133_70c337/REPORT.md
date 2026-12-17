@@ -14,7 +14,7 @@
 ## Configuration
 
 - **Config ID:** `CFG-TASK-004-run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337` (version `1`)
-- **Configuration file:** [`config/tasks/TASK-004/run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337.json`](../../../config/tasks/TASK-004/run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337.json)
+- **Configuration file:** [`config/tasks/TASK-004.json`](../../../config/tasks/TASK-004.json)
 
 ## Inputs
 
@@ -68,7 +68,7 @@ All 9 stages passed independent frozen-controller review with zero unreconciled 
 
 ## Reproducibility
 
-- [Run configuration](../../../config/tasks/TASK-004/run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337.json)
+- [Run configuration](../../../config/tasks/TASK-004.json)
 - [Run metadata](../../../runs/TASK-004/run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337/run.json)
 - [Workflow documentation](../../../runs/TASK-004/run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337/workflow.md)
 - [Input manifest](../../../runs/TASK-004/run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337/input_manifest.json)

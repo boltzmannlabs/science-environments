@@ -27,7 +27,7 @@ Denovo-Enzyme-Design/
 | [ENVIRONMENT_SPEC.md](ENVIRONMENT_SPEC.md) | Scientific scope, end-to-end workflow, catalytic constraints, reaction-state preparation, chemistry evaluation and qualification criteria. |
 | [STATUS.md](STATUS.md) | Implemented work, current limitations and validation requirements. |
 | [MODELS_AND_TOOLS.md](MODELS_AND_TOOLS.md) | Required scientific capabilities, execution policy and tool-selection requirements. |
-| [config/](config/README.md) | Environment policy, schemas under `schemas/`, shared request examples under `shared/`, and compact task/run configurations under `tasks/<task-id>/<run-id>.json`. |
+| [config/](config/README.md) | Environment policy, schemas under `schemas/`, shared request examples under `shared/`, and task-level configurations under `tasks/<task-id>.json` (with run-specific resolved configurations under `runs/<task-id>/<run-id>/resolved_config.json`). |
 | [tasks/](tasks/README.md) | Stable scientific task definitions organized by task ID. |
 | [runs/](runs/README.md) | Execution records, inputs, scripts, logs and run-specific workflow documentation, organized by task and run ID. |
 | [results/](results/README.md) | Scientific outputs, normalized `artifacts/`, `REPORT.md`, `provenance.json` and four-stage `evaluation.json` records organized by the same task and run IDs. |

@@ -19,7 +19,7 @@ Calculation-only assessment of existing Kemp eliminases **Des27** and **Des27.7*
 
 ## Configuration and results
 
-- [Run configuration](../../../config/tasks/TASK-006/run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7.json)
+- [Run configuration](../../../config/tasks/TASK-006.json)
 - [Run metadata](run.json)
 - [Input manifest](input_manifest.json)
 - [Result report](../../../results/TASK-006/run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7/REPORT.md)

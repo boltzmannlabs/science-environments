@@ -24,7 +24,7 @@ Scaffold the RA95.5-8F (`5AN7`) retro-aldolase catalytic tetrad (`Tyr A1051`, `L
 
 ## Configuration and results
 
-- [Run configuration](../../../config/tasks/TASK-004/run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337.json)
+- [Run configuration](../../../config/tasks/TASK-004.json)
 - [Run metadata](run.json)
 - [Input manifest](input_manifest.json)
 - [Result report](../../../results/TASK-004/run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337/REPORT.md)

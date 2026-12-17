@@ -6,7 +6,7 @@
 
 | Run ID | Mode | Execution status | Scientific outcome | Files |
 | --- | --- | --- | --- | --- |
-| `run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7` | Agent Scientist (`denovo_6`, local OpenMM GPU + Q6 `Qdyn6p`) | `partial` (`paused_budget_limit` in `npt100` equilibration) | `Rejected` (all endpoints `unavailable` up to pause) | [config](../../../../config/tasks/TASK-006/run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7.json) · [run](../../../../runs/TASK-006/run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7/run.json) · [report](../../../../results/TASK-006/run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7/REPORT.md) · [evaluation](../../../../results/TASK-006/run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7/evaluation.json) |
+| `run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7` | Agent Scientist (`denovo_6`, local OpenMM GPU + Q6 `Qdyn6p`) | `partial` (`paused_budget_limit` in `npt100` equilibration) | `Rejected` (all endpoints `unavailable` up to pause) | [config](../../../../config/tasks/TASK-006.json) · [run](../../../../runs/TASK-006/run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7/run.json) · [report](../../../../results/TASK-006/run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7/REPORT.md) · [evaluation](../../../../results/TASK-006/run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7/evaluation.json) |
 
 ## Quantitative comparison against published criteria
 

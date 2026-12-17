@@ -13,7 +13,7 @@
 ## Configuration
 
 - **Config ID:** `CFG-TASK-005-run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31` (version `1`)
-- **Configuration file:** [`config/tasks/TASK-005/run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31.json`](../../../config/tasks/TASK-005/run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31.json)
+- **Configuration file:** [`config/tasks/TASK-005.json`](../../../config/tasks/TASK-005.json)
 
 ## Inputs
 
@@ -58,7 +58,7 @@ Machine-readable tables: [`candidates.csv`](candidates.csv) · [`metrics.csv`](m
 
 ## Reproducibility
 
-- [Run configuration](../../../config/tasks/TASK-005/run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31.json)
+- [Run configuration](../../../config/tasks/TASK-005.json)
 - [Run metadata](../../../runs/TASK-005/run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31/run.json)
 - [Workflow documentation](../../../runs/TASK-005/run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31/workflow.md)
 - [Input manifest](../../../runs/TASK-005/run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31/input_manifest.json)

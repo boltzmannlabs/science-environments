@@ -12,8 +12,8 @@ The scripts validate package organization. Execution adapters, a runtime control
 ## Layout alignment
 
 Reorganized to the `science-environments` conventions (reference: `environments/monoclonal_antibody_design` and four-stage `evaluation.json` framework):
-- `config/tasks/<task-id>/<run-id>.json` holds canonical task/run configuration records and reusable protocol files.
-- `runs/<task-id>/<run-id>/` holds `run.json`, `input_manifest.json`, execution manifests, `inputs/{raw,processed}/`, and sanitized `logs/`.
+- `config/tasks/<task-id>.json` holds task-level configuration records.
+- `runs/<task-id>/<run-id>/` holds `run.json`, `resolved_config.json`, run-specific protocol configs (`config/`), `input_manifest.json`, execution manifests, `inputs/{raw,processed}/`, and sanitized `logs/`.
 - `results/<task-id>/<run-id>/` holds `REPORT.md`, `provenance.json`, `evaluation.json`, and normalized generated outputs under `artifacts/`.
 - `benchmark/` separates `definitions/`, `reference_data/`, and `evaluation/`.
 - Migration operations are logged in `runs/TASK-001/_migration_log.json` and `results/_migration_log.json`. No scientific values or task definitions (`TASK-001`–`TASK-005`) were altered.

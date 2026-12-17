@@ -1,0 +1,78 @@
+{
+  "config_id": "CFG-TASK-003",
+  "task_id": "TASK-003",
+  "config_version": 1,
+  "environment": "Denovo-Enzyme-Design",
+  "execution": {
+    "mode": "hybrid_local_and_hosted",
+    "resource_gated": true,
+    "service_spend_authorized_usd": 0.0
+  },
+  "inputs": {
+    "input_manifest": "runs/TASK-003/run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0/input_manifest.json"
+  },
+  "model": {
+    "backbone_generation": {
+      "name": "RFdiffusion3 (foundry)",
+      "model_identifier": "rfd3",
+      "parameters": {
+        "seed": 42,
+        "length_range": [
+          150,
+          200
+        ],
+        "protected_residues": 14,
+        "protected_heavy_atoms": 78
+      }
+    },
+    "sequence_design": {
+      "name": "LigandMPNN",
+      "model_identifier": "ligandmpnn",
+      "parameters": {
+        "cycle": 1,
+        "target_cycles": 3,
+        "sequences_generated": 1
+      }
+    },
+    "sequence_property_screening": {
+      "name": "Boltzmann Enzymes",
+      "provider": "boltzmann",
+      "job_doc_id": "6b126896f7964700733123f9",
+      "properties": [
+        "enzyme_solubility",
+        "tmPred_enzymes",
+        "pHPred"
+      ],
+      "tm_model_id": "TemBERTureTm.mean3.3c17a7a2.encoder6c5c8a55.v1"
+    },
+    "independent_folding": {
+      "status": "not_run"
+    },
+    "multistate_ensembles": {
+      "status": "not_run",
+      "target_states": [
+        "apo",
+        "substrate",
+        "TI1",
+        "acyl_enzyme",
+        "TI2"
+      ],
+      "target_samples_per_state": 50
+    }
+  },
+  "outputs": {
+    "directory": "results/TASK-003",
+    "formats": [
+      "json",
+      "csv",
+      "md"
+    ]
+  },
+  "validation": {
+    "validate_inputs": true,
+    "validate_outputs": true,
+    "require_provenance": true
+  },
+  "default_run_id": "run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0",
+  "resolved_config_path": "runs/TASK-003/run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0/resolved_config.json"
+}

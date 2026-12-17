@@ -1,0 +1,77 @@
+{
+  "config_id": "CFG-TASK-004",
+  "task_id": "TASK-004",
+  "config_version": 1,
+  "environment": "Denovo-Enzyme-Design",
+  "execution": {
+    "mode": "hybrid_local_and_hosted",
+    "device": "cpu",
+    "cpu_threads": 2,
+    "service_spend_authorized_usd": 0.0
+  },
+  "inputs": {
+    "input_manifest": "runs/TASK-004/run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337/input_manifest.json"
+  },
+  "model": {
+    "backbone_generation": {
+      "name": "RFdiffusion",
+      "model_identifier": "base-ckpt",
+      "parameters": {
+        "seed": 42,
+        "timesteps": 50,
+        "length": 200
+      }
+    },
+    "sequence_design": {
+      "name": "LigandMPNN",
+      "model_identifier": "ligandmpnn",
+      "parameters": {
+        "T": 0.1,
+        "seed": 42,
+        "fixed_tetrad": [
+          "A25=N",
+          "A79=K",
+          "A135=Y",
+          "A175=Y"
+        ]
+      }
+    },
+    "sequence_screen": {
+      "name": "SignalP 6.0 / DeepTMHMM / ProtParam"
+    },
+    "independent_folding": {
+      "name": "ToolUniverse ESMFold_predict_structure",
+      "mode": "sequence_only_monomer"
+    },
+    "apo_minimization": {
+      "name": "OpenMM",
+      "version": "8.3.1",
+      "forcefield": "Amber14/GBN2"
+    },
+    "protonation": {
+      "name": "ProtoSS"
+    },
+    "gas_phase_chemistry": {
+      "name": "PySCF",
+      "methods": [
+        "B3LYP/def2-SVP",
+        "RHF/STO-3G"
+      ]
+    }
+  },
+  "outputs": {
+    "directory": "results/TASK-004",
+    "formats": [
+      "json",
+      "csv",
+      "md"
+    ]
+  },
+  "validation": {
+    "validate_inputs": true,
+    "validate_outputs": true,
+    "require_provenance": true
+  },
+  "default_run_id": "run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337",
+  "resolved_config_path": "runs/TASK-004/run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337/resolved_config.json"
+}

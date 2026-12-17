@@ -14,7 +14,7 @@
 ## Configuration
 
 - **Config ID:** `CFG-TASK-003-run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0` (version `1`)
-- **Configuration file:** [`config/tasks/TASK-003/run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0.json`](../../../config/tasks/TASK-003/run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0.json)
+- **Configuration file:** [`config/tasks/TASK-003.json`](../../../config/tasks/TASK-003.json)
 
 ## Inputs
 
@@ -66,7 +66,7 @@ Machine-readable tables: [`candidates.csv`](candidates.csv) · [`metrics.csv`](m
 
 ## Reproducibility
 
-- [Run configuration](../../../config/tasks/TASK-003/run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0.json)
+- [Run configuration](../../../config/tasks/TASK-003.json)
 - [Run metadata](../../../runs/TASK-003/run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0/run.json)
 - [Workflow documentation](../../../runs/TASK-003/run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0/workflow.md)
 - [Input manifest](../../../runs/TASK-003/run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0/input_manifest.json)

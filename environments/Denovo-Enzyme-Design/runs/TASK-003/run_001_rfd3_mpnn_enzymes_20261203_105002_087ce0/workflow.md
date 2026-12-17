@@ -23,7 +23,7 @@ Raw inputs are preserved in [`inputs/raw/`](inputs/raw/), prepared inputs in [`i
 
 ## Configuration and results
 
-- [Run configuration](../../../config/tasks/TASK-003/run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0.json)
+- [Run configuration](../../../config/tasks/TASK-003.json)
 - [Run metadata](run.json)
 - [Input manifest](input_manifest.json)
 - [Result report](../../../results/TASK-003/run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0/REPORT.md)

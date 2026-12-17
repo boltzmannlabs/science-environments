@@ -3,8 +3,10 @@
 ```text
 runs/<task-id>/<run-id>/
 ├── run.json                 canonical execution record linked to config & results
+├── resolved_config.json     run-specific resolved configuration
 ├── input_manifest.json      input snapshot provenance and SHA-256 hashes
 ├── run_manifest.json        retained detailed run manifest (where recorded)
+├── config/                  run-specific protocol and metric-selection files
 ├── inputs/
 │   ├── raw/                 original scientific inputs
 │   └── processed/           prepared inputs and systems

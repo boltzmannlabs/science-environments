@@ -6,7 +6,7 @@
 
 | Run ID | Mode | Execution status | Scientific outcome | Files |
 | --- | --- | --- | --- | --- |
-| `run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337` | Agent Scientist (`denovo_4`, v7: RFdiffusion + LigandMPNN + ESMFold + OpenMM + ProtoSS + PySCF) | `partial` (all 9 stages accepted; 5 groups UNRESOLVED) | `Rejected` (`0` qualified designs) | [config](../../../../config/tasks/TASK-004/run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337.json) · [run](../../../../runs/TASK-004/run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337/run.json) · [report](../../../../results/TASK-004/run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337/REPORT.md) · [evaluation](../../../../results/TASK-004/run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337/evaluation.json) |
+| `run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337` | Agent Scientist (`denovo_4`, v7: RFdiffusion + LigandMPNN + ESMFold + OpenMM + ProtoSS + PySCF) | `partial` (all 9 stages accepted; 5 groups UNRESOLVED) | `Rejected` (`0` qualified designs) | [config](../../../../config/tasks/TASK-004.json) · [run](../../../../runs/TASK-004/run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337/run.json) · [report](../../../../results/TASK-004/run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337/REPORT.md) · [evaluation](../../../../results/TASK-004/run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337/evaluation.json) |
 
 ## Quantitative comparison against published criteria
 

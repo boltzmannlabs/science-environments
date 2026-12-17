@@ -6,7 +6,7 @@
 
 | Run ID | Mode | Execution status | Scientific outcome | Files |
 | --- | --- | --- | --- | --- |
-| `run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0` | Agent Scientist (`denovo_3`, local RFdiffusion3 + LigandMPNN + Boltzmann `Enzymes`) | `partial` (stopped in `sequence_screen` review by HTTP 429) | `Rejected` (`0` qualified designs) | [config](../../../../config/tasks/TASK-003/run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0.json) · [run](../../../../runs/TASK-003/run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0/run.json) · [report](../../../../results/TASK-003/run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0/REPORT.md) · [evaluation](../../../../results/TASK-003/run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0/evaluation.json) |
+| `run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0` | Agent Scientist (`denovo_3`, local RFdiffusion3 + LigandMPNN + Boltzmann `Enzymes`) | `partial` (stopped in `sequence_screen` review by HTTP 429) | `Rejected` (`0` qualified designs) | [config](../../../../config/tasks/TASK-003.json) · [run](../../../../runs/TASK-003/run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0/run.json) · [report](../../../../results/TASK-003/run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0/REPORT.md) · [evaluation](../../../../results/TASK-003/run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0/evaluation.json) |
 
 ## Quantitative comparison against published criteria
 

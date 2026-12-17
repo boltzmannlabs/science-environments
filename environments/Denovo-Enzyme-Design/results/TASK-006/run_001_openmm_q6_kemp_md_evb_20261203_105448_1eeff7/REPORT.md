@@ -14,7 +14,7 @@
 ## Configuration
 
 - **Config ID:** `CFG-TASK-006-run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7` (version `1`)
-- **Configuration file:** [`config/tasks/TASK-006/run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7.json`](../../../config/tasks/TASK-006/run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7.json)
+- **Configuration file:** [`config/tasks/TASK-006.json`](../../../config/tasks/TASK-006.json)
 
 ## Inputs
 
@@ -57,7 +57,7 @@ Machine-readable tables: [`candidates.csv`](candidates.csv) · [`metrics.csv`](m
 
 ## Reproducibility
 
-- [Run configuration](../../../config/tasks/TASK-006/run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7.json)
+- [Run configuration](../../../config/tasks/TASK-006.json)
 - [Run metadata](../../../runs/TASK-006/run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7/run.json)
 - [Workflow documentation](../../../runs/TASK-006/run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7/workflow.md)
 - [Input manifest](../../../runs/TASK-006/run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7/input_manifest.json)

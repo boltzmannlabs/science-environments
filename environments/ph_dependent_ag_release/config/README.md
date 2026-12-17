@@ -3,7 +3,9 @@
 ```text
 config/
 ├── README.md
-└── tasks/<task-id>/<run-id>.json|<run-id>/
+└── tasks/
+    ├── TASK-001.json
+    └── TASK-002.json
 ```
 
-Each `config/tasks/<task-id>/<run-id>.json` holds the canonical configuration identity record (`config_id`, `task_id`, `run_id`, `protocol_configs`, `run_record`, `result_path`), and `config/tasks/<task-id>/<run-id>/` holds reusable protocol and metric-selection configs (`protocol.json`, `nonmd_physical_protocol*.json`, `static_analysis_protocol.json`, `metric_selections.json`). Execution-specific records (`run.json`, `run_manifest.json`, `input_manifest.json`) live under `runs/<task-id>/<run-id>/`.
+Task-level configurations live at `config/tasks/<TASK-ID>.json`. Run-specific resolved configurations (`resolved_config.json`) and protocol parameter files (`config/*.json`) live under the corresponding `runs/<TASK-ID>/<RUN-ID>/` directory.

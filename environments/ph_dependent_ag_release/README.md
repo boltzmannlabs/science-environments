@@ -15,7 +15,7 @@ ph_dependent_ag_release/
 │   ├── reference_data/
 │   └── evaluation/<task-id>/comparisons/<run-id>/
 ├── config/
-│   └── tasks/<task-id>/<run-id>.json|<run-id>/
+│   └── tasks/<task-id>.json
 ├── results/<task-id>/<run-id>/
 │   ├── REPORT.md
 │   ├── provenance.json
@@ -23,6 +23,7 @@ ph_dependent_ag_release/
 │   └── artifacts/
 ├── runs/<task-id>/<run-id>/
 │   ├── run.json
+│   ├── resolved_config.json
 │   ├── input_manifest.json
 │   └── inputs/{raw,processed}/
 ├── scripts/

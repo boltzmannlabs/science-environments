@@ -20,7 +20,7 @@
 ## Configuration
 
 - **Config ID:** `CFG-TASK-002-run_001_rfd2_mpnn_placer_20261203_093411_ddb46a` (version `1`)
-- **Configuration file:** [`config/tasks/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a.json`](../../../config/tasks/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a.json)
+- **Configuration file:** [`config/tasks/TASK-002.json`](../../../config/tasks/TASK-002.json)
 - **Key parameters:** backbone length `103` aa (drawn from declared `95–185`), `num_designs=1`, `timesteps=200`, `seed=42`; LigandMPNN `T=0.1`, `seed=4720`, `batch_size=2`, `use_ligand_context=True`, 6 fixed catalytic positions; PLACER `n=50` per chemical state (`XTI`, `XAC`), `--fixed_ligand`, `--ignore_ligand_hydrogens`, `--rerank prmsd`, covalent `--bonds A-20-CYS-SG:L-330-<RES>-C4:1.82`, CPU `OMP_NUM_THREADS=8`.
 
 ## Inputs
@@ -114,7 +114,7 @@ Against the published `TASK-002` criteria ([`benchmark/definitions/TASK-002.md`]
 
 ## Reproducibility
 
-- [Run configuration](../../../config/tasks/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a.json)
+- [Run configuration](../../../config/tasks/TASK-002.json)
 - [Run metadata](../../../runs/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a/run.json)
 - [Workflow documentation](../../../runs/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a/workflow.md)
 - [Input manifest](../../../runs/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a/input_manifest.json)
