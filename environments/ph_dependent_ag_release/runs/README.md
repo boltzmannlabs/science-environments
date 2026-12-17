@@ -13,7 +13,7 @@ runs/<task-id>/<run-id>/
 └── logs/                    sanitized execution and failure logs
 ```
 
-Execution code lives under `src/<task-id>/<run-id>/`. Migration operations are recorded in `runs/TASK-001/_migration_log.json` and `results/_migration_log.json`.
+Run-specific execution scripts (`code/`) and analysis files (`analysis/`) live under `runs/<task-id>/<run-id>/`. Migration operations are recorded in `runs/TASK-001/_migration_log.json` and `results/_migration_log.json`.
 
 | Task | Runs |
 | --- | --- |

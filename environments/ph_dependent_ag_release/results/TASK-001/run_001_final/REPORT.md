@@ -33,7 +33,7 @@ Native startup, integrity and storage evidence: runs/TASK-001/run_001_final/resu
 Accepted-NPT checkpoint tests: runs/TASK-001/run_001_final/restart_validation_20261203/
 Original failed-test source rechecks: runs/TASK-001/run_001_final/restart_validation_live_20261203/
 Detailed continuation record: config/tasks/TASK-001/run_001_final/continuation_20261203.json
-New scripts: src/TASK-001/run_001_final/analysis/local_*.py
+New scripts: runs/TASK-001/run_001_final/analysis/local_*.py
 Pre-continuation metadata: runs/TASK-001/run_001_final/logs/pre_resume_audit_20261203/
 
 Task definitions, original inputs, accepted trajectories and failed-attempt evidence were preserved. No GitHub edit/push, publication/reference-result lookup, remote scientific submission or background monitor was performed. No simulation is left running by this continuation.

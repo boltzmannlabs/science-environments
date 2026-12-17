@@ -25,9 +25,10 @@ ph_dependent_ag_release/
 │   ├── run.json
 │   ├── resolved_config.json
 │   ├── input_manifest.json
+│   ├── code/
 │   └── inputs/{raw,processed}/
 ├── scripts/
-├── src/<task-id>/<run-id>/
+├── src/
 ├── tasks/
 │   ├── TASK-001-antibody-ph-dependent-conformational-landscape/
 │   ├── TASK-002-cd3-antibody-ph-dependent-conformational-clusters/

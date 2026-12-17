@@ -110,6 +110,10 @@ def main() -> int:
         cfg = json.loads(cfg_p.read_text())
         require(cfg.get("task_id") == tid, f"task_id mismatch in {cfg_p.name}")
 
+    # 3b. Ensure no run-specific TASK-* folders remain under src/
+    src_task_dirs = [p.name for p in (ROOT / "src").iterdir() if p.is_dir() and p.name.startswith("TASK-")]
+    require(not src_task_dirs, f"run-specific directories must not live under src/: {src_task_dirs}")
+
     # 4. Run, result, provenance, timestamp, artifact, and evaluation checks
     executed_runs = [
         ("TASK-001", "run_001_final"),

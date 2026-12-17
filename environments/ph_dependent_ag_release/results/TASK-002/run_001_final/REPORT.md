@@ -40,7 +40,7 @@ Detailed identity, integrity, endpoint, runtime and log records:
 Detailed continuation record:
   config/tasks/TASK-002/run_001_final/continuation_20261203.json
 Audit code:
-  src/TASK-002/run_001_final/resume_audit.py
+  runs/TASK-002/run_001_final/code/resume_audit.py
 Byte-preserved original metadata:
   runs/TASK-002/run_001_final/logs/pre_resume_audit_20261203/
 
