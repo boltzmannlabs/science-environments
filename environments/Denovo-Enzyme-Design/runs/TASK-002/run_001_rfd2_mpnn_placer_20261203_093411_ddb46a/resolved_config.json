@@ -1,0 +1,171 @@
+{
+  "config_id": "CFG-TASK-002-run_001_rfd2_mpnn_placer_20261203_093411_ddb46a",
+  "config_version": 1,
+  "task_id": "TASK-002",
+  "run_id": "run_001_rfd2_mpnn_placer_20261203_093411_ddb46a",
+  "environment": "Denovo-Enzyme-Design",
+  "sci_session_id": "20261203_093411_ddb46a",
+  "sci_session_title": "Denovo_2",
+  "controller_run_id": "de378636bc1b4ecb9c4229e8d67a9ccd",
+  "subagent": false,
+  "use_subagent": false,
+  "controller_subagents_used": true,
+  "controller_subagent_note": "Initial preparation stage dispatched frozen controller executor, reviewer and repair sub-sessions; subsequent continuation_002 native pipeline stages ran in the parent Denovo_2 session.",
+  "llm_model": "qwen4-35b",
+  "llm_models_used": [
+    {
+      "model": "gpt-6.1-sol",
+      "provider": "openai-codex",
+      "tasks": ["main", "background_review", "compression"],
+      "api_calls": 149,
+      "input_tokens": 1025403,
+      "output_tokens": 82499,
+      "cache_read_tokens": 38716032,
+      "reasoning_tokens": 36893
+    },
+    {
+      "model": "glm-5.3",
+      "provider": "boltzmann_models",
+      "tasks": ["main", "background_review"],
+      "api_calls": 100,
+      "input_tokens": 509734,
+      "output_tokens": 63839,
+      "cache_read_tokens": 9299200,
+      "reasoning_tokens": 32502
+    },
+    {
+      "model": "glm-5.3-flash",
+      "provider": "boltzmann_models",
+      "tasks": ["main"],
+      "api_calls": 58,
+      "input_tokens": 192897,
+      "output_tokens": 13678,
+      "cache_read_tokens": 9449856,
+      "reasoning_tokens": 13620
+    },
+    {
+      "model": "qwen4-35b",
+      "provider": "boltzmann_models",
+      "tasks": ["main"],
+      "api_calls": 112,
+      "input_tokens": 8470849,
+      "output_tokens": 52483,
+      "cache_read_tokens": 0,
+      "reasoning_tokens": 4173
+    },
+    {
+      "model": "qwen4-35b-a3b",
+      "provider": "boltzmann_models",
+      "tasks": ["compression"],
+      "api_calls": 3,
+      "input_tokens": 118860,
+      "output_tokens": 49534,
+      "cache_read_tokens": 0,
+      "reasoning_tokens": 17159
+    }
+  ],
+  "tokens_used": {
+    "input_tokens": 10077634,
+    "output_tokens": 189857,
+    "cache_read_tokens": 55125760,
+    "reasoning_tokens": 77583,
+    "source": "sci state.db sessions aggregate for session 20261203_093411_ddb46a"
+  },
+  "reasoning_effort": "medium",
+  "execution": {
+    "mode": "hybrid_local_and_hosted",
+    "gpu_device": "NVIDIA GeForce RTX 3060 (12288 MiB)",
+    "cpu_threads_placer": 8,
+    "capacity_watch_cron_id": "11d0e14ceee9",
+    "service_spend_authorized_usd": 0.0
+  },
+  "tools": {
+    "structure_preparation": {
+      "name": "RDKit + SciPy L-BFGS-B",
+      "rdkit_version": "2024.3.5",
+      "scipy_version": "1.13.1",
+      "biopython_version": "1.83",
+      "parameters": {
+        "maxiter": 5000,
+        "ftol": 1e-12,
+        "gtol": 1e-06,
+        "selected_trial": 7,
+        "fixed_source_atoms": 30
+      }
+    },
+    "backbone_generation": {
+      "name": "RFdiffusion2",
+      "code_commit": "d365cbf4db3958814a9f8e4f6f94fa309dfebc2b",
+      "model_identifier": "rfd173",
+      "checkpoint_filename": "RFD_173.pt",
+      "checkpoint_sha256": "590e126057f780afc1249d29545f0f90635562b1a3df5aff013afcfc39c3d3c3",
+      "device": "cuda",
+      "parameters": {
+        "num_designs": 1,
+        "length": 103,
+        "length_range_declared": [95, 185],
+        "timesteps": 200,
+        "seed": 42,
+        "ligand": "XTI",
+        "ori_centering": "centroid_of_30_fixed_catalytic_atoms"
+      }
+    },
+    "sequence_design": {
+      "name": "LigandMPNN",
+      "model_identifier": "s25r010t300p",
+      "checkpoint_filename": "s25_r010_t300_p.pt",
+      "checkpoint_sha256": "f07140513f4d3797ebb3747e9afe869c676e15a37aae576dd1321ce65c0b8a11",
+      "sidechain_packing_weights": "s_300756.pt",
+      "device": "cpu",
+      "parameters": {
+        "temperature": 0.1,
+        "seed": 4720,
+        "batch_size": 2,
+        "number_of_batches": 1,
+        "use_ligand_context": true,
+        "fixed_residues": ["A19", "A20", "A21", "A55", "A85", "A92"]
+      }
+    },
+    "independent_folding": {
+      "name": "Boltzmann Protein_Structure_Prediction",
+      "provider": "boltzmann",
+      "job_doc_id": "6b12b1d9c6a4dbe3fbcefec0",
+      "experiment_name": "Monomer Structure Prediction - 20261204-122807Z - e9935b",
+      "parameters": {
+        "sequences_submitted": ["TASK002_des0", "TASK002_des1"],
+        "mode": "sequence_only_monomer"
+      }
+    },
+    "ensemble_assessment": {
+      "name": "PLACER",
+      "code_commit": "7dc5563300e7143582d85636bdd413d4c7688e9a",
+      "model_identifier": "placer-7dc5563",
+      "device": "cpu",
+      "local_patches": [
+        "tools/PLACER/modules/protocol.py: fixed-ligand crop centering fallback when ligands_to_predict is empty and fixed_ligands is non-empty",
+        "networkx pinned to 3.4.2 to match PLACER environment specification"
+      ],
+      "parameters": {
+        "samples_per_state": 50,
+        "states": ["substrate_bound_XTI", "acyl_enzyme_XAC"],
+        "fixed_ligand": true,
+        "ignore_ligand_hydrogens": true,
+        "rerank": "prmsd",
+        "covalent_bond_substrate": "A-20-CYS-SG:L-330-XTI-C4:1.82",
+        "covalent_bond_acyl": "A-20-CYS-SG:L-330-XAC-C4:1.82",
+        "crop_center_substrate": "L-330-XTI-C4",
+        "crop_center_acyl": "L-330-XAC-C4",
+        "omp_num_threads": 8
+      }
+    }
+  },
+  "inputs": {
+    "raw_source_pdb": "runs/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a/inputs/raw/1ppn_source.pdb",
+    "input_manifest": "runs/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a/input_manifest.json"
+  },
+  "outputs": {
+    "run_directory": "runs/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a",
+    "result_directory": "results/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a",
+    "artifacts_directory": "results/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a/artifacts"
+  }
+}

@@ -6,7 +6,14 @@
 
 Tracking: [issue #86](https://github.com/boltzmannlabs/science-environments/issues/86). Publish the latest execution-policy and scientific-contract changes together with the standard environment layout. The CLI is `scripts/run.py`, supporting code is in `src/`, schemas/examples are in `config/`, and validation entrypoints are in `scripts/`. The generic agent instruction is `src/TASK.md`.
 
-`tasks/` contains [seven scientific task definitions](tasks/README.md). Configuration, task definitions, run records, results and benchmark materials follow the repository-wide separation of responsibilities. One retained Task 001 execution is organized under matching task and run identities in `runs/` and `results/`.
+`tasks/` contains [seven scientific task definitions](tasks/README.md). Configuration, task definitions, run records, results and benchmark materials follow the repository-wide separation of responsibilities. Tasks `TASK-001` through `TASK-006` have retained execution records organized under matching task and run identities in `config/tasks/`, `runs/`, `results/`, and `benchmark/` (`TASK-007` is still running locally and is excluded from this publication package):
+
+- `TASK-001` / [`RUN-HISTORICAL-001`](results/TASK-001/RUN-HISTORICAL-001/REPORT.md) — historical RFdiffusion2 retroaldolase package (`GLP1_p03_variable_s02`).
+- `TASK-002` / [`run_001_rfd2_mpnn_placer_20261203_093411_ddb46a`](results/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a/REPORT.md) — `Denovo_2` cysteine hydrolase (`partial`; [`evaluation.json`](results/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a/evaluation.json): Rejected).
+- `TASK-003` / [`run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0`](results/TASK-003/run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0/REPORT.md) — `denovo_3` serine hydrolase (`partial`; [`evaluation.json`](results/TASK-003/run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0/evaluation.json): Rejected).
+- `TASK-004` / [`run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337`](results/TASK-004/run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337/REPORT.md) — `denovo_4` Riff-Diff retroaldolase (`partial`, all 9 controller stages accepted; [`evaluation.json`](results/TASK-004/run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337/evaluation.json): Rejected).
+- `TASK-005` / [`run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31`](results/TASK-005/run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31/REPORT.md) — `denovo_5` Riff-Diff MBHase (`partial`, Array A & B scaffolds; [`evaluation.json`](results/TASK-005/run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31/evaluation.json): Rejected).
+- `TASK-006` / [`run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7`](results/TASK-006/run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7/REPORT.md) — `denovo_6` Kemp eliminases (`partial`, paused at 49 GPU-h ceiling in `npt100`; [`evaluation.json`](results/TASK-006/run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7/evaluation.json): Rejected).
 
 ## Preserved implementation and test history
 

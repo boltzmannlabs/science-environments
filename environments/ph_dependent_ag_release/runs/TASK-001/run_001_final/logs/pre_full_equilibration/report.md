@@ -1,0 +1,136 @@
+# Converged minimization and matched short constant-pH pilots
+
+Executed the next preparation/stability stages with the installed CPU GROMACS-constantph engine. Continued minimization reached Fmax 964.54218 kJ/mol/nm, below the declared 1000 criterion. Native logs confirm convergence rather than an iteration-cap exit.
+
+A common 20 ps fixed-protonation NVT warm-up at a 310 K target was followed by a 10 ps active constant-pH pilot at pH 6.0. After review of the declared diagnostics, a matched 10 ps pH 7.4 pilot was run from the same common warm-up state. Physical topology and force-field files were verified byte-identical. Native phbuilder parameter generation changed only the solution pH and the histidine reference-state pKa that must track solution pH. Initial states and lambda seeds were shared for paired setup checks, not independent statistical replicates. No duplicate fixed-protonation warm-up was simulated.
+
+Both active pilots completed 5000 steps at 2 fs, with 51 coordinate frames each at 0.2 ps cadence. Last-half mean temperatures: 309.9741865099602 K at pH 6.0 and 309.8923643426295 K at pH 7.4. Both had finite extracted energies and lambda coordinates, no LINCS warning and no native safety assertion. Recorded lambda ranges: [-0.1260, 1.1049] and [-0.1267, 1.0999], respectively, within the implementation's (-0.15, 1.15) bounds. This is short-run diagnostic evidence, not long-run scientific validation.
+
+Effective charge was reconstructed from native interpolation, actual atom-index groups, buffers, ions and the preprocessed topology. Maximum absolute reconstructed charges were 0.006964 e and 0.006582 e, both below the four-decimal lambda-export rounding bound of 0.009581 e. The unmodified fully protonated topology templates sum to +31 e; the lambda-initialized effective system sums to approximately zero. Raw template charges must not be confused with the active CpH system's effective charges. No charges were normalized or input values modified to force this result.
+
+The frozen observable implementation was exercised on all 102 pilot frames: whole-molecule reconstruction, common H/L periodic image, joint framework alignment, the declared five-loop unweighted backbone RMSD and mass-weighted HCDR3-LCDR3 backbone COM distance. Original selections were not changed. Per-frame values are in software_validation/cph_stability_pilot/pilot_coordinate_timeseries.csv and are explicitly PILOT_DIAGNOSTIC_ONLY. No equilibrated pH contrast or PMF is inferred from them.
+
+Current verification: software_validation/cph_stability_pilot/verification.json.
+Pilot summaries: software_validation/cph_stability_pilot/pilot_summary.csv.
+Native pH 6.0 trajectory, checkpoint and energy files: software_validation/cph_stability_pilot/pilot6.*.
+Native pH 7.4 files: software_validation/cph_stability_pilot/pH7_4/pilot74.*.
+Resource monitors recorded no capacity pauses. Previous root reports/manifests were archived under logs/pre_cph_stability_pilot/.
+
+These are restrained conventional-CpH pilots. The mandatory 1 ns NVT, 1 ns NPT, enhanced-sampling equilibration, independent 300 ns GaMD and 200 ns conventional replicas remain unexecuted. Coupled constant-pH/GaMD implementation and consistent reweighting are still unverified. No PMF, basin populations or production uncertainty was calculated; mandatory production endpoints remain null. The original end-to-end study is not complete.
+
+# Earlier open-source installation and W1 runtime check (historical)
+
+Installed the GROMACS-constantph fork (commit 28807b1162cacd9dc797520bc509d12edca13d1a; binary reports 2021-beta1-dev-UNCHECKED) and phbuilder 1.3 (commit 5ef8abde15e783b10f06d29170361c8883a49284) in run-owned directories. This is a CPU-only six-worker GCC13 build, with four OpenMP threads used at runtime. Optional GMXAPI/NBLIB API installation was disabled after unbuilt optional artifacts blocked installation. CLI and actual dynamics were exercised; no full regression-suite or GPU validation is claimed. Scientific engine source was not modified.
+
+Prepared the supplied W1 rollback candidate with the phbuilder-provided modified CHARMM36m/TIP3P model, a dodecahedral solvent box, nominal 0.15 M salt, charge-buffer particles and ASP/GLU/HIS/LYS titration parameters. All fixed substitutions, 430 protein residues and four disulfides were verified against the generated topologies. The final solvated/ionized system contains 84,956 atoms. Charged termini, heavy-atom position restraints and these physical settings are software-test adaptations, not a frozen production protocol.
+
+Executed: 1000-step static minimization (iteration cap reached; Fmax 1843.3165 kJ/mol/nm, no convergence claim), an initial unwarmed CpH attempt that stopped on the lambda-range safety assertion, then one bounded recovery comprising 2 ps fixed-protonation warm-up and 100 steps / 0.2 ps active constant-pH dynamics at pH 6.0, 310 K thermostat target and a 2 fs timestep. The recovery reused the lambda seeds reported by the failed preparation rather than screening seeds. Failed outputs and logs were retained. The range assertion was not disabled.
+
+Verified completed recovery outputs: two coordinate frames (0 and 0.2 ps), 82 time-dependent lambda coordinates with 11 finite samples each, an energy file and restart checkpoint. Recorded lambda range: -0.0362 to 1.0377, within the implementation safety bounds. This is a software runtime check, not an equilibrated antibody ensemble, validated pKa prediction or long-run stability demonstration. The minimum available RAM recorded by the resource guards was approximately 39 GiB, and no capacity pause was triggered.
+
+Primary verification: software_validation/cph_w1_smoke/verification.json.
+Trajectory: software_validation/cph_w1_smoke/recovery_cph.xtc.
+Protonation-coordinate table: software_validation/cph_w1_smoke/lambda_timeseries.csv.
+Activation helper: tooling/activate_cph.sh.
+
+No GaMD, pH 7.4 run, mandatory equilibration, production replicas, reweighted PMF, basin populations or uncertainty estimates were produced. The original coupled constant-pH/GaMD method requirement remains unresolved; conventional CpH runtime success is not a substitute. Production metrics remain null. Previous preparation/capability checkpoints below are historical and are superseded where this section establishes successful local constant-pH execution.
+
+# Earlier continuation: clash rollback validated, production implementation required
+
+The latest request authorizes MD and supersedes the earlier deferral. No MD was launched because a validated coupled constant-pH/GaMD implementation and its consistent reweighting procedure could not be established from the available interfaces. This is a concrete implementation blocker, not a refusal of authorization or a resource-capacity blocker. The clarification requesting implementation documentation/API/executable timed out without an answer.
+
+Executed: compared native all-atom clash pairs, identified nine newly reported pairs, and reverted six previously changed sidechains while preserving the remaining nine rotamer repairs. Original inputs and all preceding candidates were retained. Backbone coordinates are exactly unchanged from the preceding CCTBX-refined model. Local sequence, disulfide, chirality and peptide checks were rerun.
+
+Independent Boltzmann MolProbity job 6b00483a4eb6cc87f0e2287a (MolProbity - 20261120-131639Z - 8e5bd2) completed. Native artifacts contain one measured candidate and zero invalid candidates. New structure: prepared/clash_rollback/W1_clash_rollback.pdb. Counts: 9 rotamer outliers, 2 Ramachandran outliers, 19 clashes (clashscore 2.9448233106013637), 10 CaBLAM outliers, and zero C-beta, bond, angle, cis-nonproline or twisted-peptide outliers. Thus the clash regression is removed without discarding every earlier repair. This is not an automatic structural pass or production-readiness declaration.
+
+Current checkpoint: analysis/end_to_end_resume/checkpoint.json. Native validation and three-branch comparison: /home/<original-execution-host>/<SCI_PROFILES>/ph_dependent_ab/workspace/outputs/molprobity_6b00483a4eb6cc87f0e2287a/. The checkpoint contains exact input identity, QC, implementation-discovery evidence, remaining stages and artifact hashes. Previous top-level manifests/reports were archived under logs/pre_end_to_end_resume/.
+
+Capability discovery: inspected Boltzmann MDS_openMM/MDS_Gromacs request schemas; neither establishes coupled titration/GaMD or synchronized bias/state outputs. ToolUniverse name and description searches found no matching constant-pH/GaMD tool. Two implementation-repository queries returned zero matches. This does not prove that no implementation exists elsewhere. Generic MD or separately available titration/GaMD code is not an equivalent validated coupling. No unrelated simulations, simulated results, literature outcomes or invented calibration values were substituted.
+
+Remaining: documented runnable coupled method and estimator; matched physical-model configuration and solvated systems; all prescribed equilibration/enhanced/conventional sampling; per-frame observables; validated reweighting, PMFs, basin statistics and uncertainty. Dynamic pH-specific metrics remain null and the original end-to-end task is not complete.
+
+# Previous stages (historical)
+
+# Independent targeted-repair validation recovered
+
+The user supplied job ID 6b003d6f8113790ff9a8bdd2. Boltzmann status confirmed terminal Success, and the downloaded native manifest input_path exactly matched the prior uploaded W1_targeted_rotamers.pdb. The local input hash also matched the original upload record. No resubmission was made. The earlier timeout was an ambiguous submission response, not a failed calculation.
+
+Native artifacts contained one measured candidate and zero invalid candidates. Compared with the preceding CCTBX structure, rotamer outliers decreased from 18 to 3, but reported clashes increased from 19 to 28 (new clashscore 4.3397396156230625). Ramachandran outliers remain 2 and CaBLAM outliers remain 10. C-beta, bond, angle, cis-nonproline and twisted-peptide outlier counts are all zero. The new model is not automatically promoted: local heavy-atom packing guards failed to prevent an increase in hydrogen-aware all-atom clashes. No MD or pH-dependent landscapes were calculated.
+
+Native summary: /home/<original-execution-host>/<SCI_PROFILES>/ph_dependent_ab/workspace/outputs/molprobity_6b003d6f8113790ff9a8bdd2/candidate_summary.csv
+Native outliers: /home/<original-execution-host>/<SCI_PROFILES>/ph_dependent_ab/workspace/outputs/molprobity_6b003d6f8113790ff9a8bdd2/validation_outliers.csv
+Verified reconciliation and before/after measurements: /home/<original-execution-host>/<SCI_PROFILES>/ph_dependent_ab/workspace/outputs/molprobity_6b003d6f8113790ff9a8bdd2/reconciliation.json
+
+The following checkpoint is preserved as historical provenance. Its unknown-submission statements are superseded by the completed, verified job above.
+
+# Targeted sidechain repair checkpoint (historical)
+
+The latest executed non-MD preparation branch is prepared/targeted_rotamers/W1_targeted_rotamers.pdb. It is PROVISIONAL, not promoted for production. Original sources and preceding candidates were preserved. See analysis/residual_review/targeted_checkpoint.json for the timestamp, methods, local QC, submission provenance and hashes.
+
+Local CCTBX rotamer outliers decreased from 18 to 3 using named-library chi rotations with fixed backbone and unchanged heavy-atom packing guards. Remaining rotamer outliers: H18 LEU, L124 GLN and L171 SER. No acceptable alternative was found within the declared two-pass library budget; this is not proof that further repair is impossible.
+
+Both Ramachandran outliers, H63 SER (HCDR2) and H197 THR (constant region), were already outliers in the supplied parent. They were documented, not forced into favored backbone geometry. An inherited outlier is not automatically experimentally correct. Parent-sidechain missingness was tracked: missing atoms were not misclassified as rotamer nonoutliers.
+
+Every backbone atom is unchanged from the preceding CCTBX candidate (maximum shift 0.0 A at saved coordinate precision). Local verification found zero CA chirality-sign flags, zero Ile/Thr CB sign flags, zero nonproline peptide deviations beyond 30 degrees, zero broad bond-length flags and zero nonbonded heavy-atom pairs below 1.2 A. All three fixed edits and four disulfides were preserved. The five task-specified CDR loops and the existing framework alignment masks were not changed. Static RMSD and COM separation are unchanged from the preceding candidate and are not pH results.
+
+Independent validation is unresolved: the new Mol_Probity submission timed out after 120 seconds with no job ID. Experiment: MolProbity - 20261120-123036Z - 137044. The protected local submission record 2367e08091bc483ea680f5dbef15f110 is state unknown with doc_id null. No duplicate was submitted. Its input SHA-256 is recorded in analysis/residual_review/molprobity_submission_unknown.json. Reconcile that exact experiment with the platform before further submission. No native all-atom clashscore, bond-angle validation or CaBLAM report is available for this changed candidate; the preceding candidate's 19 clashes must not be transferred to it.
+
+Residue review: analysis/residual_review/residual_outliers.csv. Local comparison: analysis/residual_review/targeted_repair_comparison.csv. Full local structural QC: analysis/targeted_structural_final/static_qc_and_geometry.json. Previous report and manifests: logs/pre_targeted_rotamers/.
+
+No MD was launched. Matched-solvent preparation, validated coupled constant-pH/GaMD sampling, conventional comparisons and pH-specific landscapes remain unexecuted/deferred. The whole original case study is not complete.
+
+# Previous independently measured CCTBX stage (historical; different candidate)
+
+Updated UTC: 2026-11-20T11:39:55.587906+00:00
+
+Overall original case: INCOMPLETE because MD and pH-dependent landscapes remain deferred by the user. Current non-MD result: TARGETED STRUCTURAL DEFECTS RESOLVED, WITH RESIDUAL QUALITY LIMITATIONS. No dynamics were integrated.
+
+## Verified repairs
+
+The two modeled C-alpha chirality-sign flags and the peptide-geometry blockers were removed by internal-coordinate rebuilding, followed by static relaxation and crystallographic geometry refinement. All three fixed substitutions, paired-chain identities, resolved fragment boundaries and four disulfides were checked. The latest candidate has 430 residues and 3,263 heavy atoms.
+
+The final candidate is prepared/cctbx_refined/W1_geometry.pdb. Local verification is analysis/cctbx_structural_final/static_qc_and_geometry.json. These checks have zero C-alpha chirality flags, zero Ile/Thr C-beta sign flags, zero nonproline peptide deviations beyond 30 degrees, zero gross bond-length flags, and zero nonbonded heavy-atom overlaps below 1.2 A.
+
+## Why the method changed
+
+A direct torsion-restraint minimization temporarily removed the defects, but defects returned when those restraints were released; that attempt was not accepted. PeptideBuilder 1.1.0 + SciPy internal-coordinate closure then constructed L stereochemistry and closed the segments against existing anchors. An observed cis-proline at H156-H157 was preserved; forcing it trans made closure fail. The source L107-L108 cis-like non-proline junction was replaced by a modeled trans alternative. This is an explicit preparation adaptation, not an experimentally established correction. The original coordinates remain unchanged in inputs/.
+
+Missing-loop and adapted-segment construction records: prepared/internal_coordinate_repair_v3/construction_log.json. Temporary fixed-state vacuum relaxation: prepared/internal_relaxed_v3/static_repair_log.json. CCTBX settings: analysis/cctbx_refinement.phil; native log: logs/cctbx_geometry_refinement.log. CCTBX completed its three minimization macrocycles and emitted a PDB, then its optional mmCIF/statistics export failed because standalone Probe was not registered with libtbx. The emitted PDB was not assumed valid: it was independently measured by a second successful Boltzmann MolProbity job.
+
+## Independent MolProbity measurements
+
+Both jobs completed and their downloaded native artifacts were inspected. Engine: CCTBX MolProbity command-line validators, cctbx-base 2025.11 / chem_data 2025.11. Measurement-only mode was used; no quality thresholds were invented and neither platform Success nor measured status means an automatic structural pass.
+
+Metric | Before crystallographic refinement | After
+--- | --- | ---
+clashscore | 1.5499070055796653 | 2.9448233106013637
+num_clashes | 10 | 19
+ramachandran_outliers | 13 | 2
+ramachandran_favored_percent | 92.72300469483568 | 96.0093896713615
+rotamer_outliers | 17 | 18
+cbeta_outliers | 3 | 0
+cis_nonproline | 0 | 0
+twisted_peptides | 0 | 0
+bond_outliers | 0 | 0
+angle_outliers | 38 | 0
+cablam_outliers | 15 | 10
+
+The targeted bond/angle, C-beta and peptide defects are zero in the independent final report. Ramachandran outliers decreased from 13 to 2. Rotamer outliers increased from 17 to 18 and clashes from 10 to 19, so not every quality dimension improved. Residual outliers remain explicit; no all-clear or production-ready claim is made. Reducing every prior-derived outlier to zero is not proof of experimental correctness.
+
+Native before-QC job: Mol_Probity, 6b002a944eb6cc87f0e21f57.
+Native after-QC job: Mol_Probity, 6b00303b4eb6cc87f0e22045.
+Comparison: /home/<original-execution-host>/<SCI_PROFILES>/ph_dependent_ab/workspace/outputs/molprobity_repair_comparison.csv
+Final native report: /home/<original-execution-host>/<SCI_PROFILES>/ph_dependent_ab/workspace/outputs/molprobity_6b00303b4eb6cc87f0e22045/candidate_summary.csv
+Final native outliers: /home/<original-execution-host>/<SCI_PROFILES>/ph_dependent_ab/workspace/outputs/molprobity_6b00303b4eb6cc87f0e22045/validation_outliers.csv
+
+## Static geometry, not a pH effect
+
+Latest candidate CDR backbone RMSD to parent under the frozen joint framework fit: 0.340498 A. HCDR3-LCDR3 backbone COM distance: 11.471934 A. These changes reflect preparation/refinement, not sampled pH dependence. No pH-specific conformational PMF, basin population, trajectory statistic or uncertainty was calculated.
+
+## Remaining before any future MD
+
+Residual Ramachandran/side-chain/CaBLAM flags require review against source uncertainty, especially within CDRs; the full native outlier list is retained. Constant-pH/GaMD implementation, titration calibration, matched solvation, complete physical protocol and runtime validation remain unresolved or deferred. The old numbering upload was not repeated; local numbering is complete.
+
+Reference-data manifests and licenses are under tooling/. Original inputs were not modified. No expected case outcomes or research papers were consulted. An intermediate relaxation output path was superseded during v3 execution; that limitation and the preserved/corrected locations are recorded in analysis/structural_repair_status.json.
+
+Earlier status reports are archived in logs/pre_stereochemical_repair/.
