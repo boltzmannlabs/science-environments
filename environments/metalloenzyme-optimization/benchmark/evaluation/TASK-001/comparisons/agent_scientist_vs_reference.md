@@ -6,7 +6,7 @@
 
 | Run ID | Mode | Execution status | Scientific outcome | Files |
 | --- | --- | --- | --- | --- |
-| `run_001_balac_screen_qmmm_20261201_093751_5f2f73` | Agent Scientist (`metalloenz_1`, Boltzmann/ToolUniverse screen + PROPKA + OpenMM + PySCF embedded T1/TNC DFT) | `partial` (stopped at WT copper-parameter gate) | `Rejected` (`0` eligible variants, `0 ns` production MD) | [config](../../../../config/tasks/TASK-001/run_001_balac_screen_qmmm_20261201_093751_5f2f73.json) · [run](../../../../runs/TASK-001/run_001_balac_screen_qmmm_20261201_093751_5f2f73/run.json) · [report](../../../../results/TASK-001/run_001_balac_screen_qmmm_20261201_093751_5f2f73/REPORT.md) · [evaluation](../../../../results/TASK-001/run_001_balac_screen_qmmm_20261201_093751_5f2f73/evaluation.json) |
+| `run_001_balac_screen_qmmm_20261201_093751_5f2f73` | Agent Scientist (`metalloenz_1`, Boltzmann/ToolUniverse screen + PROPKA + OpenMM + PySCF embedded T1/TNC DFT) | `partial` (stopped at WT copper-parameter gate) | `Rejected` (`0` eligible variants, `0 ns` production MD) | [config](../../../../config/tasks/TASK-001.json) · [run](../../../../runs/TASK-001/run_001_balac_screen_qmmm_20261201_093751_5f2f73/run.json) · [report](../../../../results/TASK-001/run_001_balac_screen_qmmm_20261201_093751_5f2f73/REPORT.md) · [evaluation](../../../../results/TASK-001/run_001_balac_screen_qmmm_20261201_093751_5f2f73/evaluation.json) |
 
 ## Quantitative comparison against benchmark criteria
 

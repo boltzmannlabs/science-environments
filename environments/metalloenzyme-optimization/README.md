@@ -28,6 +28,9 @@ metalloenzyme-optimization/
 │       ├── provenance.json
 │       ├── evaluation.json
 │       └── artifacts/
+├── scripts/
+│   ├── README.md
+│   └── validate_environment.py
 └── benchmark/
     ├── README.md
     ├── definitions/TASK-001.md
@@ -40,3 +43,11 @@ metalloenzyme-optimization/
 | Task ID | Objective | Execution status | Results |
 | --- | --- | --- | --- |
 | [`TASK-001`](tasks/TASK-001-multicopper-laccase-turnover-optimization/task.md) | Multicopper laccase (`baLAC`) ABTS turnover optimization | `partial` (stopped at WT TNC gate) | [REPORT.md](results/TASK-001/run_001_balac_screen_qmmm_20261201_093751_5f2f73/REPORT.md) · [evaluation.json](results/TASK-001/run_001_balac_screen_qmmm_20261201_093751_5f2f73/evaluation.json) · [comparison](benchmark/evaluation/TASK-001/comparisons/agent_scientist_vs_reference.md) |
+
+## Validation
+
+Run from the `metalloenzyme-optimization/` root:
+
+```bash
+python3 -B scripts/validate_environment.py
+```

@@ -12,8 +12,8 @@
 
 ## Configuration
 
-- **Config ID:** `CFG-TASK-001-run_001_balac_screen_qmmm_20261201_093751_5f2f73` (version `1`)
-- **Configuration file:** [`config/tasks/TASK-001/run_001_balac_screen_qmmm_20261201_093751_5f2f73.json`](../../../config/tasks/TASK-001/run_001_balac_screen_qmmm_20261201_093751_5f2f73.json)
+- **Config ID:** `CFG-TASK-001` (version `1`)
+- **Configuration file:** [`config/tasks/TASK-001.json`](../../../config/tasks/TASK-001.json)
 - **Target condition:** `pH 5.0`, `80 °C` (`353.15 K`), `1.25–12.5 mM` ABTS, native four-copper centre (T1 + TNC)
 - **Declared mutation policy:** single substitutions at `224`, `257`, `370`, `378`; all copper-coordinating shells protected.
 
@@ -97,7 +97,7 @@ Machine-readable tables: [`sequences.fasta`](sequences.fasta) · [`candidates.cs
 
 ## Reproducibility
 
-- [Run configuration](../../../config/tasks/TASK-001/run_001_balac_screen_qmmm_20261201_093751_5f2f73.json)
+- [Run configuration](../../../config/tasks/TASK-001.json)
 - [Run metadata](../../../runs/TASK-001/run_001_balac_screen_qmmm_20261201_093751_5f2f73/run.json)
 - [Input manifest](../../../runs/TASK-001/run_001_balac_screen_qmmm_20261201_093751_5f2f73/input_manifest.json)
 - [Workflow log](../../../runs/TASK-001/run_001_balac_screen_qmmm_20261201_093751_5f2f73/workflow.md)
