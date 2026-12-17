@@ -1,0 +1,15 @@
+# Run log — metab_03
+
+## Pre-analysis hypothesis
+Adding live combined Bifidobacterium to rivaroxaban-treated mice without antibiotic pretreatment will shift a subset of measured metabolites relative to rivaroxaban alone; the number, identities, and directions of changes are unknown before analysis.
+
+## Chronological record
+- Created results/ and recorded this hypothesis before inspecting or analyzing input data.
+- Inventoried six local input files; inspected sample, assay, MAF headers and investigation metadata. Identified five biological arms (four samples each) and four pooled QC samples; R versus RB isolates the non-antibiotic probiotic addition. No external sources consulted.
+- Checked exact sample-to-MAF matching, complete positive-valued intensities, and the study data-transformation protocol. Both ion-mode matrices contain 3,863 putatively annotated rows altogether, without missing or zero values in R/RB or pooled QC; study metadata says upstream filtering, sum normalization, and log10 transformation were performed. Will not reapply these transformations or calculate QC RSD on logged data.
+- Analysis plan: fit a one-predictive/one-orthogonal-component OPLS-DA separately by ion mode on mean-centered, unit-variance-scaled log10 intensities; calculate predictive-component VIP; use unpaired two-sided Welch t-tests on supplied log10 abundances, BH FDR across all tested features, and fold change from arithmetic means of inverse-log10 abundances. Keep each ion-mode feature as a separate row; nominal VIP > 1 and p < 0.05 jointly determine significance.
+- Ran `python results/analyze.py` on the local inputs; joined the eight R/RB samples via their assay MAF references, computed per-mode OPLS predictive VIP and Welch tests, inverse-log10 arithmetic-mean fold changes, BH adjustment across 3863 rows, then saved CSV files and the report. Mode diagnostics (mode, input rows, tested, constant exclusions, assay rows): [('negative', 1505, 1505, 0, 24), ('positive', 2358, 2358, 0, 24)]. Joint threshold: 802 features (438 up, 364 down).
+- Independently checked both CSVs: 3,863 unique mode/name feature rows, 802 joint-threshold hits, 438 up/364 down; checked directions against fold-change signs, raw-p/FDR ordering, thresholds, and output columns. Of these nominal joint-threshold hits, 28 also have BH FDR < 0.05; FDR was not used for selection.
+
+## Final summary
+The workflow used only supplied metadata and positive/negative MAFs, selected four R and four RB biological samples without antibiotics, used existing upstream preprocessing, performed per-mode one-predictive/one-orthogonal-component OPLS-DA VIP and per-feature two-sided Welch tests, calculated RB/R fold changes on inverse-log10 intensities, applied joint nominal thresholds, and wrote both CSVs and report.md. No command errors, failed calculations, input changes, external lookups, or changes of approach occurred. Study-provided annotations remain putative, and the small group sizes and descriptive in-sample VIP limit interpretation.
