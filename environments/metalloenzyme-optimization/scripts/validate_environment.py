@@ -59,6 +59,9 @@ def main() -> int:
     require(task_dirs == ["TASK-001-multicopper-laccase-turnover-optimization"], f"unexpected task dirs: {task_dirs}")
     cfg_subdirs = [p.name for p in (ROOT / "config/tasks").iterdir() if p.is_dir()]
     require(not cfg_subdirs, f"unexpected subdirs in config/tasks/: {cfg_subdirs}")
+    readme_txt = (ROOT / "README.md").read_text(encoding="utf-8")
+    require("config/tasks/TASK-001.json" in readme_txt or "tasks/TASK-001.json" in readme_txt, "README.md must document tasks/TASK-001.json")
+    require("config/tasks/TASK-001/" not in readme_txt and "tasks/TASK-001/" not in readme_txt, "README.md must not reference old config/tasks/TASK-001/ path")
 
     # 3. Hygiene: no empty dirs, no 0-byte or whitespace-only files, no local path leaks, no secrets, no bad names
     file_count = 0

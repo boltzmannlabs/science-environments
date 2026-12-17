@@ -14,13 +14,16 @@ metalloenzyme-optimization/
 ├── MODELS_AND_TOOLS.md
 ├── config/
 │   ├── README.md
-│   └── tasks/TASK-001/run_001_balac_screen_qmmm_20261201_093751_5f2f73.json
+│   └── tasks/TASK-001.json
 ├── tasks/
 │   ├── README.md
 │   └── TASK-001-multicopper-laccase-turnover-optimization/task.md
 ├── runs/
 │   ├── README.md
 │   └── TASK-001/run_001_balac_screen_qmmm_20261201_093751_5f2f73/
+│       ├── run.json
+│       ├── resolved_config.json
+│       └── input_manifest.json
 ├── results/
 │   ├── README.md
 │   └── TASK-001/run_001_balac_screen_qmmm_20261201_093751_5f2f73/
