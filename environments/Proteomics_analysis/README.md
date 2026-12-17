@@ -62,6 +62,12 @@ proteomics_analysis/
 │   ├── provenance.json
 │   ├── artifacts/
 │   └── evaluation/
+│       ├── benchmark_results_run_<n>.json
+│       └── evaluation.json
+├── tests/
+│   ├── README.md
+│   ├── validate_archive.py
+│   └── post_record_changes.json
 └── benchmark/
     ├── README.md
     ├── SCORING.md
@@ -70,7 +76,9 @@ proteomics_analysis/
     └── evaluation/<task-folder>/
 ```
 
-The same full task-folder name is used beneath `tasks/`, `runs/`, `scripts/`, `results/`, and each benchmark component. The full descriptive task ID is also the `task_id` value in metadata, matching its folder name exactly. Saved outputs are grouped under `artifacts/`; saved benchmark scores are in each run's `evaluation/` directory. The [migration map](runs/migration_map.json) records old/new paths and preservation evidence.
+`tests/` holds the archival validation script, which checks that the records, checksums and links in this archive agree. It does not rerun any analysis or benchmark; see [tests/README.md](tests/README.md).
+
+The same full task-folder name is used beneath `tasks/`, `runs/`, `scripts/`, `results/`, and each benchmark component. The full descriptive task ID is also the `task_id` value in metadata, matching its folder name exactly. Saved outputs are grouped under `artifacts/`; saved benchmark scores (`benchmark_results_run_<n>.json`) and the manual process evaluation (`evaluation.json`) are in each run's `evaluation/` directory. The [migration map](runs/migration_map.json) records old/new paths and preservation evidence.
 
 The former short IDs below are retained only as historical aliases. Current records use the full descriptive task ID.
 
@@ -134,6 +142,14 @@ The scores below are copied from the saved benchmark JSON reports; evaluators we
 Model labels identify the recorded model family or identifier for each execution. `discoveryrsi` is a recorded alias; an exact checkpoint is not independently established for that label.
 
 Scores range from 0 to 1 and use task-specific rubrics. Compare runs within the same task; scores across different tasks are not directly interchangeable. A score of 1 does not necessarily mean perfect scientific accuracy. Each row represents a single execution; see the [scoring guide](benchmark/SCORING.md) for metric definitions and limitations.
+
+### Manual process evaluations
+
+Each run's `evaluation/` folder also contains `evaluation.json`, a manual review of the run in four stages: hypothesis generation, workflow planning, workflow execution and outcome. Each stage has a classification (1 = adequate, 0 = missing or inadequate) and a regression score from 0 to 10.
+
+The outcome score is the saved benchmark score × 10, to one decimal. The other three stages are reviewer judgements based on the task definition, the run's report, artifacts, scripts and logs, with the archived scripts rerun on the preserved inputs where possible.
+
+These evaluations are separate from the benchmark reports (`benchmark_results_run_<n>.json`), and they were added after the runs were archived, so they are not listed in `provenance.json`. For `TASK-007-proteomics-end-to-end-spike-in-low-abundance/RUN-20261118-007`, the saved benchmark score (0.2541) could not be reproduced from the archived artifacts, which score 0 when re-evaluated, so its outcome score is provisional.
 
 ### Run identifiers
 
