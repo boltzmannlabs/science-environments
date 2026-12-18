@@ -1,0 +1,57 @@
+{
+  "task_id": "TASK-005",
+  "run_id": "run_001",
+  "environment": "ph_dependent_ag_release",
+  "config_id": "CFG-TASK-005",
+  "config_path": "config/tasks/TASK-005.json",
+  "task_path": "tasks/TASK-005-antibody-complex-ph-dependent-hydration-and-clustering/task.md",
+  "status": "partial",
+  "recorded_status": "INCOMPLETE",
+  "started_at": "2026-12-08T13:30:00+00:00",
+  "blocked_at": "2026-12-18T05:35:17+00:00",
+  "result_path": "results/TASK-005/run_001",
+  "failure": null,
+  "blocker": "Stage 1 recovery (TPL0552_02_A05 scFv, UniProt P24605, PDB 1Y4L, AlphaFold Multimer complex ipTM 0.79) and Stage 2 GROMACS 2025.2 solvation/ionization prep (73,529 atoms, 8 CL-, 1.2 nm clearance, -nohis adaptation) completed in runs/TASK-005/run_001/staging/. Stages 3-8 remain blocked on unresolved light-chain His91 atom map, pH 5.0->5.5 mapping, clustering spec, and GPU resource gate (100% GPU busy).",
+  "resume_instructions": {
+    "on_input_arrival": [
+      "1. Place the input package under runs/TASK-005/run_001/inputs/raw/ and record sha256 in input_manifest.json",
+      "2. Verify identities per task stage 1: A05 paired VH/VL sequences, myotoxin II, fragment boundaries, chain mapping, light-chain His91 position",
+      "3. Execute protocol.json stages 2-8 using the frozen physical model (ff14SB/TIP3P, 12 A clearance, 300 K, 1 bar, 2 fs constrained timestep)",
+      "4. Run titration: 3 x 100-ns constant-pH per preparation condition (pH 7.5, 5.0) plus a separately labeled pH 5.5 branch if the 5.0->5.5 mapping is not established",
+      "5. Run production: 3 x 1 us per primary pH (7.5, 5.5)",
+      "6. Launch every heavy stage through config/resource_controller.py supervise (pauses on CPU/GPU/VRAM pressure, resumes when free)",
+      "7. Calculate His91-water electrostatic + vdW energies per frozen selections; cluster counts under the frozen (or explicitly labeled alternative) definition",
+      "8. Write the ph_dependent_antibody_analysis_bundle files listed in task.md under results/TASK-005/run_001/"
+    ],
+    "production_engine_candidates": [
+      "GPU: <HOME>/anaconda3/envs/gromacs-gpu/bin.AVX2_256/gmx (2024.2-conda_forge, CUDA support verified)",
+      "CPU: /usr/bin/gmx (2025.2, GPU support disabled in this build)",
+      "Constant-pH: src/TASK-001/run_001_final/tooling/gromacs_cph_install/bin/gmx (2021-beta1-dev with cphmd; validate before use)"
+    ]
+  },
+  "config_version": 1,
+  "config_sha256": "a1a0181f0ba382577f4572e9a78f8529152989e5a1572f35f372d02b5de2b838",
+  "resolved_config": "resolved_config.json",
+  "resolved_config_sha256": "04dc017294f4b7ee402c9e12a21283df31029b524522bc85b2bb37783ca6cdd0",
+  "input_manifest": "input_manifest.json",
+  "code_commit": "unavailable",
+  "model": {
+    "name": "A05/myotoxin-II pre-production prep",
+    "version": "unavailable"
+  },
+  "tools": [
+    {
+      "tool": "AlphaFold Multimer (ColabFold)",
+      "version": "rank1-model5-seed42"
+    },
+    {
+      "tool": "GROMACS",
+      "version": "2025.2-Ubuntu (CPU pdb2gmx/editconf/solvate/genion)"
+    },
+    {
+      "tool": "OpenMM",
+      "version": "unavailable"
+    }
+  ],
+  "completed_at": "2026-12-18T05:35:17Z"
+}

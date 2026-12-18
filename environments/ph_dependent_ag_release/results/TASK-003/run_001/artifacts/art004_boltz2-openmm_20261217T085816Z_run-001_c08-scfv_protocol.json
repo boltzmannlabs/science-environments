@@ -1,0 +1,69 @@
+{
+  "task_id": "TASK-003",
+  "run_id": "run_001",
+  "recorded_at_utc": "2026-12-17T07:30:00+00:00",
+  "frozen_configuration": {
+    "force_field": "CHARMM36-mar2019 CpH (merged.rtp, no HIS)",
+    "water_model": "TIP3P",
+    "temperature_K": 300.0,
+    "timestep_fs": 2.0,
+    "pressure_atm": 1.0,
+    "solvent_clearance_min_A": 12.0,
+    "pH_branches": [
+      7.4,
+      5.5
+    ],
+    "acidic_sensitivity_branch": 5.0,
+    "cpHMD_sampling_per_pH_ns": 100,
+    "metadynamics_sampling_per_pH_ns": 500,
+    "metadynamics_bias_factor": 10,
+    "metadynamics_gaussian_width_rad": 0.3,
+    "metadynamics_gaussian_height_kJ_per_mol": 10,
+    "metadynamics_deposition_interval_steps": 1000,
+    "metadynamics_features": "six recognition-loop psi-angle sine/cosine features",
+    "unbiased_per_representative_ns": 100,
+    "clustering": {
+      "alignment_set": "variable fragment",
+      "method": "hierarchical average-linkage",
+      "criterion_A": 1.2,
+      "loop_selection": "declared loop selections"
+    },
+    "primary_metric_1": "LC Glu55-Ser56 interaction frequency (percent, per declared pH)",
+    "primary_metric_2": "HC Glu95-Glu96 hydrogen-bond occupancy (percent, per declared pH, acidic branch primary)",
+    "acidic_minus_neutral_change_unit": "percentage points",
+    "cpHMD_engine": "NOT_AVAILABLE \u2014 no lambda-dynamics GROMACS present",
+    "sampling_length_validation": "NOT_RUN"
+  },
+  "metric_definitions": {
+    "Glu55-Ser56_interaction_frequency": {
+      "formula": "100 * sum(w_i I_i) / sum(w_i)",
+      "unit": "percent",
+      "definition": "w_i = frame weight (unit weights when equal weighting justified); I_i = binary interaction indicator"
+    },
+    "Glu95-Glu96_hbond_occupancy": {
+      "formula": "population-weighted fraction of eligible frames containing the declared intramolecular H-bond",
+      "unit": "percent",
+      "definition": "acidic branch is primary (bounded numerical quantity, not exact point target)"
+    },
+    "acidic_minus_neutral_change": {
+      "formula": "frequency(acidic) - frequency(7.4)",
+      "unit": "percentage points"
+    }
+  },
+  "frozen_before_production": false,
+  "frozen_before_production_reason": "Starting structure is an adaptation (Boltz-2 prediction); HC pair identity unresolved; no CpH engine available. Freezing is blocked on those three points, not on the physical-model choice.",
+  "status": "NOT_FROZEN_PENDING_ENGINE_AND_PAIR_MAPPING",
+  "physical_model_chosen": {
+    "force_field": "charmm36-mar2019-cphmd",
+    "water": "TIP3P",
+    "temperature_K": 300,
+    "pH_branches": [
+      7.4,
+      5.5,
+      5.0
+    ],
+    "cpHMD_sampling_ns_per_pH": 100,
+    "pH_5_0_as_sensitivity_branch": true,
+    "note": "CpHMD engine NOT available in this environment. 100 ns per pH not executed."
+  }
+}
