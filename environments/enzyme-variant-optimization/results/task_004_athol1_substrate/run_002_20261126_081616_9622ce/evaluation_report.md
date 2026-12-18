@@ -16,6 +16,15 @@
 - Source kind: hy4_specialist_execution (Nov 26, 2026; 08:16–10:35 UTC, ~2.3 h)
 - Evidence: [run.json](../../../runs/task_004_athol1_substrate/run_002_20261126_081616_9622ce/run.json), [run_plan.json](../../../runs/task_004_athol1_substrate/run_002_20261126_081616_9622ce/run_plan.json), [frozen_evaluation.json](../../../runs/task_004_athol1_substrate/run_002_20261126_081616_9622ce/frozen_evaluation.json), [jobs.json](../../../runs/task_004_athol1_substrate/run_002_20261126_081616_9622ce/jobs.json), [decisions.md](../../../runs/task_004_athol1_substrate/run_002_20261126_081616_9622ce/decisions.md), [usage.json](../../../runs/task_004_athol1_substrate/run_002_20261126_081616_9622ce/usage.json), [README.md](README.md), [WORKFLOW.md](WORKFLOW.md), [artifacts/REPORT.md](artifacts/REPORT.md), [artifacts/decisions.md](artifacts/decisions.md), [artifacts/evaluation.json](artifacts/evaluation.json), [provenance.json](provenance.json)
 
+## Evaluation metadata
+
+- **Canonical task ID:** `TASK-004` (native directory/run `task_id`: `task_004_athol1_substrate`; mapping: [config/task_id_map.json](../../../config/task_id_map.json))
+- **Evaluation `run_id`:** `run_002_20261126_081616_9622ce` (native `run.json` `run_id`: `20261126_081616_9622ce`)
+- **Evaluator:** Rajesh Chowdary (`Rajesh-Nimmalapudi`), retrospective human-verified audit
+- **Evaluation assistance / model versions:** `claude-opus-4-6` (initial draft) + `antigravity-gemini` (schema & traceability audit), human-verified against repository artifacts
+- **Rubric version:** `four-stage-enzyme-rubric-v1.0` ([rubric & score anchors](../../EVALUATION_INDEX.md#evaluation-provenance--scoring-rubric))
+- **Evaluation date:** `2026-12-07` (traceability & integrity verified `2026-12-18`)
+
 ## Task question (task.md)
 > "Generate and optimize **AtHOL1 variants for improved computational support of a non-native substrate, ethyl iodide**. Complete parent preparation, baseline evaluation, tool-based sequence generation, property screening, candidate structures and reaction-complex assessment, results-driven sequence optimization, re-evaluation and final comparison."
 
@@ -88,3 +97,21 @@ Score rationale: honest negative/weak-positive with complete documentation and a
 | **Overall** | **7.3** | Mean(8, 8, 7, 6) = 7.25 → 7.3 |
 
 **Verdict: partial** — protocol-level execution complete and honestly documented, but the candidate structure/quality/geometry gate and metric-unit provenance are missing; completion declaration overstates evidence status per operator review (mitigated by the run's own unresolved-items reporting).
+
+## Verifiable evidence & integrity
+
+All scores above are auditable directly from the following repository-committed files (full SHA-256 digests verified by `scripts/validate_run_records.py`):
+
+| Artifact | Role | SHA-256 (prefix) |
+|---|---|---|
+| [run.json](../../../runs/task_004_athol1_substrate/run_002_20261126_081616_9622ce/run.json) | Execution metadata & usage accounting | `5f5675c38d75468d…` |
+| [jobs.json](../../../runs/task_004_athol1_substrate/run_002_20261126_081616_9622ce/jobs.json) | Native job submission ledger | `1dc8a3ec8ffa66e2…` |
+| [usage.json](../../../runs/task_004_athol1_substrate/run_002_20261126_081616_9622ce/usage.json) | Token & session usage summary | `124ea5b8b62b6fa1…` |
+| [decisions.md](../../../runs/task_004_athol1_substrate/run_002_20261126_081616_9622ce/decisions.md) | Recorded decision log | `dd0f5175a3970385…` |
+| [README.md](README.md) | Run result summary | `959075419bdbf4c0…` |
+| [WORKFLOW.md](WORKFLOW.md) | Executed workflow log | `270d3289f2fadb7c…` |
+| [provenance.json](provenance.json) | Artifact inventory & SHA-256 manifest | `9a60d7d29668f983…` |
+| [evaluation.json](evaluation.json) | Machine-readable four-stage score record | `0ee7f0442fe6ce03…` |
+
+- **Native SCI session lineage (`run.json`):** `20261126_081616_9622ce`
+- **Private transcript archive reference:** Complete raw SCI chat transcripts are retained in Boltzmann Labs' private archival storage indexed by the native session IDs above and bound to this result package via `provenance.json` checksums. No private or local-only workspace files are required to verify the committed run artifacts and stage scores.

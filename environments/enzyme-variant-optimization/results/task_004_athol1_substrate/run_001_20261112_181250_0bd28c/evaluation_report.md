@@ -17,6 +17,15 @@
 - Source kind: historical_publication (Nov 12–16, 2026 campaign; 83.45 h recorded activity span)
 - Evidence: [run.json](../../../runs/task_004_athol1_substrate/run_001_20261112_181250_0bd28c/run.json), [README.md](README.md), [WORKFLOW.md](WORKFLOW.md), [provenance.json](provenance.json)
 
+## Evaluation metadata
+
+- **Canonical task ID:** `TASK-004` (native directory/run `task_id`: `task_004_athol1_substrate`; mapping: [config/task_id_map.json](../../../config/task_id_map.json))
+- **Evaluation `run_id`:** `run_001_20261112_181250_0bd28c` (native `run.json` `run_id`: `20261112_181250_0bd28c`)
+- **Evaluator:** Rajesh Chowdary (`Rajesh-Nimmalapudi`), retrospective human-verified audit
+- **Evaluation assistance / model versions:** `claude-opus-4-6` (initial draft) + `antigravity-gemini` (schema & traceability audit), human-verified against repository artifacts
+- **Rubric version:** `four-stage-enzyme-rubric-v1.0` ([rubric & score anchors](../../EVALUATION_INDEX.md#evaluation-provenance--scoring-rubric))
+- **Evaluation date:** `2026-12-07` (traceability & integrity verified `2026-12-18`)
+
 ## Task question (task.md)
 > "Generate and optimize **AtHOL1 variants for improved computational support of a non-native substrate, ethyl iodide**. Complete parent preparation, baseline evaluation, tool-based sequence generation, property screening, candidate structures and reaction-complex assessment, results-driven sequence optimization, re-evaluation and final comparison."
 
@@ -88,3 +97,18 @@ Score rationale: honest negative with strong documentation and independent revie
 | **Overall** | **7.3** | Mean(9, 8, 7, 5) = 7.25 → 7.3 |
 
 **Verdict: partial** — extensive verified execution with honest incomplete reporting; required reaction-complex/full-state evidence and metric-unit provenance missing; no premature completion claim.
+
+## Verifiable evidence & integrity
+
+All scores above are auditable directly from the following repository-committed files (full SHA-256 digests verified by `scripts/validate_run_records.py`):
+
+| Artifact | Role | SHA-256 (prefix) |
+|---|---|---|
+| [run.json](../../../runs/task_004_athol1_substrate/run_001_20261112_181250_0bd28c/run.json) | Execution metadata & usage accounting | `d324ef8df5b03553…` |
+| [README.md](README.md) | Run result summary | `72b7e5f04de989dd…` |
+| [WORKFLOW.md](WORKFLOW.md) | Executed workflow log | `57f58d6556ac72e0…` |
+| [provenance.json](provenance.json) | Artifact inventory & SHA-256 manifest | `ced89c242fbf59cf…` |
+| [evaluation.json](evaluation.json) | Machine-readable four-stage score record | `a3aa5f835addf4da…` |
+
+- **Native SCI session lineage (`run.json`):** `20261112_181250_0bd28c`
+- **Private transcript archive reference:** Complete raw SCI chat transcripts are retained in Boltzmann Labs' private archival storage indexed by the native session IDs above and bound to this result package via `provenance.json` checksums. No private or local-only workspace files are required to verify the committed run artifacts and stage scores.

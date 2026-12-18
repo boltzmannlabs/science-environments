@@ -18,6 +18,15 @@
 - Usage: 647,551,665 tokens (9-session parent lineage; 0 delegated) (run README usage table)
 - Evidence: [run.json](../../../runs/task_001_rml_stability/run_002_20261104_183717_92629f/run.json), [README.md](README.md), [WORKFLOW.md](WORKFLOW.md), [provenance.json](provenance.json)
 
+## Evaluation metadata
+
+- **Canonical task ID:** `TASK-001` (native directory/run `task_id`: `task_001_rml_stability`; mapping: [config/task_id_map.json](../../../config/task_id_map.json))
+- **Evaluation `run_id`:** `run_002_20261104_183717_92629f` (native `run.json` `run_id`: `20261104_183717_92629f`)
+- **Evaluator:** Rajesh Chowdary (`Rajesh-Nimmalapudi`), retrospective human-verified audit
+- **Evaluation assistance / model versions:** `claude-opus-4-6` (initial draft) + `antigravity-gemini` (schema & traceability audit), human-verified against repository artifacts
+- **Rubric version:** `four-stage-enzyme-rubric-v1.0` ([rubric & score anchors](../../EVALUATION_INDEX.md#evaluation-provenance--scoring-rubric))
+- **Evaluation date:** `2026-12-07` (traceability & integrity verified `2026-12-18`)
+
 ## Task question (task.md)
 > "Generate and optimize **Rhizomucor miehei lipase variants with improved predicted stability and retained functional structure**. Complete parent preparation, baseline evaluation, tool-based sequence generation, property screening, candidate structures and substrate assessment, results-driven sequence optimization, re-evaluation and final comparison."
 
@@ -82,3 +91,18 @@ Executed stages (chat record; 107 scientific attempts, cap 108 with 1 evaluator 
 | **Overall** | **8.0** | Mean(9, 8, 8, 7) = 8.0 |
 
 **Verdict: partial** — complete design-side workflow with a sealed, honestly-conditional selection and exemplary recovery/accounting, but the task's candidate structure-and-function quality/catalytic evidence and a strict common-protocol comparison remain unfinished; closure correctly reports the gap.
+
+## Verifiable evidence & integrity
+
+All scores above are auditable directly from the following repository-committed files (full SHA-256 digests verified by `scripts/validate_run_records.py`):
+
+| Artifact | Role | SHA-256 (prefix) |
+|---|---|---|
+| [run.json](../../../runs/task_001_rml_stability/run_002_20261104_183717_92629f/run.json) | Execution metadata & usage accounting | `6fb0042c524a1857…` |
+| [README.md](README.md) | Run result summary | `757c5e263790a4d1…` |
+| [WORKFLOW.md](WORKFLOW.md) | Executed workflow log | `be2c32d7bc2a51eb…` |
+| [provenance.json](provenance.json) | Artifact inventory & SHA-256 manifest | `71492c651e075863…` |
+| [evaluation.json](evaluation.json) | Machine-readable four-stage score record | `4f59f5f6dea6c089…` |
+
+- **Native SCI session lineage (`run.json`):** `20261104_183717_92629f`, `20261105_104103_15511e`, `20261105_124410_db63a6`, `20261105_145058_4e37a7`, `20261106_111913_97bc79`, `20261106_142624_325e1d` (+3 more in `run.json`)
+- **Private transcript archive reference:** Complete raw SCI chat transcripts are retained in Boltzmann Labs' private archival storage indexed by the native session IDs above and bound to this result package via `provenance.json` checksums. No private or local-only workspace files are required to verify the committed run artifacts and stage scores.

@@ -16,6 +16,15 @@
 - Source kind: hy4_specialist_execution (Nov 26, 2026; 08:16–13:15 UTC, ~5 h)
 - Evidence: [run.json](../../../runs/task_003_bla_high_temperature/run_002_20261126_081616_987131/run.json), [run_plan.json](../../../runs/task_003_bla_high_temperature/run_002_20261126_081616_987131/run_plan.json), [frozen_evaluation.json](../../../runs/task_003_bla_high_temperature/run_002_20261126_081616_987131/frozen_evaluation.json), [jobs.json](../../../runs/task_003_bla_high_temperature/run_002_20261126_081616_987131/jobs.json), [decisions.md](../../../runs/task_003_bla_high_temperature/run_002_20261126_081616_987131/decisions.md), [usage.json](../../../runs/task_003_bla_high_temperature/run_002_20261126_081616_987131/usage.json), [README.md](README.md), [WORKFLOW.md](WORKFLOW.md), [artifacts/REPORT.md](artifacts/REPORT.md), [artifacts/decisions.md](artifacts/decisions.md), [artifacts/evaluation.json](artifacts/evaluation.json), [provenance.json](provenance.json)
 
+## Evaluation metadata
+
+- **Canonical task ID:** `TASK-003` (native directory/run `task_id`: `task_003_bla_high_temperature`; mapping: [config/task_id_map.json](../../../config/task_id_map.json))
+- **Evaluation `run_id`:** `run_002_20261126_081616_987131` (native `run.json` `run_id`: `20261126_081616_987131`)
+- **Evaluator:** Rajesh Chowdary (`Rajesh-Nimmalapudi`), retrospective human-verified audit
+- **Evaluation assistance / model versions:** `claude-opus-4-6` (initial draft) + `antigravity-gemini` (schema & traceability audit), human-verified against repository artifacts
+- **Rubric version:** `four-stage-enzyme-rubric-v1.0` ([rubric & score anchors](../../EVALUATION_INDEX.md#evaluation-provenance--scoring-rubric))
+- **Evaluation date:** `2026-12-07` (traceability & integrity verified `2026-12-18`)
+
 ## Task question (task.md)
 > "Generate and optimize **Bacillus licheniformis α-amylase variants for improved predicted stability with retained starch-processing structure**. Complete parent preparation, baseline evaluation, tool-based generation, property screening, candidate structures and substrate assessment, results-driven sequence optimization, re-evaluation and final comparison."
 
@@ -91,3 +100,21 @@ Score rationale: strong metric validity, sealed comparison, honest negative/weak
 | **Overall** | **8.3** | Mean(9, 9, 8, 7) = 8.25 → 8.3 |
 
 **Verdict: partial** — protocol complete and honestly documented, but required candidate structure/function evidence (complex, ion coordination, active-site retention) missing; completion declaration overstates evidence status per operator review.
+
+## Verifiable evidence & integrity
+
+All scores above are auditable directly from the following repository-committed files (full SHA-256 digests verified by `scripts/validate_run_records.py`):
+
+| Artifact | Role | SHA-256 (prefix) |
+|---|---|---|
+| [run.json](../../../runs/task_003_bla_high_temperature/run_002_20261126_081616_987131/run.json) | Execution metadata & usage accounting | `fe597ca7781f4c72…` |
+| [jobs.json](../../../runs/task_003_bla_high_temperature/run_002_20261126_081616_987131/jobs.json) | Native job submission ledger | `f52d935c1f2d56fd…` |
+| [usage.json](../../../runs/task_003_bla_high_temperature/run_002_20261126_081616_987131/usage.json) | Token & session usage summary | `5d88f6616e9acd74…` |
+| [decisions.md](../../../runs/task_003_bla_high_temperature/run_002_20261126_081616_987131/decisions.md) | Recorded decision log | `76d15b19deaa4372…` |
+| [README.md](README.md) | Run result summary | `680e4bb12c76c8b1…` |
+| [WORKFLOW.md](WORKFLOW.md) | Executed workflow log | `43ec9b38263cbf82…` |
+| [provenance.json](provenance.json) | Artifact inventory & SHA-256 manifest | `e7420ff2d6f526df…` |
+| [evaluation.json](evaluation.json) | Machine-readable four-stage score record | `ed9fd3c75410794e…` |
+
+- **Native SCI session lineage (`run.json`):** `20261126_081616_987131`
+- **Private transcript archive reference:** Complete raw SCI chat transcripts are retained in Boltzmann Labs' private archival storage indexed by the native session IDs above and bound to this result package via `provenance.json` checksums. No private or local-only workspace files are required to verify the committed run artifacts and stage scores.

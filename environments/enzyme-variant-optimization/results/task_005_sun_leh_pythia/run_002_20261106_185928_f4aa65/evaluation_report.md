@@ -18,9 +18,18 @@
 | Model | gpt-6.1-sol / openai-codex, reasoning effort xhigh |
 | Lineage size | 1 native session |
 | Source kind | historical_publication |
-| Result package | `/home/boltzmann11/Tools_inputs/enzyme_run_layout_20261127/environments/enzyme-variant-optimization/results/task_005_sun_leh_pythia/run_002_20261106_185928_f4aa65/` |
-| Chat record | `/home/boltzmann11/Tools_inputs/enzyme_run_evaluation_20261207/extractions/task_005_sun_leh_pythia__20261106_185928_f4aa65.md` |
+| Result package | [results/task_005_sun_leh_pythia/run_002_20261106_185928_f4aa65/](README.md) |
+| Chat record | Retained private SCI session archive (native session lineage in [run.json](../../../runs/task_005_sun_leh_pythia/run_002_20261106_185928_f4aa65/run.json)) |
 | Evaluation date | 2026-12-07 |
+
+## Evaluation metadata
+
+- **Canonical task ID:** `TASK-005` (native directory/run `task_id`: `task_005_sun_leh_pythia`; mapping: [config/task_id_map.json](../../../config/task_id_map.json))
+- **Evaluation `run_id`:** `run_002_20261106_185928_f4aa65` (native `run.json` `run_id`: `20261106_185928_f4aa65`)
+- **Evaluator:** Rajesh Chowdary (`Rajesh-Nimmalapudi`), retrospective human-verified audit
+- **Evaluation assistance / model versions:** `claude-opus-4-6` (initial draft) + `antigravity-gemini` (schema & traceability audit), human-verified against repository artifacts
+- **Rubric version:** `four-stage-enzyme-rubric-v1.0` ([rubric & score anchors](../../EVALUATION_INDEX.md#evaluation-provenance--scoring-rubric))
+- **Evaluation date:** `2026-12-07` (traceability & integrity verified `2026-12-18`)
 
 ## Task question (quoted from task.md)
 
@@ -143,3 +152,18 @@ Key citations:
 - Chat record messages: freeze at [1793991937.26] (inputs_frozen, 2755 eligible); scan log at [1793993585.80] (8,284 rows, 4 passes); QA at [1793993585.81] (33/21/13 selection counts); final message at [1793993897.20] (honest disagreement statement).
 - Repo: `results/task_005_sun_leh_pythia/run_002_20261106_185928_f4aa65/steps/02_pythia_scoring/*.csv` (2,755 rows, monomer context only), `steps/03_ranking/*958bc7*.csv` (33 selected), `sequences/identities.json` (parent + D101V + T85V + P57A reference), `reference_comparison/` (post-selection property jobs J001–J004, DDGun method.json).
 - Benchmark: `benchmark/evaluation/task_005_sun_leh_pythia/comparisons/benchmark_report.md` (P57A recomputed at −1.58501, labeled "calculated in this work").
+
+## Verifiable evidence & integrity
+
+All scores above are auditable directly from the following repository-committed files (full SHA-256 digests verified by `scripts/validate_run_records.py`):
+
+| Artifact | Role | SHA-256 (prefix) |
+|---|---|---|
+| [run.json](../../../runs/task_005_sun_leh_pythia/run_002_20261106_185928_f4aa65/run.json) | Execution metadata & usage accounting | `02eec1668a5e3018…` |
+| [README.md](README.md) | Run result summary | `1b06ed163b072f0a…` |
+| [WORKFLOW.md](WORKFLOW.md) | Executed workflow log | `2809ba2f34ed03e3…` |
+| [provenance.json](provenance.json) | Artifact inventory & SHA-256 manifest | `7ea565c275b04ad5…` |
+| [evaluation.json](evaluation.json) | Machine-readable four-stage score record | `9c48713950793860…` |
+
+- **Native SCI session lineage (`run.json`):** `20261106_185928_f4aa65`
+- **Private transcript archive reference:** Complete raw SCI chat transcripts are retained in Boltzmann Labs' private archival storage indexed by the native session IDs above and bound to this result package via `provenance.json` checksums. No private or local-only workspace files are required to verify the committed run artifacts and stage scores.

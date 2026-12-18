@@ -18,10 +18,19 @@
 | Model | codex (boltzmann_models per workspace records) |
 | Lineage size | 1 parent session + 6 specialist sessions |
 | Source kind | native_specialist_execution (Nov-20 enzyme package-test) |
-| Result package | `/home/boltzmann11/Tools_inputs/enzyme_run_layout_20261127/environments/enzyme-variant-optimization/results/task_005_sun_leh_pythia/run_006_20261120_200055_2ab39e/` |
-| Original workspace | `/home/boltzmann11/Tools_inputs/enzyme-specialist-runs-laLReW/restart-v2/sun-leh-codex/results/local/task_005_sun_leh_pythia/v2/assisted/fresh-20261120/` |
-| Chat record | `/home/boltzmann11/Tools_inputs/enzyme_run_evaluation_20261207/extractions/task_005_sun_leh_pythia__20261120_200055_2ab39e.md` (359 lines) |
+| Result package | [results/task_005_sun_leh_pythia/run_006_20261120_200055_2ab39e/](README.md) |
+| Original workspace | Retained private execution archive (committed artifacts in [provenance.json](provenance.json) and [run.json](../../../runs/task_005_sun_leh_pythia/run_006_20261120_200055_2ab39e/run.json)) |
+| Chat record | Retained private SCI session archive (native session lineage in [run.json](../../../runs/task_005_sun_leh_pythia/run_006_20261120_200055_2ab39e/run.json)) (359 lines) |
 | Evaluation date | 2026-12-07 |
+
+## Evaluation metadata
+
+- **Canonical task ID:** `TASK-005` (native directory/run `task_id`: `task_005_sun_leh_pythia`; mapping: [config/task_id_map.json](../../../config/task_id_map.json))
+- **Evaluation `run_id`:** `run_006_20261120_200055_2ab39e` (native `run.json` `run_id`: `20261120_200055_2ab39e`)
+- **Evaluator:** Rajesh Chowdary (`Rajesh-Nimmalapudi`), retrospective human-verified audit
+- **Evaluation assistance / model versions:** `claude-opus-4-6` (initial draft) + `antigravity-gemini` (schema & traceability audit), human-verified against repository artifacts
+- **Rubric version:** `four-stage-enzyme-rubric-v1.0` ([rubric & score anchors](../../EVALUATION_INDEX.md#evaluation-provenance--scoring-rubric))
+- **Evaluation date:** `2026-12-07` (traceability & integrity verified `2026-12-18`)
 
 ## Task question (quoted from task.md)
 
@@ -146,3 +155,21 @@ Key citations:
 - Workspace: `restart-v2/sun-leh-codex/results/local/task_005_sun_leh_pythia/v2/assisted/fresh-20261120/` (37 files incl. RESOURCE_AMENDMENT_20261121.json, native_model_outputs.npz, supplement_fetch_response_NOT_PDF.html).
 - Repo: `run_006_.../artifacts/` (REPORT.md, verification.json, selection_seal.json, evaluation.json, evaluator_review.md, 8,284-row scores, 33-row selection, paper_score_comparison.csv with blanks).
 - Cross-run: selection identical to run_004 and to Nov-6 33-set; P57A −1.585 consistent; checkpoints/source hashes identical to shared sources.
+
+## Verifiable evidence & integrity
+
+All scores above are auditable directly from the following repository-committed files (full SHA-256 digests verified by `scripts/validate_run_records.py`):
+
+| Artifact | Role | SHA-256 (prefix) |
+|---|---|---|
+| [run.json](../../../runs/task_005_sun_leh_pythia/run_006_20261120_200055_2ab39e/run.json) | Execution metadata & usage accounting | `532e79427ec81b83…` |
+| [jobs.json](../../../runs/task_005_sun_leh_pythia/run_006_20261120_200055_2ab39e/jobs.json) | Native job submission ledger | `3561d1dfa44b8da2…` |
+| [usage.json](../../../runs/task_005_sun_leh_pythia/run_006_20261120_200055_2ab39e/usage.json) | Token & session usage summary | `5827821db633438c…` |
+| [decisions.md](../../../runs/task_005_sun_leh_pythia/run_006_20261120_200055_2ab39e/decisions.md) | Recorded decision log | `f9a85b98510962d5…` |
+| [README.md](README.md) | Run result summary | `6185df34d2db352b…` |
+| [WORKFLOW.md](WORKFLOW.md) | Executed workflow log | `330a42ba635c1e4d…` |
+| [provenance.json](provenance.json) | Artifact inventory & SHA-256 manifest | `2112cfc17bb53b37…` |
+| [evaluation.json](evaluation.json) | Machine-readable four-stage score record | `761cf58211680f07…` |
+
+- **Native SCI session lineage (`run.json`):** `20261120_200055_2ab39e`
+- **Private transcript archive reference:** Complete raw SCI chat transcripts are retained in Boltzmann Labs' private archival storage indexed by the native session IDs above and bound to this result package via `provenance.json` checksums. No private or local-only workspace files are required to verify the committed run artifacts and stage scores.

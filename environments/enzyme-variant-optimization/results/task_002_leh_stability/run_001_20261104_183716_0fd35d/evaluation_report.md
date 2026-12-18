@@ -16,6 +16,15 @@
 - Lineage: 13 native sessions, Nov 4–8 2026 (campaign monitoring recorded 253 h 46 m elapsed / 86.37 h activity span; ~4,867 messages / 2.9 MB extraction)
 - Evidence: [run.json](../../../runs/task_002_leh_stability/run_001_20261104_183716_0fd35d/run.json), [README.md](README.md), [WORKFLOW.md](WORKFLOW.md), [provenance.json](provenance.json)
 
+## Evaluation metadata
+
+- **Canonical task ID:** `TASK-002` (native directory/run `task_id`: `task_002_leh_stability`; mapping: [config/task_id_map.json](../../../config/task_id_map.json))
+- **Evaluation `run_id`:** `run_001_20261104_183716_0fd35d` (native `run.json` `run_id`: `20261104_183716_0fd35d`)
+- **Evaluator:** Rajesh Chowdary (`Rajesh-Nimmalapudi`), retrospective human-verified audit
+- **Evaluation assistance / model versions:** `claude-opus-4-6` (initial draft) + `antigravity-gemini` (schema & traceability audit), human-verified against repository artifacts
+- **Rubric version:** `four-stage-enzyme-rubric-v1.0` ([rubric & score anchors](../../EVALUATION_INDEX.md#evaluation-provenance--scoring-rubric))
+- **Evaluation date:** `2026-12-07` (traceability & integrity verified `2026-12-18`)
+
 ## Task question (task.md, quoted)
 > "Generate and optimize **limonene epoxide hydrolase variants with improved predicted stability and preserved catalytic structure**. Execute parent preparation, parent baseline evaluation, tool-based sequence generation, property screening, structural and substrate assessment, results-driven sequence optimization, re-evaluation and final comparison."
 >
@@ -96,8 +105,23 @@
 
 ## Key citations
 - Chat record: SCI native session record (launch ~L47; RCM failure L221/L669; ProteinMPNN rejection L669; revision L474; final disposition L8653–8699)
-- Workspace: `/home/boltzmann11/Tools_inputs/enzyme_variant_clean_20261104/case_pair_runs_20261104T173813Z/leh/agent-alone/` (RUN_PLAN.json, REPORT.md, selection_seal.json, decisions.md)
+- Workspace: Retained private execution archive (committed artifacts in [provenance.json](provenance.json) and [run.json](../../../runs/task_002_leh_stability/run_001_20261104_183716_0fd35d/run.json)) (RUN_PLAN.json, REPORT.md, selection_seal.json, decisions.md)
 - Package: `results/task_002_leh_stability/run_001_20261104_183716_0fd35d/` (README.md, WORKFLOW.md, steps/07_ddgun_stability/, reference_comparison/, steps/03_review seal)
 - Independent reviews: `case_pair_runs_20261104T173813Z/independent_evaluation/leh/INDEPENDENT_REVIEW_OF_SEALED_NOSELECTION.md`; `.../leh_paired_terminal_review_20261116/PAIRED_REPORT.md`
 - Campaign closure: `enzyme_campaigns_20261112/monitoring/FINAL_CAMPAIGN_REPORT.md` (LEH — alone: "Closed: no supported final candidate")
 - Benchmark: `enzyme-variant-optimization/benchmark/evaluation/task_002_leh_stability/comparisons/benchmark_report.md`
+
+## Verifiable evidence & integrity
+
+All scores above are auditable directly from the following repository-committed files (full SHA-256 digests verified by `scripts/validate_run_records.py`):
+
+| Artifact | Role | SHA-256 (prefix) |
+|---|---|---|
+| [run.json](../../../runs/task_002_leh_stability/run_001_20261104_183716_0fd35d/run.json) | Execution metadata & usage accounting | `1e1035c661294a16…` |
+| [README.md](README.md) | Run result summary | `b0d2164364bd8db2…` |
+| [WORKFLOW.md](WORKFLOW.md) | Executed workflow log | `37dce4b752ade3dc…` |
+| [provenance.json](provenance.json) | Artifact inventory & SHA-256 manifest | `3d4e385becaf6bf9…` |
+| [evaluation.json](evaluation.json) | Machine-readable four-stage score record | `fbadd3547b8bb2bd…` |
+
+- **Native SCI session lineage (`run.json`):** `20261104_183716_0fd35d`, `20261105_112602_8f23c9`, `20261105_133200_c42225`, `20261106_150859_7db4b4`, `20261107_014712_23c85c`, `20261107_082758_a58a01` (+7 more in `run.json`)
+- **Private transcript archive reference:** Complete raw SCI chat transcripts are retained in Boltzmann Labs' private archival storage indexed by the native session IDs above and bound to this result package via `provenance.json` checksums. No private or local-only workspace files are required to verify the committed run artifacts and stage scores.

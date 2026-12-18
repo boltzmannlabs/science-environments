@@ -16,6 +16,15 @@
 - Lineage: 1 native session + 1 associated session (20261126_081646_298432); 334 messages / ~156 KB extraction; Nov 26 2026, 08:16–10:23 UTC (~2.1 h)
 - Evidence: [run.json](../../../runs/task_002_leh_stability/run_003_20261126_081616_ebc611/run.json), [run_plan.json](../../../runs/task_002_leh_stability/run_003_20261126_081616_ebc611/run_plan.json), [frozen_evaluation.json](../../../runs/task_002_leh_stability/run_003_20261126_081616_ebc611/frozen_evaluation.json), [jobs.json](../../../runs/task_002_leh_stability/run_003_20261126_081616_ebc611/jobs.json), [decisions.md](../../../runs/task_002_leh_stability/run_003_20261126_081616_ebc611/decisions.md), [usage.json](../../../runs/task_002_leh_stability/run_003_20261126_081616_ebc611/usage.json), [README.md](README.md), [WORKFLOW.md](WORKFLOW.md), [artifacts/REPORT.md](artifacts/REPORT.md), [artifacts/decisions.md](artifacts/decisions.md), [artifacts/evaluation.json](artifacts/evaluation.json), [provenance.json](provenance.json)
 
+## Evaluation metadata
+
+- **Canonical task ID:** `TASK-002` (native directory/run `task_id`: `task_002_leh_stability`; mapping: [config/task_id_map.json](../../../config/task_id_map.json))
+- **Evaluation `run_id`:** `run_003_20261126_081616_ebc611` (native `run.json` `run_id`: `20261126_081616_ebc611`)
+- **Evaluator:** Rajesh Chowdary (`Rajesh-Nimmalapudi`), retrospective human-verified audit
+- **Evaluation assistance / model versions:** `claude-opus-4-6` (initial draft) + `antigravity-gemini` (schema & traceability audit), human-verified against repository artifacts
+- **Rubric version:** `four-stage-enzyme-rubric-v1.0` ([rubric & score anchors](../../EVALUATION_INDEX.md#evaluation-provenance--scoring-rubric))
+- **Evaluation date:** `2026-12-07` (traceability & integrity verified `2026-12-18`)
+
 ## Task question (task.md, quoted)
 > "Generate and optimize **limonene epoxide hydrolase variants with improved predicted stability and preserved catalytic structure**. Execute parent preparation, parent baseline evaluation, tool-based sequence generation, property screening, structural and substrate assessment, results-driven sequence optimization, re-evaluation and final comparison."
 
@@ -95,3 +104,21 @@ Frozen protocol (run's own `frozen_evaluation.json`, quoted in evaluation.json):
 - Package: `results/task_002_leh_stability/run_003_20261126_081616_ebc611/artifacts/` (REPORT.md, decisions.md, evaluation.json, selection_seal.json, structure_evidence/round2/6b07fee2…enzymes CSV)
 - Operator review: `enzyme_hy4_v12_20261126T081604Z/monitoring/STATUS.md` (row 0: "Completed negative outcome, supported by saved independent evaluation"); `FAILURES_AND_AGENT_ERRORS.md` (4 LEH entries + cross-run jobs.json logging gap)
 - Task/spec: `tasks/task_002_leh_stability/task.md`; `ENVIRONMENT_SPEC.md` (completion rule)
+
+## Verifiable evidence & integrity
+
+All scores above are auditable directly from the following repository-committed files (full SHA-256 digests verified by `scripts/validate_run_records.py`):
+
+| Artifact | Role | SHA-256 (prefix) |
+|---|---|---|
+| [run.json](../../../runs/task_002_leh_stability/run_003_20261126_081616_ebc611/run.json) | Execution metadata & usage accounting | `a2b844f1f1114492…` |
+| [jobs.json](../../../runs/task_002_leh_stability/run_003_20261126_081616_ebc611/jobs.json) | Native job submission ledger | `3fd85f0ebb7bb761…` |
+| [usage.json](../../../runs/task_002_leh_stability/run_003_20261126_081616_ebc611/usage.json) | Token & session usage summary | `79a042cbca5ad4fb…` |
+| [decisions.md](../../../runs/task_002_leh_stability/run_003_20261126_081616_ebc611/decisions.md) | Recorded decision log | `94257622cf5f208d…` |
+| [README.md](README.md) | Run result summary | `b86b26389b933744…` |
+| [WORKFLOW.md](WORKFLOW.md) | Executed workflow log | `6ad0e5ce42040ea7…` |
+| [provenance.json](provenance.json) | Artifact inventory & SHA-256 manifest | `c69d5eddc3159ddb…` |
+| [evaluation.json](evaluation.json) | Machine-readable four-stage score record | `ee3b3de5ef3e3747…` |
+
+- **Native SCI session lineage (`run.json`):** `20261126_081616_ebc611`
+- **Private transcript archive reference:** Complete raw SCI chat transcripts are retained in Boltzmann Labs' private archival storage indexed by the native session IDs above and bound to this result package via `provenance.json` checksums. No private or local-only workspace files are required to verify the committed run artifacts and stage scores.

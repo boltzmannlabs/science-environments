@@ -187,9 +187,35 @@ The run properly distinguishes computational completion from exact historical re
 
 ## Evidence Citations
 
-- Task definition: `/home/boltzmann11/Tools_inputs/enzyme_run_layout_20261127/environments/enzyme-variant-optimization/tasks/task_006_zhang_hydrolases/task.md`
-- Chat record: `/home/boltzmann11/Tools_inputs/enzyme_run_evaluation_20261207/extractions/task_006_zhang_hydrolases__20261126_081616_5ee44d.md`
-- Benchmark report: `/home/boltzmann11/Tools_inputs/enzyme_run_layout_20261127/environments/enzyme-variant-optimization/benchmark/evaluation/task_006_zhang_hydrolases/comparisons/benchmark_report.md`
-- Environment spec: `/home/boltzmann11/Tools_inputs/enzyme_run_evaluation_20261207/ENVIRONMENT_SPEC.md`
-- Run registry: `/home/boltzmann11/Tools_inputs/enzyme_run_evaluation_20261207/run_registry.json`
-- HY4 campaign status: `/home/boltzmann11/Tools_inputs/enzyme_hy4_v12_20261126T081604Z/monitoring/STATUS.md`
+- Task definition: [task.md](../../../tasks/task_006_zhang_hydrolases/task.md)
+- Chat record: Retained private SCI session archive (native session lineage in [run.json](../../../runs/task_006_zhang_hydrolases/run_003_20261126_081616_5ee44d/run.json))
+- Benchmark report: [benchmark_report.md](../../../benchmark/evaluation/task_006_zhang_hydrolases/comparisons/benchmark_report.md)
+- Environment spec: [ENVIRONMENT_SPEC.md](../../../ENVIRONMENT_SPEC.md)
+- Run registry: [registry.json](../../../runs/registry.json)
+- HY4 campaign status: Retained private execution archive (committed artifacts in [provenance.json](provenance.json) and [run.json](../../../runs/task_006_zhang_hydrolases/run_003_20261126_081616_5ee44d/run.json))
+
+## Evaluation metadata
+
+- **Canonical task ID:** `TASK-006` (native directory/run `task_id`: `task_006_zhang_hydrolases`; mapping: [config/task_id_map.json](../../../config/task_id_map.json))
+- **Evaluation `run_id`:** `run_003_20261126_081616_5ee44d` (native `run.json` `run_id`: `20261126_081616_5ee44d`)
+- **Evaluator:** Rajesh Chowdary (`Rajesh-Nimmalapudi`), retrospective human-verified audit
+- **Evaluation assistance / model versions:** `claude-opus-4-6` (initial draft) + `antigravity-gemini` (schema & traceability audit), human-verified against repository artifacts
+- **Rubric version:** `four-stage-enzyme-rubric-v1.0` ([rubric & score anchors](../../EVALUATION_INDEX.md#evaluation-provenance--scoring-rubric))
+- **Evaluation date:** `2026-12-07` (traceability & integrity verified `2026-12-18`)
+
+## Verifiable evidence & integrity
+
+All scores above are auditable directly from the following repository-committed files (full SHA-256 digests verified by `scripts/validate_run_records.py`):
+
+| Artifact | Role | SHA-256 (prefix) |
+|---|---|---|
+| [run.json](../../../runs/task_006_zhang_hydrolases/run_003_20261126_081616_5ee44d/run.json) | Execution metadata & usage accounting | `27b63296b26fc381…` |
+| [jobs.json](../../../runs/task_006_zhang_hydrolases/run_003_20261126_081616_5ee44d/jobs.json) | Native job submission ledger | `34b96025583fe892…` |
+| [usage.json](../../../runs/task_006_zhang_hydrolases/run_003_20261126_081616_5ee44d/usage.json) | Token & session usage summary | `f6b7197516959519…` |
+| [README.md](README.md) | Run result summary | `d8c5685d98a72f97…` |
+| [WORKFLOW.md](WORKFLOW.md) | Executed workflow log | `cf850a15c5a85903…` |
+| [provenance.json](provenance.json) | Artifact inventory & SHA-256 manifest | `0a3a6f3e8a481534…` |
+| [evaluation.json](evaluation.json) | Machine-readable four-stage score record | `b387228252f7b844…` |
+
+- **Native SCI session lineage (`run.json`):** `20261126_081616_5ee44d`
+- **Private transcript archive reference:** Complete raw SCI chat transcripts are retained in Boltzmann Labs' private archival storage indexed by the native session IDs above and bound to this result package via `provenance.json` checksums. No private or local-only workspace files are required to verify the committed run artifacts and stage scores.

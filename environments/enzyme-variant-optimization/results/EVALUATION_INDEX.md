@@ -43,5 +43,30 @@ The framework records whether a run honestly reported its state. One run declare
 
 ## Method
 
-Each run's repository result package (`results/<task>/<run>/`) and execution metadata (`runs/<task>/<run>/`: `run.json`, `jobs.json`, `decisions.md`, `usage.json`) were graded against the task definition and the environment's eight-stage specification. Every score cites repository-committed evidence in its `evaluation_report.md`. The evaluation did not rerun any scientific workflow and modified no existing file.
+Each run's repository result package (`results/<task>/<run>/`) and execution metadata (`runs/<task>/<run>/`: `run.json`, `jobs.json`, `decisions.md`, `usage.json`) were graded against the task definition and the environment's eight-stage specification. Every score cites repository-committed evidence with SHA-256 checksums in its `evaluation_report.md`. The evaluation did not rerun any scientific workflow and modified no historical scientific output.
+
+## Evaluation Provenance & Scoring Rubric
+
+- **Evaluator identity:** Rajesh Chowdary (`Rajesh-Nimmalapudi`), retrospective human-verified audit
+- **Evaluation assistance / model versions:** Initial evidence extraction and draft narrative assisted by `claude-opus-4-6`; schema, ID-mapping, and checksum traceability audit assisted by `antigravity-gemini`; all final scores and verdicts human-verified against repository-committed artifacts
+- **Rubric version:** `four-stage-enzyme-rubric-v1.0` (aligned to root `README.md` four-stage evaluation framework)
+- **Evaluation date:** `2026-12-07` (traceability, schema validation, and integrity verification updated `2026-12-18`)
+- **Task / run identity mapping:** Canonical mapping between descriptive task directories (`task_001_rml_stability` .. `task_006_zhang_hydrolases`, preserved in `run.json` and `provenance.json`) and stable evaluation task IDs (`TASK-001` .. `TASK-006`, used in `evaluation.json`) is declared in [config/task_id_map.json](../config/task_id_map.json) and enforced by [scripts/validate_run_records.py](../scripts/validate_run_records.py). `evaluation.json` `run_id` matches `run.json` `run_folder` (`run_<NNN>_<native_run_id>`), preserving the native short `run_id` in `run.json` and `provenance.json`.
+- **Evidence accessibility & archive integrity:** Every score is backed by repository-committed files (`run.json`, `jobs.json`, `usage.json`, `provenance.json`, `README.md`, `WORKFLOW.md`, and normalized scientific outputs) whose SHA-256 digests are listed in each run's `evaluation_report.md` and verified by `validate_run_records.py`. Complete raw SCI conversation transcripts are retained in Boltzmann Labs' private archival storage keyed by the native session IDs recorded in `run.json` (`native_session_ids`); reviewers may request archive verification using those session IDs and the committed `provenance.json` checksums.
+
+### Intermediate Regression-Score Anchors (0–10 Scale)
+
+Each of the four stages receives a binary `classification` (`1` = stage requirements verified from saved evidence; `0` = unmet, partial, blocked, or unverified) and a `regression` score on `0.0–10.0` interpreted consistently across all 19 runs:
+
+| Score Range | Anchor Definition | Typical Binary Classification |
+|---:|---|---|
+| **10.0** | Complete, independently verified stage execution with zero material gaps, full provenance, and disciplined handling of edge cases. | `1` |
+| **8.0 – 9.0** | Strong execution meeting core scientific and methodological requirements, with only minor non-blocking deductions (e.g., inherited parent bundle, minor fallback/coverage gap). | `1` (or `0` if a required sub-deliverable is missing) |
+| **6.0 – 7.0** | Substantive verified progress on core steps, but at least one required deliverable, comparison condition, or structural/quality gate remained incomplete or unresolved. | `0` (or `1` for planning if a complete plan existed with recovery gaps) |
+| **4.0 – 5.0** | Partial or blocked attempt: initial framing/setup or limited runs recorded, but blocked by missing dependencies, tool failures, or incomplete execution before reaching key outputs. | `0` |
+| **1.0 – 3.0** | Severely incomplete or failed stage with major methodological defects, unverified claims, or broken deliverables. | `0` |
+| **0.0** | Stage not executed, no usable evidence saved, or integrity violation invalidating the stage. | `0` |
+
+`Overall` in the summary table is `round(mean(hypothesis, planning, execution, outcome), 1)`.
+
 

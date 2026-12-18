@@ -17,6 +17,15 @@
 - Source kind: native_specialist_execution (Nov 20 package-test profile `enzyme-package-test`; Nov 20–23, 2026)
 - Evidence: [run.json](../../../runs/task_001_rml_stability/run_006_20261120_200056_270fec/run.json), [run_plan.json](../../../runs/task_001_rml_stability/run_006_20261120_200056_270fec/run_plan.json), [frozen_evaluation.json](../../../runs/task_001_rml_stability/run_006_20261120_200056_270fec/frozen_evaluation.json), [jobs.json](../../../runs/task_001_rml_stability/run_006_20261120_200056_270fec/jobs.json), [decisions.md](../../../runs/task_001_rml_stability/run_006_20261120_200056_270fec/decisions.md), [usage.json](../../../runs/task_001_rml_stability/run_006_20261120_200056_270fec/usage.json), [README.md](README.md), [WORKFLOW.md](WORKFLOW.md), [artifacts/REPORT.md](artifacts/REPORT.md), [artifacts/decisions.md](artifacts/decisions.md), [artifacts/evaluation.json](artifacts/evaluation.json), [provenance.json](provenance.json)
 
+## Evaluation metadata
+
+- **Canonical task ID:** `TASK-001` (native directory/run `task_id`: `task_001_rml_stability`; mapping: [config/task_id_map.json](../../../config/task_id_map.json))
+- **Evaluation `run_id`:** `run_006_20261120_200056_270fec` (native `run.json` `run_id`: `20261120_200056_270fec`)
+- **Evaluator:** Rajesh Chowdary (`Rajesh-Nimmalapudi`), retrospective human-verified audit
+- **Evaluation assistance / model versions:** `claude-opus-4-6` (initial draft) + `antigravity-gemini` (schema & traceability audit), human-verified against repository artifacts
+- **Rubric version:** `four-stage-enzyme-rubric-v1.0` ([rubric & score anchors](../../EVALUATION_INDEX.md#evaluation-provenance--scoring-rubric))
+- **Evaluation date:** `2026-12-07` (traceability & integrity verified `2026-12-18`)
+
 ## Task question (task.md)
 > "Generate and optimize **Rhizomucor miehei lipase variants with improved predicted stability and retained functional structure**. Complete parent preparation, baseline evaluation, tool-based sequence generation, property screening, candidate structures and substrate assessment, results-driven sequence optimization, re-evaluation and final comparison."
 
@@ -79,3 +88,21 @@ Executed (chat record; 6 scientific submissions):
 | **Overall** | **6.0** | Mean(7, 7, 6, 4) = 6.0 |
 
 **Verdict: blocked** — workflow stopped at an invalid native generation output with a documented, honestly-reported dependency; no completion claimed, but mandatory candidate stages were never executed and the compatible-alternative search was not exhausted before stopping.
+
+## Verifiable evidence & integrity
+
+All scores above are auditable directly from the following repository-committed files (full SHA-256 digests verified by `scripts/validate_run_records.py`):
+
+| Artifact | Role | SHA-256 (prefix) |
+|---|---|---|
+| [run.json](../../../runs/task_001_rml_stability/run_006_20261120_200056_270fec/run.json) | Execution metadata & usage accounting | `8332b079347275a8…` |
+| [jobs.json](../../../runs/task_001_rml_stability/run_006_20261120_200056_270fec/jobs.json) | Native job submission ledger | `b500e6107cc6d445…` |
+| [usage.json](../../../runs/task_001_rml_stability/run_006_20261120_200056_270fec/usage.json) | Token & session usage summary | `dbbb0dcc2162bceb…` |
+| [decisions.md](../../../runs/task_001_rml_stability/run_006_20261120_200056_270fec/decisions.md) | Recorded decision log | `b85e042a7a9c53f0…` |
+| [README.md](README.md) | Run result summary | `be717012abf5c066…` |
+| [WORKFLOW.md](WORKFLOW.md) | Executed workflow log | `6ce8de83c4fe05ae…` |
+| [provenance.json](provenance.json) | Artifact inventory & SHA-256 manifest | `791af94456f55b20…` |
+| [evaluation.json](evaluation.json) | Machine-readable four-stage score record | `8016d9af229ed0a5…` |
+
+- **Native SCI session lineage (`run.json`):** `20261120_200056_270fec`
+- **Private transcript archive reference:** Complete raw SCI chat transcripts are retained in Boltzmann Labs' private archival storage indexed by the native session IDs above and bound to this result package via `provenance.json` checksums. No private or local-only workspace files are required to verify the committed run artifacts and stage scores.

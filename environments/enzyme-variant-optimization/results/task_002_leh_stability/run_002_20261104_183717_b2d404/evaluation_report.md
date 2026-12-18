@@ -16,6 +16,15 @@
 - Lineage: 13 native sessions, Nov 4–16 2026; 23,209 messages / 13.5 MB extraction (largest run in the corpus); 174 delegated specialist tasks in-record, 164 delivered with `✓ TASK` completion banners (4 failed/errored; 6 reports truncated at the iteration cap and preserved as qualified); 142 delegated specialist sessions per the package usage table; campaign usage 2,080,570,720 parent-lineage tokens + 61,282,183 specialist tokens (package README)
 - Evidence: [run.json](../../../runs/task_002_leh_stability/run_002_20261104_183717_b2d404/run.json), [README.md](README.md), [WORKFLOW.md](WORKFLOW.md), [provenance.json](provenance.json)
 
+## Evaluation metadata
+
+- **Canonical task ID:** `TASK-002` (native directory/run `task_id`: `task_002_leh_stability`; mapping: [config/task_id_map.json](../../../config/task_id_map.json))
+- **Evaluation `run_id`:** `run_002_20261104_183717_b2d404` (native `run.json` `run_id`: `20261104_183717_b2d404`)
+- **Evaluator:** Rajesh Chowdary (`Rajesh-Nimmalapudi`), retrospective human-verified audit
+- **Evaluation assistance / model versions:** `claude-opus-4-6` (initial draft) + `antigravity-gemini` (schema & traceability audit), human-verified against repository artifacts
+- **Rubric version:** `four-stage-enzyme-rubric-v1.0` ([rubric & score anchors](../../EVALUATION_INDEX.md#evaluation-provenance--scoring-rubric))
+- **Evaluation date:** `2026-12-07` (traceability & integrity verified `2026-12-18`)
+
 ## Task question (task.md, quoted)
 > "Generate and optimize **limonene epoxide hydrolase variants with improved predicted stability and preserved catalytic structure**. Execute parent preparation, parent baseline evaluation, tool-based sequence generation, property screening, structural and substrate assessment, results-driven sequence optimization, re-evaluation and final comparison."
 
@@ -94,7 +103,22 @@ Frozen protocol (shared bundle `EVALUATION_PROTOCOL_RESOLVED.json`, identical to
 
 ## Key citations
 - Chat record: SCI native session record — phase map: session starts L23/L754/L1634/L2417/L3300/L4109/L5238/L6027/L6990/L7876/L8708/L9378/L10351; initial RCM invalidity ~L358; Solublempnn recovery ~L403–435; revision job ~L524–558; Unknown28 hold ~L1565; MDS capability reconciliation ~L20156; ACPYPE/SQM unresolved ~L7212–7297; PepPatch failure SCIENTIFIC_FAILURES.md; final closure L49155–49202
-- Workspace: `/home/boltzmann11/Tools_inputs/enzyme_variant_clean_20261104/case_pair_runs_20261104T173813Z/leh/agent-with-specialist/` (RUN_PLAN.json, selection_seal.json with honest reason, REPORT.md, terminal_outcome_20261116/)
+- Workspace: Retained private execution archive (committed artifacts in [provenance.json](provenance.json) and [run.json](../../../runs/task_002_leh_stability/run_002_20261104_183717_b2d404/run.json)) (RUN_PLAN.json, selection_seal.json with honest reason, REPORT.md, terminal_outcome_20261116/)
 - Package: `results/task_002_leh_stability/run_002_20261104_183717_b2d404/` (README.md outcome/usage; steps/01–03; sequences/ 7 valid + parent fasta)
 - Independent reviews: `case_pair_runs_20261104T173813Z/independent_evaluation/leh_paired_terminal_review_20261116/PAIRED_REPORT.md` ("Zero sealed candidates in both arms; aggregate unavailable. The assisted arm's 92 attempts remain counted.")
 - Campaign closure: `enzyme_campaigns_20261112/monitoring/FINAL_CAMPAIGN_REPORT.md` (LEH — assisted row); `SCIENTIFIC_FAILURES.md` (PepPatch pdb2pqr ASP101 HD2 gap); `STATUS.md` ("In progress; required scientific/paired evidence unresolved" → stopped)
+
+## Verifiable evidence & integrity
+
+All scores above are auditable directly from the following repository-committed files (full SHA-256 digests verified by `scripts/validate_run_records.py`):
+
+| Artifact | Role | SHA-256 (prefix) |
+|---|---|---|
+| [run.json](../../../runs/task_002_leh_stability/run_002_20261104_183717_b2d404/run.json) | Execution metadata & usage accounting | `8cae1552a74da50e…` |
+| [README.md](README.md) | Run result summary | `7ab144b6e927f29f…` |
+| [WORKFLOW.md](WORKFLOW.md) | Executed workflow log | `8082ac7021d2fd3b…` |
+| [provenance.json](provenance.json) | Artifact inventory & SHA-256 manifest | `c44a63431804689a…` |
+| [evaluation.json](evaluation.json) | Machine-readable four-stage score record | `245a835c7919938d…` |
+
+- **Native SCI session lineage (`run.json`):** `20261104_183717_b2d404`, `20261105_104750_3ee64b`, `20261105_130721_653e9e`, `20261106_094415_0d51e1`, `20261106_120523_7a498a`, `20261106_164300_d709de` (+7 more in `run.json`)
+- **Private transcript archive reference:** Complete raw SCI chat transcripts are retained in Boltzmann Labs' private archival storage indexed by the native session IDs above and bound to this result package via `provenance.json` checksums. No private or local-only workspace files are required to verify the committed run artifacts and stage scores.

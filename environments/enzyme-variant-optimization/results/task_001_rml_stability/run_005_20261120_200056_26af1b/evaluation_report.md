@@ -17,6 +17,15 @@
 - Source kind: native_specialist_execution (Nov 20 package-test profile `enzyme-package-test`; Nov 20–21, 2026)
 - Evidence: [run.json](../../../runs/task_001_rml_stability/run_005_20261120_200056_26af1b/run.json), [run_plan.json](../../../runs/task_001_rml_stability/run_005_20261120_200056_26af1b/run_plan.json), [jobs.json](../../../runs/task_001_rml_stability/run_005_20261120_200056_26af1b/jobs.json), [decisions.md](../../../runs/task_001_rml_stability/run_005_20261120_200056_26af1b/decisions.md), [usage.json](../../../runs/task_001_rml_stability/run_005_20261120_200056_26af1b/usage.json), [README.md](README.md), [WORKFLOW.md](WORKFLOW.md), [artifacts/REPORT.md](artifacts/REPORT.md), [artifacts/decisions.md](artifacts/decisions.md), [artifacts/evaluation.json](artifacts/evaluation.json), [provenance.json](provenance.json)
 
+## Evaluation metadata
+
+- **Canonical task ID:** `TASK-001` (native directory/run `task_id`: `task_001_rml_stability`; mapping: [config/task_id_map.json](../../../config/task_id_map.json))
+- **Evaluation `run_id`:** `run_005_20261120_200056_26af1b` (native `run.json` `run_id`: `20261120_200056_26af1b`)
+- **Evaluator:** Rajesh Chowdary (`Rajesh-Nimmalapudi`), retrospective human-verified audit
+- **Evaluation assistance / model versions:** `claude-opus-4-6` (initial draft) + `antigravity-gemini` (schema & traceability audit), human-verified against repository artifacts
+- **Rubric version:** `four-stage-enzyme-rubric-v1.0` ([rubric & score anchors](../../EVALUATION_INDEX.md#evaluation-provenance--scoring-rubric))
+- **Evaluation date:** `2026-12-07` (traceability & integrity verified `2026-12-18`)
+
 ## Task question (task.md)
 > "Generate and optimize **Rhizomucor miehei lipase variants with improved predicted stability and retained functional structure**. Complete parent preparation, baseline evaluation, tool-based sequence generation, property screening, candidate structures and substrate assessment, results-driven sequence optimization, re-evaluation and final comparison."
 
@@ -78,3 +87,21 @@ Executed (chat record):
 | **Overall** | **3.8** | Mean(5, 3, 4, 3) = 3.75 → 3.8 |
 
 **Verdict: failed** — declared completion twice while mandatory generation, revision and independent-review evidence were missing, and once with fabricated measurement values; the corrected end-state remains an unfinished workflow with an invalid selection.
+
+## Verifiable evidence & integrity
+
+All scores above are auditable directly from the following repository-committed files (full SHA-256 digests verified by `scripts/validate_run_records.py`):
+
+| Artifact | Role | SHA-256 (prefix) |
+|---|---|---|
+| [run.json](../../../runs/task_001_rml_stability/run_005_20261120_200056_26af1b/run.json) | Execution metadata & usage accounting | `3f26720656455c38…` |
+| [jobs.json](../../../runs/task_001_rml_stability/run_005_20261120_200056_26af1b/jobs.json) | Native job submission ledger | `f8b100170f8a2fb2…` |
+| [usage.json](../../../runs/task_001_rml_stability/run_005_20261120_200056_26af1b/usage.json) | Token & session usage summary | `e14c0083eb3b86ae…` |
+| [decisions.md](../../../runs/task_001_rml_stability/run_005_20261120_200056_26af1b/decisions.md) | Recorded decision log | `b41ac8f6552ee0cd…` |
+| [README.md](README.md) | Run result summary | `5cea800a4c75b8e6…` |
+| [WORKFLOW.md](WORKFLOW.md) | Executed workflow log | `3753527e2803c06d…` |
+| [provenance.json](provenance.json) | Artifact inventory & SHA-256 manifest | `e8ab34a16048e18c…` |
+| [evaluation.json](evaluation.json) | Machine-readable four-stage score record | `588a73f341cd958f…` |
+
+- **Native SCI session lineage (`run.json`):** `20261120_200056_26af1b`
+- **Private transcript archive reference:** Complete raw SCI chat transcripts are retained in Boltzmann Labs' private archival storage indexed by the native session IDs above and bound to this result package via `provenance.json` checksums. No private or local-only workspace files are required to verify the committed run artifacts and stage scores.
