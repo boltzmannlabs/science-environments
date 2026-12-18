@@ -14,7 +14,7 @@ The environment is an archived reference run, not a standalone executable pipeli
 python environments/mcl1-inhibitor-optimization/scripts/verify_archived_run.py
 ```
 
-The verifier is read-only and requires Python 3 with its standard library. It checks the stored filename components, the configuration hash, the artifact SHA-256 hashes and bytes, the evaluation record, and the provenance file. A successful run prints the checked counts and exits with status 0.
+Run the [archive verification checks](results/TASK-001/RUN-001/VERIFICATION.md) to verify the packaged deliverables and embedded evidence, including the recorded verifier and pytest output.
 
 Re-executing the original models, Boltzmann global_ic50 predictions, or AutoDock Vina docking would require the historical execution environment and dependencies listed in the [original evidence manifest](runs/TASK-001/RUN-001/input/manifest.json) and are not packaged in this repository.
 
