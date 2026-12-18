@@ -1,0 +1,85 @@
+{
+  "task_id": "TASK-001",
+  "config_id": "CFG-TASK-001",
+  "config_version": 1,
+  "configuration_kind": "reconstructed_from_report_and_prompt",
+  "task_path": "../../tasks/TASK-001-independent-akt1-denovo-molecular-discovery/task.md",
+  "source_task_id": "independent_akt1_denovo_discovery",
+  "screening": {
+    "mw_da": "150-500",
+    "heavy_atoms": "15-45",
+    "hbd": "0-5",
+    "hba": "0-10",
+    "logp": "0-5",
+    "rotatable_bonds": "0-10",
+    "tpsa_a2": "20-140",
+    "qed": ">= 0.5",
+    "lipinski": "preferred",
+    "veber": "preferred",
+    "thresholds_frozen_before_execution": true,
+    "thresholds_never_relaxed": true
+  },
+  "novelty": {
+    "exact_match_vs_references": "0 required for shortlist",
+    "max_tanimoto_preferred": "< 0.4",
+    "tanimoto_0.4_0.6": "reported separately",
+    "reference_sets": ["2823 AKT1 actives", "7439 all-reference SMILES"]
+  },
+  "activity": {
+    "reference_pchembl_threshold": ">= 6",
+    "equivalent_ic50_uM": "<= 1",
+    "predicted_pic50_preferred": ">= 6",
+    "predicted_probability_preferred": ">= 0.70 (if calibrated)",
+    "probability_is_not_ic50": true,
+    "predictions_labelled_as": "computational predictions (ML surrogate)"
+  },
+  "docking": {
+    "structure": "PDB 4GV1 (RAC-alpha/AKT1, AZD5363-bound, 1.49 A); 1KI6 rejected (HSV-1 thymidine kinase)",
+    "box_center_a": [-20.0053, 4.3438, 10.7399],
+    "box_size_a": [18, 18, 18],
+    "redocking_rmsd_gate_a": "<= 2.0 (mandatory before candidate docking)",
+    "redocking_rmsd_achieved_a": 0.9077,
+    "score_threshold_kcal_mol": "<= -8.0 (preferred)",
+    "engine": "AutoDock Vina Python API"
+  },
+  "generation": {
+    "engine": "RDKit fragment grammar (cores/linkers/caps), atom-by-atom assembly + sanitization",
+    "seed": 20261215,
+    "raw_samples_target": ">= 10000 where feasible",
+    "unique_valid_generated": 127910,
+    "constraint_passing": 80597,
+    "final_sampled": 12000,
+    "unique_murcko_scaffolds": 5746
+  },
+  "tool_selection": "independent",
+  "resolved_runtime_configuration": null,
+  "model": {
+    "name": "Agent Scientist (glm-5.3-flash)",
+    "role": "execution_agent",
+    "source": "run owner"
+  },
+  "datasets": {
+    "chembl_activities": {"rows_raw": 10667, "rows_unique": 10218, "role": "AKT1 (CHEMBL4282) bioactivity reference"},
+    "reference_smiles": {"rows": 7439, "actives": 2823, "role": "novelty comparison references"},
+    "structure_4gv1": {"role": "docking receptor + AZD5363 cognate ligand (0XZ)"}
+  },
+  "execution_metadata_unavailable": [
+    "code_commit",
+    "resolved_config_sha256"
+  ],
+  "execution_metadata_note": "started_at/completed_at are recorded at date precision in runs/TASK-001/RUN-001/run.json (local interactive run; timestamps from session history).",
+  "configuration_evidence": {
+    "scope": "Recorded task constraints and executed settings recovered from the archived workspace outputs.",
+    "original_resolved_runtime_configuration": "unavailable (interactive local run)",
+    "sources": [
+      {
+        "origin": "task prompt",
+        "path": "../../tasks/TASK-001-independent-akt1-denovo-molecular-discovery/execution-prompt.md"
+      },
+      {
+        "origin": "archived run report",
+        "path": "../../results/TASK-001/RUN-001/REPORT.md"
+      }
+    ]
+  }
+}

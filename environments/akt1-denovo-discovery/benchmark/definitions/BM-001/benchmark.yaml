@@ -1,0 +1,40 @@
+benchmark_id: BM-001
+version: 1
+task_ids: [TASK-001]
+task_definition: ../../../tasks/TASK-001-independent-akt1-denovo-molecular-discovery/task.md
+dataset:
+  source: "De novo generated library + ChEMBL CHEMBL4282 references + PDB 4GV1"
+  identity:
+    records: 12000
+    record_set: "Final sampled library (generated_molecules, seed 20261215)"
+    version: "as archived 2026-12-15 in the original workspace; re-verified 2026-12-16/17 by the audit and gap-correction pass"
+    snapshots:
+      - path: "../../../runs/TASK-001/RUN-001/input/manifest.json"
+        description: "Run input manifest (sha256-hashed source datasets)"
+    checksum_basis: "SHA-256 of each archived artifact in results/TASK-001/RUN-001/provenance.json"
+splits:
+  train: "classifier/regressor training rows per scaffold split (2,889 rows / 1,131 scaffolds)"
+  test: "scaffold-split holdout (802 rows / 283 scaffolds)"
+  baseline: "random-split CV of the original run (AUC 0.9169 / AP 0.9658); random-split regression baseline unavailable"
+  rationale: >
+    BM-001 is a retrospective comparison of one archived run against its own
+    frozen thresholds and validation controls. The scaffold split is the
+    generalisation reference; the random split is retained for comparison only.
+protocol:
+  definition: README.md
+  metrics:
+    - name: redocking_rmsd
+      formula: "0.9077 Å (gate ≤ 2.0 Å)"
+      definition: "Cognate redocking RMSD of AZD5363 (0XZ) in 4GV1."
+    - name: docking_pass_rate
+      formula: "9 / 20"
+      definition: "Top-20 candidates with vina score ≤ −8.0 kcal/mol."
+    - name: exact_novelty_rate
+      formula: "11,999 / 12,000 vs all references; 12,000 / 12,000 vs actives"
+      definition: "Candidates without exact match per reference set."
+    - name: scaffold_novelty_rate
+      formula: "99.58%"
+      definition: "Candidate scaffolds absent from the 7,439-reference set."
+    - name: scaffold_split_auc
+      formula: "0.861 raw / 0.824 calibrated"
+      definition: "Scaffold-based holdout ROC-AUC of the activity classifier."
