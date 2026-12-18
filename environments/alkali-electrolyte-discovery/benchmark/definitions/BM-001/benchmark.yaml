@@ -1,0 +1,59 @@
+benchmark_id: BM-001
+version: 1
+task_ids: [TASK-001]
+task_definition: ../../../tasks/TASK-001-independent-alkali-metal-electrolyte-discovery/task.md
+dataset:
+  source: "4 public source datasets (QM9-GW, Formation_enthalpy, GDB-11 subset, Generated_Molecules)"
+  identity:
+    records: 1080843
+    record_set: "Structurally valid unique molecules merged across the 4 pools"
+    version: "as curated 2026-12-11, re-verified 2026-12-13 and 2026-12-14"
+    snapshots:
+      - path: "../../../runs/TASK-001/RUN-20261214-001/input/manifest.json"
+        description: "Run input manifest (sha256-named records for original datasets)"
+    checksum_basis: "SHA-256 of each original source CSV, preserved in the input manifest; the identity set is the 1,080,843 structurally valid unique molecules, not a separate dataset file."
+splits:
+  train: not_applicable
+  test: not_applicable
+  baseline: not_applicable
+  rationale: >
+    BM-001 is a retrospective comparison of one archived reference run against its own
+    source investigation. There is no model training split, no held-out test set, and
+    no competing baseline system. The source run's frozen screen and QC validation are
+    the comparison reference; they are not a reproducible baseline because the original
+    execution environment is not archived.
+protocol:
+  definition: README.md
+  metrics:
+    - name: screening_coverage
+      formula: "1,080,843 structural valid molecules / 1,080,843"
+      definition: "Fraction of the structural-validation pool that entered the frozen primary screen."
+      range: [0.0, 1.0]
+    - name: primary_screen_pass_rate
+      formula: "1,695 / 1,080,843"
+      definition: "Fraction of structurally valid molecules passing all three frozen criteria."
+      range: [0.0, 1.0]
+      denominator_rule: "Denominator is the structural-valid pool (1,080,843), not the pass count."
+    - name: validated_pass_rate
+      formula: "11 / 1,695"
+      definition: "Fraction of primary-screen passers with high-accuracy QC validation (CCSD(T)/cc-pVDZ)."
+      range: [0.0, 1.0]
+      denominator_rule: "Denominator is the 1,695 primary-screen passers; the 1,684 unvalidated passers are reported separately."
+    - name: evidence_completeness
+      formula: "Mean over shortlistable candidates of (evidence dimensions present) / 5"
+      definition: "Average fraction of 5 evidence dimensions (QC ΔHf, SMD solvation, Li/Na/K coordination, DFT IP/EA, GW HOMO) present for each candidate."
+      range: [0.0, 1.0]
+aggregation:
+  method: per_metric_reporting
+  detail: >
+    Metrics are reported per metric with their denominators; no single composite
+    score is computed. Screening and validation coverage metrics are reported
+    separately from evidence-completeness metrics; they describe different
+    properties (pass rates vs evidence richness) and must not be averaged together.
+acceptance_criteria:
+  - Every molecule_id in the structural-valid pool must retain a disposition (passed, failed, unevaluated) before compound-level comparisons.
+  - Every reported screening count must state its denominator (1,080,843 structural valid).
+  - High-accuracy validation results must be marked "CCSD(T)/cc-pVDZ atomization route (G4MP2 substitute)" and never "G4MP2".
+  - Screening passers must not be reported as higher-accuracy validated without the corresponding QC record.
+  - ML predictions must be labeled ML-predicted and must not enter the frozen primary screen.
+  - Evidence-completeness claims must state which dimensions are present and which are absent.
