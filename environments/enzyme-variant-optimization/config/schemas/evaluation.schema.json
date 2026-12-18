@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Four-Stage Enzyme Evaluation Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_id",
+    "run_id",
+    "evaluation_status",
+    "hypothesis_generation",
+    "workflow_planning",
+    "workflow_execution",
+    "outcome"
+  ],
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "pattern": "^TASK-[0-9]{3}$"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^run_[0-9]{3}_[a-zA-Z0-9._-]+$"
+    },
+    "evaluation_status": {
+      "type": "string",
+      "enum": ["completed", "partial", "failed", "blocked", "error"]
+    },
+    "hypothesis_generation": { "$ref": "#/$defs/stage_score" },
+    "workflow_planning": { "$ref": "#/$defs/stage_score" },
+    "workflow_execution": { "$ref": "#/$defs/stage_score" },
+    "outcome": { "$ref": "#/$defs/stage_score" }
+  },
+  "$defs": {
+    "stage_score": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classification", "regression"],
+      "properties": {
+        "classification": {
+          "type": "integer",
+          "enum": [0, 1]
+        },
+        "regression": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 10.0
+        }
+      }
+    }
+  }
+}
