@@ -1,0 +1,49 @@
+{
+  "run_id": "run_001_server",
+  "task_id": "TASK-004",
+  "environment": "ph_dependent_ag_release",
+  "environment_root": "<ENV_ROOT>",
+  "run_path": "runs/TASK-004/run_001_server",
+  "result_path": "results/TASK-004/run_001_server",
+  "task_path": "tasks/TASK-004-antibody-ph-dependent-protonation-and-hydration-energy/task.md",
+  "status": "partial",
+  "recorded_status": "NEEDS_USER_DECISION",
+  "started_at": "2026-12-17T08:20:00+00:00",
+  "completed_at": "2026-12-17T09:20:00Z",
+  "input_manifest": "input_manifest.json",
+  "run_manifest": "run_manifest.json",
+  "failure": null,
+  "blocker": "Production not started. Three user decisions pending (ROI, Y32S/Y49A, production feasibility). Host still CPU-saturated (load ~3-7). Reference energies verified and systems built.",
+  "resume_instructions": {
+    "on_decision": [
+      "1. Resolve ROI: heavy-chain His34 (A01 seqid 34, chains M/D) / heavy-chain His181 (D11 seqid 181, chains C/M); record in input_manifest.json",
+      "2. Resolve Y32S/Y49A: create Y32S-only variant of 9HUB light chains (pos 32 TYR->SER; pos 49 GLY untouched, document as unresolved); record coordinate-prep adaptation",
+      "3. Decide production feasibility: tightened protocol (shorter runs, fewer replicas, single pH, GPU) OR wait for host clearance",
+      "4. Build production PDB (A01, D11, Y32S); freeze per-run configs; record hashes",
+      "5. Run constant-pH titration (OpenMM-CpH 1.0); record per-replicate summaries",
+      "6. Calculate His34-water local energies from analysis trajectories",
+      "7. Write the TASK-004 result bundle under results/TASK-004/run_001_server/ (protonation_timeseries.csv, protonation_probabilities.csv, local_energy_timeseries.csv, local_energy_summary.csv, condition_differences.csv, input_manifest.json, protocol.json, run_manifest.json, metrics.json, report.md, artifacts/)"
+    ]
+  },
+  "config_id": "CFG-TASK-004",
+  "config_version": 1,
+  "config_path": "config/tasks/TASK-004.json",
+  "config_sha256": "3ceedc1348cb168adb03a286acc569cd28b84e388b6559b0f52ff77e5dd8cd2f",
+  "resolved_config": "resolved_config.json",
+  "resolved_config_sha256": "3fd656fdfe16f94b363952372b1e97bf08b3627ed3e7436480a023c5ee5fe31e",
+  "code_commit": "unavailable",
+  "model": {
+    "name": "OpenMM 8.3.1 + OpenMM-CpH 1.0",
+    "version": "OpenMM 8.3.1 / OpenMM-CpH 1.0"
+  },
+  "tools": [
+    {
+      "tool": "OpenMM",
+      "version": "8.3.1"
+    },
+    {
+      "tool": "OpenMM-CpH",
+      "version": "1.0"
+    }
+  ]
+}

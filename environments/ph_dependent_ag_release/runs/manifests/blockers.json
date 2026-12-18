@@ -1,0 +1,54 @@
+{
+  "run_id": "run_001_server",
+  "blocked_at": "2026-12-17T08:30:00+00:00",
+  "blockers": [
+    {
+      "id": "B1",
+      "category": "identity_map_contradiction",
+      "severity": "critical",
+      "detail": "Staged map claimed light-chain His34 in 9HUO; CIF verification shows His34 is in heavy chains M/D (prot pos 34, seqid 34, context Q31-I33-V34-H34-W35-Y36). Light chains I/C contain no histidine. 9HUB His181 is in heavy chains C/M (prot pos 37, seqid 181); light chain I/B contains no histidine. ROI His cannot be mapped as stated.",
+      "requires": "User decision: use heavy-chain His as the ROI (9HUO heavy His34; 9HUB heavy His181/pos 37) or declare the ROI unresolved."
+    },
+    {
+      "id": "B2",
+      "category": "substitution_gate_failure",
+      "severity": "critical",
+      "detail": "D11 light-chain position 49 is GLY in both chains I and B. The task gate (check residues 32 and 49 are tyrosines before creating the variant) fails for position 49. Y32S is valid; Y49A cannot be created honestly.",
+      "requires": "User decision: create Y32S-only variant, or declare variant unresolved."
+    },
+    {
+      "id": "B3",
+      "category": "engine_missing",
+      "severity": "critical",
+      "detail": "The previously verified CpHMD engine (gromacs_cph_install, phbuilder_source, activate_cph.sh) is absent from src/TASK-001/run_001_final/tooling/ \u2014 only analysis/ exists. No constant-pH binary, phbuilder 1.3, or activation script exists on disk anywhere on this host. gmx --version reports standard 2025.2/2025.3 builds with 'GPU support: disabled' (Ubuntu). Fixed-charge gmx exists but cannot do constant-pH sampling.",
+      "requires": "User decision: rebuild CpHMD from source (gromacs 2021-beta1-dev + phbuilder 1.3) or authorize an alternate constant-pH implementation. Standard gmx 2025.2/2025.3 has no CpHMD support."
+    },
+    {
+      "id": "B4",
+      "category": "resource_gate",
+      "severity": "moderate",
+      "detail": "Host is CPU-saturated: load ~6-12, load from sander (AMBER MD) processes and science workers. GPU idle (0%, 201 MiB / 12 GB). Disk 68 GB free of 466 GB (85% used). The prior session's TASK-001 storage estimate was that 100 ns x 3 systems x 2 pHs x 3 replicas with standard recording would exceed disk.",
+      "requires": "Wait for host to clear or explicit user authorization to proceed with a tightened recording cadence."
+    }
+  ],
+  "what_is_done_and_verified": [
+    "9HUO and 9HUB CIFs parsed with gemmi 0.7.5: chains, entities, subchains, lengths, seqids, His positions, pos-32/49 residues all recorded",
+    "SHA-256 hashes of both CIFs frozen",
+    "Identity map frozen to manifests/identity_map.json with all staged-map discrepancies enumerated",
+    "Input manifest frozen to manifests/input_manifest.json with honest unresolved flags",
+    "PDB conversion via gemmi: A01/D11 systems with OXT on terminal residues + kabsch-completed missing sidechain atoms in terminal GLN/SER/HIS/ILE/ASP/ALA residues; both systems build with addHydrogens and createSystem",
+    "HID reference energy verified (20k iterations): [0.0, -101.174 kJ/mol]; HIE: [0.0, -89.812 kJ/mol] at 300 K (logs/build_reference_energies.log)",
+    "ROI His indices (9HUO heavy chains M/D): 235 (chain M, seqid 34), 298 (chain M, seqid 97), 552 (chain D, seqid 34), 615 (chain D, seqid 97) - 4 residues",
+    "ROI His indices (9HUB heavy chains C/M): 36 (chain C, seqid 181), 100 (chain C, seqid 245), 435 (chain M, seqid 181), 499 (chain M, seqid 245) - 4 residues",
+    "D11 Y32S/Y49A gate failure verified: pos 32 = TYR in both light chains (I seqid 32, B seqid 32); pos 49 = GLY in both light chains (I seqid 49, B seqid 49)",
+    "ConstantPH object builds for heavy-chain His34 (A01): 4 His residues, 2 states each (HIP/HID)"
+  ],
+  "what_is_not_done": [
+    "No CpHMD pilot or production run \u2014 engine absent; no system prepared; no trajectory generated",
+    "No protonation probabilities, no energies, no report \u2014 these require the engine and the ROI decision",
+    "No Y32S/Y49A coordinate prepared \u2014 Y49A cannot be created honestly; Y32S exists only as a recorded intent",
+    "Y32S/Y49A coordinate variant NOT created (Y49A impossible - pos 49 is GLY); only Y32S is valid",
+    "No CpHMD pilot run yet: constPH initial construction OK; production not started; host load ~5-7 (CPU saturated)"
+  ],
+  "honest_status": "PARTIAL - inputs+systems+ref-energies+ROI-indices verified and canonical 20k-iteration HID/HIE values logged; Y32S coordinate variant not created; production run not started; host still busy (load ~3.5-6)"
+}

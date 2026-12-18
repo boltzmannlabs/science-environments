@@ -1,0 +1,83 @@
+{
+  "task_id": "TASK-003",
+  "run_id": "run_001",
+  "recorded_at_utc": "2026-12-17T07:30:00+00:00",
+  "execution_status": "INCOMPLETE \u2014 model built, system prepared, CpH engine missing",
+  "implementations": {
+    "starting_model": "Boltz-2 2.2.1 (--no_kernels), seed=42, RTX 3060",
+    "preparation_tools": "pdb2gmx (CHARMM36-mar2019-cphmd forcefield), editconf (cubic box), solvate (TIP3P), genion skipped \u2014 manual ion insertion",
+    "minimization_npt": "gmx_d mdrun npt.mdp (13000 steps), completed",
+    "cpHMD_engine": "NOT AVAILABLE \u2014 no lambda-dynamics GROMACS in environment",
+    "analysis_tools": "MDAnalysis 2.10.0 (Python)"
+  },
+  "frozen_inputs_hashes": {
+    "TPL0197_01_C08.fasta": "fa1c16f1fa6fa1b320750394d876dab9741286f3957709effeb13ede868f7c9e",
+    "clean_HL.pdb": "a6400210aa4478943a8f8e8c43d6cee94f04b991a5f3ac8845dae5af49e645cd",
+    "4NYL.pdb": "a27ed24702aaefdd5dcadfcaf4a39e07649d406fc00843cc56967ad51a3abc96"
+  },
+  "artifacts": {
+    "model_pdb": {
+      "sha256": "1a1105821d61b75328a4b75564016c9bd4eec907abdee51d25e3521de235b778",
+      "size_bytes": 153737
+    },
+    "C08_final_withions.gro": {
+      "sha256": "6a2de24d3d7e70435394df6620661ea8419cea5dba5bd0e3ecf1240774540770",
+      "size_bytes": 302679
+    },
+    "topol_final.top": {
+      "sha256": "475f00ad4884001120117e01e4d469e8fd735f83d3936e1ae808fb6eb57a93bb",
+      "size_bytes": 1017985
+    },
+    "npt.mdp": {
+      "sha256": "8958cd611f83272240b3895595aa200ad93c5bc7ddad7bd6d19edd70df12338f",
+      "size_bytes": 725
+    },
+    "npt.tpr": {
+      "sha256": "9d6b3881f41fbd2fb8f95ca9277a99b66657b0ec83bdfd34833ce201e3a6ca29",
+      "size_bytes": 1568372
+    },
+    "npt.gro": {
+      "sha256": "481d5b9a0e632e9b81f0bca84566a9b1a82742a5150174950557db1ff90709fb",
+      "size_bytes": 453729
+    },
+    "npt.edr": {
+      "sha256": "afbdb3f6846ff2d5211ddc7ed35fc7e91e0ed02111657745cd36e7bf049b5f87",
+      "size_bytes": 17576
+    },
+    "npt.trr": {
+      "sha256": "64f5545a41cff7af4197a759094c53b2a8d05098033962d15800e7dadbe85201",
+      "size_bytes": 6629896
+    },
+    "npt.log": {
+      "sha256": "39fd74fdb9f3cfc73ea547623fd34e813fa3b37d7f29f0f6370474be3a0a045d",
+      "size_bytes": 34876
+    },
+    "index.ndx": {
+      "sha256": "b1e411c34f8a2c687508307260a7bcd25b0b70c345ec1b35bb4984d0ede1c1bc",
+      "size_bytes": 65814
+    },
+    "cph_lambda.mdp": {
+      "sha256": "31c516dbc2fd0ecd14b45293b9195fda71609bb6e6210e0d804ab3ecb5e051ef",
+      "size_bytes": 4363
+    },
+    "input_fasta": {
+      "sha256": "fa1c16f1fa6fa1b320750394d876dab9741286f3957709effeb13ede868f7c9e",
+      "size_bytes": 280
+    }
+  },
+  "executed": [
+    "C08 model build (Boltz-2)",
+    "pdb2gmx (CHARMM36-mar2019-cphmd forcefield, tip3p water)",
+    "solvate 960 SOL (box 7.90846 nm)",
+    "Manual ion insertion (75 Na + 75 Cl) to fix insert-molecules resname corruption",
+    "em.mdp minimization",
+    "npt.mdp NPT equilibration (13000 steps, 26.0 ps, 1200 ns/day) \u2014 completed"
+  ],
+  "not_run": [
+    "CpHMD 100 ns per pH (7.4, 5.5, 5.0 sensitivity) \u2014 NO lambda-dynamics engine",
+    "Metadynamics 500 ns per pH",
+    "Clustering and unbiased 100 ns per representative",
+    "Contact-frequency/H-bond occupancy calculation"
+  ],
+  "reason_for_stop": "No lambda-dynamics-capable GROMACS binary is available in this environment. Both gmx_d binaries (/usr/bin/gmx_d 2025.2, <HOME>/gromacs-2026.4/install-double-dacg/bin/gmx_d 2026.4) contain zero lambda-dynamics strings. TASK-001's CpH engine is no longer on disk. Starting structure is an adaptation (Boltz-2 prediction); HC pair identity unresolved."
+}

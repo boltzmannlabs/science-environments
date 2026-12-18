@@ -15,7 +15,7 @@ ph_dependent_ag_release/
 │   ├── reference_data/
 │   └── evaluation/<task-id>/comparisons/<run-id>/
 ├── config/
-│   └── tasks/<task-id>.json
+│   └── tasks/<task-id>/<run-id>.json|<run-id>/
 ├── results/<task-id>/<run-id>/
 │   ├── REPORT.md
 │   ├── provenance.json
@@ -23,12 +23,10 @@ ph_dependent_ag_release/
 │   └── artifacts/
 ├── runs/<task-id>/<run-id>/
 │   ├── run.json
-│   ├── resolved_config.json
 │   ├── input_manifest.json
-│   ├── code/
 │   └── inputs/{raw,processed}/
 ├── scripts/
-├── src/
+├── src/<task-id>/<run-id>/
 ├── tasks/
 │   ├── TASK-001-antibody-ph-dependent-conformational-landscape/
 │   ├── TASK-002-cd3-antibody-ph-dependent-conformational-clusters/

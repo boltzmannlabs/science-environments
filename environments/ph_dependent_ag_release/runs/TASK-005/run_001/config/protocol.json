@@ -1,0 +1,77 @@
+{
+  "task_id": "TASK-005",
+  "run_id": "run_001",
+  "environment": "ph_dependent_ag_release",
+  "environment_root": "<ENV_ROOT>",
+  "frozen_at": "2026-12-08T14:00:00+00:00",
+  "status": "FROZEN_BEFORE_PRODUCTION",
+  "note": "Frozen configuration prepared before production. No numerical outcome influenced any field below. Production is blocked on the designated input package (see inputs_missing_in_protocol.json).",
+  "target": {
+    "antibody": "A05 / TPL0552_01_A05, verified paired variable-domain sequences, intended simulated construct",
+    "antigen": "Myotoxin II, verified sequence and structure as supplied in the complex input",
+    "region_of_interest": "Light-chain His91 in the third recognition loop, explicit numbering and atom-selection map to be recorded from the input package",
+    "primary_complex_conditions_pH": [7.5, 5.5],
+    "protonation_preparation_conditions_pH": [7.5, 5.0],
+    "ph5_point5_representation": "UNRESOLVED: preparation at pH 5.0 does not simulate pH 5.5. Protocol requires either a documented mapping or a separately labeled pH 5.5 titration branch before claiming condition equivalence."
+  },
+  "physical_model": {
+    "protein_force_field": "ff14SB (amber99sb-ildn family via GROMACS force field; exact ff mapping recorded at production time)",
+    "titration_parameters": "compatible constant-pH titration formulation; candidate: custom constant-pH GROMACS build retained from TASK-001 tooling (src/TASK-001/run_001_final/tooling/gromacs_cph_install, GROMACS 2021-beta1-dev with cphmd) or equivalent verified implementation; to be validated before production",
+    "water_model": "TIP3P explicit solvent",
+    "minimum_protein_box_clearance_angstrom": 12.0,
+    "temperature_K": 300,
+    "pressure": "1 bar",
+    "timestep_fs": 2.0,
+    "constraints": "bonds to hydrogen constrained (LINCS/SETTLE family)"
+  },
+  "sampling_budget": {
+    "titration_replicates_per_preparation_condition": 3,
+    "titration_length_ns_each": 100,
+    "production_replicates_per_primary_pH": 3,
+    "production_length_ns_each": 1000,
+    "ph5_sensitivity": "pH 5.0 kept as a separate optional sensitivity condition, never pooled as an acidic replicate of pH 5.5",
+    "seeds": "to be recorded per replicate at production; deterministic seed policy frozen before first production launch"
+  },
+  "primary_metric": {
+    "name": "light-chain His91 residue-water interaction energy",
+    "type": "local nonbonded interaction energy, NOT binding free energy",
+    "units": "kcal/mol",
+    "components": ["electrostatic (Coulomb)", "van der Waals (Lennard-Jones)", "total"],
+    "selection_to_freeze_at_production": {
+      "histidine_atom_set": "to be frozen from input package numbering (default declared: full imidazole + CB side-chain atoms of light-chain His91; alternative whole-residue option recorded as unresolved unless input package specifies)",
+      "solvent_selection": "to be frozen at production (default declared: all water oxygen/hydrogen within 6 A of any selected histidine heavy atom; solvent entry/exit handling recorded per frame)",
+      "cutoffs_long_range": "to be frozen with the production mdp (PME electrostatics, LJ cutoff consistent with force field)"
+    },
+    "uncertainty_estimator": "mean over frames per replicate; across-replicate SD plus correlation-aware block averaging (block length declared at production); trajectory frames are not independent samples"
+  },
+  "secondary_metric": {
+    "name": "complex conformational cluster count",
+    "type": "method-dependent diagnostic",
+    "comparability": "COMPARABILITY_UNRESOLVED unless an independently verified matching clustering specification is supplied; in that case report the matched-definition count, otherwise report the executed alternative with its own frozen definition",
+    "to_freeze_at_production": {
+      "alignment_selection": "declared protein atoms for whole-complex alignment",
+      "feature_atoms": "to be declared (candidate: light-chain recognition loop heavy atoms)",
+      "distance_metric": "RMSD after alignment",
+      "algorithm": "hierarchical average linkage (candidate frozen default; any supplied specification overrides)",
+      "threshold_angstrom": "candidate 1.2 A (matching TASK-002 precedent) but NOT adopted as truth without the supplied specification",
+      "frame_stride": "to be declared at production",
+      "replica_combination": "per-replicate counts plus combined-scope count under matched frame counts",
+      "occupancy_rule": "cluster occupancy reported per frame assignment; representative = medoid of cluster"
+    }
+  },
+  "execution_constraints": {
+    "resource_policy": "monitor CPU, GPU and VRAM; pause compute-heavy stages when resources are busy and resume when free (user directive 2026-12-08)",
+    "implementation_policy": "open-source or eligible academic/noncommercial implementations only; verify required capabilities before production; record actual versions",
+    "scope_constraints": [
+      "fixed A05 antibody and verified cognate antigen; no new sequences, substitutions, toxicity variants or design candidates",
+      "antibody fragment boundaries, chain pairing, disulfides, antigen assembly and terminal treatment consistent across conditions",
+      "preserve input sequences and coordinates; record all preparation changes as adaptations",
+      "no expected-outcome-driven selection of starting model, threshold, trajectory subset or favorable result",
+      "keep independent evaluator material outside the execution context until outputs frozen"
+    ]
+  },
+  "endpoint_status_policy": {
+    "if_inputs_supplied": "execute stages 1-8 of task.md and freeze all outputs",
+    "if_inputs_absent": "report NEEDS_INPUT for sequence/structure-dependent endpoints; INCOMPLETE overall because mandatory calculations remain unexecuted"
+  }
+}

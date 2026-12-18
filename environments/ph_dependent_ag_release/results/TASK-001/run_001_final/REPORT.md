@@ -32,7 +32,7 @@ The additional-storage input dialog timed out without an answer. No source artif
 Native startup, integrity and storage evidence: runs/TASK-001/run_001_final/resume_audit_20261203/
 Accepted-NPT checkpoint tests: runs/TASK-001/run_001_final/restart_validation_20261203/
 Original failed-test source rechecks: runs/TASK-001/run_001_final/restart_validation_live_20261203/
-Detailed continuation record: config/tasks/TASK-001/run_001_final/continuation_20261203.json
+Detailed continuation record: config/tasks/TASK-001.json
 New scripts: runs/TASK-001/run_001_final/analysis/local_*.py
 Pre-continuation metadata: runs/TASK-001/run_001_final/logs/pre_resume_audit_20261203/
 
