@@ -1,0 +1,49 @@
+GSE193336 — paired LPS response in human monocyte-derived macrophages
+
+Source and evidence: GEO accession https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE193336 ; GEO series matrix and the sole series supplementary expression CSV are preserved in this directory. Annotation: Ensembl GRCh38 release 96 GTF, https://ftp.ensembl.org/pub/release-96/gtf/homo_sapiens/Homo_sapiens.GRCh38.96.gtf.gz . Gene sets: MSigDB Hallmark 2025.1.Hs, https://data.broadinstitute.org/gsea-msigdb/msigdb/release/2025.1.Hs/h.all.v2025.1.Hs.symbols.gmt . No published differential-expression results or other expression datasets were used.
+
+Sample identities: GEO GSM5792562 through GSM5792569 match matrix columns donor 1_unstim, donor 1_LPS, donor 2_unstim, donor 2_LPS, donor 3_unstim, donor 3_LPS, donor 4_unstim, donor 4_LPS in that order. Four donors, exactly one sample per treatment per donor; eight retained, none excluded. GEO states 50 ng/mL LPS for 24 h. GSM accession and treatment characteristics were cross-checked against titles and CSV column names. See sample_metadata_used.csv.
+
+Data audit: 58,825 unique Ensembl gene IDs; 66,295/470,600 cells are fractional; 24,295 genes are all zero. GEO calls the table raw gene-level counts from Ensembl R96, but fractional entries indicate non-integer assigned/estimated counts. We did not round to integer or fit a negative-binomial count likelihood. All 58,825 IDs have Ensembl release-96 gene_name annotation; zero unmapped. Annotation and MSigDB are reference gene definitions, not external expression data.
+
+Preprocessing: estimate library-size factors using median-of-ratios from genes nonzero in every sample, rescaled to geometric mean one; do not alter supplied file. Keep genes with >=10 normalized counts in >=4 of 8 samples: 16,427 tested, 42,398 removed from testing. For analysis use log2(normalized estimated count + 0.5). Changes near the detection limit can be sensitive to this pseudocount. Donor-matched mean log2 differences are LPS minus unstimulated (positive means LPS higher).
+
+Inference: paired difference linear model equivalent to ~ donor_id + treatment, with 3 residual df. Across-gene inverse-chi-square empirical Bayes variance prior has estimated prior df 1.946; two-sided moderated t test and BH adjustment across all 16,427 tested genes. Significance is BH adjusted p<0.05, with no fold-change threshold. This approximate log-scale model is preferred over rounding fractional counts for DESeq2; it does not model read-level quantification uncertainty or mean-variance weights. Comparator drops the donor term but otherwise keeps the identical filter, normalization, log transformation, variance moderation, and BH cutoff.
+
+Differential expression: 7,023 significant (3,334 higher, 3,689 lower with LPS); no predetermined count imposed. Strongly induced include CXCL13, TNIP3, CCL19, ACOD1 and IL1B. Large effects on genes with low baseline abundance should be interpreted cautiously. See deg_results.csv for all tested genes, estimated log2 differences, p and BH p.
+
+PCA/QC: top 2,000 variable filtered genes using centered log2(normalized count +0.5), without donor removal; PC1 64.9% and PC2 15.6% explained variance. All four LPS PC1 coordinates are positive and all four unstimulated PC1 coordinates negative. PC2 shows donor-related heterogeneity. Pairing matters statistically: 7,023 significant paired versus 6,058 under the same unpaired model; the sample-wise PCA alone does not test effects. Sample correlation plot is descriptive.
+
+Gene-set analysis: test all 50 MSigDB Hallmark sets overlapping at least five of the uniquely mapped tested symbols, using competitive two-sided Mann–Whitney U on donor-paired moderated t ranks versus other tested symbols; collapse duplicate symbols to the largest absolute t. The nes field is signed rank-biserial effect (2U/(n_set*n_other)-1), NOT classical GSEA NES. Apply BH over the 50 sets. Gene-set memberships derive from reference definitions, not expression data. Selected outcomes:
+  HALLMARK_INTERFERON_GAMMA_RESPONSE: signed rank effect +0.733, BH p=3.88e-65; enriched rank shift.
+  HALLMARK_INFLAMMATORY_RESPONSE: signed rank effect +0.596, BH p=3.02e-41; enriched rank shift.
+  HALLMARK_TNFA_SIGNALING_VIA_NFKB: signed rank effect +0.541, BH p=9.02e-37; enriched rank shift.
+  HALLMARK_OXIDATIVE_PHOSPHORYLATION: signed rank effect -0.474, BH p=1.14e-29; depleted rank shift.
+  HALLMARK_FATTY_ACID_METABOLISM: signed rank effect -0.240, BH p=7.36e-06; depleted rank shift.
+  HALLMARK_HYPOXIA: signed rank effect +0.237, BH p=2.78e-07; enriched rank shift.
+  HALLMARK_GLYCOLYSIS: signed rank effect +0.008, BH p=0.877; enriched rank shift.
+A negative metabolic rank shift implies relatively lower transcript ranks, not measured metabolic flux. Hallmark glycolysis is not detectably rank-shifted under this method.
+
+Target-gene mRNA outcomes (all eight Ensembl IDs present and tested; log2 LPS/unstimulated; BH p):
+  HIF1A (ENSG00000100644): +2.186; q=0.01649; significant up.
+  SLC2A3 (ENSG00000059804): +1.343; q=0.1244; no significant change detected.
+  SLC2A6 (ENSG00000160326): +5.561; q=0.001544; significant up.
+  ACOD1 (ENSG00000102794): +10.005; q=0.002093; significant up.
+  NCF1 (ENSG00000158517): +5.990; q=0.001878; significant up.
+  NCF2 (ENSG00000116701): -0.554; q=0.1151; no significant change detected.
+  NCF4 (ENSG00000100365): +0.477; q=0.04864; significant up.
+  SIRT1 (ENSG00000096717): +0.509; q=0.04144; significant up.
+SIRT1 mRNA is modestly higher with LPS under this model; this does not imply any change in SIRT1 protein abundance or enzymatic activity. SLC2A3 and NCF2 have nonzero point estimates but no significant change detected; do not equate these with proof of no change. If a target had been filtered or absent, numeric entries would be blank; none was.
+
+Interpretation and limitations:
+  - Only four independent donors; residual degrees of freedom are three before moderation and population inference is uncertain.
+  - The GEO-named raw count matrix contains fractional counts; source read-assignment/estimation details cannot be fully reconstructed, so a count negative-binomial model was not imposed.
+  - Log-pseudocount fold changes and log-normal moderated t approximation depend on normalization and low-count filtering; no gene-specific observational weights or quantification uncertainty available.
+  - Hallmark competitive rank-sum does not model gene-gene correlation or provide classical GSEA normalized enrichment scores; gene-set p-values may be optimistic.
+  - PCA is descriptive and not proof of statistical separation.
+  - One LPS concentration and 24-hour timepoint; mRNA does not establish protein activity, metabolic flux, or causality.
+  - Gene symbols mapped from Ensembl release 96, while Hallmark membership uses 2025.1.Hs symbols; naming updates may reduce overlap.
+  - Biological inference is restricted to macrophages from these four donors at this specific stimulation dose/time. The test does not prove pathways are activated or repressed at the protein level.
+  - Gene-set rank-sum p-values can be anticonservative when within-set genes are correlated; treat the effect direction and consistency as exploratory.
+
+Files: deg_results.csv, sample_metadata_used.csv, pca_coordinates.csv, gsea_pathways.csv, target_gene_results.csv, summary.json, qc_pca_plot.png, sample_correlation.png, volcano_plot.png, analyze.py and run_log.txt. Inputs and gene-set/annotation references retained for reproducibility.
