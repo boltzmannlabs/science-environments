@@ -47,7 +47,7 @@ Activation free energy: **not available** — analysis (50-replicate MBAR + boot
 ## Generated artifacts
 | Artifact | Role | Tool |
 | --- | --- | --- |
-| `art001_sander_20261203T110858Z_105711Z_ke07_original-design-asset-ts-like-lg1.pdb` | published design asset, TS-like LG1 | sander |
+| `art001_sander_20261203T110858Z_105711z_ke07_original-design-asset-ts-like-lg1.pdb` | published design asset, TS-like LG1 | sander |
 
 The 4 machine-specific artifacts (approved plan, launch authorization, preproduction review receipt, tools inventory) are recorded under `inputs/processed/` in the untracked local runtime copy and are NOT committed to the tracked mirror because they contain absolute `/home/` paths. In the tracked mirror, these inputs appear under `unavailable_original_inputs` in `input_manifest.json`.
 
