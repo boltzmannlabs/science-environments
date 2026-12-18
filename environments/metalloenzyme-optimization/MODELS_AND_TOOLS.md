@@ -1,15 +1,16 @@
 # Models and tools
 
-Verified tool and model inventory recorded from `TASK-001` (`run_001_balac_screen_qmmm_20261201_093751_5f2f73` / SCI session `20261201_093751_5f2f73`). Unreturned checkpoint identifiers are explicitly noted as `not returned` rather than invented.
+Model and tool inventory across the five tasks. Verified identifiers are recorded per-task; unreturned checkpoints are noted as `not returned` rather than invented. Task-specific methods are recorded in the task folders.
 
-| Tool / Model | Role | Verified version / identifier | Provider / source | Observed execution & limitations |
+| Tool / Model | Role | Verified | Provider / source | Notes |
 | --- | --- | --- | --- | --- |
-| Boltzmann `Protein_Structure_Prediction` | Monomer structure prediction (`baLAC` WT × 3 + 4 variants) | AlphaFold-family (exact checkpoint not returned; job `6b0e98661353028215fe0e59`) | Boltzmann MCP | Produced 7 structures; copper atoms placed geometrically using `1GSK`/`1UVW`/`3ZDW` references. |
-| Boltzmann `Enzymes` (`TemBERTureTm`, `enzyme_solubility`) | Thermal stability (`Tm`) and binary solubility screening | `TemBERTureTm.mean3.3c17a7a2.encoder6c5c8a55.v1` (job `6b0ea0201353028215fe15f2`) | Boltzmann MCP | 3-model ensemble mean + SD returned; `enzyme_solubility` returned binary `1` for all sequences. |
-| Boltzmann `CatPred` / `KcatNet` / `Kinetic Kcat` | Condition-unspecified ABTS turnover prediction | Jobs `6b0f0d61f6e78e99d5a00a3d` (`CatPred`), `6b0ea0281505444128c1f405` (`KcatNet`) | Boltzmann MCP | Predictors do not condition on pH 5.0, 80 °C, O2, or Cu oxidation state. |
-| Boltzmann `NetSolP` | Sequence solubility scoring | Job `6b0f0d64f6e78e99d5a00a48` | Boltzmann MCP | Scored WT (`0.5395`) and all 4 variants (`0.5392–0.5603`). |
-| `ThermoMPNN` | Structure-based folding `ΔΔG` prediction | Version not returned; evaluated on WT rep2 & rep3 (`2/3` returned) | Hosted / local | Flagged destabilizing direction for `S224T`, `T257S`, `Q370N` and stabilizing `-0.4792 kcal/mol` for `L378I`. |
-| `MolProbity` | Structural geometry and clash audit | Hosted service (7 normalized models audited) | Hosted | Audited all 7 predicted/normalized structures. |
-| `PROPKA` | Metal-free static pKa estimation at pH 5.0 | `PROPKA 3.5.1` | Local isolated env | Heavy-only metal-free calculations; does not establish holo copper-site pKa or 353.15 K states. |
-| `OpenMM` | Reference-bonded WT topology relaxation & 20 ps diagnostic MD | Local OpenMM (`baLAC_reference_bonded_RO_v1`) | Local GPU | Verified PBC-restraint bug fixed; WT still failed copper-site geometry gate (`0 ns` production MD). |
-| `PySCF` | Gas-phase & embedded DFT (`DF-UB3LYP/def2-SVP + D3BJ`) | Local GPU/CPU PySCF (RTX 3060 12 GB) | Local isolated env | Embedded T1 converged (`maxgrad = 0.000298`); embedded TNC plateaued at `maxgrad = 0.00247` across 51 evals / 19 attempts. |
+| Boltzmann `Protein_Structure_Prediction` | Monomer structure prediction (all tasks) | AlphaFold-family (not returned; TASK-001 job `6b0e98661353028215fe0e59`; TASK-002 two batches `6b1802dfe3ec92d9de0fefd3`/`6b1a5e264f4a80ef1c5bd7e2`) | Boltzmann MCP | 7 structures for TASK-001; 75/75 for TASK-002. |
+| Boltzmann `Enzymes` (`enzyme_solubility`, `substrate_pred`, `function_prediction`, `pHPred`, `tmPred_enzymes`) | Property prediction (TASK-001, TASK-002) | TASK-001 jobs `6b0ea0201353028215fe15f2`; TASK-002 jobs `6b1ad472c302d1fc208290da`, `6b1ad570e3ec92d9de104bdd`, `6b1ad5cec302d1fc20829107`, `6b1ad639bb060b9fb9afba2e` | Boltzmann MCP | `tmPred` capped at 510 aa (TASK-002 only on 25 WP_078 constructs). |
+| Boltzmann `CatPred` / `KcatNet` / `Kinetic Kcat` | Turnover prediction (TASK-001) | Jobs `6b0f0d61f6e78e99d5a00a3d`, `6b0ea0281505444128c1f405` | Boltzmann MCP | Predictors do not condition on pH / temperature / O2. |
+| Boltzmann `NetSolP` | Solubility scoring (TASK-001) | Job `6b0f0d64f6e78e99d5a00a48` | Boltzmann MCP | WT `0.5395`; 4 variants `0.5392–0.5603`. |
+| `ThermoMPNN` / `Thermal_MPNN` (`ThermoMPNN_agent`) | Structure-based folding ΔΔG (TASK-001, TASK-003, TASK-004, TASK-005) | TASK-003 job `6b1805d7041873deb9fa4a37`; TASK-004 `6b2366b58ca12fe4cf9c58ee` (singles) + `6b2371268ca12fe4cf9c5b39` (epistatic); TASK-005 `6b180767bb060b9fb9af5e8f` | Boltzmann platform / Hosted | TASK-003/004 sign convention: negative ΔΔG = stabilizing; TASK-005: positive = destabilizing (conventional; upstream sign inversion noted). |
+| `MolProbity` | Structural audit (TASK-001) | Hosted service | Hosted | 7 normalized models audited. |
+| `PROPKA` 3.5.1 | Metal-free static pKa (TASK-001) | Local isolated env | Local | Metal-free heavy-heavy only; no holo state. |
+| `OpenMM` | Reference-bonded WT topology relaxation & 20 ps diagnostic MD (TASK-001) | Local OpenMM | Local GPU | Held PBC-restraint bug fixed; `0 ns` production MD. |
+| `PySCF` | Gas-phase & embedded DFT (`DF-UB3LYP/def2-SVP + D3BJ`) (TASK-001) | Local | Local GPU/CPU PySCF (RTX 3060 12 GB) | Embedded T1 converged (`maxgrad = 0.000298`); embedded TNC plateaued (`maxgrad = 0.00247`). |
+| AutoDock Vina 1.2.7 + meeko 0.8.0 | Ligand docking (TASK-003) | Local / `durga-gpu` env | Local | Box = Co-centered 22 Å; honest 35 Å receptors; Vina score not a binding free energy. |

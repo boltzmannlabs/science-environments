@@ -1,271 +1,155 @@
-# Metalloenzyme Optimization Environment
+# Metalloenzyme Optimization Environment — Specification
 
-## Mission
+**Environment ID:** `metalloenzyme_optimization`
 
-Optimize an existing metalloenzyme while preserving a chemically credible catalytic mechanism, parent-fold integrity, and an appropriate metal coordination sphere. Produce a ranked computational shortlist for experimental testing—not a claim of improved activity.
+This environment optimizes an existing metalloenzyme while preserving a chemically credible catalytic mechanism, the parent-fold integrity and an appropriate metal coordination sphere. Use this guide to take a metalloenzyme-optimization task from the supplied inputs to computational results. Every run is recorded in a `TASK-XXX/run_001_*` pair — a task definition, a run record, and a result bundle — and the sections below describe what each stage is responsible for.
 
-This environment is for optimization of an existing enzyme. De novo scaffold generation belongs in a separate environment.
+Model-first is the default. A small software/runtime probe is a capability check, not candidate-validation evidence. A production MD or QM calculation is part of an explicitly requested validation stage, not part of Phase I.
 
-## Agent operating rule
+## 1. Start with the actual question
 
-Work adaptively from the available evidence. A failed or unavailable calculation is a routing signal, not the end of the workflow.
+Before generating anything or starting a long calculation, record:
 
-When a method fails or is unavailable:
+- The target enzyme (species, sequence, length, metal, assembly, catalytic residues), its reference structure, and the reaction it catalyzes.
+- The intended objective: turnover, thermostability, folding ΔΔG, binding, or another parent-relative endpoint.
+- The editable positions, protected residues, and constraints (copper-coordinating ligands, second-shell chemistry, assembled-state integrity, substrate access).
+- The allowed design scope: fixed panel, single substitutions, doubles, or a defined design budget.
+- Which quantities are primary objectives and which are supporting checks.
+- Controls (the unchanged parent, and any supplied comparison controls), the compute/attempt budget and the completion rule.
 
-1. record what was attempted, the error, and affected candidates;
-2. decide whether the cause is chemical, structural, numerical, or infrastructural;
-3. retry with scientifically justified settings or a compatible implementation;
-4. use a suitable lower-cost method when it can answer the narrower question;
-5. return weak candidates to the relevant design stage;
-6. continue unaffected candidates and independent analyses;
-7. mark conclusions whose support remains incomplete.
+A fixed-panel task evaluates the complete panel it is given; it does not undergo a design-selection competition. Generate new sequences only when the task asks for design.
 
-Never invent structures, parameters, energies, provenance, or experimental outcomes. Use uncertainty labels and explain what evidence is missing.
+The general route:
 
-## Required inputs
+`verify inputs → prepare structure and metal state → generate candidates → predict structures and properties → validate copper-site fidelity and preservation constraints → rank and freeze → (optional) validation simulations → report`
 
-Provide as much of the following as is available:
+## 2. Candidate selection and budget
 
-- parent FASTA and/or PDB or mmCIF;
-- substrate and product SMILES with stereochemistry;
-- metal identity, expected oxidation state, and coordination geometry;
-- cofactors and catalytic waters;
-- known catalytic and metal-binding residues;
-- EC number or reaction description;
-- desired optimization objective and constraints;
-- assay conditions when known;
-- permitted mutation region and excluded residues;
-- available experimental, mechanistic, and structural references.
+Choose the scale of each stage from the task, candidate diversity, uncertainty and available compute. Record the selection rules and a finite compute/attempt budget before candidate evaluation.
 
-Missing inputs are investigated from authoritative sources or represented as explicit alternatives. Important uncertainties become branches to compare.
+| Stage | What advances | What is saved |
+| --- | --- | --- |
+| Initial generation | Unique, sequence-valid candidates within the declared budget. | Full sequences, parent relationship, edit traces, generation history. |
+| Structural check | Eligibility and structure prediction for each candidate. | Candidate structures, structure-confidence metrics and the validation logic applied. |
+| Property prediction | Folding ΔΔG, turnover, solubility or another defined endpoint, matched parent vs candidate. | Per-candidate values, units, uncertainty and raw prediction outputs. |
+| Preservation check | Copper-site fidelity, ligand retention, coordination geometry and assembly integrity. | Geometric audit results, ligand maps and exclusion reasons. |
+| Final ranking | Apply the declared eligibility, ΔΔG, preservation and diversity rules. | Frozen shortlist, selection rationale and explicit unresolved assumptions. |
+| Optional validation | Matched parent/control simulations or QM only when the task requests them. | Simulation/QM outputs, convergence checks and per-candidate outcomes. |
 
-## Persistent records
+Do not pad the shortlist with invalid candidates. Keep the eligible set and explain selection or exclusion decisions. Record pilot and production separately.
 
-Maintain these linked records throughout the run:
+## 3. Phase I — complete the modeling stages first
 
-- `task.md`: objective, parent enzyme, scientific question, and success definition;
-- `config.yaml`: methods, thresholds, resources, and mutation constraints;
-- `reaction.json`: mapped reaction, chemical states, mechanism candidates, and metal specification;
-- `structure_manifest.json`: source structure, preparation choices, identifier mappings, and modeled regions;
-- `run.json`: canonical run ID, campaign label, inputs, configuration, tool versions, and status;
-- `result.json`: candidate-level metrics, uncertainty, and final ranking;
-- `REPORT.md`: scientific interpretation, limitations, and experimental recommendations.
+These stages must be completed before any optional validation stage. Static geometry refinement is allowed; identify it as refinement. No production MD, enhanced-dynamics sampling or QM validation belongs here.
 
-Use repository-relative paths. Preserve original source artifacts separately from prepared inputs and generated outputs.
+**1. Define the run.** Fix the objective, molecular context (monomer, dimer, tetramer, or its pre-assembly state), protected positions, controls and budget. Record the protocol and metric definitions.
 
-## End-to-end workflow
+**2. Verify identities.** Check the sequence (accession, length, SHA-256), residue numbering, any mature-chain processing boundary, and the structure's chain/assembly identity. Preserve a complete sequence-to-coordinate map. Reject the run if identity is unresolved.
 
-### 1. Define the optimization problem
+**3. Prepare the structure and metal state.** Select the parent or candidate structure (experimental or predicted), reconstruct missing regions, and model the catalytic metal in its correct state (identity, oxidation state, coordination geometry). Record copper/zinc/cobalt/nickel identities, donor atoms, protonation states and parent-derived metal–ligand distance tolerances. Distinguish deposited coordinates from rebuilt or predicted models and log every modeled segment.
 
-- Identify the parent enzyme and establish a reproducible wild-type baseline.
-- Define the primary objective: catalytic efficiency, selectivity, binding, stability, expression, pH behavior, or coordination robustness.
-- Define secondary objectives and constraints.
-- Specify residues that are fixed, mutable, or protected.
-- Choose comparison conditions shared by parent and variants.
+**4. Prepare the parent.** Build the metallated parent model and verify it against the task's preservation criteria (ligand retention, coordination geometry, parent-like distances). This is the reference for every candidate.
 
-Output: task definition, baseline plan, mutation policy, and measurable objectives.
+**5. Generate candidates.** Restrict primary screening to single substitutions at non-catalytic, structurally credible positions unless the task declares otherwise. Preserve first-shell metal ligands, catalytic-pocket residues, conserved motif residues and the required assembly interface. Reject loss of ligands, disrupted assembly or unresolved clashes.
 
-### 2. Normalize reaction and metal chemistry
+**6. Apply sequence checks.** Dedup sequences, reject invalid edits, check motifs and liabilities, and retain rejected entries with reasons.
 
-- Canonicalize substrate and product structures.
-- Atom-map and balance the reaction; fix reaction direction.
-- Derive the net bond changes.
-- Record metal identity, oxidation state alternatives, spin alternatives, donor atoms, coordination number, and geometry.
-- Enumerate plausible protonation, tautomeric, water, and cofactor states.
-- Classify the chemistry as non-redox, metal-redox, radical, or uncertain.
+**7. Predict structures.** Build or refold eligible candidates and assess fold quality, local strain and confidence. Keep parent and candidate structures under the same preparation.
 
-If mapping or balancing is ambiguous, retain chemically plausible mappings and resolve them using mechanism, structure, and quantum evidence.
+**8. Predict properties.** Run the task's property prediction (folding ΔΔG, turnover, stability, solubility, binding or another declared endpoint) using the same input representations, conditions and scoring definitions for parent and all candidates. Report units and uncertainty. Do not substitute mutation-energy scores, RMSD, confidence or docking scores for the requested quantity.
 
-Output: reaction-and-metal specification with explicit alternatives.
+**9. Validate copper/zinc-site fidelity and preservation.** Check ligand retention, metal–ligand distances, coordination number and geometry against parent-derived tolerances. Use structure-based geometric auditing. Preserve the substrate-access route and catalytic water/proton-transfer network. Reject variants that lose ligands, disrupt the assembly or break parent-like geometry.
 
-### 3. Establish candidate mechanisms
+**10. Check the parent and controls.** Evaluate the unchanged parent (and any supplied controls) with identical inputs, structures and scoring definitions. Confirm that the parent is the reference for candidate-minus-parent deltas.
 
-- Search curated mechanism resources and primary literature.
-- Generate chemically balanced elementary steps when rule-based inference is applicable.
-- Enumerate intermediates, catalytic residues, proton transfers, metal roles, and likely rate-determining steps.
-- For redox or radical chemistry, construct pathways from literature and electronic-structure calculations.
-- Rank mechanisms by chemical plausibility and compatibility with the parent active site.
+**11. Rank and freeze.** Apply the predeclared eligibility, ΔΔG, preservation, diversity and uncertainty rules. Select eligible candidates and record the rationale. Freeze the shortlist before any validation stage; do not re-rank after seeing any downstream results.
 
-Conflicting mechanisms remain parallel hypotheses until calculations or experiments distinguish them.
+No production MD, QM optimization or enhanced-dynamics validation belongs in Phase I.
 
-Output: ranked mechanisms and the states that later stages must model.
+## 4. Simulation gate — freeze before production
 
-### 4. Prepare the parent structure
+Before creating any production validation jobs, confirm that:
 
-- Prefer an appropriate experimental structure; otherwise predict the structure from sequence.
-- Preserve chain IDs and residue numbering and record every mapping.
-- Resolve missing atoms, residues, alternate locations, cofactors, ligands, and crystallographic waters.
-- Assign protonation states and histidine tautomers using the local metal environment.
-- Place or refine the metal with explicit coordination geometry.
-- Prepare apo, holo, substrate-bound, and relevant catalytic-state models as needed.
+- Each selected sequence and structure satisfies the task's constraints and has an explicit starting model.
+- The molecular context, metal state, protonation assumptions and requested observables are defined.
+- The parent and required controls are included, and the candidate count is consistent with the frozen plan.
+- Every finalist has its model predictions saved, including unfavorable values, uncertainty and any unresolved assumptions.
+- A compatible physical or QM model and valid analysis route exist for the requested endpoints.
+- The production queue, sampling/extension policy and resource budget are recorded.
 
-Compare multiple preparations when protonation, metal placement, or loop conformation is uncertain.
+An unresolved noncritical prediction can be tested during validation if its interpretation is explicit. Missing identity, unsupported chemistry or an undefined mandatory endpoint needs resolution before the affected job counts as a valid assessment.
 
-Output: prepared parent ensemble and structure manifest.
+Do not overwrite the model ranking after seeing downstream results. Keep model-stage selection and validation-stage findings as separate columns.
 
-### 5. Build catalytic-state ensembles
+## 5. Phase II — use simulations or QM to assess the finalists
 
-- Identify the active pocket and access channels.
-- Dock substrate, key intermediates, transition-state analogues or restraints, and product.
-- Apply mechanism-derived geometric restraints during sampling where justified.
-- Generate local backbone, side-chain, ligand, water, and metal-site ensembles.
-- Measure near-attack geometry, catalytic-water placement, metal coordination, hydrogen bonds, steric clashes, and preorganization.
+Run simulations or QM only when the task explicitly requests them. A small probe or capability check is not validation evidence.
 
-Do not rely on one pose. If docking is unstable, seed from homologues, experimental ligands, restrained placement, inverse rotamers, or QM-derived geometries.
+1. **Finalize the physical system.** Check parameters, solvent, ions, bonds, restraints, atom selections and metal-state assumptions. Record the force field, implementation and version.
+2. **Run matched parent/control validation.** Build the parent and every finalist under identical conditions, metal state and setup.
+3. **Run pilot, then production.** A short pilot is a capability and convergence check. Full-production runs follow the declared plan, not an ad-hoc pilot-to-production hand-off.
+4. **Check convergence.** Verify stationarity, drift, ligand retention and geometry tolerances before accepting a production run.
+5. **Compare.** Apply the declared final decision rule using the simulation results and keep both the model-stage ranking and the validation result visible.
+6. **Report.** Record per-candidate outcomes (`SUPPORTED`, `NOT_SUPPORTED` or `INCONCLUSIVE`) with the metric-based reason. A successful executable run does not by itself validate a prediction.
 
-Output: catalytic-state ensembles and per-state geometry metrics.
+If a task does not require MD/QM, Phase II is not performed and the run is completed at Phase I with that stated explicitly.
 
-### 6. Create a quantum reference
+## 6. Methods that fit this objective
 
-- Build a theozyme or cluster model around the proposed catalytic event.
-- Include the metal, first-shell ligands, substrate, catalytic water, acid/base groups, and essential second-shell interactions.
-- Optimize reactant, transition-state, intermediate, and product structures.
-- Confirm transition states by frequencies and reaction-path analysis when feasible.
-- Compare relevant protonation, spin, coordination, and mechanistic alternatives.
-- Record method, basis, solvation, charge, multiplicity, constraints, and model boundaries.
+Choose methods that answer the task and combine them when they address different parts of it.
 
-If the preferred method is impractical, explore smaller clusters, reduced basis sets, alternative engines, constrained scans, semiempirical screening, or literature-derived reference geometries. Match the strength of conclusions to the method used.
-
-Output: scaffold-independent catalytic geometry, relative energies, and uncertainty.
-
-### 7. Propose variants
-
-- Protect essential first-shell ligands unless changing them is an explicit objective.
-- Prioritize second-shell residues, substrate-recognition positions, access-channel residues, and stability-supporting positions.
-- Use sequence design conditioned on the metal, ligand, catalytic waters, and functional geometry.
-- Include rational mutations and conservative controls alongside generated variants.
-- Reject obvious disruptions to fold, metal site, catalytic residues, or required oligomeric interfaces.
-
-Output: diverse variant library with mutation rationale.
-
-### 8. Screen variant structures and ensembles
-
-- Predict each variant in relevant apo and holo states.
-- Re-place or refine the metal for every proposed sequence; do not copy the parent site blindly.
-- Regenerate ligand and active-site ensembles.
-- Compare every metric with the matched parent ensemble.
-- Evaluate fold confidence, local strain, metal-site fidelity, catalytic geometry, near-attack fraction, recognition contacts, and preorganization.
-- Cluster similar candidates and retain mechanistic diversity.
-
-Weak coordination routes to metal-site redesign. Weak binding routes to recognition engineering. Poor catalytic geometry routes to second-shell redesign.
-
-Output: filtered, clustered candidates with comparative metrics.
-
-### 9. Parameterize and simulate the metallated complex
-
-Choose the model according to the chemistry:
-
-- bonded model for a stable coordination sphere;
-- nonbonded 12-6 or 12-6-4 model for exchange or coordination-number changes;
-- polarizable, QM/MM, or other specialist model when fixed-charge models are inadequate.
-
-Then:
-
-- derive and validate metal-site parameters;
-- solvate, neutralize, minimize, and heat gradually;
-- simulate the parent and variants under matched conditions and replicates;
-- monitor metal–ligand distances, coordination number, geometry, catalytic water, substrate pose, near-attack fraction, and active-site RMSD;
-- use enhanced sampling for slow recognition or conformational changes when needed.
-
-If coordination is lost, examine protonation, water occupancy, starting geometry, force-field choice, restraints, and mutation effects before choosing a new parameterization or redesign route.
-
-Output: trajectories, stability evidence, comparative interaction analysis, and refined candidates.
-
-### 10. Evaluate reaction energetics
-
-- Start from representative equilibrated catalytic conformations.
-- Calculate activation profiles using QM/MM, ML/MM, cluster refinement, or a justified combination.
-- Compare parent and variants using the same reaction coordinate and level of theory.
-- Examine competing mechanisms, protonation states, and spin surfaces when relevant.
-- Report electronic barriers separately from free-energy barriers.
-- Treat incomplete sampling and method sensitivity as uncertainty in ranking.
-
-If a full profile is too expensive, prioritize candidates with staged calculations, umbrella windows around critical regions, constrained scans, or calibrated lower-cost models, then apply higher-level methods to the leading and contradictory cases.
-
-Output: comparative barriers, pathway evidence, and uncertainty estimates.
-
-### 11. Rank and iterate
-
-Use multi-objective ranking rather than one combined score. At minimum compare:
-
-- metal-site fidelity;
-- catalytic-geometry retention;
-- near-attack population;
-- transition-state or barrier evidence;
-- substrate recognition and selectivity;
-- fold and local stability;
-- uncertainty and evidence completeness;
-- sequence diversity and experimental value.
-
-Maintain a Pareto front. Route each weakness to the stage capable of improving it, rerun only affected downstream stages, and preserve earlier evidence for comparison.
-
-Output: ranked variants, rejected candidates with reasons, and the next design cycle.
-
-## Acceptance criteria as routing signals
-
-Keep numerical criteria in one versioned configuration file. Define them for the specific system rather than copying benchmark numbers from unrelated studies.
-
-Useful criteria include:
-
-- metal–ligand distance deviation;
-- coordination-geometry score;
-- active-site or catalytic-atom RMSD;
-- retained near-attack fraction;
-- catalytic-water occupancy;
-- preorganization score;
-- parent-relative stability;
-- barrier ceiling or parent-relative barrier change;
-- replicate consistency.
-
-Failure of a criterion determines the next investigation, fallback, or redesign route. It does not erase other valid evidence or prevent independent candidates from advancing.
-
-## Controls and comparison policy
-
-Include:
-
-- the parent enzyme under every major protocol;
-- replicate simulations;
-- known active or inactive variants when available;
-- conservative or neutral mutation controls;
-- apo/holo and substrate-free comparisons when relevant;
-- method sensitivity checks for decisive calculations.
-
-Use matched preparation, sampling, and scoring conditions. Rank parent-relative changes with uncertainty rather than raw scores from unrelated protocols.
-
-## Interoperability
-
-Use schema-checked handoffs:
-
-- SMILES or SDF for small molecules;
-- FASTA for sequences;
-- PDB or mmCIF with preserved identifiers for structures;
-- XYZ for quantum clusters;
-- YAML or JSON for tasks, configurations, restraints, motifs, and manifests;
-- standard topology and coordinate files for simulations;
-- trajectories, energy tables, and machine-readable metrics for results.
-
-Each stage records its consumed inputs and emitted outputs. Conversion must preserve atom names, residue mappings, stereochemistry, charge, multiplicity, and metal coordination.
-
-## Provenance and licensing
-
-Record available tool versions, checkpoints, parameters, environment files, input hashes, source references, and transformations. Clearly identify information that was unavailable without inventing placeholder provenance.
-
-Check licenses before using software, weights, databases, or redistributed artifacts. A license limitation redirects the workflow to a permitted alternative.
-
-## Final deliverable
-
-The final report must contain:
-
-- parent baseline and optimization objective;
-- reaction, metal state, and mechanism hypotheses;
-- structure and preparation summary;
-- methods and adaptive routes used;
-- candidate comparison table with uncertainty;
-- Pareto-ranked shortlist;
-- reasons for rejecting or recycling candidates;
-- unresolved scientific questions;
-- experimentally testable hypotheses;
-- suggested constructs, controls, and assay conditions;
-- complete links to run inputs, configurations, and results.
-
-The final language must distinguish computational predictions from experimental evidence. The workflow succeeds when it produces a traceable, scientifically justified decision set—even when some candidates fail or some questions remain unresolved.
+| Approach | What it does | What to watch |
+| --- | --- | --- |
+| Structure prediction (AlphaFold/Boltzmann) | Fold candidates, assess fold confidence and local strain. | A predicted structure is a reasonable starting model; it is not experimental evidence. Keep deposited vs predicted models separate. |
+| ThermoMPNN / Thermal_MPNN | Structure-based folding ΔΔG. | Sign convention differs across implementations (negative = stabilizing in most); record which one and what the values mean. Do not derive experimental ΔTm from these outputs. |
+| Ligand/substrate docking (AutoDock Vina + meeko) | Rank binding poses/affinities for a defined ligand. | Docking scores are empirical, not binding free energies. Do not exponentiate them to produce Kd or call them affinity. Strip metals unsupported by the docking tool and record that decision. |
+| QM / DFT (PySCF, etc.) | Refine the catalytic metal, verify stationarity and compute metal–ligand geometry. | Metal-site geometry must pass convergence gates before downstream work. QM on a local cluster may not be transferable to the full enzyme. |
+| MD / OpenMM | Assess parent-fold integrity, copper-site stability and ensemble behavior. | MD requires validated bonded topology and PBC restraints. Diagnostic MD is not validation; a short run is not a production trajectory. |
+| Solubility/stability predictors (NetSolP, tembertureTm, etc.) | Estimate solubility and thermal stability. | Predictions are model outputs, not experimental measurements. Docking-scored or coarse predictors should not be called measured stability. |
+| Assembly/interface auditing (structure-based) | Verify domain/assembly integrity, buried area, contacts and substrate access. | Geometry is a support tool; it is not a binding free energy. Use actual measured distances against parent tolerances. |
+
+Do not repeat interchangeable predictors without a reason. Use the stages that apply and explain any important omission.
+
+## 7. Practical execution rules
+
+- Use one shared project environment across molecule types and cases. Verify required versions and model weights before relying on them.
+- Check the actual CPU, GPU memory, driver, available storage and implementation support. Distribute independent jobs where supported; multiple GPUs do not automatically accelerate every calculation.
+- Run long jobs in a persistent session with logs and checkpoints. Record how to reconnect, resume a run and identify its current stage. Save enough metadata to distinguish new production from a restart and avoid counting duplicated frames after recovery.
+- Fix routine failures and continue independent work. If a required capability is unavailable, identify a scientifically valid alternative and test it. If the alternative changes the endpoint, record that change and keep its result separate. An unsupported mandatory calculation remains unexecuted rather than receiving a placeholder result.
+- Do not search for previously reported optimized variants. If comparison controls are supplied, exclude them from the design set and label them only as controls.
+- Keep model-stage evidence separate from validation-stage evidence. A successful executable run is not a validation outcome.
+- Record local paths in neither reports nor code; reports and result bundles use relative repo paths.
+
+## 8. Result bundle and recording
+
+Use the output directory specified by the task. Keep generated artifacts separate from task definitions and immutable inputs. The canonical structure is:
+
+```text
+results/<task-id>/<run-id>/
+  REPORT.md or report.md       # human-readable summary
+  metrics.json                  # matched parent/candidate metrics, units and provenance
+  shortlist.csv                 # ranked candidates, deltas, uncertainty, exclusion reasons
+  variant_manifest.csv          # mutations, combination membership, eligibility
+  designed_sequences.fasta      # parent + proposed variants
+  benchmark_comparison.csv      # comparison vs controls, scope and comparability decision
+  parent_inputs.json            # source records, hashes, residue maps
+  ddg_screen_results.json       # raw scored predictions
+  evaluation.json               # 4-stage outcome classification (hypothesis_generation / workflow_planning / workflow_execution / outcome) with 0–10 regression
+  provenance.json               # relative-path artifact list (id, filename, stored filename, tool, created_at, format, bytes, sha256)
+  structures/                   # prepared parent and shortlisted structures with residue maps
+  raw/                          # raw prediction and scoring outputs
+```
+
+For every metric, retain the system/candidate, value, units, estimator, uncertainty type, raw-artifact path and calculation status. Add `evidence_stage` (or equivalent) so that each result is labeled `MODEL_PREDICTION`, `STATIC_ASSESSMENT` or `SIMULATION_RESULT`. Preserve model/implementation version and seeds. Use a missing value with a reason for an unexecuted or undefined quantity; do not use zero as a placeholder.
+
+The report should say what ran, the number of unique candidates at every gate, which computations completed, what the numerical results show, how reliable they are, and which definitions or inputs remain unresolved. Include a model-prediction-versus-validation table for each evaluated finalist or fixed-case system. Retain unfavorable and inconclusive outcomes. Keep method-dependent diagnostics separate from directly comparable primary outputs.
+
+## 9. Finish cleanly and keep the run independent
+
+For the default design workflow, completion includes the model stages and the required finalist simulations or QM. Model-stage completion alone is screening completion, not simulation validation. A fixed-case task is complete when its own mandatory calculations have run and its numerical outputs and execution evidence are saved. Preparation alone, a pilot or an unexecuted script is not completed production.
+
+For blind execution, use this guide, the task, supplied input-only records, authoritative structure/sequence data and implementation documentation. Do not search for case papers, supplements, stored answers, earlier outcome tables or prior conversation logs. Keep file discovery inside the permitted task, input, software and run-output locations.
+
+Freeze the final results and their hashes before a separate evaluator reads comparison material. Definitions and input choices stay fixed during that later comparison. If two quantities are not comparable, report the mismatch rather than modifying the completed run to fit an answer.
+
+The final deliverable is an auditable computational result: the requested quantities, the physical and numerical definitions behind them, and the files needed to rerun the calculation.
