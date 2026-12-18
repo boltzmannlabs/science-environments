@@ -13,7 +13,7 @@
 ## Configuration
 
 - **Config ID:** `CFG-TASK-001` (version `1`)
-- **Configuration file:** [`config/tasks/TASK-001.json`](../../../config/tasks/TASK-001.json)
+- **Configuration file:** [`config/tasks/TASK-001.json)
 - **Target condition:** `pH 5.0`, `80 °C` (`353.15 K`), `1.25–12.5 mM` ABTS, native four-copper centre (T1 + TNC)
 - **Declared mutation policy:** single substitutions at `224`, `257`, `370`, `378`; all copper-coordinating shells protected.
 
