@@ -107,12 +107,17 @@ never relaxed during the investigation.
 ## Provenance and artifact policy
 
 - Every artifact in `results/TASK-001/RUN-001/artifacts/` is stored under the
-  name `sha256-<first-16-hex>_<original_filename>` and is recorded in
+  name `<artifact_id>_<tool_name>_<timestamp_utc>_<run_reference>_<model_identifier>_<parameters>.<extension>` (repository-mandatory component order per the repository README; original filenames retained in the `original_filename` metadata field) and is recorded in
   `provenance.json` with its full SHA-256, byte count, original workspace path
   and timestamp.
 - Datasets are hashed in `runs/TASK-001/RUN-001/input/manifest.json`; the data
   files themselves remain in the original workspace (see MIGRATION.md).
 - `scripts/verify_archived_run.py` re-checks all of the above without replaying
-  the run; `tests/test_verify_archived_run.py` wraps it for pytest.
+  the run — a read-only integrity and consistency check against recorded
+  values; it does not recompute coordinate-derived RMSD from pose structures,
+  re-run docking, or re-execute the original models.
+  `tests/test_verify_archived_run.py` covers the passing baseline plus failure
+  modes (corrupted artifact hashes, missing files, inconsistent task/run IDs,
+  incorrect artifact mappings, invalid evaluation values) on temporary copies.
 - Computational predictions are labelled as predictions throughout; no
   experimental AKT1 inhibition is claimed anywhere in this environment.

@@ -29,9 +29,12 @@ exactly as produced by the run (hashes recorded in
 
 ## Conventions
 
-- Artifact copies are stored as `sha256-<first-16-hex>_<original_filename>`;
-  each `provenance.json` entry carries the full SHA-256 and byte count so the
-  copy can be verified against the original without network access.
+- Artifact copies are stored with the repository-mandatory component order
+  `<artifact_id>_<tool_name>_<timestamp_utc>_<run_reference>_<model_identifier>_<parameters>.<extension>`;
+  each `provenance.json` entry carries the full SHA-256, byte count, original
+  filename, tool, timestamp, run reference, model identifier and filename
+  parameters, so the copy can be verified against the original without network
+  access.
 - The original run produced a defective intermediate (meeko intrinsic poses in
   `docking/candidates/candidate_*.pdbqt`) and a stale deliverable
   (`target_interaction_results.csv`, `12/20` docking claim in the original
@@ -42,6 +45,7 @@ exactly as produced by the run (hashes recorded in
 
 ## Publication status
 
-Local only (owner instruction). Branch `shravani-therapeutics`; no commits, no
-pushes, no posted issue or PR. `GITHUB_ISSUE.md` holds the prepared issue text
-and the exact publication command for later approval.
+Published with the owner's approval on branch `shravani-therapeutics`
+(boltzmannlabs/science-environments); see PR #263. `GITHUB_ISSUE.md` holds the
+prepared issue text and the exact publication command; the issue itself has not
+been filed.

@@ -50,10 +50,38 @@ complete. Molecular dynamics was assessed but not performed (resource limits).
 See [STATUS.md](STATUS.md) and the run
 [REPORT.md](results/TASK-001/RUN-001/REPORT.md).
 
-## Local-only notice
+## Setup and execution
 
-Per the owner's instruction, this environment was created **locally only** on
-branch `shravani-therapeutics`: no commits, no pushes, no posted issue or PR.
-`git status` shows these paths as untracked working-tree files. When the owner
-approves publication, `GITHUB_ISSUE.md` contains the exact `gh issue create`
-command.
+This environment documents an archived run; there is nothing to install or
+execute to reproduce the science. Verification is read-only:
+
+```bash
+python3 environments/akt1-denovo-discovery/scripts/verify_archived_run.py
+pytest environments/akt1-denovo-discovery/tests/ -q
+```
+
+The verifier re-checks structure, identifier joins, the reconstructed-config
+hash, artifact bytes/hashes/naming, the evaluation schema and the key recorded
+science numbers. The tests additionally exercise verifier failure modes
+(corrupted artifact hashes, missing files, inconsistent task/run IDs, incorrect
+artifact mappings, invalid evaluation values) on temporary copies.
+
+## Capabilities and limitations
+
+Capabilities: complete archived evidence for the AKT1 de novo discovery run
+(hypotheses, 12,000-molecule library, activity/novelty/docking/interaction
+evidence, audit and gap-correction records), a machine-readable owner
+evaluation record, a benchmark definition, and executable verification.
+
+Limitations: the run is not re-executable from this repository (the original
+execution environment is not packaged); the verifier does not recompute
+coordinate-derived RMSD from pose structures; all activity values are
+computational predictions with no experimental validation; MD simulation was
+assessed but not performed (resource limits, documented in the run report).
+
+## Publication status
+
+Published with the owner's approval: branch `shravani-therapeutics` pushed to
+`boltzmannlabs/science-environments`; see PR #263. `GITHUB_ISSUE.md` holds the
+prepared issue text and the exact `gh issue create` command; the issue itself
+has not been filed.

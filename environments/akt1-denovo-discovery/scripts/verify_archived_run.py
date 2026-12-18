@@ -1,11 +1,15 @@
 """Check the archived AKT1 reference run and embedded evidence without replaying it.
 
-Verifies (stdlib only):
+Read-only integrity and consistency verifier. It re-checks, from the checked-in
+files alone:
   1. required environment structure exists;
   2. run.json / provenance.json / input manifest identifier agreement;
   3. repository task-config hash agrees across run.json and provenance.json;
-  4. every archived artifact: byte count, SHA-256, stored-filename convention,
-     artifact ID, uniqueness;
+  4. every archived artifact: byte count, SHA-256, the repository-mandatory
+     stored-filename component order
+     (<artifact_id>_<tool_name>_<timestamp_utc>_<run_reference>_<model_identifier>_<parameters>.<ext>),
+     artifact ID, recorded timestamp vs recorded mtime, run reference, and
+     uniqueness;
   5. owner-provided evaluation.json schema (four stages, classification in
      {0,1} or null, regression in [0,10] or null, status completed);
   6. key science numbers against byte-verified artifact copies (molecule
@@ -13,11 +17,17 @@ Verifies (stdlib only):
      pass count, redocking RMSD evidence, pose archive);
   7. input-manifest dataset hashes against the original workspace files when
      those files are still present.
+
+Scope note: this verifier does NOT recompute coordinate-derived RMSD from pose
+structures, re-run docking, or re-execute the original models. Metric gates
+(such as the 2.0 A redocking RMSD gate and the -8.0 kcal/mol docking threshold)
+are applied to values recorded in the byte-verified artifacts.
 """
 
 import csv
 import hashlib
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 ENVIRONMENT = Path(__file__).resolve().parents[1]
@@ -37,6 +47,9 @@ REQUIRED_PATHS = (
 )
 
 EVALUATION_STAGES = ("hypothesis_generation", "workflow_planning", "workflow_execution", "outcome")
+
+FILENAME_COMPONENTS = ("artifact_id", "tool", "timestamp_utc", "run_reference",
+                       "model_identifier", "filename_parameters")
 
 
 def check(condition, message):
@@ -74,18 +87,26 @@ def main():
     check(run["reconstructed_task_config_sha256"] == config_sha, "run.json config hash")
     check(provenance["reconstructed_task_config_sha256"] == config_sha, "provenance config hash")
 
-    # 4. artifacts
+    # 4. artifacts (hashes, bytes, mandatory filename component order, uniqueness)
     stored_names = set()
     for entry in provenance["artifacts"]:
+        name = entry["original_filename"]
         path = RESULT / entry["path"]
         check(path.exists(), f"missing artifact file {entry['path']}")
         data = path.read_bytes()
         check(len(data) == entry["bytes"], f"byte count mismatch {entry['path']}")
         digest = sha256_bytes(data)
         check(digest == entry["sha256"], f"sha256 mismatch {entry['path']}")
-        expected_name = f"sha256-{entry['sha256'][:16]}_{entry['original_filename']}"
-        check(entry["artifact_id"] == "sha256-" + entry["sha256"][:16], f"artifact id {entry['path']}")
-        check(path.name == entry["stored_filename"] == expected_name, f"stored filename {entry['path']}")
+        expected = "_".join(entry[field] for field in FILENAME_COMPONENTS) + Path(name).suffix.lower()
+        check(path.name == entry["stored_filename"] == expected, f"stored filename {name}")
+        check(entry["artifact_id"] == "sha256-" + entry["sha256"][:16], f"artifact id {name}")
+        check(entry["run_reference"].upper() == run["run_id"], f"filename run reference {name}")
+        check(entry["source_run"] == run["original_run_id"], f"artifact source run {name}")
+        check(bool(entry["filename_parameters"])
+              and entry["filename_parameters"] == entry["filename_parameters"].lower(),
+              f"filename parameters {name}")
+        timestamp = datetime.fromtimestamp(entry["original_mtime_unix_ns"] // 1_000_000_000, timezone.utc)
+        check(entry["timestamp_utc"] == timestamp.strftime("%Y%m%dT%H%M%SZ"), f"recorded timestamp {name}")
         check(path.name not in stored_names, f"duplicate stored filename {path.name}")
         stored_names.add(path.name)
     check(len(stored_names) == len(provenance["artifacts"]), "artifact entry count")

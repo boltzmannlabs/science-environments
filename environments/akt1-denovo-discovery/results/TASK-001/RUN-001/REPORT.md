@@ -171,8 +171,11 @@ experimental evidence; outcome acceptance awaits validation).
   path and timestamp; datasets hashed in `../../../runs/TASK-001/RUN-001/input/manifest.json`.
 - Original workspace (preserved, read-only reference):
   `/home/boltzmann15/.sci/profiles/shravani_therapeutics1/workspace/independent_akt1_denovo_discovery_20261215/`
-- Verification: `../../../scripts/verify_archived_run.py` (stdlib-only checks:
-  hashes, counts, metrics, evaluation schema).
+- Verification: `../../../scripts/verify_archived_run.py` — read-only integrity
+  and consistency checks (hashes, counts, stored metrics vs recorded gates,
+  evaluation schema). It does not recompute coordinate-derived RMSD from pose
+  structures, re-run docking, or re-execute models; pytest tests cover verifier
+  failure modes on temporary copies.
 
 ## 10. Statement on predictions vs evidence
 

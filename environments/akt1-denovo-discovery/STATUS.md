@@ -2,7 +2,7 @@
 
 Run window: 2026-12-15 → 2026-12-17. Owner: Shravaniipagare.
 Every claim below is backed by an artifact in `results/TASK-001/RUN-001/artifacts/`
-(hash-verified by `scripts/verify_archived_run.py`).
+(hash-verified by `scripts/verify_archived_run.py` — read-only integrity/consistency checks against recorded values; no re-execution or coordinate-level recalculation).
 
 ## Completed
 
