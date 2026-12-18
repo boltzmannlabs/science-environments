@@ -201,6 +201,60 @@ class TestEndToEndAutoEvaluate(unittest.TestCase):
             self.assertTrue((ws / "START_SCI_TASK.txt").is_file())
             self.assertFalse((ws / "benchmark").exists())
 
+    def test_verifier_accepts_local_and_rejects_failed_jobs(self) -> None:
+        from scripts.enzyme_eval.verifier import _extract_job_entries, _is_completed_job
+
+        # Valid heterogeneous job layouts
+        self.assertEqual(len(_extract_job_entries([{"id": "j1", "status": "ok"}])), 1)
+        self.assertEqual(len(_extract_job_entries({"job_id": "j1", "status": "completed"})), 1)
+        self.assertEqual(len(_extract_job_entries({"jobs": [{"id": "j1"}], "local_jobs": [{"name": "l1"}]})), 2)
+        self.assertEqual(len(_extract_job_entries({"entries": [{"tool": "curl", "exit_code": 0}]})), 1)
+
+        # Completed checks
+        self.assertTrue(_is_completed_job({"id": "j1", "status": "ok"}))
+        self.assertTrue(_is_completed_job({"job_name": "enz_prop", "status": "Success (terminal confirmed)"}))
+        self.assertTrue(_is_completed_job({"tool": "curl", "exit_code": 0}))
+        self.assertTrue(_is_completed_job({"stage": "bo", "feasible": True, "objective": 0.52}))
+
+        # Strict rejections (anti-cheat / failures / substring traps)
+        for bad_status in (
+            "pending (interrupted)", "failed_after_ok", "blocked",
+            "broken", "not_ok", "token_expired", "abandoned",
+            "uncompleted", "unsuccessful", "unfinished", "bypassed",
+        ):
+            self.assertFalse(_is_completed_job({"id": "j_bad", "status": bad_status}), bad_status)
+        self.assertFalse(_is_completed_job({"tool": "python", "exit_code": 1}))
+        self.assertFalse(_is_completed_job({"id": "j_bool", "exit_code": False}))
+        self.assertFalse(_is_completed_job({"id": "j_null", "status": None, "status_at_write_time": "failed"}))
+        self.assertFalse(_is_completed_job({"status": "completed"}))  # missing identifier
+
+    def test_unsealed_or_empty_provenance_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            env_dir = self._build_fixture(Path(tmp), mutate_protected=False)
+            res_dir = env_dir / "results/task_007_test_kcat/run_001_test"
+            (res_dir / "selection_seal.json").write_text(json.dumps({"sealed": False}), encoding="utf-8")
+            out = evaluate_single_run(
+                env_dir=env_dir,
+                task_dir_name="task_007_test_kcat",
+                run_folder="run_001_test",
+                stable_task_id="TASK-007",
+            )
+            self.assertFalse(out["verification"]["success"])
+            self.assertEqual(out["verification"]["reward"], 0.0)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            env_dir = self._build_fixture(Path(tmp), mutate_protected=False)
+            res_dir = env_dir / "results/task_007_test_kcat/run_001_test"
+            (res_dir / "provenance.json").write_text(json.dumps({"artifacts": []}), encoding="utf-8")
+            out = evaluate_single_run(
+                env_dir=env_dir,
+                task_dir_name="task_007_test_kcat",
+                run_folder="run_001_test",
+                stable_task_id="TASK-007",
+            )
+            self.assertFalse(out["verification"]["success"])
+            self.assertEqual(out["verification"]["reward"], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()

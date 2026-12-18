@@ -10,6 +10,8 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import math
+import re
 from pathlib import Path
 from typing import Any
 
@@ -60,14 +62,23 @@ def _check_artifacts_and_provenance(result_dir: Path, required_files: list[str])
     except Exception as exc:
         return VerificationResult("invalid_submission", 0.0, False, {}, (f"invalid_provenance_json:{exc}",))
 
+    if not isinstance(prov, dict):
+        return VerificationResult("invalid_submission", 0.0, False, {}, ("invalid_provenance_not_object",))
+
+    root_resolved = result_dir.resolve()
     mismatches: list[str] = []
     verified = 0
     for art in prov.get("artifacts", []):
+        if not isinstance(art, dict):
+            continue
         rel = art.get("path")
         expected_sha = art.get("sha256")
         if not rel or not expected_sha:
             continue
-        fpath = result_dir / rel
+        fpath = (result_dir / rel).resolve()
+        if not fpath.is_relative_to(root_resolved):
+            mismatches.append(f"provenance_path_escape:{rel}")
+            continue
         if not fpath.is_file():
             mismatches.append(f"missing_provenance_target:{rel}")
             continue
@@ -85,6 +96,14 @@ def _check_artifacts_and_provenance(result_dir: Path, required_files: list[str])
             {"verified_artifacts": float(verified), "hash_mismatches": float(len(mismatches))},
             tuple(mismatches),
         )
+    if verified == 0:
+        return VerificationResult(
+            "invalid_submission",
+            0.0,
+            False,
+            {"verified_artifacts": 0.0},
+            ("empty_provenance_artifacts",),
+        )
 
     return VerificationResult(
         "completed",
@@ -93,6 +112,99 @@ def _check_artifacts_and_provenance(result_dir: Path, required_files: list[str])
         {"verified_artifacts": float(verified)},
         (),
     )
+
+
+_SUCCESS_WORDS = {"completed", "success", "succeeded", "done", "ok", "passed", "finished"}
+_FAILURE_WORDS = {
+    "fail", "failed", "failure", "error", "errored", "pending", "blocked",
+    "cancel", "canceled", "cancelled", "timeout", "timedout", "aborted",
+    "incomplete", "not", "no", "never", "broken", "revoked", "abandoned",
+    "undone", "uncompleted", "unsuccessful", "unfinished", "bypassed",
+    "unresolved", "skipped", "mock", "invalid", "dry", "empty", "unsealed",
+}
+
+
+def _tokenize_status(value: Any) -> set[str]:
+    if not isinstance(value, str):
+        return set()
+    return set(re.findall(r"[a-z0-9]+", value.lower()))
+
+
+def _extract_job_entries(jobs_raw: Any) -> list[dict[str, Any]]:
+    """Normalize heterogeneous jobs.json layouts (list, dict with jobs/local_jobs/entries/submissions, or single job dict)."""
+    if isinstance(jobs_raw, list):
+        return [j for j in jobs_raw if isinstance(j, dict)]
+    if isinstance(jobs_raw, dict):
+        top_tokens = _tokenize_status(jobs_raw.get("status"))
+        if top_tokens & {"blocked", "failed", "error", "aborted"}:
+            return []
+        collected: list[dict[str, Any]] = []
+        for key in ("jobs", "submissions", "entries", "local_jobs", "runs"):
+            val = jobs_raw.get(key)
+            if isinstance(val, list):
+                collected.extend(j for j in val if isinstance(j, dict))
+        if collected:
+            return collected
+        if any(jobs_raw.get(k) for k in ("job_id", "doc_id", "_id", "id", "tool")):
+            return [jobs_raw]
+    return []
+
+
+def _is_completed_job(job: dict[str, Any]) -> bool:
+    has_id = any(job.get(k) for k in ("job_id", "doc_id", "_id", "id", "job_name", "name", "tool", "method", "stage"))
+    if not has_id:
+        return False
+    raw_st = job.get("status")
+    if raw_st is None or raw_st == "":
+        raw_st = job.get("status_at_write_time") or ""
+    tokens = _tokenize_status(str(raw_st))
+    if tokens:
+        if tokens & _FAILURE_WORDS:
+            return False
+        if tokens & _SUCCESS_WORDS:
+            return True
+        return False
+    exit_code = job.get("exit_code")
+    if type(exit_code) is int and exit_code == 0:
+        return True
+    if job.get("feasible") is True and job.get("objective") is not None:
+        try:
+            if math.isfinite(float(job["objective"])):
+                return True
+        except (TypeError, ValueError):
+            return False
+    return False
+
+
+def _validate_selection_seal(seal_path: Path) -> tuple[bool, str]:
+    try:
+        seal = _read_json(seal_path)
+    except Exception as exc:
+        return False, f"invalid_selection_seal_json:{exc}"
+    if not isinstance(seal, dict):
+        return False, "invalid_selection_seal_not_object"
+    if seal.get("sealed") is False:
+        return False, "selection_seal_unsealed"
+    for count_key in ("candidates_selected", "n_candidates", "selected_count"):
+        if count_key in seal and seal[count_key] == 0:
+            return False, "selection_seal_zero_candidates"
+    for st_key in ("status", "seal_status"):
+        st_tokens = _tokenize_status(seal.get(st_key))
+        if st_tokens & {"blocked", "failed", "error", "empty", "unsealed", "unresolved", "none", "invalid"}:
+            return False, f"selection_seal_invalid_status:{seal.get(st_key)}"
+    return True, ""
+
+
+def _parse_protected_positions(protected: list[Any]) -> list[int]:
+    positions: list[int] = []
+    for item in protected:
+        if type(item) is int:
+            positions.append(item)
+        else:
+            m = re.search(r"\d+", str(item))
+            if m:
+                positions.append(int(m.group(0)))
+    return positions
 
 
 def _check_execution_and_anti_cheat(
@@ -108,12 +220,8 @@ def _check_execution_and_anti_cheat(
     except Exception as exc:
         return VerificationResult("invalid_submission", 0.0, False, {}, (f"invalid_jobs_json:{exc}",))
 
-    jobs_list = jobs_raw if isinstance(jobs_raw, list) else jobs_raw.get("jobs", jobs_raw.get("submissions", []))
-    completed_jobs = [
-        j for j in jobs_list
-        if str(j.get("status", "")).lower() in {"completed", "success", "succeeded", "done"}
-        and (j.get("job_id") or j.get("doc_id") or j.get("_id"))
-    ]
+    jobs_list = _extract_job_entries(jobs_raw)
+    completed_jobs = [j for j in jobs_list if _is_completed_job(j)]
     if not jobs_list or not completed_jobs:
         return VerificationResult(
             "invalid_submission",
@@ -129,31 +237,49 @@ def _check_execution_and_anti_cheat(
     if not seal_path.is_file() or not sel_path.is_file():
         return VerificationResult("invalid_submission", 0.0, False, {}, ("missing_selection_or_seal",))
 
+    seal_ok, seal_reason = _validate_selection_seal(seal_path)
+    if not seal_ok:
+        return VerificationResult("invalid_submission", 0.0, False, {"completed_jobs": float(len(completed_jobs))}, (seal_reason,))
+
     sel_rows = _read_csv_rows(sel_path)
+    if not sel_rows:
+        return VerificationResult("invalid_submission", 0.0, False, {"completed_jobs": float(len(completed_jobs))}, ("empty_selection_csv",))
+
     obs_path = result_dir / "observations.csv"
     obs_rows = _read_csv_rows(obs_path) if obs_path.is_file() else []
     if not obs_rows:
         return VerificationResult("invalid_submission", 0.0, False, {}, ("empty_observations_csv",))
 
+    obs_seq_map = {
+        r.get("candidate_id", r.get("id", "")): r.get("sequence", "")
+        for r in obs_rows
+        if r.get("sequence")
+    }
+
     # Protected residue check if run_plan.json specifies parent_sequence & protected_positions
     plan_path = (run_dir / "run_plan.json") if (run_dir and (run_dir / "run_plan.json").is_file()) else (result_dir / "RUN_PLAN.json")
     if plan_path.is_file():
-        plan = _read_json(plan_path)
-        parent_seq = plan.get("parent_sequence")
-        protected = plan.get("protected_positions", [])
-        if isinstance(parent_seq, str) and parent_seq and isinstance(protected, list) and protected:
-            for row in sel_rows:
-                cand_seq = row.get("sequence", "")
-                if cand_seq:
-                    ok, issues = protected_positions_intact(parent_seq, cand_seq, [int(p) for p in protected])
-                    if not ok:
-                        return VerificationResult(
-                            "invalid_submission",
-                            0.0,
-                            False,
-                            {"completed_jobs": float(len(completed_jobs))},
-                            tuple(issues),
-                        )
+        try:
+            plan = _read_json(plan_path)
+        except Exception:
+            plan = {}
+        if isinstance(plan, dict):
+            parent_seq = plan.get("parent_sequence")
+            protected = _parse_protected_positions(plan.get("protected_positions", [])) if isinstance(plan.get("protected_positions"), list) else []
+            if isinstance(parent_seq, str) and parent_seq and protected:
+                for row in sel_rows:
+                    cid = row.get("candidate_id", row.get("id", ""))
+                    cand_seq = row.get("sequence") or obs_seq_map.get(cid, "")
+                    if cand_seq:
+                        ok, issues = protected_positions_intact(parent_seq, cand_seq, protected)
+                        if not ok:
+                            return VerificationResult(
+                                "invalid_submission",
+                                0.0,
+                                False,
+                                {"completed_jobs": float(len(completed_jobs))},
+                                tuple(issues),
+                            )
 
     return VerificationResult(
         "completed",
@@ -219,15 +345,34 @@ def _check_domain_metrics(
         return VerificationResult("completed", reward, success, metrics, ())
 
     # Fallback deterministic check when no held-out ground_truth.csv exists (open engineering tasks):
-    # verify selection.csv candidates appear in observations.csv with finite primary metric values.
+    # verify selection.csv candidates appear in observations.csv with finite numeric metric values.
+    def _row_has_finite_metric(row: dict[str, str]) -> bool:
+        ignore = {"id", "candidate_id", "rank", "name", "sequence", "sequence_sha256", "notes", "status"}
+        for k, v in row.items():
+            if not k or k.lower() in ignore or v is None or v == "":
+                continue
+            try:
+                if math.isfinite(float(v)):
+                    return True
+            except (TypeError, ValueError):
+                continue
+        return False
+
     sel_path = result_dir / "selection.csv"
     sel_rows = _read_csv_rows(sel_path) if sel_path.is_file() else []
-    obs_ids = {r.get("candidate_id", r.get("id", "")) for r in obs_rows}
+    valid_obs = [r for r in obs_rows if _row_has_finite_metric(r)]
+    obs_ids = [r.get("candidate_id", r.get("id", "")) for r in valid_obs if r.get("candidate_id", r.get("id", ""))]
     sel_ids = [r.get("candidate_id", r.get("id", "")) for r in sel_rows if r.get("candidate_id", r.get("id", ""))]
-    if not sel_ids:
-        return VerificationResult("completed", 0.4, False, {"selected_in_observations": 0.0}, ("empty_selection_candidates",))
+    if not sel_ids or not valid_obs:
+        return VerificationResult("completed", 0.0, False, {"selected_in_observations": 0.0}, ("empty_selection_or_numeric_observations",))
 
-    matched = sum(1 for cid in sel_ids if cid in obs_ids)
+    def _matches_obs(cid: str) -> bool:
+        return any(
+            oid == cid or oid.startswith(f"{cid}-") or oid.startswith(f"{cid}_")
+            for oid in obs_ids
+        )
+
+    matched = sum(1 for cid in sel_ids if _matches_obs(cid))
     frac = matched / len(sel_ids)
     return VerificationResult(
         "completed",
