@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "name": "agent-scientist-run-2026-12-21",
+  "generated": "2026-12-21 11:35 UTC",
+  "scope": [
+    "task-007-pdnhc-suzuki-solvent-screen",
+    "task-008-bayesian-optimization-flow-suzuki",
+    "task-009-sac-buchwald-hartwig-amination",
+    "task-010-adagrasib-second-gen-process",
+    "task-011-ceritinib-doe-scaleup"
+  ],
+  "branch": "agent-scientist/tasks-007-011-run-2026-12-21",
+  "base_commit": "98eeafe959ad6e4698387830ccf11b75dd283313",
+  "executor": {
+    "agent": "Hermes Agent Scientist (Boltzmann Labs)",
+    "profile": "task-2",
+    "model": "qwen4-35b",
+    "github_account": "juturisaikiran1-ai"
+  },
+  "tools": {
+    "platform_jobs": [
+      "retrosynthesis",
+      "forward_reaction",
+      "condition_recommendation",
+      "impurity_prediction"
+    ],
+    "submission_schema": "job_name + experiment_data (+ experiment_name); payloads SMILES only",
+    "local": [
+      "RDKit 2026.09.3",
+      "PubChem PUG REST"
+    ],
+    "validation_script": "environments/synthetic_chemistry/scripts/agent_scientist_validate.py"
+  },
+  "policies": {
+    "no_overwrite": "frozen 2026-12-08 records untouched; new material namespaced under RUN-001/ on a dedicated branch",
+    "failure": "safe_to_retry=false -> record verbatim, no retry, defer dependent hypotheses",
+    "retrieval": "private GCS bucket; fresh signed URLs only (X-Goog-Expires=300); verbatim copy; forward/condition/impurity jobs have no download_url -> sanitized fields + re-poll recipe",
+    "separation": "model-reported vs literature-reported values strictly separate; no numerical comparison",
+    "no_duplicate_submissions": "one submission per (task, job_type) except deliberate 007 re-run and 009 corrected re-run",
+    "data_integrity": "discovered input-spec mismatches documented, not silently corrected"
+  },
+  "artifacts": {
+    "results": "environments/synthetic_chemistry/results/<task-id>/RUN-001/",
+    "benchmarks": "environments/synthetic_chemistry/benchmarks/<task-id>/",
+    "consolidated_report": "environments/synthetic_chemistry/AGENT_SCIENTIST_REPORT_2026-12-21.md"
+  },
+  "disclaimer": "No experimental data is generated or claimed."
+}

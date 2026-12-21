@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "task_id": "task-008-bayesian-optimization-flow-suzuki",
+  "run_id": "RUN-001",
+  "generated": "2026-12-21 11:35 UTC",
+  "disclaimer": "No experimental data is generated or claimed. All yields/scores/feasibilities are model-reported estimates or literature-reported values.",
+  "inputs": {
+    "declared_reactants": "Cc1ccc(B2OC(C)(C)C(C)(C)O2)cc1 + N#Cc1ccccc1Br",
+    "declared_product": "Cc1ccc(-c2ccccc2C#N)cc1",
+    "validation": "RUN-001/artifacts/structure_validation.json (RDKit 2026.09.3)",
+    "data_integrity_findings": [
+      "README cites 49 retrosynthesis routes; exported scoring JSON contains 25 trees (JSON = primary artifact).",
+      "Model condition output (batch-style PdCl2(PPh3)2/Na2CO3/dioxane) contradicts the paper flow protocol (Pd(OAc)2/PPh3 + aq. NaOH, THF/water, 1 mL PTFE coil, 10 psi BPR): tool cannot encode flow; recorded, not repaired."
+    ]
+  },
+  "job_ledger": [
+    {
+      "doc_id": "6b17c131bb060b9fb9af4e19",
+      "job_name": "forward_reaction",
+      "run": "frozen-2026-12-08",
+      "submitted_utc_approx": "2026-12-08T08:34:57Z",
+      "status": "completed",
+      "payload": {
+        "target_mol": "Cc1ccc(B2OC(C)(C)C(C)(C)O2)cc1.N#Cc1ccccc1Br"
+      },
+      "result_as_recorded": "32 predictions; top-1 Cc1ccc(-c2ccccc2C#N)cc1 exact; model score 1.0; feasibility ~1.0",
+      "source": "task README (frozen record)"
+    },
+    {
+      "doc_id": "6b17c1bdc302d1fc20821936",
+      "job_name": "retrosynthesis",
+      "run": "frozen-2026-12-08",
+      "submitted_utc_approx": "2026-12-08T08:37:17Z",
+      "status": "completed",
+      "payload": {
+        "target_mol": "Cc1ccc(-c2ccccc2C#N)cc1"
+      },
+      "result_as_recorded": "49 routes per README / 25 exported trees; top-0 Suzuki (4-bromotoluene + 2-cyanophenylboronic acid, scores 0.8915, 77.35%); top-1 Negishi-labeled (model reaction_name=\"negishi\"; 4-bromotoluene + 2-cyanophenyl iodide, 73.91%); top-2 Suzuki (4-chlorotoluene + 2-cyanophenylboronic acid, 77.28%); exact pinacol pair not in top 5",
+      "source": "task README (frozen record)"
+    },
+    {
+      "doc_id": "6b17cbb64f4a80ef1c5b8652",
+      "job_name": "condition_recommendation",
+      "run": "frozen-2026-12-08",
+      "submitted_utc_approx": "2026-12-08T09:19:50Z",
+      "status": "completed",
+      "payload": {
+        "reactants": "Cc1ccc(B2OC(C)(C)C(C)(C)O2)cc1.N#Cc1ccccc1Br",
+        "products": "Cc1ccc(-c2ccccc2C#N)cc1"
+      },
+      "result_as_recorded": "10 candidates; top-1 PdCl2(PPh3)2 / Na2CO3 / dioxane / 80-90 C; score 0.718; predicted yield 55.47%; feasibility 0.84",
+      "source": "task README (frozen record)"
+    },
+    {
+      "doc_id": "6b17c50d8d17abb723d7cbb0",
+      "job_name": "impurity_prediction",
+      "run": "frozen-2026-12-08",
+      "submitted_utc_approx": "2026-12-08T08:51:25Z",
+      "status": "completed",
+      "payload": {
+        "reactants": "Cc1ccc(B2OC(C)(C)C(C)(C)O2)cc1.N#Cc1ccccc1Br",
+        "products": "Cc1ccc(-c2ccccc2C#N)cc1"
+      },
+      "result_as_recorded": "7 candidates; top-1 normal reaction; dimer + over-reaction feasibility 0.39-0.68",
+      "source": "task README (frozen record)"
+    }
+  ],
+  "job_counts": {
+    "total": 4,
+    "frozen": 4,
+    "run001": 0,
+    "failed": 0,
+    "failed_doc_ids": []
+  },
+  "product_identity_checks": {
+    "6b17c131bb060b9fb9af4e19/forward_reaction": "exact-match recorded"
+  },
+  "literature_context": {
+    "reference": "Molins, M., Fernandez-Garcia, J., Vazquez, D., Berzosa, X. ACS Omega 2026, 11(32):48090-48098. doi: 10.1021/acsomega.6c04219. PMID: 42626484. PMCID: PMC13491879.",
+    "reported_only": {
+      "paper_protocol": "Pd(OAc)2/PPh3, aqueous NaOH, biphasic THF/water, 1 mL PTFE coil, 10 psi BPR; BoTorch GP with LEI/UCB/PI acquisition; Minitab 17; 16-point fractional factorial (Molins et al.)",
+      "transcription_caveat": "as transcribed from the task README reference section (PMC full text); DOI/PMID cross-checked"
+    },
+    "comparison_policy": "Model-reported and literature-reported values are kept strictly separate; no numerical comparison is made (task-004 schema-v1 precedent)."
+  },
+  "hypotheses": {
+    "source": "RUN-001/hypotheses.md",
+    "ids": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5"
+    ],
+    "selection": "- Selected: **H1 + H2 + H3 (verification spine), H4 (disclosure anchor), H5 (supporting)**. - Execution mode: this task's RUN-001 is a **verification run**, not a new platform execution \u2014 the frozen 2026-12-08 records are reused unmodified (avoiding duplicate submissions per the \"avoid overwriting existing data\" constraint). The retrosynthesis scoring JSON was re-downloaded and re-analyzed; the frozen forward/condition/impurity payloads are cited from the README record (full re-poll of every frozen doc_id was not performed; disclosed in `gaps_and_limitations.md`). - Rationale: H2 is the highes"
+  },
+  "overall_status": "partial",
+  "overall_status_explanation": "No experimental comparison is possible in this run; task-007 additionally has a failed condition dimension in both runs; task-009 has a failed frozen condition job (forward recovered via corrected re-run)."
+}

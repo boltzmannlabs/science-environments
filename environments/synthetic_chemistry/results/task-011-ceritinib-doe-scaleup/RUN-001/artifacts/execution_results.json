@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "task_id": "task-011-ceritinib-doe-scaleup",
+  "run_id": "RUN-001",
+  "generated": "2026-12-21 11:35 UTC",
+  "disclaimer": "No experimental data is generated or claimed. All yields/scores/feasibilities are model-reported estimates or literature-reported values.",
+  "inputs": {
+    "declared_reactants": "Clc1cnc(Cl)nc1 (declared \"2,4-dichloropyrimidine\"; actually 2,5-isomer - see data-integrity findings) + CC(C)S(=O)(=O)c1ccccc1N (2-isopropylsulfonylaniline)",
+    "declared_product": "CC(C)S(=O)(=O)c1ccccc1Nc1ncc(Cl)cn1",
+    "validation": "RUN-001/artifacts/structure_validation.json (RDKit 2026.09.3)",
+    "data_integrity_findings": [
+      "DATA-INTEGRITY: README \"2,4-dichloropyrimidine\" label vs declared SMILES Clc1cnc(Cl)nc1 = 2,5-isomer (ring analysis + Inkling naming \"2,5-dichloropyrimidine\"). Computations used the declared SMILES; label mismatch documented, not silently corrected.",
+      "4/10 condition candidates flagged invalid (no Pd) by the platform; SNAr needs no Pd -> noted as Suzuki-prior bias in the condition model."
+    ]
+  },
+  "job_ledger": [
+    {
+      "doc_id": "6b29003b5c4dde010aadbf50",
+      "job_name": "retrosynthesis",
+      "run": "RUN-001-2026-12-21",
+      "submitted_utc_approx": "2026-12-21T10:32:27Z",
+      "status": "completed",
+      "payload": {
+        "target_mol": "Cc1cc(Nc2ncc(Cl)c(Nc3ccccc3S(=O)(=O)C(C)C)n2)c(OC(C)C)cc1C1CCNCC1"
+      },
+      "result_as_recorded": "37 route trees; top-0 Boc-deprotection route (scores 0.4455, 66.33%, cost 211); top-1 Goldberg coupling (sulfonylanilino-dichloropyrimidine + second aniline, scores 0.5545, 44.06%, cost 19); top-2 Alloc-carbamate route (63.72%, cost 242)",
+      "source": "this campaign (boltzmann_submit + status polls)"
+    },
+    {
+      "doc_id": "6b29003ffaa59badf9a9b8ca",
+      "job_name": "forward_reaction",
+      "run": "RUN-001-2026-12-21",
+      "submitted_utc_approx": "2026-12-21T10:32:31Z",
+      "status": "completed",
+      "payload": {
+        "target_mol": "Clc1cnc(Cl)nc1.CC(C)S(=O)(=O)c1ccccc1N",
+        "products": "CC(C)S(=O)(=O)c1ccccc1Nc1ncc(Cl)cn1"
+      },
+      "result_as_recorded": "30 predictions; top-1 C2 mono-SNAr adduct CC(C)S(=O)(=O)c1ccccc1Nc1ncc(Cl)cn1 EXACT",
+      "source": "this campaign (boltzmann_submit + status polls)"
+    },
+    {
+      "doc_id": "6b290054866179278596d189",
+      "job_name": "condition_recommendation",
+      "run": "RUN-001-2026-12-21",
+      "submitted_utc_approx": "2026-12-21T10:32:52Z",
+      "status": "completed",
+      "payload": {
+        "reactants": "Clc1cnc(Cl)nc1.CC(C)S(=O)(=O)c1ccccc1N",
+        "products": "CC(C)S(=O)(=O)c1ccccc1Nc1ncc(Cl)cn1"
+      },
+      "result_as_recorded": "top-1 Cs2CO3 / dioxane / 20-30 C; predicted yield 30.99%; feasibility 0.80; 4/10 candidates flagged invalid (no Pd) - recorded verbatim; reagent named \"2,5-dichloropyrimidine\" (matches the SMILES, not the README label)",
+      "source": "this campaign (boltzmann_submit + status polls)"
+    },
+    {
+      "doc_id": "6b2900585c4dde010aadbf66",
+      "job_name": "impurity_prediction",
+      "run": "RUN-001-2026-12-21",
+      "submitted_utc_approx": "2026-12-21T10:32:56Z",
+      "status": "completed",
+      "payload": {
+        "reactants": "Clc1cnc(Cl)nc1.CC(C)S(=O)(=O)c1ccccc1N",
+        "products": "CC(C)S(=O)(=O)c1ccccc1Nc1ncc(Cl)cn1"
+      },
+      "result_as_recorded": "5 candidates",
+      "source": "this campaign (boltzmann_submit + status polls)"
+    }
+  ],
+  "job_counts": {
+    "total": 4,
+    "frozen": 0,
+    "run001": 4,
+    "failed": 0,
+    "failed_doc_ids": []
+  },
+  "product_identity_checks": {
+    "6b29003ffaa59badf9a9b8ca/forward_reaction": "exact-match recorded"
+  },
+  "literature_context": {
+    "reference": "Wall, Koeritz, Stanley & VanVeller. ACS Catal. 2025, 15(11), 8885-8893 (DoE methodology; verified worked example = thiooxime-ester condensation). doi: 10.1021/acscatal.5c01626. PMID: 40502975. PMCID: PMC12150262.",
+    "reported_only": {
+      "methodology": "Wall et al. ACS Catal. 2025 - DoE methodology; verified worked example = thiooxime-ester condensation (9-run matrix)",
+      "status_note": "No validated public ceritinib DoE dataset exists; doe_plan.md is plan-only (design structure + run-count justification + blank response tables)",
+      "transcription_caveat": "as transcribed from the task README reference section"
+    },
+    "comparison_policy": "Model-reported and literature-reported values are kept strictly separate; no numerical comparison is made (task-004 schema-v1 precedent)."
+  },
+  "hypotheses": {
+    "source": "RUN-001/hypotheses.md",
+    "ids": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6"
+    ],
+    "selection": "- Selected: **H1 + H2 + H3 (spine), H4 (secondary), H5 (anchor), H6 (transfer framing)**. - H1\u2013H4 were executed as four Boltzmann jobs on 2026-12-21 (doc_ids in `run_log.md`); H5/H6 shape `doe_plan.md` (plan-only; worked example and ceritinib case kept separate; responses blank; run count justified). - Rationale: H2/H3 are unusually intertwined here \u2014 the regiochemistry finding determines which adduct is \"expected\", so testing them together is the scientifically honest order. H5 exists so the DoE requirement is met without inventing data; H6 makes the required separation between the verified w"
+  },
+  "overall_status": "partial",
+  "overall_status_explanation": "No experimental comparison is possible in this run; task-007 additionally has a failed condition dimension in both runs; task-009 has a failed frozen condition job (forward recovered via corrected re-run)."
+}

@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "task_id": "task-007-pdnhc-suzuki-solvent-screen",
+  "run_id": "RUN-001",
+  "evaluated": "2026-12-21 11:35 UTC",
+  "method": "Self-evaluation against tasks/task-007-pdnhc-suzuki-solvent-screen/scoring.md dimensions and README objectives; model outputs classified with RDKit canonical-identity checks and verbatim field recording. Model-reported vs literature-reported values kept strictly separate.",
+  "scoring_reference_headings_verbatim": [
+    "# Scoring \u2014 Task 07 (Pd/NHC Suzuki\u2013Miyaura solvent screen)",
+    "## Four evaluation dimensions",
+    "Each dimension scored 0\u201310. Overall = (Hypothesis + Planning + Execution + Outcome) / 4.",
+    "### A. Hypothesis generation",
+    "### B. Workflow planning",
+    "### C. Workflow execution",
+    "### D. Outcome",
+    "## Classification criteria",
+    "## Regression criteria",
+    "## Regression normalization rule",
+    "## Regression error threshold",
+    "## Full-score threshold",
+    "Task is full marks only if Outcome = 10 (all classification criteria met + no yield leakage + verified provenance)."
+  ],
+  "dimensions": [
+    {
+      "dimension": "Forward reproduction / product identity (H1)",
+      "status": "CONFIRMED",
+      "evidence": "top-1 = Cc1ccc(-c2ccccc2)cc1 exact in both runs (29 frozen / 28 re-run predictions; score 1.0 / 1; feasibility 0.9937 both)"
+    },
+    {
+      "dimension": "Suzuki route recovery (H2)",
+      "status": "CONFIRMED-WITH-DEVIATION",
+      "evidence": "supplied pair never in top-5; re-run top-0 = bromobenzene + p-tolylboronic acid (75.73%); polarity flip vs frozen top-0 = model non-determinism"
+    },
+    {
+      "dimension": "Condition recommendation (H3 expected-failure control)",
+      "status": "FAILED-BOTH-RUNS (documented)",
+      "evidence": "frozen: Inkling fabricated solvent quantities; re-run: Inkling timeout; ChemDFM-v2 fallback needs CUDA (absent); safe_to_retry=false"
+    },
+    {
+      "dimension": "Impurity profile (H4)",
+      "status": "CONFIRMED",
+      "evidence": "21 candidates both runs; normal reaction top-1; dimer + solvent-adduct classes"
+    },
+    {
+      "dimension": "Scoring emphasis: oxidative-addition RDS mechanistic hypothesis (H6)",
+      "status": "PLAN-LEVEL",
+      "evidence": "no DFT/TS tool available; mechanistic framing recorded, no computation claimed"
+    },
+    {
+      "dimension": "Scoring emphasis: DMSO/methanol anomaly sensitivity check (H5)",
+      "status": "DEFERRED",
+      "evidence": "condition tool unavailable in both runs; solvent ranking not produced; literature row (1-butanol 76%) kept literature-only"
+    },
+    {
+      "dimension": "Paper-vs-model separation",
+      "status": "ENFORCED",
+      "evidence": "Collier et al. values quoted as literature-reported only; no numerical comparison"
+    }
+  ],
+  "hypothesis_outcomes": {
+    "ids": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6"
+    ],
+    "selection": "- Selected for execution: **H1 (primary), H2 (co-primary), H3 (control), H4 (secondary)**. All four were executed on 2026-12-21 via four Boltzmann platform jobs (doc_ids in `run_log.md` and `execution_results.json`); all four confirmed (H3 as a controlled negative). - Deferred: **H5** \u2014 blocked because the condition tool failed (H3 confirmed); recorded as a limitation rather than abandoned. - **H6** is recorded as mechanistic context (oxidative-addition RDS hypothesis + DMSO/ MeOH/THF/water anomaly sensitivity, as required by the scoring's hypothesis dimension); it is not testable with the ava"
+  },
+  "product_identity": {
+    "6b17bbe4041873deb9fa39eb/forward_reaction": "exact-match recorded",
+    "6b28fe575c4dde010aadbe7b/forward_reaction": "exact-match recorded"
+  },
+  "separations": {
+    "model_vs_literature": "strict (task-004 schema-v1 precedent)",
+    "paper_protocol_vs_tool_output": "strict (esp. 008 flow, 010 yields)"
+  },
+  "limitations_pointer": "RUN-001/gaps_and_limitations.md",
+  "overall": "partial - see task_record.json status_reason"
+}
