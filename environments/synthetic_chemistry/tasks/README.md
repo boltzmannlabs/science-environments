@@ -264,3 +264,203 @@ Each numbered folder represents one complete scientific task, not one tool call.
 ## Task 65 — Electrochemical MOF electrosynthesis mechanisms and electrical control: param...
 
 [Task and inputs](task-065-mof-electrosynthesis-control/README.md) · [Scoring](task-065-mof-electrosynthesis-control/scoring.md). Electrochemical MOF synthesis task grounded on PMID 42622470 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 66 — ADC linker stability assessment and clinical-translation audit
+
+[Task and inputs](task-066-adc-linker-stability-audit/README.md) · [Scoring](task-066-adc-linker-stability-audit/scoring.md). ADC linker stability task grounded on PMID 42025760 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 67 — ADC current landscape: antibody-linker-payload design-space audit
+
+[Task and inputs](task-067-adc-payload-landscape/README.md) · [Scoring](task-067-adc-payload-landscape/scoring.md). ADC antibody-linker-payload design space task grounded on PMID 41184856 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 68 — Single-atom cocatalysts in photocatalysis: efficiency-factor audit
+
+[Task and inputs](task-068-sa-cocatalyst-photocatalysis/README.md) · [Scoring](task-068-sa-cocatalyst-photocatalysis/scoring.md). Single-atom photocatalysis task grounded on PMID 39969405 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 69 — Metalloporphyrins in bio-inspired photocatalytic conversions: structure-funct...
+
+[Task and inputs](task-069-metalloporphyrin-photocatalysis/README.md) · [Scoring](task-069-metalloporphyrin-photocatalysis/scoring.md). Metalloporphyrin photocatalysis task grounded on PMID 40009006 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 70 — Chiral COF membrane for enantioselective amino acid separation: pore-chiralit...
+
+[Task and inputs](task-070-chiral-cof-membrane/README.md) · [Scoring](task-070-chiral-cof-membrane/scoring.md). Chiral COF membranes task grounded on PMID 39575974 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 71 — COF membranes: synthesis-strategy to separation-application mapping audit
+
+[Task and inputs](task-071-cof-membrane-separation/README.md) · [Scoring](task-071-cof-membrane-separation/scoring.md). COF membranes task grounded on PMID 40305289 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 72 — Carbon-negative ammonia production from air: process-integration audit
+
+[Task and inputs](task-072-carbon-negative-ammonia/README.md) · [Scoring](task-072-carbon-negative-ammonia/scoring.md). Carbon-negative ammonia task grounded on PMID 40741731 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 73 — Dual-action-only (AND-gated) PROTACs: logic-gated activation audit
+
+[Task and inputs](task-073-dao-protac-logic/README.md) · [Scoring](task-073-dao-protac-logic/scoring.md). Logic-gated PROTACs task grounded on PMID 40063962 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 74 — PROTAC lessons from discovery to clinic: physicochemical-liability audit
+
+[Task and inputs](task-074-protac-clinical-lessons/README.md) · [Scoring](task-074-protac-clinical-lessons/scoring.md). PROTAC physicochemical liabilities task grounded on PMID 41388140 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 75 — Photolithographic Micro-QLED fabrication for color-conversion microdisplays: ...
+
+[Task and inputs](task-075-micro-qled-photolithography/README.md) · [Scoring](task-075-micro-qled-photolithography/scoring.md). Micro-QLED fabrication task grounded on PMID 41111095 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 76 — [18F]F-PSMA probe: radiofluorination chemistry and clinical-translation audit
+
+[Task and inputs](task-076-f18-psma-probe-chemistry/README.md) · [Scoring](task-076-f18-psma-probe-chemistry/scoring.md). PSMA radiofluorination task grounded on PMID 39835550 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 77 — Chloride-gated 19F NMR chiral differentiation of amines: derivatizing-reagent...
+
+[Task and inputs](task-077-19f-nmr-chiral-derivatizing/README.md) · [Scoring](task-077-19f-nmr-chiral-derivatizing/scoring.md). 19F NMR chiral differentiation task grounded on PMID 43123650 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 78 — Photo-accelerated solid-phase synthesis of oligo(triazole amide)s: CuAAC cycl...
+
+[Task and inputs](task-078-oligotriazole-amide-photo/README.md) · [Scoring](task-078-oligotriazole-amide-photo/scoring.md). Oligo(triazole amide) synthesis task grounded on PMID 39535450 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 79 — Ionic-liquid gating of enol-keto tautomerism: single-molecule control audit
+
+[Task and inputs](task-079-ionic-liquid-tautomer-gating/README.md) · [Scoring](task-079-ionic-liquid-tautomer-gating/scoring.md). Ionic-liquid tautomer gating task grounded on PMID 41746337 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 80 — Pyridinium-carboxylate-chloroacetic acid salt co-crystal: crystal-engineering...
+
+[Task and inputs](task-080-pyridinium-cocrystal-structure/README.md) · [Scoring](task-080-pyridinium-cocrystal-structure/scoring.md). Pyridinium co-crystal engineering task grounded on PMID 39927309 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 81 — In situ cryo-EM structures of hantavirus glycoprotein tetramers: assembly-mec...
+
+[Task and inputs](task-081-hantavirus-glycoprotein-cryoem/README.md) · [Scoring](task-081-hantavirus-glycoprotein-cryoem/scoring.md). Hantavirus glycoprotein assembly task grounded on PMID 41763200 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 82 — Electrochemical Cu2-xS transformation for selective CO2-to-formate conversion...
+
+[Task and inputs](task-082-cus-co2-formate-selectivity/README.md) · [Scoring](task-082-cus-co2-formate-selectivity/scoring.md). CO2-to-formate electrocatalysis task grounded on PMID 40833244 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 83 — Bifunctional electrocatalysts for HER/OER: materials-design and stability audit
+
+[Task and inputs](task-083-bifunctional-electrocatalyst-review/README.md) · [Scoring](task-083-bifunctional-electrocatalyst-review/scoring.md). Bifunctional HER/OER electrocatalysts task grounded on PMID 40842088 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 84 — Metalloporphyrin/phthalocyanine catalysts for electrocatalytic nitrogen fixat...
+
+[Task and inputs](task-084-metalloporphyrin-nrr/README.md) · [Scoring](task-084-metalloporphyrin-nrr/scoring.md). Electrocatalytic nitrogen fixation task grounded on PMID 40936100 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 85 — Scalable mechanochemical synthesis of biotin[6]uril: grinding-parameter and s...
+
+[Task and inputs](task-085-mechanochemical-biotin-uril/README.md) · [Scoring](task-085-mechanochemical-biotin-uril/scoring.md). Mechanochemical biotin[6]uril synthesis task grounded on PMID 39745771 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 86 — Oral macrocyclic peptide PCSK9 inhibitor (MK-0616): oral-bioavailability desi...
+
+[Task and inputs](task-086-oral-pcsk9-macrocyclic-peptide/README.md) · [Scoring](task-086-oral-pcsk9-macrocyclic-peptide/scoring.md). Oral macrocyclic peptide PCSK9 inhibitors task grounded on PMID 38285643 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 87 — Oriented titanium-MOF membrane for hydrogen purification: membrane-orientatio...
+
+[Task and inputs](task-087-timof-membrane-h2-purification/README.md) · [Scoring](task-087-timof-membrane-h2-purification/scoring.md). Ti-MOF hydrogen purification membranes task grounded on PMID 39318227 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 88 — IgE N-glycosylation in allergy and parasitic defense: glycoform-function audit
+
+[Task and inputs](task-088-adge-igg-glycan-audit/README.md) · [Scoring](task-088-adge-igg-glycan-audit/scoring.md). IgE N-glycosylation task grounded on PMID 40322856 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 89 — Viologen-cucurbit[n]uril supramolecular interactions: binding-affinity and ap...
+
+[Task and inputs](task-089-viologen-cb-nuclear/README.md) · [Scoring](task-089-viologen-cb-nuclear/scoring.md). Viologen-cucurbituril supramolecular chemistry task grounded on PMID 40719160 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 90 — Small nucleic acid therapeutics: delivery and chemical-modification landscape...
+
+[Task and inputs](task-090-small-nucleic-acid-therapeutics/README.md) · [Scoring](task-090-small-nucleic-acid-therapeutics/scoring.md). Small nucleic acid therapeutics task grounded on PMID 40059188 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 91 — Sustainable synthesis of medicinally important heterocycles: green-metrics audit
+
+[Task and inputs](task-091-sustainable-heterocycle-synthesis/README.md) · [Scoring](task-091-sustainable-heterocycle-synthesis/scoring.md). Sustainable heterocycle synthesis task grounded on PMID 39819548 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 92 — Computer-aided drug discovery for undruggable targets: method-capability audit
+
+[Task and inputs](task-092-undruggable-target-cadd/README.md) · [Scoring](task-092-undruggable-target-cadd/scoring.md). CADD for undruggable targets task grounded on PMID 40423592 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 93 — Scalable total synthesis of saxitoxin: route-efficiency and scalability audit
+
+[Task and inputs](task-093-saxitoxin-total-synthesis/README.md) · [Scoring](task-093-saxitoxin-total-synthesis/scoring.md). Saxitoxin total synthesis task grounded on PMID 40858250 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 94 — Azobenzene-oxindole photochromic dyads: multi-geometry photophysical audit
+
+[Task and inputs](task-094-azobenzene-oxindole-photoswitch/README.md) · [Scoring](task-094-azobenzene-oxindole-photoswitch/scoring.md). Photochromic dyads task grounded on PMID 40126028 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 95 — Generative deep learning for de novo antibiotic design: fragment-based genera...
+
+[Task and inputs](task-095-generative-antibiotic-design/README.md) · [Scoring](task-095-generative-antibiotic-design/scoring.md). Generative antibiotic design task grounded on PMID 40816267 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 96 — Edge-surface-inter carbon nanoarchitecture on silicon anodes: volume-change m...
+
+[Task and inputs](task-096-si-carbon-nanoarchitecture-anode/README.md) · [Scoring](task-096-si-carbon-nanoarchitecture-anode/scoring.md). Silicon anode nanoarchitecture task grounded on PMID 40259736 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 97 — Biomimetic piezoelectric hydrogel for spinal cord injury: energy-metabolism r...
+
+[Task and inputs](task-097-piezoelectric-hydrogel-sci/README.md) · [Scoring](task-097-piezoelectric-hydrogel-sci/scoring.md). Piezoelectric hydrogel task grounded on PMID 40303325 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 98 — Chemically stable photocaged noradrenaline: cage-photophysical and release audit
+
+[Task and inputs](task-098-photocaged-noradrenaline/README.md) · [Scoring](task-098-photocaged-noradrenaline/scoring.md). Photocaged noradrenaline task grounded on PMID 40626729 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 99 — Glycolysis-compatible urethanases for polyurethane recycling: GNN-guided enzy...
+
+[Task and inputs](task-099-urethanase-pu-recycling/README.md) · [Scoring](task-099-urethanase-pu-recycling/scoring.md). Polyurethane-degrading urethanases task grounded on PMID 41166494 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 100 — Superacid-resistant macrocyclic BODIPYs: boron-chelation stability audit
+
+[Task and inputs](task-100-superacid-bodipy-calixpyrrole/README.md) · [Scoring](task-100-superacid-bodipy-calixpyrrole/scoring.md). Superacid-resistant BODIPYs task grounded on PMID 41856999 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 101 — Durable all-inorganic perovskite tandem photovoltaics: cation-substitution st...
+
+[Task and inputs](task-101-inorganic-perovskite-tandem/README.md) · [Scoring](task-101-inorganic-perovskite-tandem/scoring.md). All-inorganic perovskite tandem PV task grounded on PMID 39608398 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 102 — Pixelated quantum-dot superlattice LEDs: spatially-coherent film fabrication ...
+
+[Task and inputs](task-102-pixelated-qd-superlattice-led/README.md) · [Scoring](task-102-pixelated-qd-superlattice-led/scoring.md). Quantum-dot superlattice LEDs task grounded on PMID 41986716 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 103 — Biocatalytic cascade manufacture of macrocyclic peptide enlicitide: cascade-d...
+
+[Task and inputs](task-103-enlicitide-biocatalytic-cascade/README.md) · [Scoring](task-103-enlicitide-biocatalytic-cascade/scoring.md). Biocatalytic macrocyclic peptide manufacture task grounded on PMID 42096573 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 104 — High-voltage anode-free sodium-sulfur batteries: voltage and sodium-economy a...
+
+[Task and inputs](task-104-anode-free-na-s-battery/README.md) · [Scoring](task-104-anode-free-na-s-battery/scoring.md). Anode-free sodium-sulfur batteries task grounded on PMID 41501193 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 105 — Water as a gas separation membrane: capillary-stabilized liquid membrane audit
+
+[Task and inputs](task-105-water-gas-separation-membrane/README.md) · [Scoring](task-105-water-gas-separation-membrane/scoring.md). Water gas-separation membranes task grounded on PMID 41872186 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 106 — Hydrophilic pyrene-based COFs (COF-JLU71/72): hydrogen-bond-network and water...
+
+[Task and inputs](task-106-hydrophilic-pyrene-cof-h2/README.md) · [Scoring](task-106-hydrophilic-pyrene-cof-h2/scoring.md). Pyrene-based COFs task grounded on PMID 40820241 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 107 — Hard-carbon sodium-ion anodes: dual storage-mechanism and capacity audit
+
+[Task and inputs](task-107-hard-carbon-na-anode/README.md) · [Scoring](task-107-hard-carbon-na-anode/scoring.md). Hard-carbon sodium-ion anodes task grounded on PMID 40428987 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 108 — Microwave-assisted catalyst-free depolymerization of RAFT-terminated PMMA: gr...
+
+[Task and inputs](task-108-mw-depolymerization-pmma/README.md) · [Scoring](task-108-mw-depolymerization-pmma/scoring.md). Microwave RAFT depolymerization task grounded on PMID 40540726 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 109 — Porphyrin-azoheteroarene photoswitches: visible-light switching and photophys...
+
+[Task and inputs](task-109-porphyrin-azoheteroarene-switch/README.md) · [Scoring](task-109-porphyrin-azoheteroarene-switch/scoring.md). Porphyrin photoswitches task grounded on PMID 40861300 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 110 — AI-driven computational antibody design: generative-model capability and vali...
+
+[Task and inputs](task-110-ai-antibody-design/README.md) · [Scoring](task-110-ai-antibody-design/scoring.md). Computational antibody design task grounded on PMID 40677216 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 111 — In operando PEC measurement of individual Al:SrTiO3/Rh2-yCryO3 particles: ene...
+
+[Task and inputs](task-111-pec-particle-water-splitting/README.md) · [Scoring](task-111-pec-particle-water-splitting/scoring.md). In operando PEC particles task grounded on PMID 40855642 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 112 — Potential-switchable viscoelasticity of BSA protein nanolayers at water|fluor...
+
+[Task and inputs](task-112-potential-switchable-protein-nanolayer/README.md) · [Scoring](task-112-potential-switchable-protein-nanolayer/scoring.md). Protein nanolayer viscoelasticity task grounded on PMID 40590953 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 113 — Dielectrocapillarity: electric-field-gradient control of polar fluids at micr...
+
+[Task and inputs](task-113-dielectrocapillarity-fluid-control/README.md) · [Scoring](task-113-dielectrocapillarity-fluid-control/scoring.md). Dielectrocapillarity fluid control task grounded on PMID 41680166 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 114 — Ultra-efficient microwave solid-phase peptide synthesis: waste-reduction and ...
+
+[Task and inputs](task-114-microwave-spps-efficiency/README.md) · [Scoring](task-114-microwave-spps-efficiency/scoring.md). Microwave SPPS task grounded on PMID 40531468 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
+
+## Task 115 — Acyclic nucleotide analogs as CD73 inhibitors: linker-length SAR and structur...
+
+[Task and inputs](task-115-acyclic-nucleotide-antagonist-cd73/README.md) · [Scoring](task-115-acyclic-nucleotide-antagonist-cd73/scoring.md). Acyclic nucleotide CD73 inhibitors task grounded on PMID 40378575 (PubMed abstract + metadata); model outputs reported as predictions, no experimental claims.
