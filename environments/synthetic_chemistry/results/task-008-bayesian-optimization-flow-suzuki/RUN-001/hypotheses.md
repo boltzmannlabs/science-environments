@@ -37,9 +37,12 @@ coupling forming the biaryl bond.
 - Outcome (re-verified 2026-12-21 from the re-downloaded scoring JSON, which exports 25
   route trees; the README record cites 49 trees from the full search): CONFIRMED —
   top-0 = Suzuki 4-bromotoluene (`Cc1ccc(Br)cc1`) + 2-cyanophenylboronic acid
-  (`N#Cc1ccccc1B(O)O`), step yield 77.35%, score 0.8915; top-1 = Negishi variant
-  (4-bromotoluene + 2-cyanophenyl iodide); top-2 = Suzuki 4-chlorotoluene +
-  2-cyanophenylboronic acid.
+  (`N#Cc1ccccc1B(O)O`), step yield 77.35%, score 0.8915; top-1 = variant the model labels
+  `negishi` (reaction_name="negishi"; 4-bromotoluene + 2-cyanophenyl iodide) — but its
+  building blocks are an aryl bromide + aryl iodide with no organozinc partner, so the
+  chemistry is a Suzuki-type C–C template: a documented internal inconsistency in the
+  model's reaction classification (correction added 2026-12-21); top-2 = Suzuki
+  4-chlorotoluene + 2-cyanophenylboronic acid.
 - Input-specification caveat (required by scoring): the task's declared boron partner
   (4,4,5,5-tetramethyl-2-(p-tolyl)-1,3,2-dioxaborole — boron on the tolyl side) does NOT
   appear at top-0..2; the model consistently places boron on the cyanophenyl side

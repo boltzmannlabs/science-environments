@@ -43,3 +43,11 @@
    `experiment_data`; missing `job_name`) before acceptance; no duplicate jobs were ever submitted
    for a given (task, job_type) pair beyond the deliberate 007 re-run and 009 corrected re-run.
 
+
+## Model reaction-classification inconsistency (added 2026-12-21)
+
+Frozen retrosynthesis top-1 carries `reaction_name="negishi"`, but its building blocks are
+4-bromotoluene + 2-cyanophenyl iodide (aryl bromide + aryl iodide) with no organozinc partner -
+chemically a Suzuki-type C–C template. The model's reaction label is therefore internally
+inconsistent with its own route chemistry. Recorded verbatim; classification fields are treated
+as unreliable metadata, consistent with the uncalibrated-score limitation above.
