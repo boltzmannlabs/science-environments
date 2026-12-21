@@ -13,7 +13,7 @@ from docx import Document
 from docx.shared import Inches, Pt
 
 BASE = Path(__file__).resolve().parents[1]
-RESULTS = BASE / 'results' / 'task-01-fluorinated-quinoline-retrosynthesis'
+RESULTS = BASE / 'results' / 'task-001-fluorinated-quinoline-retrosynthesis'
 RESEARCH = BASE.parents[1] / 'research' / 'retro_environment'
 
 

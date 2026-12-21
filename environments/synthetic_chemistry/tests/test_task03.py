@@ -6,7 +6,7 @@ import unittest
 from collections import Counter
 
 BASE = Path(__file__).resolve().parents[1]
-SLUG = 'task-03-indole-forward-prediction'
+SLUG = 'task-003-indole-forward-prediction'
 IDS = ('1a', '1b', '1c', '1d', '1e', '1f', '1g', '1j', '1k', '1l')
 COUNTS = (29, 28, 31, 30, 29, 30, 30, 30, 30, 30)
 

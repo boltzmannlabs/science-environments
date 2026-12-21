@@ -5,7 +5,7 @@ from pathlib import Path
 import unittest
 
 BASE = Path(__file__).resolve().parents[1]
-TASK = 'task-02-impurity-retrosynthesis'
+TASK = 'task-002-impurity-retrosynthesis'
 RESULTS = BASE / 'results' / TASK
 BENCH = BASE / 'benchmarks' / TASK
 

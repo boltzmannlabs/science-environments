@@ -31,17 +31,17 @@ class TestWorkspace(unittest.TestCase):
             self.assertIn('../../results/', benchmark)
 
     def test_documented_target_structures_match_source_records(self):
-        task01 = (BASE / 'tasks/task-01-fluorinated-quinoline-retrosynthesis/README.md').read_text()
-        route = json.loads((BASE / 'results/task-01-fluorinated-quinoline-retrosynthesis/route_summary.json').read_text())
+        task01 = (BASE / 'tasks/task-001-fluorinated-quinoline-retrosynthesis/README.md').read_text()
+        route = json.loads((BASE / 'results/task-001-fluorinated-quinoline-retrosynthesis/route_summary.json').read_text())
         self.assertIn(route['target_smiles'], task01)
-        task02 = (BASE / 'tasks/task-02-impurity-retrosynthesis/README.md').read_text()
+        task02 = (BASE / 'tasks/task-002-impurity-retrosynthesis/README.md').read_text()
         config = json.loads((BASE.parent / 'impurity-retrosynthesis/config/targets.json').read_text())
         self.assertIn('candidate_smiles', json.dumps(config))
         candidates = re.findall(r'"candidate_smiles"\s*:\s*"([^"]+)"', json.dumps(config))
         self.assertEqual(len(candidates), 2)
         for smiles in candidates:
             self.assertIn(smiles, task02)
-        parent = json.loads((BASE / 'results/task-02-impurity-retrosynthesis/racemic_ibuprofen_recovered.json').read_text())
+        parent = json.loads((BASE / 'results/task-002-impurity-retrosynthesis/racemic_ibuprofen_recovered.json').read_text())
         self.assertIn(parent['original_input_smiles'], task02)
 
     def test_all_environment_markdown_local_links(self):
