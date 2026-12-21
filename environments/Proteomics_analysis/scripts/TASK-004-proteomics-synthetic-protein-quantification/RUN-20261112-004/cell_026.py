@@ -1,0 +1,1 @@
+print('all-missing unique peptides',int(np.sum(np.sum(np.isfinite(LX),axis=1)==0)),'protein outputs with NaN',[(p,models[p]) for p in models if not np.all(np.isfinite(models[p]))][:8]); print('peptide obs count',dict(collections.Counter(np.sum(np.isfinite(LX),axis=1))))
