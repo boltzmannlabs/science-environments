@@ -55,8 +55,10 @@ def main():
         check(isinstance(meta, dict) and bool(meta.get("reason")),
               f"historical metadata reason {field}")
 
-    # Artifacts: stored filename components, identity fields, hashes and bytes.
+    # Artifacts: repository-wide 6-component CONTRIBUTING.md filename format,
+    # identity fields, hashes and bytes.
     artifacts = {}
+    components = ("artifact_id", "tool", "timestamp_utc", "run_reference", "model_identifier", "filename_parameters")
     for entry in provenance["artifacts"]:
         name = entry["original_filename"]
         check(name not in artifacts, f"duplicate original filename {name}")
@@ -64,18 +66,19 @@ def main():
             datetime.strptime(entry["timestamp_utc"], "%Y%m%dT%H%M%SZ")
         except (ValueError, TypeError):
             raise SystemExit(f"FAIL: artifact timestamp format {name}")
-        expected_name = "_".join([
-            entry["artifact_id"],
-            entry["tool"],
-            entry["timestamp_utc"],
-            run["task_id"],
-            run["run_id"],
-            entry["original_filename"],
-        ])
+        for field in components:
+            val = entry.get(field)
+            check(isinstance(val, str) and bool(val) and "_" not in val,
+                  f"artifact component {field} invalid for {name}")
+        ext = Path(name).suffix.lower()
+        expected_name = "_".join(entry[field] for field in components) + ext
         path = result / entry["path"]
-        check(path.name == expected_name, f"stored filename {name}")
+        check(len(path.stem.split("_")) == 6, f"artifact filename component count {name}")
+        check(path.name == entry.get("stored_filename") == expected_name, f"stored filename {name}")
         check(entry["artifact_id"] == "sha256-" + entry["sha256"][:16], f"artifact ID {name}")
-        check(entry["run_reference"].upper() == run["run_id"], f"filename run reference {name}")
+        check(entry["run_reference"] == run["run_id"].lower(), f"filename run reference {name}")
+        check(entry["filename_parameters"] == Path(name).stem.lower().replace("_", "-"),
+              f"filename parameters mapping {name}")
         try:
             data = path.read_bytes()
         except FileNotFoundError:

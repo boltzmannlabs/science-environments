@@ -1,6 +1,6 @@
 # TASK-001 — Independent de novo lead optimization for MCL1 inhibitors
 
-This environment's repository-assigned identifier is `TASK-001`; the source task identifier from the original request and archived run is `independent_mcl1_inhibitor_optimization`. The two identifiers refer to the same task and are kept distinct for repository organization. See the [preserved execution prompt](execution-prompt.md), and [configuration](../../config/tasks/TASK-001.json).
+This environment's repository-assigned identifier is `TASK-001`; the source task identifier from the original request and archived run is `independent_mcl1_inhibitor_optimization`. The two identifiers refer to the same task and are kept distinct for repository organization. See the [execution prompt reference](execution-prompt.md) (verbatim prompt unavailable) and [reconstructed configuration](../../config/tasks/TASK-001.json).
 
 ## Objective
 
