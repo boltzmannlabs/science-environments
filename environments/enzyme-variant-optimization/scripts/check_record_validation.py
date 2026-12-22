@@ -132,8 +132,8 @@ class RecordValidationChecks(unittest.TestCase):
         if mutate_eval:
             mutate_eval(ev)
         with tempfile.TemporaryDirectory() as tmp:
-            res_tmp = Path(tmp) / 'run_001_20261104_183716_b986fa'
-            res_tmp.mkdir()
+            res_tmp = Path(tmp) / 'task_001_rml_stability' / 'run_001_20261104_183716_b986fa'
+            res_tmp.mkdir(parents=True)
             (res_tmp / 'evaluation_report.md').write_text('# Report\nValid repo-linked report.\n', encoding='utf-8')
             if not drop_eval:
                 (res_tmp / 'evaluation.json').write_text(json.dumps(ev, indent=2), encoding='utf-8')
@@ -141,6 +141,21 @@ class RecordValidationChecks(unittest.TestCase):
 
     def test_evaluation_record_valid(self):
         self._run_eval_fixture()
+
+    def test_evaluation_null_classification_and_regression_allowed(self):
+        self._run_eval_fixture(lambda e: e['outcome'].__setitem__('classification', None))
+        self._run_eval_fixture(lambda e: e['outcome'].__setitem__('regression', None))
+        self._run_eval_fixture(lambda e: e['outcome'].update({'classification': None, 'regression': None}))
+
+    def test_evaluation_boolean_scores_rejected(self):
+        with self.assertRaises(ValueError):
+            self._run_eval_fixture(lambda e: e['outcome'].__setitem__('classification', True))
+        with self.assertRaises(ValueError):
+            self._run_eval_fixture(lambda e: e['outcome'].__setitem__('regression', False))
+
+    def test_evaluation_stage_subscore_rejected(self):
+        with self.assertRaises(ValueError):
+            self._run_eval_fixture(lambda e: e['outcome'].__setitem__('sub_score', 5.0))
 
     def test_evaluation_missing_file_rejected(self):
         with self.assertRaises(ValueError):

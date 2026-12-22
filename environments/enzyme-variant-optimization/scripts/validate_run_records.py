@@ -193,12 +193,16 @@ def validate_evaluation_record(env: Path, result_dir: Path, run: dict, provenanc
     except ValidationError as exc:
         raise ValueError(f'Invalid evaluation.json schema ({eval_path}): {exc.message}') from exc
 
-    for stage in ('hypothesis_generation', 'workflow_planning', 'workflow_execution', 'outcome'):
-        cls = evaluation[stage]['classification']
-        reg = evaluation[stage]['regression']
-        if type(cls) is not int or cls not in (0, 1):
+    expected_stages = ('hypothesis_generation', 'workflow_planning', 'workflow_execution', 'outcome')
+    for stage in expected_stages:
+        stage_obj = evaluation[stage]
+        if set(stage_obj.keys()) != {'classification', 'regression'}:
+            raise ValueError(f'Stage {stage} must contain only classification and regression in {eval_path}')
+        cls = stage_obj['classification']
+        reg = stage_obj['regression']
+        if cls is not None and (type(cls) is not int or cls not in (0, 1)):
             raise ValueError(f'Invalid classification in {eval_path} stage {stage}: {cls!r}')
-        if type(reg) not in (int, float) or not (0.0 <= float(reg) <= 10.0):
+        if reg is not None and (type(reg) not in (int, float) or not (0.0 <= float(reg) <= 10.0)):
             raise ValueError(f'Out-of-range regression score in {eval_path} stage {stage}: {reg!r}')
 
     native_task = run['task_id']
@@ -207,16 +211,38 @@ def validate_evaluation_record(env: Path, result_dir: Path, run: dict, provenanc
     expected_task_id = task_id_map[native_task]
     if evaluation['task_id'] != expected_task_id:
         raise ValueError(f'Evaluation task_id mismatch ({eval_path}): expected {expected_task_id!r}, got {evaluation["task_id"]!r}')
-    if provenance['task_id'] != native_task:
-        raise ValueError(f'Provenance/run task_id mismatch: {result_dir}')
+    if provenance['task_id'] != native_task or result_dir.parent.name != native_task:
+        raise ValueError(f'Provenance/directory/run task_id mismatch: {result_dir}')
 
     expected_run_id = run['run_folder']
-    if evaluation['run_id'] != expected_run_id or provenance['run_folder'] != expected_run_id:
-        raise ValueError(f'Evaluation run_id mismatch ({eval_path}): expected {expected_run_id!r}, got {evaluation["run_id"]!r}')
+    if (
+        evaluation['run_id'] != expected_run_id
+        or provenance['run_folder'] != expected_run_id
+        or result_dir.name != expected_run_id
+        or not expected_run_id.endswith('_' + run['run_id'])
+    ):
+        raise ValueError(f'Evaluation/directory/run run_id mismatch ({eval_path}): expected {expected_run_id!r}, got {evaluation["run_id"]!r}')
 
     report_text = report_path.read_text(encoding='utf-8')
     if '/home/' in report_text or '/Users/' in report_text:
         raise ValueError(f'Local filesystem path found in evaluation_report.md: {report_path}')
+
+
+def validate_evaluation_index(env: Path, registry_runs: list[dict]) -> None:
+    index_path = env / 'results/EVALUATION_INDEX.md'
+    if not index_path.is_file():
+        raise ValueError(f'Missing evaluation index: {index_path}')
+    repo_root = env.parents[1] if len(env.parents) >= 2 and (env.parents[1] / 'README.md').is_file() else env
+    text = index_path.read_text(encoding='utf-8')
+    for link in re.findall(r'\]\(([^)#]+)(?:#[^)]+)?\)', text):
+        if link.startswith(('http://', 'https://')):
+            continue
+        target = resolve_reference(index_path.parent, link, repo_root)
+        if not target.exists():
+            raise ValueError(f'Broken link in EVALUATION_INDEX.md: {link}')
+    for entry in registry_runs:
+        if entry['run_folder'] not in text or entry['run_id'] not in text:
+            raise ValueError(f'EVALUATION_INDEX.md missing run_folder or native run_id for {entry["run_folder"]}')
 
 
 def validate(env: Path) -> dict:
@@ -320,6 +346,7 @@ def validate(env: Path) -> dict:
             path = resolve_reference(record.parent, item['path'], record.parent)
             if hashlib.sha256(path.read_bytes()).hexdigest() != item['sha256']:
                 raise ValueError(f'Benchmark artifact checksum mismatch: {path}')
+    validate_evaluation_index(env, registry['runs'])
     return {**configuration_checks, 'runs': len(seen), 'tasks': len({t for t, _ in seen}),
             'evaluations_validated': evaluations,
             'artifacts_verified': artifacts,
