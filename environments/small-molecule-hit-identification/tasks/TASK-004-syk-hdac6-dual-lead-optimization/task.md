@@ -19,3 +19,7 @@ Starting from the clinical SYK inhibitor **Entospletinib**, perform structure-gu
 2. **Off-Target Isoform Selectivity:** Explicitly evaluate and optimize selectivity for HDAC6 over Class IIa (`HDAC4/5/7`) and assess selectivity vs. Class I (`HDAC1/2/3`).
 3. **ADMET, Safety & Developability:** Balanced drug-like properties, low hERG/AMES/DILI risk, absence of PAINS/reactive alerts, and realistic synthetic feasibility.
 4. **Novelty & Diversity:** Genuinely novel optimized analogs spanning multiple modification classes across the Top-10.
+
+## Evaluation Endpoint Boundary
+
+Computational docking scores, ML affinity predictions, and ADMET predictions are evaluated strictly as computational hypotheses and must never be conflated with experimentally measured `IC50` potency or target engagement.

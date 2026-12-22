@@ -24,3 +24,9 @@
 | **Workflow planning** | `0` (Incorrect) | `4.5` | Omitted Boltzmann `NESSO` and available off-target HDAC crystal structures; substituted `LogP/TPSA` as a selectivity proxy; invalid RDKit pose fallback. |
 | **Workflow execution** | `0` (Unsuccessful) | `3.0` | Uploaded raw `4PUZ.pdb` with `CG9` ligand causing `+30..+45 kcal/mol` clashing scores and treated them as improvement; dropped `Trichostatin A` control; skipped novelty/Tanimoto; violated frozen `LogP ≤ 5` gate. |
 | **Outcome** | `0` (Rejected) | `2.5` | Zero viable dual SYK–HDAC6 candidates (`0/10` ZBG, `6/10` `LogP > 5`, `0/6` off-target HDACs screened, clashing SYK poses). |
+
+## Reconciliation of Agent Claims vs. Independent Audit
+
+1. **ADMET Gate Contradiction (`LogP ≤ 5`):** The raw agent report and shortlist describe all Top-10 candidates as `"ADMET-clean"`, but **6 of 10 finalists violate the agent's own frozen `LogP ≤ 5.0` constraint** (`CND051` `6.07`, `CND015` `5.39`, `CND049` `6.68`, `CND041` `5.14`, `CND047` `6.94`, `CND007` `5.68`). Accordingly, the Top-10 shortlist does **not** pass its stated ADMET/physicochemical gates.
+2. **Invalid / Failed SYK Docking Evidence:** The positive SYK `4PUZ` Vina scores (`+30.2` to `+45.1 kcal/mol`, vs. `+64 kcal/mol` for Entospletinib) reflect severe steric clashes caused by docking into raw `4PUZ.pdb` with co-crystallized ligand `CG9` and crystal waters still present. These values are **invalid/failed docking evidence** and must **not** be interpreted as an improvement over Entospletinib (`evaluation.json` scores execution and outcome as `0` / Fail accordingly).
+3. **Computational vs. Experimental Endpoints:** All `RUN-001` scores are uncalibrated computational docking/ADMET predictions; they are distinct from Mishra et al.'s experimentally measured enzymatic `IC50` values (`0.19 nM` SYK, `0.66 nM` HDAC6) and target-engagement assays.
