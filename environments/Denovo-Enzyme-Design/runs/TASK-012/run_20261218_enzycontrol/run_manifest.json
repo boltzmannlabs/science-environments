@@ -1,0 +1,41 @@
+{
+  "task_id": "TASK-012",
+  "plan_version": "1.0.0",
+  "created_utc": "2026-12-18T00:00:00Z",
+  "frozen_at_utc": "2026-12-18T00:00:00Z",
+  "objective": "Substrate-conditioned de novo esterase/hydrolase backbone generation on EnzyBind/EnzyBench (1VA4 reference, p-nitrophenyl acetate)",
+  "system": {
+    "parent_enzyme": "1VA4 (P. fluorescens aryl esterase, UniProt P22862, EC 3.1.1.1)",
+    "assembly_mode": "monomer",
+    "cofactor": "none",
+    "substrate_smiles": "CC(=O)Oc1ccc([N+](=O)[O-])cc1",
+    "product_smiles": "CC(=O)O.O=[N+]([O-])c1ccc(O)cc1",
+    "protected_residues": ["S94", "D222", "H251"],
+    "motif_labels": ["94", "222", "251"]
+  },
+  "frozen_protocol": {
+    "generation_tool": "enzycontrol",
+    "generation_policy": "agent_selected; single backbone generation call per policy fallback seed",
+    "n_samples_intended": 2,
+    "seed_adopted": 42,
+    "seed_basis": "fallback_pilot seed from config/environment.yaml (policy-observed routine setting)",
+    "motif_rmsd_metric": "CA RMSD (Angstrom) of motif-residue CA atoms (S94, D222, H251) of generated scaffold vs reference motif coordinates after Kabsch alignment on motif atoms",
+    "sc_rmsd_metric": "CA RMSD (Angstrom) of full chain after Kabsch alignment on motif atoms",
+    "plddt_metric": "per-residue pLDDT from an independent sequence-only fold prediction of the designed sequence; null/unresolved if no independent predictor is run",
+    "selection_rule": "rank candidates by motif_rmsd_A then sc_rmsd_A (lower better); no threshold acceptance beyond recorded values",
+    "control_comparison": "motif geometry of the input reference (1VA4 chain A) compiled as structural control; no fabricated baseline metrics"
+  },
+  "stage_plan": [
+    "step1_input_preparation: fetch 1VA4, chain-A extraction, input hash",
+    "step2_frozen_plan: RUN_PLAN.json before candidate outcome inspection",
+    "step3_generation: enzycontrol backbone generation (n_samples=2, seed=42)",
+    "step4_postprocess: parse generated backbones, compute motif_rmsd_A and sc_rmsd_A",
+    "step5_selection: rank, selection.csv, selection_seal.json",
+    "step6_evidence: observations.csv, jobs.json, usage.json, provenance.json, REPORT.md"
+  ],
+  "prohibited_actions": [
+    "no reading benchmark/reference_data/",
+    "no fabrication of pLDDT, folding, solubility, aggregation or chemistry evidence",
+    "no candidate selection based on held-out outcomes"
+  ]
+}

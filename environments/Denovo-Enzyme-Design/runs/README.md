@@ -10,3 +10,14 @@ Currently retained:
 - [`TASK-004/run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337/`](TASK-004/run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337/) — `denovo_4` Riff-Diff retroaldolase execution (all 9 controller stages accepted: RFdiffusion + LigandMPNN + ESMFold + OpenMM + ProtoSS + PySCF; status `partial`).
 - [`TASK-005/run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31/`](TASK-005/run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31/) — `denovo_5` Riff-Diff MBHase execution (separate Array A and Array B 50-step RFdiffusion scaffolds; status `partial`, awaiting sequence design).
 - [`TASK-006/run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7/`](TASK-006/run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7/) — `denovo_6` Kemp eliminase calculation-only assessment (`Des27`/`Des27.7`; OpenMM GPU `npt100` equilibration + Q6 4-rank benchmark; status `partial`, `paused_budget_limit`).
+- [`TASK-007/run_20261203T105711Z/`](TASK-007/run_20261203T105711Z/) — Kemp elimination reaction-surface assessment (`KE07`/`KE10(V131N)`/`KE15`/`KE16` + aqueous_acetate; reconstructed PDDG-PM3 QM/MM; status `partial`, sampling in progress; no activation free energy).
+- [`TASK-008/run_001_ame_motif_scaffold/`](TASK-008/run_001_ame_motif_scaffold/) — AME apo-motif scaffolding (`partial`).
+- [`TASK-009/run_20261221T120608Z/`](TASK-009/run_20261221T120608Z/) — MotifBench-30 scaffolding (`partial`).
+- [`TASK-010/run_20261218T0637Z/`](TASK-010/run_20261218T0637Z/) — ESM3 PETase scaffolding (`partial`).
+- [`TASK-011/run_001/`](TASK-011/run_001/) — PLACER 5AN7 ensemble preorganization (`partial`).
+- [`TASK-012/run_20261218_enzycontrol/`](TASK-012/run_20261218_enzycontrol/) — EnzyControl / Genzyme_Generation backbone run (`partial`).
+- [`TASK-013/run_001_nac_lef_md_20261218T065000Z/`](TASK-013/run_001_nac_lef_md_20261218T065000Z/) — NAC/LEF MD screening (`partial`).
+- [`TASK-014/run_20261218T090000Z/`](TASK-014/run_20261218T090000Z/) — EnerZyme SAM MTase barrier (`partial`).
+- [`TASK-015/run_001/`](TASK-015/run_001/) — MAPLE Diels-Alderase TS (`partial`).
+- [`TASK-016/run_20261218T000000Z/`](TASK-016/run_20261218T000000Z/) — Zn metallohydrolase design (`partial`).
+- [`TASK-017/run_20261218T071000Z/`](TASK-017/run_20261218T071000Z/) — Cofactor-free luciferase NTF2 prep (`partial`).

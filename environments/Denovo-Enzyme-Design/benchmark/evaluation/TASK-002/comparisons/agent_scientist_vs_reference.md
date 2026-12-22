@@ -38,3 +38,7 @@ From [`evaluation.json`](../../../../results/TASK-002/run_001_rfd2_mpnn_placer_2
 ## Saved evidence
 
 [Benchmark comparison table](../../../../results/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a/benchmark_comparison.csv) · [Candidate summary](../../../../results/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a/candidates.csv) · [Individual metrics](../../../../results/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a/metrics.csv) · [Result report](../../../../results/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a/REPORT.md) · [Result provenance](../../../../results/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a/provenance.json)
+
+## Summary figure
+
+![TASK-002 Summary](../../../../results/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a/artifacts/art014_matplotlib_20261222T105000Z_ddb46a_rfd173_summary-figure.png)

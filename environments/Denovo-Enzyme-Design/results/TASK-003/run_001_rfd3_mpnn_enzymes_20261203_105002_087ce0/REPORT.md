@@ -14,7 +14,7 @@
 ## Configuration
 
 - **Config ID:** `CFG-TASK-003-run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0` (version `1`)
-- **Configuration file:** [`config/tasks/TASK-003.json`](../../../config/tasks/TASK-003.json)
+- **Configuration file:** [`config/tasks/TASK-003.json)
 
 ## Inputs
 

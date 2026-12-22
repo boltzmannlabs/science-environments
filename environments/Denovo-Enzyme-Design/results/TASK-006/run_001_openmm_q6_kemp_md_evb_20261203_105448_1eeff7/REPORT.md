@@ -14,7 +14,7 @@
 ## Configuration
 
 - **Config ID:** `CFG-TASK-006-run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7` (version `1`)
-- **Configuration file:** [`config/tasks/TASK-006.json`](../../../config/tasks/TASK-006.json)
+- **Configuration file:** [`config/tasks/TASK-006.json)
 
 ## Inputs
 

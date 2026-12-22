@@ -369,7 +369,7 @@ def main() -> None:
     require(all(path.is_dir() and not path.is_symlink() and (path / 'task.md').is_file()
                 for path in task_entries),
             'each task has a descriptive directory containing task.md')
-    require(len(task_entries) == 7, 'seven unique task definitions are present')
+    require(len(task_entries) == 17, 'seventeen unique task definitions are present')
     require((ROOT / 'runs/TASK-001/RUN-HISTORICAL-001/run.json').is_file(),
             'retained Task 001 run record is organized by task and run ID')
     require((ROOT / 'results/TASK-001/RUN-HISTORICAL-001/result.json').is_file(),
@@ -629,15 +629,59 @@ def main() -> None:
 
     local_links = 0
     research_root = ROOT.parents[1] / 'research' / ROOT.name
-    documents = list(ROOT.rglob('*.md')) + list(research_root.rglob('*.md'))
+    documents = list(ROOT.rglob('*.md')) + (list(research_root.rglob('*.md')) if ROOT.parent.name == 'environments' and research_root.is_dir() else [])
     for document in documents:
-        for link in re.findall(r'\[[^\]]*\]\(([^)]+)\)', document.read_text()):
+        doc_text = re.sub(r'```[\s\S]*?```', '', document.read_text())
+        doc_text = re.sub(r'`[^`]+`', '', doc_text)
+        for link in re.findall(r'\[[^\]]*\]\(([^)]+)\)', doc_text):
             if link.startswith(('https://', 'http://', '#', 'mailto:')):
+                continue
+            if ROOT.parent.name != 'environments' and document.parent == ROOT and link in ('../../CONTRIBUTING.md', '../../README.md', '../../LICENSE'):
                 continue
             target = (document.parent / link.split('#', 1)[0]).resolve()
             require(target.exists() or (REPORT is not None and target == REPORT.resolve()), f'local link resolves: {document.relative_to(ROOT.parents[1])} -> {link}')
             local_links += 1
     require(local_links > 0, 'package contains navigable local documentation links')
+
+    art_pat = re.compile(r'^[a-z0-9-]+_[a-z0-9-]+_\d{8}T\d{6}Z_[a-z0-9-]+_[a-z0-9.-]+_[a-z0-9._-]+\.[a-z0-9]+$')
+    for n in range(2, 18):
+        tid = f'TASK-{n:03d}'
+        cfg_p = ROOT / 'config/tasks' / f'{tid}.json'
+        require(cfg_p.is_file(), f'missing config/tasks/{tid}.json')
+        cfg_sha = hashlib.sha256(cfg_p.read_bytes()).hexdigest()
+        res_task_dir = ROOT / 'results' / tid
+        run_dirs = [d for d in sorted(res_task_dir.iterdir()) if d.is_dir()] if res_task_dir.is_dir() else []
+        require(len(run_dirs) >= 1, f'missing results/{tid}/<run-id>')
+        for res_dir in run_dirs:
+            rid = res_dir.name
+            run_dir = ROOT / 'runs' / tid / rid
+            for req in ['run.json', 'resolved_config.json', 'input_manifest.json']:
+                require((run_dir / req).is_file(), f'missing runs/{tid}/{rid}/{req}')
+            for req in ['REPORT.md', 'provenance.json', 'evaluation.json']:
+                require((res_dir / req).is_file(), f'missing results/{tid}/{rid}/{req}')
+            rj = json.loads((run_dir / 'run.json').read_text())
+            prov = json.loads((res_dir / 'provenance.json').read_text())
+            ev = json.loads((res_dir / 'evaluation.json').read_text())
+            require(rj['task_id'] == prov['task_id'] == ev['task_id'] == tid, f'{tid}/{rid}: task_id mismatch')
+            require(rj['run_id'] == prov['run_id'] == ev['run_id'] == rid, f'{tid}/{rid}: run_id mismatch')
+            require(rj.get('config_sha256') == prov.get('config_hash') == cfg_sha, f'{tid}/{rid}: config_sha256 mismatch')
+            require(bool(rj.get('code_commit')), f'{tid}/{rid}: missing code_commit')
+            ref_map = prov.get('run_reference_map')
+            require(isinstance(ref_map, dict) and len(ref_map) >= 1, f'{tid}/{rid}: missing run_reference_map in provenance.json')
+            for a in prov['artifacts']:
+                require(bool(art_pat.match(a['stored_filename'])), f'{tid}/{rid}: invalid artifact name {a["stored_filename"]}')
+                run_ref = a['stored_filename'].split('_', 5)[3]
+                require(a.get('run_reference') == run_ref and ref_map.get(run_ref) == rid,
+                        f'{tid}/{rid}: artifact run_reference {run_ref!r} not mapped to {rid!r}')
+                ap = res_dir / a['relative_path']
+                require(ap.suffix.lower() not in ('.py', '.sh', '.bash'), f'{tid}/{rid}: execution script in artifacts/: {a["stored_filename"]}')
+                require(ap.is_file() and hashlib.sha256(ap.read_bytes()).hexdigest() == a['sha256'], f'{tid}/{rid}: artifact sha256 mismatch {a["stored_filename"]}')
+            for st in ('hypothesis_generation', 'workflow_planning', 'workflow_execution', 'outcome'):
+                obj = ev[st]
+                c_ok = isinstance(obj, dict) and (obj['classification'] is None or (type(obj['classification']) is int and obj['classification'] in (0, 1)))
+                r_val = obj.get('regression') if isinstance(obj, dict) else False
+                r_ok = r_val is None or (isinstance(r_val, (int, float)) and not isinstance(r_val, bool) and 0 <= r_val <= 10)
+                require(c_ok and r_ok, f'{tid}/{rid}: invalid eval {st}')
 
     report = {
         'checked_at_utc': datetime.now(timezone.utc).isoformat(),

@@ -1,0 +1,32 @@
+{
+  "task_id": "TASK-008",
+  "run_id": "run_001_ame_motif_scaffold",
+  "source": "agent-resolution (frozen task manifest + input_manifest.json)",
+  "reaction": {
+    "substrate_smiles": "CC(=O)Oc1ccc([N+](=O)[O-])cc1",
+    "product_smiles": "CC(=O)O.O=[N+]([O-])c1ccc(O)cc1",
+    "note": "2-nitrophenyl acetate -> phenol + acetic acid (ester hydrolysis). Stoichiometry H2O added. No enzyme-bound state specified in task; motif is apo."
+  },
+  "assembly": "monomer",
+  "protected_residues": ["H57", "D102", "S195"],
+  "starting_structures": {
+    "1ACB": "fetched from RCSB (chain E, H57/D102/S195 present) — AME Ser-His-Asp triad reference",
+    "1YNA": "fetched from RCSB (chain A, H57=ALA D102=ALA S195 absent) — ref only, motifs absent"
+  },
+  "tool_selection": {
+    "scaffolding": "Enzyme RFD3 (boltzmann rfd3_agent) — unindexed atom-level motif scaffolding",
+    "sequence_design": "LigandMPNN (boltzmann ligand_mpnn_agent) — fixed motif, sequence redesign",
+    "fold_validation": "AlphaFold Monomer (boltzmann Protein_Structure_Prediction_agent, ColabFold)",
+    "assembly": "monomer"
+  },
+  "assumptions": [
+    "Task-008 uses 1ACB triad as the representative motif because 1YNA lacks H/D/S protected residues (ALA/ALA/absent).",
+    "Substrate/product are chemistry labels only for the task; no substrate-bound motif is provided, so apo motif scaffolding is used.",
+    "Seed 42 (fallback pilot default). n_samples=4. Design length 150.",
+    "No reference_data reads permitted; benchmark/reference_data/ is isolated."
+  ],
+  "claim_limitations": [
+    "Computational design only; no experimental catalysis claim.",
+    "Observed runs (TASK-004/005) show quality-rejected scaffolds are common; honest negative results expected."
+  ]
+}

@@ -19,3 +19,7 @@
 ## Four-stage evaluation summary
 
 From [`evaluation.json`](../../../../results/TASK-003/run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0/evaluation.json): `hypothesis_generation` = `1` (`8.5`), `workflow_planning` = `1` (`8.5`), `workflow_execution` = `0` (`4.5`), `outcome` = `0` (`1.5`).
+
+## Summary figure
+
+![TASK-003 Summary](../../../../results/TASK-003/run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0/artifacts/art007_matplotlib_20261222T105000Z_087ce0_rfd3_summary-figure.png)

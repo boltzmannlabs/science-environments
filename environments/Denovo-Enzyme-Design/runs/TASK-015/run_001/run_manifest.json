@@ -1,0 +1,47 @@
+{
+  "task_id": "TASK-015",
+  "plan_version": "1.0.0",
+  "frozen_utc": "2026-12-18T07:30:00Z",
+  "frozen_before_outcomes": true,
+  "objective": "Whole-enzyme MLFF transition-state & stereoselectivity profiling on Diels-Alderase (DA_20_10). Locate endo and exo transition states and compute ΔΔG‡ endo vs exo for the 4+2 cycloaddition of the substrate pair on the DA_20_10 (3I1C) pocket.",
+  "system": {
+    "parent_enzyme": "DA_20_10 Diels-Alderase (3I1C, chain A, 324 aa, monomer, no cofactor)",
+    "assembly_mode": "monomer",
+    "cofactor": "none",
+    "protected_residues": ["Q195", "Y121"],
+    "substrate_smiles": "C=CC=CC(=O)NCc1ccccc1.O=C1C=CC(=O)N1C",
+    "protected_residue_atom_selection": "CA of Q195 (res seq 195) and Y121 (res seq 121) as motif/reference geometry"
+  },
+  "tools": {
+    "mlff": {
+      "name": "MACE-ANI-CC (ani500k_large_CC)",
+      "version": "mace-torch 0.3.15",
+      "model_file": "<HOME>/Esther/agents/spe/campaign/models/mace_anicc/ani500k_large_CC.model",
+      "model_sha256": "7ad311c590b7df90a1d4aa34d997a8c419fdb7ae777296350869614e9e07b69d",
+      "runtime": "e3nn 0.4.4, torch 2.8.0+cu128, precision float64, device cpu (per manifest)",
+      "elements": ["H","C","N","O"],
+      "domain_note": "Neutral closed-shell molecular structures; requires interface interactions to be within ANI domain"
+    }
+  },
+  "frozen_protocol": {
+    "reactant_complex": "Reactant pose placed in DA_20_10 active site (CA-based pocket restraint, substrate heavy atoms within ~8 Å of catalytic CA)",
+    "ts_search": "dimer method starting from symmetric endo and exo intermediates",
+    "ts_check": "Hessian via finite-difference or numerical derivatives; require exactly 1 imaginary frequency",
+    "irc_check": "Intrinsic reaction coordinate following to confirm connection to reactant and product",
+    "endo_exo_stereoselectivity": "Compute ΔΔG‡ = G‡_exo - G‡_endo (approximation via electronic barrier heights if IRC not computed)",
+    "barrier_reporting": "ΔE‡ electronic energy at TS minus reactant, in kcal/mol",
+    "metrics": ["motif_rmsd_A", "sc_rmsd_A", "plddt", "barrier_kcal_mol", "delta_delta_G_kcal_mol", "imaginary_frequencies", "ts_bond_distances"],
+    "selection_rule": "No candidate ranking; this is a calculation-only task. Report endo/exo pathways and barriers honestly."
+  },
+  "budget": {
+    "wall_hours": 2,
+    "cpu_core_hours": 16,
+    "gpu_hours": 1,
+    "seed": 42
+  },
+  "prohibited_actions": [
+    "no reading benchmark/reference_data/",
+    "no fabrication of pLDDT, folding, solubility, aggregation, barrier or IRC results",
+    "no candidate selection based on held-out outcomes"
+  ]
+}

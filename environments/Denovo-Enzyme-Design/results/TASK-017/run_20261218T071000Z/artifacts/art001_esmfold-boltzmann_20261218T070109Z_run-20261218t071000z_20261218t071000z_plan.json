@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "task_id": "TASK-017",
+  "environment_id": "Denovo-Enzyme-Design",
+  "run_id": "run_001_task017_ntf2_r98arg_20261218_z0",
+  "created_utc": "2026-12-18T06:55:00Z",
+  "status": "frozen_before_candidates",
+  "objective": "Generate de novo cofactor-free diphenylterazine (DTZ) luciferase candidate sequence(s) on the NTF2-like 7QXR-chainA scaffold with Arg98 protected; evaluate folding/RMSD; rank and select; record evidence. No catalytic-chemistry claim is made (chemical step is out of scope for this exploratory stage).",
+  "frozen_selection_rules": {
+    "rule_1_constraint": "Candidate sequence must be exactly 295 aa and identical to native chain A at all positions except allowed designable positions, with residue 98 = Arg (protected). Duplicate sequences are deduplicated by identity.",
+    "rule_2_quality": "Candidate must have a successful AlphaFold Monomer prediction (pLDDT, global CA RMSD). RMSD is reported against the native/template chain A backbone.",
+    "rule_3_ranking": "Rank ascending by motif_rmsd_A (CA RMSD over active-site motif window, ties broken by global sc_rmsd_A, then by pLDDT ascending). Select top 1 as SELECTED candidate; keep the rest as evaluated-not-selected.",
+    "rule_4_seal": "selection_seal.json records SHA-256 of selection.csv at freeze time and is produced after all candidate measurements are recorded (post-measurement), with its own hash."
+  },
+  "held_out_isolation": "benchmark/reference_data/ is not read during execution.",
+  "metrics": {
+    "motif_rmsd_A": "CA RMSD (Kabsch, all-atom heavy-atom CA subset) between AlphaFold prediction and input scaffold over the active-site motif window (positions 85-110, inclusive), Angstroms. Matched reference: the same window of the native 7QXR chain A backbone.",
+    "sc_rmsd_A": "CA RMSD (Kabsch) between AlphaFold prediction and input scaffold over all serial positions 1-295, Angstroms. (Global scaffold RMSD; not a side-chain RMSD.)",
+    "plddt": "Mean pLDDT from the AlphaFold prediction, mean over residues, 0-100."
+  },
+  "budget": {
+    "max_candidates": 8,
+    "max_batch_size": 64,
+    "external_service_spend_usd": 0,
+    "wall_time_hours": 2
+  },
+  "assumptions": [
+    "Protected residue 'R98' interpreted as the renumbered sequence position 98 (1-indexed) in the monomer chain A numbering: position 98 = native non-arginine LEU (old resnum 108) re-substituted to ARG. Old PDB numbering 98 = TYR (old resnum 98) is NOT Arg and does not satisfy the task's protected-residue constraint; documented as an explicit assumption.",
+    "Only chain A of 7QXR is used (assembly_mode: monomer); chains B and C are discarded.",
+    "The 7QXR scaffold (chain A) is the reference/parent structure. No new backbone is generated in this run (scaffold fixed; sequence design only). This is a sequence-design + independent-fold-evaluation scope, not a de novo backbone generation. Any backbone-level claim would require a new generation stage.",
+    "RMSD is computed against the template backbone, not against an experimentally observed structure.",
+    "No chemistry calculation is performed or claimed (no barriers, no poses, no kinetics)."
+  ],
+  "tool_lock": [
+    {"role": "sequence_design", "implementation": "Boltzmann LigandMPNN (hosted service, job_name=ligand_mpnn_agent)", "checkpoint": "default (soluble_mpnn; ligand_mpnn model_type, no explicit checkpoint_variant)", "params": {"temperature": 0.1, "seed": 42, "batch_size": 8, "number_of_batches": 1, "pack_side_chains": true, "chains_to_design": ["A"], "fixed_residues": ["A98"]}},
+    {"role": "independent_fold", "implementation": "Boltzmann Protein_Structure_Prediction (hosted service, job_name=Protein_Structure_Prediction_agent; AlphaFold Monomer via ColabFold)", "params": {"sequences": "designed sequences (chain A)", "num_models": 1, "num_seeds": 1, "msa_mode": "mmseqs2_uniref_env"}}
+  ]
+}
