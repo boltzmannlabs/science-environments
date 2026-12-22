@@ -47,7 +47,7 @@ The directory names and capitalization follow the standardized environment layou
 
 Run from the environment root and save generated artifacts under the selected task's `results/<task_id>/<run_id>/` directory. Choose suitable open-source or eligible academic/noncommercial implementations, verify their licenses and capabilities, and record actual versions and native outputs. This package does not prescribe a scientific execution backend.
 
-Task 001 points to the existing external input-only bundle. Other tasks require their verified molecular inputs to be supplied or recovered from permitted authoritative records. Read each task's input-access rules before discovery. The package does not contain source papers, expected numerical answers or historical calculation results. Keep independent evaluator material outside the execution context until outputs are frozen.
+Task 001 points to the existing external input-only bundle. Other tasks require their verified molecular inputs to be supplied or recovered from permitted authoritative records. Read each task's input-access rules before discovery. The package does not contain held-out evaluator source papers or expected numerical answers; retained run and result records for `TASK-001` through `TASK-005` are preserved under `runs/` and `results/`. Keep independent evaluator material outside the execution context until outputs are frozen.
 
 `src/` contains execution and evidence contracts. `scripts/` contains a package validator. `tests/` contains acceptance and scientific-review instructions. These are a documentation scaffold, not a scientific controller or an installed model/simulation environment.
 

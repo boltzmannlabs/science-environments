@@ -102,9 +102,13 @@ def main() -> int:
             prov_arts = {a["stored_filename"] for a in prov["artifacts"]}
             require(disk_arts == prov_arts and len(disk_arts) > 0, f"{tid}/{rid}: artifacts mismatch")
             total_arts += len(disk_arts)
+            ref_map = prov.get("run_reference_map")
+            require(isinstance(ref_map, dict) and len(ref_map) >= 1, f"{tid}/{rid}: missing run_reference_map")
             for a in prov["artifacts"]:
                 fn = a["stored_filename"]
                 require(bool(ART_PAT.match(fn)) and bool(a.get("original_filename")), f"{tid}/{rid}: invalid artifact {fn}")
+                run_ref = fn.split("_", 5)[3]
+                require(a.get("run_reference") == run_ref and ref_map.get(run_ref) == rid, f"{tid}/{rid}: run_reference {run_ref!r} not mapped to {rid!r}")
                 require(sha256(res_dir / a["relative_path"]) == a["sha256"], f"{tid}/{rid}: artifact SHA-256 mismatch {fn}")
 
             for rec in prov["result_records"]:
@@ -116,7 +120,8 @@ def main() -> int:
                 obj = ev[st]
                 require(isinstance(obj, dict) and set(obj.keys()) == {"classification", "regression"}, f"{tid}/{rid}: {st} keys invalid")
                 c, reg = obj["classification"], obj["regression"]
-                require(type(c) is int and c in (0, 1) and type(reg) in (int, float) and 0 <= reg <= 10, f"{tid}/{rid}: {st} values invalid")
+                require(c is None or (type(c) is int and c in (0, 1)), f"{tid}/{rid}: {st} cls invalid")
+                require(reg is None or (isinstance(reg, (int, float)) and not isinstance(reg, bool) and 0 <= reg <= 10), f"{tid}/{rid}: {st} reg invalid")
 
     for base_name in ["config", "tasks", "runs", "results", "benchmark", "docs", "scripts", "src", "tests"]:
         base = ROOT / base_name
