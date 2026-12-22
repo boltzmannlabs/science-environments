@@ -33,3 +33,9 @@ Evaluated identically across all 23 compounds (`ZM-241385` control + 12 HRMS-ver
 | **Workflow planning** | `1` (Correct) | `8.0` | Coherent 5-tool Boltzmann pipeline + RDKit diversity/controls, frozen before execution; single-pass open-loop design without receptor-repair or 3D contact QC gates. |
 | **Workflow execution** | `1` (Successful) | `6.5` | All 5 Boltzmann tools executed end-to-end with zero fabrication and honest revision logs; deductions for unrepaired `4EIY` missing heavy atoms, premature `936→20` throttle before `NESSO`, selectivity sign-inversion on 4/10 finalists, and unflagged `propinf` Lipophilicity scaling anomaly. |
 | **Outcome** | `0` (Rejected) | `6.5` | Strong exploratory multi-parameter profile (beat paper on selectivity `60%` vs `17%`, `CNS-MPO 6/6`, and Vina `6/10`), but rejected as lead-ready under strict 3D `Asn253` anchor (`0/10`) and control potency gates. |
+
+## Evidence Provenance & Distinction
+
+- **Paper-reported experimental data (Persico et al., *J. Med. Chem.* 2026):** Measured radioligand `Ki` values for the 12 synthesized reference compounds (`#14` `691 nM`, `#13` `6,071 nM`, `#4–#12` & `#15` `>30,000 nM`) and `ZM-241385` (`~1 nM`).
+- **Independently verified paper structures (HRMS check):** Formula/MW verification of the 12 extracted Persico et al. SMILES against paper HRMS confirms the accuracy of the reference set used to calibrate the offline referee — **it does NOT constitute experimental validation of `RUN-001`'s new de novo candidates**.
+- **Computational predictions only (`RUN-001`):** All scores for `RUN-001`'s 10 de novo candidates (`NESSO`, `Vina`, `GNINA`, `CNS-MPO`, `SA`, 3D contacts) are purely in-silico predictions; no new candidate has been synthesized or experimentally assayed.
