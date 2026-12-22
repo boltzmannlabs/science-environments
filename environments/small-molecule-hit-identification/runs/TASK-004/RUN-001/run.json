@@ -1,0 +1,60 @@
+{
+  "task_id": "TASK-004",
+  "run_id": "RUN-001",
+  "environment": "small-molecule-hit-identification",
+  "config_id": "CFG-TASK-004",
+  "config_version": 1,
+  "task_config_sha256": "e2c353c1e7cfc8927f7db97da2cab127848214a8a37cf8968e4919935152ff48",
+  "task_path": "../../../tasks/TASK-004-syk-hdac6-dual-lead-optimization/task.md",
+  "config_path": "../../../config/tasks/TASK-004.json",
+  "input_manifest": "input/manifest.json",
+  "result_path": "../../../results/TASK-004/RUN-001",
+  "result_provenance": "../../../results/TASK-004/RUN-001/provenance.json",
+  "evaluation_path": "../../../results/TASK-004/RUN-001/evaluation.json",
+  "started_at": "2026-12-16T07:46:00Z",
+  "completed_at": "2026-12-16T10:45:00Z",
+  "status": "completed",
+  "status_basis": "Agent Scientist completed all 4 frozen stages; independent scientific audit classified the run as a hard-negative failure (0/4 stages passed) due to raw-PDB docking clashes, missing HDAC6 Zn2+-binding warheads, and omitted off-target screening.",
+  "source_tools": [
+    {
+      "tool": "Vina_basic_docking",
+      "provider": "Boltzmann",
+      "execution_route": "boltzmann_platform",
+      "target": "SYK 4PUZ",
+      "job_id": "6b225ffa24533a9176b3916c",
+      "outcome_note": "Invalid repulsive clash scores (+30.2 to +45.1 kcal/mol) caused by unstripped CG9 ligand in raw 4PUZ.pdb"
+    },
+    {
+      "tool": "Vina_basic_docking",
+      "provider": "Boltzmann",
+      "execution_route": "boltzmann_platform",
+      "target": "HDAC6 5EDU",
+      "job_id": "6b2264d89db08b22b4840849"
+    },
+    {
+      "tool": "Property_Prediction",
+      "provider": "Boltzmann",
+      "execution_route": "boltzmann_platform",
+      "job_id": "6b2268db47fa87734ddb7fb4"
+    },
+    {
+      "tool": "RDKit",
+      "provider": "local",
+      "execution_route": "local_heuristic_analysis",
+      "role": "Descriptors and independent post-run audit"
+    }
+  ],
+  "execution_routing": {
+    "primary_route": "boltzmann_platform",
+    "boltzmann_tools_used": [
+      "Vina_basic_docking (SYK 4PUZ, HDAC6 5EDU)",
+      "Property_Prediction"
+    ],
+    "local_analysis_tools_used": [
+      "RDKit (descriptors/audit)"
+    ],
+    "offline_referee_tools_used": [
+      "RDKit (Tanimoto, LogP, ZBG/PDB audit)"
+    ]
+  }
+}
