@@ -34,7 +34,7 @@ The reviewed package and its full original regression suite are preserved in [pr
 
 ## Validation
 
-Reorganization and provenance checks: **1662 specification checks passed** (`TASK-001`–`TASK-017` included). No scientific or live-agent jobs were submitted. These are software and contract checks, not enzyme qualification.
+Reorganization and provenance checks: **2264 specification checks passed** (`TASK-001`–`TASK-017` included). No scientific or live-agent jobs were submitted. These are software and contract checks, not enzyme qualification.
 
 The `TASK-007` run record was assembled on 17 December 2026 from the approved reconstructed plan (SHA `5c767402...`, 148 frozen inputs verified) and the live controller (KE07/KE10(V131N) completed, KE15/KE16/aqueous_acetate partially sampled). No activation free energy has been computed. `evaluation.json` is honestly marked `in_progress` with outcome `Rejected` because sampling, surface reconstruction and independent review are not complete.
 

@@ -22,4 +22,4 @@ From [`evaluation.json`](../../../../results/TASK-005/run_001_rfd_mbhase_arrays_
 
 ## Summary figure
 
-![TASK-005 Summary](../../../../results/TASK-005/run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31/artifacts/art005_matplotlib_20261222T105000Z_run_001_rfd_mbhase_array_base-ckpt_summary-figure.png)
+![TASK-005 Summary](../../../../results/TASK-005/run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31/artifacts/art005_matplotlib_20261222T105000Z_26bb31_base-ckpt_summary-figure.png)

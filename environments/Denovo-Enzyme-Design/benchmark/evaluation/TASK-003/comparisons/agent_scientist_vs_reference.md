@@ -22,4 +22,4 @@ From [`evaluation.json`](../../../../results/TASK-003/run_001_rfd3_mpnn_enzymes_
 
 ## Summary figure
 
-![TASK-003 Summary](../../../../results/TASK-003/run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0/artifacts/art007_matplotlib_20261222T105000Z_run_001_rfd3_mpnn_enzyme_rfd3_summary-figure.png)
+![TASK-003 Summary](../../../../results/TASK-003/run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0/artifacts/art007_matplotlib_20261222T105000Z_087ce0_rfd3_summary-figure.png)

@@ -23,4 +23,4 @@ From [`evaluation.json`](../../../../results/TASK-006/run_001_openmm_q6_kemp_md_
 
 ## Summary figure
 
-![TASK-006 Summary](../../../../results/TASK-006/run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7/artifacts/art003_matplotlib_20261222T105000Z_run_001_openmm_q6_kemp_m_openmm-gpu_summary-figure.png)
+![TASK-006 Summary](../../../../results/TASK-006/run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7/artifacts/art003_matplotlib_20261222T105000Z_1eeff7_openmm-gpu_summary-figure.png)

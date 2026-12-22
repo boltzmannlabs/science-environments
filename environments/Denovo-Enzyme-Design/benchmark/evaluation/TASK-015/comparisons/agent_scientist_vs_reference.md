@@ -34,4 +34,4 @@ From [`evaluation.json`](../../../../results/TASK-015/run_001/evaluation.json) (
 
 ## Summary figure
 
-![TASK-015 Summary](../../../../results/TASK-015/run_001/artifacts/art031_matplotlib_20261222T105000Z_run_001_001_summary-figure.png)
+![TASK-015 Summary](../../../../results/TASK-015/run_001/artifacts/art020_matplotlib_20261222T105000Z_run-001_001_summary-figure.png)

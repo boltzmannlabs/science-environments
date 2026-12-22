@@ -24,4 +24,4 @@ From [`evaluation.json`](../../../../results/TASK-004/run_001_rfd_mpnn_esmfold_o
 
 ## Summary figure
 
-![TASK-004 Summary](../../../../results/TASK-004/run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337/artifacts/art014_matplotlib_20261222T105000Z_run_001_rfd_mpnn_esmfold_base-ckpt_summary-figure.png)
+![TASK-004 Summary](../../../../results/TASK-004/run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337/artifacts/art014_matplotlib_20261222T105000Z_70c337_base-ckpt_summary-figure.png)

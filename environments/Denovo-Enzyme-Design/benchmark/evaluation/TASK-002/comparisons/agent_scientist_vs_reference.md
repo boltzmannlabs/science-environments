@@ -41,4 +41,4 @@ From [`evaluation.json`](../../../../results/TASK-002/run_001_rfd2_mpnn_placer_2
 
 ## Summary figure
 
-![TASK-002 Summary](../../../../results/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a/artifacts/art014_matplotlib_20261222T105000Z_run_001_rfd2_mpnn_placer_rfd173_summary-figure.png)
+![TASK-002 Summary](../../../../results/TASK-002/run_001_rfd2_mpnn_placer_20261203_093411_ddb46a/artifacts/art014_matplotlib_20261222T105000Z_ddb46a_rfd173_summary-figure.png)

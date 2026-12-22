@@ -37,4 +37,4 @@
 
 ## Summary figure
 
-![TASK-007 Summary](../../../../results/TASK-007/run_20261203T105711Z/artifacts/art006_matplotlib_20261222T105000Z_run_20261203t105711z_ke07_summary-figure.png)
+![TASK-007 Summary](../../../../results/TASK-007/run_20261203T105711Z/artifacts/art006_matplotlib_20261222T105000Z_105711z_ke07_summary-figure.png)

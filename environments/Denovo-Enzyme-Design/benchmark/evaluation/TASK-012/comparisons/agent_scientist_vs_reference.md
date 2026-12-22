@@ -34,4 +34,4 @@ From [`evaluation.json`](../../../../results/TASK-012/run_20261218_enzycontrol/e
 
 ## Summary figure
 
-![TASK-012 Summary](../../../../results/TASK-012/run_20261218_enzycontrol/artifacts/art003_matplotlib_20261222T105000Z_run_20261218_enzycontrol_20261218_summary-figure.png)
+![TASK-012 Summary](../../../../results/TASK-012/run_20261218_enzycontrol/artifacts/art003_matplotlib_20261222T105000Z_run-20261218-enzycontrol_20261218_summary-figure.png)

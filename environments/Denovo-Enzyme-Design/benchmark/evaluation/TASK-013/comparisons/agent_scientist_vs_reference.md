@@ -34,4 +34,4 @@ From [`evaluation.json`](../../../../results/TASK-013/run_001_nac_lef_md_2026121
 
 ## Summary figure
 
-![TASK-013 Summary](../../../../results/TASK-013/run_001_nac_lef_md_20261218T065000Z/artifacts/art066_matplotlib_20261222T105000Z_run_001_nac_lef_md_20261_001_summary-figure.png)
+![TASK-013 Summary](../../../../results/TASK-013/run_001_nac_lef_md_20261218T065000Z/artifacts/art064_matplotlib_20261222T105000Z_run-001-nac-lef-md-20261218t065000z_001_summary-figure.png)

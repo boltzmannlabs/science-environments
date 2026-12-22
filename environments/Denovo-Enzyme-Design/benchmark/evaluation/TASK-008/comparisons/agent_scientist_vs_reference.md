@@ -35,4 +35,4 @@ From [`evaluation.json`](../../../../results/TASK-008/run_001_ame_motif_scaffold
 
 ## Summary figure
 
-![TASK-008 Summary](../../../../results/TASK-008/run_001_ame_motif_scaffold/artifacts/art032_matplotlib_20261222T105000Z_run_001_ame_motif_scaffo_001_summary-figure.png)
+![TASK-008 Summary](../../../../results/TASK-008/run_001_ame_motif_scaffold/artifacts/art032_matplotlib_20261222T105000Z_run-001-ame-motif-scaffold_001_summary-figure.png)

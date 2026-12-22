@@ -666,12 +666,22 @@ def main() -> None:
             require(rj['run_id'] == prov['run_id'] == ev['run_id'] == rid, f'{tid}/{rid}: run_id mismatch')
             require(rj.get('config_sha256') == prov.get('config_hash') == cfg_sha, f'{tid}/{rid}: config_sha256 mismatch')
             require(bool(rj.get('code_commit')), f'{tid}/{rid}: missing code_commit')
+            ref_map = prov.get('run_reference_map')
+            require(isinstance(ref_map, dict) and len(ref_map) >= 1, f'{tid}/{rid}: missing run_reference_map in provenance.json')
             for a in prov['artifacts']:
                 require(bool(art_pat.match(a['stored_filename'])), f'{tid}/{rid}: invalid artifact name {a["stored_filename"]}')
+                run_ref = a['stored_filename'].split('_', 5)[3]
+                require(a.get('run_reference') == run_ref and ref_map.get(run_ref) == rid,
+                        f'{tid}/{rid}: artifact run_reference {run_ref!r} not mapped to {rid!r}')
                 ap = res_dir / a['relative_path']
+                require(ap.suffix.lower() not in ('.py', '.sh', '.bash'), f'{tid}/{rid}: execution script in artifacts/: {a["stored_filename"]}')
                 require(ap.is_file() and hashlib.sha256(ap.read_bytes()).hexdigest() == a['sha256'], f'{tid}/{rid}: artifact sha256 mismatch {a["stored_filename"]}')
             for st in ('hypothesis_generation', 'workflow_planning', 'workflow_execution', 'outcome'):
-                require(isinstance(ev[st], dict) and ev[st]['classification'] in (0, 1) and 0 <= ev[st]['regression'] <= 10, f'{tid}/{rid}: invalid eval {st}')
+                obj = ev[st]
+                c_ok = isinstance(obj, dict) and (obj['classification'] is None or (type(obj['classification']) is int and obj['classification'] in (0, 1)))
+                r_val = obj.get('regression') if isinstance(obj, dict) else False
+                r_ok = r_val is None or (isinstance(r_val, (int, float)) and not isinstance(r_val, bool) and 0 <= r_val <= 10)
+                require(c_ok and r_ok, f'{tid}/{rid}: invalid eval {st}')
 
     report = {
         'checked_at_utc': datetime.now(timezone.utc).isoformat(),
