@@ -126,3 +126,43 @@ def test_invalid_evaluation_classification_fails(tmp_path):
     result = _run_verifier(tree)
     assert result.returncode != 0
     assert "FAIL" in (result.stdout + result.stderr)
+
+
+def test_inconsistent_evaluation_task_id_fails(tmp_path):
+    def mutate(tree):
+        eval_path = tree / "results/TASK-001/RUN-20261214-001/evaluation.json"
+        prov_path = tree / "results/TASK-001/RUN-20261214-001/provenance.json"
+        evaluation = json.loads(eval_path.read_text())
+        evaluation["task_id"] = "independent_alkali_metal_electrolyte_discovery"
+        raw = json.dumps(evaluation, indent=2).encode()
+        eval_path.write_bytes(raw)
+        import hashlib
+        prov = json.loads(prov_path.read_text())
+        prov["evaluation_sha256"] = hashlib.sha256(raw).hexdigest()
+        prov["evaluation_bytes"] = len(raw)
+        prov_path.write_text(json.dumps(prov, indent=2))
+
+    tree = _corrupted_tree(tmp_path, mutate)
+    result = _run_verifier(tree)
+    assert result.returncode != 0
+    assert "task_id" in (result.stdout + result.stderr)
+
+
+def test_inconsistent_evaluation_run_id_fails(tmp_path):
+    def mutate(tree):
+        eval_path = tree / "results/TASK-001/RUN-20261214-001/evaluation.json"
+        prov_path = tree / "results/TASK-001/RUN-20261214-001/provenance.json"
+        evaluation = json.loads(eval_path.read_text())
+        evaluation["run_id"] = None
+        raw = json.dumps(evaluation, indent=2).encode()
+        eval_path.write_bytes(raw)
+        import hashlib
+        prov = json.loads(prov_path.read_text())
+        prov["evaluation_sha256"] = hashlib.sha256(raw).hexdigest()
+        prov["evaluation_bytes"] = len(raw)
+        prov_path.write_text(json.dumps(prov, indent=2))
+
+    tree = _corrupted_tree(tmp_path, mutate)
+    result = _run_verifier(tree)
+    assert result.returncode != 0
+    assert "run_id" in (result.stdout + result.stderr)

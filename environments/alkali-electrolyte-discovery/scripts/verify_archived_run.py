@@ -55,13 +55,21 @@ def main():
     check(len(set(artifacts.values())) == len(artifacts), "unique stored artifact paths")
 
     # Evaluation record checks
-    evaluation = load(result / "evaluation.json")
+    eval_path = result / provenance["evaluation"]
+    eval_bytes = eval_path.read_bytes()
+    check(len(eval_bytes) == provenance["evaluation_bytes"]
+          and sha256(eval_bytes) == provenance["evaluation_sha256"], "evaluation record hash")
+    evaluation = json.loads(eval_bytes)
     check(evaluation["evaluation_status"] == "completed", "evaluation status")
-    check(evaluation["task_id"] == "independent_alkali_metal_electrolyte_discovery", "evaluation task id")
+    for field in ("task_id", "run_id"):
+        check(evaluation[field] == run[field] == provenance[field], f"evaluation {field}")
     for stage in ("hypothesis_generation", "workflow_planning", "workflow_execution", "outcome"):
         check(stage in evaluation, f"evaluation stage {stage}")
-        check(evaluation[stage]["classification"] in {0, 1}, f"evaluation classification {stage}")
-        check(0.0 <= evaluation[stage]["regression"] <= 10.0, f"evaluation regression {stage}")
+        cls_val = evaluation[stage]["classification"]
+        reg_val = evaluation[stage]["regression"]
+        check(cls_val in {0, 1} and not isinstance(cls_val, bool), f"evaluation classification {stage}")
+        check(isinstance(reg_val, (int, float)) and not isinstance(reg_val, bool) and 0.0 <= reg_val <= 10.0,
+              f"evaluation regression {stage}")
 
     # Screen counts check (byte-matched screen_counts.json)
     sc = load(artifacts["screen_counts.json"])
