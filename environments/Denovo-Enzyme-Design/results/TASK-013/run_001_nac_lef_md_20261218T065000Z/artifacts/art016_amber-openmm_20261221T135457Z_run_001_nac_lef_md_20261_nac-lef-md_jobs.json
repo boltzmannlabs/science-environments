@@ -1,0 +1,33 @@
+{
+  "task_id": "TASK-013",
+  "run_id": "run_001_nac_lef_md_20261218T065000Z",
+  "jobs": [
+    {
+      "job_id": "job_001_openmm_mdp",
+      "tool": "OpenMM 8.3.1 (Reference platform)",
+      "status": "completed_partial",
+      "description": "Protein-only MD (4BS0 chain A, 4,512 ATOM -> 4,522 with H, no solvent); 50-step un-equilibrated segment; system NaN unstable past ~25-50 steps",
+      "inputs": ["/tmp/4BS0_protein_fixed_80col.pdb"],
+      "outputs": ["analysis/nac_timeseries.csv", "analysis/summary_metrics.json", "analysis/final_positions.pdb"],
+      "timestamp": "2026-12-21T13:30:00Z",
+      "limitations": [
+        "6NT TS-analog ligand NOT loaded (OpenMM template mismatch)",
+        "No explicit solvent",
+        "No energy minimization in this run",
+        "Short (0.1 ps) trajectory only"
+      ]
+    },
+    {
+      "job_id": "job_002_sander_minimization",
+      "tool": "AmberTools 6.24.0 sander",
+      "status": "failed",
+      "description": "Minimization attempt on solvated system (39,357 atoms)",
+      "error": "Could not find cntrl namelist",
+      "limitations": [
+        "Sander binary fails on every .in file (25-byte minimal file, full files, even empty)",
+        "strace confirms sander opens .in then errors; no namelist-parse strings in binary",
+        "No fix found after 20+ invocation attempts"
+      ]
+    }
+  ]
+}

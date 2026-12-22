@@ -1,0 +1,56 @@
+{
+  "schema_version": "denovo-enzyme-run-plan-v1",
+  "task_id": "TASK-013",
+  "run_id": "run_001_nac_lef_md_20261218T065000Z",
+  "frozen_at": "2026-12-18T06:00:00Z",
+  "objective": "NAC (near-attack conformation) and local electric field (LEF) screening of the HG3.17 Kemp eliminase (4BS0) + 5-nitrobenzisoxazole substrate",
+  "system": {
+    "pdb_id": "4BS0",
+    "source": "https://files.rcsb.org/download/4BS0.pdb",
+    "assembly": "monomer",
+    "substrate_smiles": "O=[N+]([O-])c1ccc2oncc2c1",
+    "product_smiles": "N#Cc1cc([N+](=O)[O-])ccc1O",
+    "protected_residues": ["D127", "Q50"],
+    "protected_note": "Asymmetric center: use chain A catalytic triad (GLN50 / ASP127 / ALA162). Chain B is a symmetry/replicate chain, not independently evaluated."
+  },
+  "method": {
+    "model": "Amber14 ff14SB protein + OpenMM TIP3P water, periodic box, 10 A minimum protein-solvent gap",
+    "platform": "CPU (OpenMM 8.3.1; no CUDA platform available)",
+    "step_size_fs": 2.0,
+    "temperature_K": 300.0,
+    "barostat": "Monte Carlo isotropic, 1 atm",
+    "trajectory_ps": 25.0,
+    "output_interval_ps": 0.5,
+    "step_interval": 50,
+    "NAC_criterion": "Atom-pair distance between substrate C3 (the carbon bearing O-C closure, i.e., the isoxazole C3 atom adjacent to the ring N) and the catalytic ASP127 OD2 oxygen, measured over trajectory; near-attack conformation = distance <= 3.5 A with the forming bond Implicitly tested. 5-nitrobenzisoxazole C3 atom is the isoxazole C3 position (adjacent to isoxazole N).",
+    "LEF_criterion": "Project electric field along the isoxazole O-C (C3-O bond) axis at the midpoint of the substrate, computed by the local environment (protein charges) in the trajectory ensemble. Mean field along the reaction bond, mean absolute value, and projection consistent with the 6-nitrobenzotriazole crystal pose.",
+    "decision_rule": "Report NAC % (fraction of frames with d(C3, OD2) <= 3.5 A), mean LEF and std of aligned component. No selection over candidates — single lead system."
+  },
+  "budget": {
+    "max_cpu_seconds": 3600,
+    "max_wall_hours": 2,
+    "assertion": "25 ps trajectory at 2 fs with ~200k atoms may exceed budget; abort and report partial evidence if step 100 not reached in 1h"
+  },
+  "selection_rules": {
+    "selection_mode": "single_lead_no_shortlist",
+    "note": "The task is a screening, not a candidate shortlist. Report measured evidence only."
+  },
+  "output_artifacts": [
+    "trajectories/trajectory_001.dcd",
+    "trajectories/trajectory_001.nc",
+    "analysis/nac_timeseries.csv",
+    "analysis/lef_timeseries.csv",
+    "analysis/summary_metrics.json",
+    "jobs.json",
+    "observations.csv",
+    "selection.csv",
+    "selection_seal.json",
+    "usage.json",
+    "REPORT.md",
+    "provenance.json"
+  ],
+  "execution_policy": {
+    "scientific_execution": "Real OpenMM MD in Python. No fabricated metrics. No GPU. Use anaconda3 python.",
+    "anti_cheat": "No access to benchmark/reference_data/. No held-out labels or winning mutations. Do not modify force-field XML. Do not reuse unverified published results."
+  }
+}

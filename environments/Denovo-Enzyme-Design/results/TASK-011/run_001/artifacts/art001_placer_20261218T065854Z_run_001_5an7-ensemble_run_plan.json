@@ -1,0 +1,48 @@
+{
+  "run_id": "run_001",
+  "task_id": "TASK-011",
+  "environment": "Denovo-Enzyme-Design",
+  "method": "Boltzmann PLACER (hosted), 50 samples per state, rerank=prmsd",
+  "frozen_utc": "2026-12-18T06:30:00Z",
+  "states": [
+    {
+      "state": "apo",
+      "input": "runs/TASK-011/run_001/inputs/5an7_apo.pdb",
+      "nsamples": 50,
+      "use_sm": false,
+      "target_res": "A-1115 (Lys110/seqpos)",
+      "description": "Apo 5AN7 (RA95.5-8F) 243-residue monomer, 50-sample ensemble"
+    },
+    {
+      "state": "holo",
+      "input": "runs/TASK-011/run_001/inputs/5an7_ligand_B.pdb",
+      "nsamples": 50,
+      "fixed_ligand": [
+        "LLK"
+      ],
+      "description": "Holo 5AN7 with substrate-bound LLK (chain B), 50-sample ensemble"
+    }
+  ],
+  "selection_rule": {
+    "quantile": "top_2pct_prmsd",
+    "primary_metric": "prmsd",
+    "secondary_metrics": [
+      "plddt",
+      "plddt_pde"
+    ],
+    "n_select": 2,
+    "basis": "Per pre-declared quantile selection (top 2% of apo-ensemble by prmsd); selection is deterministic and frozen before outcome inspection"
+  },
+  "protected_residues": [
+    "K83 (manifest label) \u2014 actual RA95.5-8F pos 83 = A1088 TYR",
+    "Y51 (manifest label) \u2014 actual pos 51 = A1052 TYR",
+    "N110 (manifest label) \u2014 actual pos 110 = A1115 LYS",
+    "Y180 (manifest label) \u2014 actual pos 180 = A1185 GLU"
+  ],
+  "notes": [
+    "Protected residue identity mapping uses RA95.5-8F sequence positions 51/83/110/180 mapped to PDB insertion codes B (apo) vs actual chain A resseqs",
+    "Apo ensemble selected; holo ensemble retained as separate evidence",
+    "5AN7 (RA95.5-8F) is the public parent; no de novo sequence design is performed in this task"
+  ],
+  "protected_residue_mapping_status": "unresolved_note"
+}

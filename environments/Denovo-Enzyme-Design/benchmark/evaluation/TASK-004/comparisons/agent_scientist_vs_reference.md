@@ -21,3 +21,7 @@
 ## Four-stage evaluation summary
 
 From [`evaluation.json`](../../../../results/TASK-004/run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337/evaluation.json): `hypothesis_generation` = `1` (`8.5`), `workflow_planning` = `1` (`8.5`), `workflow_execution` = `1` (`8.0`), `outcome` = `0` (`3.5`).
+
+## Summary figure
+
+![TASK-004 Summary](../../../../results/TASK-004/run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337/artifacts/art014_matplotlib_20261222T105000Z_run_001_rfd_mpnn_esmfold_base-ckpt_summary-figure.png)

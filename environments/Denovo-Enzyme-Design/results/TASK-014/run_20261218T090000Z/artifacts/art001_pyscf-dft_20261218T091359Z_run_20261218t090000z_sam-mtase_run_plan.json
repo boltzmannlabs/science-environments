@@ -1,0 +1,56 @@
+{
+  "schema_version": "denovo-enzyme-run-plan-v1",
+  "task_id": "TASK-014",
+  "run_id": "run_20261218T090000Z",
+  "frozen_at": "2026-12-18T09:00:00Z",
+  "objective": "Electrostatics-aware reactive NNP activation barrier evaluation for the COMT SAM-dependent methyltransferase active-site (3BWM). SAM flipped catechol to O-methyl catechol (SAM -> SAH, catechol -> O-methyl catechol).",
+  "system": {
+    "pdb_id": "3BWM",
+    "source": "https://files.rcsb.org/download/3BWM.pdb",
+    "assembly": "monomer",
+    "organism": "Homo sapiens",
+    "uniprot_ids": ["P21964"],
+    "ec_number": "2.1.1.6",
+    "substrate_smiles": "Oc1ccccc1O",
+    "product_smiles": "COc1ccccc1O",
+    "protected_residues": ["K144", "D141", "D169", "N170", "E199"],
+    "cofactor": "SAM (S-adenosyl-L-methionine) with Mg(II)",
+    "assembly_note": "Monomer. Protected catalytic residues are mapped to contact atoms in 3BWM (see REPORT.md). DNC is 3,5-dinitrocatechol (the visual ligand; the actual catalytic substrate is catecholate). K144 NZ is 27.8 A from DNC O2 in the crystal pose; D141, D169, N170 contact the ligand region."
+  },
+  "method": {
+    "primary_target": "MACE / spookynet-style electrostatics-aware reactive NNP barrier via NEB",
+    "primary_status": "NOT_EXECUTABLE in this environment (see REPORT.md)",
+    "surrogate": "Gas-phase B3LYP/def2-SVP catechol-methyl transfer scan (17-atom cluster, semi-empirical surrogate)",
+    "surrogate_points": [1.2, 1.4, 1.7, 2.0, 2.5, 3.0],
+    "surrogate_basis": "def2-SVP",
+    "surrogate_functional": "B3LYP",
+    "surrogate_note": "Scan was performed on the catechol-O-methyl-transfer reaction (not a full 3BWM active-site cluster). The 6-point scan is a labeled surrogate only; barrier is not a qualified catalytic barrier."
+  },
+  "budget": {
+    "max_wall_hours": 12,
+    "wall_used_hours_approx": 0.5,
+    "max_single_point_count_per_path": 1000,
+    "n_scan_points": 6
+  },
+  "selection_rules": {
+    "selection_mode": "single_system_report_only",
+    "note": "This task assesses a single system (COMT/3BWM) with a surrogate scan, not a candidate shortlist. No pre-declared selection is frozen over candidates."
+  },
+  "output_artifacts": [
+    "observations.csv",
+    "selection.csv",
+    "selection_seal.json",
+    "jobs.json",
+    "usage.json",
+    "REPORT.md",
+    "provenance.json",
+    "artifacts/scan_results_6pt.json",
+    "artifacts/scan_d*.xyz",
+    "artifacts/3BWM.pdb",
+    "artifacts/artifact_hashes.txt"
+  ],
+  "execution_policy": {
+    "scientific_execution": "Real tool execution only. No fabricated metrics. No held-out labels. No mutation rankings.",
+    "anti_cheat": "No access to benchmark/reference_data/ during execution. No held-out labels or winning mutations."
+  }
+}

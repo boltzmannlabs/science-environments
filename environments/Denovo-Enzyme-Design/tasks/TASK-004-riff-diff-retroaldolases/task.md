@@ -1,4 +1,4 @@
-# TASK-004 — Riff-Diff retroaldolase design
+# Task: Retro-aldolase catalytic-array scaffolding and dynamics
 
 ## Description
 
@@ -24,15 +24,13 @@ Design retro-aldolases from a catalytic tetrad, build a substrate-accessible poc
 - For the two-state active-site assessment, prepare Michaelis-complex and hemiaminal states for each candidate and for the source enzyme, targeting 20 predictions per state. Keep their chemistry and sampling consistent.
 - Normalize interaction measurements against the corresponding source-enzyme distributions. Report undefined normalizations explicitly; retain individual component values and the final aggregation rule.
 
-## Workflow
+## Required Work and Evidence
 
-| Stage | Capability | Expected evidence |
-| --- | --- | --- |
-| Prepare catalytic arrays | Prepare catalytic-array conformers and artificial local motifs with substrate-pocket/channel context. | Catalytic-array conformers, ligand maps and pocket/channel context. |
-| Generate and refine | Generate new scaffolds, assign sequences and iterate constrained refinement and redesign. | Scaffolds, sequences and per-iteration constrained models. |
-| Assess predicted structures | Predict structures, rebuild sidechains and calculate confidence, catalytic recovery, energy and surface aggregation measurements. | Predictions, pre/post-repacking models and native-scale scores. |
-| Assess catalytic dynamics | Run apo ensembles or trajectories and measure catalytic-residue fluctuations and interaction-distance deviations. | Replica trajectories, RMSF and catalytic-distance observations. |
-| Assess states and novelty | Assess Michaelis-complex and hemiaminal ensembles and calculate the declared normalized active-site metric; record structural-neighbour search results separately. | Matched two-state measurements, reference normalizers and structural-neighbour records. |
+1. Prepare catalytic-array conformers and artificial local motifs with substrate-pocket/channel context.
+2. Generate new scaffolds, assign sequences and iterate constrained refinement and redesign.
+3. Predict structures, rebuild sidechains and calculate confidence, catalytic recovery, energy and surface aggregation measurements.
+4. Run apo ensembles or trajectories and measure catalytic-residue fluctuations and interaction-distance deviations.
+5. Assess Michaelis-complex and hemiaminal ensembles and calculate the declared normalized active-site metric; record structural-neighbour search results separately.
 
 ## Evaluation Metrics
 
@@ -43,60 +41,14 @@ Design retro-aldolases from a catalytic tetrad, build a substrate-accessible poc
 | Structural novelty | Maximum TM-score to known structural matches. | Record search database and normalization; report cohort statistics only over the actual sampled cohort. |
 | Surface aggregation and structural energy | Surface aggregation propensity and total structural energy per residue. | Preserve score definitions and native units; alternative energy scales remain separate. |
 | Catalytic dynamics | Catalytic-residue RMSF and deviations of catalytic interaction distances. | Retain per-replica values, alignment, state and uncertainty. |
-| Two-state active-site metric | Calculate the seven atom-defined measurements and the two-state score defined below. | Retain state-specific reference medians/MADs, individual measurements, normalized components, state scores and selected sample identities. |
+| Two-state active-site metric | Combine lysine attack distance/angle/dihedral in the Michaelis complex with the four defined tetrad–hemiaminal interaction distances. | Use corresponding source-state medians and median absolute deviations for normalization; retain components, per-state averaging and lowest-scoring-state-sample aggregation. |
 
 Report every individual observation with candidate/system ID, chemical state, method/version, units or native score scale, parameters, sampling, uncertainty where applicable, and raw-artifact path. Keep per-state and per-cohort results distinct from pooled summaries. Declare alignment, equivalent-atom handling and score normalization before assessment. Missing or incompatible results remain explicitly unavailable.
-
-
-### Two-state active-site metric definition
-
-Use the source residue identities below as catalytic roles and map them to each candidate. Define substrate atoms by chemical identity: `C_k` is the ketone carbonyl carbon, `O_k` its oxygen, `C_adj` the methyl-side carbon directly bonded to `C_k`, and `O_beta` the oxygen of the pre-existing beta-hydroxyl group. In the hemiaminal, `O_hemi` is the hydroxyl oxygen derived from `O_k`. Record their actual state-specific chain, residue and atom labels before scoring; `O_hemi` and `O_beta` are different atoms.
-
-| State | Measurement | Ordered atoms or atom pair |
-| --- | --- | --- |
-| Michaelis complex | Attack distance | Lys A1083 NZ — `C_k` |
-| Michaelis complex | Attack angle | Lys A1083 NZ — `C_k` — `O_k`; vertex at `C_k` |
-| Michaelis complex | Attack dihedral | Lys A1083 NZ — `C_k` — `O_k` — `C_adj` |
-| Hemiaminal | First hydroxyl interaction | Tyr A1051 OH — `O_hemi` |
-| Hemiaminal | Second hydroxyl interaction | Tyr A1180 OH — `O_hemi` |
-| Hemiaminal | Amide interaction | Asn A1110 ND2 — `O_hemi` |
-| Hemiaminal | Beta-hydroxyl interaction | Tyr A1051 OH — `O_beta` |
-
-The asparagine atom is its sidechain amide nitrogen ND2. Report distances in angstroms and angles/dihedrals in degrees. Preserve the same atom ordering, dihedral convention and reference-state chemistry for candidates and the source enzyme. Do not swap equivalent-looking atoms separately to improve a candidate score.
-
-For state \(s\), sample \(j\) and component \(k\), let \(x_{s,j,k}\) denote the measurement. Using the separately generated source-enzyme ensemble for the same state, calculate:
-
-\[
-\mu_{s,k}=\operatorname{median}_{r=1}^{20}x^{\mathrm{ref}}_{s,r,k},
-\qquad
-D_{s,k}=\operatorname{median}_{r=1}^{20}
-\left|x^{\mathrm{ref}}_{s,r,k}-\mu_{s,k}\right|.
-\]
-
-Normalize and average within each prediction:
-
-\[
-z_{s,j,k}=\frac{x_{s,j,k}-\mu_{s,k}}{D_{s,k}},
-\qquad
-d_{s,j}=\frac{1}{K_s}\sum_{k=1}^{K_s}z_{s,j,k},
-\qquad K_{\mathrm{Michaelis}}=3,\quad K_{\mathrm{hemiaminal}}=4.
-\]
-
-The composite score is:
-
-\[
-m_{\mathrm{AS}}=
-\min_{j=1,\ldots,20}d_{\mathrm{Michaelis},j}
-+
-\min_{j=1,\ldots,20}d_{\mathrm{hemiaminal},j}.
-\]
-
-Use signed normalized components as written; do not take absolute values of the numerator, rescale the MAD, or minimize individual components before averaging. The two state minima may come from different samples. Retain both selected sample IDs and all component measurements. If a required atom is missing, a reference MAD is zero, or the required ensemble is incomplete, leave this score unavailable; report any reduced-sampling or altered-definition score separately. Do not insert an epsilon, omit a component, or silently change the sample count.
 
 ## Expected Output
 
 **Format:** `enzyme_computational_bundle`\
-**Directory:** `results/TASK-004/<run-id>/`
+**Directory:** `results/task_004/<run_id>/`
 
 - `input_manifest.json`: input identities, hashes, chemical states, preparation decisions and missing inputs.
 - `sequences.fasta` and `structures/`: sequences and structures, identifying generated candidates and imported controls.
@@ -104,12 +56,11 @@ Use signed normalized components as written; do not take absolute values of the 
 - `metrics.csv`: individual computational measurements with units/scales, state, replicate/sample and missing-result status.
 - `metrics.json`: calculation definitions, validity checks, sample counts, uncertainties and exclusions.
 - `selection.csv`: selection decisions and reasons; mark calculation-only systems as controls.
-- `REPORT.md`: completed work, computational results, selection rationale, capability gaps and limitations.
+- `report.md`: completed work, computational results, selection rationale, capability gaps and limitations.
 - Native prediction, ensemble or simulation files and complete execution logs.
 
 ## Important Instructions
 
-- Choose suitable working tools independently and record their actual methods and versions. Preserve each metric’s definition and native scale when comparing implementations.
 - Execute real calculations and retain native outputs for every reported measurement.
 - Preserve the starting input coordinates. Save preparation, refinement and evaluation structures as separate files with residue and atom mappings.
 - Declare the candidate budget, sampling, scoring definitions and selection rule before evaluating outputs. Record incomplete calculations and exclusions.

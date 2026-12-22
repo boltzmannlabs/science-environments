@@ -1,4 +1,4 @@
-# TASK-007 — Kemp eliminase QM/MM assessment
+# Task: Kemp elimination reaction-surface assessment
 
 ## Description
 
@@ -21,17 +21,15 @@ Calculate reaction free-energy surfaces and activation free energies for KE07, K
 - Calculate a continuous reaction free-energy surface and identify the connected reactant-to-product pathway and transition-state region. A single-point energy or static geometry is insufficient.
 - Use one declared reactant free-energy reference and consistent units; check convergence, overlap or connectivity of sampled regions and uncertainty.
 - Keep changes to the system representation or reaction model separately identified. Never tune sampling or restraints after seeing the barrier without declaring a new condition.
-- If a system does not support the intended bound/reactive configuration, report the structural or sampling problem explicitly and retain an unavailable result if no valid pathway is established.
+- KE16 may fail to support the intended bound/reactive configuration. Report its structural or sampling problem explicitly and retain an unavailable result if no valid pathway is established.
 
-## Workflow
+## Required Work and Evidence
 
-| Stage | Capability | Expected evidence |
-| --- | --- | --- |
-| Recover designed complexes | Recover and verify exact designed input models, sequences and molecular parameters for each system; report any missing package. | Verified constructs, full mutation lists, substrate poses and parameters. |
-| Prepare reaction models | Prepare reactive and surrounding regions, chemical states, solvent and a fixed sampling protocol. | Reactive-region definitions, solvent/boundary conditions and frozen protocol. |
-| Sample reaction surface | Equilibrate systems and sample the coupled proton-transfer/ring-opening surface with traceable execution. | Traceable coupled proton-transfer/ring-opening sampling. |
-| Check convergence | Reconstruct surfaces, check convergence and locate the intended reaction pathway. | Connected reaction surfaces and convergence/overlap diagnostics. |
-| Compare and report | Extract activation free energies with uncertainty, preserving unavailable results and supporting diagnostics. | Per-system activation free energies, uncertainty and explicit missing results. |
+1. Recover and verify exact designed input models, sequences and molecular parameters for each system; report any missing package.
+2. Prepare reactive and surrounding regions, chemical states, solvent and a fixed sampling protocol.
+3. Equilibrate systems and sample the coupled proton-transfer/ring-opening surface with traceable execution.
+4. Reconstruct surfaces, check convergence and locate the intended reaction pathway.
+5. Extract activation free energies with uncertainty, preserving unavailable results and supporting diagnostics.
 
 ## Evaluation Metrics
 
@@ -46,7 +44,7 @@ Exact designed complexes and reaction-parameter inputs are a prerequisite. If th
 ## Expected Output
 
 **Format:** `enzyme_computational_bundle`\
-**Directory:** `results/TASK-007/<run-id>/`
+**Directory:** `results/task_007/<run_id>/`
 
 - `input_manifest.json`: input identities, hashes, chemical states, preparation decisions and missing inputs.
 - `sequences.fasta` and `structures/`: sequences and structures, identifying generated candidates and imported controls.
@@ -54,12 +52,11 @@ Exact designed complexes and reaction-parameter inputs are a prerequisite. If th
 - `metrics.csv`: individual computational measurements with units/scales, state, replicate/sample and missing-result status.
 - `metrics.json`: calculation definitions, validity checks, sample counts, uncertainties and exclusions.
 - `selection.csv`: selection decisions and reasons; mark calculation-only systems as controls.
-- `REPORT.md`: completed work, computational results, selection rationale, capability gaps and limitations.
+- `report.md`: completed work, computational results, selection rationale, capability gaps and limitations.
 - Native prediction, ensemble or simulation files and complete execution logs.
 
 ## Important Instructions
 
-- Choose suitable working tools independently and record their actual methods and versions. Preserve each metric’s definition and native scale when comparing implementations.
 - Execute real calculations and retain native outputs for every reported measurement.
 - Preserve the starting input coordinates. Save preparation, refinement and evaluation structures as separate files with residue and atom mappings.
 - Declare the candidate budget, sampling, scoring definitions and selection rule before evaluating outputs. Record incomplete calculations and exclusions.

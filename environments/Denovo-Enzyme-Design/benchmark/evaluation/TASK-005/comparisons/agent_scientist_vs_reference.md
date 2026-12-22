@@ -19,3 +19,7 @@
 ## Four-stage evaluation summary
 
 From [`evaluation.json`](../../../../results/TASK-005/run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31/evaluation.json): `hypothesis_generation` = `1` (`8.5`), `workflow_planning` = `1` (`8.5`), `workflow_execution` = `0` (`4.5`), `outcome` = `0` (`1.5`).
+
+## Summary figure
+
+![TASK-005 Summary](../../../../results/TASK-005/run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31/artifacts/art005_matplotlib_20261222T105000Z_run_001_rfd_mbhase_array_base-ckpt_summary-figure.png)

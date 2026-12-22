@@ -14,7 +14,7 @@
 ## Configuration
 
 - **Config ID:** `CFG-TASK-004-run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337` (version `1`)
-- **Configuration file:** [`config/tasks/TASK-004.json`](../../../config/tasks/TASK-004.json)
+- **Configuration file:** [`config/tasks/TASK-004.json)
 
 ## Inputs
 
