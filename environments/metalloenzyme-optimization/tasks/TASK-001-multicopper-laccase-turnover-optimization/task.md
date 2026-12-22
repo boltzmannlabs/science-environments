@@ -45,7 +45,7 @@ MELKKFVDILPIPSIIRPKGMYKGRPFYDVCMIETLHKFHRDLPKTKVWGYNGLVPGPTFNVEKNQPIYVRWANNLPEKH
 ## Expected Output
 
 **Format:** `metalloenzyme_optimization_bundle`  
-**Directory:** `task_001_results/`
+**Directory:** `results/TASK-001/run_001_balac_screen_qmmm_20261201_093751_5f2f73/`
 
 - `parent_inputs.json`: canonical sequence metadata, normalized reaction, conditions, copper-site specification and structure mapping.
 - `designed_sequences.fasta`: parent and proposed variant sequences with unique identifiers.
@@ -54,7 +54,7 @@ MELKKFVDILPIPSIIRPKGMYKGRPFYDVCMIETLHKFHRDLPKTKVWGYNGLVPGPTFNVEKNQPIYVRWANNLPEKH
 - `shortlist.csv`: ranked candidates, candidate-minus-parent values, uncertainty and exclusion reasons.
 - `benchmark_comparison.csv`: comparison metric, comparison value, new-run value, units, scope and comparability decision.
 - `structures/`: prepared parent and shortlisted metallated structures with residue maps.
-- `raw_outputs/`: raw prediction and scoring outputs needed to verify the reported metrics.
+- `raw/`: raw prediction and scoring outputs needed to verify the reported metrics.
 - `report.md`: design rationale, supported improvements, Pareto trade-offs, leakage assessment and unresolved evidence.
 
 ## Important Instructions

@@ -1,0 +1,82 @@
+{
+ "stability": {
+  "method": "Thermal_MPNN (ThermoMPNN structure-based GNN)",
+  "job_id": "6b1805d7041873deb9fa4a37",
+  "quantity": "ddG_pred, kcal/mol; negative = predicted stabilizing",
+  "uncertainty": "single model run; background distribution across 4020 substitutions per structure: -1.26..+4.05 kcal/mol",
+  "sign_convention": "candidate-minus-parent; negative = improvement",
+  "values": {
+   "A_N48D": -0.7309339642524719,
+   "A_E67Q": -0.31006866693496704,
+   "A_E12Q": -0.29109108448028564,
+   "A_E11Q": -0.2810741662979126,
+   "A_S9T": -0.2285250425338745,
+   "A_D10N": -0.11382120847702026,
+   "A_E3Q": -0.03329688310623169,
+   "A_T2S": 0.024750947952270508,
+   "A_E30Q": 0.1038408875465393,
+   "A_E44Q": 0.1555708646774292,
+   "A_K15R": 0.1790001392364502,
+   "A_T18S": 0.18343520164489746,
+   "A_K70R": 0.21488332748413086,
+   "A_D40N": 0.25002992153167725,
+   "A_K57R": 0.5807454586029053
+  },
+  "provenance": "raw/thermompnn_out/*.csv",
+  "provenance_note": "ThermoMPNN ddG values (raw/thermompnn_out/*.csv) unchanged. Values tied to the original 15 mutant structures with chemistry defects (resname-only swaps); re-running ThermoMPNN on the corrected mutant structures is advisable before final reporting."
+ },
+ "binding": {
+  "method": "AutoDock Vina 1.2.7 (meeko-prepared receptor/ligand)",
+  "ligand": "3-cyanopyridine (PubChem 3D)",
+  "box": {
+   "center": [
+    9.807,
+    37.253,
+    13.639
+   ],
+   "size": [
+    22,
+    22,
+    22
+   ]
+  },
+  "quantity": "Vina empirical affinity score, kcal/mol; NOT a binding free energy; no Kd derived",
+  "parent_best": -5.32,
+  "candidate_best": {
+   "A_N48D": -5.32,
+   "A_E67Q": -5.32,
+   "A_E12Q": -5.32,
+   "A_E11Q": -5.32,
+   "A_S9T": -5.32,
+   "A_D10N": -5.32,
+   "A_E3Q": -5.32
+  },
+  "delta_vs_parent": {
+   "A_N48D": 0.0,
+   "A_E67Q": 0.0,
+   "A_E12Q": 0.0,
+   "A_E11Q": 0.0,
+   "A_S9T": 0.0,
+   "A_D10N": 0.0,
+   "A_E3Q": 0.0
+  },
+  "limitation": "Vina affinity comparison is STRUCTURALLY VACUOUS for these surface mutations: box center = Co (at 9.807, 37.253, 13.639), half-width 11 A, while all shortlisted mutations sit 23-32 A from box center and 21.5-31.6 A from Co. No ligand pose in a Co-centered 22 A box can interact with these mutations. Delta = 0.0 vs parent is therefore expected and NOT evidence of preserved binding. A larger/widened box would be a sensitivity check, not a meaningful readout; affinity cannot rank these surface mutations. Candidate ranking rests on ThermoMPNN ddG.",
+  "provenance": "raw/vina_docking_honest.json (re-run 2026-12-16, honest 35 A receptors)",
+  "status": "COMPLETE_WITH_STRUCTURAL_LIMITATION"
+ },
+ "cobalt_site": {
+  "parent_geometry": {
+   "Co-SG_CSD111_A": 2.14,
+   "Co-NG_CSO113_A": 1.96,
+   "Co-SG_CSO113_A": 2.28,
+   "Co-SG_CYS108_A": 2.28,
+   "Co-O_HOH432_A": 2.58
+  },
+  "assessment": "all shortlisted mutations >20 A from Co site (min d_co=21.3 A); no candidate touches coordination sphere",
+  "modified_residues": "CSD111 and CSO113 preserved in all mutant structures"
+ },
+ "assembly": {
+  "assessment": "surface-exposed single substitutions on chain A (alpha); no interface residues mutated",
+  "limitation": "no MD or interface-contact recomputation for mutants in this run"
+ }
+}

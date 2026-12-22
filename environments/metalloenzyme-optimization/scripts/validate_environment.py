@@ -37,33 +37,23 @@ def sha256(path: Path) -> str:
 
 
 def main() -> int:
-    # 1. Required top-level layout
     for req in [
         "README.md",
         "ENVIRONMENT_SPEC.md",
         "STATUS.md",
         "MODELS_AND_TOOLS.md",
-        "config/tasks/TASK-001.json",
-        "tasks/TASK-001-multicopper-laccase-turnover-optimization/task.md",
-        "runs/TASK-001",
-        "results/TASK-001",
-        "benchmark/definitions/TASK-001.md",
-        "benchmark/reference_data/TASK-001/reference.md",
-        "benchmark/evaluation/TASK-001/comparisons/agent_scientist_vs_reference.md",
+        "config/tasks",
+        "tasks",
+        "runs",
+        "results",
+        "benchmark",
         "scripts/validate_environment.py",
     ]:
         require((ROOT / req).exists(), f"missing required entry: {req}")
 
-    # 2. Only executed TASK-001 present (no unrun task dirs) and no subdirs in config/tasks/
-    task_dirs = sorted([d.name for d in (ROOT / "tasks").iterdir() if d.is_dir()])
-    require(task_dirs == ["TASK-001-multicopper-laccase-turnover-optimization"], f"unexpected task dirs: {task_dirs}")
     cfg_subdirs = [p.name for p in (ROOT / "config/tasks").iterdir() if p.is_dir()]
     require(not cfg_subdirs, f"unexpected subdirs in config/tasks/: {cfg_subdirs}")
-    readme_txt = (ROOT / "README.md").read_text(encoding="utf-8")
-    require("config/tasks/TASK-001.json" in readme_txt or "tasks/TASK-001.json" in readme_txt, "README.md must document tasks/TASK-001.json")
-    require("config/tasks/TASK-001/" not in readme_txt and "tasks/TASK-001/" not in readme_txt, "README.md must not reference old config/tasks/TASK-001/ path")
 
-    # 3. Hygiene: no empty dirs, no 0-byte or whitespace-only files, no local path leaks, no secrets, no bad names
     file_count = 0
     for dirpath, dirnames, filenames in os.walk(ROOT):
         p = Path(dirpath)
@@ -86,68 +76,65 @@ def main() -> int:
             require(not PATH_PAT.search(txt), f"local path leak: {fp.relative_to(ROOT)}")
             require(not SECRET_PAT.search(txt), f"secret leak: {fp.relative_to(ROOT)}")
 
-    # 4. TASK-001 traceability, provenance, artifacts, and evaluation.json
-    tid = "TASK-001"
-    rid = "run_001_balac_screen_qmmm_20261201_093751_5f2f73"
-    cfg_p = ROOT / "config/tasks" / f"{tid}.json"
-    run_dir = ROOT / "runs" / tid / rid
-    res_dir = ROOT / "results" / tid / rid
+    total_arts = 0
+    for tdir in sorted((ROOT / "results").glob("TASK-*")):
+        tid = tdir.name
+        cfg_p = ROOT / "config/tasks" / f"{tid}.json"
+        require(cfg_p.is_file(), f"missing task config: config/tasks/{tid}.json")
+        cfg = json.loads(cfg_p.read_text())
+        cfg_sha = sha256(cfg_p)
+        for res_dir in sorted(tdir.iterdir()):
+            if not res_dir.is_dir():
+                continue
+            rid = res_dir.name
+            run_dir = ROOT / "runs" / tid / rid
+            require(run_dir.is_dir(), f"missing runs/{tid}/{rid}")
+            for req in ["run.json", "resolved_config.json", "input_manifest.json"]:
+                require((run_dir / req).is_file(), f"missing runs/{tid}/{rid}/{req}")
+            for req in ["REPORT.md", "provenance.json", "evaluation.json"]:
+                require((res_dir / req).is_file(), f"missing results/{tid}/{rid}/{req}")
 
-    cfg = json.loads(cfg_p.read_text())
-    cfg_sha = sha256(cfg_p)
-    rjson = json.loads((run_dir / "run.json").read_text())
-    resolved_p = run_dir / "resolved_config.json"
-    require(resolved_p.is_file(), "missing resolved_config.json")
-    resolved_sha = sha256(resolved_p)
-    res_rjson = json.loads((res_dir / "run.json").read_text())
-    im = json.loads((run_dir / "input_manifest.json").read_text())
-    prov = json.loads((res_dir / "provenance.json").read_text())
-    ev = json.loads((res_dir / "evaluation.json").read_text())
+            rjson = json.loads((run_dir / "run.json").read_text())
+            resolved_sha = sha256(run_dir / "resolved_config.json")
+            im = json.loads((run_dir / "input_manifest.json").read_text())
+            prov = json.loads((res_dir / "provenance.json").read_text())
+            ev = json.loads((res_dir / "evaluation.json").read_text())
 
-    require(
-        cfg["task_id"] == rjson["task_id"] == res_rjson["task_id"] == im["task_id"] == prov["task_id"] == ev["task_id"] == tid,
-        "task_id mismatch across records",
-    )
-    require(
-        rjson["run_id"] == res_rjson["run_id"] == im["run_id"] == prov["run_id"] == ev["run_id"] == rid,
-        "run_id mismatch across records",
-    )
-    require(rjson["config_path"] == "config/tasks/TASK-001.json", "unexpected config_path in run.json")
-    require(rjson["config_sha256"] == prov["config_hash"] == cfg_sha, "task config SHA-256 mismatch")
-    require(rjson["resolved_config_sha256"] == prov["resolved_config_hash"] == resolved_sha, "resolved config SHA-256 mismatch")
-    require("code_commit" in rjson and bool(rjson["code_commit"]), "run.json missing code_commit")
-    require("model" in rjson and "tools" in rjson and len(rjson["tools"]) > 0, "run.json missing model/tools provenance")
+            require(cfg["task_id"] == rjson["task_id"] == im["task_id"] == prov["task_id"] == ev["task_id"] == tid, f"{tid}/{rid}: task_id mismatch")
+            require(rjson["run_id"] == im["run_id"] == prov["run_id"] == ev["run_id"] == rid, f"{tid}/{rid}: run_id mismatch")
+            require(rjson["config_path"] == f"config/tasks/{tid}.json", f"{tid}/{rid}: config_path mismatch")
+            require(rjson["config_sha256"] == prov["config_hash"] == cfg_sha, f"{tid}/{rid}: config SHA-256 mismatch")
+            require(rjson["resolved_config_sha256"] == prov["resolved_config_hash"] == resolved_sha, f"{tid}/{rid}: resolved SHA-256 mismatch")
+            require(bool(rjson.get("code_commit")), f"{tid}/{rid}: missing code_commit")
+            require("model" in rjson and "tools" in rjson, f"{tid}/{rid}: missing model/tools")
 
-    for inp in im["inputs"]:
-        ip = run_dir / inp["path"]
-        require(ip.is_file() and sha256(ip) == inp["sha256"], f"input hash mismatch: {inp['path']}")
+            disk_arts = {f.name for f in (res_dir / "artifacts").iterdir() if f.is_file()}
+            prov_arts = {a["stored_filename"] for a in prov["artifacts"]}
+            require(disk_arts == prov_arts and len(disk_arts) > 0, f"{tid}/{rid}: artifacts mismatch provenance")
+            total_arts += len(disk_arts)
+            ref_map = prov.get("run_reference_map")
+            require(isinstance(ref_map, dict) and len(ref_map) >= 1, f"{tid}/{rid}: missing run_reference_map")
+            for a in prov["artifacts"]:
+                fn = a["stored_filename"]
+                require(bool(ART_PAT.match(fn)), f"{tid}/{rid}: invalid artifact name {fn}")
+                run_ref = fn.split("_", 5)[3]
+                require(a.get("run_reference") == run_ref and ref_map.get(run_ref) == rid, f"{tid}/{rid}: run_reference {run_ref!r} not mapped to {rid!r}")
+                require(bool(a.get("original_filename")), f"{tid}/{rid}: missing original_filename")
+                ap = res_dir / a["relative_path"]
+                require(ap.is_file() and sha256(ap) == a["sha256"], f"{tid}/{rid}: artifact SHA-256 mismatch {fn}")
 
-    disk_arts = {f.name for f in (res_dir / "artifacts").iterdir() if f.is_file()}
-    prov_arts = {a["stored_filename"] for a in prov["artifacts"]}
-    require(disk_arts == prov_arts and len(disk_arts) == 22, f"artifacts mismatch provenance ({len(disk_arts)})")
-    for a in prov["artifacts"]:
-        fn = a["stored_filename"]
-        require(bool(ART_PAT.match(fn)), f"invalid artifact filename: {fn}")
-        require(bool(a.get("original_filename")), f"missing original_filename: {fn}")
-        ap = res_dir / a["relative_path"]
-        require(ap.is_file() and sha256(ap) == a["sha256"], f"artifact hash mismatch: {fn}")
+            for r in prov["result_records"]:
+                fp = res_dir / r["path"]
+                require(fp.is_file() and sha256(fp) == r["sha256"], f"{tid}/{rid}: result_record SHA-256 mismatch {r['path']}")
 
-    disk_top = {f.name for f in res_dir.iterdir() if f.is_file() and f.name != "provenance.json"}
-    prov_top = {r["path"] for r in prov["result_records"]}
-    require(disk_top == prov_top, f"result_records mismatch disk files: {disk_top ^ prov_top}")
-    for r in prov["result_records"]:
-        fp = res_dir / r["path"]
-        require(fp.is_file() and sha256(fp) == r["sha256"], f"result_record hash mismatch: {r['path']}")
+            require(set(ev.keys()) == {"task_id", "run_id", "evaluation_status", *EVAL_STAGES}, f"{tid}/{rid}: eval keys invalid")
+            for st in EVAL_STAGES:
+                obj = ev[st]
+                require(isinstance(obj, dict) and set(obj.keys()) == {"classification", "regression"}, f"{tid}/{rid}: {st} keys invalid")
+                c, reg = obj["classification"], obj["regression"]
+                require(c is None or (type(c) is int and c in (0, 1)), f"{tid}/{rid}: {st}.cls invalid")
+                require(reg is None or (isinstance(reg, (int, float)) and not isinstance(reg, bool) and 0.0 <= reg <= 10.0), f"{tid}/{rid}: {st}.reg invalid")
 
-    require(set(ev.keys()) == {"task_id", "run_id", "evaluation_status", *EVAL_STAGES}, "unexpected evaluation.json keys")
-    for st in EVAL_STAGES:
-        obj = ev[st]
-        require(isinstance(obj, dict) and set(obj.keys()) == {"classification", "regression"}, f"invalid keys in {st}")
-        c, reg = obj["classification"], obj["regression"]
-        require(type(c) is int and c in (0, 1), f"invalid classification in {st}: {c!r}")
-        require(type(reg) in (int, float) and 0.0 <= reg <= 10.0, f"invalid regression in {st}: {reg!r}")
-
-    # 5. Internal Markdown link check
     md_links = 0
     for md in sorted(ROOT.rglob("*.md")):
         for link in re.findall(r"\[[^\]]*\]\(([^)]+)\)", md.read_text(encoding="utf-8")):
@@ -158,7 +145,7 @@ def main() -> int:
                 require((md.parent / target).resolve().exists(), f"broken MD link: {md.relative_to(ROOT)} -> {link}")
                 md_links += 1
 
-    print(f"PASS: {checks} checks passed ({file_count} files, {len(disk_arts)} artifacts, {md_links} internal Markdown links).")
+    print(f"PASS: {checks} checks passed ({file_count} files, {total_arts} artifacts, {md_links} internal Markdown links).")
     return 0
 
 

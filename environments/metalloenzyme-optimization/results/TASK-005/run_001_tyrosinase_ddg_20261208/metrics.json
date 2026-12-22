@@ -1,0 +1,44 @@
+{
+  "ddg_engine": {
+    "tool": "Thermal_MPNN (ThermoMPNN, Boltzmann platform)",
+    "job_doc_id": "6b180767bb060b9fb9af5e8f",
+    "job_name": "Thermal MPNN - 20261208-133429Z - e2cf5a",
+    "upload_receipt": "45e1eb5f20634d119f5565542c2bb214",
+    "runtime_seconds": 45,
+    "output_csvs": [
+      "raw/thermompnn_extracted/MelC2_parent_rep1.csv",
+      "raw/thermompnn_extracted/MelC2_parent_rep2.csv",
+      "raw/thermompnn_extracted/MelC2_parent_rep3.csv"
+    ],
+    "csv_columns": "Model,Dataset,ddG_pred,position,wildtype,mutation",
+    "position_mapping": "CSV position p (0-based) -> PDB residue number p+2 -> MelC2 position (renumbered structure); verified: wildtype column matches structure at all 273 positions, self-substitution ddG == 0 at all positions",
+    "sign_convention": "Positive ddG interpreted as destabilizing (conventional), per TASK-001 precedent; upstream training-target sign inversion noted there; deployed checksum/sign metadata not returned by platform",
+    "coverage": "5460 rows per replicate = 273 positions x 20 substitutions (excluding WT self)"
+  },
+  "matched_conditions": "all variants scored on identical parent structure replicates (same preparation, apo metal state, same ddG definition); parent-relative candidate-minus-parent",
+  "units": "kcal/mol",
+  "sign_convention": "positive = destabilizing (conventional); negative = stabilizing",
+  "uncertainty": "3-replicate SD = conformational sensitivity (rigid-body jitter), not calibrated model error",
+  "shortlist_n": 20,
+  "no_op_excluded": 10,
+  "best": {
+    "variant": "N244G",
+    "ddG_mean": -0.9189,
+    "ddG_sd": 0.0038,
+    "reps": [
+      -0.9149,
+      -0.9191,
+      -0.9225
+    ]
+  },
+  "magnitude_note": "all eligible shortlist |ddG| < 1 kcal/mol; only position-244 substitutions exceed the 0.1 kcal/mol replicate-noise band (N244G -0.919, N244C -0.806, N244F -0.595, N244H -0.491)",
+  "preservation_metrics": {
+    "copper_site": "all catalytic His protected (H38/H54/H63/H181/H191/H195/H217/H231/H266); no candidate mutates a Cu ligand or first-shell residue",
+    "melc1_interface": "13 candidates at template residues within 8 A of Caddie/Cu501 excluded (E50*, R114*, T137G)",
+    "pocket": "pocket + second-shell protected by policy declared before design"
+  },
+  "provenance": {
+    "provenance_json": "runs/TASK-005/run_001_tyrosinase_ddg_20261208/inputs/processed/provenance.json",
+    "provenance_sha256": "5d5ab0d7aec6edf02be46babd2be14adfb68131d81ec5c1d3fb9878f31db509f"
+  }
+}

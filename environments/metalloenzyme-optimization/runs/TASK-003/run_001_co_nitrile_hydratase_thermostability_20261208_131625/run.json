@@ -1,0 +1,72 @@
+{
+  "run_id": "run_001_co_nitrile_hydratase_thermostability_20261208_131625",
+  "task_id": "TASK-003",
+  "campaign": "metalloenzyme-optimization",
+  "created_utc": "2026-12-08T13:25:03Z",
+  "status": "completed",
+  "inputs": {
+    "pdb": "inputs/raw/1IRE_assembly1.cif",
+    "uniprot_alpha": "inputs/raw/Q7SID2.fasta",
+    "uniprot_beta": "inputs/raw/Q7SID3.fasta",
+    "parent_inputs": "inputs/processed/parent_inputs.json"
+  },
+  "tools": {
+    "structure_preparation": "pdbfixer + OpenMM 8.3.1 (base conda)",
+    "stability_prediction": "Thermal_MPNN (Boltzmann platform)",
+    "md_simulation": "OpenMM (CUDA platform, durga-gpu env)",
+    "docking": "Vina (durga-gpu env, local)",
+    "qm": "PySCF (durga-gpu env)"
+  },
+  "resource_monitor": "telemetry/resources.csv (30s sampling)",
+  "notes": "2026-12-16: pipeline repaired and completed honestly. 15 mutant PDBs rebuilt with correct chemistry; honest 35 A receptors; Vina re-run performed (parent and 7 stabilizing candidates). Vina delta = 0.0 vs parent is structurally vacuous for these surface mutations (box half-width 11 A; mutations at 23-32 A from box center). Candidate ranking rests on ThermoMPNN ddG; ThermoMPNN re-run on corrected mutant structures NOT performed.",
+  "repair_log": [
+    {
+      "date": "2026-12-16",
+      "action": "rebuilt 15 mutant PDBs with correct chemistry (manual column-aware swap); preserved author numbering and HETATM blocks"
+    },
+    {
+      "date": "2026-12-16",
+      "action": "element columns corrected for renamed terminal atoms (OD2->ND2, NE2->OE2 etc.)"
+    },
+    {
+      "date": "2026-12-16",
+      "action": "honest receptors built at 35 A cutoff (mutations at 21.5-31.6 A from Co vs old 22 A)"
+    },
+    {
+      "date": "2026-12-16",
+      "action": "N48D receptor meeko-prepared cleanly (no longer fails)"
+    },
+    {
+      "date": "2026-12-16",
+      "action": "metrics.json / shortlist.csv: vacuous scores marked NOT_VALIDATED, deltas cleared"
+    },
+    {
+      "date": "2026-12-16",
+      "action": "parent + 7 shortlisted candidates re-docked on honest 35 A receptors (results/TASK-003/run_001_co_nitrile_hydratase_thermostability_20261208_131625/raw/vina_docking_honest.json)"
+    },
+    {
+      "date": "2026-12-16",
+      "action": "metrics.json / shortlist.csv updated with honest docking status; Vina delta=0.0 flagged as structurally vacuous"
+    }
+  ],
+  "previous_run_id": null,
+  "config_id": "CFG-TASK-003",
+  "config_version": 1,
+  "config_path": "config/tasks/TASK-003.json",
+  "config_sha256": "663c8c924d355c9504493519b1f1e5ecf62755ec7c8c7a6cfcb4531d122b5127",
+  "input_manifest": "input_manifest.json",
+  "code_directory": "code",
+  "logs_directory": "logs",
+  "workflow_doc": "workflow.md",
+  "input_manifest_file": "input_manifest.json",
+  "result_path": "results/TASK-003/run_001_co_nitrile_hydratase_thermostability_20261208_131625",
+  "resolved_config": "resolved_config.json",
+  "resolved_config_sha256": "8a8eec8f7f38edcf32f52d2bea587b3c891193056f875e1bdd8c0d817dfe7c73",
+  "code_commit": "unavailable",
+  "model": {
+    "name": "Boltzmann PSP + ThermoMPNN + Enzymes",
+    "version": "unavailable"
+  },
+  "started_at": "2026-12-08T13:25:03Z",
+  "completed_at": "unavailable"
+}

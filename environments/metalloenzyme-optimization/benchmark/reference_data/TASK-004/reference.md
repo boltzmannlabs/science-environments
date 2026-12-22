@@ -1,0 +1,9 @@
+# Published reference data — TASK-004
+
+- **Canonical parent sequence:** `WP_084275285.1` (`249 aa`, SHA-256 `6de8cc7c8638bb5c1e0494fc97e4a204ac6e10072cbc69e98d798dd678b92eba`) from *Nitratiruptor tergarcus* (UniProt `A0A1W1WS48`), homodimeric Zn(II) α-carbonic anhydrase.
+- **Reference article:** Manyumwa et al. (2024), Int. J. Mol. Sci. 25:5853. DOI 10.3390/ijms25115853 — engineered NtCA for higher activity and thermostability.
+- **Article-selected targets (surface / interface / catalytic pocket):** A159, D168, D197, R210 (DEEPDDG-selected) + N88, K138, Y144 (catalytic pocket). Article-selected mutants: A159F/A159D, D168P/D168K, D197L/D197E, R210L/R210K, N88K/N88H, K138L, Y144X.
+- **Article-reported best performers (NOT necessarily the stability-best):** D168K (highest activity, 654 WAU/mg at 30 °C; 69% relative activity at 80 °C), R210L (highest activity + 30% residual at 80 °C; 19× activity vs WT), A159F (exceptional thermostability: 50% activity at 80 °C), N88K_R210L (only mutant with 90 °C activity).
+- **Single-substitution article mutations (13):** A159F, A159D, D168P, D168K, D197L, D197E, R210L, R210K, N88K, N88H, K138L, Y144X, H90H (check). Combination mutants: A159F_R210L, A159F_R210K, N88K_R210L, N88K_R210K, D168K_R210L, D168K_R210K, Q1–Q4.
+- **Structural reference model:** PDB `6EKI` chain A (*Persephonella marina* PmCA2, X-ray 2.6 Å), 53.9% sequence identity to NtCA, renumbered to WP precursor positions 30–249 (219 residues, 1 gap at WP pos 168 — no 6EKI residue). 6EKI is a 6-chain crystal-packing assembly (A-C / B-D ~4.8 Å adjacent contacts in a ~127–155 interface; B-F / C-E ~4.0 Å in a ~58–247 interface) — not a biological dimer; the article modeled a dimer via SWISS-MODEL instead.
+- **Note:** no experimental structure of NtCA itself exists. No reported optimized variants were searched for or used as designed candidates; the paper's mutations are comparison controls, excluded from the design set.
