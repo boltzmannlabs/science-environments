@@ -15,7 +15,7 @@ ph_dependent_ag_release/
 │   ├── reference_data/
 │   └── evaluation/<task-id>/comparisons/<run-id>/
 ├── config/
-│   └── tasks/<task-id>/<run-id>.json|<run-id>/
+│   └── tasks/<task-id>.json
 ├── results/<task-id>/<run-id>/
 │   ├── REPORT.md
 │   ├── provenance.json
@@ -23,10 +23,13 @@ ph_dependent_ag_release/
 │   └── artifacts/
 ├── runs/<task-id>/<run-id>/
 │   ├── run.json
+│   ├── resolved_config.json
 │   ├── input_manifest.json
+│   ├── code/
 │   └── inputs/{raw,processed}/
 ├── scripts/
-├── src/<task-id>/<run-id>/
+├── src/
+│   └── README.md
 ├── tasks/
 │   ├── TASK-001-antibody-ph-dependent-conformational-landscape/
 │   ├── TASK-002-cd3-antibody-ph-dependent-conformational-clusters/
@@ -38,7 +41,7 @@ ph_dependent_ag_release/
 
 Result packages contain `REPORT.md`, `provenance.json`, `evaluation.json`, and normalized generated outputs under `artifacts/`. Post-hoc literature comparisons live under `benchmark/evaluation/`, with published references documented under `benchmark/definitions/` and retrieved source material under `benchmark/reference_data/`. The reorganization to this layout is recorded in `runs/TASK-001/_migration_log.json` and `results/_migration_log.json`; no scientific values were changed.
 
-The directory names and capitalization follow the standardized environment layout. Each task has a stable `TASK-###` directory containing `task.md`; execution records and generated outputs belong under matching `runs/<task_id>/<run_id>/` and `results/<task_id>/<run_id>/` paths. Tasks `TASK-001` and `TASK-002` have retained execution packages; `TASK-003`, `TASK-004`, and `TASK-005` are defined and not yet run. The guide specifies no preset candidate, finalist or replica counts. Existing tasks retain their own mandatory conditions and sampling requirements.
+The directory names and capitalization follow the standardized environment layout. Each task has a stable `TASK-###` directory containing `task.md`; task-level configurations live at `config/tasks/<task_id>.json`, and run-specific resolved configurations, code, and execution records belong under matching `runs/<task_id>/<run_id>/` and `results/<task_id>/<run_id>/` paths. Tasks `TASK-001` through `TASK-005` have retained execution/checkpoint packages under `runs/`, `results/`, and `benchmark/evaluation/`. The guide specifies no preset candidate, finalist or replica counts. Existing tasks retain their own mandatory conditions and sampling requirements.
 
 ## Working with the tasks
 
