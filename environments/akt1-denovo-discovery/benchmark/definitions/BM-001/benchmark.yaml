@@ -1,0 +1,71 @@
+benchmark_id: BM-001
+version: 1
+task_ids: [TASK-001]
+task_definition: ../../../tasks/TASK-001-independent-akt1-denovo-molecular-discovery/task.md
+dataset:
+  source: "De novo generated library + ChEMBL CHEMBL4282 references + PDB 4GV1"
+  identity:
+    records: 12000
+    record_set: "Final sampled library (generated_molecules, seed 20261215)"
+    version: "as archived 2026-12-15 in the original workspace; re-verified 2026-12-16/17 by the audit and gap-correction pass"
+    snapshot: "../../../runs/TASK-001/RUN-001/input/manifest.json"
+    snapshot_sha256: "8b4fce62868525a544d755a9eec1dce48b6492041f7f8db6b43af99b1b7bbbf6"
+    checksum_basis: "snapshot_sha256 is the SHA-256 of the run input manifest, which records the SHA-256 of each source dataset; artifact checksums are recorded in results/TASK-001/RUN-001/provenance.json. The identity set is the 12,000-molecule final library, not a separate dataset file."
+splits:
+  train: "classifier/regressor training rows per scaffold split (2,889 rows / 1,131 scaffolds)"
+  test: "scaffold-split holdout (802 rows / 283 scaffolds)"
+  baseline: "random-split CV of the original run (AUC 0.9169 / AP 0.9658) retained for comparison; the random-split regression baseline is NOT available (timeout) and is reported as unavailable"
+  rationale: >
+    BM-001 is a retrospective comparison of one archived run against its own
+    frozen thresholds and validation controls. The scaffold split is the
+    generalisation reference; the random split is retained for comparison only.
+    There is no competing baseline system because the original execution is
+    archived as evidence, not re-executed; therefore no trained baseline arm
+    applies.
+protocol:
+  definition: README.md
+  metrics:
+    - name: redocking_rmsd
+      formula: "RMSD(redocked 0XZ pose, native 0XZ pose) over 30 heavy atoms, rigid-body aligned"
+      definition: "Cognate redocking RMSD of AZD5363 (0XZ) in 4GV1; gate metric."
+      range: [0.0, 2.0]
+      recorded_value: 0.9077
+      recorded_value_basis: "Stored in the byte-verified audit artifact (exact 0.907660363768418); the verifier applies the gate to this stored value and does not recompute it from coordinates."
+    - name: docking_pass_rate
+      formula: "candidates with vina score <= -8.0 kcal/mol / candidates docked"
+      definition: "Top-20 candidates meeting the preferred score threshold."
+      range: [0.0, 1.0]
+      recorded_value: 0.45
+    - name: exact_novelty_rate
+      formula: "candidates without exact reference match / candidates, computed per reference set"
+      definition: "vs 2,823 AKT1 actives and vs the 7,439 all-reference set, reported separately."
+      range: [0.0, 1.0]
+      recorded_value_vs_actives: 1.0
+      recorded_value_vs_all_references: 0.99992
+    - name: scaffold_novelty_rate
+      formula: "candidate scaffolds absent from references / candidate scaffolds"
+      definition: "Against the 7,439-reference set."
+      range: [0.0, 1.0]
+      recorded_value: 0.9958
+    - name: scaffold_split_auc
+      formula: "ROC-AUC on the scaffold-based holdout (raw / isotonic-calibrated)"
+      definition: "Generalisation reference of the activity classifier."
+      range: [0.0, 1.0]
+      recorded_value_raw: 0.861
+      recorded_value_calibrated: 0.824
+aggregation:
+  method: per_metric_reporting
+  detail: >
+    Metrics are reported per metric with their denominators; no single composite
+    benchmark score is computed. The gate metric (redocking_rmsd), threshold
+    metrics (docking_pass_rate), novelty metrics and ML generalisation metrics
+    measure different properties and must not be averaged together. The owner's
+    four-stage evaluation record (results/TASK-001/RUN-001/evaluation.json) is
+    separate from this benchmark and is not derived from these metrics.
+acceptance_criteria:
+  - "The cognate redocking RMSD must be <= 2.0 Å and must be validated before any candidate docking; candidate docking results are accepted only when this gate passed (it did: 0.9077 Å)."
+  - "Frozen property thresholds must not be relaxed between the original run and any re-evaluation; every reported count must state its denominator."
+  - "Exact-novelty claims must state which reference set they were computed against (actives vs all references); candidates with nearest-neighbour Tanimoto 0.4-0.6 must be reported separately."
+  - "Docking scores are accepted only as vina estimates; interaction claims must come from the recorded distance-cutoff contact analysis, never from scores alone."
+  - "ML metrics (classifier AUC, pIC50 surrogate R²) are accepted only as ML predictions, kept separate from any threshold screen; classification probabilities must not be interpreted as IC50 values."
+  - "A benchmark result is accepted when it reports generation, modelling, novelty, docking and interaction comparisons with their sources, denominators and applicability limits; no experimental AKT1 inhibition claim is accepted from this benchmark."
