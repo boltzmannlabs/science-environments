@@ -41,6 +41,23 @@ def main():
     check(sha256(config.read_bytes()) == run["reconstructed_task_config_sha256"]
           == provenance["reconstructed_task_config_sha256"], "repository configuration hash")
 
+    eval_path = result / provenance["evaluation"]
+    eval_bytes = eval_path.read_bytes()
+    check(len(eval_bytes) == provenance["evaluation_bytes"]
+          and sha256(eval_bytes) == provenance["evaluation_sha256"], "evaluation record hash")
+    evaluation = json.loads(eval_bytes)
+    for field in ("task_id", "run_id"):
+        check(evaluation[field] == run[field], f"evaluation {field}")
+    check(evaluation.get("evaluation_status") in {"completed", "partial", "pending"}, "evaluation_status")
+    for stage in ("hypothesis_generation", "workflow_planning", "workflow_execution", "outcome"):
+        stage_obj = evaluation.get(stage)
+        check(isinstance(stage_obj, dict), f"evaluation stage {stage}")
+        cls_val = stage_obj.get("classification")
+        reg_val = stage_obj.get("regression")
+        check(cls_val in {0, 1, None} and not isinstance(cls_val, bool), f"evaluation {stage} classification")
+        check(reg_val is None or (isinstance(reg_val, (int, float)) and not isinstance(reg_val, bool) and 0 <= reg_val <= 10),
+              f"evaluation {stage} regression")
+
     artifacts = {}
     for entry in provenance["artifacts"]:
         name = entry["original_filename"]
