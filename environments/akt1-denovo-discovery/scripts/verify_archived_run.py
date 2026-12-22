@@ -24,9 +24,11 @@ structures, re-run docking, or re-execute the original models. Metric gates
 are applied to values recorded in the byte-verified artifacts.
 """
 
+import argparse
 import csv
 import hashlib
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -65,7 +67,15 @@ def load(path):
     return json.loads(Path(path).read_bytes())
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Verify archived AKT1 run integrity.")
+    parser.add_argument(
+        "--require-external-datasets",
+        action="store_true",
+        help="Fail if external workspace source datasets in input/manifest.json are unavailable.",
+    )
+    args = parser.parse_args(argv)
+
     # 1. structure
     for rel in REQUIRED_PATHS:
         check((ENVIRONMENT / rel).exists(), f"missing {rel}")
@@ -73,10 +83,18 @@ def main():
     run = load(RUN / "run.json")
     provenance = load(RESULT / "provenance.json")
     manifest = load(RUN / "input/manifest.json")
+    eval_path = RESULT / provenance["evaluation"]
+    eval_bytes = eval_path.read_bytes()
+    check(len(eval_bytes) == provenance["evaluation_bytes"]
+          and sha256_bytes(eval_bytes) == provenance["evaluation_sha256"],
+          "evaluation.json hash/size mismatch")
+    evaluation = json.loads(eval_bytes)
 
-    # 2. identifier agreement
-    check(run["task_id"] == provenance["task_id"] == manifest["task_id"], "task_id agreement")
-    check(run["run_id"] == provenance["run_id"] == manifest["run_id"], "run_id agreement")
+    # 2. identifier agreement across run.json, provenance.json, input manifest, and evaluation.json
+    check(run["task_id"] == provenance["task_id"] == manifest["task_id"] == evaluation["task_id"],
+          "task_id agreement")
+    check(run["run_id"] == provenance["run_id"] == manifest["run_id"] == evaluation["run_id"],
+          "run_id agreement")
     check(run["task_id"] == "TASK-001", "task_id value")
     check(run["run_id"] == "RUN-001", "run_id value")
     check(run["status"] == "completed", "run status")
@@ -87,7 +105,7 @@ def main():
     check(run["reconstructed_task_config_sha256"] == config_sha, "run.json config hash")
     check(provenance["reconstructed_task_config_sha256"] == config_sha, "provenance config hash")
 
-    # 4. artifacts (hashes, bytes, mandatory filename component order, uniqueness)
+    # 4. artifacts (hashes, bytes, strict 6-component CONTRIBUTING.md filename format, uniqueness)
     stored_names = set()
     for entry in provenance["artifacts"]:
         name = entry["original_filename"]
@@ -97,10 +115,15 @@ def main():
         check(len(data) == entry["bytes"], f"byte count mismatch {entry['path']}")
         digest = sha256_bytes(data)
         check(digest == entry["sha256"], f"sha256 mismatch {entry['path']}")
+        for field in FILENAME_COMPONENTS:
+            val = entry.get(field)
+            check(isinstance(val, str) and bool(val) and "_" not in val,
+                  f"artifact filename component {field} invalid for {name}")
         expected = "_".join(entry[field] for field in FILENAME_COMPONENTS) + Path(name).suffix.lower()
+        check(len(path.stem.split("_")) == 6, f"artifact filename component count {name}")
         check(path.name == entry["stored_filename"] == expected, f"stored filename {name}")
         check(entry["artifact_id"] == "sha256-" + entry["sha256"][:16], f"artifact id {name}")
-        check(entry["run_reference"].upper() == run["run_id"], f"filename run reference {name}")
+        check(entry["run_reference"] == run["run_id"].lower(), f"filename run reference {name}")
         check(entry["source_run"] == run["original_run_id"], f"artifact source run {name}")
         check(bool(entry["filename_parameters"])
               and entry["filename_parameters"] == entry["filename_parameters"].lower(),
@@ -117,16 +140,16 @@ def main():
         return matches[0]
 
     # 5. evaluation.json (owner-provided four-stage record)
-    evaluation = load(RESULT / "evaluation.json")
     check(evaluation["evaluation_status"] == "completed", "evaluation status")
-    check(evaluation["task_id"] == "TASK-001", "evaluation task id")
-    check(evaluation["run_id"] == "RUN-001", "evaluation run id")
     for stage in EVALUATION_STAGES:
         check(stage in evaluation, f"evaluation stage {stage}")
         classification = evaluation[stage]["classification"]
         regression = evaluation[stage]["regression"]
-        check(classification in (0, 1, None), f"evaluation classification {stage}")
-        check(regression is None or 0.0 <= regression <= 10.0, f"evaluation regression {stage}")
+        check(classification in (0, 1, None) and not isinstance(classification, bool),
+              f"evaluation classification {stage}")
+        check(regression is None or (isinstance(regression, (int, float))
+              and not isinstance(regression, bool) and 0.0 <= regression <= 10.0),
+              f"evaluation regression {stage}")
 
     # 6. science checks against byte-verified artifacts
     gm_lines = find_art("/generated_molecules.csv").read_text(encoding="utf-8").splitlines()
@@ -173,17 +196,39 @@ def main():
     audit_text = find_art("/audit/end_to_end_audit_report.md").read_text(encoding="utf-8")
     check("0.907660363768418" in audit_text, "redocking RMSD evidence in audit report")
 
-    # 7. dataset hashes vs original workspace (when still present)
+    # 7. external source datasets (explicitly distinguish unavailable external files from verified hashes)
+    check(manifest.get("source_files_in_repo") is False,
+          "input manifest must declare source_files_in_repo=false for external workspace datasets")
     workspace = Path(manifest["original_workspace"])
     checked_datasets = 0
+    missing_datasets = []
     for dataset in manifest["datasets"]:
+        digest = dataset.get("sha256", "")
+        check(bool(re.fullmatch(r"[0-9a-f]{64}", digest)) and len(set(digest)) > 4,
+              f"invalid or placeholder-like recorded sha256 for {dataset['path']}")
         src = workspace / dataset["path"]
         if src.exists():
-            check(sha256_bytes(src.read_bytes()) == dataset["sha256"], f"dataset hash {dataset['path']}")
+            check(sha256_bytes(src.read_bytes()) == digest, f"dataset hash {dataset['path']}")
             checked_datasets += 1
+        else:
+            missing_datasets.append(dataset["path"])
+
+    if args.require_external_datasets and missing_datasets:
+        raise SystemExit(
+            f"FAIL: {len(missing_datasets)}/{len(manifest['datasets'])} external source datasets "
+            f"unavailable for independent hash verification (first missing: {missing_datasets[0]})"
+        )
+
+    if missing_datasets:
+        ext_summary = (
+            f"{checked_datasets}/{len(manifest['datasets'])} external source datasets independently "
+            f"hash-verified ({len(missing_datasets)} unavailable in repository; recorded hashes not re-checked)"
+        )
+    else:
+        ext_summary = f"{checked_datasets}/{len(manifest['datasets'])} external source datasets hash-verified"
+
     print(f"OK: {len(provenance['artifacts'])} artifacts byte-verified; "
-          f"{checked_datasets}/{len(manifest['datasets'])} source datasets hash-verified; "
-          "evaluation schema and science checks passed.")
+          f"{ext_summary}; evaluation schema and science checks passed.")
 
 
 if __name__ == "__main__":

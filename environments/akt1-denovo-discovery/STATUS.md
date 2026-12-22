@@ -67,6 +67,20 @@ Every claim below is backed by an artifact in `results/TASK-001/RUN-001/artifact
 - **pIC50 model generalization** — only the scaffold split was evaluated; the
   random-split regression baseline timed out and is reported as unavailable.
 
+## Archived historical evidence vs. reproducible execution
+
+- **Checked-in archived evidence (verifiable in repo):** All 47 deliverables in
+  `results/TASK-001/RUN-001/artifacts/`, `REPORT.md`, `provenance.json`,
+  `evaluation.json`, `run.json`, and `config/tasks/TASK-001.json` are
+  byte-verified by `scripts/verify_archived_run.py`.
+- **External workspace data (unavailable for independent repository verification):**
+  Raw datasets and intermediate files listed in `runs/TASK-001/RUN-001/input/manifest.json`
+  under `/home/boltzmann15/.sci/profiles/shravani_therapeutics1/workspace/independent_akt1_denovo_discovery_20261215`
+  are **not** checked into this repository. Their recorded SHA-256 digests are
+  historical records and cannot be independently re-verified by repository users
+  (passing `--require-external-datasets` to the verifier fails explicitly when
+  the external workspace is absent).
+
 ## Unperformed
 
 - Molecular dynamics simulation runs (resource-limited; see above).
@@ -74,5 +88,3 @@ Every claim below is backed by an artifact in `results/TASK-001/RUN-001/artifact
   4EKL candidates identified but not attempted).
 - Experimental (biochemical) validation — none performed; all activity claims
   are computational predictions.
-- Publication: no commits, pushes, posted issue or PR (owner instruction:
-  local-only first).

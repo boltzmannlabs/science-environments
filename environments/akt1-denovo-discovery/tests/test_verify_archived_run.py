@@ -173,3 +173,27 @@ def test_config_hash_mismatch_fails(tmp_path):
     result = _run_verifier(tree)
     assert result.returncode != 0
     assert "FAIL" in (result.stdout + result.stderr)
+
+
+def test_require_external_datasets_fails_when_unavailable(tmp_path):
+    tree = _corrupted_tree(tmp_path, lambda _: None)
+    result = subprocess.run(
+        [sys.executable, str(tree / "scripts/verify_archived_run.py"), "--require-external-datasets"],
+        capture_output=True, text=True,
+    )
+    assert result.returncode != 0
+    assert "FAIL" in (result.stdout + result.stderr)
+    assert "unavailable" in (result.stdout + result.stderr)
+
+
+def test_underscore_in_parameters_fails(tmp_path):
+    def mutate(tree):
+        path = tree / "results/TASK-001/RUN-001/provenance.json"
+        provenance = json.loads(path.read_text())
+        provenance["artifacts"][0]["filename_parameters"] = "bad_underscore_param"
+        path.write_text(json.dumps(provenance, indent=2))
+
+    tree = _corrupted_tree(tmp_path, mutate)
+    result = _run_verifier(tree)
+    assert result.returncode != 0
+    assert "FAIL" in (result.stdout + result.stderr)
