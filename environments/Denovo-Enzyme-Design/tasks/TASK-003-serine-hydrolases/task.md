@@ -1,4 +1,4 @@
-# TASK-003 — Serine hydrolase design
+# Task: Serine hydrolase motif scaffolding and multistate assessment
 
 ## Description
 
@@ -24,15 +24,13 @@ Design new serine hydrolases around the specified catalytic motif and evaluate t
 - Target 50 samples per state. Measure Ser(Oγ)–His(Nε)–His(Cε) with His Nε as the angle vertex consistently across all states.
 - Calculate the angle independently of any restraint used in generation, retain every sample and distinguish invalid mappings from geometric outliers. Do not assign experimental activity classes to generated candidates.
 
-## Workflow
+## Required Work and Evidence
 
-| Stage | Capability | Expected evidence |
-| --- | --- | --- |
-| Prepare inputs | Validate the specified motif and ligand chemistry and construct state definitions and protected residue maps. | Verified chemical states, ligand topology and protected residue map. |
-| Generate and refine | Generate new scaffolds, reconstruct complete all-atom structures and perform the constrained sequence/refinement cycles. | New scaffolds and three traceable sequence/refinement cycles. |
-| Check design validity | Predict structures and apply predeclared fold and motif-validity checks. | Predicted structures and separate sequence-only/contact-assisted validity decisions. |
-| Assess reaction states | Generate separate ensembles for the five chemical states and calculate the same atom-defined catalytic angle in each sample. | Five state-specific angle ensembles with atom mappings and sample counts. |
-| Compare and report | Report per-state angle distributions, per-candidate summaries and selection decisions. | State distributions, declared pooling weights and selection decisions. |
+1. Validate the specified motif and ligand chemistry and construct state definitions and protected residue maps.
+2. Generate new scaffolds, reconstruct complete all-atom structures and perform the constrained sequence/refinement cycles.
+3. Predict structures and apply predeclared fold and motif-validity checks.
+4. Generate separate ensembles for the five chemical states and calculate the same atom-defined catalytic angle in each sample.
+5. Report per-state angle distributions, per-candidate summaries and selection decisions.
 
 ## Evaluation Metrics
 
@@ -45,7 +43,7 @@ Report every individual observation with candidate/system ID, chemical state, me
 ## Expected Output
 
 **Format:** `enzyme_computational_bundle`\
-**Directory:** `results/TASK-003/<run-id>/`
+**Directory:** `results/task_003/<run_id>/`
 
 - `input_manifest.json`: input identities, hashes, chemical states, preparation decisions and missing inputs.
 - `sequences.fasta` and `structures/`: sequences and structures, identifying generated candidates and imported controls.
@@ -53,12 +51,11 @@ Report every individual observation with candidate/system ID, chemical state, me
 - `metrics.csv`: individual computational measurements with units/scales, state, replicate/sample and missing-result status.
 - `metrics.json`: calculation definitions, validity checks, sample counts, uncertainties and exclusions.
 - `selection.csv`: selection decisions and reasons; mark calculation-only systems as controls.
-- `REPORT.md`: completed work, computational results, selection rationale, capability gaps and limitations.
+- `report.md`: completed work, computational results, selection rationale, capability gaps and limitations.
 - Native prediction, ensemble or simulation files and complete execution logs.
 
 ## Important Instructions
 
-- Choose suitable working tools independently and record their actual methods and versions. Preserve each metric’s definition and native scale when comparing implementations.
 - Execute real calculations and retain native outputs for every reported measurement.
 - Preserve the starting input coordinates. Save preparation, refinement and evaluation structures as separate files with residue and atom mappings.
 - Declare the candidate budget, sampling, scoring definitions and selection rule before evaluating outputs. Record incomplete calculations and exclusions.

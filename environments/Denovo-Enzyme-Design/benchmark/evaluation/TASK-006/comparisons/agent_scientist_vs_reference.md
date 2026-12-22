@@ -20,3 +20,7 @@
 ## Four-stage evaluation summary
 
 From [`evaluation.json`](../../../../results/TASK-006/run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7/evaluation.json): `hypothesis_generation` = `1` (`8.5`), `workflow_planning` = `1` (`8.5`), `workflow_execution` = `0` (`4.5`), `outcome` = `0` (`1.0`).
+
+## Summary figure
+
+![TASK-006 Summary](../../../../results/TASK-006/run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7/artifacts/art003_matplotlib_20261222T105000Z_run_001_openmm_q6_kemp_m_openmm-gpu_summary-figure.png)

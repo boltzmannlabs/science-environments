@@ -1,23 +1,22 @@
 # Benchmark evaluation
 
-Task-level benchmark comparisons are organized by stable task ID:
+Task-level comparison reports live under `evaluation/<task-id>/comparisons/`.
 
-```text
-evaluation/
-├── README.md
-└── <task-id>/
-    └── comparisons/
-        └── agent_scientist_vs_reference.md
-```
+Currently retained:
 
-Each comparison report links the corresponding task benchmark definition, run configuration, run metadata, result report, and run-level `evaluation.json`. Molecular outputs remain under `results/<task-id>/<run-id>/` and execution records remain under `runs/<task-id>/<run-id>/`.
-
-Available comparisons:
-
-- [`TASK-002`](TASK-002/comparisons/agent_scientist_vs_reference.md) — cysteine hydrolase design (`run_001_rfd2_mpnn_placer_20261203_093411_ddb46a`)
-- [`TASK-003`](TASK-003/comparisons/agent_scientist_vs_reference.md) — serine hydrolase multistate assessment (`run_001_rfd3_mpnn_enzymes_20261203_105002_087ce0`)
-- [`TASK-004`](TASK-004/comparisons/agent_scientist_vs_reference.md) — Riff-Diff retro-aldolase design (`run_001_rfd_mpnn_esmfold_openmm_pyscf_20261203_105133_70c337`)
-- [`TASK-005`](TASK-005/comparisons/agent_scientist_vs_reference.md) — Riff-Diff MBHase design (`run_001_rfd_mbhase_arrays_ab_20261203_105350_26bb31`)
-- [`TASK-006`](TASK-006/comparisons/agent_scientist_vs_reference.md) — Kemp eliminase retention & EVB (`run_001_openmm_q6_kemp_md_evb_20261203_105448_1eeff7`)
-
-[Benchmark structure](../README.md) · [Result structure](../../results/README.md)
+- [`TASK-002/comparisons/agent_scientist_vs_reference.md`](TASK-002/comparisons/agent_scientist_vs_reference.md)
+- [`TASK-003/comparisons/agent_scientist_vs_reference.md`](TASK-003/comparisons/agent_scientist_vs_reference.md)
+- [`TASK-004/comparisons/agent_scientist_vs_reference.md`](TASK-004/comparisons/agent_scientist_vs_reference.md)
+- [`TASK-005/comparisons/agent_scientist_vs_reference.md`](TASK-005/comparisons/agent_scientist_vs_reference.md)
+- [`TASK-006/comparisons/agent_scientist_vs_reference.md`](TASK-006/comparisons/agent_scientist_vs_reference.md)
+- [`TASK-007/comparisons/agent_scientist_vs_reference.md`](TASK-007/comparisons/agent_scientist_vs_reference.md)
+- [`TASK-008/comparisons/agent_scientist_vs_reference.md`](TASK-008/comparisons/agent_scientist_vs_reference.md)
+- [`TASK-009/comparisons/agent_scientist_vs_reference.md`](TASK-009/comparisons/agent_scientist_vs_reference.md)
+- [`TASK-010/comparisons/agent_scientist_vs_reference.md`](TASK-010/comparisons/agent_scientist_vs_reference.md)
+- [`TASK-011/comparisons/agent_scientist_vs_reference.md`](TASK-011/comparisons/agent_scientist_vs_reference.md)
+- [`TASK-012/comparisons/agent_scientist_vs_reference.md`](TASK-012/comparisons/agent_scientist_vs_reference.md)
+- [`TASK-013/comparisons/agent_scientist_vs_reference.md`](TASK-013/comparisons/agent_scientist_vs_reference.md)
+- [`TASK-014/comparisons/agent_scientist_vs_reference.md`](TASK-014/comparisons/agent_scientist_vs_reference.md)
+- [`TASK-015/comparisons/agent_scientist_vs_reference.md`](TASK-015/comparisons/agent_scientist_vs_reference.md)
+- [`TASK-016/comparisons/agent_scientist_vs_reference.md`](TASK-016/comparisons/agent_scientist_vs_reference.md)
+- [`TASK-017/comparisons/agent_scientist_vs_reference.md`](TASK-017/comparisons/agent_scientist_vs_reference.md)

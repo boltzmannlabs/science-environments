@@ -1,0 +1,34 @@
+{
+  "task_id": "TASK-010",
+  "run_date_utc": "2026-12-18T06:37:14Z",
+  "hypothesis": "rf-diffusion enzyme scaffolding: motif-constrained de novo PETase design from 5XJH template + AlphaFold2 structural confirmation",
+  "theme": "denovo-esm3-petase-scaffolding",
+  "primary_objective": "Generate a de novo enzyme scaffold that maintains the 5XJH catalytic triad (Ser160, Asp206, His237) motif with high structural RMSD fidelity",
+  "hypothesis_confidence": "medium",
+  "method_description": "Use Boltzmann rfd3_agent (RFD3 service, enzyme mode) with motif_residues A160/A206/A237 and min/max length 263, seed 42, resamples=8. Use Protein_Structure_Prediction_agent (AlphaFold2 monomer, ColabFold) on the 4 accepted candidates. Select candidates by pLDDT / motif fidelity.",
+  "secondary_metrics_planned": ["motif_rmsd_A", "sc_rmsd_A", "plddt", "pTM"],
+  "acceptance_thresholds": {
+    "motif_rmsd_A": "< 1.0 Å",
+    "sc_rmsd_A": "diagnostic",
+    "plddt": "informative, target > 50",
+    "sequence_identity_vs_reference": "diagnostic (not a fitness criterion)"
+  },
+  "decision_rule": "Rank by pLDDT (higher is better); select round_1_specification_enzyme_2_model_0 as primary (pLDDT=54.43, 0.007 Å motif RMSD)",
+  "stop_criteria": "4 accepted candidates generated; both stages completed; evidence recorded",
+  "risks": [
+    "RFD3 rejects 13 of 17 samples (chainbreaks/overlapped motif) — only 4 usable candidates",
+    "AlphaFold2 pLDDT values are low (46-54), indicating low confidence in de novo fold",
+    "Sequence identity vs 5XJH-modeled reference is only ~8-12%, by design (de novo scaffolding)",
+    "Motif RMSD is 0.007 Å for all candidates (designer kept triad nearly exactly), confirming motif placement"
+  ],
+  "escalation_triggers": ["No candidates generated", "pLDDT < 40 (unusable fold)"],
+  "human_approval_required_for": ["Compute budget > $50"],
+  "rollout_mode": "supervised_local_execution",
+  "prediction_style": "must_state_assumptions",
+  "assumed_assumptions": [
+    "The 5XJH reference structure is the correct backbone template per task manifest (structural_5XJH)",
+    "Motif residues A160/A206/A237 (Ser/Asp/His) are the triad per motif_map.json",
+    "AlphaFold2 monomer with MSA disabled is appropriate for de novo scaffolding",
+    "Motif RMSD < 1 Å indicates design preserved triad geometry"
+  ]
+}

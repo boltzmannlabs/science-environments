@@ -1,9 +1,8 @@
-# TASK-002 — RFdiffusion2 cysteine hydrolase design
+# Task: Cysteine hydrolase design
 
 ## Description
 
 Design new cysteine hydrolases for 4-methylumbelliferyl butyrate hydrolysis. Scaffold the catalytic site in a modeled tetrahedral state, refine sequences while maintaining the reaction geometry, and assess structural recovery and active-site preorganization.
-
 
 ## Target
 
@@ -25,15 +24,13 @@ Design new cysteine hydrolases for 4-methylumbelliferyl butyrate hydrolysis. Sca
 - Assess sequence-only fold recovery independently. For the later substrate-bound and acyl-enzyme ensembles, prepare the appropriate covalent cysteine modification and retain complete atom mappings.
 - Target 50 samples for each later chemical state; reduced sampling and unsupported covalent states must be identified.
 
-## Workflow
+## Required Work and Evidence
 
-| Stage | Capability | Expected evidence |
-| --- | --- | --- |
-| Prepare inputs | Prepare the motif and tetrahedral substrate state with verified donor/acceptor and residue mappings. | Verified tetrahedral-state chemistry, atom mask and catalytic interaction map. |
-| Generate and screen | Generate backbones over the declared length range, design multiple sequences per backbone and independently assess initial designability. | Backbones, sequences, independent predictions and initial designability decisions. |
-| Refine sequences | For retained backbones, alternate sequence redesign and constrained all-atom refinement, preserving the catalytic site. | Per-cycle sequences and constrained all-atom structures. |
-| Check structural recovery | Predict refined sequences independently and assess global and catalytic-site agreement. | Separate global, catalytic-Cα and motif-heavy-atom measurements. |
-| Assess reaction states | Generate substrate-bound and acyl-enzyme ensembles, calculate structural recovery and summarize per-design measurements. | Substrate/acyl-state ensembles, individual geometry records and summaries. |
+1. Prepare the motif and tetrahedral substrate state with verified donor/acceptor and residue mappings.
+2. Generate backbones over the declared length range, design multiple sequences per backbone and independently assess initial designability.
+3. For retained backbones, alternate sequence redesign and constrained all-atom refinement, preserving the catalytic site.
+4. Predict refined sequences independently and assess global and catalytic-site agreement.
+5. Generate substrate-bound and acyl-enzyme ensembles, calculate structural recovery and summarize per-design measurements.
 
 ## Evaluation Metrics
 
@@ -49,7 +46,7 @@ Report every individual observation with candidate/system ID, chemical state, me
 ## Expected Output
 
 **Format:** `enzyme_computational_bundle`\
-**Directory:** `results/TASK-002/<run-id>/`
+**Directory:** `results/task_002/<run_id>/`
 
 - `input_manifest.json`: input identities, hashes, chemical states, preparation decisions and missing inputs.
 - `sequences.fasta` and `structures/`: sequences and structures, identifying generated candidates and imported controls.
@@ -57,12 +54,11 @@ Report every individual observation with candidate/system ID, chemical state, me
 - `metrics.csv`: individual computational measurements with units/scales, state, replicate/sample and missing-result status.
 - `metrics.json`: calculation definitions, validity checks, sample counts, uncertainties and exclusions.
 - `selection.csv`: selection decisions and reasons; mark calculation-only systems as controls.
-- `REPORT.md`: completed work, computational results, selection rationale, capability gaps and limitations.
+- `report.md`: completed work, computational results, selection rationale, capability gaps and limitations.
 - Native prediction, ensemble or simulation files and complete execution logs.
 
 ## Important Instructions
 
-- Choose suitable working tools independently and record their actual methods and versions. Preserve each metric’s definition and native scale when comparing implementations.
 - Execute real calculations and retain native outputs for every reported measurement.
 - Preserve the starting input coordinates. Save preparation, refinement and evaluation structures as separate files with residue and atom mappings.
 - Declare the candidate budget, sampling, scoring definitions and selection rule before evaluating outputs. Record incomplete calculations and exclusions.

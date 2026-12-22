@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "task_id": "TASK-010",
+  "task_dir": "TASK-010-denovo-esm3-petase-scaffolding",
+  "environment_id": "Denovo-Enzyme-Design",
+  "run_id": "run_20261218T0637Z",
+  "frozen_utc": "2026-12-18T06:40:00Z",
+  "objective": "Generate de novo PETase/alpha-beta-hydrolase backbones conditioned on the protected Ser160-Asp206-His237 triad from IsPETase (5XJH), fold candidates independently, and evaluate motif/global scan metrics and sequence identity vs the natural PETase reference sequence (UniProt A0A0K8P6T7).",
+  "request": {
+    "reaction": "BHET hydrolysis: OCCOC(=O)c1ccc(C(=O)OCCO)cc1 + H2O -> OCCOC(=O)c1ccc(C(=O)O)cc1 + OCCO",
+    "substrate_smiles": "OCCOC(=O)c1ccc(C(=O)OCCO)cc1",
+    "product_smiles": "OCCOC(=O)c1ccc(C(=O)O)cc1.OCCO",
+    "assembly_mode": "monomer",
+    "protected_residues": ["S160", "D206", "H237"],
+    "pdb_ids": ["5XJH"],
+    "uniprot_ids": ["A0A0K8P6T7"],
+    "ec_number": "3.1.1.101",
+    "cofactor": "none",
+    "protected_features": {
+      "enforce_length_and_catalytic_preservation": true,
+      "enforce_stoichiometry_and_cofactor_balance": false,
+      "enforce_split_isolation": true
+    }
+  },
+  "tools": {
+    "generation": {
+      "provider": "boltzmann",
+      "job_name": "rfd3_agent",
+      "display_name": "Enzyme RFD3",
+      "settings": {
+        "input_path": "5XJH.pdb (uploaded)",
+        "motif_residues": ["A160", "A206", "A237"],
+        "min_length": 263,
+        "max_length": 263,
+        "n_samples": 8,
+        "seed": 42
+      }
+    },
+    "folding": {
+      "provider": "boltzmann",
+      "job_name": "Protein_Structure_Prediction_agent",
+      "display_name": "AlphaFold Monomer (ColabFold)",
+      "settings": {
+        "input_path": "candidate sequence FASTA (uploaded)"
+      }
+    },
+    "sequence_identity": {
+      "provider": "local python (Bio/Biopython, no model)",
+      "note": "Sequence identity vs natural PETase (UniProt A0A0K8P6T7, 290 AA) computed locally; not a predictor."
+    }
+  },
+  "metrics": {
+    "motif_rmsd_A": "CA-heavy-atom RMSD of the three protected triad residues (S160, D206, H237), global-atom Kabsch alignment on the 5XJH triad, in Angstrom. Reported for each candidate design.",
+    "sc_rmsd_A": "Global CA RMSD of the full designed assembly vs the 5XJH backbone, after aligning on all CA atoms, in Angstrom.",
+    "plddt": "Mean predicted pLDDT over all residues from the independent AlphaFold fold, in 0-100 scale.",
+    "sequence_identity_pct": "Percent sequence identity of the designed sequence vs natural PETase reference (UniProt A0A0K8P6T7, first 263 AAs of the reference), modulo gap-free alignment."
+  },
+  "selection": {
+    "rule": "Rank candidates by ascending motif_rmsd_A; tiebreak by descending plddt. Select the top 3 candidates as the final shortlist (K=3). If fewer than 3 candidates complete folding, select all completed candidates.",
+    "not_used_in_selection": "No held-out reference tables or acceptability thresholds from benchmark/reference_data/ were read. Selection is protocol-frozen and purely metric-based.",
+    "selection_seal": "selection_seal.json binds sha256 of RUN_PLAN.json, observations.csv, selection.csv and jobs.json."
+  },
+  "split_isolation": "Held-out reference data in benchmark/reference_data/ was never read or used during execution.",
+  "budget_note": "Pilot-scale; 2 hosted jobs only; no additional service spend beyond the two submitted jobs."
+}

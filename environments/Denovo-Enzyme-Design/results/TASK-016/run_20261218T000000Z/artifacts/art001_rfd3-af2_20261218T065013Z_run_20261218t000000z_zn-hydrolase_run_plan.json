@@ -1,0 +1,29 @@
+{
+  "task_id": "TASK-016",
+  "run_id": "run_20261218T000000Z",
+  "environment_id": "Denovo-Enzyme-Design",
+  "objective": "Design de novo tetrahedral Zn(II)-(His)3-OH2 metallohydrolase (4-MU ester hydrolysis, hCAII motif); evaluate motifs geometry, independent fold, sequence properties",
+  "reaction": {
+    "substrate_smiles": "Cc1cc(=O)oc2cc(OC(C)=O)ccc12",
+    "product_smiles": "Cc1cc(=O)oc2cc(O)ccc12.CC(=O)O",
+    "enzyme_motif": "Zn(II) coordinated by His94-His96-His119 + catalytic water",
+    "protected_residues": ["H94", "H96", "H119", "T199"],
+    "assembly": "monomer",
+    "ec_number": "3.1.1.-"
+  },
+  "budgets": {
+    "controller_wall_hours": 2,
+    "cpu_core_hours": 16,
+    "gpu_hours": 1,
+    "external_service_spend_usd": 0
+  },
+  "selection_rules": {
+    "required_observations_columns": ["candidate_id", "motif_rmsd_A", "sc_rmsd_A", "plddt"],
+    "required_selection_columns": ["candidate_id", "rank", "sequence"],
+    "ranking": "rank by plddt descending among candidates that pass geometry checks",
+    "selection_gate": "candidate must have a real RFD3 backbone generation record, a real sequence-design/fold record, and motif geometry within tolerance"
+  },
+  "stage_order": ["hypothesize", "plan", "generate", "sequence_design", "fold", "evaluate", "report"],
+  "frozen_at": "2026-12-18T00:00:00Z",
+  "frozen_by": "agent_selected_run"
+}

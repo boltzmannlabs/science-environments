@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "task_id": "TASK-009",
+  "task_dir": "TASK-009-denovo-motifbench-30-scaffolding",
+  "environment_id": "Denovo-Enzyme-Design",
+  "run_id": "run_20261218T0646Z",
+  "frozen_utc": "2026-12-18T06:45:00Z",
+  "objective": "Generate de novo backbones conditioned on the protected motif of three starter MotifBench PDB cases (1PRW, 1BCF, 1YCR) using Boltzmann RFD3, refold/assess motifs, and select candidates by motif RMSD and global RMSD.",
+  "request": {
+    "assembly_mode": "monomer",
+    "cofactor": "none",
+    "protected_residues": ["motif-segment-preserved"],
+    "pdb_ids": ["1PRW", "1BCF", "1YCR"],
+    "protected_features": {
+      "enforce_length_and_catalytic_preservation": true,
+      "enforce_stoichiometry_and_cofactor_balance": false,
+      "enforce_split_isolation": true
+    }
+  },
+  "cases": [
+    {
+      "case_id": "1PRW",
+      "reference": "1PRW chain A (147 residues), 4x Ca2+ cluster",
+      "motif_basis": "chain-A residues with CA within 10.0 A of the median Ca2+ center",
+      "motif_residues": [11,12,13,14,15,16,17,18,19,35,36,38,39,88,92,105,108,109,112,114],
+      "n_motif": 20
+    },
+    {
+      "case_id": "1BCF",
+      "reference": "1BCF chain A (158 residues), heme (HEM)",
+      "motif_basis": "chain-A residues with CA within 10.0 A of the median heme center",
+      "motif_residues": [22,23,26,48,49,50,51,52,53,56],
+      "n_motif": 10
+    },
+    {
+      "case_id": "1YCR",
+      "reference": "1YCR chain A (85 residues, MDM2 TAD-binding), partner chain B",
+      "motif_basis": "chain-A residues with any heavy atom within 5.0 A of any partner-chain-B heavy atom",
+      "motif_residues": [25,26,50,51,54,55,57,58,61,62,67,70,71,72,73,75,91,93,94,96,99,100,103,104],
+      "n_motif": 24
+    }
+  ],
+  "tools": {
+    "generation": {
+      "provider": "boltzmann",
+      "job_name": "rfd3_agent",
+      "display_name": "Enzyme RFD3",
+      "settings": {
+        "input_path": "chain-A-only PDB (uploaded per case)",
+        "motif_residues": "per-case list (see cases)",
+        "min_length": "reference chain-A length",
+        "max_length": "reference chain-A length",
+        "n_samples": 2,
+        "seed": 42
+      }
+    },
+    "folding": {
+      "provider": "boltzmann",
+      "job_name": "Protein_Structure_Prediction_agent",
+      "display_name": "AlphaFold Monomer (ColabFold)",
+      "settings": {
+        "sequences": "candidate sequences (uploaded FASTA or inline sequences)"
+      }
+    },
+    "geometric_metrics": {
+      "provider": "local python (Biopython/NumPy, no model)",
+      "note": "Motif/global CA RMSD after Kabsch alignment on motif CA atoms; not a predictor."
+    }
+  },
+  "metrics": {
+    "motif_rmsd_A": "CA RMSD of motif-residue CA atoms between generated design and reference motif coordinates after Kabsch alignment on motif CA atoms.",
+    "sc_rmsd_A": "CA RMSD of full chain after Kabsch alignment on motif CA atoms.",
+    "plddt": "Mean pLDDT over all residues from the independent fold prediction (0-100 scale); null if fold not run."
+  },
+  "selection": {
+    "rule": "Per case, rank candidates by ascending motif_rmsd_A; tiebreak by descending plddt; select top 2 per case for the shortlist.",
+    "not_used_in_selection": "No held-out reference tables or acceptance thresholds from benchmark/reference_data/ were read or used.",
+    "selection_seal": "selection_seal.json binds sha256 of RUN_PLAN.json, observations.csv, selection.csv and jobs.json."
+  },
+  "split_isolation": "Held-out reference data in benchmark/reference_data/ was never read or used during execution.",
+  "budget_note": "Pilot-scale; 3 generation jobs (2 samples each) plus 1 folding job; no additional service spend beyond the submitted jobs."
+}

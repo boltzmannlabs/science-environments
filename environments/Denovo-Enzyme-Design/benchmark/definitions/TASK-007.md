@@ -25,3 +25,12 @@ These barriers use PDDG/PM3 QM/MM with Monte Carlo/FEP sampling. Table 1 gives n
 | Method comparability | Retain QM/MM Hamiltonian, protein/solvent representation, protonation, boundary conditions and sampling. | Direct numerical reproduction requires matching PDDG/PM3 QM/MM with Monte Carlo/FEP assumptions; altered methods are reported separately. |
 | Convergence and uncertainty | Report window connectivity/overlap, convergence, independent sampling and uncertainty for each system. | Table 1 provides no per-system intervals. The separate KE07 uncertainty estimate below ±1 kcal mol⁻¹ is not transferred to other systems. |
 | Completeness | Report valid profiles and unavailable outcomes with supporting diagnostics. | KE16 has no determined published barrier; retain it as unavailable rather than zero. Published barriers are references, not universal pass/fail cutoffs. |
+
+## Current scope and run record
+
+The current `run_20261203T105711Z` uses the reconstructed PDDG-PM3 QM/MM Hamiltonian (AMBER 24.8, ff14SB, 20A TIP3P cap) — not a reproduction of the 2008 QM/FEP condition. It is a separate user-approved reconstruction, labeled `user_approved_reconstructed_models`; no numerical comparison against the published 2008 barriers is claimed. Sampling status: KE07 and KE10(V131N) complete (169/169 windows x2 replicas); KE15/KE16/aqueous_acetate in flight. Analysis (MBAR + 50-replicate bootstrap + connected path) not yet run. No activation free energy has been computed.
+
+- Config: [`config/tasks/TASK-007.json`](../../config/tasks/TASK-007.json)
+- Run record: [`runs/TASK-007/run_20261203T105711Z/run.json`](../../runs/TASK-007/run_20261203T105711Z/run.json)
+- Result report: [`results/TASK-007/run_20261203T105711Z/REPORT.md`](../../results/TASK-007/run_20261203T105711Z/REPORT.md)
+- Benchmark comparison: [`benchmark/evaluation/TASK-007/comparisons/agent_scientist_vs_reference.md`](../evaluation/TASK-007/comparisons/agent_scientist_vs_reference.md)
