@@ -24,3 +24,8 @@
 | **Workflow planning** | `1` (Correct) | `7.0` |
 | **Workflow execution** | `1` (Successful) | `6.5` |
 | **Outcome** | `0` (Rejected) | `5.5` |
+
+## Scope Boundary vs. Reference Publication
+
+- `RUN-001` screened **40 small fragments (`MW 158–295 Da`)** using single-pass Vina docking and sequence-based `NESSO`, with **no MD simulations, no MM-GBSA rescoring, and no Boltzmann `Property_Prediction` ADMET run**.
+- This limited fragment screen is **not paper-equivalent** to Castañeda-Leautaud et al.'s `1,303,961`-compound Enamine+ChemBridge iterative DL virtual screen with Glide SP/XP and AMBER MD/MM-GBSA validation, and must not be interpreted as equivalent validation.
