@@ -17,14 +17,42 @@
   "status_basis": "Agent Scientist completed all 4 frozen stages using local AutoDock Vina 1.2.7 (documented fallback after Boltzmann docking submission stalled) across 2,268 BCL-2/BCL-xL pairs; audited with clinical-triage gaps in Top-10.",
   "source_tools": [
     {
-      "tool": "AutoDock Vina 1.2.7 (local fallback)",
+      "tool": "Vina_basic_docking",
+      "provider": "Boltzmann",
+      "execution_route": "boltzmann_platform",
+      "status": "stalled_no_doc_id"
+    },
+    {
+      "tool": "AutoDock Vina",
+      "version": "1.2.7",
       "provider": "local",
+      "execution_route": "local_fallback",
+      "fallback_reason": "Boltzmann Vina_basic_docking stalled across repeated submissions without returning a doc_id",
       "targets": [
         "BCL-2 6O0K",
         "BCL-xL 6VWC"
       ],
       "pairs_submitted": 2268,
       "pairs_scored": 1777
+    },
+    {
+      "tool": "RDKit",
+      "provider": "local",
+      "execution_route": "local_heuristic_analysis",
+      "role": "ChEMBL library curation and physicochemical descriptor calculation"
     }
-  ]
+  ],
+  "execution_routing": {
+    "primary_route": "local_fallback",
+    "boltzmann_submission_status": "stalled_no_doc_id_returned",
+    "fallback_reason": "Boltzmann Vina_basic_docking connector stalled across repeated submission attempts without returning a doc_id; fell back to local AutoDock Vina 1.2.7.",
+    "boltzmann_tools_used": [],
+    "local_fallback_tools_used": [
+      "AutoDock Vina 1.2.7 (2,268 BCL-2/BCL-xL pairs)",
+      "RDKit (library curation/descriptors)"
+    ],
+    "offline_referee_tools_used": [
+      "RDKit / clinical indication audit"
+    ]
+  }
 }
