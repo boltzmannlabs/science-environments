@@ -1,0 +1,28 @@
+Commands: python download_geo.py; python analyze.py (initial attempts failed while drawing figures); python analyze.py (final successful run).
+Verified 16 sample identities against GEO series matrix, descriptions, filename and donor labels; 4 complete paired donors: [['Donor1', 'Buffycoat 9'], ['Donor2', 'Buffycoat 12'], ['Donor3', 'Buffycoat 27'], ['Donor4', 'Buffycoat 28']]
+Source: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE109439 ; matrix https://ftp.ncbi.nlm.nih.gov/geo/series/GSE109nnn/GSE109439/matrix/GSE109439_series_matrix.txt.gz ; expression files from series supplementary filelist.
+GEO metadata reports MMSEQ-inferred expression; actual columns log_mu, sd, mcse, iact, effective_length, unique_hits, ntranscripts, observed, percentiles. log_mu is continuous log expression, not counts.
+Input: 57225 Ensembl gene IDs x 16 samples; all samples have finite log_mu, nonnegative integer unique_hits.
+Mapped fragments by sample: {'GSM2942953': 19699964, 'GSM2942954': 15396083, 'GSM2942955': 21310927, 'GSM2942956': 29704242, 'GSM2942957': 13796174, 'GSM2942958': 14361369, 'GSM2942959': 22998832, 'GSM2942960': 17032011, 'GSM2942961': 10938952, 'GSM2942962': 14703247, 'GSM2942963': 12853725, 'GSM2942964': 16404479, 'GSM2942965': 17133438, 'GSM2942966': 13040384, 'GSM2942967': 17237135, 'GSM2942968': 20807019}
+Genes with >=10 unique hits per sample range: (np.int64(12599), np.int64(17803))
+Location offsets (natural log units) {'GSM2942953': np.float64(0.0133), 'GSM2942954': np.float64(-0.0869), 'GSM2942955': np.float64(0.0462), 'GSM2942956': np.float64(0.1445), 'GSM2942957': np.float64(0.0306), 'GSM2942958': np.float64(0.0781), 'GSM2942959': np.float64(-0.0591), 'GSM2942960': np.float64(-0.0622), 'GSM2942961': np.float64(-0.0376), 'GSM2942962': np.float64(-0.0428), 'GSM2942963': np.float64(0.0069), 'GSM2942964': np.float64(0.0014), 'GSM2942965': np.float64(-0.0125), 'GSM2942966': np.float64(-0.0745), 'GSM2942967': np.float64(-0.0014), 'GSM2942968': np.float64(0.0163)}
+Median-centering anchors: 12099 genes with >=10 unique hits in >=12/16 samples; per-sample median across genes of (log_mu - gene median) subtracted.
+Primary monocyte: 14320 / 57225 genes passed >=10 unique hits in >=4 of 8 samples (4 complete pairs).
+Primary monocyte: prior residual df=2.321, s0^2=0.16390, residual df=3; significant=1087 up=606 down=481
+Monocyte-derived macrophage: 14160 / 57225 genes passed >=10 unique hits in >=4 of 8 samples (4 complete pairs).
+Monocyte-derived macrophage: prior residual df=1.889, s0^2=0.06001, residual df=3; significant=101 up=80 down=21
+Response categories {'neither': 14538, 'monocyte_only': 1019, 'shared': 68, 'macrophage_only': 33}
+Wrote tables, plots, report, summary. Top signals:
+monocytes         gene_id  log2_fold_change  adj_p_value
+ENSG00000132821         10.266959     0.000840
+ENSG00000152672         -5.575488     0.000840
+ENSG00000151090          4.279380     0.001403
+ENSG00000167291          4.382115     0.001403
+ENSG00000106178         -6.151942     0.001456
+macrophages         gene_id  log2_fold_change  adj_p_value
+ENSG00000157514          4.050483     0.016792
+ENSG00000100100          2.708034     0.016792
+ENSG00000155926          2.054511     0.016792
+ENSG00000173210          2.683307     0.016792
+ENSG00000135821          1.754470     0.016792
+Warnings/errors: initial analysis attempts raised RecursionError in Matplotlib Path.__deepcopy__ while rendering the sample-correlation figure; fixed in analyze.py with a Path-copy workaround. Final run emitted MatplotlibDeprecationWarning for float x/y Path parameters during image rendering; plots and outputs were saved successfully. No DE model convergence errors reported.
