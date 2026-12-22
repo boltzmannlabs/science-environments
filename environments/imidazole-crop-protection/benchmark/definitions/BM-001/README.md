@@ -30,4 +30,4 @@ Use the [published paper](https://doi.org/10.3390/molecules31183166) and [Table 
 
 A high score on one metric does not imply agreement on another: identity coverage and endpoint coverage measure completeness, while screen and nomination agreement measure concordance. Coverage metrics describe which records are evaluable, not whether predictions are correct; agreement metrics must be read together with denominators and applicability-domain caveats. A zero nomination-agreement score means the independent gates did not support any published efficacy nomination; it does not invalidate the published predictions. Docking results are interpreted within their recorded protocols and controls, and differences in docking engines or pocket definitions preclude direct score comparison.
 
-See the [reference-run benchmark review](../../../results/TASK-001/RUN-20261126-001/benchmark-review.md).
+See the [reference-run benchmark review](../../../results/TASK-001/RUN-20261126-001/benchmark-review.md) and [structured evaluation record](../../../results/TASK-001/RUN-20261126-001/evaluation.json).

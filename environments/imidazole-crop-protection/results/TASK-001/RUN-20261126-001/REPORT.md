@@ -2,7 +2,7 @@
 
 The reference run is `independent_imidazole_crop_protection_20261126`. It retained 32 source records, identified 27 eligible neutral graphs, and recorded 26 passes at the five-cutoff screen. No compound met the evidence requirements for an efficacy lead or derivative generation. Two surrogate sites provided exploratory docking results. IDs 12–15 and 18 were prioritized for environmental confirmation, with 18 first.
 
-See the [run record](../../../runs/TASK-001/RUN-20261126-001/run.json), [benchmark review](benchmark-review.md), and [provenance](provenance.json). The DOCX contains the original tables and an embedded research-evidence ZIP with 274 reference-run files and 1,792 historical files plus a SHA-256 index. The archive keeps historical evidence under its original namespaces.
+See the [run record](../../../runs/TASK-001/RUN-20261126-001/run.json), [benchmark review](benchmark-review.md), [evaluation record](evaluation.json), and [provenance](provenance.json). The DOCX contains the original tables and an embedded research-evidence ZIP with 274 reference-run files and 1,792 historical files plus a SHA-256 index. The archive keeps historical evidence under its original namespaces.
 
 ## Original report and deliverables
 
