@@ -29,6 +29,7 @@ ph_dependent_ag_release/
 │   └── inputs/{raw,processed}/
 ├── scripts/
 ├── src/
+│   └── README.md
 ├── tasks/
 │   ├── TASK-001-antibody-ph-dependent-conformational-landscape/
 │   ├── TASK-002-cd3-antibody-ph-dependent-conformational-clusters/
@@ -40,13 +41,13 @@ ph_dependent_ag_release/
 
 Result packages contain `REPORT.md`, `provenance.json`, `evaluation.json`, and normalized generated outputs under `artifacts/`. Post-hoc literature comparisons live under `benchmark/evaluation/`, with published references documented under `benchmark/definitions/` and retrieved source material under `benchmark/reference_data/`. The reorganization to this layout is recorded in `runs/TASK-001/_migration_log.json` and `results/_migration_log.json`; no scientific values were changed.
 
-The directory names and capitalization follow the standardized environment layout. Each task has a stable `TASK-###` directory containing `task.md`; execution records and generated outputs belong under matching `runs/<task_id>/<run_id>/` and `results/<task_id>/<run_id>/` paths. Tasks `TASK-001` and `TASK-002` have retained execution packages; `TASK-003`, `TASK-004`, and `TASK-005` are defined and not yet run. The guide specifies no preset candidate, finalist or replica counts. Existing tasks retain their own mandatory conditions and sampling requirements.
+The directory names and capitalization follow the standardized environment layout. Each task has a stable `TASK-###` directory containing `task.md`; task-level configurations live at `config/tasks/<task_id>.json`, and run-specific resolved configurations, code, and execution records belong under matching `runs/<task_id>/<run_id>/` and `results/<task_id>/<run_id>/` paths. Tasks `TASK-001` through `TASK-005` have retained execution/checkpoint packages under `runs/`, `results/`, and `benchmark/evaluation/`. The guide specifies no preset candidate, finalist or replica counts. Existing tasks retain their own mandatory conditions and sampling requirements.
 
 ## Working with the tasks
 
 Run from the environment root and save generated artifacts under the selected task's `results/<task_id>/<run_id>/` directory. Choose suitable open-source or eligible academic/noncommercial implementations, verify their licenses and capabilities, and record actual versions and native outputs. This package does not prescribe a scientific execution backend.
 
-Task 001 points to the existing external input-only bundle. Other tasks require their verified molecular inputs to be supplied or recovered from permitted authoritative records. Read each task's input-access rules before discovery. The package does not contain source papers, expected numerical answers or historical calculation results. Keep independent evaluator material outside the execution context until outputs are frozen.
+Task 001 points to the existing external input-only bundle. Other tasks require their verified molecular inputs to be supplied or recovered from permitted authoritative records. Read each task's input-access rules before discovery. The package does not contain held-out evaluator source papers or expected numerical answers; retained run and result records for `TASK-001` through `TASK-005` are preserved under `runs/` and `results/`. Keep independent evaluator material outside the execution context until outputs are frozen.
 
 `src/` contains execution and evidence contracts. `scripts/` contains a package validator. `tests/` contains acceptance and scientific-review instructions. These are a documentation scaffold, not a scientific controller or an installed model/simulation environment.
 

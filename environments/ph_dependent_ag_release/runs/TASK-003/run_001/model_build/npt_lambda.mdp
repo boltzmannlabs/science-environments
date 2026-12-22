@@ -1,0 +1,67 @@
+; Constant pH MD (CpHMD) - 100 ns run
+; Initial step count: ~50,000 (dt=0.002 ps -> 100 ns)
+; Actually 100 ns = 50,000,000 ps / 0.002 ps = 50,000,000 steps
+; That's too many. For now, run 1 ns as a pilot.
+integrator = md
+dt = 0.002
+nsteps = 5000  ; 10 ps pilot
+verlet-buffer-tolerance = 0.005
+cutoff-scheme = Verlet
+coulombtype = PME
+rcoulomb = 1.2
+fourierspacing = 0.14
+coulomb-modifier = Potential-shift-Verlet
+rcoulomb-switch = 0
+vdwtype = cut-off
+vdw-modifier = force-switch
+rvdw = 1.2
+rvdw-switch = 1.0
+DispCorr = No
+table-extension = 1
+; Temperature coupling
+tcoupl = v-rescale
+tc-grps = SYSTEM
+tau-t = 0.5
+ref-t = 300
+; Pressure coupling
+pcoupl = Parrinello-Rahman
+pcoupltype = isotropic
+tau-p = 10.0
+ref-p = 1.0
+compressibility = 4.5e-05
+; Constraints
+Constraint_algorithm = lincs
+constraints = h-bonds
+lincs_iter = 2
+lincs_order = 4
+; Output control
+nstxout = 1000
+nstvout = 1000
+nstfout = 1000
+nstlog = 100
+nstcalcenergy = 100
+nstenergy = 100
+nstxout-compressed = 0
+; PBC
+pbc = xyz
+; Constant pH lambda dynamics
+lambda-dynamics = yes
+lambda-dynamics-simulation-ph = 7.4
+lambda-dynamics-themorstat = V-rescale
+lambda-dynamics-lambda-particle-mass = 5.0
+lambda-dynamics-update-nst = 10
+lambda-dynamics-tau = 2.0
+lambda-dynamics-multistate-constraints = yes
+lambda-dynamics-charge-constraints = yes
+lambda-dynamics-calibration = yes
+lambda-dynamics-number-lambda-group-types = 1
+lambda-dynamics-group-type1-name = GLUT
+lambda-dynamics-group-type1-n-states = 2
+lambda-dynamics-group-type1-state-0-charges = -0.28 0.62 -0.76 -0.76 0.0
+lambda-dynamics-group-type1-state-1-charges = -0.21 0.75 -0.55 -0.61 0.44
+lambda-dynamics-group-type1-state-0-dvdl-coefficients = 59.636 -429.77 514.37 -204.91 -558.21 27.157
+lambda-dynamics-group-type1-state-0-reference-pka = 4.25
+lambda-dynamics-number-atom-collections = 9
+; Glu positions: 1, 10, 46, 82, 99, 100, 198, 213, 247
+; We need index groups for each GLU residue
+; For now, using the LAMBDA1-LAMBDA9 index groups from the index.ndx

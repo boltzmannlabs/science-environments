@@ -1,0 +1,64 @@
+{
+  "task_id": "TASK-004",
+  "run_id": "run_001_server",
+  "status": "INPUTS_VERIFIED_UNRESOLVED_NOT_READY_FOR_PRODUCTION",
+  "checked_at": "2026-12-17T06:40:00+00:00",
+  "inputs": {
+    "A01_9HUO": {
+      "sha256": "8c23ccad7038ec6b5861f4d13ae1738fc579cb48434ea14aa214111f120654f0",
+      "path": "inputs/raw/9HUO.cif",
+      "struct_title": "A01 mAbs bound to cobratoxin at pH 5.5",
+      "crystal_pH": 5.5,
+      "antigen": "Alpha-cobratoxin (chains A/B; entity 1)",
+      "antibody": {
+        "light_chain_chains": ["I", "C"],
+        "heavy_chain_chains": ["M", "D"],
+        "light_chain_len": 131,
+        "heavy_chain_len": 115
+      },
+      "His34_location": "heavy chain chains M/D, prot pos 34 (seqid 34), context Q31-Q32-I33-V34-H34-W35-Y36",
+      "His34_NOT_in_light_chain": true
+    },
+    "D11_9HUB": {
+      "sha256": "5ae51c1398e2f727f90b127e0b5abbbd11c7ba4b953273528596df8873cfc50f",
+      "path": "inputs/raw/9HUB.cif",
+      "struct_title": "D11 mAbs bound to alpha-Bungarotoxin at pH 7.5",
+      "crystal_pH": 7.5,
+      "antigen": "Alpha-bungarotoxin (chains X/Z; entity 2)",
+      "antibody": {
+        "light_chain_chains": ["I", "B"],
+        "heavy_chain_chains": ["C", "M"],
+        "light_chain_len": 133,
+        "heavy_chain_len": 119
+      },
+      "His181_location": "heavy chain chains C/M, prot pos 37 (seqid 181), context Q36-I37-V38-H37-W38-Y39 area",
+      "light_chain_His": "none",
+      "light_chain_pos32_TYR_seqid_32": true,
+      "light_chain_pos49_GLY_seqid_49": true
+    }
+  },
+  "substitutions_declared_by_task": "Y32S/Y49A on D11 light chain",
+  "substitutions_actually_possible": {
+    "Y32S": {
+      "positions": ["32 (both chains I and B of 9HUB)"],
+      "source_residue": "TYR",
+      "target_residue": "SER",
+      "verified": true,
+      "note": "Both chains carry TYR at prot pos 32 (seqid 32)"
+    },
+    "Y49A": {
+      "positions": ["49 (both chains I and B of 9HUB)"],
+      "source_residue": "GLY (not TYR)",
+      "target_residue": "ALA",
+      "verified": false,
+      "note": "Position 49 is GLY in both light-chain chains; the task gate 'check that residues 32 and 49 are tyrosines' fails for residue 49. Mutation NOT created."
+    }
+  },
+  "unresolved_facts": [
+    "Light-chain His34 does not exist in either CIF; ROI His is in the heavy chain (9HUO His34; 9HUB His181=protpos 37)",
+    "Y49A cannot be honestly created (GLY at pos 49)",
+    "CpHMD engine absent from tooling/ on disk — no constant-pH binary, phbuilder, or activation script exists",
+    "Host CPU was saturated (load ~6-12) during verification; production cannot be started honestly now"
+  ],
+  "production_gate": "NOT READY — identity/ROI contradiction, Y49A gate failure, missing engine, host busy"
+}

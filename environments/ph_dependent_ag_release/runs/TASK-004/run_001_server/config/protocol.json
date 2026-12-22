@@ -1,0 +1,48 @@
+{
+  "protocol_id": "TASK-004-run_001_server-protocol",
+  "created_at": "2026-12-17T09:20:00+00:00",
+  "physical_model": {
+    "force_field": "Amber ff14SB (amber14-all.xml) with TIP3P explicit water (amber14/tip3pfb.xml)",
+    "water_model": "TIP3P (amber14/tip3pfb.xml)",
+    "timestep_fs": 2.0,
+    "temperature_K": 300,
+    "pressure_bar": 1.0,
+    "solvent_clearance_min_angstrom": 12.0,
+    "cutoffs": {"short_nm": 0.9, "long_range_implicit_nm": 2.0},
+    "nonbonded": {"explicit": "PME", "implicit": "CutoffNonPeriodic"},
+    "constraints": "HBonds",
+    "hydrogenMass_amu": 1.5
+  },
+  "titration": {
+    "method": "OpenMM-CpH 1.0 (bias-exchange / unbiased sampling)",
+    "formulation": "constant-pH MD with HIP/HID two-state model at neutral pH (7.5 and 5.5)",
+    "states_per_His": ["HIP", "HID"],
+    "reference_energies": {
+      "HID": [0.0, -101.17369430905549],
+      "HIE": [0.0, -89.81220672192933]
+    },
+    "relaxation_steps": 250,
+    "temperature_K": 300
+  },
+  "sampling_budgets": {
+    "intended": {
+      "ns_per_system_per_pH_per_replicate": 100,
+      "replicas_per_condition": 3,
+      "pHs": [5.5, 7.5],
+      "systems": ["A01_9HUO", "D11_9HUB", "D11_Y32S_only_variant"]
+    },
+    "feasibility": "NOT FEASIBLE on this host as designed (~0.28 s/step x 2.5e7 steps/100 ns ≈ 81 days/replicate). See run.json.",
+    "executed_pilots_only": true
+  },
+  "primary_metrics": {
+    "protonation_probability": "Fraction of HIP-state in residue-state histories at each pH (A01 primary)",
+    "local_energy": "His34/His181 imidazole–water electrostatic + vdW terms (frozen selection: full His35 imidazole group; waters in 6 A sphere)",
+    "uncertainty": "Autocorrelation-aware time-block estimate"
+  },
+  "decision_gates_unresolved": [
+    "ROI: light-chain His34 NOT satisfiable (no histidine in light chains); heavy-chain His34 (A01) / His181 (D11) applied provisionally",
+    "Y49A: NOT CREATED (pos 49 = GLY in both 9HUB light chains; task gate fails for pos 49)",
+    "Y32S: NOT YET BUILT (coordinate swap required)",
+    "Production: NOT STARTED (host busy; budget infeasible)"
+  ]
+}

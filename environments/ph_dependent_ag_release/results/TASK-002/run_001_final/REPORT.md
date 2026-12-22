@@ -38,7 +38,7 @@ The initial chain audit incorrectly treated GRO residue numbers as globally incr
 Detailed identity, integrity, endpoint, runtime and log records:
   runs/TASK-002/run_001_final/resume_audit_20261203/
 Detailed continuation record:
-  config/tasks/TASK-002/run_001_final/continuation_20261203.json
+  config/tasks/TASK-002.json
 Audit code:
   runs/TASK-002/run_001_final/code/resume_audit.py
 Byte-preserved original metadata:

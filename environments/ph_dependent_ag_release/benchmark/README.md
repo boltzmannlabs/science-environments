@@ -4,14 +4,15 @@
 benchmark/
 ├── README.md
 ├── definitions/
-│   └── <task-id>/reference.md
+│   └── TASK-001/ … TASK-005/reference.md
 ├── reference_data/
-│   └── shared_reference_comparison_20261204/
+│   ├── shared_reference_comparison_20261204/
+│   └── TASK-003/ … TASK-005/reference.md
 └── evaluation/
     ├── README.md
-    └── <task-id>/comparisons/<run-id>/
+    └── TASK-001/ … TASK-005/
 ```
 
-`definitions/` documents published reference methods, results, and comparison rules. `reference_data/` stores retrieved shared reference comparison material. `evaluation/` contains the executed post-hoc comparison packages with their provenance.
+`definitions/` documents reference methods and evaluation gates. `reference_data/` stores retrieved reference material. `evaluation/` contains task-level comparison packages and evaluation summaries.
 
-Per-task end-to-end workflow evaluations: [TASK-001](evaluation/TASK-001/evaluation.md) · [TASK-002](evaluation/TASK-002/evaluation.md)
+Per-task evaluations: [TASK-001](evaluation/TASK-001/evaluation.md) · [TASK-002](evaluation/TASK-002/evaluation.md) · [TASK-003](evaluation/TASK-003/evaluation.md) · [TASK-004](evaluation/TASK-004/evaluation.md) · [TASK-005](evaluation/TASK-005/evaluation.md)

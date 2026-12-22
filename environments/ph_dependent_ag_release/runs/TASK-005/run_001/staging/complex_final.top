@@ -1,0 +1,49 @@
+;
+;	File 'complex.top' was generated
+;	By user: boltzmann15 (1000)
+;	On host: boltzmann15
+;	At date: Fri Dec 18 05:30:15 2026
+;
+;	This is a standalone topology file
+;
+;	Created by:
+;	            :-) GROMACS - gmx pdb2gmx, 2025.2-Ubuntu_2025.2_1 (-:
+;	
+;	Executable:   /usr/bin/gmx
+;	Data prefix:  /usr
+;	Working dir:  <ENV_ROOT>/runs/TASK-005/run_001/staging
+;	Command line:
+;	  gmx pdb2gmx -f complex.pdb -ff amber99sb-ildn -water tip3p -o complex.gro -i complex.itp -p complex.top -ignh -ter -missing yes -nointer -nohis
+;	Force field was read from the standard GROMACS share directory.
+;
+
+; Include forcefield parameters
+#include "amber99sb-ildn.ff/forcefield.itp"
+
+; Include chain topologies
+#include "complex_Protein_chain_A.itp"
+#include "complex_Protein_chain_B.itp"
+
+; Include water topology
+#include "amber99sb-ildn.ff/tip3p.itp"
+
+#ifdef POSRES_WATER
+; Position restraint for each water oxygen
+[ position_restraints ]
+;  i funct       fcx        fcy        fcz
+   1    1       1000       1000       1000
+#endif
+
+; Include topology for ions
+#include "amber99sb-ildn.ff/ions.itp"
+
+[ system ]
+; Name
+Protein in water
+
+[ molecules ]
+; Compound        #mols
+Protein_chain_A     1
+Protein_chain_B     1
+SOL         22588
+CL               8
