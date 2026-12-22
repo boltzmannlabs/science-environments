@@ -4,7 +4,15 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from validate_run_records import resolve_reference, validate_artifact_names, validate_configuration_layout, validate_usage_accounting, validate_benchmark_identity
+from validate_run_records import (
+    load_task_id_map,
+    resolve_reference,
+    validate_artifact_names,
+    validate_benchmark_identity,
+    validate_configuration_layout,
+    validate_evaluation_record,
+    validate_usage_accounting,
+)
 
 ENV = Path(__file__).resolve().parents[1]
 
@@ -113,6 +121,77 @@ class RecordValidationChecks(unittest.TestCase):
                     validate_artifact_names(record.parent, data)
                 return
         self.fail('Expected recorded native parameter fixture')
+
+    def _run_eval_fixture(self, mutate_eval=None, drop_eval=False):
+        task_map = load_task_id_map(ENV)
+        run_path = ENV / 'runs/task_001_rml_stability/run_001_20261104_183716_b986fa/run.json'
+        res_src = ENV / 'results/task_001_rml_stability/run_001_20261104_183716_b986fa'
+        run = json.loads(run_path.read_text())
+        prov = json.loads((res_src / 'provenance.json').read_text())
+        ev = json.loads((res_src / 'evaluation.json').read_text())
+        if mutate_eval:
+            mutate_eval(ev)
+        with tempfile.TemporaryDirectory() as tmp:
+            res_tmp = Path(tmp) / 'task_001_rml_stability' / 'run_001_20261104_183716_b986fa'
+            res_tmp.mkdir(parents=True)
+            (res_tmp / 'evaluation_report.md').write_text('# Report\nValid repo-linked report.\n', encoding='utf-8')
+            if not drop_eval:
+                (res_tmp / 'evaluation.json').write_text(json.dumps(ev, indent=2), encoding='utf-8')
+            validate_evaluation_record(ENV, res_tmp, run, prov, task_map)
+
+    def test_evaluation_record_valid(self):
+        self._run_eval_fixture()
+
+    def test_evaluation_null_classification_and_regression_allowed(self):
+        self._run_eval_fixture(lambda e: e['outcome'].__setitem__('classification', None))
+        self._run_eval_fixture(lambda e: e['outcome'].__setitem__('regression', None))
+        self._run_eval_fixture(lambda e: e['outcome'].update({'classification': None, 'regression': None}))
+
+    def test_evaluation_boolean_scores_rejected(self):
+        with self.assertRaises(ValueError):
+            self._run_eval_fixture(lambda e: e['outcome'].__setitem__('classification', True))
+        with self.assertRaises(ValueError):
+            self._run_eval_fixture(lambda e: e['outcome'].__setitem__('regression', False))
+
+    def test_evaluation_stage_subscore_rejected(self):
+        with self.assertRaises(ValueError):
+            self._run_eval_fixture(lambda e: e['outcome'].__setitem__('sub_score', 5.0))
+
+    def test_evaluation_missing_file_rejected(self):
+        with self.assertRaises(ValueError):
+            self._run_eval_fixture(drop_eval=True)
+
+    def test_evaluation_descriptive_task_id_rejected(self):
+        with self.assertRaises(ValueError):
+            self._run_eval_fixture(lambda e: e.__setitem__('task_id', 'task_001_rml_stability'))
+
+    def test_evaluation_mismatched_task_id_rejected(self):
+        with self.assertRaises(ValueError):
+            self._run_eval_fixture(lambda e: e.__setitem__('task_id', 'TASK-002'))
+
+    def test_evaluation_short_run_id_rejected(self):
+        with self.assertRaises(ValueError):
+            self._run_eval_fixture(lambda e: e.__setitem__('run_id', '20261104_183716_b986fa'))
+
+    def test_evaluation_invalid_classification_rejected(self):
+        with self.assertRaises(ValueError):
+            self._run_eval_fixture(lambda e: e['outcome'].__setitem__('classification', 2))
+
+    def test_evaluation_out_of_range_regression_rejected(self):
+        with self.assertRaises(ValueError):
+            self._run_eval_fixture(lambda e: e['outcome'].__setitem__('regression', 10.5))
+
+    def test_evaluation_missing_stage_rejected(self):
+        with self.assertRaises(ValueError):
+            self._run_eval_fixture(lambda e: e.pop('outcome'))
+
+    def test_evaluation_extra_property_rejected(self):
+        with self.assertRaises(ValueError):
+            self._run_eval_fixture(lambda e: e.__setitem__('fev_label', 'pass'))
+
+    def test_evaluation_invalid_status_rejected(self):
+        with self.assertRaises(ValueError):
+            self._run_eval_fixture(lambda e: e.__setitem__('evaluation_status', 'unknown_status'))
 
 
 if __name__ == '__main__':

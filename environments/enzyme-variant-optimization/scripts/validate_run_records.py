@@ -160,14 +160,101 @@ def validate_configuration_layout(env: Path) -> dict:
     return {'configurations_validated': len(configs), 'configuration_layout': 'validated'}
 
 
+def load_task_id_map(env: Path) -> dict[str, str]:
+    mapping_path = env / 'config/task_id_map.json'
+    if not mapping_path.is_file():
+        raise ValueError(f'Missing canonical task ID mapping: {mapping_path}')
+    data = json.loads(mapping_path.read_text())
+    mapping = data.get('task_id_map')
+    if not isinstance(mapping, dict) or not mapping:
+        raise ValueError('task_id_map.json must define a non-empty task_id_map object')
+    for native_id, canonical_id in mapping.items():
+        if not isinstance(native_id, str) or not isinstance(canonical_id, str) or not re.fullmatch(r'TASK-[0-9]{3}', canonical_id):
+            raise ValueError(f'Invalid task_id_map entry: {native_id!r} -> {canonical_id!r}')
+    return mapping
+
+
+def validate_evaluation_record(env: Path, result_dir: Path, run: dict, provenance: dict, task_id_map: dict[str, str]) -> None:
+    from jsonschema import Draft202012Validator, ValidationError
+
+    eval_path = result_dir / 'evaluation.json'
+    report_path = result_dir / 'evaluation_report.md'
+    if not eval_path.is_file():
+        raise ValueError(f'Missing evaluation.json: {result_dir}')
+    if not report_path.is_file():
+        raise ValueError(f'Missing evaluation_report.md: {result_dir}')
+
+    schema_path = env / 'config/schemas/evaluation.schema.json'
+    schema = json.loads(schema_path.read_text())
+    Draft202012Validator.check_schema(schema)
+    evaluation = json.loads(eval_path.read_text())
+    try:
+        Draft202012Validator(schema).validate(evaluation)
+    except ValidationError as exc:
+        raise ValueError(f'Invalid evaluation.json schema ({eval_path}): {exc.message}') from exc
+
+    expected_stages = ('hypothesis_generation', 'workflow_planning', 'workflow_execution', 'outcome')
+    for stage in expected_stages:
+        stage_obj = evaluation[stage]
+        if set(stage_obj.keys()) != {'classification', 'regression'}:
+            raise ValueError(f'Stage {stage} must contain only classification and regression in {eval_path}')
+        cls = stage_obj['classification']
+        reg = stage_obj['regression']
+        if cls is not None and (type(cls) is not int or cls not in (0, 1)):
+            raise ValueError(f'Invalid classification in {eval_path} stage {stage}: {cls!r}')
+        if reg is not None and (type(reg) not in (int, float) or not (0.0 <= float(reg) <= 10.0)):
+            raise ValueError(f'Out-of-range regression score in {eval_path} stage {stage}: {reg!r}')
+
+    native_task = run['task_id']
+    if native_task not in task_id_map:
+        raise ValueError(f'Task missing from task_id_map.json: {native_task}')
+    expected_task_id = task_id_map[native_task]
+    if evaluation['task_id'] != expected_task_id:
+        raise ValueError(f'Evaluation task_id mismatch ({eval_path}): expected {expected_task_id!r}, got {evaluation["task_id"]!r}')
+    if provenance['task_id'] != native_task or result_dir.parent.name != native_task:
+        raise ValueError(f'Provenance/directory/run task_id mismatch: {result_dir}')
+
+    expected_run_id = run['run_folder']
+    if (
+        evaluation['run_id'] != expected_run_id
+        or provenance['run_folder'] != expected_run_id
+        or result_dir.name != expected_run_id
+        or not expected_run_id.endswith('_' + run['run_id'])
+    ):
+        raise ValueError(f'Evaluation/directory/run run_id mismatch ({eval_path}): expected {expected_run_id!r}, got {evaluation["run_id"]!r}')
+
+    report_text = report_path.read_text(encoding='utf-8')
+    if '/home/' in report_text or '/Users/' in report_text:
+        raise ValueError(f'Local filesystem path found in evaluation_report.md: {report_path}')
+
+
+def validate_evaluation_index(env: Path, registry_runs: list[dict]) -> None:
+    index_path = env / 'results/EVALUATION_INDEX.md'
+    if not index_path.is_file():
+        raise ValueError(f'Missing evaluation index: {index_path}')
+    repo_root = env.parents[1] if len(env.parents) >= 2 and (env.parents[1] / 'README.md').is_file() else env
+    text = index_path.read_text(encoding='utf-8')
+    for link in re.findall(r'\]\(([^)#]+)(?:#[^)]+)?\)', text):
+        if link.startswith(('http://', 'https://')):
+            continue
+        target = resolve_reference(index_path.parent, link, repo_root)
+        if not target.exists():
+            raise ValueError(f'Broken link in EVALUATION_INDEX.md: {link}')
+    for entry in registry_runs:
+        if entry['run_folder'] not in text or entry['run_id'] not in text:
+            raise ValueError(f'EVALUATION_INDEX.md missing run_folder or native run_id for {entry["run_folder"]}')
+
+
 def validate(env: Path) -> dict:
     env = env.resolve()
     configuration_checks = validate_configuration_layout(env)
+    task_id_map = load_task_id_map(env)
     registry = json.loads((env / 'runs/registry.json').read_text())
     seen = set()
     numbers = set()
     artifacts = 0
     named_artifacts = 0
+    evaluations = 0
     usage_owners = {}
     for entry in registry['runs']:
         key = (entry['task_id'], entry['run_id'])
@@ -239,6 +326,10 @@ def validate(env: Path) -> dict:
                 raise ValueError(f'Artifact checksum mismatch: {path}')
             listed.add(artifact['path'])
             artifacts += 1
+        if entry.get('canonical_task_id') != task_id_map.get(task):
+            raise ValueError(f'Registry canonical_task_id mismatch for {task}: {entry.get("canonical_task_id")!r}')
+        validate_evaluation_record(env, result, run, provenance, task_id_map)
+        evaluations += 1
         actual = {str(p.relative_to(result)) for p in result.rglob('*')
                   if p.is_file() and p.name != 'provenance.json'}
         if len(listed) != len(provenance['artifacts']) or actual != listed:
@@ -255,10 +346,12 @@ def validate(env: Path) -> dict:
             path = resolve_reference(record.parent, item['path'], record.parent)
             if hashlib.sha256(path.read_bytes()).hexdigest() != item['sha256']:
                 raise ValueError(f'Benchmark artifact checksum mismatch: {path}')
+    validate_evaluation_index(env, registry['runs'])
     return {**configuration_checks, 'runs': len(seen), 'tasks': len({t for t, _ in seen}),
+            'evaluations_validated': evaluations,
             'artifacts_verified': artifacts,
             'normalized_artifact_names_validated': named_artifacts,
-            'scope': 'Metadata, paths, hashes and declared naming/fallback rules; not scientific qualification or maintainer approval.'}
+            'scope': 'Metadata, paths, hashes, four-stage evaluation records and declared naming/fallback rules; not scientific qualification or maintainer approval.'}
 
 
 if __name__ == '__main__':

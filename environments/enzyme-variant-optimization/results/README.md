@@ -8,3 +8,5 @@ Each task index lists agent-alone and specialist-assisted runs separately, inclu
 - [task_004_athol1_substrate](task_004_athol1_substrate/README.md)
 - [task_005_sun_leh_pythia](task_005_sun_leh_pythia/README.md)
 - [task_006_zhang_hydrolases](task_006_zhang_hydrolases/README.md)
+
+Per-run four-stage evaluation records and the cross-run index: [EVALUATION_INDEX.md](EVALUATION_INDEX.md).
