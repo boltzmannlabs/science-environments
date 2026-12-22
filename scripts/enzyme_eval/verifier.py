@@ -66,15 +66,29 @@ def _check_artifacts_and_provenance(result_dir: Path, required_files: list[str])
         return VerificationResult("invalid_submission", 0.0, False, {}, ("invalid_provenance_not_object",))
 
     root_resolved = result_dir.resolve()
+    entries: list[tuple[str, str]] = []
+    seen_paths: set[str] = set()
+    for section_key in ("artifacts", "deliverables", "hashes", "files"):
+        sec = prov.get(section_key)
+        if isinstance(sec, list):
+            for art in sec:
+                if not isinstance(art, dict):
+                    continue
+                rel = art.get("path") or art.get("file") or art.get("filename")
+                expected_sha = art.get("sha256")
+                if isinstance(rel, str) and isinstance(expected_sha, str) and rel and expected_sha and rel not in seen_paths:
+                    seen_paths.add(rel)
+                    entries.append((rel, expected_sha))
+        elif isinstance(sec, dict):
+            for rel, val in sec.items():
+                expected_sha = val if isinstance(val, str) else (val.get("sha256") if isinstance(val, dict) else None)
+                if isinstance(rel, str) and isinstance(expected_sha, str) and rel and expected_sha and rel not in seen_paths:
+                    seen_paths.add(rel)
+                    entries.append((rel, expected_sha))
+
     mismatches: list[str] = []
     verified = 0
-    for art in prov.get("artifacts", []):
-        if not isinstance(art, dict):
-            continue
-        rel = art.get("path")
-        expected_sha = art.get("sha256")
-        if not rel or not expected_sha:
-            continue
+    for rel, expected_sha in entries:
         fpath = (result_dir / rel).resolve()
         if not fpath.is_relative_to(root_resolved):
             mismatches.append(f"provenance_path_escape:{rel}")

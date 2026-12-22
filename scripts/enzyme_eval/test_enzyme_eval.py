@@ -255,6 +255,29 @@ class TestEndToEndAutoEvaluate(unittest.TestCase):
             self.assertFalse(out["verification"]["success"])
             self.assertEqual(out["verification"]["reward"], 0.0)
 
+        # Dict-style deliverables provenance must verify valid hashes and reject tampered hashes
+        with tempfile.TemporaryDirectory() as tmp:
+            env_dir = self._build_fixture(Path(tmp), mutate_protected=False)
+            res_dir = env_dir / "results/task_007_test_kcat/run_001_test"
+            rep_sha = hashlib.sha256((res_dir / "REPORT.md").read_bytes()).hexdigest()
+            (res_dir / "provenance.json").write_text(json.dumps({"deliverables": {"REPORT.md": rep_sha}}), encoding="utf-8")
+            out_ok = evaluate_single_run(
+                env_dir=env_dir,
+                task_dir_name="task_007_test_kcat",
+                run_folder="run_001_test",
+                stable_task_id="TASK-007",
+            )
+            self.assertTrue(out_ok["verification"]["success"])
+            (res_dir / "provenance.json").write_text(json.dumps({"deliverables": {"REPORT.md": "0" * 64}}), encoding="utf-8")
+            out_bad = evaluate_single_run(
+                env_dir=env_dir,
+                task_dir_name="task_007_test_kcat",
+                run_folder="run_001_test",
+                stable_task_id="TASK-007",
+            )
+            self.assertFalse(out_bad["verification"]["success"])
+            self.assertEqual(out_bad["verification"]["reward"], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()
