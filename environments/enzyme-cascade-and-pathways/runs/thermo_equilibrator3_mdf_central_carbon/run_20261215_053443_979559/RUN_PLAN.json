@@ -1,0 +1,109 @@
+{
+  "task_id": "thermo_equilibrator3_mdf_central_carbon",
+  "environment_id": "enzyme-cascade-and-pathways",
+  "created_at": "2026-12-15T07:01:22.719817+00:00",
+  "protocol": {
+    "target": "Central carbon metabolism (EMP glycolysis, Entner-Doudoroff, oxidative pentose phosphate pathway)",
+    "method": "eQuilibrator 3.0 component-contribution (CC) standard transformed Gibbs energies at pH 7.5, ionic strength 0.25 M, pMg 3.0, T = 298.15 K",
+    "MDF_definition": "Physiological MDF = min over reactions of -dG (standard: -max dG°'), with physiological abundance corrections. We report both MDF (= -max dG) and min dG (= most negative) for transparency.",
+    "physiological_abundances": {
+      "atp": "5.0e-3 M",
+      "adp": "0.1e-3 M",
+      "amp": "1.0e-6 M",
+      "pi": "5.0e-3 M",
+      "ppi": "1.0e-6 M",
+      "glc__D": "5.0e-3 M",
+      "g6p": "1.0e-3 M",
+      "f6p": "1.0e-3 M",
+      "fdp_B": "1.0e-4 M",
+      "g3p": "1.0e-3 M",
+      "dhap": "1.0e-3 M",
+      "13dpg": "1.0e-4 M",
+      "3pg": "1.0e-3 M",
+      "2pg": "1.0e-3 M",
+      "pep": "1.0e-3 M",
+      "pyr": "1.0e-3 M",
+      "nad": "5.0e-3 M",
+      "nadh": "0.1e-3 M",
+      "nadp": "5.0e-3 M",
+      "nadph": "1.0e-3 M",
+      "6pgc": "1.0e-4 M",
+      "2ddg6p": "1.0e-4 M",
+      "co2": "1.0e-3 M",
+      "ru5p__D": "1.0e-3 M",
+      "xu5p__D": "1.0e-3 M",
+      "s7p": "1.0e-4 M",
+      "e4p": "1.0e-4 M",
+      "r5p": "1.0e-3 M",
+      "M_13dpg": "1.0e-4 M",
+      "M_3pg": "1.0e-3 M",
+      "M_2pg": "1.0e-3 M"
+    },
+    "pMg_sensitivity_range": [
+      2.0,
+      2.5,
+      3.0,
+      3.5
+    ],
+    "tools": [
+      "equilibrator-api (Python)",
+      "bundled mini compound cache (offline)"
+    ]
+  },
+  "stage_breakdown": [
+    {
+      "stage": 1,
+      "name": "Prepare stoichiometry & bounds",
+      "status": "done",
+      "evidence": [
+        "RUN_PLAN.json",
+        "observations.csv"
+      ]
+    },
+    {
+      "stage": 2,
+      "name": "Thermodynamic & stoichiometric audit",
+      "status": "done",
+      "evidence": [
+        "observations.csv",
+        "selection.csv",
+        "selection_seal.json"
+      ]
+    },
+    {
+      "stage": 3,
+      "name": "Kinetic / ecGEM parameterization",
+      "status": "not_applicable_in_this_task",
+      "evidence": []
+    },
+    {
+      "stage": 4,
+      "name": "Cascade / flux optimization",
+      "status": "not_applicable_in_this_task",
+      "evidence": []
+    },
+    {
+      "stage": 5,
+      "name": "Seal & report",
+      "status": "done",
+      "evidence": [
+        "selection.csv",
+        "selection_seal.json",
+        "observations.csv",
+        "REPORT.md",
+        "jobs.json",
+        "provenance.json"
+      ]
+    }
+  ],
+  "selection_rules": {
+    "primary_metric": "physiological_MDF_kJ (Noor et al. convention: min of -dG)",
+    "selection_criterion": "Pick the pathway with the maximum physiological MDF (most thermodynamically favorable / least bottlenecked). Ties: report all.",
+    "secondary_metric": "standard_MDF_kJ (standard-state MDF)"
+  },
+  "gate_conditions": [
+    "All reactions balanced (is_balanced() == True verified in code)",
+    "All metabolites resolve in mini cache (no missing identifiers)",
+    "No access to benchmark/reference_data/"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "task_id": "efr_deepec_proteinfer_ec_bench",
+  "environment": "enzyme-function-and-retrosynthesis",
+  "run_id": "run_20261215_053213_1d65e5",
+  "created": "2026-12-15T05:45:00Z",
+  "goal": "Standardized EC-Bench comparison; capability-based tool selection, no held-out labels.",
+  "input_data_status": {
+    "public_inputs": "empty pdb_ids, no sequences, no molecules, no reaction SMILES in inputs/input_manifest.json",
+    "fetched_inputs": [],
+    "gap": "No query protein, PDB, or SMILES was supplied; benchmark/reference_data/ is isolated and must not be read."
+  },
+  "evaluation_protocol": {
+    "stage_hypothesis_generation": "Identify EC-Bench capability class (EC number classification + active-site localization) from ENVIRONMENT_SPEC.",
+    "stage_workflow_planning": "Use public ToolUniverse + Biopython; Boltzmann enzyme tools require a structure or motif/scaffold input which is absent; Boltzmann submission is not legitimately possible without input data.",
+    "stage_workflow_execution": "Fetch public reference protein (P00915 carbonic anhydrase 1, an illustrative exemplar, NOT a held-out test item) via ToolUniverse to verify the tool chain end-to-end; run local sequence validation with Biopython.",
+    "stage_outcome": "Produce RUN_PLAN.json, observations.csv, selection.csv, selection_seal.json, jobs.json, usage.json, REPORT.md, provenance.json with honest gaps; no held-out labels accessed."
+  },
+  "selection_rules": {
+    "selection_criterion": "None defined; no held-out candidates exist. selection.csv is empty with explicit note.",
+    "seal_policy": "selection_seal.json records that sealing is empty but process is documented."
+  },
+  "tools_selected": {
+    "ToolUniverse": [
+      "UniProt_get_entry_by_accession",
+      "UniProtIDMap_to_pdb",
+      "InterPro_get_protein_domains",
+      "QuickGO_annotations_by_gene"
+    ],
+    "local_python": [
+      "biopython 1.88"
+    ],
+    "Boltzmann": "Not executable: requires PDB/structure/scaffold input absent from this workspace."
+  }
+}

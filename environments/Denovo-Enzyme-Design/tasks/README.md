@@ -45,3 +45,18 @@ The task defines what must be done. Shared and task-specific configuration defin
 Filenames listed in a task's expected-output section are logical output names. Newly generated scientific artifacts must use the repository's mandatory artifact filename convention, with the logical and stored names connected in result provenance.
 
 Use the [environment specification](../ENVIRONMENT_SPEC.md), [model and tool inventory](../MODELS_AND_TOOLS.md), [runtime contracts](../src/CONTRACTS.md), and root repository contribution guidance when preparing a run.
+
+## Added Tasks (2026-12-10 Scaling Expansion)
+
+| Task ID | Task Spec | Size | Verifier | Title |
+|---|---|---:|---|---|
+| `TASK-008` | [TASK-008-denovo-ame-motif-scaffolding](TASK-008-denovo-ame-motif-scaffolding/task.md) | `S` | `deterministic_python` | Atom-Level Theozyme Scaffolding on the AME Benchmark |
+| `TASK-009` | [TASK-009-denovo-motifbench-30-scaffolding](TASK-009-denovo-motifbench-30-scaffolding/task.md) | `S` | `deterministic_python` | Standardized 30-Case Motif Scaffolding & an appropriate computational tool Novelty |
+| `TASK-010` | [TASK-010-denovo-esm3-petase-scaffolding](TASK-010-denovo-esm3-petase-scaffolding/task.md) | `S` | `deterministic_python` | Multimodal Catalytic-Triad Scaffolding for PETase / α/β-Hydrolases |
+| `TASK-011` | [TASK-011-denovo-placer-ensemble-preorganization](TASK-011-denovo-placer-ensemble-preorganization/task.md) | `S` | `deterministic_python` | Atomistic Conformational Ensemble & Active-Site Preorganization Screening |
+| `TASK-012` | [TASK-012-denovo-enzycontrol-substrate-backbone](TASK-012-denovo-enzycontrol-substrate-backbone/task.md) | `M` | `hybrid_python_plus_judge` | Substrate-Conditioned Enzyme Backbone Generation on EnzyBind / EnzyBench |
+| `TASK-013` | [TASK-013-denovo-nac-lef-md-screening](TASK-013-denovo-nac-lef-md-screening/task.md) | `M` | `hybrid_python_plus_judge` | Near-Attack Conformation, Bürgi–Dunitz Geometry & Local Electric Field Screening (MD + an appropriate computational tool) |
+| `TASK-014` | [TASK-014-denovo-enerzyme-sam-mtase-barrier](TASK-014-denovo-enerzyme-sam-mtase-barrier/task.md) | `M` | `deterministic_python` | Electrostatics-Aware Reactive NNP Activation Barrier Evaluation |
+| `TASK-015` | [TASK-015-denovo-maple-diels-alderase-ts](TASK-015-denovo-maple-diels-alderase-ts/task.md) | `M` | `hybrid_python_plus_judge` | Whole-Enzyme MLFF Transition-State & Stereoselectivity Profiling on Diels–Alderases |
+| `TASK-016` | [TASK-016-denovo-zn-metallohydrolase-design](TASK-016-denovo-zn-metallohydrolase-design/task.md) | `L` | `hybrid_python_plus_judge` | End-to-End De Novo Zinc Metallohydrolase Design |
+| `TASK-017` | [TASK-017-denovo-cofactor-free-luciferase-design](TASK-017-denovo-cofactor-free-luciferase-design/task.md) | `L` | `hybrid_python_plus_judge` | End-to-End De Novo Cofactor-Free Luciferase Design (DTZ) |

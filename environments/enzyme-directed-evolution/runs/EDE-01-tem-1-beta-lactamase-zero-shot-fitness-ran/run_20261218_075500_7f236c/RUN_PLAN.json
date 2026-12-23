@@ -1,0 +1,43 @@
+{
+  "task_id": "EDE-01",
+  "environment_id": "enzyme-directed-evolution",
+  "frozen_at": "2026-12-18T08:32:16.912450Z",
+  "dataset": "ProteinGym DMS_substitutions BLAT_ECOLX_Stiffler_2015 (no supervised labels exposed)",
+  "parent": {
+    "id": "1BTL",
+    "source": "inputs/1BTL.fasta",
+    "length": 263,
+    "sha256": "34a4ef741ea911805868a4e57f839b7c3cd53c62b476649052f5188facc93926"
+  },
+  "protected_residues": {
+    "S70": 45,
+    "K73": 48,
+    "S130": 105,
+    "E166": 141
+  },
+  "protected_fasta_positions": [
+    45,
+    48,
+    105,
+    141
+  ],
+  "method": {
+    "name": "ESM-1v zero-shot log-likelihood ratio",
+    "predictor": "esm1v_t33_650M_UR90S (fair-esm 2.0.0)",
+    "score": "Delta = log p(mut at pos) - log p(parent AA at pos) using masked marginal log-likelihood from ESM-1v head",
+    "selection_metric": "higher Δ = higher predicted fitness",
+    "fallback": "ESM-1v (esm1v) scores if GPU/model fails -> report honestly",
+    "libraries": {
+      "esm": "fair-esm 2.0.0",
+      "torch": "2.9.1",
+      "transformers": "4.52.4"
+    }
+  },
+  "variant_construction": {
+    "description": "All single amino-acid substitutions over positions 1..263, excluding protected fasta positions -> 4,996 candidate variants + report parent",
+    "note": "Standard TEM numbering in task (S70/K73/S130/E166) is offset +25 relative to 1BTL fasta positions 45/48/105/141; protected fasta positions are excluded from mutation candidates"
+  },
+  "ranking_rule": "Rank by y_pred descending; selection.csv lists top-ranked candidate_id with rank; selection_seal.json seals the frozen selection via sha256",
+  "leakage_isolation": "No held-out labels, reference_data, or test outcomes are read or used. Parent sequence/structure only.",
+  "success_criteria": "All candidate y_pred computed, observations.csv populated with id+y_pred, selection.csv has top-N ranked entries, selection_seal.json contains sha256 of selection.csv, jobs.json logs every tool invocation, usage.json logs resource usage"
+}

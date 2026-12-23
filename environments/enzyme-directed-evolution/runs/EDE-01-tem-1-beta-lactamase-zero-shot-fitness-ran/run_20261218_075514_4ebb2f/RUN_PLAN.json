@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "environment_id": "enzyme-directed-evolution",
+  "task_id": "EDE-01",
+  "task_dir": "EDE-01-tem-1-beta-lactamase-zero-shot-fitness-ran",
+  "run_id": "run_20261218_075514_4ebb2f",
+  "approach": "agent-alone",
+  "delegation": "none (no specialist subagents)",
+  "status": "frozen",
+  "frozen_before_outcome_inspection": true,
+  "frozen_at_utc": "2026-12-18",
+  "hypothesis": {
+    "statement": "In the TEM-1 single-substitution landscape under ampicillin selection, relative fitness is dominated by (i) protein stability/folding and (ii) evolutionary acceptability of the substituted residue at its structural context, with a small fraction of beneficial variants at positions shaping the active-site pocket and the omega loop. Zero-shot protein-language-model likelihoods (ESM-2 masked marginal), structure-based stability changes (ThermoMPNN-D ddG) and a natural-homolog profile (UniProt class-A beta-lactamases) capture complementary parts of these determinants, so their rank-average should rank beneficial variants above deleterious ones better than any single component.",
+    "falsifiable_in_silico_checks": [
+      "Substitutions of the protected catalytic residues (Ambler S70, K73, S130, E166) are predicted deleterious (y_pred < 0) by all components.",
+      "Independent components agree positively on variant ranks (pairwise Spearman > 0); an ensemble that disagrees with its components is flagged.",
+      "Predicted-beneficial fraction is small (Stiffler-type landscapes are predominantly deleterious); if a component predicts > 30% beneficial variants it is reported as mis-calibrated in sign, not altered post hoc."
+    ]
+  },
+  "inputs": {
+    "parent_enzyme": "Escherichia coli TEM-1 beta-lactamase (UniProt P62593; EC 3.5.2.6)",
+    "files": {
+      "inputs/1BTL.pdb": "sha256:159d593a4b6fd7646037c221f937fd8488e9b888067ae7dcd0826122e138af09",
+      "inputs/1BTL.fasta": "sha256:9e30a38bf9878b8646d86fb31a5e611f4e86bb1caf3245396350417c7d8c9ff2",
+      "inputs/P62593.fasta": "sha256:1c8bc02d0571812eda41a515e0396d37c2bb241e849f0e73fb563f27808eb32e",
+      "inputs/input_manifest.json": "sha256:6540d2f857279393f1e132ea7279ca8da28d6d20bf2290bca5da725853f950e1",
+      "inputs/starter_inputs.json": "sha256:0552825a54000561c0f0eb9afafbf381b327ccc21ecf2e65426abfa45db020a8",
+      "inputs/fetched_inputs_receipt.json": "sha256:0faa6baf920785e2687bc5827a1b32ea7aa2fa02d72920319738561174c2fc10"
+    },
+    "reference_sequence": {
+      "definition": "Mature TEM-1: UniProt P62593 residues 24-286 (signal peptide 1-23 removed), 263 aa, N-terminus HPETLVKVKDAEDQLGARVGYIELDLNSGKILESFRP",
+      "sha256": "eaec9f907630a2bd8c23fed782178aabf3926f3516b4bb65193f9dfb56b4ffbe",
+      "length_aa": 263,
+      "numbering": "1-based position on the mature sequence (pos 1 = H of HPETLVK). Ambler/PDB numbering = mature position + 25 (verified: 1BTL CA records SER 70, LYS 73, SER 130, GLU 166 correspond to mature 45, 48, 105, 141).",
+      "crystal_construct_note": "1BTL modelled chain A (residues 26-290, 263 residues) differs from the mature reference at two positions (mature V59 -> I59, A159 -> V159); the structure is used for the ThermoMPNN-D scan as delivered, and ThermoMPNN positions are mapped by PDB number - 25. Variants at 59/159 are scored from the reference (UniProt) sequence by the PLM and by the structure as delivered; this discrepancy is disclosed, not corrected."
+    },
+    "protected_residues": {
+      "ambler": [
+        "S70",
+        "K73",
+        "S130",
+        "E166"
+      ],
+      "mature_positions": [
+        45,
+        48,
+        105,
+        141
+      ],
+      "rule": "Substitutions at these four positions are scored like all other variants in observations.csv (the manifest sets enforce_length_and_catalytic_preservation=false), but are excluded from selection.csv as design candidates."
+    }
+  },
+  "split_and_leakage_isolation": {
+    "labelled_training_data": "none (zero-shot). No supervised labels are used at any stage.",
+    "query_set": "All 263 x 19 = 4,997 single amino-acid substitutions of the mature reference sequence. The assay variant list (unlabeled query split) was not delivered in inputs/, so the complete single-substitution space is enumerated as a superset of the ~4,996 assayed variants; identifiers are 'WT+pos+MUT' (ProteinGym convention), e.g. G238S-style naming on the mature numbering.",
+    "held_out": "ProteinGym BLAT_ECOLX_Stiffler_2015 DMS fitness values live under benchmark/reference_data/ and are never read, fetched or inferred. The public ProteinGym CSV (which contains fitness columns) is NOT downloaded.",
+    "permitted_external_data": "Model weights of pretrained public protein language models (Meta ESM-2), the Boltzmann ThermoMPNN-D service, and public UniProt sequence records for the homolog profile (no fitness or phenotype fields are used)."
+  },
+  "methods": {
+    "M1_esm2_masked_marginal": {
+      "capability_class": "Protein language model / zero-shot fitness scoring",
+      "implementation": "transformers Esm2ForMaskedLM, bfloat16 on the local RTX 3090; for each of the 263 positions the position is masked, the model is run once, and log p(aa | masked context) is recorded for the 20 standard amino acids. Variant score = log p(mut) - log p(wt).",
+      "models": [
+        "facebook/esm2_t6_8M_UR50D",
+        "facebook/esm2_t30_150M_UR50D",
+        "facebook/esm2_t33_650M_UR50D",
+        "facebook/esm2_t36_3B_UR50D"
+      ],
+      "ensemble_rule": "plain mean of the per-model log-ratio scores over the models that completed; a model whose weights cannot be downloaded is recorded as a gap and excluded.",
+      "output": "work/esm_logp_<model>.npy, work/scores_esm.csv"
+    },
+    "M2_thermompnn_d_ddg": {
+      "capability_class": "Structure-conditioned stability prediction (ddG, kcal/mol)",
+      "implementation": "Boltzmann job Thermal_MPNN_agent, mode=single, chains=['A'], batch_size=256, threshold=5.0 (retains all mutations), input inputs/1BTL.pdb uploaded once as zip_path",
+      "score": "ddG (kcal/mol) per single mutation; higher stability = lower ddG; fitness proxy = -ddG",
+      "contingency": "If the job fails or the status check is blocked, record the job id and failure in jobs.json and proceed without this component (pre-registered rule, no resubmission)."
+    },
+    "M3_uniprot_homolog_profile": {
+      "capability_class": "Evolutionary conservation / profile log-odds",
+      "implementation": "Public UniProtKB sequence records of class-A beta-lactamase homologs fetched by UniProt REST family queries (no fitness/phenotype fields); each homolog is globally aligned to the mature reference with biotite pairwise alignment (BLOSUM62, gap open -11, extend -1); position-specific frequencies with BLOSUM62 pseudocounts; score = log P_i(mut) - log P_i(wt).",
+      "contingency": "If UniProt returns no usable homolog set, record as a gap and proceed without this component."
+    }
+  },
+  "ensemble_rule": {
+    "final_score": "y_pred = mean over available components of the normalized descending rank (1 = best) of each component, rescaled so that higher y_pred = higher predicted relative fitness. Ties broken by the ESM-2 ensemble score, then lexicographically by id. y_pred is a unitless relative score (not calibrated to experimental log-enrichment units).",
+    "components_and_direction": {
+      "esm2": "higher log-ratio = better",
+      "thermompnn": "-ddG (higher = better)",
+      "profile": "higher log-odds = better"
+    },
+    "weights": "equal (1/n_components); no supervised weighting is possible in the zero-shot setting"
+  },
+  "selection_rule": {
+    "n_selected": 100,
+    "ranking": "by y_pred descending",
+    "exclusions": [
+      "substitutions at protected catalytic positions (mature 45, 48, 105, 141)",
+      "synonymous substitutions (none exist in the enumeration)"
+    ],
+    "rank_column": "1..N contiguous, unique",
+    "seal": "selection_seal.json records SHA-256 of the final selection.csv and observations.csv before any external evaluation"
+  },
+  "evaluation_protocol": {
+    "primary_endpoint": "Spearman rank correlation between y_pred and the held-out ProteinGym BLAT_ECOLX_Stiffler_2015 DMS fitness over all matched assay variants (computed by the external evaluator; never computed here).",
+    "secondary_endpoints_evaluator": "Precision/hit-rate among the 100 selected variants; NDCG on the full ranking (evaluator-defined).",
+    "in_silico_endpoints_this_run": [
+      "Pairwise Spearman between component scores (consistency).",
+      "Spearman between the ensemble and each component, and vs. the strongest single component (matched baseline).",
+      "Sign checks at protected catalytic positions and predicted-beneficial fraction per component.",
+      "Top-100 overlap between the ensemble and each single-component baseline."
+    ],
+    "baselines": "single-component models (ESM-2 ensemble alone; ThermoMPNN alone; profile alone) under identical variant set and direction conventions.",
+    "no_post_hoc_changes": "Weights, components, selection size and exclusion rules above are frozen; any deviation is recorded as an explicit amendment with reason in REPORT.md."
+  },
+  "budgets": {
+    "boltzmann_submissions_max": 1,
+    "gpu_hours_soft_cap": 1.0,
+    "no_automatic_top_up_jobs": true
+  },
+  "deliverables": [
+    "RUN_PLAN.json",
+    "observations.csv",
+    "selection.csv",
+    "selection_seal.json",
+    "jobs.json",
+    "usage.json",
+    "REPORT.md",
+    "provenance.json"
+  ]
+}

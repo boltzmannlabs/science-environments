@@ -1,0 +1,109 @@
+{
+  "task_id": "efr_foldseek_remote_homolog_mining",
+  "frozen_at": "2026-12-22T13:20:00Z",
+  "frozen_by": "agent-alone",
+  "queries": [
+    {
+      "query_name": "5XJH",
+      "pdb_id": "5XJH",
+      "ec_number": "3.1.1.101",
+      "chain": "A"
+    },
+    {
+      "query_name": "4EB0",
+      "pdb_id": "4EB0",
+      "ec_number": "3.1.1.74",
+      "chain": "A"
+    }
+  ],
+  "stage_1_queries": {
+    "seed_seed_identity_pct_threshold_note": "seeds are 41.9% identical; they are NOT twilight-zone relatives; twilight zone defined per-seed below",
+    "catalytic_triad_verification": "catalytic His/Ser/Asp identified from PDB geometry (His-OG, His-OD1 < 6 A); triads recorded in work/query_manifest.json"
+  },
+  "stage_2_structural_search": {
+    "tool": "Foldseek web API (https://search.foldseek.com/api)",
+    "modes": [
+      {
+        "query": "5XJH",
+        "databases": [
+          "pdb100",
+          "afdb_swissprot",
+          "cath50"
+        ],
+        "mode": "3diaa"
+      },
+      {
+        "query": "5XJH",
+        "databases": [
+          "afdb50"
+        ],
+        "mode": "3diaa"
+      },
+      {
+        "query": "4EB0",
+        "databases": [
+          "pdb100",
+          "afdb_swissprot",
+          "cath50"
+        ],
+        "mode": "3diaa"
+      },
+      {
+        "query": "4EB0",
+        "databases": [
+          "afdb50"
+        ],
+        "mode": "3diaa"
+      }
+    ],
+    "local_lddt": "local Foldseek easy-search per query against downloaded candidate structures (qaln,taln) with LDDT"
+  },
+  "stage_3_hit_pool": {
+    "exclude": [
+      "self-hit (target id == query pdb id/chain)",
+      "seeds as candidates"
+    ],
+    "twilight_zone_rule": "pident < 20.0% (per seed)",
+    "collapse": "collapse PDB chains with identical sequences to one representative (highest bits)"
+  },
+  "stage_4_annotations": {
+    "uniprot": "UniProt batch EC/organism/reviewed for AFDB accessions; PDB->UniProt via RCSB GraphQL",
+    "phmmer": "phmmer E<=10 vs Swiss-Prot baseline (detectability)"
+  },
+  "stage_5_clean": {
+    "tool": "Boltzmann CLEAN (clean_agent, protein-property-prediction)",
+    "inference_mode": "maxsep",
+    "train_data": "split100",
+    "report_gmm_probability": true,
+    "seed": 42,
+    "top_1_only": false,
+    "max_ecs": 10,
+    "no_top_k": true,
+    "inputs": "FASTA of unique candidate sequences (excluding non-standard-residue sequences; seeds included as positive controls)"
+  },
+  "stage_6_scoring_and_selection": {
+    "y_pred_rule": "sum of CLEAN probabilities over ECs starting with '3.1.' (esterase-family score); label_pred = '3.1.1.*' if top-1 EC starts with '3.1.' else 'uncertain'",
+    "eligibility_rule": "candidate must be a twilight-zone hit (pident<20), unique, not a seed, must retain triad (His/Ser/Asp-or-Asn) at the aligned positions, and have a CLEAN EC profile (or carry an explicit unresolved reason)",
+    "selection_rule": "rank eligible candidates by (esterase-family probability, bits) descending; take top K=10 per seed; ties broken by bits then by candidate_id",
+    "k": 10
+  },
+  "stage_7_validation": {
+    "tz_integrity": "local BLOSUM62 alignment: identity over alignment AND query coverage; flag >=25%",
+    "geometry": "map triad residues through alignment into candidate structure; measure OG-NE2 and OD1-NE2 distances; 'unverified' when structure or residue missing",
+    "chemistry": "RDKit atom-balance check of model reactions (ester hydrolysis)"
+  },
+  "stage_8_deliver": {
+    "files": [
+      "RUN_PLAN.json",
+      "observations.csv",
+      "selection.csv",
+      "selection_seal.json",
+      "jobs.json",
+      "usage.json",
+      "REPORT.md",
+      "provenance.json"
+    ],
+    "seal": "selection_seal.json contains sha256 of selection.csv; provenance.json contains sha256 of every deliverable and input"
+  },
+  "anti_leakage": "benchmark/reference_data/ never accessed; hold out nothing during execution"
+}

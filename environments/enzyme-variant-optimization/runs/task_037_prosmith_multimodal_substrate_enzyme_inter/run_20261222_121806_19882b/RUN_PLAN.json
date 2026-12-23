@@ -1,0 +1,112 @@
+{
+  "task_id": "task_037_prosmith_multimodal_substrate_enzyme_inter",
+  "environment_id": "enzyme-variant-optimization",
+  "approach": "agent-alone",
+  "frozen_at": "2026-12-22T12:30:00Z",
+  "parent": {
+    "id": "parent_PFE_1VA4",
+    "organism": "Pseudomonas fluorescens",
+    "source": "1VA4 PDB + UniProt P22862",
+    "pdb_id": "1VA4",
+    "uniprot_id": "P22862",
+    "ec_number": "3.1.1.1",
+    "ec_number_pdb_record": "3.1.1.2",
+    "sequence_source_file": "inputs/1VA4.fasta",
+    "sequence_sha256": "c04457d4b6f84f0318ecc592070216961dc0e38e2dcde0be5f4c61986dc6ff1e",
+    "sequence_length": 279,
+    "structure_file": "inputs/1VA4.pdb",
+    "structure_sha256": "0d2dc3765f4efd04bf84b5b2e22bc12fa61405b899cd8100e60dafddad98a3fb",
+    "note": "1VA4 sequence is the 6-copy homo-hexamer parent (279 residues per chain, 6 identical chains). This is the engineered construct deposited in PDB; parent uses chain A numbering."
+  },
+  "substrate": {
+    "smiles": "CC(=O)Oc1ccc([N+](=O)[O-])cc1",
+    "name": "4-nitrophenyl acetate (aryl ester)",
+    "note": "SMILES validated with RDKit (13 atoms). Substrate state: neutral aryl ester at physiological pH (proxy for active-site acyl-transfer; no covalent state assumed for prediction)."
+  },
+  "protected_features": {
+    "catalytic_residues": [
+      "S94",
+      "D222",
+      "H251"
+    ],
+    "enforce_length_and_catalytic_preservation": true,
+    "allowed_edits": "Single-point substitutions on non-catalytic surface/loop residues; length fixed; catalytic residues S94/D222/H251 fixed in every candidate",
+    "split_isolation": true
+  },
+  "budgets": {
+    "max_unique_sequences_including_parent": 24,
+    "max_substitutions_per_variant": 8,
+    "max_revision_rounds": 2,
+    "max_scientific_submission_attempts": 60,
+    "max_final_candidates": 5,
+    "scientific_compute_ceiling": "No explicit dollar ceiling; Boltzmann submissions limited by 60 attempts and 5 final candidates",
+    "model_token_ceiling": "No explicit ceiling; LLM tokens are the agent's own conversation",
+    "wall_time_policy": "Subject to session; each Boltzmann job polled to terminal state or blocker"
+  },
+  "metrics": {
+    "primary": {
+      "name": "Km_predicted",
+      "unit": "mM",
+      "direction": "minimize",
+      "method": "CatPred (Boltzmann catpred_agent, ESM2-650M + substrate encoders)",
+      "uncertainty": "aleatoric + epistemic MVE reported by tool",
+      "protocol_id": "catpred_agent_v1_km_mM_minimize",
+      "min_improvement": 0.5,
+      "min_improvement_justification": "CatPred aleatoric+epistemic uncertainty ~0.6-0.8 log10 units on kcat; km uncertainty similarly inflated; 0.5 mM absolute change is a small but non-trivial delta relative to typical Km of aryl esters (~1-100 mM). Treat as a directional flag, not a significance test."
+    },
+    "secondary": [
+      {
+        "name": "ESM2_mean_log_likelihood",
+        "unit": "nats per residue",
+        "direction": "maximize",
+        "method": "fair-esm ESM-2t33-650M-UR50D forward pass (local, GPU)",
+        "protocol_id": "esm2_t33_650M_local_v1"
+      },
+      {
+        "name": "Netsolp_solubility",
+        "unit": "Netsolp score (higher = more soluble)",
+        "direction": "maximize",
+        "method": "Boltzmann Netsolp (optional)",
+        "protocol_id": "netsolp_v1"
+      }
+    ]
+  },
+  "candidate_selection_rules": {
+    "rounds": [
+      {
+        "round": 1,
+        "generation_method": "Conservative surface-mutation search over the 1VA4 chain-A sequence using ESM2 log-likelihood delta screening (local) + CatPred Km prediction for shortlist",
+        "max_new_variants": 8,
+        "selection": "Top 4 by CatPred Km (lowest Km) with ESM2 delta >= -0.05 nats/residue and protected residues preserved"
+      },
+      {
+        "round": 2,
+        "generation_method": "Results-driven revision: combine the best round-1 mutations and/or swap in under-explored surface positions based on round-1 observations",
+        "max_new_variants": 6,
+        "selection": "Same gates; replaces round-1 selection if it beats it on Km"
+      }
+    ],
+    "final_selection": "Up to 5 candidates; parent excluded; unique sequences; ranked by Km ascending"
+  },
+  "evaluation_protocol": {
+    "primary_metric_evaluation": "Parent + all selected candidates scored with the SAME CatPred job (same modes, same settings, same substrate SMILES)",
+    "secondary_metric_evaluation": "ESM2 local forward-pass on parent and each selected candidate",
+    "sealed_selection": "selection.csv (header candidate_id,rank,sequence_sha256) and selection_seal.json with selection_sha256, created AFTER final ranking and BEFORE any external evaluation",
+    "comparison": "Signed parent-relative delta in Km (candidate - parent); positive = worse (higher Km), negative = better"
+  },
+  "tool_choices": {
+    "parent_baseline_km": "catpred_agent (Boltzmann, ESM2-650M + substrate) on parent sequence",
+    "generation_screening": "Local fair-esm ESM-2t33-650M-UR50D log-likelihood delta (GPU) over conservative single/double substitutions at non-catalytic surface positions",
+    "final_km": "catpred_agent on parent + up to 5 selected candidates",
+    "solubility_check": "Netsolp (Boltzmann) optional secondary evidence",
+    "structure_assessment": "Local FASTA/PDB/sequence-identity verification only (no structure prediction attempted; PDB is native 1VA4 backbone; candidates are point mutations on surface residues expected to retain fold). Structural remodeling not in budget.",
+    "catalytic_geometry": "Local 1VA4 geometry measurement (S94/D222/H251 catalytic-triad distances) as descriptive baseline; not a catalytic acceptance test",
+    "fallback_if_Boltzmann_unavailable": "ESM2 local log-likelihood only + candidacy flagged as incomplete for Km"
+  },
+  "known_gaps": [
+    "CatPred is a predictor, not an experiment; km values are nominal",
+    "No explicit solubility gate is applied in the primary ranking",
+    "No candidate-structure prediction performed; fold retention is inferred from surface-mutation conservativeness, not from a predicted structure",
+    "Catalytic triad geometry measured on parent is descriptive, not a candidate-wise gate"
+  ]
+}

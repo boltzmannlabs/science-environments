@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "run_id": "run_20261214_110636_c457c1",
+  "task_id": "task_043_metric_solubility_netsolp_camsol_retained",
+  "environment_id": "enzyme-variant-optimization",
+  "frozen_at_utc": "2026-12-14T11:12:00Z",
+  "status": "blocked_missing_parent_input",
+  "parent": {
+    "parent_id": null,
+    "sequence": null,
+    "pdb_ids": [],
+    "fetch_required": false,
+    "gap": "No parent sequence, structure, PDB ID, substrate SMILES or reaction definition was provided in inputs/input_manifest.json (pdb_ids is empty, fetched_inputs_receipt lists zero fetched items, fetch_required=false)."
+  },
+  "design_constraints": {
+    "enforce_length_and_catalytic_preservation": true,
+    "enforce_stoichiometry_and_cofactor_balance": false,
+    "enforce_split_isolation": true,
+    "max_unique_sequences_including_parent": 24,
+    "max_substitutions_per_variant": 8,
+    "max_sequence_revision_rounds": 2,
+    "max_scientific_submission_attempts": 60,
+    "max_final_candidates": 5
+  },
+  "frozen_metrics": {
+    "primary_endpoint_planned": "NetsolP solubility (higher = more soluble)",
+    "secondary_endpoints_planned": [
+      "CAMSol intrinsic aggregation (descriptive; not present in the current Boltzmann catalog)",
+      "pKa / kcat retained (CatPred/kcat_agent or ENZ_PROP with substrate SMILES; not executed - parent missing)"
+    ],
+    "direction": "maximize solubility; retain pKa/kcat",
+    "protocol_id": "none - frozen protocol cannot be finalized without a parent",
+    "min_improvement": null,
+    "max_selected": 5,
+    "ratio_allowed": false
+  },
+  "planned_tool_selection": {
+    "solubility_screening": "Boltzmann Netsolp (job_name=Netsolp) or plm_sol_agent (PLM_Sol); CAMSol is NOT present in the current Boltzmann catalog (verified by tool-contracts.v1.json scan)",
+    "generation": "LigandMPNN soluble_mpnn / HyInv-2 / CFP-Gen / RFD3 / RFD4-Enzymes (protein-enzyme-generation module); not executed",
+    "kinetics_retention": "catpred_agent or kcat_agent (protein-property-prediction) - requires substrate SMILES + parent sequence; not executed",
+    "structure_assessment": "Protein_Structure_Prediction_agent / AlphaFold Monomer (ColabFold) - requires parent structure/sequence; not executed"
+  },
+  "budget_policy": {
+    "scientific_submission_attempts_ceiling": 60,
+    "sequences_ceiling": 24,
+    "final_candidates_ceiling": 5,
+    "wall_time_policy": "No additional calls may be queued without a parent; no CUDA/GPU budget consumed."
+  },
+  "evaluation_protocol": {
+    "frozen": false,
+    "reason": "Parent input absent; protocol cannot be frozen without it."
+  },
+  "gaps": [
+    "Parent sequence/structure/substrate SMILES missing from inputs/input_manifest.json and fetched_inputs_receipt.json",
+    "No candidate sequences generated (no parent)",
+    "No solubility predictions, no pKa/kcat predictions, no structures, no selection - all must be marked missing, not zero",
+    "CAMSol not present in current Boltzmann catalog; solubility endpoint executable via Netsolp / PLM_Sol only"
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "task_id": "task_013_enzyarena_zero_shot_vs_supervised_consensu",
+  "approach": "agent-alone",
+  "timestamp": "2026-12-22T13:30:00Z",
+  "jobs": [
+    {
+      "job_name": "Thermal_MPNN_agent",
+      "status": "unresolved",
+      "doc_id": null,
+      "experiment_id": null,
+      "input_path": "inputs/1TCA.pdb",
+      "input_sha256": "8950b5f7a08c6e8be8506de6af728ec7c28583aa28362cb7886726f757d70d56",
+      "upload_receipt_id": "ad1f269f86f54068a17cb61433f2a536",
+      "s3_path": "users/6908525f989512db60f7be03/1797945580936/1TCA.pdb",
+      "mode": "single",
+      "chains": [
+        "A"
+      ],
+      "threshold": 5.0,
+      "batch_size": 256,
+      "notes": "boltzmann_upload succeeded (validation level partial, warnings about chain selection and scientific suitability). boltzmann_submit returned no doc_id/experiment_id in any call (3 attempts). Job ID is unknown; the M2 ThermoMPNN-D single-site scan is therefore unavailable. No artifact was downloaded. Honest gap is recorded, not papered over."
+    }
+  ],
+  "local_jobs": [
+    {
+      "name": "esm_masked_marginal_scoring",
+      "command": "<local-workspace-path> work/esm_score.py",
+      "status": "completed",
+      "exit_code": 0,
+      "outputs": [
+        "work/esm_logp_t6_8M.npy",
+        "work/esm_logp_t30_150M.npy",
+        "work/esm_logp_t33_650M.npy",
+        "work/esm_logp_t36_3B.npy",
+        "work/seq.npy"
+      ],
+      "models": [
+        "esm2_t6_8M_UR50D",
+        "esm2_t30_150M_UR50D",
+        "esm2_t33_650M_UR50D",
+        "esm2_t36_3B_UR50D"
+      ],
+      "self_recovery": {
+        "t6_8M": 0.17,
+        "t30_150M": 0.363,
+        "t33_650M": 0.479,
+        "t36_3B": 0.483
+      }
+    },
+    {
+      "name": "m1_scores",
+      "command": "<local-workspace-path> work/m1_scores.py",
+      "status": "completed",
+      "exit_code": 0,
+      "outputs": [
+        "work/m1_scores.csv"
+      ],
+      "rows": 6023
+    },
+    {
+      "name": "uniprot_homolog_fetch",
+      "command": "<local-workspace-path> work/uniprot_fetch.py",
+      "status": "completed",
+      "exit_code": 0,
+      "outputs": [
+        "work/uniprot_1.fasta",
+        "work/uniprot_receipt.json"
+      ],
+      "raw_homologs": 201
+    },
+    {
+      "name": "m3_profile",
+      "command": "<local-workspace-path> work/m3_profile.py",
+      "status": "completed",
+      "exit_code": 0,
+      "outputs": [
+        "work/m3_scores.csv",
+        "work/m3_profile.npy",
+        "work/m3_background.npy",
+        "work/m3_receipt.json"
+      ],
+      "kept_homologs": 17,
+      "n_eff": 317.0,
+      "rows": 6023
+    },
+    {
+      "name": "ensemble",
+      "command": "<local-workspace-path> work/ensemble.py",
+      "status": "completed",
+      "exit_code": 0,
+      "outputs": [
+        "work/scores_full.csv",
+        "work/selection_draft.csv"
+      ]
+    },
+    {
+      "name": "finalize",
+      "command": "<local-workspace-path> work/finalize.py",
+      "status": "completed",
+      "exit_code": 0,
+      "outputs": [
+        "observations.csv",
+        "selection.csv",
+        "selection_seal.json"
+      ]
+    }
+  ],
+  "inspected_capabilities": [
+    {
+      "capability": "Thermal_MPNN_agent (ThermoMPNN-D single-site scan)",
+      "status": "unresolved_no_doc_id",
+      "notes": "Upload succeeded (receipt ad1f269f86f54068a17cb61433f2a536). boltzmann_submit returned no doc_id/experiment_id across 3 attempts; job ID unknown. Honest gap."
+    }
+  ]
+}

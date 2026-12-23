@@ -1,0 +1,55 @@
+{
+  "task_id": "TASK-008",
+  "environment_id": "Denovo-Enzyme-Design",
+  "frozen_at": "2026-12-18",
+  "objective": "Atom-level theozyme scaffolding on AME benchmark: generate diverse de novo enzyme scaffold designs conditioned on the 1ACB Ser-His-Asp triad motif (E57 HIS, E102 ASP, E195 SER), EC 3.4.21.1 ester-hydrolysis-like reaction, monomer assembly, no cofactors.",
+  "parent": {
+    "pdb_id": "1ACB",
+    "chain": "E",
+    "motif_residues": [
+      "E57",
+      "E102",
+      "E195"
+    ],
+    "protected_residues": [
+      "H57",
+      "D102",
+      "S195"
+    ]
+  },
+  "reaction": {
+    "substrate_smiles": "CC(=O)Oc1ccc([N+](=O)[O-])cc1",
+    "product_smiles": "CC(=O)O.O=[N+]([O-])c1ccc(O)cc1",
+    "ec": "3.4.21.1",
+    "cofactor": "none",
+    "assembly_mode": "monomer"
+  },
+  "generation": {
+    "tool": "rfd3_agent",
+    "job_name": "rfd3_agent",
+    "n_samples": 3,
+    "min_length": 100,
+    "max_length": 150,
+    "seed": null,
+    "note": "Scaffold length 100-150 around fixed motif; designs are monomer scaffolds. Seed left random (stochastic tool); seed not pinned because RFD3 reference uses random seed by default."
+  },
+  "eligibility_rules": {
+    "selection_rule": "Rank accepted designs by motif_rmsd_A (ascending); ties broken by sc_rmsd_A (ascending). No design is selected if it is quality-rejected or has no accepted designs.",
+    "motif_rmsd_A": "RMSD (A) between design motif atom coordinates and 1ACB chain E motif atom coordinates (H57, D102, S195) after Kabsch alignment on those motif atoms.",
+    "sc_rmsd_A": "RMSD (A) between design full-chain backbone C-alpha coordinates and 1ACB chain E C-alpha coordinates after Kabsch alignment on the motif C-alpha atoms.",
+    "plddt": "Mean predicted pLDDT reported in design metadata/summary if available; otherwise null (unreported).",
+    "selection_csv_columns": [
+      "candidate_id",
+      "rank",
+      "sequence"
+    ],
+    "observations_csv_columns": [
+      "candidate_id",
+      "motif_rmsd_A",
+      "sc_rmsd_A",
+      "plddt"
+    ]
+  },
+  "exclusions": "Unaccepted (quality-rejected) designs and designs lacking motif atom coordinates are excluded from selection; they appear in observations.csv with null/failure metrics if scored, or are reported as rejected.",
+  "gating_policy": "Selection requires: designs listed in selection.csv are accepted by the job manifest; no final qualification (chemistry/activity) is claimed."
+}

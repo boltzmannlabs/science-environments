@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "task_id": "cascade_kred_gdh_microreactor_ode",
+  "run_id": "run_20261218_075506_052b5e",
+  "jobs": [
+    {
+      "id": "tool_uniprot_q12068",
+      "tool": "mcp__tooluniverse__UniProt_get_entry_by_accession",
+      "args": {
+        "accession": "Q12068",
+        "compact": true
+      },
+      "status": "completed",
+      "output_hash": null
+    },
+    {
+      "id": "tool_uniprot_p10528",
+      "tool": "mcp__tooluniverse__UniProt_get_entry_by_accession",
+      "args": {
+        "accession": "P10528",
+        "compact": true
+      },
+      "status": "completed",
+      "output_hash": null
+    },
+    {
+      "id": "script_pipeline",
+      "tool": "python3 pipeline.py (scipy solve_ivp LSODA)",
+      "args": {
+        "method": "LSODA",
+        "rtol": 1e-07,
+        "atol": 1e-10
+      },
+      "status": "completed",
+      "output_hash": null
+    },
+    {
+      "id": "script_grid_search",
+      "tool": "python3 grid_search.py",
+      "args": {
+        "grid_size": 4050,
+        "feasible": 253
+      },
+      "status": "completed",
+      "output_hash": null
+    },
+    {
+      "id": "specialist_enzyme_method_dispatch",
+      "tool": "sci_specialist_run (enzyme-method)",
+      "args": {
+        "assignment_id": "6235fbf413994304b590448dcbcf3710"
+      },
+      "status": "completed_non_actionable",
+      "output_hash": "41b8f1db6f0a162f8e2d53de4dda5b1a198d9fee42a0078dbaa07e5e595583c5"
+    },
+    {
+      "id": "specialist_enzyme_evaluator_dispatch",
+      "tool": "sci_specialist_run (enzyme-evaluator)",
+      "args": {
+        "assignment_id": "6235fbf413994304b590448dcbcf3710"
+      },
+      "status": "completed_non_actionable",
+      "output_hash": "1513341fc2ab232e287106e2cf94fea6d0406ccff746a7c54a0bd5163d6d315e",
+      "note": "evaluator returned a garbled report (terminal-only); no independent review verdict produced"
+    }
+  ]
+}

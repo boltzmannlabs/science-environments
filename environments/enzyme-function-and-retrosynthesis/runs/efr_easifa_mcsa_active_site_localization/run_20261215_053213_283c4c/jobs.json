@@ -1,0 +1,53 @@
+{
+  "task_id": "efr_easifa_mcsa_active_site_localization",
+  "entries": [
+    {
+      "stage": 2,
+      "tool": "curl (RCSB PDB)",
+      "input": "https://files.rcsb.org/download/1TCA.pdb",
+      "output": "work/1TCA.pdb",
+      "exit_code": 0,
+      "notes": "Public parent structure (mature chain CALB)"
+    },
+    {
+      "stage": 3,
+      "tool": "mcp__tooluniverse__UniProt_get_entry_by_accession",
+      "input": {
+        "accession": "P41365"
+      },
+      "output": "UniProt compact entry (sequence, active sites, features)",
+      "exit_code": 0,
+      "notes": "SwissProt P41365 (Lipase B, Moesziomyces antarcticus)"
+    },
+    {
+      "stage": 3,
+      "tool": "mcp__tooluniverse__UniProtIDMap_to_pdb",
+      "input": {
+        "uniprot_ids": "P41365"
+      },
+      "output": "0 PDB entries via ID mapping service (empty result; 1TCA is the canonical public structure used instead)",
+      "exit_code": 0,
+      "notes": "Mapping service returned no hits for P41365"
+    },
+    {
+      "stage": 2,
+      "tool": "python3 work/active_site.py",
+      "input": "work/1TCA.pdb",
+      "output": "work/active_site_analysis.json",
+      "exit_code": 0,
+      "notes": "Parsed SEQRES/SITE; mapped UniProt AC to PDB numbering"
+    },
+    {
+      "stage": 4,
+      "tool": "python3 deliver.py",
+      "input": "analysis JSON",
+      "output": "observations.csv, selection.csv, selection_seal.json",
+      "exit_code": 0,
+      "notes": "Built deliverable CSVs and seal"
+    }
+  ],
+  "tool_version": {
+    "rdkit": "2026.09.3",
+    "python": "3.14.9"
+  }
+}

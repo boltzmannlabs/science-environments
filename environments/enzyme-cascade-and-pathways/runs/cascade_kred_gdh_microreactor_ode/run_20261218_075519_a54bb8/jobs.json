@@ -1,0 +1,58 @@
+{
+  "task_id": "cascade_kred_gdh_microreactor_ode",
+  "environment_id": "enzyme-cascade-and-pathways",
+  "run_id": "run_20261218_075519_a54bb8",
+  "approach": "agent-alone",
+  "boltzmann_jobs_submitted": [],
+  "note": "No Boltzmann platform jobs were submitted or required; all computations ran locally (Python 3.14/scipy/RDKit; eQuilibrator offline mini-cache in scratch/equil_venv). No external benchmark reference answers were accessed.",
+  "local_jobs": [
+    {
+      "job_id": "J1-thermo",
+      "script": "scripts/stage2_thermo.py",
+      "interpreter": "scratch/equil_venv/bin/python",
+      "status": "completed",
+      "outputs": [
+        "thermo_profile.csv"
+      ],
+      "note": "component-contribution dG'° for GDH steps; R1 UNAVAILABLE (cache miss)"
+    },
+    {
+      "job_id": "J2-model-optimize-seal",
+      "script": "scripts/stage1_4_cascade.py",
+      "interpreter": "python3 (system)",
+      "status": "completed",
+      "wall_time_s": 401.66972184181213,
+      "n_ode_simulations_approx": 11404,
+      "outputs": [
+        "stage1_stoichiometry.json",
+        "parameters.csv",
+        "sanity_grid.csv",
+        "grid_candidates.csv",
+        "slsqp_results.csv",
+        "de_result.json",
+        "pareto.csv",
+        "sensitivity.csv",
+        "fcc.json",
+        "model_summary.json",
+        "observations.csv",
+        "selection.csv",
+        "selection_seal.json",
+        "sealed_trajectory.json"
+      ]
+    },
+    {
+      "job_id": "J3-verify-provenance",
+      "script": "scripts/finalize.py",
+      "interpreter": "python3 (system)",
+      "status": "completed",
+      "outputs": [
+        "seal_verification.json",
+        "sealed_trajectory.png",
+        "sty_landscape.png",
+        "jobs.json",
+        "usage.json",
+        "provenance.json"
+      ]
+    }
+  ]
+}

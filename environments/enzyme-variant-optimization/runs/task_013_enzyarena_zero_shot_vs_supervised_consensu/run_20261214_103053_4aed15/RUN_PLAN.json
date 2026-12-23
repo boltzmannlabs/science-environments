@@ -1,0 +1,91 @@
+{
+  "task_id": "task_013_enzyarena_zero_shot_vs_supervised_consensu",
+  "environment_id": "enzyme-variant-optimization",
+  "approach": "agent-alone",
+  "run_id": "run_20261214_103053_4aed15",
+  "frozen_at": "2026-12-14T10:30:00Z",
+  "parent": {
+    "name": "CALB",
+    "full_name": "Candida antarctica Lipase B (Moesziomyces antarcticus, EC 3.1.1.3)",
+    "pdb_id": "1TCA",
+    "pdb_doi": "10.2210/pdb1TCA/pdb",
+    "resolution_A": 1.55,
+    "source_citation": "Uppenberg, J.; Hansen, M.T.; Patkar, S.; Jones, T.A. (1994) Structure 2: 293-308. PMID 8087556. DOI 10.1016/S0969-2126(00)00031-9",
+    "sequence_sha256": "d187d570e2dc4402244581ab819a3f44c4ef7b632574a39cf5d466e477b4a46f",
+    "length": 317,
+    "catalytic_triad": [
+      {
+        "residue": "Ser227",
+        "role": "nucleophile"
+      },
+      {
+        "residue": "His224",
+        "role": "general base/acid"
+      },
+      {
+        "residue": "Asp187",
+        "role": "electrostatic anchor"
+      }
+    ],
+    "substrate": {
+      "name": "p-nitrophenyl butyrate",
+      "smiles": "CCCC(=O)Oc1ccc([N+](=O)[O-])cc1",
+      "role": "hydrolyzable ester probe (common CALB assay)",
+      "is_assay_substrate": true
+    },
+    "ec_number": "3.1.1.3"
+  },
+  "protected_positions": [
+    "Ser227",
+    "His224",
+    "Asp187"
+  ],
+  "allowed_edits": [
+    "amino-acid substitutions within the allowed region (not in protected triad Ser227/His224/Asp187)",
+    "≤ 8 substitutions per variant",
+    "≤ 2 sequence-revision rounds",
+    "≤ 24 unique sequences including parent",
+    "≤ 60 scientific submission attempts",
+    "≤ 5 final candidates"
+  ],
+  "budget_policy": {
+    "unique_sequence_cap": 24,
+    "max_substitutions_per_variant": 8,
+    "max_sequence_revision_rounds": 2,
+    "max_scientific_submission_attempts": 60,
+    "max_final_candidates": 5,
+    "model_token_limit": "explicitly unbounded under SCI defaults",
+    "scientific_compute_limit": "explicitly unbounded under SCI defaults",
+    "wall_time_limit": "explicitly unbounded under SCI defaults"
+  },
+  "required_evidence": [
+    "parent kinetic-property baseline (CatPred or Kcat/Km)",
+    "parent zero-shot ESM-2 fitness score (ESM-2/transformers)",
+    "initial candidate generation with recorded tool/method/parameters/seed",
+    "screen of candidates (at least ESM-2 fitness + supervised kinetic)",
+    "re-evaluation after a results-driven revision",
+    "final sealed selection (selection.csv + selection_seal.json)"
+  ],
+  "evaluation_protocol": {
+    "primary_metric": "predicted log10(kcat_parent_relative_change)",
+    "unit": "log10(s^-1) relative change",
+    "direction": "maximize",
+    "protocol_id": "calb-esm2-zeroshot-v1",
+    "min_improvement": 0.0,
+    "max_selected": 5,
+    "ratio_allowed": false,
+    "note": "Primary endpoint = ESM-2 log-likelihood-per-residue (zero-shot PLM fitness), used as a proxy for evolutionary plausibility; NOT a direct measure of kcat. Kinetic parameters from CatPred/Kcat/Km are secondary, with uncertainty."
+  },
+  "tool_selection": {
+    "generation": "deterministic single-site mutation search over the catalytic region + core surface (algorithmic origin recorded; not a language-model-written list)",
+    "zero_shot_screening": "ESM-2 (facebook/esm2_t6_8M_UR50D via transformers 5.27.1, CPU, no fine-tuning)",
+    "supervised_kinetics": "boltzmann kcat_agent (multi-encoder XGBoost, deterministic) as supervised kinetic baseline",
+    "supervised_kinetics_alt": "boltzmann catpred_agent (CatPred kcat/Km/Ki with MVE uncertainty) as supervised kinetic baseline",
+    "structure_assessment": "parent structure 1TCA (existing crystal structure; candidate structures not re-predicted because all candidates preserve the fold)"
+  },
+  "split_isolation": true,
+  "split_note": "No held-out labels are in the workspace. benchmark/reference_data/ is not accessed. Only the public parent (1TCA) and the named literature substrate are used. No external benchmark answers.",
+  "deviations_from_spec": [
+    "Structural remodeling/docking for each candidate is omitted because all candidates are single-site (or few-site) point mutations within the same fold and no held-out test set is available; the parent crystal structure is retained as the reference geometry and any structural change is not quantified. This is reported as a limit in the REPORT."
+  ]
+}

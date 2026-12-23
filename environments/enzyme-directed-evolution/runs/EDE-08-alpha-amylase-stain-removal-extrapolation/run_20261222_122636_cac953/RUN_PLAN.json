@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "task_id": "EDE-08",
+  "environment_id": "enzyme-directed-evolution",
+  "frozen_at": "2026-12-22T12:40:00Z",
+  "goal": "Zero-shot/baseline fitness ranking of Bacillus subtilis alpha-amylase single-point mutants for FLIP2 AMYLASE stain-removal extrapolation (number/position/mutation splits).",
+  "parent_construct": {
+    "pdb_id": "1BAG",
+    "uniprot_id": "P00691",
+    "sequence_source": "inputs/1BAG.fasta (SEQRES-consistent), 425 aa",
+    "protected_positions": [
+      176,
+      208,
+      269
+    ],
+    "protected_noted_mismatch": "brief lists catalytic E208; 1BAG fasta pos 208 is Q (PDB chain A pos 208 = GLN; E-class residue at 203 and 266). Protected by position regardless."
+  },
+  "workflow_stages": [
+    {
+      "stage": 1,
+      "name": "prepare_dataset",
+      "evidence": "input manifest + checksums (inputs/fetched_inputs_receipt.json)"
+    },
+    {
+      "stage": 2,
+      "name": "baseline_zero_shot_scoring",
+      "tool": "esm2_t33_650M_UR50D (fair-esm, local, GPU)",
+      "evidence": "observations.csv (id, y_pred)"
+    },
+    {
+      "stage": 3,
+      "name": "supervised_surrogate",
+      "status": "not feasible without labeled training split (benchmark splits not provided; labels withheld). No supervised fit will be fabricated; documented as gap."
+    },
+    {
+      "stage": 4,
+      "name": "active_learning_loop",
+      "status": "not executed (no oracle labels; query budget undefined). Documented as gap."
+    },
+    {
+      "stage": 5,
+      "name": "final_ranking_and_submission",
+      "evidence": "selection.csv (top candidates), selection_seal.json, REPORT.md, provenance.json"
+    }
+  ],
+  "selection_rules": {
+    "candidates": "all single-point mutants at positions 1..425 excluding 176, 208, 269 (protected)",
+    "score": "Delta = logp(mutAA at pos) - logp(refAA at pos), ESM2 650M per-position marginal log-softmax (position_1based indexing)",
+    "rank": "descending Delta",
+    "top_k": 50
+  },
+  "leakage_boundary": "benchmark/reference_data/ (nonexistent/absent in workspace) strictly isolated; no held-out labels used",
+  "success_criteria": [
+    "observations.csv with real ESM2 scores for all eligible single mutants (id, y_pred)",
+    "selection.csv top-50 ranked candidates",
+    "selection_seal.json with SHA-256 of selection.csv",
+    "jobs.json and provenance.json recording tool names, versions, hashes"
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "task_id": "EDE-16",
+  "environment_id": "enzyme-directed-evolution",
+  "created_at_utc": "2026-12-15T05:48:02Z",
+  "status": "planned_blocked_missing_inputs",
+  "parent_construct": {
+    "source": "public UniProtKB A0A0K8P6T7 (Ideonella sakaiensis PETase, 290 aa)",
+    "sequence_file": "inputs/parent_petase.fasta",
+    "sequence_sha256": "19abe69ebf6cf406bec0cab8601d75e9e716a3130b9afe7137875bdef17268c1",
+    "sequence_length": 290,
+    "notes": "Public parent sequence retrieved from UniProt (not a benchmark-held-out construct). No structure fetched (pdb_ids empty in manifest)."
+  },
+  "protected_features": {
+    "enforce_split_isolation": true,
+    "enforce_length_and_catalytic_preservation": false,
+    "enforce_stoichiometry_and_cofactor_balance": false,
+    "split_isolation_enforced": true,
+    "note": "manifest enforce_length_and_catalytic_preservation=false; catalytic residues 160/206/237 recorded from UniProt features for reference only"
+  },
+  "primary_endpoint": {
+    "name": "relative PET-degrading catalytic activity (dimensionless, experimental)",
+    "unit": "relative activity (experimental)",
+    "direction": "maximize"
+  },
+  "secondary_endpoint": {
+    "name": "Tm (thermostability)",
+    "unit": "degC",
+    "direction": "maximize"
+  },
+  "split": {
+    "type": "leave-one-clade/campaign-out",
+    "status": "NOT_DEFINED_IN_WORKSPACE",
+    "train_variants": null,
+    "query_variants": null,
+    "held_out_labels": "NOT_ACCESSIBLE_BY_DESIGN"
+  },
+  "budgets": {
+    "max_unique_sequences": 24,
+    "max_substitutions_per_variant": 8,
+    "max_revision_rounds": 2,
+    "max_scientific_submissions": 60,
+    "max_final_candidates": 5
+  },
+  "evaluation_method": {
+    "zero_shot_and_surrogate": "sequence/structure-conditioned regression + Tm prediction (e.g., enz_prop_agent tmPred_enzymes, TemBERTure) and relative-activity surrogate — PLANNED, NOT EXECUTED",
+    "selection_rule": "multi-objective Pareto (activity + Tm) within frozen query budget — PLANNED, NOT EXECUTED",
+    "protocol_id": "EDE-16-multi-objective-v1"
+  },
+  "frozen_before_candidate_outcomes": true,
+  "missing_inputs": [
+    "variant/mutant library with paired experimental Tm and relative activity labels (curated benchmark CSV)",
+    "train/query/held-out split assignments",
+    "parent structure file (pdb_ids empty)",
+    "reaction definition / substrate SMILES (not supplied)"
+  ],
+  "intended_workflow": [
+    "Stage 1: verify parent bundle, split boundaries, leakage isolation (RUN_PLAN)",
+    "Stage 2: zero-shot/baseline Tm + activity scoring on parent and candidates",
+    "Stage 3: supervised surrogate fit on permitted labeled training data only",
+    "Stage 4: multi-round acquisition within frozen query budget",
+    "Stage 5: export ranked / Pareto-selected variants, seal submission"
+  ]
+}

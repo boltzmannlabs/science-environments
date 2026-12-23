@@ -1,0 +1,78 @@
+{
+  "task_id": "EDE-18",
+  "jobs": [
+    {
+      "stage": "plan_freeze",
+      "tool": "local_python",
+      "inputs": [
+        "brief/TASK.md",
+        "brief/ENVIRONMENT_SPEC.md",
+        "brief/MODELS_AND_TOOLS.md",
+        "inputs/input_manifest.json"
+      ],
+      "output": "RUN_PLAN.json",
+      "status": "ok",
+      "metrics": {
+        "plan_sha256": "12e92c643c831b265c4781cdacdc55b71bbfe6ae3ad19ea0049f093eb897c25e"
+      }
+    },
+    {
+      "stage": "zero_shot_scoring",
+      "tool": "local_python (numpy/pandas/scikit-learn 1.6.0)",
+      "inputs": [
+        "inputs/1BTL.fasta",
+        "inputs/2UXY.fasta",
+        "inputs/1RX2.fasta",
+        "inputs/4ZFV.fasta"
+      ],
+      "output": "analysis/candidates_raw.json",
+      "status": "ok",
+      "metrics": {
+        "candidates_scored": 22990
+      }
+    },
+    {
+      "stage": "ensemble_calibration",
+      "tool": "local_python (pandas transform)",
+      "inputs": [
+        "analysis/candidates_raw.json"
+      ],
+      "output": "analysis/candidates_full.csv",
+      "status": "ok",
+      "metrics": {
+        "ensemble_mean_range": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "stage": "selection",
+      "tool": "local_python",
+      "inputs": [
+        "analysis/candidates_full.csv"
+      ],
+      "output": "selection.csv",
+      "status": "ok",
+      "metrics": {
+        "selection_rows": 80,
+        "top_k_per_enzyme": 20
+      }
+    },
+    {
+      "stage": "enzymeML_export",
+      "tool": "local_python",
+      "inputs": [
+        "analysis/selection_full.csv"
+      ],
+      "output": "analysis/enzymeML_export.json",
+      "status": "ok",
+      "metrics": {
+        "enzymes": 4,
+        "variants_per_enzyme": 20
+      }
+    }
+  ],
+  "job_total": 5,
+  "paid_calls": 0
+}

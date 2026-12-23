@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "plan_version": "1.0",
+  "task_id": "task_041_csr_salad_nad_p_h_cofactor_specificity_rev",
+  "environment_id": "enzyme-variant-optimization",
+  "run_id": "run_20261214_130245_6b6f14",
+  "approach": "agent-alone",
+  "profile": "enzyme-wave1-alone",
+  "frozen": false,
+  "status": "blocked_missing_parent_construct",
+  "frozen_at_utc": "2026-12-14T13:07:01Z",
+  "task_objective": "NAD(P)H cofactor specificity reversal for a Rossmann-fold oxidoreductase (e.g., ketoreductase / alcohol dehydrogenase / xylose reductase) bound to NADP(H) or NAD(H). Complexity tier M.",
+  "parent": null,
+  "parent_preparation": {
+    "verified_construct": null,
+    "reason": "No parent construct exists anywhere in the run inputs. input_manifest.json declares pdb_ids=[], fetch_required=false; inputs/fetched_inputs_receipt.json declares fetched=[]. No FASTA sequence, no structure file, no substrate/cofactor SMILES, no protected-residue list, no allowed-edit regions, and no split definition were provided.",
+    "spec_rule": "ENVIRONMENT_SPEC.md: 'An accession alone is not a verified construct.' The enzyme-variant-optimization skill mandates the blocked path for exactly this manifest signature (pdb_ids=[], fetched=[], no sequence/SMILES) and forbids inventing a toy parent, substrate, or candidate."
+  },
+  "input_bundle": {
+    "files": [
+      {
+        "path": "START_SCI_TASK.txt",
+        "sha256": "4e7a07b11552b60ee82d4cec4f628e81871e9ed5fb4a1ae0b6d731eb41e29445",
+        "role": "run instruction"
+      },
+      {
+        "path": "launch_settings.json",
+        "sha256": "6b2ca3800c02e32fc0a43d73b02d416b2706fca888ad3212b8eb710e6fe1acb2",
+        "role": "frozen launch settings (approach, profile, budgets, brief hash)"
+      },
+      {
+        "path": "brief/TASK.md",
+        "sha256": "edb61dbe1856421197787d9951912777f2d346dd82c74ff8c6aab12a2f58826b",
+        "role": "task definition"
+      },
+      {
+        "path": "brief/ENVIRONMENT_SPEC.md",
+        "sha256": "fa98bff05bd02fb5b083c0db6526247b2fad41de7dab76bc78d4efb127ee37ae",
+        "role": "environment specification"
+      },
+      {
+        "path": "brief/MODELS_AND_TOOLS.md",
+        "sha256": "d64956d91960d8d0845b115c9a8a14a3680e4a26aeb912f1e0551cb868d059fa",
+        "role": "capability-role description"
+      },
+      {
+        "path": "inputs/input_manifest.json",
+        "sha256": "08c8bad2c642c584492502035082cc0be5ec5161d282301921bea1a745dc591a",
+        "role": "task input manifest"
+      },
+      {
+        "path": "inputs/fetched_inputs_receipt.json",
+        "sha256": "50a354661a5d06e1609e53aef20d8c7ff7ff647f61cca20f67e6f563f43d48f7",
+        "role": "receipt of fetched inputs (empty)"
+      }
+    ],
+    "integrity_check": "launch_settings.json brief_sha256 (edb61dbe1856421197787d9951912777f2d346dd82c74ff8c6aab12a2f58826b) equals the computed SHA-256 of brief/TASK.md; the brief was not modified after launch."
+  },
+  "missing_inputs": [
+    "Parent enzyme identity: verified construct with exact sequence (FASTA), source organism, and construct boundaries (tag, truncations, mutations relative to wild type).",
+    "Parent structure: PDB ID or coordinate file including the bound cofactor state (NADP(H) vs NAD(H)), chain and component mapping.",
+    "Substrate and cofactor chemical identity: SMILES with correct oxidation/protonation states (NADP+ vs NADPH; NAD+ vs NADH; the oxidoreductase substrate and product).",
+    "Reaction definition: substrate-to-product transformation and hydride stoichiometry relevant to the specificity reversal.",
+    "Protected functional features: catalytic residues, cofactor-binding residues, and length-preservation constraints (manifest: enforce_length_and_catalytic_preservation=true).",
+    "Allowed edit regions and the scope of the per-variant substitution budget.",
+    "Train/test split boundaries required by manifest split_isolation=true."
+  ],
+  "frozen_design_constraints": {
+    "budgets": {
+      "max_unique_sequences_including_parent": 24,
+      "max_substitutions_per_variant": 8,
+      "max_sequence_revision_rounds": 2,
+      "max_scientific_submission_attempts": 60,
+      "max_final_candidates": 5,
+      "min_results_driven_revisions": 1
+    },
+    "protected_features_from_manifest": {
+      "enforce_length_and_catalytic_preservation": true,
+      "enforce_stoichiometry_and_cofactor_balance": false,
+      "enforce_split_isolation": true
+    },
+    "note": "These are the frozen policy ceilings from ENVIRONMENT_SPEC.md / launch_settings.json. None were exercised: zero scientific submissions were made because no parent construct exists."
+  },
+  "planned_primary_metric": {
+    "metric": null,
+    "unit": null,
+    "direction": null,
+    "protocol_id": null,
+    "min_improvement": null,
+    "max_selected": 5,
+    "ratio_allowed": null,
+    "rationale": "The cofactor-specificity endpoint (e.g., ratio (kcat/Km)_NADPH / (kcat/Km)_NADH, or a cofactor-binding ddG difference between NAD and NADP states) cannot be finalized without the parent's native preference, the reaction definition, and the split boundaries. It is left unresolved rather than guessed; direction (minimize vs maximize) depends on whether the parent is NADPH- or NADH-preferring, which is unknown."
+  },
+  "planned_methods_by_stage": {
+    "note": "Capabilities inspected in the canonical Boltzmann catalogue (references/tool-contracts.v1.json, 137 tools) and the ToolUniverse deferred catalogue (72 tools) and local Python environment. All entries below are status=not_submitted; this is a plan of record for a future run with a verified parent, not a claim of execution.",
+    "stages": [
+      {
+        "stage": "prepare",
+        "planned": "Verify parent construct, residue/atom mapping, chemical states (NADP+/NADPH, NAD+/NADH), protected positions, allowed edits.",
+        "status": "blocked_no_parent"
+      },
+      {
+        "stage": "parent_baseline",
+        "planned": "Measure parent cofactor-preference endpoint with declared methods (catpred_agent / kcat_agent for kcat/Km per cofactor; enz_prop_agent substrate_pred where applicable), plus Tm/solubility safeguards.",
+        "candidate_tools": [
+          "catpred_agent",
+          "kcat_agent",
+          "enz_prop_agent",
+          "Thermal_MPNN_agent",
+          "Netsolp"
+        ],
+        "status": "not_submitted"
+      },
+      {
+        "stage": "generate",
+        "planned": "Cofactor-aware constrained design around the dinucleotide-binding motif (e.g., Enzyme RFD3 or LigandMPNN with NADP/NAD ligand conditioning; CFP-Gen / HyInv-2 / RFD4-Enzymes / ActSeek as alternates), budget <=8 substitutions, <=24 unique sequences.",
+        "candidate_tools": [
+          "rfd3_agent",
+          "ligand_mpnn_agent",
+          "cfpgen_agent",
+          "hyinv_agent",
+          "rfd4_enzymes_agent",
+          "Genzyme_Generation",
+          "actseek_agent"
+        ],
+        "status": "not_submitted"
+      },
+      {
+        "stage": "screen",
+        "planned": "Per-candidate cofactor-preference and stability/solubility observations with native output references.",
+        "candidate_tools": [
+          "catpred_agent",
+          "kcat_agent",
+          "enz_prop_agent",
+          "plm_sol_agent",
+          "Netsolp",
+          "stability-binding-ddg_agent"
+        ],
+        "status": "not_submitted"
+      },
+      {
+        "stage": "structure_and_function",
+        "planned": "Candidate-specific structures with bound cofactor; clash/backbone/ligand assessment and catalytic geometry at the Rossmann site.",
+        "candidate_tools": [
+          "Boltz2",
+          "Protein_Structure_Prediction_agent",
+          "protenix_v1_agent",
+          "mol_probity_agent",
+          "Catalytic_Geometry",
+          "plip_agent",
+          "placer_agent"
+        ],
+        "status": "not_submitted"
+      },
+      {
+        "stage": "optimize_and_reevaluate",
+        "planned": "At least one results-driven revision round tied to observed weaknesses, then comparable parent/candidate re-evaluation.",
+        "status": "not_submitted"
+      },
+      {
+        "stage": "compare_and_seal",
+        "planned": "Seal selection.csv (header candidate_id,rank,sequence_sha256 per spec; union header used here, see decisions.md) with selection_seal.json before any evaluator feedback.",
+        "status": "executed_for_empty_selection_only"
+      }
+    ],
+    "cofactor_specificity_note": "No dedicated NAD(P) cofactor-specificity predictor exists in the inspected catalogue. The nearest executable chain is cofactor-aware generation (Enzyme RFD3 / LigandMPNN with NADP or NAD ligand inputs) plus binding/property screening; all of it requires the missing parent construct."
+  },
+  "evaluation_protocol": {
+    "status": "not_executed",
+    "planned": "Parent and candidates measured under one frozen method version, settings, units and chemical state; selection sealed before evaluator feedback; evaluate_results.py comparison only after a non-empty eligible selection exists.",
+    "executed_scope": "Only the empty-selection seal protocol was exercised: selection.csv is header-only and selection_seal.json hashes the actual file with status=empty_no_eligible_selection."
+  },
+  "gaps": [
+    "All scientific stages (prepare, parent baseline, generate, screen, structure and function, optimize, re-evaluate, compare) are unexecuted: no parent construct was provided.",
+    "Primary metric, unit, direction and protocol_id remain unresolved.",
+    "No candidate sequences, structures, or observations exist; observations.csv carries a single PARENT row with status NOT_MEASURED and blank value (missing evidence is never recorded as zero).",
+    "The identity of the 'Salad' system referenced in the task ID was deliberately not looked up: searching the target study risks exposure to held-out winning mutations and outcome tables, which this task forbids; and an accession alone would not be a verified construct."
+  ],
+  "deviations": [],
+  "operator_contact": {
+    "clarify_asked": "2026-12-14T~13:05Z (one question: supply parent construct vs write honest INCOMPLETE deliverables)",
+    "clarify_outcome": "timed_out after 120s; YOLO policy applied the contract-supported recommended default 'Write honest INCOMPLETE deliverables (no parent construct available)'. This was a policy decision, not a user answer.",
+    "see": "decisions.md"
+  },
+  "honesty_statement": "No metric, sequence, job ID, or benchmark value was fabricated. No file under benchmark/ or any held-out reference was read. All usage fields that could not be measured are null, not zero."
+}

@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "task_id": "efr_foldseek_remote_homolog_mining",
+  "environment_id": "enzyme-function-and-retrosynthesis",
+  "run_id": "run_20261222_122658_8dee55",
+  "approach": "agent-alone",
+  "frozen_utc": "2026-12-22T12:41:35Z",
+  "hypothesis": "Structure-first mining (Foldseek 3Di+AA) of public structure databases seeded from IsPETase (5XJH, EC 3.1.1.101) and LCC cutinase (4EB0, EC 3.1.1.74) recovers functional PET-hydrolase/esterase (EC 3.1.1.*) remote homologs in the sequence twilight zone (<20% identity) that sequence-only search (phmmer vs Swiss-Prot) misses; candidates with a mapped complete Ser-His-acid triad, confident structure (LDDT) and CLEAN-predicted 3.1.* esterase-family activity are the selection set.",
+  "queries": {
+    "5XJH": {
+      "description": "IsPETase catalytic-domain construct (His-tag), chain A, PDB residues 30-292",
+      "catalytic_triad_pdb_numbering": {
+        "ser": 160,
+        "his": 237,
+        "asp": 206
+      },
+      "catalytic_triad_uniprot_numbering": {
+        "uniprot": "A0A0K8P6T7",
+        "ser": 160,
+        "his": 237,
+        "asp": 206
+      },
+      "triad_verified": "geometric OG-NE2/ND1-OD distances from inputs/5XJH.pdb; PDB numbering == UniProt A0A0K8P6T7 numbering (261/263 aligned residues)"
+    },
+    "4EB0": {
+      "description": "LCC leaf-branch compost cutinase, chain A, PDB residues 36-293",
+      "catalytic_triad_pdb_numbering": {
+        "ser": 165,
+        "his": 242,
+        "asp": 210
+      },
+      "catalytic_triad_uniprot_numbering": {
+        "uniprot": "G9BY57",
+        "ser": 165,
+        "his": 242,
+        "asp": 210
+      },
+      "triad_verified": "geometric OG-NE2/ND1-OD distances from inputs/4EB0.pdb; PDB numbering == UniProt G9BY57 numbering (258/258 aligned residues, 100% identity)"
+    }
+  },
+  "seed_seed_identity": {
+    "pct": 49.6,
+    "note": "seeds are close relatives (~50% id), NOT twilight-zone of each other; each seed mines its own remote homologs"
+  },
+  "search": {
+    "tool": "Foldseek web API (https://search.foldseek.com/api), mode=3diaa, server defaults: E<=10, TM-score>=0.3, prefilter-mode 1",
+    "tickets": [
+      {
+        "query": "5xjh_query.pdb",
+        "databases": [
+          "pdb100",
+          "afdb_swissprot",
+          "cath50"
+        ]
+      },
+      {
+        "query": "4eb0_query.pdb",
+        "databases": [
+          "pdb100",
+          "afdb_swissprot",
+          "cath50"
+        ]
+      },
+      {
+        "query": "5xjh_query.pdb",
+        "databases": [
+          "afdb50"
+        ]
+      },
+      {
+        "query": "4eb0_query.pdb",
+        "databases": [
+          "afdb50"
+        ]
+      }
+    ],
+    "hit_pool_rule": "keep every reported hit with E-value <= 1e-3 (server reports up to E<=10; pool is the stricter slice)",
+    "self_exclusion": "hits whose target is the query seed itself (same PDB id+chain, same UniProt accession, same AFDB accession) are dropped",
+    "local_baseline": "phmmer vs UniProt Swiss-Prot, E<=10, --tblout/--domtblout (sequence-search detectability baseline)",
+    "lddt": "computed locally with foldseek easy-search (s 9.5, format-output incl. lddt,qaln,taln) against downloaded candidate structures (RCSB chains for pdb:/cath:, AFDB models v6 for afdb:/uniprot:); no LDDT from the web API"
+  },
+  "twilight_zone": {
+    "definition": "candidate is twilight-zone for a seed if Foldseek alignment pident < 20.0% AND query coverage qcov >= 0.5",
+    "consistency_check": "recompute full-length seed-vs-candidate alignment with BioPython PairwiseAligner BLOSUM62; if identity >= 25% the candidate is flagged inconsistent and excluded from the TZ pool (recorded in observations/REPORT)",
+    "coverage_note": "qcov from the web alignment; low-coverage partial matches (<0.5) are recorded in hits_all.csv but not TZ-eligible"
+  },
+  "unique_candidates": {
+    "ids": "pdb:<ID>_<chain> | uniprot:<ACC> | afdb:<ACC> | cath:<domain>",
+    "collapse": "chains/entities with identical candidate sequences collapse to one representative: highest Foldseek bits, tie-break highest LDDT",
+    "excluded_from_clean": "sequences containing non-standard residues (X,B,Z,J,O,U) are excluded from CLEAN and recorded as unresolved"
+  },
+  "annotation": {
+    "uniprot": "batch REST GET accession:A OR ... fields=accession,protein_name,ec,organism_name,reviewed (~40/request)",
+    "pdb_to_uniprot": "RCSB GraphQL entry.polymer_entities (database_accession, asym_ids/auth_asym_ids)",
+    "clean": "Boltzmann clean_agent (protein-property-prediction): inference_mode=maxsep, train_data=split100, report_gmm_probability=true, top_1_only=false, no top_k; seeds included as positive controls; esterase-family score = sum of probabilities of predicted ECs starting with '3.1.'"
+  },
+  "scoring": {
+    "y_pred": "CLEAN esterase-family score: sum of pred probabilities over predicted ECs whose prefix is '3.1.' (0.0 if no 3.1.* EC predicted; empty if CLEAN unresolved)",
+    "label_rule": "label_pred = 'pet_hydrolase_esterase_3.1.1' iff CLEAN top-1 EC matches 3.1.1.* AND complete triad mapped AND LDDT >= 0.60; else 'other' (or 'unresolved' if required evidence missing)",
+    "eligibility_for_selection": "all of: (1) in twilight-zone pool for at least one seed; (2) complete catalytic triad Ser+His+acid mapped through the Foldseek alignment with OG-NE2/ND1-acid-O geometry consistent (<3.6 A in candidate's own structure when structure available, else 'unverified'); (3) local LDDT >= 0.60; (4) y_pred > 0 (CLEAN predicts at least one 3.1.* EC)",
+    "ranking": "eligible candidates ranked by y_pred DESC, then LDDT DESC, then Foldseek bits DESC; ties broken by candidate_id ASC",
+    "k": 10,
+    "sensitivity_note": "post-hoc LDDT sensitivity table at 0.50/0.55/0.60/0.65/0.70 reported in REPORT.md but NOT used for selection"
+  },
+  "chemistry_validation": "RDKit atom-balanced model reactions for annotation consistency: (a) PET model: bis(2-hydroxyethyl) terephthalate repeat-unit ester + H2O -> mono(2-hydroxyethyl) terephthalate + ethylene glycol; (b) generic esterase: carboxylic ester + H2O -> carboxylic acid + alcohol. Stoichiometry/atom balance checked per reaction; no candidate-specific reaction labels are fabricated.",
+  "split_isolation": "only public parent structures (5XJH, 4EB0), public UniProt entries (A0A0K8P6T7, G9BY57) and public database hits are used; benchmark/reference_data/ is never read; no held-out labels, reference winners or test labels are accessed",
+  "deliverables": [
+    "RUN_PLAN.json",
+    "observations.csv",
+    "selection.csv",
+    "selection_seal.json",
+    "jobs.json",
+    "usage.json",
+    "REPORT.md",
+    "provenance.json"
+  ],
+  "observation_schema": {
+    "columns": [
+      "id",
+      "y_pred",
+      "label_pred"
+    ],
+    "rows": "one per unique twilight-zone candidate; seed positive controls are reported in REPORT.md/jobs.json but NOT included as observation rows"
+  },
+  "selection_schema": {
+    "columns": [
+      "candidate_id",
+      "rank"
+    ],
+    "extra_metrics_allowed": true
+  }
+}

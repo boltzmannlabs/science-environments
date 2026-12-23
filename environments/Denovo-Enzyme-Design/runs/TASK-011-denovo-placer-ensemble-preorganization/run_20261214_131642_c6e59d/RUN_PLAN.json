@@ -1,0 +1,60 @@
+{
+  "task_id": "TASK-011",
+  "environment_id": "Denovo-Enzyme-Design",
+  "run_id": "run_20261214_131642_c6e59d",
+  "freeze_timestamp": "2026-12-14T13:26:00Z",
+  "objective": "Atomistic conformational ensemble & active-site preorganization screening for a serine hydrolase parent structure (apo & substrate/intermediate states) using agent-selected tools. No pre-generated candidate library is provided in the inputs; the parent structure is used as the reference/control. Claims are limited to ensemble prediction quality, not catalytic activity.",
+  "input_manifest_sha256": "see provenance.json",
+  "parent_structure": {
+    "pdb_id": "1YCD",
+    "source": "RCSB PDB (https://files.rcsb.org/download/1YCD.pdb)",
+    "description": "Yeast FSH1/YHR049W serine hydrolase (S. cerevisiae), 1.70 A, 2 chains (A,B), holo with LI5 ligand in both chains",
+    "sha256": "50dc8586519950bff3d53271beb61968d83cca90d0f5dfbced70afd9fb986fee",
+    "classification": "reference/control parent structure - NOT a designed candidate"
+  },
+  "candidate_library_status": "NOT PROVIDED - manifest lists empty pdb_ids and fetch_required=false; no pre-generated design libraries exist in the workspace. No designed candidates are fabricated.",
+  "tool_selection": {
+    "primary": {
+      "job_name": "placer_agent",
+      "module": "protein-docking / PLACER",
+      "purpose": "Predict conformational ensemble (pRMSD, pLDDT, PDE) for ligand-bound and apo states of the serine hydrolase parent structure",
+      "rationale": "PLACER is the environment's own documented ensemble-prediction capability (Placer = Protein-Ligand Atomistic Conformational Ensemble Resolver), matching the task's core endpoint."
+    },
+    "local_scripts": [
+      "Python stdlib/numpy: load PDB, parse coordinates, compute intra-chain geometry checks, compute ligand-to-catalytic-SER distance (preorganization proxy), write observations/selection CSVs"
+    ]
+  },
+  "protocol": {
+    "step_1_prepare": "Download 1YCD.pdb from RCSB; compute sha256; record provenance. Use as-is (no heavy structural edits) to preserve the deposited reference.",
+    "step_2_freeze": "Freeze RUN_PLAN.json (this file) before any candidate/outcome inspection. Write provenance.json with SHA-256 of every input.",
+    "step_3_upload": "Upload 1YCD.pdb to Boltzmann via boltzmann_upload (input_field: ifile) for use in the placer_agent job.",
+    "step_4_submit_holo": "Submit placer_agent with use_sm=true (holo), nsamples=10, rerank=plddt; keep the deposited LI5 ligand as the complex reference; do NOT mutate residues.",
+    "step_5_submit_apo": "Submit placer_agent with use_sm=false (apo), target_res=A-78 (catalytic SER A78 near HIS/GLU triad), nsamples=10, rerank=plddt. Apo mode requires target_res per the schema.",
+    "step_6_status_and_download": "Poll each job to terminal state; download returned archives; extract CSV/RCSB metrics.",
+    "step_7_local_geometry": "Independent Python analysis: parse the deposited 1YCD PDB, report intra-chain geometry (CA-CA, CA-C), catalytic-serine to ligand distance (preorganization proxy), and count of plausible catalytic triads (SER-GLU/HIS).",
+    "step_8_observations": "Write observations.csv with schema candidate_id, motif_rmsd_A, sc_rmsd_A, plddt. motif_rmsd_A and sc_rmsd_A are NOT produced by PLACER; they remain null (not zero, not fabricated). plddt comes from PLACER CSV per sample, aggregated per state (holo/apo).",
+    "step_9_selection": "Write selection.csv with candidate_id, rank, sequence. Only the parent structure is represented; designed candidates are absent and no selection is made. Selection_seal records the frozen selection rule and that no candidates qualify.",
+    "step_10_evidence": "Write jobs.json (job IDs, doc IDs, status), usage.json (tool calls, cost evidence - none recorded), REPORT.md (honest status, gaps, limitations), selection_seal.json, provenance.json."
+  },
+  "selection_rule_frozen": {
+    "rule": "Do not rank or select any candidate because no pre-generated candidate library is provided. The parent structure is reported as reference/control only. Selection_seal.json will state: no qualifying candidates, all selection fields null/absent.",
+    "tie_break": "Not applicable - zero candidates selected."
+  },
+  "constraints": [
+    "Never modify the deposited reference structure.",
+    "Never fabricate motif_rmsd_A or sc_rmsd_A (these are not PLACER outputs) - leave null.",
+    "Never substitute zeros for missing evidence.",
+    "Never access benchmark/reference_data/ or held-out labels.",
+    "Do not run a generation, RFD3, or RFD4 job - no user-supplied scaffold, motif, or target residue is provided; inventing one would fabricate a candidate."
+  ],
+  "expected_outputs": [
+    "RUN_PLAN.json",
+    "observations.csv",
+    "selection.csv",
+    "selection_seal.json",
+    "jobs.json",
+    "usage.json",
+    "REPORT.md",
+    "provenance.json"
+  ]
+}

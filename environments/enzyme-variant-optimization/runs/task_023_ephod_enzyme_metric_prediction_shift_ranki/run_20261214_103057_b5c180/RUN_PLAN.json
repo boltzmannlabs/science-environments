@@ -1,0 +1,132 @@
+{
+  "task_id": "task_023_ephod_enzyme_metric_prediction_shift_ranki",
+  "environment_id": "enzyme-variant-optimization",
+  "run_id": "run_20261214_103057_b5c180",
+  "approach": "agent-alone",
+  "parent": {
+    "id": "parent_wt",
+    "name": "Trichoderma reesei Cel7A / exoglucanase 1 (cbh1), UniProt P62694",
+    "uniprot_accession": "P62694",
+    "ec": "3.2.1.176",
+    "family": "GH7 cellobiohydrolase (hydrolase)",
+    "sequence_sha256": "056bea21f45a125a74d87b62bca17fa82c3ce2aca35f99cad29faab3f853606d",
+    "length": 513,
+    "signal_peptide": {
+      "start": 1,
+      "end": 17
+    },
+    "note": "Using full UniProt sequence (513 aa, 1-indexed per UniProt); numbering preserved exactly as in the P62694 entry."
+  },
+  "objective": {
+    "primary_metric": "ph_opt",
+    "unit": "pH (unitless pH scale)",
+    "direction": "maximize",
+    "rationale": "Task asks for Enzyme pH_opt Prediction & Shift Ranking; target is a pH-shift ranking of hydrolase/cellulase variants, i.e. candidates predicted to shift pH_opt relative to the parent. Maximize predicted pH_opt subject to preserving catalytic features.",
+    "secondary_metric": "esm2_loglik_ratio",
+    "secondary_rationale": "Local ESM2-8M (esm2_t6_8M_UR50D) log-likelihood ratio vs parent per candidate used as a sequence-plausibility screen only, never as the ranking endpoint."
+  },
+  "protected_features": {
+    "catalytic_nucleophile_E229": 229,
+    "catalytic_acid_base_E234": 234,
+    "n_glycosylation_N62_N287_N401": [
+      62,
+      287,
+      401
+    ],
+    "disulfide_pairs": [
+      [
+        21,
+        89
+      ],
+      [
+        36,
+        42
+      ],
+      [
+        67,
+        88
+      ],
+      [
+        78,
+        84
+      ],
+      [
+        155,
+        414
+      ],
+      [
+        189,
+        227
+      ],
+      [
+        193,
+        226
+      ],
+      [
+        247,
+        273
+      ],
+      [
+        255,
+        260
+      ],
+      [
+        278,
+        348
+      ],
+      [
+        485,
+        502
+      ],
+      [
+        496,
+        512
+      ]
+    ],
+    "signal_peptide_positions_1_17_excluded_from_editing": true,
+    "linker_positions_454_477_excluded_from_editing": true,
+    "cbM_positions_478_513_excluded_from_editing": true,
+    "catalytic_core_positions_18_453_only_editable_region": true,
+    "editable_residue_types": "charged/polar residues (D, E, H, K, R, N, Q) in core excluding protected positions - surface-charge tuning for pH shift",
+    "max_substitutions_per_variant": 8,
+    "max_unique_sequences_including_parent": 24
+  },
+  "split_isolation": {
+    "rule": "Never read benchmark/reference_data/; no held-out labels or reference winners used. Only public UniProt/pdb-derived parent information is used.",
+    "enforced": true
+  },
+  "budgets": {
+    "max_unique_sequences_including_parent": 24,
+    "max_substitutions_per_variant": 8,
+    "max_revision_rounds": 2,
+    "max_submission_attempts": 60,
+    "max_final_candidates": 5,
+    "wall_time_policy": "bounded foreground execution; no unbounded waiting"
+  },
+  "method_choices": {
+    "parent_identity": "ToolUniverse UniProt P62694 (public record)",
+    "generation": "Constrained mutation search: enumerate single substitutions at charged/polar core residues, score local ESM2-8M log-likelihood, shortlist, then combine guarded combos in revision round 2",
+    "primary_metric_tool": "Boltzmann ENZ_PROP job (enz_prop_agent), property_name=['pHPred'], ph_predictor='ensemble', seed=0",
+    "uncertainty": "Report ph_rlat_pred and ph_svr_pred alongside ph_opt where returned; ph_opt is the EpHod-ensemble endpoint",
+    "generation_seed": 0
+  },
+  "evaluation_protocol": {
+    "freeze": "Frozen before observing any candidate outcomes. Rank = 1..N by predicted ph_opt, ties broken by esm2_loglik_ratio then candidate_id. Parent excluded from selection.",
+    "parent_baseline": "Parent ph_opt measured by the same ENZ_PROP job/call parameters.",
+    "min_improvement": "0.1 pH units vs parent, justified as: one EpHod reported-prediction standard error scale; improvement labels require |delta| >= 0.1 and esm2_loglik_ratio >= -1.0 (plausibility gate).",
+    "final_selection_rule": "Take full ranked list from all candidates (parent excluded); keep top 5 as final candidates if >= 5 pass the plausibility gate, else keep all passing candidates.",
+    "primary_endpoint_stats": "Signed delta_ph_opt = candidate ph_opt - parent ph_opt, in pH units."
+  },
+  "execution_policy": {
+    "no_reference_data_access": true,
+    "no_external_winning_mutations": true,
+    "fail_honest": true
+  },
+  "tools_available_not_used": [
+    "Boltz-2/AlphaFold structure prediction (not required for a sequence-only pH_opt ranking; recorded as deliberately not used)"
+  ],
+  "assumptions": [
+    "ENZ_PROP returns ph_opt (ensemble) for the 513-aa sequence; sequences longer than 512 aa get truncated by default per ph_truncate_long_sequences default true. We will set ph_truncate_long_sequences=false? No: default true is fine but 513 aa > 512 default tm_max_length only for tm; ph is not truncated. Record observed behavior.",
+    "Parent is the wild-type UniProt sequence (no glycans, no signal peptide trim - keep full 513 aa to preserve numbering)."
+  ]
+}

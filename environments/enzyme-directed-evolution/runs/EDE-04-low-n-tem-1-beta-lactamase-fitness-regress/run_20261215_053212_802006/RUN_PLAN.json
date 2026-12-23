@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "task_id": "EDE-04",
+  "task_title": "Low-N TEM-1 beta-lactamase fitness regression",
+  "run_id": "run_20261215_053212_802006",
+  "created_utc": "2026-12-15T05:45:00Z",
+  "status": "frozen_before_evaluation",
+  "parent_sequence": "MSIQHFRVALIPFFAAFCLPVFAHPETLVKVKDAEDQLGARVGYIELDLNSGKILESFRPEERFPMMSTFKVLLCGAVLSRVDAGQEQLGRRIHYSQNDLVEYSPVTEKHLTDGMTVRELCSAAITMSDNTAANLLLTTIGGPKELTAFLHNMGDHVTRLDRWEPELNEAIPNDERDTTMPAAMATTLRKLLTGELLTLASRQQLIDWMEADKVAGPLLRSALPAGWFIADKSGAGERGSRGIIAALGPDGKPSRIVVIYTTGSQATMDERNRQIAEIGASLIKHW",
+  "parent_length": 286,
+  "dataset": {
+    "name": "BLAT_ECOLX_Stiffler_2015 (ProteinGym_substitutions)",
+    "source_url": "https://huggingface.co/datasets/iammhassan1/ProteinGym/resolve/ece6c6043fffe223b0f788ad6dea0ec370c7cd40/ProteinGym_substitutions/BLAT_ECOLX_Stiffler_2015.csv",
+    "rows": 4996,
+    "format": "mutant,DMS_score,DMS_score_bin (single amino-acid substitutions over 286-residue TEM-1)"
+  },
+  "split_protocol": {
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "N_values": [
+      24,
+      48,
+      96
+    ],
+    "train_selection": "random.Random(seed*1000 + N).sample(all_mutants_sorted_by_id, N)  -- seeded, deterministic",
+    "held_out": "all mutants not in the train sample",
+    "isolation": "Train labels used only for fitting; held-out labels are only used for final evaluation metrics, never for training, selection or tuning."
+  },
+  "model": {
+    "name": "Ridge regression on one-hot residue features + position features",
+    "features": "one-hot(position, aa) over the mutated position (one row: position, mutant aa), one-hot(aa), plus normalized position; StandardScaler on features",
+    "hyperparameters": {
+      "alpha": 10.0,
+      "fit_intercept": true
+    },
+    "preconditions": "Fit ONLY on the train N mutants for each (N, seed). No held-out labels used during fitting."
+  },
+  "evaluation_metrics": {
+    "primary": "Spearman rank correlation (held-out)",
+    "secondary": "Pearson correlation, RMSE (held-out)",
+    "baseline": "mean held-out-trainless baseline: constant prediction = mean(train DMS_score), same metric names"
+  },
+  "frozen_selection_rules": {
+    "submission_predict": "per-configuration Ridge predictions; ensemble prediction per held-out mutant = mean of predictions across all (N, seed) configurations in which the mutant appears as held-out",
+    "selection.csv": "rank held-out mutants by ensemble-mean predicted DMS_score, descending (rank 1 = highest predicted). All held-out mutants included.",
+    "observations.csv": "columns id, y_pred; one row per held-out mutant; y_pred = ensemble-mean predicted DMS_score",
+    "no_post_hoc_change": "Selection rules above are frozen before any held-out evaluation is inspected."
+  },
+  "resources": {
+    "cpu_only": true,
+    "no_gpu": true,
+    "no_external_services": true
+  },
+  "leakage_isolation": "benchmark/reference_data/ was not read. Splits are our own frozen definition; held-out labels only used for final metrics."
+}

@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "generated_utc": "2026-12-22T13:48:41Z",
+  "task_id": "efr_foldseek_remote_homolog_mining",
+  "run_id": "run_20261222_122658_8dee55",
+  "jobs": [
+    {
+      "service": "foldseek_web_api",
+      "endpoint": "https://search.foldseek.com/api/ticket",
+      "tag": "5xjh_main",
+      "query": "5xjh_query.pdb",
+      "databases": [
+        "pdb100",
+        "afdb_swissprot",
+        "cath50"
+      ],
+      "mode": "3diaa",
+      "ticket_id": "KqO5CDcw_LaxCLCNGwE9R2AjRMUcF7lg8Yk0lg",
+      "submitted_utc": "2026-12-22T12:37:27Z",
+      "final_status": "COMPLETE",
+      "result_local": "work/foldseek/extracted*/5xjh_main* (m8 + aln)"
+    },
+    {
+      "service": "foldseek_web_api",
+      "endpoint": "https://search.foldseek.com/api/ticket",
+      "tag": "5xjh_afdb50",
+      "query": "5xjh_query.pdb",
+      "databases": [
+        "afdb50"
+      ],
+      "mode": "3diaa",
+      "ticket_id": "c_nkC9xwnn5Yb7ecSgjcByZffF1Cg9ZiCJD4kw",
+      "submitted_utc": "2026-12-22T12:37:31Z",
+      "final_status": "COMPLETE",
+      "result_local": "work/foldseek/extracted*/5xjh_afdb50* (m8 + aln)"
+    },
+    {
+      "service": "foldseek_web_api",
+      "endpoint": "https://search.foldseek.com/api/ticket",
+      "tag": "4eb0_main",
+      "query": "4eb0_query.pdb",
+      "databases": [
+        "pdb100",
+        "afdb_swissprot",
+        "cath50"
+      ],
+      "mode": "3diaa",
+      "ticket_id": "oP1ARKRX6emQPoVclQxgq9dBBlZ0UZZiDEcQlQ",
+      "submitted_utc": "2026-12-22T12:37:35Z",
+      "final_status": "COMPLETE",
+      "result_local": "work/foldseek/extracted*/4eb0_main* (m8 + aln)"
+    },
+    {
+      "service": "foldseek_web_api",
+      "endpoint": "https://search.foldseek.com/api/ticket",
+      "tag": "4eb0_afdb50",
+      "query": "4eb0_query.pdb",
+      "databases": [
+        "afdb50"
+      ],
+      "mode": "3diaa",
+      "ticket_id": "61NvK1rlaqXOxPSvulrHX8YzuMq5PNV52DGl8A",
+      "submitted_utc": "2026-12-22T12:37:39Z",
+      "final_status": "COMPLETE",
+      "result_local": "work/foldseek/extracted*/4eb0_afdb50* (m8 + aln)"
+    },
+    {
+      "service": "foldseek_web_api",
+      "tag": "v1_json_payload_attempt",
+      "status": "rejected_no_ticket",
+      "note": "Initial submission used JSON bodies; API requires multipart/form-data with repeated database[] fields. No ticket ids were issued; superseded by the 4 successful submissions above."
+    },
+    {
+      "service": "boltzmann_clean",
+      "job_name": "clean_agent",
+      "doc_id": "6b2a717d192b39aed27e9285",
+      "experiment": "efr_foldseek_tz_clean_3199seq",
+      "input_local": "work/clean_input.csv",
+      "input_rows": 3199,
+      "unique_sequences": 3199,
+      "unique_seq_ids": 3000,
+      "upload_remote": "users/6908525f989512db60f7be03/1797943665444/clean_input.csv",
+      "inference_mode": "maxsep",
+      "train_data": "split100",
+      "status": "COMPLETE",
+      "output_rows": 3199,
+      "join_audit": "predictions re-joined to candidates by sequence, not Seq_id (125 v1 ids carry >1 sequence): work/join_audit.json",
+      "output_workspace": "<local-workspace-path>",
+      "output_local": "work/clean_results.csv",
+      "note": "One pooled job over all twilight-zone candidates (3197 v1 rows) + 2 seed positive controls. Predictions were joined to v2 candidates by sequence string after a join audit found 125 v1 Seq_ids carrying >1 distinct sequence (work/join_audit.json)."
+    },
+    {
+      "service": "phmmer_hmmer",
+      "runs": 2,
+      "db": "Swiss-Prot (work/uniprot_sprot.fasta)",
+      "e_threshold": 10,
+      "hits": {
+        "5XJH": 42,
+        "4EB0": 94
+      },
+      "outputs": "work/phmmer_5XJH.out, work/phmmer_4EB0.out, work/phmmer_hits.json",
+      "purpose": "sequence-only baseline for remote-homolog detectability comparison"
+    },
+    {
+      "service": "foldseek_local_cli",
+      "binary": "work/foldseek_local/env/bin/foldseek",
+      "stages": {
+        "createdb": {
+          "inputs": "work/local_db_dir (candidate structure files)",
+          "out": "work/local_cand_db"
+        },
+        "easy_search": {
+          "queries": [
+            "work/foldseek/5xjh_query.pdb",
+            "work/foldseek/4eb0_query.pdb"
+          ],
+          "params": "-s 9.5 -e 10, format incl. lddt/lddtfull/qcov/tcov/qaln/taln",
+          "out": "work/local_search/res_5XJH.m8, res_4EB0.m8"
+        },
+        "stage3_metrics": {
+          "out": "work/candidate_metrics.csv, work/cand_full_seqs.json"
+        }
+      },
+      "purpose": "per-candidate structural confidence (LDDT) and triad geometry in candidate's own coordinates"
+    },
+    {
+      "service": "rest_batches",
+      "uniprot": {
+        "endpoint": "rest.uniprot.org",
+        "accessions_annotated": 1930,
+        "note": "866 accessions empty via /accessions were refetched via /uniprotkb/search chunks; EC field returned empty by the API and is not used for scoring"
+      },
+      "rcsb_files": {
+        "endpoint": "files.rcsb.org",
+        "pdb_files_present": 647,
+        "cif_files_present": 2,
+        "obsolete": [
+          "7ZB2",
+          "8G3D"
+        ],
+        "note": "7ZB2/8G3D legacy .pdb bodies invalid; re-fetched as .cif; non-target hits retained and scored honestly"
+      },
+      "rcsb_local_annotation": {
+        "entries": 647,
+        "note": "DBREF/EXPDTA/REMARK 2/COMPND parsed locally; GraphQL unusable (introspection blocked)"
+      },
+      "alphafold_db": {
+        "endpoint": "alphafold.ebi.ac.uk",
+        "files_present": 2275,
+        "http_404": 12,
+        "late_accessions_fetched": 45
+      }
+    },
+    {
+      "service": "local_python",
+      "biopython": [
+        "seed verification + triad geometry (scripts/verify_seeds.py)",
+        "seed-seed identity",
+        "TZ-consistency full-length alignments (scripts/tz_consistency_v2.py)"
+      ],
+      "rdkit": [
+        "model ester-hydrolysis atom-balance validation (scripts/chemistry_validation.py)"
+      ]
+    }
+  ]
+}

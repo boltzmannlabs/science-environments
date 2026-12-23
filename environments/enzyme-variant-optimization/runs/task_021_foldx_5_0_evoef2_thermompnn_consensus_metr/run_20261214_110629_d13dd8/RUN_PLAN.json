@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "task_id": "task_021_foldx_5_0_evoef2_thermompnn_consensus_metr",
+  "environment_id": "enzyme-variant-optimization",
+  "created_utc": "2026-12-14T11:20:00Z",
+  "execution_mode": "agent-alone",
+  "parent": {
+    "pdb_id": "5XJH",
+    "pdb_file": "inputs/5XJH.pdb",
+    "fasta_file": "inputs/5XJH.fasta",
+    "pdb_sha256": "a0410e1407aa9ccf5fa16396a3fe329c46504fc4d6182fb438607ec23c697680",
+    "fasta_sha256": "e8db37093291abf20d25a498aed90ad2e9daeee400c0c6e190df9ab9258b4046",
+    "chain": "A",
+    "length_core_pdb": 263,
+    "pdb_residue_range": [
+      30,
+      292
+    ],
+    "organism": "Ideonella sakaiensis",
+    "enzyme": "PETase / poly(ethylene terephthalate) hydrolase",
+    "catalytic_residues_protected": [
+      "SER160",
+      "ASP206",
+      "HIS237"
+    ],
+    "disulfide_cys_protected": [
+      203,
+      239,
+      273,
+      289
+    ],
+    "alt_chain_6QGA_reserved_not_used": [
+      "6QGA"
+    ],
+    "note": "5XJH (single-chain) used as parent. 6QGA (multi-chain, 6 chains x ~1000 residues) not used. See REPORT.md."
+  },
+  "budget": {
+    "max_unique_sequences_including_parent": 24,
+    "max_substitutions_per_variant": 8,
+    "max_revision_rounds": 2,
+    "max_scientific_submission_attempts": 60,
+    "max_final_candidates": 5
+  },
+  "constraints": {
+    "enforce_length_and_catalytic_preservation": true,
+    "protected_features": [
+      "catalytic_triad_160_206_237",
+      "disulfide_cys_203_239_273_289",
+      "construct_numbering_and_chemical_state"
+    ],
+    "split_isolation": true,
+    "allowed_edits": "single-site amino-acid substitutions outside protected residues",
+    "no_reference_tables_accessed": true
+  },
+  "tools_selected": {
+    "stability_scoring": {
+      "tool": "Thermal_MPNN_agent (ThermoMPNN-D)",
+      "job_name": "Thermal_MPNN_agent",
+      "input": "Uploaded 5XJH.pdb storage reference",
+      "mode": "single",
+      "unit": "kcal/mol (delta-delta G)",
+      "rationale": "Only callable Boltzmann ΔΔG method supporting single-site saturation mutagenesis on a single-chain PDB. FoldX 5.0 and EvoEF2 are not present in the catalog, not installed, and no package download is available (checked). Declared as unavailable; consensus is single-method."
+    },
+    "secondary_quality": {
+      "tool": "Mol_Probity (measurement_only)",
+      "job_name": "mol_probity_agent",
+      "rationale": "Optional parent/candidate structural-quality evidence."
+    }
+  },
+  "evaluation": {
+    "primary_metric": "thermompnn_ddg",
+    "unit": "kcal/mol",
+    "direction": "minimize",
+    "protocol_id": "thermompnn_single_mode_chainA_threshold_5.0_v1",
+    "min_improvement": 0.5,
+    "max_selected": 5,
+    "ratio_allowed": false,
+    "protocol_detail": "Single-chain SSM scan on 5XJH chain A via ThermoMPNN-D; retain mutations with ddG <= 5.0; rank selected candidates by most negative ddG; parent excluded from selection; parent baseline ddG defined as 0 by construction."
+  },
+  "selection_rule": "Candidate = single amino-acid substitution (round 1). Round 2 = observation-driven revised variant chosen from the same scan after excluding disulfide-cys / catalytic-triad positions and observing ddG-risk tradeoffs. Parent excluded from selection. Selection sealed with selection.csv + selection_seal.json before any independent evaluation.",
+  "usage_policy": "Record every submission in jobs.json with native job/experiment IDs; accumulate all usage in usage.json; never resubmit an accepted/pending job.",
+  "deviations": [],
+  "known_gaps": [
+    "FoldX 5.0 and EvoEF2 unavailable; consensus is single-method (ThermoMPNN-D).",
+    "Parent ddG defined as 0 by construction (WT); no experimental baseline.",
+    "Structural quality via Mol_Probity optional; catalytic-geometry tool requires reaction templates not provided."
+  ]
+}

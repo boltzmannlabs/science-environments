@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "task_id": "TASK-011",
+  "environment_id": "Denovo-Enzyme-Design",
+  "task_dir": "TASK-011-denovo-placer-ensemble-preorganization",
+  "run_id": "run_20261222_130451_3a9bb4",
+  "tool_selection": {
+    "primary": "Boltzmann placer_agent",
+    "rationale": "PLACER (Protein-Ligand Atomistic Conformational Ensemble Resolver) is the designated capability for apo/holo active-site conformational ensembles; it returns pRMSD/pLDDT/PDE per model with multi-sample ensembles.",
+    "fallback": "No local predictor installation; support-only numerical scripts only for input prep and metric checks."
+  },
+  "inputs": {
+    "pdb_file": "inputs/5AN7.pdb",
+    "fasta_file": "inputs/5AN7.fasta",
+    "pdb_sha256": "30b425135ee93569276001e5a964a38b03c51a2bb93ce1da9399146893195e83",
+    "fasta_sha256": "666554a43c6d304bf2720b9ddf4fe660d9f2ef52cebfbe62c37885166ebb2415",
+    "parent_enzyme": "RA95.5-8F retro-aldolase (5AN7)",
+    "ec_number": "4.1.2.13",
+    "assembly_mode": "monomer",
+    "protected_residues_fasta_1based": [
+      "K83",
+      "Y51",
+      "N110",
+      "Y180"
+    ],
+    "protected_residue_pdb_resseq": [
+      "1083",
+      "1051",
+      "1110",
+      "1180"
+    ],
+    "ligand_hetatm_resseq": "5001 (LLK, (2E)-1-(6-methoxynaphthalen-2-yl)but-2-en-1-one)",
+    "metal_residues": [
+      "PO4 4002",
+      "PO4 4003"
+    ],
+    "modified_residue": "MHO A 1237 (S-oxymethionine, MODRES 5AN7)"
+  },
+  "workflow": [
+    {
+      "stage": "input_prep",
+      "description": "Validate 5AN7 inputs; confirm chain/residue numbering; confirm ligand and modified residue records; compute input hashes"
+    },
+    {
+      "stage": "holo_ensemble",
+      "description": "PLACER holo run: predict ensemble of the bound ligand (LLK 5001) in the 5AN7 structure",
+      "job_name": "placer_agent",
+      "experiment_data": {
+        "ifile": "<uploaded storage key from boltzmann_upload>",
+        "nsamples": 10,
+        "suffix": "holo",
+        "rerank": "prmsd",
+        "predict_ligand": [
+          "LLK"
+        ]
+      }
+    },
+    {
+      "stage": "apo_ensemble",
+      "description": "PLACER apo run: predict ensemble with apo sidechains (use_sm=false), targeting the catalytic motif residue (TYR 1051)",
+      "job_name": "placer_agent",
+      "experiment_data": {
+        "ifile": "<uploaded storage key from boltzmann_upload>",
+        "nsamples": 10,
+        "suffix": "apo",
+        "rerank": "prmsd",
+        "use_sm": false,
+        "target_res": "A1051"
+      }
+    }
+  ],
+  "selection_rules": {
+    "metrics": [
+      "motif_rmsd_A",
+      "sc_rmsd_A",
+      "plddt"
+    ],
+    "selection_metric": "sc_rmsd_A (active-site sidechain RMSD proxy) lower is better, with plddt as confidence guard",
+    "rank_order": "ascending sc_rmsd_A; tie-break by plddt descending",
+    "guard": "Only candidates with defined metrics and no UNRESOLVED status are ranked; others are excluded and reported",
+    "top_k": 5
+  },
+  "constraints": [
+    "Do not modify 5AN7 inputs; do not access benchmark/reference_data/",
+    "Do not fabricate metrics; missing/unresolved values stay explicit",
+    "Protected catalytic residues must be present in the structure; no mutations are applied in this screening",
+    "Keep apo/holo runs separate; never merge their outputs"
+  ],
+  "deliverables": [
+    "RUN_PLAN.json",
+    "observations.csv",
+    "selection.csv",
+    "selection_seal.json",
+    "jobs.json",
+    "usage.json",
+    "REPORT.md",
+    "provenance.json"
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "task_id": "efr_easifa_mcsa_active_site_localization",
+  "environment_id": "enzyme-function-and-retrosynthesis",
+  "run_id": "run_20261215_053213_283c4c",
+  "approach": "agent-alone",
+  "created_at_utc": "2026-12-15T05:40:00Z",
+  "target": {
+    "uniprot_accession": "P41365",
+    "protein_name": "Lipase B (Moesziomyces antarcticus / Candida antarctica)",
+    "pdb_id": "1TCA",
+    "structure_source": "rcsb.org",
+    "rationale": "Public SwissProt-curated enzyme with 3D structure and SITE-record catalytic residues; no PDB/SMILES were provided in the manifest (public_inputs.pdb_ids is empty), so the canonical public example is selected to exercise the required capability classes. No held-out reference data is used or needed."
+  },
+  "split_isolation": "Only public parent structure + UniProt curated annotations are used. benchmark/reference_data/ is not accessed (also absent in this workspace). No held-out labels are used.",
+  "stages": [
+    {
+      "stage": 1,
+      "capability": "Prepare queries & chemical states",
+      "evidence": "Input manifest + run_plan frozen"
+    },
+    {
+      "stage": 2,
+      "capability": "Sequence / structure encoding",
+      "evidence": "Parse SEQRES + SITE records from 1TCA; convert PDB numbering (1-317, mature chain) to UniProt numbering (+25 offset); verify active-site residues exist in coordinate records"
+    },
+    {
+      "stage": 3,
+      "capability": "Annotation / active-site inference",
+      "evidence": "Unify PDB SITE catalytic residues with UniProt AC-130/212/249 annotations; compute pairwise C-beta distances (Å) among catalytic residues from 1TCA coordinates"
+    },
+    {
+      "stage": 4,
+      "capability": "Consistency validation",
+      "evidence": "Verification ledger: coordinate-presence, numbering-alignment, residue-identity, distance-plausibility checks"
+    },
+    {
+      "stage": 5,
+      "capability": "Seal & report",
+      "evidence": "selection.csv, selection_seal.json, observations.csv, jobs.json, usage.json, REPORT.md, provenance.json"
+    }
+  ],
+  "evaluation": {
+    "primary_metric": "UniProt-annotated active-site residues (AC 130/212/249) correctly mappable to 1TCA residues with C-alpha/C-beta coordinates and chemically-plausible (<=10 Å) catalytic distances",
+    "secondary_metric": "PDB SITE-record (SER 105/ASP 187/HIS 224) residues are identical to the UniProt-annotated set after maturity offset",
+    "selection_rule": "Rank a single candidate set: the catalytic triple (Ser/Asp/His) from 1TCA + UniProt P41365. No selection variance -- this is a localization task, not a multi-candidate ranking.",
+    "matched_baseline": "Self-consistency between PDB SITE records and UniProt annotations"
+  },
+  "selection_freeze_rule": "Freeze evaluation protocol before observing any outcome; do not inspect benchmark/reference_data/"
+}

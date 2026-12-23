@@ -1,0 +1,82 @@
+{
+  "task_id": "cascade_kred_gdh_microreactor_ode",
+  "environment_id": "enzyme-cascade-and-pathways",
+  "plan_frozen_at": "2026-12-15T05:40:00Z",
+  "objective": "maximize alcohol yield = alcohol(tau)/ketone_in (conversion fraction), secondary: space-time yield, NADPH cap as hard constraint (NADPH(t) <= NADPH_cap for all t)",
+  "stages": [
+    {
+      "stage": 1,
+      "capability": "stoichiometry & bounds audit",
+      "evidence": "stoichiometry/cofactor-balance check (deterministic)"
+    },
+    {
+      "stage": 2,
+      "capability": "thermodynamic & stoichiometric audit",
+      "evidence": "cofactor closure + ΔG gap report (no curated ΔG values provided; not fabricated)"
+    },
+    {
+      "stage": 3,
+      "capability": "kinetic parameterization",
+      "evidence": "parameter table with provenance labels (assumed defaults, sensitivity sweeps)"
+    },
+    {
+      "stage": 4,
+      "capability": "cascade ODE optimization",
+      "evidence": "grid + SLSQP search over enzyme loading fraction theta and residence time tau"
+    },
+    {
+      "stage": 5,
+      "capability": "seal & report",
+      "evidence": "mass-conservation check, selection.csv, selection_seal.json"
+    }
+  ],
+  "model": {
+    "type": "plug-flow microreactor, immobilized enzymes (space coordinate z in residence time t in [0, tau])",
+    "reactions": [
+      "R1 GDH: glucose + NADP+ -> gluconolactone + NADPH + H+",
+      "R2 Gre2: ketone + NADPH + H+ -> alcohol + NADP+"
+    ],
+    "state_variables_uM_or_mM": [
+      "glucose",
+      "ketone(substrate)",
+      "alcohol(product)",
+      "NADPH",
+      "NADP_plus",
+      "gluconolactone"
+    ],
+    "kinetics": "Michaelis-Menten, two-substrate forms",
+    "parameters": {
+      "kcat_GDH_per_s": 5.0,
+      "Km_glucose_mM": 5.0,
+      "Km_NADP_uM": 20.0,
+      "kcat_KRED_per_s": 8.0,
+      "Km_substrate_mM": 2.0,
+      "Km_NADPH_uM": 10.0,
+      "E_GDH_total_uM": 50.0,
+      "E_KRED_total_uM": 50.0,
+      "glucose_in_mM": 50.0,
+      "ketone_in_mM": 20.0,
+      "NADPH_in_uM": 0.0,
+      "NADP_in_uM": 100.0,
+      "NADPH_cap_uM": 50.0,
+      "enzyme_mass_cap_uM": 100.0
+    },
+    "parameter_provenance": "All kinetic constants and caps are ASSUMED defaults for illustration (no in-task kinetic data supplied). Treat as hypothesis; run sensitivity sweeps over kcat/Km uncertainty; do not report as measured values."
+  },
+  "decision_variables": [
+    "theta_GDH_frac in [0,1] (share of enzyme mass budget allocated to GDH)",
+    "tau_s in [1, 600] s (residence time)"
+  ],
+  "constraints": [
+    "E_GDH + E_KRED <= enzyme_mass_cap_uM",
+    "NADPH(t) <= NADPH_cap_uM for all t in [0, tau]",
+    "concentrations >= 0"
+  ],
+  "selection_rule": "Candidates = grid over (theta_GDH_frac, tau_s) plus one SLSQP-refined optimum. Rank by (alcohol conversion, minus small penalty for NADPH peak). Seal the top feasible candidate.",
+  "evaluation_frozen_before_outcomes": true,
+  "notes": [
+    "Stoichiometry: 1 glucose -> 1 NADPH; 1 NADPH -> 1 alcohol. Cofactor closure checked by conservation of (glucose + gluconolactone) and total nicotinamide (NADPH + NADP+).",
+    "Thermodynamic ΔG'° values are NOT supplied in the inputs; not fabricated. Stoichiometric/cofactor closure is computed exactly; ΔG reported as UNAVAILABLE.",
+    "No Boltzmann jobs required: fetch_required=false, study needs local ODE integration (scipy). ToolUniverse not required."
+  ]
+}

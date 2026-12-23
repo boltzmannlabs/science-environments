@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "run_id": "run_20261214_103053_ab6c7a",
+  "task_id": "task_015_fast_petase_mutcompute_microenvironment_re",
+  "environment_id": "enzyme-variant-optimization",
+  "approach": "agent-alone",
+  "parent_id": "7SH6",
+  "parent_description": "FAST-PETase crystal structure (PDB 7SH6, Chain A, 261 residues spanning PDB residues 29-289, expressed in P. putida); engineered I. sakaiensis PETase for PET depolymerization. Construct is chemically state-consistent: apo enzyme, no ligand; protease/hydrolase Ser-His-Asp catalytic triad at PDB residues 160/206/237 (nucleophilic Ser160, Asp206, His237). Disulfide bonds at Cys203-Cys239? and Cys273, Cys289 (to be verified by distance analysis; 203/239 are in the core shell, 273/289 in the C-terminus).",
+  "reaction": {
+    "name": "PET hydrolysis (ester hydrolysis)",
+    "ec": "3.1.1.101",
+    "substrate": "Poly(ethylene terephthalate) (or its MHET/BHET low-molecular-weight intermediates)",
+    "products": "mono(2-hydroxyethyl) terephthalate (MHET) / bis(2-hydroxyethyl) terephthalate (BHET), ethylene glycol and terephthalic acid derivatives",
+    "mechanism_note": "Ser nucleophile (160) attacks ester carbonyl; charge-relay through His237/Asp206; covalent acyl-enzyme intermediate hydrolyzed in second step. Catalytic triad conserved across lipase/cutinase fold (Joo & Kim 2017; Zheng et al. 2018 Nat Commun 9:1655; PNAS 2018 115:E11320)."
+  },
+  "protected_features": {
+    "enforc_length_and_catalytic_preservation": true,
+    "catalytic_triad_residues": [
+      160,
+      206,
+      237
+    ],
+    "catalytic_loop_core_residues_protected": [
+      159,
+      160,
+      161,
+      162,
+      163,
+      164,
+      165,
+      180,
+      181,
+      182,
+      183,
+      184,
+      185,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210,
+      211,
+      236,
+      237,
+      238,
+      239
+    ],
+    "disulfide_cysteines_protected": [
+      203,
+      239,
+      273,
+      289
+    ],
+    "protected_note": "Residues within 9 Å of the Ser160/Asp206/His237 triad (core catalytic shell) and all disulfide cysteines are protected. Allowed edits are restricted to residues in the 9-14 Å shell plus a few loop residues not within 9 Å of the triad.",
+    "editable_shell_residues": [
+      82,
+      83,
+      88,
+      89,
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      97,
+      110,
+      111,
+      112,
+      113,
+      115,
+      116,
+      117,
+      118,
+      119,
+      121,
+      122,
+      123,
+      124,
+      125,
+      126,
+      127,
+      156,
+      157,
+      166,
+      167,
+      168,
+      169,
+      170,
+      179,
+      180,
+      187,
+      188,
+      189,
+      190,
+      191,
+      198,
+      199,
+      200,
+      201,
+      212,
+      213,
+      214,
+      215,
+      216,
+      217,
+      218,
+      219,
+      229,
+      230,
+      231,
+      232,
+      233,
+      242,
+      243,
+      244,
+      245,
+      246,
+      247,
+      250,
+      280,
+      281,
+      282,
+      283,
+      284
+    ],
+    "editable_shell_residues_source": "Updated after ThermoMPNN-D single-mutation scan returned stabilizing hits; shell widened to 9-16 A min triad-centroid distance (core <9.0 A still protected). Protected: catalytic triad (160,206,237) + disulfide-bonded cysteines (203,239,273,289) + residues within 9.0 A of triad (incl. 86,159,161,162-165,180-185,201-202,204-211,214-215,235-236,238,240-241).",
+    "allowed_edits_note": "Editable residues: see editable_shell_residues. Allowed single-site substitutions only on these residues; max 8 substitutions per variant; max 8 unique variants in initial round."
+  },
+  "allowed_edits": {
+    "max_substitutions_per_variant": 8,
+    "max_unique_sequences_including_parent": 24,
+    "max_revision_rounds": 2,
+    "max_submission_attempts": 60,
+    "max_final_candidates": 5,
+    "mutation_mode": "single-site substitutions on shell residues only; no insertions/deletions; no non-canonical amino acids"
+  },
+  "budgets": {
+    "scientific_submission_attempts": 60,
+    "wall_time_policy": "single-agent, 60-min initial planning window, then per-stage budgets; total runtime tracked in usage.json",
+    "model_token_policy": "single-agent conversation; no specialist subagents",
+    "financial_policy": "no external charge authorization beyond authorized Boltzmann connector calls; record all attempts"
+  },
+  "primary_metric": {
+    "name": "predicted_kcat",
+    "unit": "s^-1",
+    "direction": "maximize",
+    "protocol_id": "catpred_v1_kcat",
+    "description": "CatPred (ESM2-650M) predicted turnover number for parent and candidates, single SMILES (PET/MHET-like ester), parent sequence identical state",
+    "min_improvement": 0.0,
+    "min_improvement_note": "Any positive signed change vs parent on the predicted kcat is reported; no threshold is invented"
+  },
+  "secondary_metrics": [
+    {
+      "name": "predicted_ddg_stability",
+      "unit": "kcal/mol",
+      "direction": "minimize",
+      "protocol_id": "thermompnn_v1_single",
+      "description": "ThermoMPNN-D single-mutation scan ΔΔG on the parent backbone; negative = stabilizing"
+    },
+    {
+      "name": "structure_quality",
+      "unit": "dimensionless_reports",
+      "direction": "descriptive",
+      "protocol_id": "molprobity_v1_measurement",
+      "description": "Mol-Probity measurement-only on parent and shortlisted candidates (descriptive; no gate thresholds invented)"
+    },
+    {
+      "name": "catalytic_geometry",
+      "unit": "angstrom_descriptive",
+      "direction": "descriptive",
+      "protocol_id": "catalytic_geometry_descriptive",
+      "description": "Catalytic Geometry descriptive check on catalytic-triad geometry (descriptive, not a catalytic pass/fail gate)"
+    }
+  ],
+  "evaluation_protocol": {
+    "parent_baseline_first": true,
+    "candidate_evaluation": "Same CatPred and ThermoMPNN settings, same SMILES, same chemical state (apo enzyme, hydrolase)",
+    "selection_rule": "Seal selection (ranked by predicted kcat, then ΔΔG), then evaluate parent and candidates under the common protocol",
+    "seal_required": true,
+    "seal_header": "candidate_id,rank,sequence_sha256",
+    "seal_excludes": "parent and duplicate sequences"
+  },
+  "tools": [
+    {
+      "role": "mutation_scan_stability",
+      "tool": "Thermal_MPNN_agent (ThermoMPNN-D)",
+      "job_name": "Thermal_MPNN_agent",
+      "purpose": "Single-site saturation scan on parent backbone to identify microenvironment-improving stabilizing mutations"
+    },
+    {
+      "role": "kcat_prediction",
+      "tool": "catpred_agent (CatPred)",
+      "job_name": "catpred_agent",
+      "purpose": "Predict kcat (s^-1) for parent and all candidates"
+    },
+    {
+      "role": "structure_quality",
+      "tool": "mol_probity_agent (MolProbity)",
+      "job_name": "mol_probity_agent",
+      "purpose": "Measurement-only structure quality (descriptive)"
+    },
+    {
+      "role": "catalytic_geometry",
+      "tool": "Catalytic_Geometry",
+      "job_name": "Catalytic_Geometry",
+      "purpose": "Descriptive catalytic-triad geometry check (descriptive; not a catalytic pass/fail gate)"
+    },
+    {
+      "role": "structure_prediction",
+      "tool": "Protein_Structure_Prediction_agent (AlphaFold Monomer/ColabFold)",
+      "job_name": "Protein_Structure_Prediction_agent",
+      "purpose": "Sequence-identity verification for shortlisted candidates"
+    }
+  ],
+  "constraints": [
+    "Do not access benchmark/reference_data/",
+    "Do not fabricate metrics or results",
+    "Do not duplicate accepted/pending jobs",
+    "Preserve unknowns honestly"
+  ],
+  "frozen_at": "2026-12-14T10:30:00Z",
+  "frozen_by": "agent-alone (this run)",
+  "deviations_from_frozen_plan": [
+    {
+      "field": "editable_shell_residues",
+      "frozen_value": "9-14 A shell (49 residues)",
+      "actual_value": "9-16 A shell (68 residues incl. significant stabilizing hits at 156,157,166,167,168,169,180,187,188,189,199,217,229,230,242,243,244,245,246,250,280,281,283)",
+      "reason": "ThermoMPNN-D single-mutation scan returned 39 mutations with ddG <= -0.5; many stabilizing hits fall outside the original 9-14 A shell (e.g. G254A/I/L/M/C/S, Q127L, E231M, N225T/S, T110V/I, R53A/C, K253L, A179V, R260Y/L, Q182M, A240F/W/C, D283L/R/N/C/Y, K95A, T67I, V57I, S169V, C239A). Capping the editable set to the original shell would discard valid stabilizing evidence. Widened editable shell to include all residues with 9-16 A min triad-centroid distance and explicitly exclude catalytic triad, disulfide cysteines, core loop residues (<9 A). Recorded as deviation; frozen comparison metric and budgets unchanged.",
+      "timestamp": "2026-12-14T14:00:00Z"
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "task_id": "task_024_seq2phopt_2_0_acid_resistance_point_mutati",
+  "environment_id": "enzyme-variant-optimization",
+  "run_id": "run_20261214_110635_2f76ad",
+  "approach": "agent-alone",
+  "frozen_at_utc": "2026-12-14T11:20:00Z",
+  "objective": "Acid-resistance point-mutation design: shift a neutral/alkaline enzyme's predicted pH_opt downward toward acidic bioprocessing while preserving functional features, within the mutation budget.",
+  "parent": {
+    "id": null,
+    "sequence": null,
+    "pdb_id": null,
+    "structure_file": null,
+    "reaction": null,
+    "substrate_smiles": null,
+    "status": "MISSING - not supplied in input_manifest.json or any task file"
+  },
+  "protected_features": {
+    "length_and_catalytic_preservation": true,
+    "stoichiometry_and_cofactor_balance": false,
+    "split_isolation": true,
+    "protected_residues": "UNKNOWN - no catalytic site defined in the manifest"
+  },
+  "allowed_edits": {
+    "max_substitutions_per_variant": 8,
+    "mutation_budget_unverified": true,
+    "edit_region": "UNKNOWN - no allowed positions or residue set declared",
+    "budgets_source": "ENVIRONMENT_SPEC.md starting limits (24 unique sequences incl. parent; max 8 substitutions/variant; max 2 revision rounds; max 60 scientific submissions; max 5 final candidates)"
+  },
+  "primary_metric": {
+    "name": "predicted_pH_opt (EpHod via Boltzmann enz_prop_agent)",
+    "unit": "pH units",
+    "direction": "minimize",
+    "protocol_id": "enz_prop_agent ph_predictor=ensemble, batch_size=1",
+    "min_improvement": 0.3,
+    "max_selected": 5,
+    "status": "frozen in principle; method/hardware unverified for this parent because no parent was provided"
+  },
+  "budget_policy": {
+    "unique_sequences_including_parent": 24,
+    "max_substitutions_per_variant": 8,
+    "max_revision_rounds": 2,
+    "max_scientific_submissions": 60,
+    "max_final_candidates": 5,
+    "scientific_compute": "unbounded in practice (YOLO run); recorded in usage.json",
+    "model_token": "not tracked by this harness",
+    "wall_time": "not tracked by this harness"
+  },
+  "design_protocol": {
+    "stage_order": [
+      "prepare",
+      "parent_baseline",
+      "generate",
+      "screen",
+      "structure_function",
+      "optimize",
+      "re-evaluate",
+      "compare"
+    ],
+    "generation_tool_candidates": [
+      "RFD4-Enzymes (protein-enzyme-generation)",
+      "LigandMPNN (protein-enzyme-generation)",
+      "CFP-Gen / Enzyme RFD3 (protein-enzyme-generation)",
+      "ActSeek (protein-optimization)"
+    ],
+    "parent_baseline_tool_candidates": [
+      "enz_prop_agent pHPred (EpHod)",
+      "catpred_agent kcat/km",
+      "TemBERTureTm via enz_prop_agent tmPred_enzymes"
+    ],
+    "evaluation_method": "Boltzmann enz_prop_agent (EpHod) for predicted pH_opt, supplemented by TemBERTure Tm and CatPred kcat/km as safeguards",
+    "note": "Generation tool and baseline method cannot be finalized without a parent sequence/structure; the spec does not mandate one."
+  },
+  "blockers": [
+    "No parent sequence, structure, PDB ID, reaction or substrate is present in the input manifest; the task brief contains only the archetype.",
+    "No target enzyme, protected residue set, edit region or allowed positions are declared.",
+    "Asking the user timed out; YOLO policy does not permit inventing these values."
+  ],
+  "selection_rule": "Rank by predicted pH_opt (minimize) with confirmation of preservation of catalytic/structural features; parent excluded; require Tm not chamfered below parent threshold and no observed structural break",
+  "required_deliverables": [
+    "RUN_PLAN.json",
+    "observations.csv",
+    "selection.csv",
+    "selection_seal.json",
+    "jobs.json",
+    "usage.json",
+    "REPORT.md",
+    "provenance.json"
+  ]
+}

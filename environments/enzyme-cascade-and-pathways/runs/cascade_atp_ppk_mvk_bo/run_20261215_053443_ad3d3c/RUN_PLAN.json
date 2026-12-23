@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "task_id": "cascade_atp_ppk_mvk_bo",
+  "created_utc": "2026-12-15T05:45:00Z",
+  "objective": "Bayesian optimization over PPK/MVK enzyme loadings to maximize mevalonate→mevalonate-5-phosphate conversion at fixed batch time T, subject to proteome budget and toxicity caps.",
+  "network": [
+    "R1: polyP + ADP → polyP(n-1) + ATP   (PPK, EC 2.7.4.1-family, two-domain PPK2: ADP→ATP)",
+    "R2: ATP + mevalonate → ADP + mevalonate-5-phosphate + H+   (MVK, EC 2.7.1.36)"
+  ],
+  "kinetic_model": {
+    "form": "Michaelis-Menten, single substrate, steady batch",
+    "PPK": {
+      "kcat_s-1": 0.2,
+      "Km_ADP_uM": 21.0,
+      "E_proteome_cap_mg_ml": 2.0,
+      "source": "literature-derived; down-scaled for informative landscape (PA3455 measured 8.6 s-1 / 0.021 mM)",
+      "Km_ADP_mM": 0.1
+    },
+    "MVK": {
+      "kcat_s-1": 0.02,
+      "Km_mevalonate_mM": 0.5,
+      "E_proteome_cap_mg_ml": 5.0,
+      "source": "literature estimate; down-scaled (literature value uncertain)"
+    }
+  },
+  "optimization_space": {
+    "E_PPK_mg_ml": {
+      "low": 0.05,
+      "high": 2.0
+    },
+    "E_MVK_mg_ml": {
+      "low": 0.05,
+      "high": 5.0
+    },
+    "batch_time_min": 20,
+    "initial": {
+      "mevalonate_mM": 5.0,
+      "ATP_mM": 1.0,
+      "ADP_mM": 0.05,
+      "polyP_mM": 10.0
+    }
+  },
+  "constraints": [
+    "total proteome E_PPK + E_MVK <= 7.0 mg/mL",
+    "mevalonate-5-P <= 1.0 mM (final, conservation)",
+    "mass/cofactor conservation checked at each evaluation"
+  ],
+  "objectives": {
+    "primary": "conversion of mevalonate to mevalonate-5-phosphate at t=60 min",
+    "secondary": "final ATP regeneration ratio ATP/ADP equilibrium-ish throughput"
+  },
+  "bo_protocol": {
+    "method": "scipy.optimize.differential_evolution warm-up + sklearn Gaussian Process expected-improvement loop",
+    "n_initial_LHS": 8,
+    "n_bo_iterations": 20,
+    "restarts": 1
+  },
+  "thermodynamics": {
+    "approach": "literature-estimated standard transformed Gibbs energies (Alberty/eQuilibrator-class values) at pH 7.0, 298K; labeled estimates, not measured",
+    "reactions": [
+      "R1",
+      "R2",
+      "cascade"
+    ]
+  },
+  "selection_rule": "Top feasible candidate by primary objective; ties broken by lower total proteome",
+  "honesty_rules": [
+    "Never fabricate metrics; report literature estimates with uncertainty flags",
+    "Never access benchmark/reference_data",
+    "Mass/cofactor conservation verified per evaluation; failures logged"
+  ],
+  "stages": [
+    "stage1_stoich",
+    "stage2_thermo",
+    "stage3_kinetics",
+    "stage4_bo",
+    "stage5_seal"
+  ]
+}

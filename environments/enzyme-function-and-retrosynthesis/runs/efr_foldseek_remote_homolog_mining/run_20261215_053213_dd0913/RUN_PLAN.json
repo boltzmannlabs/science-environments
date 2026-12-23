@@ -1,0 +1,50 @@
+{
+  "task_id": "efr_foldseek_remote_homolog_mining",
+  "environment_id": "enzyme-function-and-retrosynthesis",
+  "run_id": "run_20261215_053213_dd0913",
+  "objective": "Twilight-Zone remote-homolog enzyme mining: rank public enzyme structures by structural similarity to a query enzyme, retaining out-of-distribution honestly.",
+  "split_isolation": {
+    "held_out_reference_data_accessed": false,
+    "benchmark_reference_data_accessed": false,
+    "public_inputs_only": true
+  },
+  "tools_selected": {
+    "structural_similarity": "in-house Python (Biopython 1.88 + NumPy): alpha-carbon contact-map Jaccard + Kabsch best RMSD. Foldseek binary not installed; no Foldseek/structural-search job exists in authorized Boltzmann/ToolUniverse catalogs (verified before freezing).",
+    "structure_source": "RCSB PDB REST (public): query 1LYZ (lysozyme) + 6 public enzyme reference structures",
+    "metadata": "RCSB PDB REST entries (best-effort, no held-out data)"
+  },
+  "query_structure": "1LYZ",
+  "reference_structures": [
+    "253L",
+    "254L",
+    "2CDS",
+    "1BVK",
+    "3C82",
+    "4DC4"
+  ],
+  "steps": [
+    "S1: verify manifest and freeze plan (this file)",
+    "S2: fetch query and reference CIF structures from RCSB",
+    "S3: parse alpha-carbon coordinates with Biopython",
+    "S4: compute contact-map Jaccard (8.0 A cutoff) and Kabsch C-alpha RMSD per reference",
+    "S5: rank by Jaccard; select top candidates with explicit threshold",
+    "S6: seal selection and write provenance"
+  ],
+  "metrics": {
+    "primary": "contact-map Jaccard similarity (max=1)",
+    "secondary": "Kabsch C-alpha RMSD over truncated best-length alignment (lower=better)",
+    "selection_rule": "rank by Jaccard descending; keep rows with Jaccard >= 0.20 as homologs; report all rows with honest pass/fail",
+    "out_of_distribution": "rows below threshold labeled non-homolog, never zero-filled"
+  },
+  "evaluation_freeze": "frozen before inspecting outcomes",
+  "expected_deliverables": [
+    "RUN_PLAN.json",
+    "observations.csv",
+    "selection.csv",
+    "selection_seal.json",
+    "jobs.json",
+    "usage.json",
+    "REPORT.md",
+    "provenance.json"
+  ]
+}

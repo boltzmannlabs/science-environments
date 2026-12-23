@@ -1,0 +1,71 @@
+{
+  "task_id": "TASK-008",
+  "environment_id": "Denovo-Enzyme-Design",
+  "objective": "Atom-level Theozyme scaffolding on the AME benchmark: generate de novo de novo-style enzyme scaffolds conditioned on the 1ACB serine-triad (E57/E102/E195) reference motif, preserving protected catalytic residues, then measure motif geometry and confidence.",
+  "frozen_before_any_candidate_outcome": true,
+  "assembly": "monomer",
+  "reference": {
+    "pdb_id": "1ACB",
+    "chain": "E",
+    "protected_residues": [
+      "H57",
+      "D102",
+      "S195"
+    ],
+    "assembly_note": "1ACB is an engineered chymotrypsin-eglin C complex; chain E is alpha-chymotrypsin. Motif labels H57/D102/S195 in the manifest match chain E numbering (HIS E57, ASP E102, SER E195 verified against the PDB). Chain I is eglin C and is explicitly excluded."
+  },
+  "reaction": {
+    "substrate_smiles": "CC(=O)Oc1ccc([N+](=O)[O-])cc1",
+    "product_smiles": "CC(=O)O.O=[N+]([O-])c1ccc(O)cc1",
+    "ec": "3.4.21.1",
+    "note": "p-nitrophenyl acetate hydrolysis by serine hydrolase; substrate is not present in the 1ACB structure (eglin C is the inhibitor), so docking of substrate is NOT claimed."
+  },
+  "candidate_generation": {
+    "tool": "Boltzmann Enzyme RFD3 (job_name: rfd3_agent)",
+    "input": "inputs/1ACB.pdb (uploaded to Boltzmann storage)",
+    "mode": "enzyme unindexed motif scaffolding via motif_residues",
+    "motif_residues": [
+      "E57",
+      "E102",
+      "E195"
+    ],
+    "n_samples": 4,
+    "seed": "omitted (random)",
+    "rationale": "Unindexed motif scaffolding matches the AME task: keep catalytic motif residues fixed, scaffold the remainder de novo. RFD3 is the Boltzmann contract-documented motif-scaffolding tool."
+  },
+  "filters": [
+    {
+      "name": "motif_fixed_identity",
+      "criterion": "Generated PDB contains chain-E H57/D102/S195 with preserved AA identity (HIS/ASP/SER) and CA-only motif RMSD vs 1ACB reference <= 5.0 A (generous, since unindexed scaffolding repositions the whole backbone)"
+    },
+    {
+      "name": "sc_rmsd",
+      "criterion": "Side-chain (all-heavy-atom) RMSD of the motif residues after chain-E backbone alignment <= 6.0 A"
+    },
+    {
+      "name": "plddt",
+      "criterion": "Reported mean pLDDT of the motif residues (if provided by the job); reported as observed, no threshold"
+    }
+  ],
+  "selection_rule": "Rank candidates by motif_rmsd_A ascending (lower is better), deterministic tie-break on candidate_id. No hard-pass/fail beyond the fixed-identity check; a candidate that fails identity is excluded from selection.",
+  "selection_scope": "Observation + screening only. No activity, stability, or catalysis claim is made. Chemistry (QM) gates are NOT claimed and are not run; they are reported as not executed.",
+  "controls": [
+    "Reference 1ACB chain E motif geometry computed locally as the control reference.",
+    "If any Boltzmann call fails, a local geometry check from downloaded artifacts is retained and reported as a gap, never as a pass."
+  ],
+  "out_of_scope": [
+    "RMSD to a held-out reference (none is supplied)",
+    "Catalytic-cycle / QM / free-energy calculations",
+    "Solubility/aggregation/operating-condition gates"
+  ],
+  "deliverables": [
+    "RUN_PLAN.json",
+    "observations.csv",
+    "selection.csv",
+    "selection_seal.json",
+    "jobs.json",
+    "usage.json",
+    "REPORT.md",
+    "provenance.json"
+  ]
+}

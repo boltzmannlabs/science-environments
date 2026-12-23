@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "task_id": "cascade_kred_gdh_microreactor_ode",
+  "environment_id": "enzyme-cascade-and-pathways",
+  "frozen_at": "2026-12-22T13:20:00Z",
+  "objective": {
+    "name": "space_time_yield_mM_per_min",
+    "definition": "STY = [1-phenylethanol]_out / tau_residence, with tau_residence = V / Q in minutes",
+    "maximize": true,
+    "units": "mM/min",
+    "primary_metric": "STY",
+    "secondary_metrics": [
+      "acetophenone_conversion",
+      "tau_min",
+      "total_enzyme_mg_per_mL",
+      "gluconate_yield_mM"
+    ]
+  },
+  "variables": {
+    "E1_Gre2_mg_per_mL": {
+      "lower": 0.1,
+      "upper": 5.0,
+      "initial": 2.0,
+      "space": "log10"
+    },
+    "E2_GDH_mg_per_mL": {
+      "lower": 0.1,
+      "upper": 5.0,
+      "initial": 1.0,
+      "space": "log10"
+    },
+    "tau_min": {
+      "lower": 2.0,
+      "upper": 60.0,
+      "initial": 15.0,
+      "space": "linear"
+    }
+  },
+  "hard_constraints": [
+    {
+      "name": "enzyme_mass_budget",
+      "expr": "E1 + E2 <= 5.0 mg/mL",
+      "type": "inequality"
+    },
+    {
+      "name": "conversion_floor",
+      "expr": "acetophenone_conversion >= 0.90",
+      "type": "inequality"
+    }
+  ],
+  "fixed_inputs": {
+    "A0_acetophenone_mM": 10.0,
+    "G0_glucose_mM": 50.0,
+    "cofactor_pool_total_mM": 0.5,
+    "cofactor_initial_NADPH_mM": 0.0,
+    "cofactor_initial_NADP_mM": 0.5,
+    "lactone_hydrolysis_k3_per_min": 0.1,
+    "temperature_C": 25.0,
+    "pH": 7.5,
+    "residence_time_range_min": [
+      2.0,
+      60.0
+    ],
+    "conversion_floor": 0.9
+  },
+  "reactions": [
+    {
+      "id": "R1",
+      "enzyme": "Gre2 (KRED, EC 1.1.1.283)",
+      "stoich": "acetophenone + NADPH -> 1-phenylethanol + NADP+",
+      "rate_law": "v = kcat * E_uM * A/(Km_A+A) * Np/(Km_Np+Np)",
+      "irreversible": true
+    },
+    {
+      "id": "R2",
+      "enzyme": "GDH (EC 1.1.1.47, B. megaterium)",
+      "stoich": "glucose + NADP+ -> gluconolactone + NADPH",
+      "rate_law": "v = kcat * E_uM * G/(Km_G+G) * N/(Km_N+N)",
+      "irreversible": true
+    },
+    {
+      "id": "R3",
+      "enzyme": "hydrolysis",
+      "stoich": "gluconolactone -> gluconate + H2O",
+      "rate_law": "v = k3 * Gl",
+      "irreversible": true
+    }
+  ],
+  "parameter_provenance": [
+    {
+      "parameter": "Gre2 Km NADPH (mM)",
+      "value": 0.112,
+      "label": "UNIPROT_CURATED",
+      "basis": "UniProt Q12068 BIOPHYSICOCHEMICAL_PROPERTIES (PMID 20111861, 20237665)"
+    },
+    {
+      "parameter": "Gre2 Km acetophenone (mM)",
+      "value": 2.583,
+      "label": "ASSUMED",
+      "basis": "geometric mean sqrt(1.54*4.33) of phenylglyoxal (1.54 mM) and 2,5-hexanedione (4.33 mM), PMID 20111861"
+    },
+    {
+      "parameter": "Gre2 kcat (1/s)",
+      "value": 1.0,
+      "label": "ASSUMED",
+      "basis": "order 0.1-5 s-1 typical for SDR ketoreductases on non-native aromatic ketones; no curated acetophenone kcat exists"
+    },
+    {
+      "parameter": "GDH kcat (1/s)",
+      "value": 258.3,
+      "label": "LITERATURE",
+      "basis": "specific activity 550 U/mg (Pauly & Pfleiderer 1975, PMID 2530) x 28,187 Da monomer (P10528) = 258 s-1; measured with NAD+"
+    },
+    {
+      "parameter": "GDH Km glucose (mM)",
+      "value": 47.5,
+      "label": "LITERATURE",
+      "basis": "Pauly & Pfleiderer 1975, PMID 2530, pH 9.0"
+    },
+    {
+      "parameter": "GDH Km NADP+ (mM)",
+      "value": 0.517,
+      "label": "ASSUMED",
+      "basis": "4.5 mM (NAD, PMID 2530) / 8.7 (IWG3 NAD:NADP IWG3 isozyme, Mitamura 1989, PMID 2513190) = 0.517 mM"
+    },
+    {
+      "parameter": "GDH kcat scale: tetramer",
+      "value": "monomer basis",
+      "label": "ASSUMED",
+      "basis": "GDH native tetramer (116 kDa, PMID 2530); per-monomer kcat used with monomer MW; per-mg activity yields same v-per-mg"
+    },
+    {
+      "parameter": "gluconolactone hydrolysis k3 (1/min)",
+      "value": 0.1,
+      "label": "ASSUMED",
+      "basis": "order-of-magnitude at pH 7.5, product speciation only"
+    },
+    {
+      "parameter": "Gre2 kcat lower bound",
+      "value": 0.1,
+      "label": "ASSUMED",
+      "basis": "range bottom, sensitivity class"
+    },
+    {
+      "parameter": "Gre2 kcat upper bound",
+      "value": 5.0,
+      "label": "ASSUMED",
+      "basis": "range top, sensitivity class"
+    }
+  ],
+  "thermo_audit": {
+    "DGD_prime_acetophenone_reduction_kJ_per_mol": "UNAVAILABLE",
+    "DGD_prime_gluconolactone_formation_kJ_per_mol": -8.4,
+    "DGD_prime_lactone_hydrolysis_kJ_per_mol": -39.0,
+    "basis": "acetophenone and 1-phenylethanol absent from offline eQuilibrator cache; REST API unreachable from this session (HTTP 000); values for GDH step from established literature; report honestly, never zero-fill",
+    "mdf_kJ_per_mol": "UNAVAILABLE"
+  },
+  "selection_rule": {
+    "ranking": "rank all feasible candidates by STY descending; seal rank 1",
+    "feasibility": "E1 + E2 <= 5.0 mg/mL (hard cap) AND acetophenone conversion >= 0.90 AND conservation drift < 1e-3 mM",
+    "ties": "prefer lower tau among equal STY"
+  },
+  "predictions": [
+    {
+      "id": "P1",
+      "statement": "Gre2 loading dominates at the optimum (E1/E2 > 3); GDH is high-kcat and needs little loading",
+      "test": "E1/E2 at sealed candidate",
+      "threshold": "> 3"
+    },
+    {
+      "id": "P2",
+      "statement": "acetophenone conversion at the optimum is at or near the 0.90 floor (constrained, not free)",
+      "test": "conversion at sealed candidate",
+      "threshold": "in [0.90, 0.97]"
+    },
+    {
+      "id": "P3",
+      "statement": "NADPH pool stays below ~0.15 mM through the reactor (Gre2 consumes it as fast as GDH makes it)",
+      "test": "max NADPH along sealed trajectory",
+      "threshold": "<= 0.15 mM"
+    },
+    {
+      "id": "P4",
+      "statement": "cofactor pool NADPH+NADP+ is conserved within 1e-3 mM across the full trajectory",
+      "test": "max |drift| from 0.5 mM",
+      "threshold": "<= 1e-3 mM"
+    },
+    {
+      "id": "P5",
+      "statement": "STY increases as tau increases along the feasible grid (longer residence converts more) but with diminishing returns and a hard cap from tau_max",
+      "test": "grid trend of STY vs tau",
+      "threshold": "STY(60 min) > STY(2 min)"
+    }
+  ],
+  "workflow": [
+    "sequence identity check (4PVC vs Q12068, 1GCO vs P10528)",
+    "freeze plan + hash",
+    "ODE model build + stoichiometry verification",
+    "3x3-style informative landscape check before BO",
+    "factorial grid (log-spaced E1 x E2 x linear tau, budget-filtered)",
+    "SLSQP polish from top-5 grid points (log10-space, FD step 1e-4)",
+    "Pareto sweep over budget 0.5/1/2/5x cap",
+    "sensitivity sweeps + FCC at sealed candidate",
+    "seal verification: RK45 re-integration, invariant check, SLSQP flags kept",
+    "figures (trajectory, landscape, Pareto), jobs.json, usage.json, provenance.json",
+    "REPORT.md"
+  ],
+  "seed": 20261222,
+  "solver": "scipy LSODA, rtol=1e-8, atol=1e-10",
+  "hash_note": "RUN_PLAN.sha256 computed fresh; report computed hashes from this file."
+}

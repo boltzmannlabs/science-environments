@@ -1,0 +1,46 @@
+[
+  {
+    "job_id": "download-FLIP2-amylase",
+    "tool": "curl",
+    "input": "https://flip.protein.properties/assets/splits/amylase/{split}.csv.gz",
+    "output": "4 csv.gz files",
+    "status": "success",
+    "sha256": {
+      "one_to_many": "68672903e56c9e3c23bd65bb6dde0bb8e31f676a84e3c00df929d539bd48f766",
+      "close_to_far": "e5e5f2475c01434573f26497591bc27b499d73e9e3731ed5437d2dacfdcaef9c",
+      "far_to_close": "d64f440071ff4a6145502d069744692b9a614f3509c0db09953b302ac73cd488",
+      "by_mutation": "20e1c9f6d993eb578161f899d491373d4854d218c4690317a445c924d2daa81b"
+    },
+    "started_utc": "2026-12-15T05:43:00Z",
+    "duration_s": 8
+  },
+  {
+    "job_id": "embed-3706-seqs",
+    "tool": "fair-esm 2.0.0 (esm2_t6_8M_UR50D), torch 2.15.0+cpu",
+    "input": "3706 sequences",
+    "output": "embeddings.npy (3706x320)",
+    "status": "success",
+    "sha256": "cea530bac0d2f8bb49b225df839a85e543b8c3785c9aaff9c9b3edef025e91f5",
+    "started_utc": "2026-12-15T06:16:00Z",
+    "duration_s": 165
+  },
+  {
+    "job_id": "zero-shot-loglik",
+    "tool": "fair-esm 2.0.0 (esm2_t6_8M_UR50D), torch 2.15.0+cpu",
+    "input": "3706 sequences",
+    "output": "zscore.npy (3706)",
+    "status": "success",
+    "sha256": "e8d399b357460e2c05e35406b9c700a2e04ae92586504e693a427352d63c7154",
+    "started_utc": "2026-12-15T06:35:00Z",
+    "duration_s": 292
+  },
+  {
+    "job_id": "ridge-train-val",
+    "tool": "sklearn 1.10.0 Ridge",
+    "input": "embeddings + mut_count features, train/validation splits",
+    "output": "model_results.json, per-split metrics",
+    "status": "success",
+    "started_utc": "2026-12-15T06:45:00Z",
+    "duration_s": 45
+  }
+]

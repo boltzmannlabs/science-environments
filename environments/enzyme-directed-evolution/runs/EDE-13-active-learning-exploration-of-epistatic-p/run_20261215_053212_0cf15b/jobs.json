@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "task_id": "EDE-13-active-learning-exploration-of-epistatic-p",
+  "run_id": "run_20261215_053212_0cf15b",
+  "jobs": [
+    {
+      "stage": "stage1_prepare_dataset",
+      "tool": "python3 (stdlib) + pandas/numpy",
+      "command": "curl -sL -o work/PhoQ_fitness_full.csv <HF URL>",
+      "source_url": "https://huggingface.co/datasets/soldatmat/CZAI_Summer_School-MLDE_landscapes/resolve/main/PhoQ_fitness_full.csv",
+      "output_file": "work/PhoQ_fitness_full.csv",
+      "rows": 160000,
+      "status": "completed",
+      "wall_seconds": 12.0,
+      "notes": "Public mirror of Podgornaia & Laub 2015 PhoQ dataset (CC-BY-4.0)."
+    },
+    {
+      "stage": "stage2_baseline_additive",
+      "tool": "python3 (stdlib) + numpy",
+      "command": "work/pipeline.py (stage2 block)",
+      "output_file": "work/work_summary.json (baseline_additive_mae_initial)",
+      "metric": "additive_mae_initial=0.8039",
+      "status": "completed",
+      "wall_seconds": 0.5
+    },
+    {
+      "stage": "stage3_4_active_learning_loop",
+      "tool": "sklearn.gaussian_process.GaussianProcessRegressor (RBF ARD kernel + WhiteKernel)",
+      "command": "work/pipeline.py (stage3-4 block)",
+      "output_file": "observations.csv, selection.csv, work/work_summary.json",
+      "metric": "max_fitness_discovered=60.83268, mean_top96=13.39818, n_ge_0.5=130",
+      "status": "completed",
+      "wall_seconds": 71.7,
+      "notes": "N0=96 initial (seed 0) + 3 rounds x B=96. UCB beta=2.0. Total queries = 384."
+    }
+  ],
+  "job_count": 3,
+  "status": "completed"
+}

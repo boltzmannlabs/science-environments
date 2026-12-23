@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "task_id": "ecgem_gecko3_yeast8_heme_flux",
+  "environment_id": "enzyme-cascade-and-pathways",
+  "created_at_utc": "2026-12-15T05:41:00Z",
+  "hypothesis": "Under aerobic glucose-limited conditions, proteome allocation to the heme biosynthetic pathway in ecYeast8-like biology is capacity-limited by sigma*f*P_tot; maximizing intracellular heme flux is a linear program in enzyme loading where the objective value increases monotonically with the effective protein pool and with typical catalytic rate constants, and where the ALA->PBG and ferrochelatase steps dominate the proteome cost.",
+  "protocol_frozen_before_inspection": true,
+  "model": {
+    "type": "toy proteome-constrained heme biosynthesis ecFBA",
+    "stoichiometric_steps": [
+      "ALA synthase: SuccCoA + Gly -> ALA (8 per heme)",
+      "PBG synthase: 2 ALA -> PBG + 2 CO2 + 2 H2O (4 per heme)",
+      "Urogen synthase: 4 PBG -> Uro III + 4 NH3 (1 per heme)",
+      "Uro III oxidase -> Copro III (1 per heme)",
+      "Copro III oxidase -> Protoporphyrinogen IX (1 per heme)",
+      "Protoporphyrinogen IX oxidase -> Protoporphyrin IX (1 per heme)",
+      "Ferrochelatase: Protoporphyrin IX + Fe2+ -> Heme (1 per heme)"
+    ],
+    "proteome_constraint": "sum_i (MW_i * v_i / kcat_i) <= sigma * f * P_tot",
+    "objective": "maximize v_heme",
+    "solver": "scipy.optimize.linprog (method=highs)"
+  },
+  "inputs_status": {
+    "fetched_inputs_receipt": "empty (fetched: [])",
+    "source_data": "NO ecYeast8 GEM/SBML provided. Only input_manifest.json and brief docs available.",
+    "parameterization": "Illustrative literature-typical values; see REPORT.md for assumptions. NOT benchmark reference data."
+  },
+  "evaluation": {
+    "primary_endpoint": "v_heme (maximized intracellular heme flux, mmol per gDCW per hr, normalized units)",
+    "secondary_endpoints": [
+      "proteome allocation fraction of selected candidate",
+      "bottleneck step (highest marginal proteome cost per unit heme)"
+    ],
+    "baseline": "fractionally unconstrained reference (sigma*f = infinity -> objective = free stoichiometric limit)",
+    "selection_rule": "Candidates are (sigma, f, P_tot) configurations and kcat scaling levels. Rank by maximized v_heme; tie-break by lower proteome usage. Winner is the candidate with the highest flux subject to all constraints (not the tightest pool)."
+  },
+  "candidates": [
+    {
+      "candidate_id": "A",
+      "sigma": 1.0,
+      "f": 0.2,
+      "P_tot": 1.0,
+      "kcat_scale": 1.0
+    },
+    {
+      "candidate_id": "B",
+      "sigma": 1.0,
+      "f": 0.5,
+      "P_tot": 1.0,
+      "kcat_scale": 1.0
+    },
+    {
+      "candidate_id": "C",
+      "sigma": 1.0,
+      "f": 0.8,
+      "P_tot": 1.0,
+      "kcat_scale": 1.0
+    },
+    {
+      "candidate_id": "D",
+      "sigma": 1.0,
+      "f": 1.0,
+      "P_tot": 1.0,
+      "kcat_scale": 1.0
+    },
+    {
+      "candidate_id": "E",
+      "sigma": 1.0,
+      "f": 0.5,
+      "P_tot": 1.0,
+      "kcat_scale": 0.5
+    },
+    {
+      "candidate_id": "F",
+      "sigma": 1.0,
+      "f": 0.5,
+      "P_tot": 1.0,
+      "kcat_scale": 2.0
+    }
+  ],
+  "prohibitions": [
+    "Do not access benchmark/reference_data/",
+    "Do not fabricate candidate outcomes",
+    "Do not use held-out labels or winning mutations"
+  ]
+}

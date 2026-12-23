@@ -1,0 +1,120 @@
+{
+  "jobs": [
+    {
+      "job_id": "local-01",
+      "type": "local_script",
+      "tool": "python3 + difflib",
+      "script": "scripts/sequence_identity_check.py",
+      "inputs": [
+        "inputs/4PVC.fasta",
+        "inputs/Q12068.fasta",
+        "inputs/1GCO.fasta",
+        "inputs/P10528.fasta"
+      ],
+      "outputs": [
+        "sequence_identity_check.json"
+      ],
+      "status": "completed",
+      "summary": "PDB construct vs UniProt sequence identity: 4PVC=100.0% (Q12068), 1GCO=82.38% (P10528, IWG3 variant)"
+    },
+    {
+      "job_id": "net-01",
+      "type": "network_probe",
+      "tool": "eQuilibrator REST (rest.equilibrator.org)",
+      "inputs": [
+        "acetophenone",
+        "1-phenylethanol"
+      ],
+      "outputs": [],
+      "status": "failed_unreachable",
+      "summary": "connection failed (HTTP 000); dG_KRED_step reported UNAVAILABLE, not fabricated"
+    },
+    {
+      "job_id": "net-02",
+      "type": "network_probe",
+      "tool": "PubMed E-utilities (eutils.ncbi.nlm.nih.gov)",
+      "inputs": [
+        "PMIDs 20111861, 20237665, 2530, 2513190, 11173533, 24879127"
+      ],
+      "outputs": [
+        "pmid verification (abstracts)"
+      ],
+      "status": "completed",
+      "summary": "all six PMIDs resolve to the cited papers; abstracts confirm 550 U/mg (2530), Km 4.5/47.5 mM NAD/glucose (2530), Kia ratio 8.7 IWG3 (2513190), 1.7 A IWG3 tetramer (11173533), Gre2 structure (24879127); numeric Gre2 Km values come from UniProt Q12068 curation citing 20111861 (not in abstract)"
+    },
+    {
+      "job_id": "local-02",
+      "type": "local_script",
+      "tool": "python3 + scipy.integrate.solve_ivp (LSODA)",
+      "script": "inline 3x3 landscape sanity grid (RUN_PLAN method.sanity_check)",
+      "inputs": [
+        "PARAMS_BASE",
+        "tau=60, Glc=100 mM, NADP=0.5 mM"
+      ],
+      "outputs": [
+        "X_AP range 0.109-1.000, STY range 0.091-0.833 mM/min; invariant drift <=1.6e-13 mM"
+      ],
+      "status": "completed",
+      "summary": "landscape informative (not saturated); no input adjustment needed"
+    },
+    {
+      "job_id": "local-03",
+      "type": "local_script",
+      "tool": "python3 + scipy (grid, SLSQP, differential_evolution seed=42)",
+      "script": "scripts/optimize.py",
+      "inputs": [
+        "9600-point factorial grid",
+        "SLSQP log10-space multistart x5",
+        "DE polish"
+      ],
+      "outputs": [
+        "landscape_grid.csv",
+        "candidates_ranked.csv",
+        "selection.csv",
+        "observations.csv",
+        "sensitivity_sealed.csv",
+        "optimizer_summary.json",
+        "model_summary.json",
+        "trajectories.npz"
+      ],
+      "status": "completed",
+      "summary": "sealed STY=1.2148 mM/min at X_AP=0.9000"
+    },
+    {
+      "job_id": "local-04",
+      "type": "local_script",
+      "tool": "python3 + matplotlib",
+      "script": "scripts/make_figures.py",
+      "inputs": [
+        "trajectories.npz",
+        "model_summary.json"
+      ],
+      "outputs": [
+        "figures/fig1_sealed_trajectory.png",
+        "figures/fig2_landscape_pareto.png"
+      ],
+      "status": "completed",
+      "summary": "trajectory + landscape/Pareto figures; visually inspected"
+    },
+    {
+      "job_id": "local-05",
+      "type": "local_script",
+      "tool": "python3 (this script)",
+      "script": "scripts/finalize.py",
+      "inputs": [
+        "all artifacts"
+      ],
+      "outputs": [
+        "seal_verification.json",
+        "selection_seal.json",
+        "jobs.json",
+        "usage.json",
+        "provenance.json"
+      ],
+      "status": "completed",
+      "summary": "independent RK45 re-verification and seal"
+    }
+  ],
+  "external_job_submissions": 0,
+  "note": "No Boltzmann or ToolUniverse jobs were required (Tier S task, local scipy sufficient). No paid calls."
+}
