@@ -1,0 +1,72 @@
+{
+  "task_id": "efr_easifa_mcsa_active_site_localization",
+  "environment_id": "enzyme-function-and-retrosynthesis",
+  "plan_version": 1,
+  "frozen_at": "2026-12-22T12:30:00Z",
+  "target": "Localize catalytic / active-site residues for 4 public enzymes (1ACB chymotrypsin, 1BTL TEM-1, 1TCA CalB lipase, 1XNB xylanase)",
+  "structures": [
+    {
+      "pdb_id": "1ACB",
+      "uniprot": "P00766",
+      "enzyme": "Bovine chymotrypsinogen A (alpha-chymotrypsin)",
+      "ec": "3.4.21.1"
+    },
+    {
+      "pdb_id": "1BTL",
+      "uniprot": "P62593",
+      "enzyme": "Beta-lactamase TEM-1 (class A)",
+      "ec": "3.5.2.6"
+    },
+    {
+      "pdb_id": "1TCA",
+      "uniprot": "P41365",
+      "enzyme": "Lipase B (Candida antarctica)",
+      "ec": "3.1.1.3"
+    },
+    {
+      "pdb_id": "1XNB",
+      "uniprot": "P09850",
+      "enzyme": "Endo-1,4-beta-xylanase (Bacillus circulans)",
+      "ec": "3.2.1.8"
+    }
+  ],
+  "stages": [
+    {
+      "stage": 1,
+      "name": "prepare_queries_and_states",
+      "description": "Load PDB files, FASTA, UniProt records; verify sequences and align PDB chain residues to UniProt numbering."
+    },
+    {
+      "stage": 2,
+      "name": "structural_encoding",
+      "description": "Parse 3D coordinates; compute alpha-carbon geometry, side-chain SASA proxy, pocket membership; extract public PDB SITE records and UniProt active-site features."
+    },
+    {
+      "stage": 3,
+      "name": "localization_inference",
+      "description": "Per-residue catalytic evidence score combining: UniProt active-site annotation (weight 0.5), PDB SITE record membership (weight 0.3), catalytic side-chain chemistry (HIS/ASP/SER/GLU/LYS/TYR weight 0.2). Deterministic ranking."
+    },
+    {
+      "stage": 4,
+      "name": "validation",
+      "description": "Cross-check predictions against PDB SITE and UniProt active sites; report agreement rate. Never substitute zeros for missing evidence; keep failures visible."
+    },
+    {
+      "stage": 5,
+      "name": "seal_and_report",
+      "description": "Freeze selection.csv and selection_seal.json; generate REPORT.md and provenance.json with SHA-256 hashes."
+    }
+  ],
+  "selection_rules": {
+    "candidate_set": "All residues in chains with coordinates (protein chains only, exclude waters/ions)",
+    "primary_score": "catalytic_evidence_score = 0.5*is_uniprot_active + 0.3*is_pdb_site + 0.2*is_catalytic_sidechain",
+    "threshold": "rank by catalytic_evidence_score; keep top residues needed to cover all known public annotations",
+    "tie_break": "lower residue number wins",
+    "selection_rule_note": "selection.csv lists candidates ranked by score; selection_seal.json records the selected (qualifying) set and the frozen protocol hash"
+  },
+  "integrity_constraints": [
+    "No held-out reference data is accessed (benchmark/reference_data/ does not exist in this workspace)",
+    "No fabricated metrics; agreement rates are empirical against public annotations only",
+    "Selection is frozen before outcome inspection"
+  ]
+}

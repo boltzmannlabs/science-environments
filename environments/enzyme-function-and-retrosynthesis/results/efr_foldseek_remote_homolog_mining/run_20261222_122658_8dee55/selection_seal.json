@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "task_id": "efr_foldseek_remote_homolog_mining",
+  "environment_id": "enzyme-function-and-retrosynthesis",
+  "run_id": "run_20261222_122658_8dee55",
+  "approach": "agent-alone",
+  "sealed_utc": "2026-12-22T13:48:41Z",
+  "k": 10,
+  "n_eligible": 2,
+  "n_selected": 2,
+  "run_plan_sha256": "ce29a9afeaf78ae544d4ced45fbfe6e230dd32a75b7f20589668862082eafc28",
+  "frozen_run_plan_sha256": "ce29a9afeaf78ae544d4ced45fbfe6e230dd32a75b7f20589668862082eafc28",
+  "run_plan_hash_matches_frozen": true,
+  "selection_csv_sha256": "4ce2a1fe74fd720429880e6530ba3b7fda32650d3e367a25e2c8d96deb33b44b",
+  "observations_csv_sha256": "74f930ccf07b6f7e1b3cbaba557f21861e1d7394610a5545998ad5117c7ca877",
+  "scoring": {
+    "source": "RUN_PLAN.json (frozen before candidate outcomes inspected)",
+    "eligibility": [
+      "E1 TZ pool membership; full-length seed alignment identity < 25% vs any pooled seed (BLOSUM62 global, open -10, extend -0.5); flagged candidates excluded",
+      "E2 complete Ser/His/acid triad mapped through Foldseek alignment AND geometry consistent (<3.6 A) in candidate's own structure; 'unverified' geometry allowed only when no structure file exists",
+      "E3 local Foldseek LDDT >= 0.60",
+      "E4 CLEAN predicted P(EC starts 3.1.) > 0"
+    ],
+    "ranking": "y_pred desc, lddt desc, best_bits desc, candidate_id asc",
+    "label_rule": "pet_hydrolase_esterase_3.1.1 iff CLEAN top-1 EC in 3.1.1.*, web triad complete, LDDT >= 0.60; else other; unresolved iff y_pred/top1_ec/lddt missing",
+    "operationalization_notes": [
+      "E2b is strict: a candidate WITH a structure file but incomplete local atom mapping fails geometry (not treated as 'unverified').",
+      "Label 'unresolved' requires missing y_pred, top1_ec or lddt; an incomplete web triad with otherwise present evidence yields 'other' (criteria not met, evidence exists).",
+      "Isoform entities (52) evaluated against canonical base AlphaFold file; noted per-candidate in struct_note."
+    ]
+  },
+  "counts": {
+    "observations_rows": 3174,
+    "label_positive": 87,
+    "label_other": 3075,
+    "label_unresolved": 12,
+    "unresolved_candidates_rows": 12,
+    "eligibility_fail_breakdown": {
+      "E1_tz_flagged": 3021,
+      "E2_triad_or_geometry": 60,
+      "E3_lddt": 89,
+      "E4_ypred": 2
+    }
+  }
+}

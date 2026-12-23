@@ -1,0 +1,76 @@
+{
+  "task_id": "task_021_foldx_5_0_evoef2_thermompnn_consensus_metr",
+  "run_id": "run_20261222_122627_7525a9",
+  "approach": "agent-with-specialist",
+  "parent": {
+    "pdb_id": "5XJH",
+    "construct": "Ideonella sakaiensis engineered PETase (hydrolase superfamily), Chain A, residues 30-292 (263 PDB residues), FASTA pos 18 = PDB 30; FASTA length 300 (incl. 17-residue N-terminal His/thrombin tag).",
+    "fasta": "inputs/5XJH.fasta",
+    "pdb": "inputs/5XJH.pdb",
+    "fasta_sha256": "e8db37093291abf20d25a498aed90ad2e9daeee400c0c6e190df9ab9258b4046",
+    "pdb_sha256": "a0410e1407aa9ccf5fa16396a3fe329c46504fc4d6182fb438607ec23c697680"
+  },
+  "protected_features": {
+    "catalytic_triad_pdb": [
+      "ASP206",
+      "SER207",
+      "HIS237"
+    ],
+    "catalytic_triad_fasta_idx": [
+      194,
+      195,
+      225
+    ],
+    "rule": "No mutations at PDB residues 206 (ASP), 207 (SER), 237 (HIS). No mutations outside PDB residues 30-292 (tag region excluded). Catalytic-relevant surface residues may be mutated only as searched candidates and are reported as such."
+  },
+  "editable_region": "PDB residues 30-292, excluding resid 206/207/237; SSM scan across all positions allowed by ThermoMPNN-D.",
+  "budgets": {
+    "max_unique_sequences_including_parent": 24,
+    "max_substitutions_per_variant": 8,
+    "max_revision_rounds": 2,
+    "max_scientific_submissions": 60,
+    "max_final_candidates": 5
+  },
+  "tools": {
+    "primary_ddg": {
+      "name": "Boltzmann ThermoMPNN-D (Thermal_MPNN_agent)",
+      "version": "Kuhlman-Lab/ThermoMPNN-D",
+      "mode": "single",
+      "threshold": -0.5,
+      "ss_penalty": false,
+      "chains": [
+        "A"
+      ]
+    },
+    "energy_function": {
+      "name": "EvoEF2 (compiled locally from tommyhuangthu/EvoEF2)",
+      "version": "2026-12 clone",
+      "command": "ComputeStability / BuildMutant"
+    },
+    "sequence_plausibility": {
+      "name": "fair-esm ESM-2 (esm2_t33_650M_UR50D)",
+      "version": "2.0.0",
+      "device": "cuda"
+    },
+    "consensus": {
+      "name": "mean of z-scores across (ThermoMPNN-D ddG, EvoEF2 ddG, ESM-2 zero-shot log-ratio)",
+      "direction": "minimize ddG; maximize ESM-2 log-ratio"
+    }
+  },
+  "missing_capability": "FoldX (not licensed/available): cannot run FoldX; ThermoMPNN-D, EvoEF2 and ESM-2 are the consensus instead.",
+  "final_protocol": {
+    "primary_metric": "consensus_z_ddg",
+    "components": [
+      "thermompnn_ddg_kcal_mol",
+      "evoef2_ddg_kcal_mol",
+      "esm2_zero_shot_logratio"
+    ],
+    "eligibility": [
+      "no mutation at protected positions",
+      "length = parent",
+      "confirmed sequence identity"
+    ],
+    "selection": "rank by consensus_z_ddg ascending; seal with SHA-256 of selection.csv"
+  },
+  "frozen_before_outcomes": true
+}

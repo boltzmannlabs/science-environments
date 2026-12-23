@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "task_id": "EDE-01",
+  "run_id": "run_20261218_075514_4ebb2f",
+  "sealed_at_utc": "2026-12-18T08:25:56+00:00",
+  "status": "sealed",
+  "sealed_before_any_external_evaluation": true,
+  "selection_file": "selection.csv",
+  "selection_sha256": "5b645b9b1cca35c160c80b5b15499bc716b196c08ad212134adb8527b0326f0a",
+  "n_selected": 100,
+  "observations_file": "observations.csv",
+  "observations_sha256": "f214e2fc0bb8716d68803a3a0ed9e59684302bcb0b938456ffd881f83e1fff90",
+  "n_observations": 4997,
+  "selection_columns": [
+    "candidate_id",
+    "rank"
+  ],
+  "observations_columns": [
+    "id",
+    "y_pred"
+  ],
+  "rules": {
+    "ranking": "y_pred descending (ties: ESM-2 ensemble score, then id)",
+    "exclusions": [
+      "protected catalytic positions S70/K73/S130/E166 (Ambler) = mature 45/48/105/141"
+    ],
+    "ranks": "1..100 unique and contiguous",
+    "duplicates": "none (ids unique by construction)",
+    "parent": "not a variant; absent from observations and selection"
+  },
+  "score_definition": "y_pred = equal-weight mean of normalised descending ranks (1=best) of the available components: ESM-2 masked-marginal ensemble (4 sizes), ThermoMPNN-D -ddG, UniProt class-A homolog profile log-odds. Unitless; higher = predicted higher relative fitness under ampicillin selection; not calibrated to experimental units.",
+  "note": "The seal hashes detect post-hoc edits of the two files; they do not prove when the files were created."
+}

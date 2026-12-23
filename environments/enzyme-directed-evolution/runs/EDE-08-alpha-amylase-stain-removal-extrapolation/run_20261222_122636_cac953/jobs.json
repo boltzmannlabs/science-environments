@@ -1,0 +1,27 @@
+[
+  {
+    "id": "job-1",
+    "stage": "zero-shot ESM2 scoring",
+    "tool": "fair-esm esm2_t33_650M_UR50D",
+    "status": "completed",
+    "started_at": "2026-12-22T13:00:00Z",
+    "finished_at": "2026-12-22T13:10:00Z",
+    "n_candidates": 8018,
+    "output": "observations.csv (8018 rows), work/deltas_fixed.csv",
+    "notes": "Original first scoring pass (work/score.py) used hidden-state logits instead of MLM head — produced an unusable parent_logp; discarded. Re-scored with explicit lm_head (work/score_fixed.py)."
+  },
+  {
+    "id": "job-2",
+    "stage": "enzyme-method specialist review",
+    "tool": "sci_specialist_run(enzyme-method)",
+    "status": "non-actionable",
+    "notes": "Specialist returned a transcript/terminal-find blob with no usable scientific content (known failure mode per enzyme-coordinator skill). Not relied on for decisions."
+  },
+  {
+    "id": "job-3",
+    "stage": "enzyme-evaluator independent review",
+    "tool": "sci_specialist_run(enzyme-evaluator)",
+    "status": "non-actionable",
+    "notes": "Evaluator returned terminal-command blob, no usable verdict (known failure mode per enzyme-coordinator skill). Performed artifact verification directly instead; gaps recorded."
+  }
+]

@@ -1,0 +1,48 @@
+{
+  "task_id": "ecgem_gecko3_yeast8_heme_flux",
+  "environment_id": "enzyme-cascade-and-pathways",
+  "protocol_frozen_at": "2026-12-22T12:44:00Z",
+  "method": "ecYeast8 ecFBA with heme-exchange objective under fixed experimental biomass yield (pFBA + heme-target FVA)",
+  "data_sources": {
+    "model": "ecYeastGEM_batch.mat (Yeast8 + GECKO enzyme constraints), Zenodo 6792435",
+    "model_file": "<local-workspace-path>",
+    "parent_structure_pdb": "inputs/1LBY.pdb"
+  },
+  "constraints": {
+    "objective": "maximize heme exchange (s_3714 heme a production), tuned to fixed experimental biomass yield",
+    "media": "glucose-limited aerobic, D-glucose exchange (reversible) as single c-source",
+    "glucose_uptake_flux": 1.0,
+    "experimental_biomass_yield": 0.122,
+    "carbon_source_mw": 0.18015,
+    "alternative_PFK_blocked": [
+      "arm_r_0887",
+      "r_0887No1",
+      "r_0887No2"
+    ],
+    "growth_lb_ub": "fixed to expected yield * CS_MW * c_source_uptake (V_bio = 0.122 * 0.18015 * 1.0 = 0.0219783 mmol biomass/gDw h)",
+    "biomass_pseudoreaction_cofactor_unfixed": true
+  },
+  "candidate_generation": {
+    "overexpression_oe_factor": 2.0,
+    "source": "only public ecFSEOF candidate genes from Zenodo results/ecModel_targets/candidates_priority.txt (priority 1 candidates); heme-pathway genes (HEM1-15, PRO1/2, GLY1) used as public references, not as held-out answers",
+    "selection_rules": "Candidates overexpressing heme-pathway + heme-relevant enzymes: for each candidate, build 2x-overexpressed enzyme UB mutant; solve FBA with fixed growth=V_bio and unit glucose; compute fold-change vs WT. Keep candidates with fold-change >= 1.0 (no growth penalty). Rank by fold change desc."
+  },
+  "selection_boundary": "Only candidates with positive heme flux and FC >= 1.0 accepted; two-pass final selection (top-k=5)",
+  "success_criterion": "WT baseline reproduced (max heme exchange <= 0.0521 at fixed yield), accepted candidates exceed WT baseline 2x or more",
+  "evaluation_stages": [
+    "hypothesis_generation",
+    "workflow_planning",
+    "workflow_execution",
+    "outcome"
+  ],
+  "exclusions": [
+    "held-out reference data",
+    "held-out winning mutations",
+    "benchmark test labels"
+  ],
+  "notes": [
+    "Strictly in silico; no wet-lab validation",
+    "Model fetched from public Zenodo (DOI 10.5281/zenodo.6792435)",
+    "3D parent structure (1LBY.pdb, FBA enzyme) used for structural confirmation of bioreaction capability only; no new structure prediction"
+  ]
+}

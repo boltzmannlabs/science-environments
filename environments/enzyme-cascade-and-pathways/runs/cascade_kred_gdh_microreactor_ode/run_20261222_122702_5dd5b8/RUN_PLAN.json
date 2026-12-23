@@ -1,0 +1,299 @@
+{
+  "schema_version": 1,
+  "task_id": "cascade_kred_gdh_microreactor_ode",
+  "environment_id": "enzyme-cascade-and-pathways",
+  "execution_mode": "agent-alone",
+  "frozen_before_candidate_inspection": true,
+  "freeze_utc": "2026-12-22T12:27:00Z",
+  "hypothesis": "A plug-flow microreactor with immobilized Gre2 ketoreductase and B. megaterium GDH converting acetophenone to (S)-1-phenylethanol with in situ NADPH regeneration can be co-optimized over enzyme loadings, residence time, glucose feed and NADP+ pool to maximize space-time yield (STY) under a hard immobilized-protein mass cap and an outlet-conversion spec.",
+  "system": {
+    "reactor": "continuous-flow plug-flow microreactor; steady-state concentration profile along residence time tau (batch-equivalent ODE in tau)",
+    "enzymes": [
+      {
+        "name": "Gre2 ketoreductase (KRED)",
+        "ec": "1.1.1.283",
+        "uniprot": "Q12068",
+        "pdb": "4PVC",
+        "mw_da": 38169.5,
+        "construct_check": "4PVC SEQRES 100.0% identical to Q12068, 342 aa, 38169.5 Da (sequence_identity_check.json)"
+      },
+      {
+        "name": "glucose dehydrogenase (GDH)",
+        "ec": "1.1.1.47",
+        "uniprot": "P10528",
+        "pdb": "1GCO",
+        "mw_da": 28187.0,
+        "construct_check": "1GCO SEQRES 82.38% identical to P10528 (IWG3 variant), MW diff -0.362% (sequence_identity_check.json)"
+      }
+    ],
+    "reactions": [
+      {
+        "id": "R1",
+        "name": "KRED reduction",
+        "stoichiometry": "acetophenone + NADPH + H+ -> (S)-1-phenylethanol + NADP+",
+        "rate_law": "sequential bi-bi Michaelis-Menten, treated irreversible (stated assumption; recycling step strongly pulled)",
+        "formula": "v1 = kcat_K * E_K * 1e-3 * [AP] * [NADPH] / ((Km_AP + [AP]) * (Km_NADPH + [NADPH]))  [mM/min], E in uM"
+      },
+      {
+        "id": "R2",
+        "name": "GDH cofactor regeneration",
+        "stoichiometry": "beta-D-glucose + NADP+ -> D-glucono-1,5-lactone + NADPH + H+",
+        "rate_law": "sequential bi-bi Michaelis-Menten, irreversible",
+        "formula": "v2 = kcat_G * E_G * 1e-3 * [Glc] * [NADP+] / ((Km_Glc + [Glc]) * (Km_NADP + [NADP+]))  [mM/min], E in uM"
+      },
+      {
+        "id": "R3",
+        "name": "lactone hydrolysis (non-enzymatic)",
+        "stoichiometry": "D-glucono-1,5-lactone + H2O -> gluconate",
+        "rate_law": "first order k3 = 0.1 min^-1 (pH 7.5 order of magnitude); affects product speciation only"
+      }
+    ],
+    "feed": {
+      "acetophenone_mM": 50.0,
+      "basis": "DESIGN BASIS (ASSUMED): near aqueous solubility of acetophenone (~5.7 g/L ~ 47 mM); fixed across all candidates so the objective compares reactor design, not substrate loading",
+      "glucose_mM": "decision variable",
+      "nadp_pool_mM": "decision variable (total NADPH+NADP+)",
+      "conditions": "pH 7.5, 30 C assumed; isothermal, constant density, no axial dispersion, no external diffusion limitation (immobilized enzymes, ideal plug flow)"
+    },
+    "conservation_invariants": [
+      "NADPH + NADP+ = N_tot (closed cofactor pool; R1 and R2 exchange 1:1)",
+      "acetophenone + (S)-1-phenylethanol = AP0 (carbon pool)",
+      "glucose + gluconolactone + gluconate = Glc0 (carbon pool)"
+    ],
+    "not_modelled": [
+      "external/internal mass transfer",
+      "enzyme deactivation",
+      "axial dispersion",
+      "volume change",
+      "product inhibition",
+      "NADPH inhibition of KRED",
+      "gluconate inhibition",
+      "thermodynamic reversibility of R1 (assumption, see parameters)"
+    ]
+  },
+  "objective": {
+    "name": "space_time_yield_STY",
+    "definition": "STY = [ (S)-1-phenylethanol ]_out / tau  [mM/min]",
+    "direction": "maximize",
+    "secondary_metrics": [
+      "acetophenone conversion X_AP",
+      "glucose conversion",
+      "E_GDH/E_KRED molar ratio",
+      "NADP+ pool utilization",
+      "total immobilized protein mass"
+    ]
+  },
+  "decision_variables": [
+    {
+      "name": "E_KRED",
+      "unit": "uM",
+      "range": [
+        0.5,
+        50.0
+      ],
+      "log_scale": true
+    },
+    {
+      "name": "E_GDH",
+      "unit": "uM",
+      "range": [
+        0.05,
+        20.0
+      ],
+      "log_scale": true
+    },
+    {
+      "name": "tau",
+      "unit": "min",
+      "range": [
+        10.0,
+        240.0
+      ],
+      "log_scale": true
+    },
+    {
+      "name": "glucose_feed",
+      "unit": "mM",
+      "range": [
+        50.0,
+        500.0
+      ],
+      "log_scale": true
+    },
+    {
+      "name": "NADP_pool_total",
+      "unit": "mM",
+      "range": [
+        0.05,
+        1.0
+      ],
+      "log_scale": true
+    }
+  ],
+  "constraints": {
+    "hard": [
+      {
+        "name": "protein_mass_cap",
+        "formula": "E_KRED * 38.1695/1000 + E_GDH * 28.187/1000 <= 1.0 mg/mL",
+        "value": 1.0,
+        "unit": "mg/mL",
+        "status": "ASSUMED design cap (typical immobilized-bed protein loadings ~0.5-2 mg/mL); sensitivity to cap explored in Pareto sweep"
+      },
+      {
+        "name": "conversion_spec",
+        "formula": "X_AP_out = (AP0 - AP_out)/AP0 >= 0.90",
+        "value": 0.9,
+        "status": "design spec"
+      },
+      {
+        "name": "nonnegativity",
+        "formula": "all concentrations >= 0 along full trajectory",
+        "status": "automatic"
+      }
+    ]
+  },
+  "selection_rule": "Rank all feasible candidates (mass cap AND X_AP >= 0.90 AND nonnegativity) by STY descending; seal rank 1. Tie-break: lower total protein mass. The sealed point is reported honestly if it sits on a constraint boundary or on the edge of the grid.",
+  "parameters": [
+    {
+      "name": "Km_NADPH_Gre2",
+      "value": 0.112,
+      "unit": "mM",
+      "provenance": "UNIPROT_CURATED",
+      "basis": "UniProt Q12068 BIOPHYSICOCHEMICAL_PROPERTIES; PMIDs 20111861, 20237665"
+    },
+    {
+      "name": "Km_AP_Gre2",
+      "value": 2.58,
+      "unit": "mM",
+      "provenance": "ASSUMED",
+      "basis": "geometric mean sqrt(1.54 * 4.33) of curated Gre2 Km values for phenylglyoxal (1.54 mM) and 2,5-hexanedione (4.33 mM), PMID 20111861; task ketone (acetophenone) has NO curated Km"
+    },
+    {
+      "name": "kcat_Gre2",
+      "value": 60.0,
+      "unit": "min^-1 (= 1.0 s^-1)",
+      "provenance": "ASSUMED",
+      "basis": "no curated kcat for Gre2 on aromatic ketones; order-of-magnitude 0.1-5 s^-1 for SDR/KRED enzymes on non-native aromatic ketones"
+    },
+    {
+      "name": "kcat_GDH",
+      "value": 15480.0,
+      "unit": "min^-1 (= 258 s^-1)",
+      "provenance": "LITERATURE",
+      "basis": "550 U/mg specific activity (Pauly & Pfleiderer 1975, Hoppe-Seylers Z Physiol Chem 356:1613, PMID 2530) x 28187 Da (UniProt P10528): 550 umol/min/mg / (1e-3 mmol/28.187 Da per mg) -> 15480 min^-1; measured with NAD+ at pH 9.0 - caveat applied to NADP+ use"
+    },
+    {
+      "name": "Km_Glc_GDH",
+      "value": 47.5,
+      "unit": "mM",
+      "provenance": "LITERATURE",
+      "basis": "PMID 2530 (pH 9.0)"
+    },
+    {
+      "name": "Km_NADP_GDH",
+      "value": 0.517,
+      "unit": "mM",
+      "provenance": "ASSUMED",
+      "basis": "anchored as Km(NAD+) 4.5 mM (PMID 2530) / Kia(NAD):Kia(NADP) = 8.7 for the IWG3 isozyme (PMID 2513190); direct Km(NADP+) not measured in PMID 2530"
+    },
+    {
+      "name": "k3_lactone_hydrolysis",
+      "value": 0.1,
+      "unit": "min^-1",
+      "provenance": "ASSUMED",
+      "basis": "order-of-magnitude at pH 7.5; affects product speciation only"
+    },
+    {
+      "name": "dG_KRED_step",
+      "value": null,
+      "unit": "kJ/mol",
+      "provenance": "UNAVAILABLE",
+      "basis": "acetophenone and 1-phenylethanol absent from offline eQuilibrator cache; rest.equilibrator.org REST unreachable at runtime (connection failed). NOT zero-filled. Reported honestly as UNAVAILABLE; R1 modelled irreversible as a stated assumption justified by the strongly pulled recycling step."
+    },
+    {
+      "name": "dG_GDH_step",
+      "value": -8.4,
+      "unit": "kJ/mol",
+      "provenance": "LITERATURE",
+      "basis": "glucose + NADP+ -> gluconolactone ~ -8.4 kJ/mol and lactone hydrolysis ~ -39 kJ/mol (skill-curated reference values, no direct handle retrieved); combined pull justifies irreversible R2+R3"
+    },
+    {
+      "name": "MW_Gre2",
+      "value": 38169.5,
+      "unit": "Da",
+      "provenance": "DERIVED",
+      "basis": "residue-mass sum of 4PVC SEQRES, 100% identical to Q12068 (sequence_identity_check.json)"
+    },
+    {
+      "name": "MW_GDH",
+      "value": 28187.0,
+      "unit": "Da",
+      "provenance": "UNIPROT_CURATED",
+      "basis": "P10528; 1GCO construct (82.38% identical) has MW 28085 Da (-0.362%), difference negligible for mass budget"
+    }
+  ],
+  "method": {
+    "ode": "scipy.integrate.solve_ivp LSODA, rtol=1e-8, atol=1e-10, dense sampling on tau grid; sealed point re-integrated with RK45 rtol=1e-10 requiring |dX| < 1e-6 and |dSTY| < 1e-6",
+    "sanity_check": "3x3 grid of (E_KRED, E_GDH) at tau=60, Glc=100 mM, NADP=0.5 mM evaluated BEFORE optimization; if every cell converts ~100% the landscape is saturated and inputs are adjusted (lower kcat / shorter window / higher substrate) before any search",
+    "optimization": "factorial grid 8(E_K) x 8(E_G) x 6(tau) x 5(Glc) x 5(NADP) = 9600 points -> multi-start SLSQP in log10 space (FD step 1e-4) from top-5 grid points -> seeded differential evolution polish (seed 42, log10 space, penalty for infeasibility)",
+    "pareto_sweep": "mass cap x {0.5, 1, 2, 5} (0.5, 1, 2, 5 mg/mL): max STY vs budget with the tau it buys",
+    "sensitivity": "+/-20% on every kcat and Km at the sealed candidate (ASSUMED parameters additionally x/3 and /3; kcat additionally x2 and /2); feasibility flagged per variant; flux control coefficients by +/-1% central differences on STY for each enzyme and the cofactor pool",
+    "robust_tau": "post-hoc only: the tau that keeps every -20% variant feasible and its STY penalty; reported as an alternative, never swapped for the sealed point",
+    "reproducibility": "all seeds fixed (numpy default_rng(42)); grid order deterministic"
+  },
+  "pre_registered_predictions": [
+    {
+      "id": "P1",
+      "statement": "GDH molar loading at the optimum is below KRED loading (E_GDH < E_KRED) because kcat_GDH/kcat_KRED ~ 258.",
+      "test": "compare sealed E_GDH vs E_KRED",
+      "threshold": "ratio E_GDH/E_KRED < 1.0"
+    },
+    {
+      "id": "P2",
+      "statement": "The NADP+ pool is quasi-catalytic: halving or doubling the sealed NADP_total changes outlet acetophenone conversion by less than 2 percentage points.",
+      "test": "re-integrate sealed candidate with NADP_pool x0.5 and x2",
+      "threshold": "|dX_AP| < 2 pp in both perturbations"
+    },
+    {
+      "id": "P3",
+      "statement": "KRED is the kinetic bottleneck: FCC(E_KRED) on STY exceeds FCC(E_GDH) at the sealed point.",
+      "test": "+/-1% central differences",
+      "threshold": "FCC_K / FCC_G > 1.0"
+    },
+    {
+      "id": "P4",
+      "statement": "The optimal residence time is interior, not pinned at the 240 min grid bound.",
+      "test": "inspect sealed tau",
+      "threshold": "tau_sealed < 240 min"
+    },
+    {
+      "id": "P5",
+      "statement": "Glucose is in excess at the sealed point: outlet glucose > 1 mM and glucose conversion < 95%.",
+      "test": "sealed trajectory outlet",
+      "threshold": "Glc_out > 1 mM AND X_Glc < 0.95"
+    }
+  ],
+  "deliverables": [
+    "RUN_PLAN.json",
+    "RUN_PLAN.sha256",
+    "observations.csv",
+    "selection.csv",
+    "selection_seal.json",
+    "jobs.json",
+    "usage.json",
+    "REPORT.md",
+    "provenance.json",
+    "sequence_identity_check.json",
+    "seal_verification.json",
+    "model_summary.json",
+    "scripts/",
+    "figures/"
+  ],
+  "honesty_commitments": [
+    "No fabricated kinetics: every constant carries a provenance label (UNIPROT_CURATED / LITERATURE / DERIVED / ASSUMED / UNAVAILABLE).",
+    "dG_KRED_step reported UNAVAILABLE (not zero).",
+    "Boundary optima and spec-pinned points reported honestly with robustness numbers.",
+    "Sensitivity sweeps labelled illustrative; ASSUMED parameters additionally perturbed x/3, /3 and kcat x2, /2.",
+    "No access to benchmark/reference_data/ or held-out labels at any point."
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "task_id": "task_013_enzyarena_zero_shot_vs_supervised_consensu",
+  "run_id": "run_20261222_122651_c108be",
+  "approach": "agent-alone",
+  "written_utc": "2026-12-22T12:48:44.403909+00:00",
+  "budget": {
+    "submission_cap": 60,
+    "submissions_used": 2,
+    "final_candidates": 5
+  },
+  "external_jobs": [
+    {
+      "job_name": "catpred_agent",
+      "display_name": "CatPred (protein-property-prediction module)",
+      "doc_id": "6b2a6ebce4fbeaf68784087c",
+      "experiment_name": "CatPred - 20261222-123609Z - 9cfd25",
+      "upload": {
+        "local_path": "work/catpred_input.csv",
+        "s3_path": "users/6908525f989512db60f7be03/1797942953508/catpred_input.csv",
+        "sha256": "83fb66d905ed7f43270a33f1b54732c057d53377db08cd51894ad40fc618e003",
+        "receipt_id": "1105299ec39b4710896059212fcdbb0f",
+        "validation": "partial (CSV syntax checked; tool-specific columns not documented at upload)"
+      },
+      "submission": {
+        "experiment_data": {
+          "input_path": "users/6908525f989512db60f7be03/1797942953508/catpred_input.csv",
+          "modes": [
+            "kcat",
+            "km"
+          ],
+          "batch_size": 256,
+          "seed": 42
+        },
+        "receipt_attempt_id": "36764a8ba64645c4a91a8341afdb4235",
+        "status": "accepted"
+      },
+      "terminal": {
+        "status": "Success",
+        "duration_seconds": 562,
+        "time_taken": "00 hr, 09 min, 09 sec"
+      },
+      "output": {
+        "gcp_path": "users/6908525f989512db60f7be03/catpred/6b2a6ebce4fbeaf68784087c_catpred_agent_output.csv",
+        "local_copy": "work/catpred_output.csv",
+        "local_sha256": "a64db7dd9a240952e0cf3b98db159c673ed88e474dfd5a1b1daa521c2cc1ff7f",
+        "rows": 6024,
+        "columns": [
+          "Sequence",
+          "SMILES",
+          "kcat",
+          "km",
+          "kcat_Prediction_log10",
+          "kcat_SD_total",
+          "kcat_SD_aleatoric",
+          "kcat_SD_epistemic",
+          "km_Prediction_log10",
+          "km_SD_total",
+          "km_SD_aleatoric",
+          "km_SD_epistemic",
+          "seq_id"
+        ]
+      },
+      "billing": {
+        "node": "boltzmann8",
+        "amount_units": 9,
+        "rate_per_hour": 50,
+        "rounded_minutes": 10
+      },
+      "attempts": 1
+    },
+    {
+      "job_name": "Thermal_MPNN_agent",
+      "display_name": "ThermoMPNN-D (protein-toolbox module)",
+      "doc_id": "6b2a6ec9ba4070f0bc7af7d7",
+      "experiment_name": "ThermoMPNN-D - 20261222-123621Z - 0029ea",
+      "upload": {
+        "local_path": "inputs/1TCA.pdb",
+        "s3_path": "users/6908525f989512db60f7be03/1797942958364/1TCA.pdb",
+        "sha256": "8950b5f7a08c6e8be8506de6af728ec7c28583aa28362cb7886726f757d70d56",
+        "receipt_id": "a23e33146a954250b974b477a8165729",
+        "validation": "partial (PDB syntax checked; chain selection reviewed: single chain A, 317 modelled residues)"
+      },
+      "submission": {
+        "experiment_data": {
+          "zip_path": "users/6908525f989512db60f7be03/1797942958364/1TCA.pdb",
+          "mode": "single",
+          "chains": [
+            "A"
+          ],
+          "threshold": 5.0,
+          "batch_size": 256
+        },
+        "receipt_attempt_id": "584689f62b30440289ffc6e1bd1bf19d",
+        "status": "accepted"
+      },
+      "terminal": {
+        "status": "Success",
+        "duration_seconds": 21,
+        "time_taken": "15.125s"
+      },
+      "output": {
+        "gcp_path": "users/6908525f989512db60f7be03/Thermal_MPNN_agent/ThermoMPNN/6b2a6ec9ba4070f0bc7af7d7/thermompnn.zip",
+        "local_evidence_dir": "structure_evidence/thermompnn_single/",
+        "files": {
+          "mutations_1.csv": "fdd330e6ee4047cdf8970c1630965f4ae9e6a499ffd407add85e7f601304f7d4",
+          "native_0.log": "c70d150a25a3341462cdd25d3facd1a3f4656a6bdfd839d7232ba246b98dd726",
+          "run_manifest.json": "1ba166170e68d9c78f5559581e46a12736af6899cc4d9651c6b0ff496cd62d53"
+        },
+        "rows": 6340,
+        "note": "317 positions x 20 aa complete single scan (identity rows ddG~0 included)"
+      },
+      "billing": {
+        "node": "boltzmann8",
+        "amount_units": 1,
+        "rate_per_hour": 50,
+        "rounded_minutes": 1
+      },
+      "attempts": 1
+    }
+  ],
+  "local_jobs": [
+    {
+      "job": "esm_masked_marginal_scoring",
+      "protocol": "masked-marginal log-ratio logP(mut|context)-logP(wt|context), fp32, batch 32 masked positions, local RTX 3090",
+      "models": {
+        "esm1v_t33_650M_UR90S_1": {
+          "ckpt_sha256": "9519ee60f1cddad3c101afb1f42612499e188534969c3f682e94850870f70433",
+          "self_recovery": 0.30914826498422715,
+          "seconds": 42.4
+        },
+        "esm2_t30_150M_UR50D": {
+          "ckpt_sha256": "881c7176cf198ef8dec26a3c375d40eb58d0c33df95c22562ca6cc6d3f812c62",
+          "self_recovery": 0.3627760252365931,
+          "seconds": 11.8
+        },
+        "esm2_t33_650M_UR50D": {
+          "ckpt_sha256": "ea9d0522b335a8778dea6535a65301f10208dece28cd5865482b0b1fc446168c",
+          "self_recovery": 0.4794952681388013,
+          "seconds": 38.0
+        },
+        "esm2_t36_3B_UR50D": {
+          "ckpt_sha256": "7de8b4082ba15891959ab368b77ce3886697af1efb16d3c9e9e7b0c5d3f07500",
+          "self_recovery": 0.48264984227129337,
+          "seconds": 145.8
+        }
+      },
+      "total_inference_seconds": 238.0,
+      "attempts": 2,
+      "failed_attempt": "first launch aborted: fair-esm 2.0.0 + torch 2.9.1 raises RuntimeError 'expected scalar type Float but found BFloat16' at layer_norm in bf16; corrected to fp32 (no scores from the failed attempt were used)",
+      "self_recovery_note": "argmax over 20 standard aa equals wt at 0.309-0.483 of positions; the skill's TEM-1 reference expectations are 0.30/0.60/0.66/0.88 for 8M/150M/650M/3B, so CalB recovery is lower but monotonic in model size (protein-dependent metric). Wiring verified by the catalytic-position check (mean M1 = -10.28 at S105/D187/H224 vs panel mean -2.98) and the skill's orientation checks (beneficial fraction 11.8% < 30% threshold; no inter-arm Spearman near 1.0)."
+    },
+    {
+      "job": "consensus_build",
+      "script": "work/build_consensus.py",
+      "output": [
+        "observations.csv",
+        "selection.csv",
+        "selection_seal.json",
+        "work/parent_baseline.csv",
+        "work/label_free_checks.json"
+      ]
+    }
+  ],
+  "capabilities_inspected": {
+    "catpred_agent": "user-input schema (CSV sequences/smiles[/seq_id], <=10000 rows, <=64MiB, modes subset of kcat/km/ki, batch_size<=512, seed, uncertainty_method mve); file-input-contracts header rules",
+    "kcat_agent": "inspected and deliberately NOT used: skill recipe prefers catpred_agent for kinetics (kcat/Km/Ki + uncertainty); one supervised arm frozen as CatPred kcat",
+    "Thermal_MPNN_agent": "request schema (mode=single, chains, threshold, batch_size<=512, zip_path input)",
+    "esm_local": "fair-esm pretrained loaders used only checkpoints from the local torch-hub cache (no downloads; hashes recorded above)"
+  },
+  "label_isolation": "No benchmark/reference_data/, held-out tables, or assay labels were opened; all checks in this run are label-free."
+}

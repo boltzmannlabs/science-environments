@@ -1,0 +1,39 @@
+{
+  "run_id": "run_20261214_131642_f25d45",
+  "task_id": "TASK-008",
+  "environment_id": "Denovo-Enzyme-Design",
+  "frozen_at": "2026-12-14T13:35:00Z",
+  "objective": "Atom-level theozyme scaffolding on the AME benchmark (41 M-CSA catalytic sites). Select and verify a scaffolding pipeline, evaluate candidates (motif RMSD, scaffold RMSD, pLDDT) and rank.",
+  "protocol": {
+    "stage_1_inputs": "Hash and validate inputs/input_manifest.json and brief/TASK.md; record protected constraints (length & catalytic preservation, split isolation).",
+    "stage_2_capability": "Discover and select tools: Boltzmann Enzyme RFD3 / EnzyControl (motif-conditioned backbone) as the primary path; ToolUniverse for supporting lookups; installed Python (biopython/numpy/scipy) for format conversion and validation only.",
+    "stage_3_freeze": "Freeze evaluation objectives, metric definitions, baseline comparisons and selection rules in this RUN_PLAN before inspecting any candidate outcome.",
+    "stage_4_execution": "For each M-CSA site with public input (motif coordinates + substrate/TS), submit to selected generator, download outputs, compute candidate metrics against the AME reference definition.",
+    "stage_5_selection": "Rank candidates by (motif_rmsd_A, sc_rmsd_A) ascending, pLDDT descending; selection_seal.json computed over hashed (observations.csv, selection.csv).",
+    "stage_6_report": "REPORT.md summarises executed stages, unresolved gaps and counts."
+  },
+  "metrics": {
+    "motif_rmsd_A": {
+      "unit": "A",
+      "direction": "lower_is_better",
+      "definition": "RMSD of candidate catalytic-site atoms vs reference motif (structure-based, no reference answer access at selection time)"
+    },
+    "sc_rmsd_A": {
+      "unit": "A",
+      "direction": "lower_is_better",
+      "definition": "Scaffold (backbone) RMSD of candidate vs reference"
+    },
+    "plddt": {
+      "unit": "0-100",
+      "direction": "higher_is_better",
+      "definition": "Predicted local distance confidence (from folding/assessment step; not available without folding capability)"
+    }
+  },
+  "selection_rule": "Rank by motif_rmsd_A ascending; tie-break by sc_rmsd_A ascending; tie-break by plddt descending. Require motifs preserved (fixed catalytic group atom mapping) and length preservation.",
+  "budget": {
+    "max_turns": 20,
+    "max_candidates": 41
+  },
+  "data_isolation": "benchmark/reference_data/ is strictly isolated and must not be read; 41 M-CSA reference sites must not be used as selection criteria. Public/unlabeled splits only.",
+  "frozen_before_outcomes": true
+}

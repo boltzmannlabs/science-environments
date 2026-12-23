@@ -1,0 +1,65 @@
+{
+  "jobs": [
+    {
+      "stage": "sequence_identity_check",
+      "tool": "local python (difflib, residue masses)",
+      "input": "inputs/*.fasta, inputs/*.pdb",
+      "output": "results/sequence_identity_check.json",
+      "status": "completed"
+    },
+    {
+      "stage": "RUN_PLAN freeze",
+      "tool": "local",
+      "input": "TASK.md, ENVIRONMENT_SPEC.md, manifest",
+      "output": "RUN_PLAN.json + RUN_PLAN.sha256",
+      "status": "completed"
+    },
+    {
+      "stage": "ODE model",
+      "tool": "scipy LSODA rtol=1e-8",
+      "input": "scripts/ode_model.py",
+      "output": "results/grid_results.json",
+      "status": "completed"
+    },
+    {
+      "stage": "grid + SLSQP",
+      "tool": "scipy optimize SLSQP",
+      "input": "scripts/optimize.py",
+      "output": "results/candidates.json",
+      "status": "completed"
+    },
+    {
+      "stage": "Pareto + sensitivity + FCC",
+      "tool": "scipy SLSQP + brentq",
+      "input": "scripts/pareto_sensitivity.py",
+      "output": "results/pareto.json",
+      "status": "completed"
+    },
+    {
+      "stage": "figures",
+      "tool": "matplotlib",
+      "input": "scripts/figures.py",
+      "output": "results/fig_*.png",
+      "status": "completed"
+    },
+    {
+      "stage": "seal verification",
+      "tool": "scipy RK45 re-integration",
+      "input": "this script",
+      "output": "results/seal_verification.json",
+      "status": "completed"
+    },
+    {
+      "stage": "PubMed citation verification",
+      "tool": "mcp__pubmed__pubmed_fetch_articles",
+      "input": "PMIDs 20111861, 20237665, 2530, 2513190, 11173533, 24879127",
+      "output": "abstracts (in session)",
+      "status": "completed"
+    }
+  ],
+  "total_jobs": 8,
+  "status_summary": {
+    "completed": 8,
+    "failed": 0
+  }
+}

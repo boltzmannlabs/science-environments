@@ -1,0 +1,269 @@
+{
+  "schema_version": 1,
+  "task_id": "cascade_kred_gdh_microreactor_ode",
+  "environment_id": "enzyme-cascade-and-pathways",
+  "run_id": "run_20261218_075519_a54bb8",
+  "approach": "agent-alone",
+  "frozen_before_outcome_inspection": true,
+  "frozen_at_utc": "2026-12-18",
+  "hypothesis": {
+    "statement": "In a continuous-flow plug-flow microreactor with co-immobilized Gre2 (KRED) and B. megaterium GDH operating on a closed NADP pool, (S)-1-phenylethanol space-time yield is controlled by Gre2 loading and residence time, while GDH is required only in (sub)stoichiometric catalytic excess; NADP pool shows diminishing returns above ~Km(NADP+) of GDH; the optimum therefore lies on the total-enzyme budget boundary with a GDH:Gre2 mass ratio well below 1.",
+    "falsifiable_predictions": [
+      "P1: At the sealed optimum, GDH mass loading is < 30% of Gre2 loading (GDH kcat >> Gre2 kcat).",
+      "P2: Raising NADP_total beyond ~0.2 mM changes conversion by < 5% (saturation), while below 0.05 mM conversion drops (cofactor-limited).",
+      "P3: The optimum uses the full enzyme budget (boundary optimum) and the shortest residence time that keeps X >= 0.95.",
+      "P4: Flux control coefficient of product flux w.r.t. Gre2 loading exceeds that w.r.t. GDH loading at the optimum."
+    ]
+  },
+  "system": {
+    "reactor": "continuous-flow plug-flow microreactor (immobilized enzymes, isothermal, isobaric, no pH dynamic); PFR mapped to a batch ODE in residence time tau (Danckwerts, no axial dispersion)",
+    "enzymes": {
+      "KRED": {
+        "name": "Saccharomyces cerevisiae Gre2 NADPH-dependent methylglyoxal/ketone reductase",
+        "ec": "1.1.1.283",
+        "uniprot": "Q12068",
+        "pdb": "4PVC",
+        "subunit_mw_da": 38170,
+        "oligomer": "homodimer (Guo 2014 / PDB 4PVC chains A,B)"
+      },
+      "GDH": {
+        "name": "Bacillus (Priestia) megaterium glucose 1-dehydrogenase (IWG3 isozyme in 1GCO)",
+        "ec": "1.1.1.47",
+        "uniprot": "P10528",
+        "pdb": "1GCO",
+        "subunit_mw_da": 28187,
+        "oligomer": "homotetramer (UniProt P10528)"
+      }
+    },
+    "reactions": [
+      {
+        "id": "R1_KRED",
+        "enzyme": "KRED",
+        "stoichiometry": {
+          "acetophenone": -1,
+          "NADPH": -1,
+          "(S)-1-phenylethanol": 1,
+          "NADP+": 1
+        },
+        "reversibility": "treated irreversible (NADPH-dependent ketone reduction; dG'° UNAVAILABLE from eQuilibrator mini cache, gap recorded)"
+      },
+      {
+        "id": "R2_GDH",
+        "enzyme": "GDH",
+        "stoichiometry": {
+          "D-glucose": -1,
+          "NADP+": -1,
+          "D-glucono-1,5-lactone": 1,
+          "NADPH": 1
+        },
+        "reversibility": "treated irreversible (dG'° = -8.41 kJ/mol, pulled by lactone hydrolysis)"
+      },
+      {
+        "id": "R3_hydrolysis",
+        "enzyme": null,
+        "stoichiometry": {
+          "D-glucono-1,5-lactone": -1,
+          "H2O": -1,
+          "D-gluconate": 1
+        },
+        "kinetics": "first-order, k3 ASSUMED (does not affect cofactor/carbon invariants)"
+      }
+    ],
+    "invariants": [
+      "NADPH + NADP+ = NADP_total",
+      "acetophenone + 1-phenylethanol = acetophenone_feed",
+      "glucose + gluconolactone + gluconate = glucose_feed"
+    ],
+    "feed": {
+      "acetophenone_mM": 10.0,
+      "D-glucose_mM": 100.0,
+      "NADP_total_mM": "decision variable",
+      "initial_NADPH_fraction": 0.5,
+      "note": "acetophenone 10 mM keeps the feed below its aqueous solubility; glucose 10 eq to saturate the high-Km GDH"
+    },
+    "temperature_C": 30.0,
+    "pH": 7.5
+  },
+  "kinetic_model": {
+    "rate_laws": {
+      "v1": "v1 = kcat1*60*E1_uM*1e-3 * [Ap]/(Km_Ap+[Ap]) * [NADPH]/(Km_NADPH+[NADPH])   [mM/min]",
+      "v2": "v2 = kcat2*60*E2_uM*1e-3 * [G]/(Km_G+[G]) * [NADP+]/(Km_NADP+[NADP+])      [mM/min]",
+      "v3": "v3 = k3 * [lactone]                                                          [mM/min]"
+    },
+    "enzyme_unit_conversion": "E_uM = E_mg_per_mL / MW_da * 1e6; dimensional chain kcat[s^-1]*60*E_uM*1e-3 -> mM/min",
+    "not_modelled": [
+      "product inhibition (no Ki data for Gre2/GDH with these products)",
+      "immobilization effectiveness / external mass transfer (no data; covered by kcat sensitivity x/÷3)",
+      "enzyme deactivation",
+      "ee (assumed 100% (S), Gre2 reported (S)-selective)",
+      "pH shift from gluconic acid formation"
+    ],
+    "solver": "scipy.integrate.solve_ivp, method LSODA, rtol 1e-8, atol 1e-10, dense output for trajectory checks"
+  },
+  "parameters": [
+    {
+      "id": "Km_Ap",
+      "enzyme": "KRED",
+      "meaning": "Km acetophenone",
+      "value_mM": 2.58,
+      "provenance": "ASSUMED",
+      "basis": "geometric mean of UniProt-curated Gre2 ketone Km values (phenylglyoxal 1.54 mM, 2,5-hexanedione 4.33 mM; PMID 3896793/20111861); no acetophenone Km in UniProt, SABIO-RK REST unavailable",
+      "sensitivity": "x/÷3 and ±20%"
+    },
+    {
+      "id": "Km_NADPH",
+      "enzyme": "KRED",
+      "meaning": "Km NADPH",
+      "value_mM": 0.112,
+      "provenance": "UNIPROT_CURATED",
+      "basis": "UniProt Q12068 BIOPHYSICOCHEMICAL_PROPERTIES, PMID 20111861 & 20237665",
+      "sensitivity": "±20%"
+    },
+    {
+      "id": "kcat1",
+      "enzyme": "KRED",
+      "meaning": "kcat acetophenone reduction (per subunit)",
+      "value_s_inv": 1.0,
+      "provenance": "ASSUMED",
+      "basis": "no curated kcat for Gre2 with acetophenone; non-native aromatic ketone substrates of SDR ketoreductases typically 0.1-5 s^-1; 1 U/mg of Gre2 = 0.64 s^-1",
+      "sensitivity": "x/÷3 and ±20%"
+    },
+    {
+      "id": "Km_G",
+      "enzyme": "GDH",
+      "meaning": "Km D-glucose",
+      "value_mM": 47.5,
+      "provenance": "LITERATURE",
+      "basis": "Pauly & Pfleiderer 1975 (PMID 2530), B. megaterium M1286 GDH, pH 9.0 (NAD+ as co-substrate)",
+      "sensitivity": "±20%"
+    },
+    {
+      "id": "Km_NADP",
+      "enzyme": "GDH",
+      "meaning": "Km NADP+",
+      "value_mM": 0.5,
+      "provenance": "ASSUMED",
+      "basis": "anchored: Km(NAD+) 4.5 mM (Pauly 1975) / Kia(NAD):Kia(NADP) ratio 8.7 for the IWG3 isozyme (Mitamura 1989, PMID 2513190); direct NADP+ Km not retrievable",
+      "sensitivity": "x/÷3 and ±20%"
+    },
+    {
+      "id": "kcat2",
+      "enzyme": "GDH",
+      "meaning": "kcat glucose oxidation (per subunit)",
+      "value_s_inv": 258.0,
+      "provenance": "DERIVED",
+      "basis": "specific activity 550 U/mg (Pauly & Pfleiderer 1975, PMID 2530) x 28187 Da -> 258 s^-1; measured with NAD+, applied to NADP+ as approximation",
+      "sensitivity": "±20% and x/÷2"
+    },
+    {
+      "id": "k3",
+      "enzyme": null,
+      "meaning": "first-order gluconolactone hydrolysis",
+      "value_per_min": 0.1,
+      "provenance": "ASSUMED",
+      "basis": "order-of-magnitude for D-glucono-1,5-lactone at pH 7.5, 30 C; affects product speciation only",
+      "sensitivity": "±20%"
+    }
+  ],
+  "decision_variables": {
+    "E_KRED_mg_mL": {
+      "bounds": [
+        0.05,
+        2.0
+      ],
+      "grid": "8 log-spaced"
+    },
+    "E_GDH_mg_mL": {
+      "bounds": [
+        0.01,
+        2.0
+      ],
+      "grid": "8 log-spaced"
+    },
+    "tau_min": {
+      "bounds": [
+        0.5,
+        60.0
+      ],
+      "grid": "10 log-spaced"
+    },
+    "NADP_total_mM": {
+      "bounds": [
+        0.01,
+        0.5
+      ],
+      "grid": "5 log-spaced"
+    }
+  },
+  "constraints": {
+    "hard": [
+      {
+        "id": "C1_conversion",
+        "expr": "X = 1 - Ap(tau)/Ap_feed >= 0.95"
+      },
+      {
+        "id": "C2_enzyme_budget",
+        "expr": "E_KRED + E_GDH <= 2.0 mg/mL"
+      },
+      {
+        "id": "C3_cofactor_cap",
+        "expr": "NADP_total <= 0.5 mM"
+      },
+      {
+        "id": "C4_bounds",
+        "expr": "all decision variables within bounds"
+      }
+    ],
+    "soft_reported": [
+      "TON_cofactor = mol product / mol NADP_total per residence time",
+      "g product per mg total enzyme per h"
+    ]
+  },
+  "objective": {
+    "primary": "maximize space-time yield STY (g/L/h) = X * c_Ap_feed(mM) * 122.17(g/mol) / tau(min) * 60 / 1000",
+    "tie_break": "if |dSTY| < 1e-6 g/L/h between feasible candidates, prefer lower total enzyme; then lower NADP_total",
+    "secondary_reported": [
+      "X",
+      "TON_cofactor",
+      "STY_per_mg_enzyme",
+      "GDH:Gre2 mass ratio"
+    ]
+  },
+  "selection_rule": {
+    "pool": "all feasible candidates from (a) sanity grid, (b) full factorial grid, (c) SLSQP refinements from top-5 grid points, (d) differential evolution polish, (e) Pareto budget sweep",
+    "rank": "feasible candidates sorted by STY descending with tie-breaks; rank 1 sealed",
+    "sealed_checks": [
+      "NADP pool invariant max |err| < 1e-3 mM over trajectory",
+      "carbon pool invariants max |err| < 1e-3 mM",
+      "all hard constraints satisfied",
+      "sensitivity sweep run at sealed point; infeasible variants flagged, not hidden"
+    ],
+    "boundary_optima": "reported honestly as boundary optima (variable at a bound), with the robustness caveat"
+  },
+  "pre_registered_rules": {
+    "informativeness": "Sanity grid 5x5 (E_KRED x E_GDH) at tau = 10 min, NADP_total = 0.2 mM. If >= 90% of cells have X >= 0.99 the landscape is saturated: halve tau_max (and re-grid tau) and re-check, at most 3 times; record each adjustment.",
+    "optimizer_failure": "SLSQP success=False candidates are kept with the flag reported; they are not discarded if feasible.",
+    "sensitivity": "At the sealed point vary each kinetic parameter ±20%; additionally ASSUMED parameters x/÷3 (kcat2 x/÷2). Record X, STY, feasibility. A sealed candidate that becomes infeasible under any ±20% perturbation is labelled 'not robust'.",
+    "flux_control": "FCC_i = d ln J / d ln E_i (J = outlet molar flux of 1-phenylethanol) via central finite differences (+/-1%); CCC_NADP = d ln J / d ln NADP_total.",
+    "pareto": "Re-optimize STY under budgets 0.5, 1.0, 2.0, 5.0 mg/mL (E_GDH bound relaxed to <= budget) to trace STY vs enzyme cost; the 2.0 mg/mL budget is the sealed setting."
+  },
+  "thermodynamics": {
+    "method": "eQuilibrator component-contribution, offline mini cache (equilibrator-api), pH 7.5, I 0.25 M, pMg 3.0 (ASSUMED defaults)",
+    "status": "R2/R3/R2net computed (thermo_profile.csv); R1 and full-pathway MDF UNAVAILABLE (acetophenone, 1-phenylethanol not in cache) - reported as gaps, not zero-filled",
+    "conditions_note": "thermodynamic pH 7.5 matches reactor pH; I and pMg are assumed defaults"
+  },
+  "provenance_labels": [
+    "UNIPROT_CURATED",
+    "LITERATURE",
+    "DERIVED",
+    "ASSUMED",
+    "COMPUTED"
+  ],
+  "tools_selected": {
+    "stage1_stoichiometry": "RDKit molecular formulas + element balance (local Python)",
+    "stage2_thermodynamics": "equilibrator-api (PyPI, mini cache) local; ToolUniverse UniProt/PubMed for identifiers",
+    "stage3_kinetics": "ToolUniverse UniProt (Q12068/P10528), PubMed/Europe PMC literature (PMID 2530, 2513190, 20111861, 20237665, 24879127); SABIO-RK REST attempted (unavailable)",
+    "stage4_optimization": "scipy solve_ivp (LSODA) + factorial grid + SLSQP + differential_evolution (local Python)",
+    "boltzmann": "no Boltzmann job submitted (S-tier ODE task; local scipy sufficient per enzyme-cascade-ode skill)"
+  }
+}

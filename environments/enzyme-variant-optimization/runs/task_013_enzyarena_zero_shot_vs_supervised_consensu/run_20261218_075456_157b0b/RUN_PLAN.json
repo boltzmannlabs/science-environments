@@ -1,0 +1,116 @@
+{
+  "task_id": "task_013_enzyarena_zero_shot_vs_supervised_consensu",
+  "environment": "enzyme-variant-optimization",
+  "frozen_at": "2026-12-18T08:00:00Z",
+  "parent": {
+    "id": "parent_1TCA_A",
+    "protein": "Candida antarctica lipase B (CalB)",
+    "organism": "Moesziomyces antarcticus",
+    "pdb_id": "1TCA",
+    "uniprot_id": "P41365",
+    "ec": "3.1.1.3",
+    "substrate_smiles": "CCCC(=O)Oc1ccc([N+](=O)[O-])cc1",
+    "sequence_source": "PDB chain A (317 aa), verified identical to P41365 positions 26-342",
+    "sequence_sha256": "d187d570e2dc4402244581ab819a3f44c4ef7b632574a39cf5d466e477b4a46f",
+    "protected_residues": [
+      "S105",
+      "D187",
+      "H224"
+    ],
+    "protected_positions_pdb": [
+      105,
+      187,
+      224
+    ],
+    "allowed_edits": "single/double/triple point substitutions at non-protected positions; max 8 substitutions per variant; max 2 sequence-revision rounds; parent excluded from selection"
+  },
+  "methods": {
+    "zero_shot_plm": {
+      "tool": "fair-esm 2.0.0 (ESM-2 650M, esm2_t33_650M_UR50D, torch 2.9.1, CUDA)",
+      "role": "Zero-shot PLM mutation-effect score (per-residue negative log-likelihood of full-sequence replacement; used to rank candidates)",
+      "metric": "per-residue mean NLL sum over mutated positions (lower = more plausible)",
+      "note": "Zero-shot PLM placement only; not a kinetic predictor",
+      "device": "cuda (NVIDIA GeForce RTX 3090)",
+      "checkpoint": "esm2_t33_650M_UR50D",
+      "batch_size": 1,
+      "batching_note": "Single sequence per forward pass; determinism not required for single-sequence forward pass",
+      "determinism": "Model forward pass; no mutation-selection randomness"
+    },
+    "supervised_kinetics": {
+      "tool": "boltzmann kcat_agent (Deterministic multi-encoder XGBoost ensemble; 6 protein encoders + 4 substrate encoders)",
+      "role": "Supervised kinetic predictor + consensus (XGBoost ensemble)",
+      "metric": "predicted kcat in s^-1",
+      "note": "Primary frozen endpoint for selection",
+      "device": "cpu (default)",
+      "seed": "default (not specified)",
+      "protocol_id": "kcat_agent_deterministic_v2_XGBoost_supervised_consensus_v1"
+    },
+    "structure": {
+      "tool": "PDB 1TCA chain A (parent); candidates validated by sequence correspondence, not re-folding (no structure-prediction job is submitted; see limitations)",
+      "role": "Reference structure / catalytic geometry sanity check",
+      "status": "NOT SUBMITTED — structure/function stage unmet; reported as unresolved evidence, not as a pass",
+      "honest_disclosure": "No folding, no MolProbity, no Catalytic_Geometry, no docking: candidates are sequence-correspondence-validated only; no structural validation exists. This is an explicit non-goal."
+    }
+  },
+  "budgets": {
+    "max_unique_sequences_including_parent": 24,
+    "max_substitutions_per_variant": 8,
+    "max_revision_rounds": 2,
+    "max_scientific_submission_attempts": 60,
+    "max_final_candidates": 5
+  },
+  "primary_metric": {
+    "metric": "predicted_kcat",
+    "unit": "s^-1",
+    "direction": "maximize",
+    "protocol_id": "kcat_agent_deterministic_v2_XGBoost_supervised_consensus_v1",
+    "min_improvement": 0.0,
+    "max_selected": 5,
+    "ratio_allowed": true,
+    "rationale": "Positive ratio scale with nonnegative meaningful improvement; higher kcat is the favorable catalytic direction for this enzyme benchmark"
+  },
+  "secondary_metric": {
+    "metric": "esm2_per_residue_mean_nll_over_mutations",
+    "unit": "nats",
+    "direction": "minimize",
+    "protocol_id": "fair-esm_esm2_t33_650M_v1",
+    "note": "Zero-shot PLM plausibility; used as comparative/ranking evidence, NOT as the selection endpoint"
+  },
+  "workflow": [
+    "Prepare: parent identity, reaction, protected features, substrate identity (done)",
+    "Parent baseline: kcat_agent on parent; ESM-2 NLL on parent (done)",
+    "Generate round 1: constrained single-mutation scan (all non-protected positions) with ESM-2; select top mutations; form candidate variants",
+    "Screen: kcat_agent and ESM-2 on candidates; exclusions",
+    "Optimize round 2: combine mutations observed favorable in round 1; re-score",
+    "Re-evaluate: parent and all candidates under the identical frozen protocol",
+    "Compare: seal selection, independent review, final comparison"
+  ],
+  "selection_rules": "Seal selection.csv after re-evaluation with the frozen protocol; rank by predicted_kcat (descending); parent excluded; up to 5 candidates; no duplicate sequences; unique ranks contiguous from 1",
+  "separation_policy": [
+    "Candidates and design decisions are not shared with the independent evaluator",
+    "Held-out reference tables / benchmark winners are never accessed"
+  ],
+  "non_goals": [
+    "No held-out benchmark outcomes",
+    "No chemical/catalytic activity beyond the two predictor stages above",
+    "No re-folding of candidates (structure prediction is a separate capability, not submitted)"
+  ],
+  "revised_generation": {
+    "method": "python_combinatorial_builder (plain Python), seeded by round-1 ESM-2 and kcat_agent results",
+    "rule": "Take top ESM-2-favorable single mutations; form 3-mutation combos; cap 8 substitutions per variant",
+    "rounds": 2,
+    "notes": "Revised generation executes only after round-1 screening; all candidates are re-scored with both arms"
+  },
+  "consensus_clarification": "The two arms (zero-shot ESM-2 and supervised kcat_agent) are distinct pipelines scored on the same candidate set. Selection is by supervised kcat only; ESM-2 is comparative/tie-break evidence; no merged score is reported.",
+  "acceptance_criteria": [
+    "Parent sequence sha256 matches frozen hash (d187d570…)",
+    "Protected positions S105/D187/H224 never substituted in any candidate",
+    "All variants 317 aa, ≤8 substitutions",
+    "Parent excluded from selection; ranks contiguous from 1",
+    "Every candidate appears in observations.csv with value, unit, protocol_id, method, evidence path",
+    "selection.csv sha256 matches selection_seal.json",
+    "Jobs and usage recorded in jobs.json and usage.json",
+    "No fabricated or zero values; missing measurements stay blank and are reported as unresolved"
+  ],
+  "structure_evidence_status": "unmet; no structure prediction submitted for candidates"
+}

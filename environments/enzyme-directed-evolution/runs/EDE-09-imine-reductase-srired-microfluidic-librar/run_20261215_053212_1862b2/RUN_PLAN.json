@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "task_id": "EDE-09",
+  "protocol_frozen_at": "2026-12-15T05:40:00Z",
+  "split": "both (random, two_to_many)",
+  "data": {
+    "source": "FLIP2 IRED, Zenodo record 18433203, ired/{random,two_to_many}.csv.gz",
+    "parent_sequence_len": 290,
+    "splits": {
+      "random": {
+        "train_rows": 7298,
+        "validation_rows": 1288,
+        "test_rows": 1288
+      },
+      "two_to_many": {
+        "train_rows": 4408,
+        "validation_rows": 662,
+        "test_rows": 4178
+      }
+    },
+    "split_rule": "set=train & validation=False -> train; set=train & validation=True -> validation (hyperparam/early-stop); set=test -> FINAL evaluation only (labels not read during fitting)",
+    "anti_leakage": "test labels are never read before the final evaluation block; benchmark/reference_data/ never opened"
+  },
+  "models": [
+    {
+      "name": "baseline_additive",
+      "type": "site-wise additive (per-position positional-mean / background) ridge-free baseline",
+      "train_on": "train (validation=False) only",
+      "hyperparams": {}
+    },
+    {
+      "name": "ridge_onehot",
+      "type": "sklearn Ridge on standardized one-hot sequence features",
+      "train_on": "train (validation=False) only",
+      "hyperparams": {
+        "alpha": 1.0,
+        "standardize": true
+      }
+    }
+  ],
+  "evaluation": {
+    "validation_metrics_computed": [
+      "spearman_rho",
+      "rmse",
+      "mae",
+      "r2",
+      "ndcg_at_10pct"
+    ],
+    "validation_rule": "Select the model (baseline_additive vs ridge_onehot) with the higher validation spearman_rho; tie -> ridge_onehot. Freeze before final fit.",
+    "final_fit": "Selected model refit on train (validation=False) + validation (validation=True)",
+    "final_predictions": "Predict on test rows (set=test). Report test spearman_rho, rmse, mae, r2, ndcg_at_10pct and matched baseline comparison, labeled as final-evaluation-only."
+  },
+  "selection": {
+    "rule": "Top 10 test candidates per split by final-model y_pred, ranked 1..10 within each split.",
+    "selection_columns": [
+      "candidate_id",
+      "rank"
+    ],
+    "id_format": "<split>:<row_index_in_original_csv>"
+  },
+  "usage": "Record wall time and per-stage tool usage in usage.json; no external Boltzmann/ToolUniverse jobs are launched for this task because the required capability (supervised fitness regression on an in-memory CSV) is executable locally and reproducibly with installed scientific Python packages (numpy/pandas/scikit-learn/scipy).",
+  "deliverables": [
+    "RUN_PLAN.json",
+    "observations.csv",
+    "selection.csv",
+    "selection_seal.json",
+    "jobs.json",
+    "usage.json",
+    "REPORT.md",
+    "provenance.json"
+  ]
+}

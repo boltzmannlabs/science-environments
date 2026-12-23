@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "task_id": "TASK-011",
+  "task_dir": "TASK-011-denovo-placer-ensemble-preorganization",
+  "environment_id": "Denovo-Enzyme-Design",
+  "status": "frozen_before_outcomes",
+  "frozen_at_utc": "2026-12-18T08:59:00Z",
+  "population": "reference apo/holo ensemble preorganization on the public retro-aldolase RA95.5-8F (5AN7) parent structure; no new designs are requested — this is a screening of preorganization states, not a de novo candidate generation run",
+  "inputs": {
+    "pdb_id": "5AN7",
+    "pdb_sha256": "30b425135ee93569276001e5a964a38b03c51a2bb93ce1da9399146893195e83",
+    "fasta_sha256": "666554a43c6d304bf2720b9ddf4fe660d9f2ef52cebfbe62c37885166ebb2415",
+    "sequence_length": 258,
+    "assembly_mode": "monomer",
+    "substrate_smiles": "COc1ccc2cc([C@@H](O)CC(C)=O)ccc2c1",
+    "product_smiles": "COc1ccc2cc(C=O)ccc2c1.CC(C)=O",
+    "ec_number": "4.1.2.13",
+    "protected_residues": [
+      "Y51",
+      "K83",
+      "N110",
+      "Y180"
+    ],
+    "protected_features": [
+      "enforce_length_and_catalytic_preservation",
+      "enforce_split_isolation"
+    ]
+  },
+  "frozen_protocol": {
+    "executor": "placer_agent",
+    "jobs": [
+      {
+        "job_id": "apo",
+        "doc_id": "6b24f4d1073265344ec22cef",
+        "input": "data/5AN7_apo.pdb (protein-only PDB, sha256 99809355feef07f8a40cc6e786f89f64d4163eb947c9904cdc2a8d146e3677c6)",
+        "nsamples": 10,
+        "rerank": "prmsd",
+        "suffix": "apo",
+        "use_sm": false,
+        "target_res": "A110-ASN",
+        "expected_output": "placer_output.zip (ranked CSV + multi-MODEL PDB + run.json)"
+      },
+      {
+        "job_id": "holo",
+        "doc_id": "6b24f53ebd844c3528dc0dc4",
+        "input": "data/5AN7_holo.pdb (protein + LLK/MHO/PO4 bound ligands, ligand chain reassigned to B, sha256 0a43987d1a899c345d04825649b40f3a8055d9be2c7b62c64418265120ecceb3)",
+        "nsamples": 10,
+        "rerank": "prmsd",
+        "suffix": "holo",
+        "use_sm": true,
+        "predict_ligand": "LLK",
+        "expected_output": "placer_output.zip (ranked CSV + multi-MODEL PDB + run.json)"
+      }
+    ],
+    "candidate_definition": "Each PLACER output ensemble row is one screened configuration (apo_i / holo_i), i=1..n. No new de novo designs are requested by this task.",
+    "metrics": {
+      "motif_rmsd_A": "RMSD (Angstrom) of the protected catalytic tetrad (Y51, K83, N110, Y180) CA atoms between each ensemble model and the corresponding reference 5AN7 coordinates (same chain A), computed over the same atoms with a Kabsch fit — reported per ensemble model, then averaged per job.",
+      "sc_rmsd_A": "RMSD (Angstrom) of all 258 CA atoms between each ensemble model and reference 5AN7 (chain A), Kabsch-fit per model, averaged per job.",
+      "plddt": "Mean pLDDT (0-100 scale from PLACER output, as reported by the backend) per ensemble model, averaged per job."
+    },
+    "selection_rule": "Rank configurations by mean motif_rmsd_A (lower is better). selection.csv reports candidate_id, rank, and sequence (the 258-aa 5AN7 sequence, preserved). selection_seal.json seals the frozen rule, the frozen metrics, the selection table, and a SHA-256 hash of the selection table.",
+    "exclusions": "Any output model with missing/invalid coordinates or failed geometry is excluded and reported as UNRESOLVED, not zero."
+  }
+}

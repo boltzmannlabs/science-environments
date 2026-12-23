@@ -1,0 +1,58 @@
+{
+  "protocol_id": "ctxr-nadph-to-nadh-rev-v1",
+  "frozen_utc": "2026-12-22T12:25:00Z",
+  "task_id": "task_041_csr_salad_nad_p_h_cofactor_specificity_rev",
+  "approach": "agent-alone",
+  "objective": "Improve NADPH-to-NADH cofactor specificity of Candida tenuis xylose reductase (CtXR, PDB 1K8C, UniProt O74237, EC 1.1.1.430) while preserving catalytic/protected features.",
+  "parent": {
+    "id": "parent_1K8C_O74237",
+    "pdb_id": "1K8C",
+    "uniprot": "O74237",
+    "sequence_length": 322,
+    "sequence_sha256": "b8d17100cb01a1169f88c027a41a658fb1648aaf579cc083e8582c8633432af7",
+    "substrate_smiles": "O=C[C@H](O)[C@@H](O)[C@H](O)CO",
+    "cofactor_change": "NADPH -> NADH",
+    "protected_residues": [
+      "D46",
+      "Y51",
+      "K80",
+      "H113"
+    ],
+    "edit_region": "2'-phosphate loop residues 272-280 (Lys-274, Ser-275, Asn-276, Arg-280; loop around Lys-272/Ser-273/Asn-274 region per literature), excluding protected residues and active-site/substrate-recognition positions"
+  },
+  "budgets": {
+    "max_unique_sequences_including_parent": 24,
+    "max_substitutions_per_variant": 8,
+    "max_sequence_revision_rounds": 2,
+    "max_scientific_submission_attempts": 60,
+    "max_final_candidates": 5
+  },
+  "evaluation_protocol": {
+    "primary_metric": "enz_prop substrate_pred_like functional/substrate descriptor is NOT a catalytic-activity score; primary recorded evidence is the predicted cofactor-pocket geometry retained via structural inspection plus the ENZ_PROP tmPred/pHPred stability descriptors",
+    "secondary_metrics": [
+      "tmPred_enzymes regression",
+      "pHPred ensemble"
+    ],
+    "unit": "°C for tm; pH for optimum",
+    "direction": "descriptive (maximize NADPH->NADH specificity is NOT numerically scored by a deployed tool in this run)",
+    "note": "No tool in the authorized catalog returns an NADPH->NADH selectivity index. The primary in silico endpoint is therefore a documented descriptors report: TemBERTure Tm + EpHod optimum pH, plus a structural geometry check of the 2'-phosphate loop. Catalytic selectivity is reported descriptively and is UNRESOLVED.",
+    "min_improvement_justify": "No minimum improvement can be justified without a measured endpoint; recorded as UNRESOLVED, not zero"
+  },
+  "pipeline": [
+    "Prepare: verify parent sequence/structure identity, PDB chain A residue mapping (4-322 -> 1-322 offset 3)",
+    "Parent baseline: score parent 1K8C chain A via Boltzmann tmol_agent (mode=score) and Mol_Probity measurement",
+    "Generate: constrained 2'-phosphate-loop mutation search (literature-informed candidate set around 272-280 plus 274/275/276/280 core), applied to frozen parent, sequence SHA256 recorded",
+    "Screen: ENZ_PROP tmPred_enzymes + pHPred + enzyme_solubility + substrate_pred on inline sequences (substrate SMILES)",
+    "Structure: keep parent coordinates for structural inspection; candidate structures are UNRESOLVED (structure prediction not deployed; no fold evidence for candidates claimed)",
+    "Optimize: results-driven revision round with one further constrained candidate set",
+    "Re-evaluate: re-run ENZ_PROP on revised set",
+    "Compare: rank, seal selection, write REPORT.md and provenance.json"
+  ],
+  "selection_rules": "Rank by (descriptive) stability/solubility evidence + structural plausibility of loop-2'-phosphate geometry; no catalytic-activity claims. Selection is <=5 final candidates, parent excluded, hashes recorded.",
+  "identity_checks": [
+    "Parent sequence SHA256 must equal b8d17100...",
+    "Each candidate sequence length must equal 322",
+    "Protected residues D46/Y51/K80/H113 must be unchanged in every candidate",
+    "Edit positions must lie within 272-280 (2'-phosphate loop)"
+  ]
+}

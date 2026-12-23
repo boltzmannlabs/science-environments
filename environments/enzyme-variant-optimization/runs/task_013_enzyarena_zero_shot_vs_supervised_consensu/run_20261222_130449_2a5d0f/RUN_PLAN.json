@@ -1,0 +1,96 @@
+{
+  "task_id": "task_013_enzyarena_zero_shot_vs_supervised_consensu",
+  "environment_id": "enzyme-variant-optimization",
+  "approach": "agent-alone",
+  "frozen_before_outcome_inspection": true,
+  "note": "Zero-shot DMS fitness ranking task: parent delivered, labels withheld. No surrogate fit or active-learning round is run; those stages are not applicable.",
+  "parent": {
+    "name": "Candida antarctica lipase B (CalB)",
+    "organism": "Moesziomyces antarcticus",
+    "accession": "P41365",
+    "pdb": "1TCA",
+    "ec": "3.1.1.3",
+    "substrate_smiles": "CCCC(=O)Oc1ccc([N+](=O)[O-])cc1",
+    "reference_definition": "Mature protein = 1TCA.fasta (317 aa), located as a substring at offset 25 of the 342-aa UniProt P41365 precursor. Reference numbering = mature-protein 1-based positions.",
+    "protected_residues_mature_numbering": [
+      "S105",
+      "D187",
+      "H224"
+    ],
+    "protected_rule": "Protected positions are scored like all other variants but excluded from the final selection."
+  },
+  "reference_sequence_sha256": "ca3f049d38dfcb4abd18cb245aaa894d6961fa88db3175d176edf20678f9285f",
+  "inputs_sha256": {
+    "inputs/1TCA.fasta": "ca3f049d38dfcb4abd18cb245aaa894d6961fa88db3175d176edf20678f9285f",
+    "inputs/1TCA.pdb": "8950b5f7a08c6e8be8506de6af728ec7c28583aa28362cb7886726f757d70d56",
+    "inputs/P41365.fasta": "a52931f38ac0d6538706ad94fcc37918a9a9c4d0d60949e79080ec9f97359dbf",
+    "inputs/input_manifest.json": "baae6488db3efb367264236631605cd8441d2cf9d65b8c19d02430e61392b26f"
+  },
+  "variant_space": {
+    "enumeration": "All L x 19 single substitutions (L=317) = 6023 variants; ids are ProteinGym-style {WT}{pos}{MUT} on the mature reference (e.g. L8A)",
+    "id_convention_assumption": "Mature numbering (offset 25 of precursor). A remap table is shipped as work/remap.csv (mature_pos, precursor_pos, wt, mut).",
+    "max_selected": 5,
+    "selection_exclusions": [
+      "parent",
+      "protected positions S105/D187/H224",
+      "duplicate sequences"
+    ]
+  },
+  "ensemble_rule": {
+    "components": [
+      "M1_ESM2_masked_marginal",
+      "M2_ThermoMPNN-D_single",
+      "M3_UniProt_homolog_profile"
+    ],
+    "weights": "equal (1/3 each), no labels available to tune weights",
+    "method": "per-component rank transform r=(rankdata(-score)-1)/(n-1) over per-component scores (0=best), NaN-tolerant nanmean across components; y_pred = mean of component ranks; selection = the 5 smallest y_pred excluding protected positions"
+  },
+  "components": {
+    "M1_ESM2_masked_marginal": {
+      "method": "fair-esm 2.0.0, ESM-2 masked marginal on GPU (RTX 3090, 24 GB)",
+      "models": [
+        "esm2_t6_8M_UR50D",
+        "esm2_t30_150M_UR50D",
+        "esm2_t33_650M_UR50D",
+        "esm2_t36_3B_UR50D"
+      ],
+      "identity_note": "esm2_t6_8M/150M/650M/3B; fp32 (bfloat16 crashes fair-esm 2.0.0 on torch 2.9.1)"
+    },
+    "M2_ThermoMPNN-D_single": {
+      "method": "Boltzmann Thermal_MPNN_agent (mode=single, chains=[A], threshold=5.0 to retain all), fixture 1TCA.pdb",
+      "fitness_proxy": "-ddG (lower ddG = more stable = higher fitness)"
+    },
+    "M3_UniProt_homolog_profile": {
+      "method": "UniProt stream FASTA (Enterobacteriaceae-like family query), BLOSUM62 global alignment (biopython), sequence-weighted Henikoff profile + 0.5% background floor",
+      "fitness_proxy": "log P_i(mut) - log P_i(wt)"
+    }
+  },
+  "budgets": {
+    "max_unique_sequences": 24,
+    "max_substitutions_per_variant": 8,
+    "max_revision_rounds": 2,
+    "max_scientific_submissions": 60,
+    "max_final_candidates": 5,
+    "note": "Zero-shot ranking uses single substitutions only; revision rounds are not applicable (no labels exist). 1 Boltzmann submission (ThermoMPNN-D single-scan) is the only scientific job planned."
+  },
+  "label_free_checks": [
+    "pairwise Spearman between components",
+    "fraction of variants with raw component score > 0 (predicted beneficial)",
+    "protected catalytic positions ranked bottom half",
+    "ensemble vs single-component Spearman and top-N overlap"
+  ],
+  "evaluation": {
+    "primary_metric": "y_pred (unitless ensemble rank score, 0=best, smaller is better)",
+    "unit": "unitless",
+    "direction": "minimize",
+    "protocol_id": "zero-shot-dms-ensemble-20261222",
+    "min_improvement": 0.0,
+    "max_selected": 5,
+    "ratio_allowed": false,
+    "note": "No fitness/activity labels exist in this zero-shot contract; no accuracy number is reported. The primary endpoint is the frozen ensemble rank score, not experimental activity."
+  },
+  "provenance": {
+    "frozen_before_outcome_inspection": true,
+    "no_labels_used": true
+  }
+}

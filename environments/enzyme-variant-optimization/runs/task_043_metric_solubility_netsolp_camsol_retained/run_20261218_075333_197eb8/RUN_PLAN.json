@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "task_id": "task_043_metric_solubility_netsolp_camsol_retained",
+  "approach": "agent-alone",
+  "frozen_at": "2026-12-18T08:20:00Z",
+  "parent": {
+    "id": "IsPETase_5XJH_chainA",
+    "pdb_id": "5XJH",
+    "uniprot_id": "A0A0K8P6T7",
+    "organism": "Ideonella sakaiensis",
+    "ec_number": "3.1.1.101",
+    "substrate_smiles": "OCCOC(=O)c1ccc(C(=O)OCCO)cc1",
+    "sequence_source": "inputs/5XJH.fasta",
+    "sequence_length": 301,
+    "sequence_sha256": "e8db37093291abf20d25a498aed90ad2e9daeee400c0c6e190df9ab9258b4046",
+    "pdb_sha256": "a0410e1407aa9ccf5fa16396a3fe329c46504fc4d6182fb438607ec23c697680"
+  },
+  "protected_residues": [
+    "S160",
+    "D206",
+    "H237",
+    "W185",
+    "M161"
+  ],
+  "protected_residue_note": "S160 (catalytic triad nucleophile), D206 (catalytic base), H237 (catalytic histidine), W185, M161 (catalytic motif). PDB numbering; mapped to fasta positions via offset 18 (core 18-280).",
+  "editable_positions": "Surface-exposed hydrophobic residues (CA-neighbor count <= 8, not in protected set, not in active-site pocket)",
+  "budgets": {
+    "max_unique_sequences_including_parent": 24,
+    "max_substitutions_per_variant": 8,
+    "max_sequence_revision_rounds": 2,
+    "max_scientific_submission_attempts": 60,
+    "max_final_candidates": 5
+  },
+  "selection_rules": {
+    "primary_metric": "NetSolP solubility (mean score, higher = more soluble)",
+    "secondary_metrics": [
+      "kcat (retained, kcat_agent, s^-1)",
+      "PepPatch electrostatic/hydrophobic patch"
+    ],
+    "ranking": "Primary: highest NetSolP solubility among candidates with protected triad intact and mutation count <= 8. Secondary: kcat retention (delta kcat vs parent within tolerance band; report actual values, do not fabricate activity).",
+    "min_improvement": "NetSolP solubility must increase by >= 0.05 (absolute, mean score) vs parent to be considered an improvement",
+    "max_selected": 5
+  },
+  "evaluation_protocol": {
+    "parent_baseline_first": true,
+    "common_method": "Netsolp (Boltzmann platform, prediction_type=S) on parent and all candidates, identical settings",
+    "kcat_method": "kcat_agent (Boltzmann platform) on parent and candidates with substrate SMILES",
+    "structure_evidence": "PDB structure of 5XJH retained for reference; candidates are sequence-level designs (no candidate structure rebuild in this run; fold conservation is a stated limitation)",
+    "sealed_before_eval": true
+  },
+  "tools": {
+    "solubility_primary": {
+      "job_name": "Netsolp",
+      "module": "protein-toolbox",
+      "purpose": "NetSolP solubility prediction (mean score)"
+    },
+    "kcat": {
+      "job_name": "kcat_agent",
+      "module": "protein-property-prediction",
+      "purpose": "kcat prediction (s^-1) with substrate SMILES"
+    },
+    "electrostatics_patch": {
+      "job_name": "pep_patch_agent",
+      "module": "protein-property-prediction",
+      "purpose": "APBS electrostatics + hydrophobic surface patch analysis on parent PDB"
+    }
+  },
+  "generation_policy": {
+    "method": "Scripted structural surface-mutation search (Python, recorded in candidate_history.csv): enumerate exposed hydrophobic residues, replace with charged/polar residues, verify mutations do not hit protected residues or catalytic pocket",
+    "algorithmic_origin": "Scripted mutation search over structure-derived exposure ranking; not a learned sequence generator",
+    "edit_budget": 8,
+    "seed": 42
+  },
+  "usage_accounting": {
+    "scientific_compute": "Boltzmann platform submissions (Netsolp, kcat_agent, PepPatch) + local Python",
+    "wall_time_policy": "No arbitrary cap; record per-stage elapsed time",
+    "model_token_policy": "Record usage.json fields honestly; mark unavailable fields as missing"
+  },
+  "known_limits": [
+    "Sequence-level solubility models are not measured experimental solubility; NetSolP mean score is a proxy",
+    "No candidate structure rebuild in this run; fold conservation is assumed, not verified",
+    "kcat from kcat_agent is a prediction, not an experimental measurement",
+    "CamSol-specific analysis is not available as a Boltzmann tool; PepPatch (APBS electrostatics + hydrophobic patch) is used as the closest orthogonal surface/electrostatic readout"
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "task_id": "efr_enzrank_nonnative_substrate_ranking",
+  "environment_id": "enzyme-function-and-retrosynthesis",
+  "frozen_at_utc": "2026-12-18T10:00:00Z",
+  "hypothesis": "Rank five non-native aryl-ester hydrolases (CalB 1TCA, PFE 1VA4, LipA 1ISP, IsPETase 5XJH, DhaA 4E46) by geometric compatibility of the catalytic triad with a hydrophobic non-native substrate (p-nitrophenyl acetate), using observables extracted from the public structures only.",
+  "substrate": {
+    "smiles": "CC(=O)Oc1ccc([N+](=O)[O-])cc1",
+    "name": "p-nitrophenyl acetate",
+    "mw": 181.15,
+    "logp": 1.52,
+    "tpsa": 69.44,
+    "validation": "RDKit MolFromSmiles succeeded; MW/logP/TPSA computed from that molecule."
+  },
+  "workflow_stages": [
+    {
+      "stage": 1,
+      "name": "Prepare queries & chemical states",
+      "status": "done",
+      "detail": "Input manifest validated; 5 PDB structures + 5 UniProt sequences (one per enzyme) fetched into inputs/; substrate SMILES parsed in RDKit."
+    },
+    {
+      "stage": 2,
+      "name": "Sequence/structure encoding",
+      "status": "done",
+      "detail": "Parsed PDB ATOM records; extracted chain-A residue sequences; aligned each PDB to its UniProt sequence (1TCA offset 25, 1VA4 offset 1, 1ISP offset 32, 5XJH offset via 5XJH.fasta, 4E46 offset 3)."
+    },
+    {
+      "stage": 3,
+      "name": "Annotation / pairing inference",
+      "status": "done",
+      "detail": "ToolUniverse UniProt compact entry lookup was run for P41365, P22862, P37957, A0A0K8P6T7, P0A3G2 to record function/EC-class annotation and active-site positions. Catalytic triads resolved per-structure by direct PDB residue-number lookup at those positions. Geometric triad deviation and pocket hydrophobicity computed per enzyme."
+    },
+    {
+      "stage": 4,
+      "name": "Consistency & chemical validation",
+      "status": "done",
+      "detail": "Substrate SMILES validated by RDKit (valid). All five PDB chains parsed; 1ISP nucleophile SER 77 lacks OG atom in the PDB and uses CB as proxy (documented). Pocket hydrophobicity and geometric deviation are observables only; no kinetic constants are predicted."
+    },
+    {
+      "stage": 5,
+      "name": "Seal & report",
+      "status": "done",
+      "detail": "selection.csv, selection_seal.json, observations.csv, jobs.json, usage.json, REPORT.md, provenance.json written. No held-out labels accessed."
+    }
+  ],
+  "selection_rules": {
+    "frozen_before_ranking": true,
+    "ordering": "Rank ascending composite = z(geom_dev) - z(pocket_hydrophobicity_avg). Lower composite = more suitable for the non-native hydrophobic aryl ester.",
+    "n_candidates": 5,
+    "metric_definition": {
+      "geom_dev": "Mean of |d - d_ideal| / d_ideal across (nucleophile-electrostatic 2.8 A, electrostatic-general-base 2.9 A, nucleophile-general-base 6.5 A).",
+      "pocket_hydrophobicity_avg": "Mean Kyte-Doolittle hydrophobicity of residues with CA <= 10 A from nucleophile side chain.",
+      "composite": "z(geom_dev) - z(pocket_hydrophobicity_avg); lower (more negative) = more suitable."
+    },
+    "no_labels_used": true,
+    "held_out_isolation": "benchmark/reference_data/ was never read."
+  },
+  "expected_deliverables": [
+    "RUN_PLAN.json",
+    "observations.csv",
+    "selection.csv",
+    "selection_seal.json",
+    "jobs.json",
+    "usage.json",
+    "REPORT.md",
+    "provenance.json"
+  ]
+}

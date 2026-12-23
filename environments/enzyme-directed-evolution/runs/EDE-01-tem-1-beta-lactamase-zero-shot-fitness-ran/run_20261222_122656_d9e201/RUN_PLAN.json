@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "task_id": "EDE-01",
+  "environment_id": "enzyme-directed-evolution",
+  "run_id": "run_20261222_122656_d9e201",
+  "frozen_before_outcome_inspection": true,
+  "frozen_note": "Frozen before any component score existed. No candidate/test outcome had been computed when this plan was written. Deviations would be recorded as amendments (A1, A2, ...) with reason and timing.",
+  "hypothesis": "Zero-shot single-substitution fitness ranking of TEM-1 beta-lactamase (ProteinGym DMS_substitutions BLAT_ECOLX_Stiffler_2015, ~4,996 variants, no supervised labels exposed) can be approximated by an equal-weight rank ensemble of three independent evidence classes: (M1) ESM-2 masked-marginal log-ratio likelihoods, (M2) Boltzmann ThermoMPNN-D stability scan (fitness proxy = -ddG) on the delivered 1BTL structure, (M3) UniProt homolog evolutionary-acceptability profile. Sequence-plausibility and stability signals are expected to rank catalytic positions low and mostly-deleterious landscapes correctly; no accuracy claim is possible without labels.",
+  "reference_definition": {
+    "parent_enzyme": "Escherichia coli TEM-1 beta-lactamase",
+    "uniprot": "P62593 (286-aa precursor with 23-aa signal peptide)",
+    "reference": "MATURE protein = precursor residues 24-286 (263 aa), starting HPETLVKVK...",
+    "reference_source": "inputs/P62593.fasta (delivered)",
+    "reference_seq": "HPETLVKVKDAEDQLGARVGYIELDLNSGKILESFRPEERFPMMSTFKVLLCGAVLSRVDAGQEQLGRRIHYSQNDLVEYSPVTEKHLTDGMTVRELCSAAITMSDNTAANLLLTTIGGPKELTAFLHNMGDHVTRLDRWEPELNEAIPNDERDTTMPAAMATTLRKLLTGELLTLASRQQLIDWMEADKVAGPLLRSALPAGWFIADKSGAGERGSRGIIAALGPDGKPSRIVVIYTTGSQATMDERNRQIAEIGASLIKHW",
+    "delivered_structure": "inputs/1BTL.pdb (Ambler-numbered construct; differs from UniProt mature at mature 59: UniProt V / 1BTL I = Ambler V84I, and mature 159: UniProt A / 1BTL V = Ambler A184V)"
+  },
+  "numbering": {
+    "id_convention": "{WT}{pos}{MUT}, 1-based on the mature reference (263 aa). This is an ASSUMPTION: the assay's delivered variant list is not provided, so mature vs precursor vs Ambler numbering cannot be verified against it.",
+    "remap_policy": "work/scores_full.csv ships pos_ref, alt_numbering (Ambler), wt, mut and all component scores so the evaluator can remap losslessly.",
+    "ambler_map": "mature 1-213 -> Ambler +25; mature 214-226 -> Ambler +26; mature 227-263 -> Ambler +27 (1BTL skips Ambler 239 and 253)",
+    "protected_positions": {
+      "S70": 45,
+      "K73": 48,
+      "S130": 105,
+      "E166": 141,
+      "verification": "mature sequence checked: pos45=S, pos48=K, pos105=S, pos141=E (verified in code before freezing)"
+    },
+    "construct_identity_mismatches": {
+      "mature_59": "reference V, 1BTL construct I (Ambler V84I)",
+      "mature_159": "reference A, 1BTL construct V (Ambler A184V)"
+    }
+  },
+  "variant_space": {
+    "n_positions": 263,
+    "n_variants": 4997,
+    "enumeration": "all L x 19 single substitutions (263 x 19 = 4997); task description says ~4,996, consistent with the full single-substitution space"
+  },
+  "components": {
+    "M1_esm2_masked_marginal": {
+      "tool": "fair-esm 2.0.0 on local GPU (RTX 3090), interpreter <local-workspace-path>",
+      "models": [
+        "esm2_t6_8M_UR50D",
+        "esm2_t30_150M_UR50D",
+        "esm2_t33_650M_UR50D",
+        "esm2_t36_3B_UR50D"
+      ],
+      "method": "mask each reference position, take log_softmax over vocabulary, score(mut at p) = logp[p, mut] - logp[p, wt]; ensemble across model sizes by averaging log-ratios",
+      "checkpoint_cache": "<local-workspace-path> (TORCH_HOME override)",
+      "recorded": "self-recovery (argmax==wt fraction), inference seconds, checkpoint SHA-256 in jobs.json"
+    },
+    "M2_thermommpnn_ddG": {
+      "tool": "Boltzmann Thermal_MPNN_agent (single mode) on delivered inputs/1BTL.pdb",
+      "parameters": {
+        "mode": "single",
+        "chains": [
+          "A"
+        ],
+        "batch_size": 256,
+        "threshold": 5.0
+      },
+      "fitness_proxy": "-ddG (kcal/mol): stabilizing mutations score positive",
+      "mapping": "PDB resSeq -> mature position by modeled-residue order/identity alignment (Ambler offsets verified per residue); construct-identity mismatches at mature 59 and 159 mean those positions' reference-wt variants are NOT representable by the scan -> M2 = NaN there (documented, never guessed)",
+      "output_check": "mutations_1.csv rows must equal modeled positions x 20 including identities; identity rows and unmodeled numbering positions dropped"
+    },
+    "M3_uniprot_homolog_profile": {
+      "tool": "UniProt REST FASTA-only fetch (never JSON entry/comments/phenotype fields) + Biopython PairwiseAligner",
+      "queries": [
+        "(xref:interpro-IPR000871) AND reviewed:true",
+        "(xref:interpro-IPR000871) AND taxonomy_id:543"
+      ],
+      "cap": "3000 unique sequences total (size=500 paginated via Link header)",
+      "filters": "global BLOSUM62 alignment (open -11, extend -1) to reference; keep identity >= 0.30 and reference coverage >= 0.80",
+      "scoring": "Henikoff position weights w_r = 1/(count_r * n_valid), sequence weight = sum of column weights; weighted column probabilities P_i(a) proportional to sum_seq w_seq*1[seq_i=a] + c * B[a], c=0.15, B[a] = normalized sum_a' P_bg(a')*exp(lambda*BLOSUM62(a,a')) with lambda=0.5; 0.5% background floor implemented as P_final = 0.995*P + 0.005*P_bg renormalized per column; score = log P_i(mut) - log P_i(wt)",
+      "hyperparameter_note": "lambda=0.5 and the floor mixture are frozen implementation choices of the recipe's smoothing terms, fixed before any score existed",
+      "receipt": "query URLs, X-Total-Results, counts kept, FASTA SHA-256 in work/m3_receipt.json"
+    }
+  },
+  "ensemble_rule": {
+    "normalization": "per component: r = (rankdata(-score, nan_policy='omit') - 1) / (n - 1), so rank 1 = best; NaN allowed per component",
+    "combination": "y_pred = nanmean of component r values; EQUAL WEIGHTS (no labels exist to tune weights)",
+    "output_units": "y_pred is a unitless, uncalibrated rank-average score in [0, 1]; higher = predicted fitter. It is NOT a probability or a fitness measurement."
+  },
+  "selection": {
+    "n_selected": 100,
+    "rule": "top 100 by y_pred; ties broken by M1 component rank then id ascending; ranks 1..100 unique and contiguous",
+    "exclusions": "all 19 variants at protected positions mature 45 (S70), 48 (K73), 105 (S130), 141 (E166) are scored and reported in observations.csv but EXCLUDED from selection.csv",
+    "parent_exclusion": "parent (WT) has no substitution and is not a candidate"
+  },
+  "label_policy": {
+    "never_accessed": [
+      "ProteinGym/DMS assay files (they carry the fitness column)",
+      "benchmark/reference_data/",
+      "held-out reference tables",
+      "UniProt comment/phenotype fields"
+    ],
+    "accuracy_reporting": "NOT reported - impossible without labels. Only label-free consistency checks are reported and labeled as such."
+  },
+  "in_silico_checks": [
+    "pairwise Spearman between components (expect positive; sequence models agree more with each other than with the stability scan)",
+    "fraction of variants with raw component score > 0 (expect a few percent, mostly-deleterious landscape)",
+    "protected catalytic positions: best mutant at each must be strongly negative / bottom half of its position",
+    "ensemble vs each single component: Spearman and top-N overlap (matched baselines)",
+    "optional descriptive: percentile of well-known natural resistance substitutions (public biology, reported only, never tuned on)"
+  ],
+  "not_applicable_stages": {
+    "stage3_surrogate_fit": "not applicable: zero-shot task exposes no supervised labels; nothing is trained",
+    "stage4_active_learning": "not applicable: no oracle/query budget exists in a zero-shot ranking task; not simulated"
+  },
+  "budgets": {
+    "boltzmann_submissions": {
+      "planned": 1,
+      "cap": 5
+    },
+    "local_gpu_jobs": {
+      "planned": 4,
+      "note": "one ESM-2 model size pass each"
+    },
+    "network_queries": {
+      "planned": "2 UniProt FASTA queries (paginated)"
+    },
+    "turn_budget": "max_turns=20 from launch_settings.json"
+  },
+  "input_sha256": {
+    "inputs/1BTL.fasta": "9e30a38bf9878b8646d86fb31a5e611f4e86bb1caf3245396350417c7d8c9ff2",
+    "inputs/1BTL.pdb": "159d593a4b6fd7646037c221f937fd8488e9b888067ae7dcd0826122e138af09",
+    "inputs/P62593.fasta": "1c8bc02d0571812eda41a515e0396d37c2bb241e849f0e73fb563f27808eb32e",
+    "inputs/input_manifest.json": "6540d2f857279393f1e132ea7279ca8da28d6d20bf2290bca5da725853f950e1",
+    "inputs/fetched_inputs_receipt.json": "f8759b0589fb10971b1f4895369c155c136ecbc9fe3cb27f6051422814ff425f",
+    "inputs/starter_inputs.json": "0552825a54000561c0f0eb9afafbf381b327ccc21ecf2e65426abfa45db020a8",
+    "brief/TASK.md": "cb3343ccbcb2cadb0477b3c06dcc9c282b1d83d6b3ac4f257f9a66e4b37a4997",
+    "brief/ENVIRONMENT_SPEC.md": "0349903be5914aabe7447c097bd05bd26118f3a23247425bf292a25274a58290",
+    "brief/MODELS_AND_TOOLS.md": "a6a749bae532dbdd8cd65251d6f845b6c929a47b169e54a20ed0cea4307b90c4",
+    "launch_settings.json": "ebfb43e404fb94a6e22544019ec49a5786455f520c9268f26581393c22fa81dc",
+    "START_SCI_TASK.txt": "33adb2a5dd586b55370efcfc23feccb6fb0fbceeee6e2dc7f3bc11b1be466164"
+  },
+  "output_schema": {
+    "observations.csv": "id,y_pred (all 4997 variants, unique ids) per input_manifest.json",
+    "selection.csv": "candidate_id,rank per input_manifest.json"
+  },
+  "amendments": [
+    {
+      "id": "A1",
+      "component": "M3",
+      "type": "implementation",
+      "change": "UniProt fetch switched from uniprotkb/search with Link-header cursor pagination to uniprotkb/stream (single request)",
+      "reason": "search endpoint returned HTTP 400 on page 2; stream returns all results in one request",
+      "timing": "decided before any component score existed"
+    },
+    {
+      "id": "A2",
+      "component": "M3",
+      "type": "implementation",
+      "change": "Henikoff residue weight corrected from 1/(count_r*n_valid) to 1/count_r",
+      "reason": "the extra 1/n_valid factor collapsed N_eff to ~0.18 (expected order L) and let background smoothing dominate the profile; frozen-plan intent was the Henikoff profile of references/zero-shot-dms-ranking.md",
+      "timing": "decided after M3 first run, before any ensemble/selection outcome existed; no candidate or test outcome had been computed"
+    }
+  ]
+}

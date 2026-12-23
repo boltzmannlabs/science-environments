@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "frozen_at_utc": "2026-12-22T12:33:51.090642+00:00",
+  "frozen_before_outcome_inspection": true,
+  "task_id": "task_013_enzyarena_zero_shot_vs_supervised_consensu",
+  "environment_id": "enzyme-variant-optimization",
+  "run_id": "run_20261222_122651_c108be",
+  "approach": "agent-alone",
+  "task_class": "zero_shot_vs_supervised_consensus_ranking (ranking path; NOT a design/screen/revise loop)",
+  "parent_bundle": {
+    "parent_enzyme": "Candida antarctica lipase B (CalB)",
+    "organism": "Moesziomyces antarcticus",
+    "uniprot": "P41365 (LIPB_MOEAN), precursor 342 aa (delivered file; sha256 recorded in inputs)",
+    "signal_peptide": "residues 1-25 of the precursor (signal/propeptide region); mature derived empirically, not from annotation arithmetic",
+    "reference_definition": "MATURE protein = P41365 precursor positions 26-342 (317 aa); offset=25 verified by exact substring match of inputs/1TCA.fasta inside the precursor",
+    "reference_mature_length": 317,
+    "reference_mature_sha256_ascii": "d187d570e2dc4402244581ab819a3f44c4ef7b632574a39cf5d466e477b4a46f",
+    "mature_equals_delivered_1TCA_fasta": true,
+    "pdb": "1TCA (auto-fetched); chain(s): ['A']; modelled CA residues: 317",
+    "pdb_numbering_equals_mature_numbering": true,
+    "pdb_sequence_equals_mature": true,
+    "ec_number": "3.1.1.3",
+    "reaction": "ester hydrolysis/transesterification of 4-nitrophenyl butanoate (calB esterase, EC 3.1.1.3)",
+    "substrate_smiles": "CCCC(=O)Oc1ccc([N+](=O)[O-])cc1",
+    "substrate_name": "4-nitrophenyl butanoate (4-nitrophenyl butyrate)",
+    "catalytic_triad_mature_numbering": "Ser105, Asp187, His224",
+    "protected_residues": [
+      "S105",
+      "D187",
+      "H224"
+    ],
+    "protected_residue_identity_verified": {
+      "S105": true,
+      "D187": true,
+      "H224": true
+    },
+    "protected_ok": true,
+    "construct_notes": "1TCA chain sequence identical to mature reference; no tag offsets detected"
+  },
+  "variant_panel": {
+    "enumeration": "all L x 19 single substitutions on the mature reference (317 x 19 = 6023)",
+    "n_variants": 6023,
+    "id_convention": "ProteinGym-style {WT}{pos}{MUT}, 1-based on the MATURE reference; an assumption (assay variant list not delivered)",
+    "remap_table": "work/variants_remap.csv (pos_ref, precursor_pos = pos_ref+17, pdb_pos)",
+    "duplicate_sequences": "none by construction (unique pos x mut)",
+    "protected_positions": "scored like every other variant; EXCLUDED from final selection only",
+    "parent_row": "PARENT submitted in catpred_input.csv for a same-method baseline; excluded from panel/selection"
+  },
+  "hypothesis": "Per EnzyArena (Zeng et al. 2026, JCIM; bioRxiv 2026.03.29.715152): zero-shot PLM rankings generalize better than supervised kinetic-parameter predictors on literature mutagenesis datasets, and consensus ensembling of zero-shot models improves precision of beneficial-mutant identification. This run reproduces the contrast in silico on the delivered CalB mutagenesis benchmark WITHOUT labels: build a zero-shot PLM ensemble arm, a supervised kinetics arm (CatPred), a stability arm (ThermoMPNN-D), and an equal-weight consensus; report label-free consistency only.",
+  "components": {
+    "M1_zero_shot_plm_ensemble": {
+      "models": [
+        "esm1v_t33_650M_UR90S_1",
+        "esm2_t30_150M_UR50D",
+        "esm2_t33_650M_UR50D",
+        "esm2_t36_3B_UR50D"
+      ],
+      "score": "masked-marginal log-ratio: logP(mut|context) - logP(wt|context), averaged across the 4 models",
+      "execution": "local GPU (RTX 3090), fair-esm 2.0.0, torch 2.9.1+cu128, bf16; checkpoints from local torch hub cache (hashes recorded in jobs.json)",
+      "note": "EnzyArena's strongest zero-shot model was ESM-1v; ESM-1v 650M is included. Pretrained ESM saw UniRef50 (contains parent/natural variants) - standard zero-shot setting, not physics-based."
+    },
+    "M2_supervised_kinetics": {
+      "tool": "Boltzmann catpred_agent (CatPred v6)",
+      "modes": [
+        "kcat",
+        "km"
+      ],
+      "primary_score": "predicted kcat (s^-1); secondary: kcat/Km ratio derived from predicted kcat and km",
+      "input": "work/catpred_input.csv (sequences,smiles,seq_id; 6024 rows incl. PARENT)",
+      "uncertainty": "mve (default) if returned",
+      "conditioning_limitation": "CatPred accepts no pH/temperature conditioning; EnzyArena condition-matched subsets cannot be reproduced - recorded limitation",
+      "seed": 42,
+      "batch_size": 256
+    },
+    "M3_stability_proxy": {
+      "tool": "Boltzmann Thermal_MPNN_agent (ThermoMPNN-D), mode=single",
+      "input": "1TCA.pdb uploaded via zip_path, chains=['A'], threshold=5.0, batch_size=256",
+      "score": "fitness proxy = -ddG (kcal/mol); stability arm is descriptive secondary evidence (EnzyArena found stability predictors weak on mutagenesis sets)"
+    }
+  },
+  "ensemble_rule": {
+    "consensus": "y_pred = equal-weight mean of per-component rank percentiles; per component r = (rankdata(score) - 1)/(n_finite - 1) ascending so r=1 is best; NaN components skipped per variant (nanmean), count recorded",
+    "y_pred_direction": "HIGHER = predicted better activity; y_pred in [0,1], unitless uncalibrated",
+    "component_columns_kept": "raw scores and per-component ranks retained in observations.csv for arm comparison",
+    "arms": {
+      "zero_shot_arm": "M1 (ESM ensemble) - the zero-shot PLM strategy",
+      "supervised_arm": "M2 (CatPred kcat) - the supervised kinetic-parameter strategy",
+      "consensus": "equal-weight M1+M2+M3 rank mean"
+    },
+    "sensitivity_analyses_post_hoc": [
+      "consensus M1+M2 only",
+      "M2 using kcat/Km instead of kcat"
+    ]
+  },
+  "label_pred_rule": {
+    "definition": "label_pred = 1 (predicted beneficial) iff consensus y_pred >= 95th percentile of y_pred over the full 6023-variant panel, else 0",
+    "justification": "mostly-deleterious landscape; expected beneficial fraction a few percent (3-8% reference expectation); top-5% rule matched to that expectation without using any labels",
+    "frozen_before_scoring": true
+  },
+  "selection_rule": {
+    "size": 5,
+    "order": "descending y_pred; ties: M1 raw score desc, then id ascending",
+    "exclusions": [
+      "protected positions S105/D187/H224 substitutions",
+      "parent (not a panel member)",
+      "duplicate sequences (none)"
+    ],
+    "columns": "candidate_id,rank,sequence_sha256 (manifest minimum candidate_id,rank UNION spec seal column sequence_sha256)",
+    "sequence_sha256_convention": "sha256 of the ASCII 317-aa mature variant sequence string (no newline, no FASTA header)"
+  },
+  "observation_schema_resolution": {
+    "manifest_minimum": [
+      "id",
+      "y_pred",
+      "label_pred"
+    ],
+    "union_written": "manifest minimum first, then parentage/remap columns, raw component scores, per-component ranks, status",
+    "note": "manifest columns are kept as the first three columns in manifest order; extra evidence columns appended (union rule per environment skill)",
+    "parent_in_observations": "PARENT excluded from observations.csv (panel = single substitutions only); parent CatPred baseline kept in work/parent_baseline.csv and REPORT.md"
+  },
+  "evaluation_protocol": {
+    "protocol_id": "enzyarena_calb_ss_consensus_v1",
+    "metric": "consensus predicted-activity rank score (y_pred, unitless, higher=better)",
+    "unit": "unitless rank percentile [0,1]",
+    "direction": "maximize",
+    "min_improvement": "not applicable: ranking benchmark with withheld labels; no parent-relative numeric bar is frozen because no eligible candidate can be validated without labels",
+    "accuracy_reporting": "IMPOSSIBLE in-run: held-out labels were never accessed; only label-free consistency checks are reported (component Spearman, beneficial fraction, catalytic-position sanity)",
+    "label_isolation": "No benchmark/reference_data/, no held-out tables, no assay label files opened; zero-shot contract preserved"
+  },
+  "budgets": {
+    "max_scientific_submission_attempts": 60,
+    "planned_submissions": {
+      "catpred_agent": 1,
+      "thermal_mpnn_agent": 1
+    },
+    "max_final_candidates": 5,
+    "max_unique_sequences": "panel = 6023 (ranking path enumerates full landscape; design-path 24-sequence cap not applicable)",
+    "max_substitutions_per_variant": 1,
+    "revision_rounds": "not applicable to ranking path (no design loop); recorded per skill ranking-path rule",
+    "wall_time": "unbounded local GPU scoring; Boltzmann jobs polled in foreground to terminal state",
+    "token_cost": "no explicit financial ceiling authorized for this run; usage recorded in usage.json"
+  },
+  "software_versions": {
+    "python_local": "3.12.12",
+    "torch": "2.9.1+cu128",
+    "fair_esm": "2.0.0",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 3090"
+  },
+  "input_sha256": {
+    "inputs/P41365.fasta": "a52931f38ac0d6538706ad94fcc37918a9a9c4d0d60949e79080ec9f97359dbf",
+    "inputs/1TCA.fasta": "ca3f049d38dfcb4abd18cb245aaa894d6961fa88db3175d176edf20678f9285f",
+    "inputs/1TCA.pdb": "8950b5f7a08c6e8be8506de6af728ec7c28583aa28362cb7886726f757d70d56",
+    "inputs/input_manifest.json": "baae6488db3efb367264236631605cd8441d2cf9d65b8c19d02430e61392b26f",
+    "brief/TASK.md": "09985eb66bee37de0186e1a194176cc5007969a7a00ca31a291a285ca3736987",
+    "brief/ENVIRONMENT_SPEC.md": "fa98bff05bd02fb5b083c0db6526247b2fad41de7dab76bc78d4efb127ee37ae",
+    "brief/MODELS_AND_TOOLS.md": "d64956d91960d8d0845b115c9a8a14a3680e4a26aeb912f1e0551cb868d059fa",
+    "launch_settings.json": "828fdfbb20b809ef6da046bab7bd6bd96cd9409dee5a0756b4eb24144030737b"
+  },
+  "work_sha256": {
+    "work/variants_remap.csv": "c65d7e136be762b17aa3aec0c689cd71345d58237712e35cc033a83e1bc7f1dd",
+    "work/catpred_input.csv": "83fb66d905ed7f43270a33f1b54732c057d53377db08cd51894ad40fc618e003"
+  },
+  "deliverables": [
+    "RUN_PLAN.json",
+    "observations.csv",
+    "selection.csv",
+    "selection_seal.json",
+    "jobs.json",
+    "usage.json",
+    "REPORT.md",
+    "provenance.json"
+  ],
+  "run_plan_sha256_note": "this file cannot contain its own hash; provenance.json records it"
+}

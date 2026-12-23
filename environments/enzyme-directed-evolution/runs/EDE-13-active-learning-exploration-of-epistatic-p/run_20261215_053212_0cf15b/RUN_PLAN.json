@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "task_id": "EDE-13-active-learning-exploration-of-epistatic-p",
+  "environment_id": "enzyme-directed-evolution",
+  "run_id": "run_20261215_053212_0cf15b",
+  "frozen_at": "2026-12-15T05:55:00Z",
+  "frozen_before_oracle_queries": true,
+  "hypothesis": {
+    "statement": "A Gaussian-process / kernel-ridge surrogate on 4-site one-hot features, queried via uncertainty-aware acquisition, will discover functional high-fitness PhoQ variants (fitness >= 0.85 of the landscape maximum) within the fixed budget N=384 (N0=96 initial + 3 rounds x B=96).",
+    "why": "The PhoQ landscape is sparse (1,659 functional of 140,517 measured) and epistatic; an uncertainty-aware acquisition concentrates queries on high-predicted-fitness regions instead of wasteful uniform coverage."
+  },
+  "data": {
+    "source_url": "https://huggingface.co/datasets/soldatmat/CZAI_Summer_School-MLDE_landscapes/resolve/main/PhoQ_fitness_full.csv",
+    "source_name": "Podgornaia & Laub 2015 PhoQ 4-site combinatorial landscape (public repo mirror; license CC-BY-4.0)",
+    "local_path": "work/PhoQ_fitness_full.csv",
+    "n_variants_total": 160000,
+    "sites": [
+      "A284",
+      "V285",
+      "S288",
+      "T289"
+    ],
+    "encoding": "4-letter sequence, one letter per site, 20 standard amino acids",
+    "oracle_rule": "The public table is the measurement oracle. Fitness values are revealed ONLY for variants the agent explicitly queries (initial 96 + 3x96). No other variant's fitness is ever read during the loop. The full table is NOT used for training, selection ranking outside queried data, or any decision other than oracle lookup of explicitly queried candidates."
+  },
+  "split_and_budget": {
+    "initial_N0": 96,
+    "initial_selection": "uniform random sample of 96 distinct variants, fixed seed 0 (deterministic)",
+    "rounds": 3,
+    "batch_B": 96,
+    "total_N": 384,
+    "selection_budget_note": "No other queries beyond 384 total. The full 160,000-variant table is never scored by the agent except via the oracle lookup of explicitly queried candidates."
+  },
+  "model": {
+    "type": "Gaussian-process regression on one-hot site-indicator features",
+    "features": "4 sites x 20 amino acids = 80-dim one-hot vector (site-major)",
+    "baseline": "zero-shot: per-site marginal (additive) mean fitness, deterministic, frozen before any query",
+    "gp": "sklearn GaussianProcessRegressor, RBF ARD kernel with WhiteKernel noise, fit on all queried (label, feature) pairs available at each round; hyperparameters tuned by marginal-likelihood optimization with a small restarts budget",
+    "uncertainty": "GP posterior standard deviation used for acquisition"
+  },
+  "acquisition": {
+    "rule": "Upper Confidence Bound (UCB): acquisition = mu(x) + beta * sigma(x), beta=2.0 (frozen)",
+    "batch": "greedy sequential selection of 96 candidates, excluding already-queried variants; at each greedy step the candidate maximizing UCB is added and a temporary (mu=acquisition-max, sigma=0) placeholder is NOT used; instead, greedy sequential UCB on the GP posterior with the chosen points appended to a temporary training set (qUCB via fantasization is too expensive; simple greedy with re-fit every 16 candidates is used)",
+    "exclusion": "already-queried variants are excluded from every round"
+  },
+  "primary_endpoint": {
+    "name": "fitness (shared between observations.csv and selection.csv primary_endpoint column)",
+    "definition": "Oracle fitness value from the public PhoQ landscape table for the queried variant. Range [0,1], higher is better."
+  },
+  "metrics": {
+    "primary": "Max fitness discovered over all 384 queried variants (global max observed)",
+    "secondary": "Mean fitness of the 96 best-queried variants; number of queried variants with fitness >= 0.5",
+    "acceptance_reference": "Task context target: max fitness discovered at N=384 >= 0.85 of the landscape global maximum (referenced from the public dataset summary, not read from sealed reference_data)"
+  },
+  "selection_rule": {
+    "description": "Final selection = top 96 unique queried variants ranked by observed oracle fitness (ties broken by candidate_id, ascending). rank 1 = highest fitness.",
+    "columns": [
+      "candidate_id",
+      "rank",
+      "sequence"
+    ]
+  },
+  "observations_rule": {
+    "description": "Every explicitly queried variant, in query order, with its oracle fitness. Columns: candidate_id, primary_endpoint."
+  },
+  "stages": [
+    "1_prepare_dataset_and_split",
+    "2_baseline_zero_shot_scoring",
+    "3_model_training_surrogate_fit",
+    "4_active_learning_loop",
+    "5_final_ranking_and_submission"
+  ],
+  "anti_leakage_rules": [
+    "Never read benchmark/reference_data/ contents.",
+    "Fitness values are revealed only through explicit oracle queries during the loop.",
+    "Model is trained only on queried (label, feature) pairs at each round.",
+    "Selection ranks only queried variants; unqueried variants are never given a real fitness."
+  ],
+  "seed": 0,
+  "frozen_by": "agent-alone (this session)"
+}

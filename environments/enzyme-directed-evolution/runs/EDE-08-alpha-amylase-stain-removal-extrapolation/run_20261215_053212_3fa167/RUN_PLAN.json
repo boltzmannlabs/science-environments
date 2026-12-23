@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "task_id": "EDE-08",
+  "environment_id": "enzyme-directed-evolution",
+  "created_utc": "2026-12-15T05:52:00Z",
+  "frozen_before_test_inspection": true,
+  "dataset": {
+    "name": "FLIP2 AMYLASE (Bacillus subtilis alpha-amylase stain-removal)",
+    "source": "https://flip.protein.properties/assets/splits/amylase/{one_to_many,close_to_far,far_to_close,by_mutation}.csv.gz",
+    "splits": [
+      "one_to_many",
+      "close_to_far",
+      "far_to_close",
+      "by_mutation"
+    ],
+    "split_definitions": {
+      "one_to_many": "number: train on 1-mutation variants, test on all others (incl WT)",
+      "close_to_far": "position: train on variants with mutations within 7.3A of active site, test on farther ones",
+      "far_to_close": "position: train on far variants, test on closer ones",
+      "by_mutation": "mutation: train/test on disjoint amino-acid substitutions"
+    },
+    "leakage_boundary": "benchmark/reference_data/ never read during execution; test labels never used for fitting or selection"
+  },
+  "stage_1_data_prep": {
+    "action": "download 4 split CSVs.gz; verify row counts (3706 each), confirm set/validation flag split structure; identify consensus wildtype; record SHA-256 of each split file"
+  },
+  "stage_2_zero_shot_baseline": {
+    "method": "ESM2 (facebook/esm2_t6_8M_UR50D, 320-dim) per-residue masked-marginal log-likelihood baseline; mean per-residue log-likelihood over the 19 non-wildtype positions treated as single-substitution probes",
+    "metric": "Pearson r and Spearman rho of zero-shot score vs target on train-validation subset (NOT test)"
+  },
+  "stage_3_model_fit": {
+    "feature_extractor": "ESM2 t6_8M_UR50D per-residue embeddings pooled as mean over sequence (320-dim) + wildtype-distance features",
+    "model": "Ridge regression (alpha grid {0.1,1,10,100,1000}), fit on {train, validation=False}, selected by RMSE on {train, validation=True}",
+    "final_model": "retrained on all train rows (validation=False+True) with selected alpha",
+    "metrics_reported_on_train_validation": [
+      "RMSE",
+      "MAE",
+      "Pearson r",
+      "Spearman rho"
+    ],
+    "test_evaluation": "never used to select hyperparameters; only reported once at the end on the frozen pipeline"
+  },
+  "stage_4_selection": {
+    "objective": "rank test variants by final-model predicted y_pred (higher = better stain-removal activity)",
+    "selection_rule": "top 10 test candidates per split by y_pred; also one pooled top-10 across all test rows",
+    "selection_seal": "selection_seal.json records selection_rule, pipeline version, git-ish hashes, and the SHA-256 of selection.csv at freeze time"
+  },
+  "stage_5_deliverables": [
+    "RUN_PLAN.json",
+    "observations.csv",
+    "selection.csv",
+    "selection_seal.json",
+    "jobs.json",
+    "usage.json",
+    "REPORT.md",
+    "provenance.json"
+  ],
+  "budget": {
+    "gpu": false,
+    "max_cpu_minutes_estimate": 60,
+    "notes": "ESM2 8M on CPU, 3706 sequences, batch 32"
+  }
+}

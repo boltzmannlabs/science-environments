@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "task_id": "task_024_seq2phopt_2_0_acid_resistance_point_mutati",
+  "environment_id": "enzyme-variant-optimization",
+  "run_id": "run_20261218_075325_a22138",
+  "created_utc": "2026-12-18T08:30:00Z",
+  "status": "frozen_before_design",
+  "parent_bundle": {
+    "parent_id": "PARENT_BCX_1XNB",
+    "parent_enzyme": "Bacillus circulans GH11 xylanase (BCX) — neutral-to-acidic pHopt shift target",
+    "organism": "Niallia circulans",
+    "ec_number": "3.2.1.8",
+    "pdb_ids": [
+      "1XNB"
+    ],
+    "uniprot_ids": [
+      "P09850"
+    ],
+    "substrate_smiles": "OC1COC(O)C(O)C1O",
+    "sequence": "ASTDYWQNWTDGGGIVNAVNGSGGNYSVNWSNTGNFVVGKGWTTGSPFRTINYNAGVWAPNGNGYLTLYGWTRSPLIEYYVVDSWGTYRPTGTYKGTVKSDGGTYDIYTTTRYNAPSIDGDRTTFTQYWSVRQSKRPTGSNATITFTNHVNAWKSHGMNLGSNWAYQVMATEGYQSSGSSNVTVW",
+    "sequence_length": 185,
+    "pdb_structure": "inputs/1XNB.pdb",
+    "pdb_sha256": "6bb21110133f4ff6ebb607dd43644fe2da499fe1ef5410753f87b71ef91de053",
+    "fasta_sha256": "b83103c836ecb2439017b6887611638bddf3d21148a7661b541d42e732f0bda1",
+    "uniprot_fasta_sha256": "a2d8a71420ba61693a49f385388b38c494eee23f09f7a2edc486abc994344a43",
+    "protein_residue_count_from_pdb": 185,
+    "residue_numbering": "1-based, PDB chain A residues 1..185; sulphate (H_SO4) at 191 is a non-amino-acid ligand and is NOT part of the sequence"
+  },
+  "design_constraints": {
+    "protected_residues": [
+      "E78",
+      "E172",
+      "Y69",
+      "Y80"
+    ],
+    "protected_positions": [
+      69,
+      78,
+      80,
+      172
+    ],
+    "allowed_edits": "Single and multi-site amino-acid point mutations at any position EXCEPT the protected positions; max 8 substitutions per variant; max 2 sequence-revision rounds; at most 24 unique sequences including parent; at most 60 scientific submission attempts; at most 5 final candidates",
+    "mutation_rule": "Substitution only (no insertions/deletions/truncations); length must remain 185",
+    "split_isolation": "Only public parent structure and sequence used; no held-out reference data consulted",
+    "length_and_catalytic_preservation": true
+  },
+  "target_endpoint": {
+    "metric": "pH_opt_predicted",
+    "unit": "pH units (predicted)",
+    "direction": "minimize",
+    "primary_method": " enz_prop_agent (EpHod ensemble head), property_name=pHPred, ph_predictor=ensemble, include_details=true",
+    "secondary_methods": [
+      {
+        "name": "tmPred_enzymes",
+        "unit": "degC (predicted)",
+        "direction": "maximize (safeguard)",
+        "method": "enz_prop_agent"
+      },
+      {
+        "name": "enzyme_solubility",
+        "unit": "score (predicted, descriptive)",
+        "direction": "maximize (safeguard, exploratory)",
+        "method": "enz_prop_agent"
+      }
+    ],
+    "min_improvement": 0.1,
+    "min_improvement_note": "Require at least 0.10 pH unit downward shift in predicted pH_opt vs parent before a candidate is labelled improved. This is a pre-registered, descriptive margin (not a significance test): it is small relative to the EpHod ensemble's typical per-residue uncertainty and will be reported as a descriptive margin, not a significance claim."
+  },
+  "budgets": {
+    "max_unique_sequences_including_parent": 24,
+    "max_substitutions_per_variant": 8,
+    "max_revision_rounds": 2,
+    "max_scientific_submissions": 60,
+    "max_final_candidates": 5,
+    "wall_time_policy": "bounded local ESM-2 scan in seconds-to-minutes; Boltzmann submissions are the bottleneck; no unbounded polling"
+  },
+  "generation_and_screening": {
+    "generation_tool": "in-repo Python constrained mutation-search (ESM-2 esm2_t30_150M_UR50D conditional log-likelihood per-position scan + chemistry-informed tie-breaker recorded as exploratory only)",
+    "generation_parameters": {
+      "model": "esm2_t30_150M_UR50D",
+      "objective": "maximize whole-sequence mean per-residue log-likelihood proxy (sequence plausibility) subject to protected-position exclusion and max 8 substitutions",
+      "seed": 0,
+      "scan_scope": "181 eligible positions x 19 amino-acid alternatives = 3439 single substitutions"
+    },
+    "screen_method": "enz_prop_agent pHPred ensemble on parent + top singles + revised doubles/triples (one submission per round, batched)",
+    "revise_rule": "Round 2: combine the two/three strongest single-mutation signals observed in Round-1 screening into a multi-mutant with the top Tm/solubility safeguards; re-screen under the same method. Only if the fit is favorable."
+  },
+  "final_evaluation_protocol": {
+    "protocol_id": "SEQ2PHOPT_V1_EPHA_ENSEMBLE_SALIENT_SHA256",
+    "metric": "ph_opt",
+    "unit": "pH",
+    "direction": "minimize",
+    "method": "enz_prop_agent pHPred ph_predictor=ensemble include_details=true seed=0",
+    "parent_comparison": "same method/settings/units on the parent sequence as the reference row (parent is NOT a selection candidate)",
+    "selection_rules": "Candidate set = {mutations + revisions}. Eligibility: sequence must be unique vs parent, length 185, protected positions unchanged, ≤8 substitutions, predicted pH_opt lower (better) than parent by at least min_improvement (0.10 pH) OR documented-acceptable shortfall (recorded honestly). Rank by predicted pH_opt ascending; tie-break by Tm_c descending, then solubility descending. Max 5 final candidates. Parent and duplicate sequences excluded.",
+    "min_improvement": 0.1,
+    "max_selected": 5,
+    "ratio_allowed": false
+  },
+  "notes": [
+    "ESM-2 esm2_t30_150M_UR50D is a public sequence-likelihood model; it is NOT a pH_opt predictor and is used only as a generation/screening ranking prior.",
+    "Chemical heuristics recorded as exploratory only; the primary endpoint is the EpHod ensemble prediction (enz_prop_agent). No chemistry folklore is promoted to fact.",
+    "No held-out reference data, reference winners, or benchmark tables were consulted.",
+    "Parent preparation (sequence, PDB, protected residues, edit rules) is shared with the agent and is not a held-out input."
+  ]
+}

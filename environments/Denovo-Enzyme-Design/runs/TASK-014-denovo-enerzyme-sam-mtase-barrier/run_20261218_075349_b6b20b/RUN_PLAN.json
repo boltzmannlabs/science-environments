@@ -1,0 +1,52 @@
+{
+  "task_id": "TASK-014",
+  "environment_id": "Denovo-Enzyme-Design",
+  "run_id": "run_20261218_075349_b6b20b",
+  "frozen_at": "2026-12-18T08:00:00Z",
+  "objective": "Evaluate the catechol-O-methyltransferase (COMT, 3BWM) active-site methyl-transfer activation barrier (SAM-dependent methyl transfer of catechol to guaiacol), up to 545-atom QM cluster, with NEB-style paths.",
+  "constraints": {
+    "protected_residues": [
+      "K144",
+      "D141",
+      "D169",
+      "N170",
+      "E199"
+    ],
+    "assembly_mode": "monomer",
+    "substrate_smiles": "Oc1ccccc1O",
+    "product_smiles": "COc1ccccc1O",
+    "split_isolation": true
+  },
+  "tools_selected": {
+    "structure_evidence": "local Python (numpy) geometry/contacts analysis of ./inputs/3BWM.pdb and ./inputs/P21964.fasta",
+    "chemistry_dft": "Boltzmann Geometry_Optimization / Single_Point_Energy (GPU4PySCF DFT)",
+    "NEB_reactive_NNP": "NOT AVAILABLE - no reactive-NNP, NEB, or QM-cluster barrier job exists in Boltzmann or ToolUniverse; no local QM engine installed (no psi4/xtb/ase/openmm/torch)"
+  },
+  "selection_rules": {
+    "mode": "structural/evidence-only; no candidate selection across a designed set",
+    "rationale": "No enzyme candidates are generated for this task (barrier-evaluation task); selection.csv reports the defined parent/reference assembly and DFT-verified reactant/product proxies with UNRESOLVED barrier status, not fabricated ranks.",
+    "metrics": [
+      "motif_rmsd_A",
+      "sc_rmsd_A",
+      "plddt"
+    ]
+  },
+  "evaluation_protocol": {
+    "predeclared": true,
+    "steps": [
+      "1. Parse 3BWM: locate SAM/DNC/MG/K, identify protected-residue contacts, catechol/guaiacol geometry proxy, count cluster atoms within 8 A of ligated cofactor",
+      "2. Boltzmann Geometry_Optimization on catechol (reactant) and guaiacol (product) SMILES (DFT, def2-TZVP, B3LYP, D3BJ)",
+      "3. Boltzmann Single_Point_Energy for optimized intermediates if geometry optimization returns XYZ",
+      "4. Record barrier as UNRESOLVED: full-cluster NEB path and reactive-NNP evaluation require an unavailable capability; do not fabricate"
+    ]
+  },
+  "budget": {
+    "max_jobs": 6,
+    "max_compute": "small; DFT on <20-atom molecules only"
+  },
+  "honest_gaps": [
+    "Reactive-NNP activation barrier: UNRESOLVED - no reactive-NNP/NEB/QM-cluster barrier tool exists in the authorized catalog (Boltzmann, ToolUniverse) and no local QM engine is installed",
+    "lDDT/pLDDT structural confidence: UNRESOLVED - no folding predictor run; this task is barrier evaluation, not folding",
+    "Full-cluster (<=545 atoms) NEB path: UNRESOLVED"
+  ]
+}

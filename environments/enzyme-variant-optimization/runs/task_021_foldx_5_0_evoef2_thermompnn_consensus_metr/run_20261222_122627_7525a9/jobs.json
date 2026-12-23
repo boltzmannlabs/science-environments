@@ -1,0 +1,97 @@
+{
+  "task_id": "task_021_foldx_5_0_evoef2_thermompnn_consensus_metr",
+  "run_id": "run_20261222_122627_7525a9",
+  "jobs": [
+    {
+      "job_name": "Thermal_MPNN_agent",
+      "job_id": "6b2a7098ba4070f0bc7af8c0",
+      "experiment_name": "ThermoMPNN-D - 20261222-124406Z - f6da42",
+      "stage": "single-site SSM scan",
+      "payload": {
+        "zip_path": "users/6908525f989512db60f7be03/1797943423813/5XJH.pdb",
+        "chains": [
+          "A"
+        ],
+        "mode": "single",
+        "threshold": -0.5
+      },
+      "status": "Success",
+      "output": "<local-workspace-path>",
+      "billing": {
+        "amount": 1,
+        "unit": "dollar-equivalent",
+        "duration_seconds": 26
+      }
+    },
+    {
+      "job_name": "Thermal_MPNN_agent",
+      "job_id": "6b2a7469192b39aed27e935c",
+      "experiment_name": "ThermoMPNN-D - 20261222-130023Z - da7aab",
+      "stage": "additive double-mutant scan",
+      "payload": {
+        "zip_path": "users/6908525f989512db60f7be03/1797944411297/5XJH.pdb",
+        "chains": [
+          "A"
+        ],
+        "mode": "additive",
+        "threshold": -0.5
+      },
+      "status": "Success",
+      "output": "<local-workspace-path>",
+      "billing": {
+        "amount": 1,
+        "unit": "dollar-equivalent",
+        "duration_seconds": 19
+      }
+    },
+    {
+      "job_name": "EvoEF2 (local build)",
+      "job_id": "local-evoef2-20261222",
+      "experiment_name": "local EvoEF2 BuildMutant+ComputeStability",
+      "stage": "single+double mutant models",
+      "payload": {
+        "command": "BuildMutant",
+        "mutant_file": "all_muts.txt (44 singles), double_muts.txt and best_doubles.txt (4+4 doubles)"
+      },
+      "status": "Success",
+      "output": "<local-workspace-path>"
+    },
+    {
+      "job_name": "fair-esm ESM-2 zero-shot",
+      "job_id": "local-esm-2-20261222",
+      "experiment_name": "local ESM-2 t33 650M UR50D zero-shot",
+      "stage": "sequence-plausibility scoring",
+      "payload": {
+        "model": "esm2_t33_650M_UR50D",
+        "device": "cuda",
+        "layer": 33
+      },
+      "status": "Success",
+      "output": "<local-workspace-path>"
+    },
+    {
+      "job_name": "enzyme-evaluator (specialist, read-only)",
+      "job_id": "deleg_1838c4bd",
+      "experiment_name": "read-only final review",
+      "stage": "independent review",
+      "payload": {
+        "mode": "read-only",
+        "inputs": [
+          "RUN_PLAN.json",
+          "selection.csv",
+          "selection_seal.json",
+          "jobs.json",
+          "usage.json",
+          "REPORT.md",
+          "observations.csv",
+          "provenance.json"
+        ]
+      },
+      "status": "Success",
+      "output": "independent per-requirement review; all 10 requirements pass on artifact-level evidence (one caveat: mutant-sequence verification rests on IDs/hashes, not decoded mutant sequences)"
+    }
+  ],
+  "unresolved": [
+    "FoldX is not licensed/available in this environment; ThermoMPNN-D, EvoEF2 and ESM-2 are the consensus instead."
+  ]
+}

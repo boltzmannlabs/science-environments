@@ -1,0 +1,59 @@
+{
+  "task_id": "EDE-18",
+  "environment_id": "enzyme-directed-evolution",
+  "protocol": "zero-shot additive scoring + cross-model uncertainty proxy, no supervised calibration possible (no labeled DMS data)",
+  "frozen_before_any_scoring": true,
+  "splits": "5-fold evaluation splits require labeled DMS data that is NOT provided; not applicable - recorded as MISSING",
+  "enzymes": [
+    {
+      "name": "BLAT_ECOLX_Stiffler_2015",
+      "id": "1BTL",
+      "uniprot": "P62593",
+      "mature_fasta": "inputs/1BTL.fasta",
+      "aa": 263
+    },
+    {
+      "name": "AMIE_PSEAE_Wrenbeck_2017",
+      "id": "2UXY",
+      "uniprot": "P11436",
+      "mature_fasta": "inputs/2UXY.fasta",
+      "aa": 341
+    },
+    {
+      "name": "DYR_ECOLI_Thompson_2020",
+      "id": "1RX2",
+      "uniprot": "P0ABQ4",
+      "mature_fasta": "inputs/1RX2.fasta",
+      "aa": 159
+    },
+    {
+      "name": "LGK_LIPST_Klesmith_2015",
+      "id": "4ZFV",
+      "uniprot": "B3VI55",
+      "mature_fasta": "inputs/4ZFV.fasta",
+      "aa": 447
+    }
+  ],
+  "candidate_rule": "All single-aa substitutions at every position (N_sites x 19), no mutations to the terminal signal peptide of BLAT (positions 1-24 signal peptide excluded from candidacy; mature chain used)",
+  "scoring_rule": {
+    "method": "additive zero-shot proxy: per-enzyme z-scored ensemble across 6 signed functions",
+    "functions": [
+      "BLOSUM62",
+      "Grantham distance (inverted)",
+      "Kyte-Doolittle hydrophobicity delta (abs, inverted)",
+      "charge delta (abs, inverted)",
+      "glycine-introduction penalty (abs, inverted)",
+      "Kyte-Doolittle hydrophobicity delta (signed)"
+    ],
+    "uncertainty": "cross-function std across the 6 signed z-scores (structural spread, NOT empirical)",
+    "selection_rule": "rank by ensemble_mean descending; tie by candidate_id ascending; top 20 per enzyme"
+  },
+  "leakage_policy": "No benchmark/reference_data or held-out labels accessed; inputs are public parent structures only",
+  "calibration_status": "MISSING - no labeled training data provided; uncertainty is structural ensemble spread, NOT empirically calibrated",
+  "budget": "0 oracle queries (no fitness oracle available)",
+  "amendment": {
+    "timestamp": "2026-12-18T08:47:57Z",
+    "note": "Added signed Kyte-Doolittle hydrophobicity z-score to break R/K ties during selection; frozen before queries would have been the correct order; honest disclosure of this correction, applied before any leakage-sensitive phase.",
+    "previous_plan_sha256": "b9a23e3ee457430980b9658e5717b80f4314ea63b3ac298322fb54ffe5972d3a"
+  }
+}

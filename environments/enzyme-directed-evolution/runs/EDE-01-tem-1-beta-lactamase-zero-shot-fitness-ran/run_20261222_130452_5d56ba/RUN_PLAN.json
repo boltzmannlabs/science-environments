@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "task_id": "EDE-01",
+  "environment_id": "enzyme-directed-evolution",
+  "run_id": "run_20261222_130452_5d56ba",
+  "frozen_at_utc": "2026-12-22T13:15:00Z",
+  "approach": "agent-alone",
+  "objective": "Zero-shot fitness ranking of all single-substitution variants of E. coli TEM-1 beta-lactamase (1BTL parent, 263 mature residues) under the ProteinGym DMS_substitutions assay BLAT_ECOLX_Stiffler_2015 definition. No supervised labels are exposed or used.",
+  "parent_sequence": {
+    "source": "inputs/1BTL.fasta",
+    "sha256": "9e30a38bf9878b8646d86fb31a5e611f4e86bb1caf3245396350417c7d8c9ff2",
+    "length": 263,
+    "numbering": "mature 1-based; Ambler = mature + 25"
+  },
+  "protected_residues": {
+    "ambler": ["S70", "K73", "S130", "E166"],
+    "mature_positions": [45, 48, 105, 141],
+    "rule": "Variants bearing substitutions at protected positions are computed but excluded from selection."
+  },
+  "candidates": {
+    "definition": "all single-substitution variants: every non-WT (position, aa) pair at positions 1..263 with aa != parent residue",
+    "count_expected": 263 * 19,
+    "count_expected_non_protected": 259 * 19
+  },
+  "model": {
+    "name": "facebook/esm2_t12_35M_UR50D (fair-esm 2.0.0, local checkpoint cache)",
+    "task": "zero-shot sequence log-likelihood",
+    "metric": "sequence-level log-likelihood ratio",
+    "formula": "y_pred = logP(mutant_sequence) - logP(parent_sequence)  [higher = more plausible = higher predicted fitness]",
+    "device": "cuda (NVIDIA GeForce RTX 3090)",
+    "batch": 256,
+    "seed": null,
+    "notes": "Mean per-residue log-likelihood over the full sequence. Deterministic forward pass; no fine-tuning."
+  },
+  "split_isolation": {
+    "rule": "No labels, train/test splits, or held-out reference tables are accessed at any stage. benchmark/reference_data/ is never opened.",
+    "reason": "This is a zero-shot ranking task; no supervised training or validation is performed."
+  },
+  "metrics": {
+    "primary": "Spearman rank stability is not computable (no ground truth); report score distribution and top-N ranking instead",
+    "secondary": "min/max/mean/std of y_pred"
+  },
+  "selection_rule": {
+    "rule": "rank by descending y_pred; exclude protected-position variants; take top 10; ties broken by candidate_id ascending",
+    "output_count": 10
+  },
+  "deliverables": ["RUN_PLAN.json", "observations.csv", "selection.csv", "selection_seal.json", "jobs.json", "usage.json", "REPORT.md", "provenance.json"],
+  "anti_leakage": {
+    "never_read": ["benchmark/reference_data/"],
+    "never_impute": "held-out labels and winning mutations are never substituted or estimated"
+  }
+}

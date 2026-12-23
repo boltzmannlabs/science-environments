@@ -278,6 +278,32 @@ class TestEndToEndAutoEvaluate(unittest.TestCase):
             self.assertFalse(out_bad["verification"]["success"])
             self.assertEqual(out_bad["verification"]["reward"], 0.0)
 
+    def test_wave1_records_and_evaluation_schema(self) -> None:
+        from jsonschema import Draft202012Validator, ValidationError
+        from scripts.enzyme_eval.validate_wave1_records import validate_wave1_records
+
+        summary = validate_wave1_records(REPO_ROOT)
+        self.assertEqual(summary["environments_validated"], 5)
+        self.assertGreaterEqual(summary["wave1_runs_validated"], 60)
+        self.assertTrue(summary["portable_paths_validated"])
+
+        schema = json.loads((REPO_ROOT / "scripts/enzyme_eval/evaluation.schema.json").read_text(encoding="utf-8"))
+        validator = Draft202012Validator(schema)
+        base = {
+            "task_id": "TASK-001",
+            "run_id": "run_20261222_000000_abc123",
+            "evaluation_status": "partial",
+            "hypothesis_generation": {"classification": 1, "regression": 8.0},
+            "workflow_planning": {"classification": None, "regression": 7.0},
+            "workflow_execution": {"classification": 0, "regression": None},
+            "outcome": {"classification": None, "regression": None},
+        }
+        validator.validate(base)
+        bad_subscore = json.loads(json.dumps(base))
+        bad_subscore["outcome"]["sub_score"] = 5.0
+        with self.assertRaises(ValidationError):
+            validator.validate(bad_subscore)
+
 
 if __name__ == "__main__":
     unittest.main()

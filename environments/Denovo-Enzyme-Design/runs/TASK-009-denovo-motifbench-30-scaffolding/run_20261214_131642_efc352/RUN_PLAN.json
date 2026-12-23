@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "task_id": "TASK-009",
+  "environment_id": "Denovo-Enzyme-Design",
+  "run_id": "run_20261214_131642_efc352",
+  "frozen_at": "2026-12-14T13:30:00Z",
+  "pipeline": [
+    "download public MotifBench test cases and motif PDBs from blt2114/MotifBench (public spec, NOT held-out reference data)",
+    "for selected cases: upload motif PDB to Boltzmann; submit rfd3_agent (Enzyme RFD3) with motif_residues + length; generate scaffolds",
+    "for each generated scaffold: upload to HyInv-2 (hyinv_agent) for fixed-backbone inverse folding (fixed_positions = motif residues)",
+    "for each designed sequence: submit Protein_Structure_Prediction_agent (AlphaFold Monomer / ColabFold) to predict backbone",
+    "compute motif RMSD (N,CA,C; Kabsch-aligned) and sc RMSD (CA-only, generated-vs-predicted; Kabsch) locally; record pLDDT from result summary",
+    "cluster successful scaffolds by backbone CA-RMSD (greedy, local approximation of Foldseek-Cluster; Foldseek is not available)",
+    "rank successful scaffolds: primary success criteria, then min sequence scRMSD ascending, then mean pLDDT descending"
+  ],
+  "selection_rules": {
+    "success_criteria": "motif_rmsd_A <= 1.0 AND sc_rmsd_A <= 2.0 for at least one designed sequence (MotifBench criterion)",
+    "rank_rule": "lower minimum sc_rmsd_A first; tie-break higher mean pLDDT",
+    "exclusion": "candidates without a passed sequence are excluded from ranking but remain in observations.csv"
+  },
+  "budget_and_cases": {
+    "planned_cases": [
+      "01_1LDB (group 1, length 125)",
+      "12_4JHW (group 2, length 100)",
+      "27_4XOJ (group 3, length 150)"
+    ],
+    "samples_per_case": 3,
+    "sequences_per_scaffold": 2,
+    "note": "full 30-case / 100-scaffold / 8-sequence-per-scaffold MotifBench evaluation is out of budget; partial honest execution"
+  },
+  "tools": {
+    "scaffold_generator": "rfd3_agent (Enzyme RFD3, RosettaCommons Foundry v1.0.0) via Boltzmann connector",
+    "inverse_folding": "hyinv_agent (HyInv 1.0.0 inverse folding) via Boltzmann connector",
+    "structure_prediction": "Protein_Structure_Prediction_agent (AlphaFold Monomer / ColabFold 1.6.3) via Boltzmann connector",
+    "metrics_local": "numpy/scipy Kabsch alignment in Python (reproducible local computation, no external benchmark data)"
+  },
+  "anti_leakage": {
+    "reference_data_access": "NONE - benchmark/reference_data/ is strictly isolated and never read",
+    "split_isolation": true,
+    "held_out_labels": "not accessed"
+  }
+}

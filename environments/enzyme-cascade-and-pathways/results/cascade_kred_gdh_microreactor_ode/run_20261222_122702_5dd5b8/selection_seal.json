@@ -1,0 +1,50 @@
+{
+  "selection_rule": "rank all feasible candidates (mass cap <= 1.0 mg/mL, X_AP >= 0.90, nonnegativity, invariant drift < 1e-3 mM) by STY descending; tie-break lower protein mass; seal rank 1",
+  "frozen_in": "RUN_PLAN.json",
+  "best": {
+    "candidate_id": "cand_0001",
+    "source": "slsqp",
+    "E_KRED_uM": 25.795167590156545,
+    "E_GDH_uM": 0.5467538463661137,
+    "tau_min": 37.04349264374828,
+    "glucose_feed_mM": 499.99999999999994,
+    "NADP_pool_mM": 0.9999999999999993,
+    "STY_mM_min": 1.2147882607281606,
+    "X_AP": 0.8999999999999071,
+    "X_Glc": 0.09185961163492938,
+    "PE_out_mM": 44.99999999999539,
+    "protein_mass_mg_mL": 1.000000000000002
+  },
+  "verified_conservation": {
+    "nad_pool_max_drift_mM": 1.2212453270876722e-15,
+    "ap_carbon_max_drift_mM": 5.684341886080802e-14,
+    "glc_carbon_max_drift_mM": 3.410605131648481e-13,
+    "threshold_mM": 0.001,
+    "pass": true
+  },
+  "verified_rk45_crosscheck": {
+    "dX_mM": 5.988198381601251e-07,
+    "dSTY_mM_min": 1.6082914555681782e-08,
+    "tolerance": 1e-06,
+    "pass": true
+  },
+  "boundary_flags": [
+    "protein mass at cap boundary",
+    "conversion pinned at spec boundary",
+    "glucose feed at grid bound",
+    "NADP pool at grid bound"
+  ],
+  "robust_tau_alternative_post_hoc": {
+    "tau_robust_min": 46.2,
+    "STY_robust": 1.077233384385429,
+    "STY_penalty_pct": 11.323362333142683
+  },
+  "honesty_notes": [
+    "kcat_Gre2, Km_AP, Km_NADP_GDH, k3 are ASSUMED (no curated values for acetophenone); sensitivity sweeps are illustrative, ASSUMED parameters additionally perturbed x/3 and /3.",
+    "dG_KRED_step reported UNAVAILABLE (acetophenone/1-phenylethanol absent from offline eQuilibrator cache; REST API unreachable at runtime). R1 modelled irreversible as a stated assumption.",
+    "GDH kinetic constants measured with NAD+ at pH 9.0 (PMID 2530); use with NADP+ relies on the Kia ratio anchor (PMID 2513190).",
+    "1GCO construct is 82.38% identical to P10528 (IWG3 variant); kinetics anchored to the curated B. megaterium GDH values regardless.",
+    "Sealed STY reproduces under RK45 at rtol 1e-10 within 1e-6."
+  ],
+  "all_checks_pass": true
+}

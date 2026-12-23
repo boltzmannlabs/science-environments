@@ -1,0 +1,124 @@
+{
+  "run_id": "run_20261214_131642_33be91",
+  "task_id": "TASK-016",
+  "environment_id": "Denovo-Enzyme-Design",
+  "created_at_utc": "2026-12-14T13:23:25Z",
+  "status": "blocked_pending_missing_input",
+  "objective": "End-to-end De Novo Zinc Metallohydrolase Design — Tetrahedral Zn(II)-(His)3-OH2 metalloesterase / metallohydrolase DFT theozyme (4-MU ester/amide hydrolysis)",
+  "frozen_before_candidate_inspection": true,
+  "inputs_frozen": true,
+  "missing_essential_input": [
+    "reactant/product SMILES and stereochemistry for 4-MU ester/amide hydrolysis (none supplied in input_manifest.json)",
+    "assembly preference (monomer assumed pending user confirmation)"
+  ],
+  "scientific_target": {
+    "conversion": "4-methylumbelliferyl ester/amide -> 4-methylumbelliferone + leaving group (hydrolysis), Zn(II)-(His)3-OH2 theozyme",
+    "assembly": "monomer (assumed; unconfirmed)",
+    "catalytic_motif": "Tetrahedral Zn(II) coordinated by 3 His and OH2 (metallohydrolase)",
+    "substrate": "4-MU (4-methylumbelliferyl) ester/amide — SMILES MISSING",
+    "product": "4-methylumbelliferone + leaving group — SMILES MISSING"
+  },
+  "planned_stages": [
+    {
+      "step": 1,
+      "operation": "resolve_request",
+      "status": "partial",
+      "reason": "SMILES missing; assembly unconfirmed"
+    },
+    {
+      "step": 2,
+      "operation": "normalize_reaction",
+      "status": "blocked",
+      "reason": "reactant/product SMILES not supplied"
+    },
+    {
+      "step": 3,
+      "operation": "prepare_generation_readiness",
+      "status": "blocked"
+    },
+    {
+      "step": 4,
+      "operation": "freeze_generation_inputs_and_evaluation_intent",
+      "status": "frozen_request_only"
+    },
+    {
+      "step": 5,
+      "operation": "generate_candidates",
+      "status": "not_started",
+      "reason": "depends on steps 1-4"
+    },
+    {
+      "step": 6,
+      "operation": "apply_early_sequence_filters",
+      "status": "not_started"
+    },
+    {
+      "step": 7,
+      "operation": "predict_and_assess_structure",
+      "status": "not_started"
+    },
+    {
+      "step": 8,
+      "operation": "assess_aggregation_and_properties",
+      "status": "not_started"
+    },
+    {
+      "step": 9,
+      "operation": "assess_substrate_complex",
+      "status": "not_started"
+    },
+    {
+      "step": 10,
+      "operation": "check_catalytic_states",
+      "status": "not_started"
+    },
+    {
+      "step": 11,
+      "operation": "evaluate_finalist_chemistry",
+      "status": "not_started"
+    },
+    {
+      "step": 12,
+      "operation": "review_and_iterate",
+      "status": "not_started"
+    },
+    {
+      "step": 13,
+      "operation": "independently_qualify_and_rank",
+      "status": "not_started"
+    },
+    {
+      "step": 14,
+      "operation": "package_results",
+      "status": "in_progress"
+    }
+  ],
+  "tool_selection_plan": {
+    "intended_methods": [
+      "Boltzmann Genzyme_Generation or Enzyme_RFD3/rfd3_agent for de novo backbone/scaffold generation conditioned on motif+SMILES",
+      "Boltzmann Protein_Structure_Prediction_agent / ColabFold for independent fold assessment",
+      "Boltzmann Catalytic_Geometry for reaction-specific geometry checks on candidate",
+      "Boltzmann Netsolp or EasIFA-2 / PLM_Sol for solubility endpoints",
+      "Boltzmann Mol_Probity for structure-quality gates"
+    ],
+    "execution_policy": "agent_selected, no local model installs, no fabricated metrics",
+    "budget": "bounded; nothing dispatched yet"
+  },
+  "selection_rules_frozen": {
+    "criteria": "placeholder — to be frozen once reaction SMILES and assembly are supplied and generation readiness is reviewed",
+    "selection_columns": [
+      "candidate_id",
+      "rank",
+      "sequence"
+    ],
+    "observation_columns": [
+      "candidate_id",
+      "motif_rmsd_A",
+      "sc_rmsd_A",
+      "plddt"
+    ],
+    "top_k": "unspecified — K from request; none supplied",
+    "note": "selection rules NOT frozen because candidate inputs are missing; this file documents the intended schema only"
+  },
+  "stop_reason_expected": "BLOCKED — missing essential input (reactant/product SMILES) before any design stage can start"
+}

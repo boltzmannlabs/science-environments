@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "task_id": "task_037_prosmith_multimodal_substrate_enzyme_inter",
+  "environment_id": "enzyme-variant-optimization",
+  "run_id": "run_20261214_110636_34e3c8",
+  "approach": "agent-alone",
+  "status": "blocked_missing_inputs",
+  "created_utc": "2026-12-14T11:15:00Z",
+  "inputs": {
+    "brief_sha256": "6852e957981e2ee006851144357eb9ae7575a2b571d316255574a01a1e9b1993",
+    "input_manifest_sha256": "df216e2e71c78c4d5304689d4516955d8a0c748775d95fb5684c8c61ff0fc9f0",
+    "manifest_contents": {
+      "dataset_summary": "ProSmith enzyme-substrate pair (ESP) and Km evaluation splits.",
+      "pdb_ids": [],
+      "fetch_required": false,
+      "fetched_receipt_fetched": [],
+      "split_isolation": "Held-out labels and reference winners remain in benchmark/reference_data/"
+    }
+  },
+  "design_constraints": {
+    "enforce_length_and_catalytic_preservation": true,
+    "enforce_stoichiometry_and_cofactor_balance": false,
+    "enforce_split_isolation": true,
+    "max_unique_sequences_including_parent": 24,
+    "max_substitutions_per_variant": 8,
+    "max_sequence_revision_rounds": 2,
+    "max_scientific_submission_attempts": 60,
+    "max_final_candidates": 5,
+    "parent_id": null,
+    "parent_sequence": null,
+    "substrate_smiles": null,
+    "protected_positions": null,
+    "allowed_edits": null
+  },
+  "budget_policy": {
+    "scientific_submission_attempts_ceiling": 60,
+    "model_token_ceiling": "not declared by environment; SCI/profile limits apply",
+    "financial_ceiling": "not declared by environment; SCI/profile limits apply",
+    "wall_time_policy": "bounded by single session; not pre-declared"
+  },
+  "method_choices": {
+    "screening_tool_candidates": [
+      {
+        "job_name": "enz_prop_agent",
+        "description": "Multi-property enzyme profiler (Tm, pH, solubility, function, substrate prediction)",
+        "status": "available_in_catalog_not_executed"
+      },
+      {
+        "job_name": "catpred_agent",
+        "description": "kcat/Km/Ki prediction with uncertainty (CatPred, ESM2-650M)",
+        "status": "available_in_catalog_not_executed"
+      },
+      {
+        "job_name": "kcat_agent",
+        "description": "kcat/Km XGBoost prediction",
+        "status": "available_in_catalog_not_executed"
+      }
+    ],
+    "selected": null,
+    "selection_reason": "No parent sequence or substrate SMILES supplied, so no scoring tool could be invoked honestly; selection deferred."
+  },
+  "final_evaluation_protocol": {
+    "primary_metric": "Km (mM) via CatPred/enz_prop_agent substrate_pred pathway — PENDING parent/substrate inputs",
+    "direction": "minimize",
+    "protocol_id": "PROPOSED-not-executed",
+    "min_improvement": null,
+    "max_selected": 5,
+    "ratio_allowed": true,
+    "note": "Protocol cannot be falsified until inputs exist"
+  },
+  "deviations": [
+    {
+      "id": "D1",
+      "kind": "missing_input",
+      "detail": "Parent enzyme sequence/construct, substrate SMILES, and protected edit positions were not provided in inputs/input_manifest.json or fetched_inputs_receipt.json (both empty). No execution is possible without them.",
+      "owner_approval_required": true
+    }
+  ],
+  "unresolved_gaps": [
+    "parent_sequence_and_construct",
+    "substrate_smiles_and_state",
+    "protected_positions_and_allowed_edits",
+    "parent_baseline_measurement",
+    "candidate_generation",
+    "candidate_screening",
+    "candidate_structure_assessment",
+    "revision_round",
+    "final_selection_and_seal"
+  ]
+}

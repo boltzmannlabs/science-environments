@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "task_id": "EDE-01",
+  "run_id": "run_20261222_122656_d9e201",
+  "generated_at_utc": "2026-12-22T12:49:37Z",
+  "boltzmann": {
+    "job_name": "Thermal_MPNN_agent",
+    "upload": {
+      "local_path": "inputs/1BTL.pdb",
+      "local_sha256": "159d593a4b6fd7646037c221f937fd8488e9b888067ae7dcd0826122e138af09",
+      "zip_path": "users/6908525f989512db60f7be03/1797942726246/1BTL.pdb",
+      "experiment_data": {
+        "batch_size": 256,
+        "chains": [
+          "A"
+        ],
+        "mode": "single",
+        "threshold": 5
+      }
+    },
+    "submit": {
+      "doc_id": "6b2a6df80a51f4ad4e7c6ec8",
+      "date_utc": "2026-12-22",
+      "note": "exact submit timestamp not separately logged; job reported succeeded on first status poll"
+    },
+    "status_polls": [
+      {
+        "doc_id": "6b2a6df80a51f4ad4e7c6ec8",
+        "result": "succeeded",
+        "note": "signed artifact URL issued, 300 s expiry"
+      },
+      {
+        "doc_id": "6b2a6df80a51f4ad4e7c6ec8",
+        "result": "succeeded",
+        "note": "re-polled on same doc_id to refresh the expired/failed signed URL"
+      }
+    ],
+    "download_attempts": [
+      {
+        "attempt": 1,
+        "result": "failed",
+        "error": "DNS resolution failure on signed storage.googleapis.com URL"
+      },
+      {
+        "attempt": 2,
+        "result": "downloaded",
+        "url_refreshed_via": "boltzmann_status on same doc_id (no resubmission)",
+        "path": "<local-workspace-path>",
+        "sha256": "cd1b49d062974b25b12d7e80e602958226485bcae929a9e691354ffb15df0435"
+      }
+    ],
+    "artifact": {
+      "zip_sha256": "cd1b49d062974b25b12d7e80e602958226485bcae929a9e691354ffb15df0435",
+      "members": [
+        "native_0.log",
+        "run_manifest.json",
+        "mutations_1.csv"
+      ],
+      "mutations_csv_sha256": "1b11930a134ee0aa422587bd7d8d01c63f37cf515e33712f7f5a46ec23ae63da",
+      "mutations_csv_rows": 5300
+    }
+  },
+  "local_jobs": [
+    {
+      "id": "M1_esm2_masked_marginal",
+      "script": "work/esm_score.py",
+      "interpreter": "<local-workspace-path>",
+      "device": "cuda",
+      "log": "work/m1.log",
+      "status": "completed",
+      "models": {
+        "esm2_t6_8M_UR50D": {
+          "self_recovery": 0.3042,
+          "inference_seconds": 2.3,
+          "checkpoint_sha256": "46f002a9870c9bdecd0ea887acb1f9a38a6b561e8f8bf8a6990b679b9d31b928",
+          "output_csv_sha256": "f392fa1d9dbfd1bf7c91bda10b39a4e90c181f7d71a218fea9f3497299485e5b"
+        },
+        "esm2_t30_150M_UR50D": {
+          "self_recovery": 0.597,
+          "inference_seconds": 44.3,
+          "checkpoint_sha256": "881c7176cf198ef8dec26a3c375d40eb58d0c33df95c22562ca6cc6d3f812c62",
+          "output_csv_sha256": "e79602f44b45c539b75c3a1825e4be8c6c32b1ea7b07134b33b6bdf038c32d9b"
+        },
+        "esm2_t33_650M_UR50D": {
+          "self_recovery": 0.6578,
+          "inference_seconds": 50.4,
+          "checkpoint_sha256": "ea9d0522b335a8778dea6535a65301f10208dece28cd5865482b0b1fc446168c",
+          "output_csv_sha256": "5e4032840306525d499a2db05d9afe34e81f20d8118afc288922d2de2455026b"
+        },
+        "esm2_t36_3B_UR50D": {
+          "self_recovery": 0.8783,
+          "inference_seconds": 146.7,
+          "checkpoint_sha256": "7de8b4082ba15891959ab368b77ce3886697af1efb16d3c9e9e7b0c5d3f07500",
+          "output_csv_sha256": "318fee1903b933b5be88bde9a74407f2240ab0111ed4806c011b251719e9ec73"
+        }
+      },
+      "torch": "2.9.1+cu128"
+    },
+    {
+      "id": "M3_uniprot_homolog_profile",
+      "script": "work/uniprot_profile.py",
+      "log": "work/m3.log",
+      "status": "completed",
+      "queries": [
+        {
+          "tag": "reviewed_all",
+          "query": "(xref:interpro-IPR000871) AND reviewed:true",
+          "base_url": "https://rest.uniprot.org/uniprotkb/stream?query=%28xref%3Ainterpro-IPR000871%29%20AND%20reviewed%3Atrue",
+          "endpoint": "stream",
+          "streamed": 95
+        },
+        {
+          "tag": "enterobacteriaceae",
+          "query": "(xref:interpro-IPR000871) AND taxonomy_id:543",
+          "base_url": "https://rest.uniprot.org/uniprotkb/stream?query=%28xref%3Ainterpro-IPR000871%29%20AND%20taxonomy_id%3A543",
+          "endpoint": "stream",
+          "streamed": 1577
+        }
+      ],
+      "unique_fetched": 1631,
+      "kept_homologs": 1459,
+      "n_eff": 263.0,
+      "fasta_sha256": "c9f6edc86324ab05841834c49f84a7d999cb36962570e514f015438d137a1f3b",
+      "output_csv_sha256": "f9716fc947140d7de679bc88b44d33bed27e23e1586eec521e7b9dafffdda84d",
+      "amendments": [
+        "A1 stream endpoint",
+        "A2 Henikoff weight fix"
+      ]
+    },
+    {
+      "id": "M2_parse",
+      "script": "work/parse_m2.py",
+      "log": "terminal (foreground)",
+      "status": "completed",
+      "inputs": {
+        "zip": "<local-workspace-path>"
+      },
+      "outputs": {
+        "scores": "work/m2_scores.csv",
+        "receipt": "work/m2_receipt.json"
+      },
+      "mapping": "263/263 modeled->SEQRES; 261/263 SEQRES->mature",
+      "construct_identity_mismatches": [
+        {
+          "ambler": 84,
+          "mature_pos": 59,
+          "ref_aa": "V",
+          "construct_aa": "I"
+        },
+        {
+          "ambler": 184,
+          "mature_pos": 159,
+          "ref_aa": "A",
+          "construct_aa": "V"
+        }
+      ]
+    }
+  ],
+  "capabilities_inspected": [
+    "tool_describe: boltzmann_upload, boltzmann_submit, boltzmann_status, boltzmann_download",
+    "skill enzyme-variant-optimization + references/zero-shot-dms-ranking.md, references/thermompnn-ddg-scan.md",
+    "skill boltzmann:tools + references/tool-contracts.v1.json (Thermal_MPNN_agent)"
+  ],
+  "failures_and_fixes": [
+    "boltzmann_download attempt 1: DNS failure -> refreshed signed URL via boltzmann_status on same doc_id, re-download succeeded",
+    "UniProt uniprotkb/search HTTP 400 (Link-header pagination) -> uniprotkb/stream (amendment A1)",
+    "Biopython Alignment.aligned unpacking errors -> map via aligned strings al[0]/al[1] column walk",
+    "M3 N_eff collapsed to 0.18 -> Henikoff weight 1/count_r (amendment A2), rerun"
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "task_id": "task_035_schema_structure_guided_recombination_metr",
+  "environment_id": "enzyme-variant-optimization",
+  "approach": "agent-alone",
+  "run_id": "run_20261214_110636_c0a6d4",
+  "parent": {
+    "id": "CYP102A1",
+    "construct": "Heme domain of CYP102A1 (A1, P14779, 1049 aa), positions 2..458 (0-indexed 1..457) = paper positions 1..457",
+    "structure_source": "2HPD (CYP102A1 heme domain, chain A, 457 residues)",
+    "sequence_source": "UniProt P14779 / O08394 / O08336 (3 parents)",
+    "reaction": "NADPH-dependent fatty-acid hydroxylation (EC 1.6.2.4; heme-peroxidase / peroxygenase); heme-domain construct",
+    "protected_features": [
+      "catalytic heme-binding domain",
+      "length 457 (he domain)",
+      "residue numbering per A1"
+    ]
+  },
+  "parents": {
+    "A1": {
+      "accession": "P14779",
+      "organism": "Priestia megaterium (Bacillus megaterium)",
+      "faa_length": 1049,
+      "heme_domain_paper_positions": "1..457"
+    },
+    "A2": {
+      "accession": "O08394",
+      "organism": "Bacillus subtilis 168",
+      "faa_length": 1061
+    },
+    "A3": {
+      "accession": "O08336",
+      "organism": "Bacillus subtilis 168",
+      "faa_length": 1054
+    }
+  },
+  "constraints": {
+    "blocks": 8,
+    "min_block_size": 20,
+    "max_substitutions_per_variant": 8,
+    "max_sequence_revisions": 2,
+    "max_scientific_submissions": 60,
+    "max_final_candidates": 5,
+    "enforce_length_and_catalytic_preservation": true,
+    "enforce_split_isolation": true
+  },
+  "design_protocol": {
+    "method": "SCHEMA/RASPP structure-guided block recombination (Voigt 2002 definition: contact = any heavy atom within 4.5 Å; E = number of broken contacts; average over 3-parent 3^8 library)",
+    "primary_endpoint": "Mean E of the 3-parent 8-block library (lower = fewer broken contacts = higher expected folding fraction)",
+    "secondary_endpoint": "Mean number of substitutions m from closest parent (higher = more diverse)",
+    "contact_definition": "any two heavy atoms (excluding H) within 4.5 Å of any residue-residue pair; C-alpha positions not used",
+    "objective": "Minimize <E> subject to >=20 residues per block"
+  },
+  "budget_policies": {
+    "unique_sequences_including_parent": 24,
+    "substitutions_per_variant": 8,
+    "sequence_revisions": 2,
+    "scientific_submission_attempts": 60,
+    "final_candidates": 5,
+    "model_tokens": "not capped; plain Python computation, no external model calls",
+    "wall_time": "not capped; bounded to this session",
+    "financial": "no cost; Python + Biopython only"
+  },
+  "evaluation_protocol": {
+    "parent_id": "CYP102A1",
+    "metric": "Mean library SCHEMA energy <E>",
+    "unit": "broken contacts per chimera (mean over 3^8 library)",
+    "direction": "minimize",
+    "protocol_id": "SCHEMA-2HPD-4p5A-8block-min20",
+    "min_improvement": 1.0,
+    "max_selected": 5,
+    "ratio_allowed": false,
+    "secondary_metric": "mean m (substitutions from closest parent); direction maximize",
+    "selection_rule": "Rank final candidates by E (lower better); tie-break by m (higher better); exclude parent; cap at 5 candidates",
+    "seal_rule": "Selection sealed via selection_seal.json with selection_sha256 before any external evaluation"
+  },
+  "tool_choices": {
+    "generation": "Python + Biopython (RASPP dynamic programming; no direct Boltzmann SCHEMA job available; Genzyme/HyInv/RFD4 are de novo/conditionally-designed tools, not recombination-library tools)",
+    "parent_baseline": "Python (direct chimera E enumeration)",
+    "screening": "Python + Biopython",
+    "structure_evidence": "A1 crystal structure 2HPD coordinates (chain A) used as the SCHEMA contact source; candidates are chimeras of the same fold, so coordinates are shared by assumption",
+    "boltzmann_use": "Reviewed Boltzmann catalog; no SCHEMA-library-design tool available. Structural prediction / inverse-folding tools (Protenix, HyInv, RFD4) are not used because SCHEMA targets recombination, not denovo design."
+  },
+  "unresolved_gaps": [
+    "No candidate-specific structure prediction performed (would require GPU/toolqueue and is out of this session budget); fold-preservation evidence is via SCHEMA contact-map construction from 2HPD and the parent A1 structure, not by candidate re-folding.",
+    "No experimental kinetics or activity measured; E is a computational contact-disruption proxy."
+  ]
+}

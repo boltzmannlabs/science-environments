@@ -1,0 +1,63 @@
+{
+  "task_id": "EDE-16",
+  "environment_id": "enzyme-directed-evolution",
+  "created_utc": "2026-12-22T12:30:00Z",
+  "objective": "Rank homologous IsPETase-derived variants for the multi-objective Tm (thermostability) + relative PET-degrading catalytic activity trade-off. Held-out experimental labels (Tm, activity) are NOT provided and must NOT be accessed. Only public starting structures (5XJH, 7SH6), UniProt A0A0K8P6T7 sequence, and catalytic motif are usable.",
+  "protocol": {
+    "stage_1_dataset_split": {
+      "description": "Verify parent sequence and structure inputs, preserve residue numbering and catalytic residues S160/W185/D206/H237. No labeled training set is available; split boundaries cannot be reproduced exactly. Declare honest gap.",
+      "verified": true
+    },
+    "stage_2_zero_shot_scoring": {
+      "method": "fair-esm ESM-2 (esm2_t12_35M_UR50D, 480d) zero-shot log-likelihood residue-position scoring over (a) the parent sequence and (b) a small panel of single-residue mutations at solvent-exposed/surface positions, plus (c) parent-vs-engineered-structure comparison.",
+      "metrics": [
+        "zero_shot_loglik",
+        "zero_shot_mut_delta_loglik"
+      ],
+      "note": "Zero-shot PLM score is a structural/evolutionary likelihood proxy, NOT a Tm or activity measurement. It is used for relative ranking only and is labelled as such everywhere."
+    },
+    "stage_3_surrogate_fit": {
+      "method": "No supervised surrogate can be honestly fit on experimental Tm/activity labels (not provided, and benchmark/reference_data/ is isolated). Instead, fit a transparent proxy Pareto-score function over zero-shot features using a fixed heuristic weighting. This is declared as a proxy, not a fitted model.",
+      "note": "Do NOT substitute zeros for missing evidence; all experimental metrics are explicitly marked unavailable."
+    },
+    "stage_4_active_learning_loop": {
+      "description": "No experimental oracle is available (no Tm/activity labels). A fixed internal acquisition loop is run over candidate variants: round-0 parent, round-1 single mutations ranked by predicted proxy score, round-2 combinations of top single mutations subject to catalytic-preservation constraints. All rounds are labelled as in-silico acquisition, not experimental oracle queries.",
+      "budget": {
+        "rounds": 2,
+        "per_round": 20,
+        "oracle_type": "in-silico proxy (no experimental oracle available)"
+      }
+    },
+    "stage_5_final_ranking": {
+      "description": "Rank variants by Pareto proxy (maximize activity proxy, maximize thermostability proxy) with catalytic-residue preservation as a hard constraint. Emit selection.csv with candidate_id, rank, sequence. Emit selection_seal.json with sha256 of selection.csv.",
+      "selection_rules": [
+        "Hard constraint: residues S160, W185, D206, H237 must remain unchanged (catalytic preservation)",
+        "Activity proxy = zero-shot log-likelihood delta (larger = better retained)",
+        "Thermostability proxy = surface-exposure-aware stability proxy: counts of buried charged/polar residues plus ESM-2 likelihood of buried-residue mutations (higher = more thermostable)",
+        "Pareto rank by (activity proxy, thermostability proxy); ties broken by lower zero-shot log-likelihood loss"
+      ]
+    },
+    "honesty_constraints": [
+      "No experimental Tm or activity labels used or fabricated",
+      "No held-out reference data access",
+      "Every score explicitly labelled as in-silico proxy",
+      "Zero-shot, heuristic, and any missing metrics are reported with status and gap"
+    ]
+  },
+  "tools": [
+    "fair-esm",
+    "Biopython",
+    "NumPy/SciPy/scikit-learn",
+    "RDKit (substrate check)"
+  ],
+  "output_files": [
+    "RUN_PLAN.json",
+    "observations.csv",
+    "selection.csv",
+    "selection_seal.json",
+    "jobs.json",
+    "usage.json",
+    "REPORT.md",
+    "provenance.json"
+  ]
+}

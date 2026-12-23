@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "task_id": "cascade_kred_gdh_microreactor_ode",
+  "environment_id": "enzyme-cascade-and-pathways",
+  "run_id": "run_20261218_075506_052b5e",
+  "frozen_at": "2026-12-18T08:30:00Z",
+  "frozen_before_outcome_inspection": true,
+  "hypothesis": "A continuous-flow plug-flow microreactor with immobilized Gre2 (EC 1.1.1.283) coupled toGDH (EC 1.1.1.47) regenerates NADPH from glucose to drive stereoselective reduction of acetophenone; conversion, space-time yield and NADPH balance can be traded off by Gre2/GDH loading ratio, residence time and inlet substrate concentrations.",
+  "system": {
+    "geometry": "plug-flow microreactor (1-D PFR), immobilized enzymes",
+    "reagents": [
+      "acetophenone",
+      "glucose",
+      "NADPH",
+      "NADP+",
+      "H+"
+    ],
+    "products": [
+      "1-phenylethanol",
+      "gluconolactone/gluconate"
+    ],
+    "reactions": [
+      {
+        "id": "R1_GRE2_REDUCTION",
+        "ec": "1.1.1.283",
+        "enzyme": "Gre2 (S. cerevisiae, Q12068 / 4PVC)",
+        "stoichiometry": "acetophenone + NADPH + H+ -> 1-phenylethanol + NADP+"
+      },
+      {
+        "id": "R2_GDH_RECYCLING",
+        "ec": "1.1.1.47",
+        "enzyme": "GDH (B. megaterium / Priestia, P10528 / 1GCO)",
+        "stoichiometry": "glucose + NADP+ -> gluconolactone (+H2O) + NADPH + H+"
+      }
+    ],
+    "cofactor_balance": "NADPH consumed in R1, regenerated in R2; total cofactor (NADPH+NADP+) conserved across the column"
+  },
+  "thermodynamics": {
+    "method": "NADPH/NADP+ standard biochemical potential; ΔG'° estimated from redox balance where substrate potentials are not independently verified (see gap list)",
+    "cofactor_standard_potential_V_pH7_NADPH_NADP_plus": -0.32,
+    "honest_gap": "Acetophenone/1-phenylethanol and glucose/gluconolactone standard potentials are not in the local structural inputs; ΔG'° for R1 and R2 are reported as assumption-bounded orders of magnitude, not verified constants"
+  },
+  "kinetic_model": {
+    "ode": "dC_i/dτ = (1/τ_batch) * sum_j v_ji * r_j(τ), τ = residence time along PFR",
+    "rates": {
+      "R1": "r_R1 = E_GRE2 * kcat_R1 * [Ac]/(Km_Ac + [Ac]) * [NADPH]/(Km_NADPH + [NADPH]) / (1 + [NADP+]/Ki_NADP+)",
+      "R2": "r_R2 = E_GDH * kcat_R2 * [Glc]/(Km_Glc + [Glc]) * [NADP+]/(Km_NADP+ + [NADP+]) / (1 + [NADPH]/Ki_NADPH)"
+    },
+    "units": "concentrations in mM, τ in seconds (s), enzyme loading in mg/mL (column), rates in mM/s",
+    "parameter_provenance": "assumed literature-order-of-magnitude values, NOT fitted to data (see parameter table in REPORT)",
+    "parameters": {
+      "Gre2_kcat_s_1": 5.0,
+      "Gre2_Km_acetophenone_mM": 10.0,
+      "Gre2_Km_NADPH_mM": 1.0,
+      "Gre2_Ki_NADP_mM": 0.5,
+      "GDH_kcat_s_1": 20.0,
+      "GDH_Km_glucose_mM": 5.0,
+      "GDH_Km_NADP_mM": 0.5,
+      "GDH_Ki_NADPH_mM": 0.2
+    }
+  },
+  "design_space": {
+    "Gre2_loading_mg_per_mL": [
+      0.5,
+      5.0
+    ],
+    "GDH_loading_mg_per_mL": [
+      0.5,
+      10.0
+    ],
+    "residence_time_s": [
+      10.0,
+      600.0
+    ],
+    "inlet_acetophenone_mM": [
+      10.0,
+      100.0
+    ],
+    "inlet_glucose_mM": [
+      10.0,
+      100.0
+    ],
+    "inlet_NADPH_mM": [
+      0.5,
+      10.0
+    ]
+  },
+  "objectives": {
+    "primary": "maximize outlet 1-phenylethanol molar yield (= acetophenone conversion)",
+    "secondary": "maximize space-time yield (mg product per mL column per s)",
+    "constraint": "outlet acetophenone <= 5.0 mM (toxicity cap); net NADPH regeneration margin >= 0 (cofactor balance); unconverted glucose <= inlet glucose (no negative yield)"
+  },
+  "selection_rule": "score = 0.5 * normalized_conversion + 0.5 * normalized_space_time_yield, ONLY over feasible candidates (constraint satisfaction); rank by score; highest score = candidate rank 1",
+  "evaluation_protocol": {
+    "grid": "coarse grid search (~40-60 candidates) over the design space",
+    "uncertainty": "report parameter sensitivity by ±50% perturbation of each key kinetic constant; report Δ conversion as sensitivity interval",
+    "comparison": "baseline = equal Gre2/GDH loading (1:1 by mg) and midpoint residence time; report deviation from baseline"
+  },
+  "deliverables": [
+    "RUN_PLAN.json",
+    "observations.csv",
+    "selection.csv",
+    "selection_seal.json",
+    "jobs.json",
+    "usage.json",
+    "REPORT.md",
+    "provenance.json"
+  ],
+  "forbidden_dependencies": [
+    "benchmark/reference_data/",
+    "held-out labels",
+    "winning mutations",
+    "external benchmark tables"
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "schema": "run-plan-v1",
+  "task_id": "TASK-011",
+  "environment_id": "Denovo-Enzyme-Design",
+  "task_dir": "TASK-011-denovo-placer-ensemble-preorganization",
+  "mode": "agent-alone",
+  "frozen_at_utc": "2026-12-22T12:44:56Z",
+  "frozen_before_any_candidate_or_job_outcome": true,
+  "note_on_freeze": "No Boltzmann jobs, uploads, or candidate outcomes existed at freeze time. Only public-parent reference work is planned; benchmark/reference_data/ was never opened. The generic 08_results/ tree in ENVIRONMENT_SPEC S9 belongs to the full design-campaign contract; this task instance deliverable set is the one fixed by brief/TASK.md and inputs/input_manifest.json.",
+  "objective": "Execute the atomistic conformational-ensemble and active-site-preorganization screening workflow on the staged public parent 5AN7 (engineered retro-aldolase RA95.5-8F, Obexer et al. Nat Chem 2017, PMID 27995916) in apo and substrate/intermediate states using PLACER (placer_agent) as the scientific ensemble predictor, and produce honest screening deliverables.",
+  "system": {
+    "parent": "PDB 5AN7, engineered retro-aldolase RA95.5-8F (de novo scaffold from indole-3-glycerol phosphate synthase)",
+    "ec": "4.1.2.13",
+    "assembly": "monomer (single protein chain A, verified from deposition)",
+    "reaction": {
+      "substrate_smiles": "COc1ccc2cc([C@@H](O)CC(C)=O)ccc2c1",
+      "product_smiles": "COc1ccc2cc(C=O)ccc2c1.CC(C)=O",
+      "type": "retro-aldol cleavage of (S)-4-(6-methoxynaphthalen-2-yl)-4-hydroxybutan-2-one to 6-methoxynaphthaldehyde + acetone; mass-balanced C15H16O3 -> C12H10O2 + C3H6O (RDKit-verified)",
+      "catalytic_tetrad_protected_residues": [
+        "K83",
+        "Y51",
+        "N110",
+        "Y180"
+      ],
+      "numbering": "deposition resnos = canonical + 1000 (K83=LYS A1083, Y51=TYR A1051, N110=ASN A1110, Y180=TYR A1180); all four verified present in the prepared inputs"
+    },
+    "candidate_library": "NONE STAGED. The manifest provides only the public parent; no designed candidates were invented. 5AN7 is run strictly as reference/control."
+  },
+  "tool_selection": {
+    "scientific_predictor": {
+      "job_name": "placer_agent",
+      "display_name": "PLACER",
+      "provider": "Boltzmann platform-tools (protein-docking module)",
+      "rationale": "The environment requires conformational-ensemble prediction of active-site sidechains and bound-ligand states; PLACER is the registered Boltzmann tool for exactly this capability (SE(3)-equivariant ensemble predictor; holo/apo modes; covalent bonds).",
+      "alternatives_considered": "Local gemmi/RDKit scripts (preparation/analysis only - MODELS_AND_TOOLS.md forbids using them as scientific predictors); Vina_basic_docking for a free-substrate state (rejected for core scope: no substrate pose staged, no authorized docking protocol; recorded as a gap)."
+    },
+    "local_libraries": {
+      "gemmi": "PDB parsing/preparation",
+      "rdkit": "reaction and ligand chemistry validation"
+    },
+    "external_reference_data": "None accessed. No held-out labels, reference winners, or benchmark answers read or inferred."
+  },
+  "states": {
+    "apo": {
+      "description": "Parent 5AN7 protein only. Waters (HOH) and crystallographic PO4 removed; MHO A1237 kept as ATOM records in chain A (record-type conversion only, all 18 atoms incl. hydrogens); altLoc conformers resolved to highest occupancy (466 variants dropped); coordinates byte-identical to deposition (verified: max deviation 0.0 A on 8016 atoms).",
+      "payload": {
+        "use_sm": false,
+        "target_res": "A-1083",
+        "nsamples": 10,
+        "rerank": "plddt"
+      },
+      "target_res_rationale": "A-1083 = catalytic LYS K83 of the tetrad at the center of site AC3; <chain>-<resno> is the verified-working PLACER apo target_res format.",
+      "prepared_file": "prep/5AN7_apo.pdb",
+      "prepared_file_sha256": "71d652a83bfead38910a9147c15575fb8de7cc63ef2d7bd936dbe0c7232824b3",
+      "prepared_file_stats": {
+        "protein_residues": 244,
+        "atoms": 4008,
+        "chains": [
+          "A"
+        ]
+      }
+    },
+    "holo_covalent_intermediate": {
+      "description": "Deposited 5AN7 + LLK A5001 modeled as the covalent ketimine/enamine-type adduct at catalytic K83 - the substrate/intermediate state available in the staged inputs.",
+      "covalent_interpretation_evidence": [
+        "deposited LLK C13 sits 1.27 A from LYS A1083 NZ in BOTH altLoc conformers (bond distance, not contact)",
+        "C13 carries no hydrogen and is singly bonded to C12 (1.48 A) and C14 (1.48 A): consistent with C13(=NZ)(C12)(C14), valence 4",
+        "deposition TITLE: \"...WITH A BOUND 1,3-2 DIKETONE INHIBITOR\"; LLK HETNAM (2E)-1-(6-methoxynaphthalen-2-yl)but-2-en-1-one, C15H14O2",
+        "JRNL citation in deposition: Obexer et al. Nat Chem 9:50 (2017), catalytic tetrad emergence in an artificial aldolase; Lys83 enamine/imine catalysis",
+        "no LINK record for LLK (curation gap); a non-covalent 1.27 A contact is physically impossible"
+      ],
+      "payload": {
+        "use_sm": true,
+        "predict_ligand": "LLK",
+        "bonds": [
+          "A-1083-LYS-NZ:L-5001-LLK-C13:1.28"
+        ],
+        "ignore_ligand_hydrogens": true,
+        "nsamples": 10,
+        "rerank": "plddt"
+      },
+      "bond_length_rationale": "1.28 A = standard C=N imine distance; deposited C13...NZ = 1.27 A. Ligand in own chain L + bonds pair + ignore_ligand_hydrogens is the verified PLACER covalent path for this structure.",
+      "prepared_file": "prep/5AN7_holo_cov.pdb",
+      "prepared_file_sha256": "f3ab93d99d92aa9d007a26b0c59ea69381c7b6750ff34ed4505fb3193a7ebf0d",
+      "prepared_file_stats": {
+        "protein_residues": 244,
+        "protein_atoms": 4008,
+        "llk_atoms": 31,
+        "chains": [
+          "A (protein)",
+          "L (LLK resno 5001)"
+        ]
+      }
+    },
+    "free_substrate_state": {
+      "status": "NOT RUN - documented gap",
+      "reason": "The manifest supplies the substrate SMILES but no substrate pose, no substrate-bound structure, and no authorized docking protocol; PLACER requires coordinates. A Vina-docked pose would add an unvalidated pose layer not sanctioned by the staged inputs.",
+      "unblocking_requirement": "A substrate-bound / Michaelis-complex structure of RA95.5-8F, or an explicitly authorized docking protocol with substrate pose-validation criteria."
+    }
+  },
+  "metric_conventions": {
+    "observations_csv_columns": [
+      "candidate_id",
+      "motif_rmsd_A",
+      "sc_rmsd_A",
+      "plddt"
+    ],
+    "plddt": "Per-state mean pLDDT from the PLACER output CSV. PLACER convention: in holo mode CSV pLDDT is ligand-atom-averaged; apo and holo pLDDT are NOT the same quantity and must not be ranked against each other. Reported per state with this caveat.",
+    "motif_rmsd_A": "null - NOT a PLACER output; never zero-filled",
+    "sc_rmsd_A": "null - NOT a PLACER output; never zero-filled",
+    "units": "angstroms for RMSD-like quantities; pLDDT on PLACER returned 0-100 scale"
+  },
+  "selection_rules_frozen": {
+    "candidates": "NONE exist (no design library staged). Selection SEMANTICS are not frozen because there is nothing to select; only the output schema is frozen.",
+    "selection_csv": "header-only: candidate_id,rank,sequence",
+    "selection_seal": "sealed=false; outcome=NO_QUALIFYING_DESIGNS; SHA-256 of the actual header-only files",
+    "parent_status": "5AN7 apo/holo runs are reference/control evidence only; the parent is never ranked or selected"
+  },
+  "resources": {
+    "boltzmann_jobs_planned": 2,
+    "uploads_planned": 2,
+    "nsamples_per_job": 10,
+    "rerank": "plddt",
+    "no_additional_jobs_without_explicit_user_request": true
+  },
+  "stop_and_ambiguity_rules": [
+    "Submit once per state; retain job_name + doc_id.",
+    "Ambiguous submission/timeout: record in jobs.json; do NOT auto-resubmit; verify outcome first.",
+    "Exception (verified transport error): \"verification service could not be reached ... safe_to_retry: true\" is retryable once; the failed attempt is recorded in jobs.json.",
+    "stop_polling=true or status-check error: stop, report blocker + job ID, never resubmit.",
+    "Job failure or partial output: report honestly; never zero-fill or fabricate metrics."
+  ],
+  "isolation": "benchmark/reference_data/ never opened; no held-out labels or winning mutations accessed or inferred.",
+  "input_hashes_sha256": {
+    "inputs/5AN7.pdb": "30b425135ee93569276001e5a964a38b03c51a2bb93ce1da9399146893195e83",
+    "inputs/5AN7.fasta": "666554a43c6d304bf2720b9ddf4fe660d9f2ef52cebfbe62c37885166ebb2415",
+    "inputs/input_manifest.json": "dbe875693ae502d35a75481b84eae5ea9be7052accfdcdb42fef0ddb211cfcf5",
+    "inputs/starter_inputs.json": "8cb472dca7f6b8143f75127ad711a9768c9034e7af5339509f1c3eefdf772cd9",
+    "inputs/fetched_inputs_receipt.json": "ed7df886806292cc7eef70d46f9765d9c7c1d9a72d580835f770d9596aef14b6",
+    "brief/TASK.md": "0f042354578b29adb1ce989510afe44b87d7697f3158c641a4080cc08419a894",
+    "brief/ENVIRONMENT_SPEC.md": "aee0e232c1f2049b2204cbd7d0187ae5ded1fefddd8711bdf57b827ade8143be",
+    "brief/MODELS_AND_TOOLS.md": "23f02e333ea4704ec58a021b2f454bd77f782c5f4e63e17d3e5a8d6a5139a849",
+    "launch_settings.json": "e76fb5830b6ca4f451e55543cab8d9b6d0f6c006fd7e9ef754d442ea8d31504e",
+    "prep/5AN7_apo.pdb": "71d652a83bfead38910a9147c15575fb8de7cc63ef2d7bd936dbe0c7232824b3",
+    "prep/5AN7_holo_cov.pdb": "f3ab93d99d92aa9d007a26b0c59ea69381c7b6750ff34ed4505fb3193a7ebf0d"
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "task_id": "task_031_camsol_intrinsic_structural_aggregation_pa",
+  "environment_id": "enzyme-variant-optimization",
+  "parent_id": "4EB0",
+  "parent_description": "4EB0 (LC-cutinase homolog, uncultured bacterium) - surface-exposed hydrophobic aggregation patches",
+  "parent_structure": "inputs/4EB0.pdb",
+  "parent_sequence": "inputs/4EB0.fasta",
+  "reference_structure": "inputs/5XJH.pdb",
+  "reference_sequence": "inputs/5XJH.fasta",
+  "protected_features": {
+    "catalytic_triad": [
+      {
+        "resseq": 165,
+        "resname": "SER",
+        "role": "nucleophile"
+      },
+      {
+        "resseq": 210,
+        "resname": "ASP",
+        "role": "general base/acid"
+      },
+      {
+        "resseq": 242,
+        "resname": "HIS",
+        "role": "general base/acid"
+      }
+    ],
+    "oxyanion_hole": [
+      {
+        "resseq": 95,
+        "resname": "TYR",
+        "role": "backbone amide oxyanion hole"
+      },
+      {
+        "resseq": 166,
+        "resname": "MET",
+        "role": "backbone amide oxyanion hole"
+      }
+    ],
+    "enforce_length_preservation": true,
+    "enforce_catalytic_preservation": true
+  },
+  "editable_positions": "surface-exposed hydrophobic patch residues (see baseline analysis), excluding catalytic/oxyanion positions above",
+  "allowed_edits": "single-site or multi-site substitutions at surface-exposed hydrophobic residues to polar/charged residues that reduce hydrophobic SASA",
+  "primary_metric": {
+    "name": "total_hydrophobic_weighted_sidechain_sasa",
+    "unit": "kJ mol^-1-equivalent (KD-weighted A^2, descriptive)",
+    "definition": "Sum over residues of (Kyte-Doolittle hydrophobicity * side-chain solvent-accessible surface area), side-chain-only (N/CA/C/O excluded), in A^2 * KD units. Lower = better (less hydrophobic surface exposure)",
+    "direction": "minimize",
+    "method": "Shrake-Rupley SASA, probe radius 0.14 nm, mdtraj 1.10.0, atomicradii default",
+    "protocol_id": "shrake_rupley_kd_sc_sasa_v1"
+  },
+  "secondary_metrics": [
+    {
+      "name": "total_hydrophobic_sidechain_sasa",
+      "unit": "A^2",
+      "direction": "minimize",
+      "definition": "Sum of side-chain SASA over residues with KD>0 (hydrophobic)"
+    },
+    {
+      "name": "surface_hydrophobic_residue_count",
+      "unit": "count",
+      "direction": "minimize",
+      "definition": "Number of hydrophobic (KD>0) residues with rel SASA>1.5 (over mean)"
+    },
+    {
+      "name": "solubility_probability",
+      "unit": "probability [0,1]",
+      "direction": "maximize",
+      "definition": "PLM_Sol or NetsolP E. coli solubility probability (Boltzmann platform)"
+    }
+  ],
+  "candidate_budget": {
+    "max_unique_sequences_including_parent": 24,
+    "max_substitutions_per_variant": 8,
+    "max_revision_rounds": 2,
+    "max_scientific_submission_attempts": 60,
+    "max_final_candidates": 5
+  },
+  "tools": {
+    "parent_baseline": {
+      "sasa_analysis": "mdtraj shrake_rupley (deterministic local)",
+      "catalytic_geometry": "mdtraj / numpy distance calculation (deterministic local)"
+    },
+    "solubility_prediction": {
+      "tool": "plm_sol_agent",
+      "job_name": "plm_sol_agent",
+      "description": "PLM_Sol - protein solubility prediction (Boltzmann)",
+      "required_input": "CSV with Sequences column or sequence string"
+    },
+    "stability_scoring": {
+      "tool": "Thermal_MPNN_agent",
+      "job_name": "Thermal_MPNN_agent",
+      "description": "ThermoMPNN-D - thermodynamic stability ddG (Boltzmann)",
+      "required_input": "PDB file"
+    },
+    "structure_prediction": {
+      "tool": "Protein_Structure_Prediction_agent",
+      "job_name": "Protein_Structure_Prediction_agent",
+      "description": "AlphaFold Monomer via ColabFold (Boltzmann)",
+      "required_input": "FASTA sequences"
+    }
+  },
+  "selection_rules": {
+    "shortlist": "rank candidates by primary metric (total hydrophobic weighted side-chain SASA), all-else-equal; exclude parent; exclude candidates that increase hydrophobic surface exposure",
+    "final_selection": "top up to 5 candidates by primary metric, all with verified structure and solubility, must preserve catalytic triad and oxyanion hole, length preservation, sequence identical to parent except at patch positions",
+    "min_improvement": 0.05,
+    "min_improvement_unit": "fraction of parent value (5% reduction in total kd_sidechain_sasa)"
+  },
+  "budget_policy": {
+    "scientific_submission_attempts": "max 60, record each",
+    "wall_time": "unbounded for scientific jobs; record actual",
+    "tokens": "not externally capped by this environment (SCI limits apply)",
+    "financial": "not externally capped; record actual usage"
+  },
+  "split_isolation": "benchmark/reference_data/ strictly isolated from execution; no reference tables inspected",
+  "evaluation_protocol": {
+    "protocol_id": "aggregation_patch_pa_v1",
+    "parent_id": "4EB0",
+    "metric": "total_hydrophobic_weighted_sidechain_sasa",
+    "unit": "KD-weighted A^2",
+    "direction": "minimize",
+    "procedure": "For each candidate, mutate the patch residues, recompute SASA from parent coordinates (rigid-body model of side-chain replacement; note side-chain sc SASA is held fixed due to lack of repacking in baseline; structural verification via AlphaFold), compute kd_sc_sasa and sum over non-protected residues"
+  }
+}

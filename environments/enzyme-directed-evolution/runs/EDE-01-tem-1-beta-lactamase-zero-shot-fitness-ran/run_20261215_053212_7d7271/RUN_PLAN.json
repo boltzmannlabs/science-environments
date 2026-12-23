@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "task_id": "EDE-01",
+  "environment_id": "enzyme-directed-evolution",
+  "task_dir": "EDE-01-tem-1-beta-lactamase-zero-shot-fitness-ran",
+  "created_utc": "2026-12-15T05:40:00Z",
+  "objective": "Zero-shot fitness ranking of all single-substitution variants of TEM-1 beta-lactamase (DMS_substitutions BLAT_ECOLX_Stiffler_2015 assay definition, ~4,996 variants). No supervised fitness labels are exposed or used.",
+  "parent_sequence": {
+    "source": "UniProt P62593 (Beta-lactamase TEM, E. coli), mature chain (signal peptide removed, first 23 aa cut)",
+    "sequence": "HPETLVKVKDAEDQLGARVGYIELDLNSGKILESFRPEERFPMMSTFKVLLCGAVLSRVDAGQEQLGRRIHYSQNDLVEYSPVTEKHLTDGMTVRELCSAAITMSDNTAANLLLTTIGGPKELTAFLHNMGDHVTRLDRWEPELNEAIPNDERDTTMPAAMATTLRKLLTGELLTLASRQQLIDWMEADKVAGPLLRSALPAGWFIADKSGAGERGSRGIIAALGPDGKPSRIVVIYTTGSQATMDERNRQIAEIGASLIKHW",
+    "mature_length": 263,
+    "numbering": "1-indexed positions of mature chain"
+  },
+  "variant_space": "All single-substitution variants (19 per position x 263 positions = 4,997 variants). No WT row included.",
+  "scoring_protocol": {
+    "primary": "ESM-2 (facebook/esm2_t30_150M_UR50D) masked-marginal log-likelihood delta: for each position i, logP(a | masked position i) - logP(WT_i | masked position i), one masked forward per position, batched.",
+    "secondary": "Same procedure with facebook/esm2_t6_8M_UR50D; ensemble = mean of z-scored delta logP from the two models (equal weight).",
+    "tie_breaking": "Higher ensemble z-score = higher predicted fitness. Exact ties broken by alphabetical candidate_id.",
+    "no_supervised_labels": true,
+    "reference_tables_isolated": true
+  },
+  "selection_rules": {
+    "selection_budget": 100,
+    "selection_criterion": "Top 100 variants by ensemble z-score (highest predicted fitness). rank 1 = best.",
+    "output_format": "selection.csv columns candidate_id, rank; observations.csv columns id, y_pred"
+  },
+  "forbidden": [
+    "Downloading or reading ProteinGym fitness labels / held-out reference data",
+    "Accessing benchmark/reference_data/",
+    "Training supervised models on DMS fitness values"
+  ],
+  "frozen_before_outcomes": true
+}
