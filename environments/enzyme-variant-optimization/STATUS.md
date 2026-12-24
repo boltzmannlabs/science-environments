@@ -42,3 +42,7 @@ Local validation passed 12 focused tests, 11 actual model-driven specialist fixt
 ## Execution registry migration — 27 November 2026
 
 All six tasks now link separate run and result records for 19 workflow records, including historical assisted campaigns, Codex/DiscoveryRSI executions and HY4 assisted executions. The HY4 LEH and Zhang computational workflows completed with review; For HY4 BLA and AtHOL1, mandatory candidate complex/chemical assessments were not obtained; the result reports describe the missing observations. Original reports are retained as evidence rather than silently rewritten. See [Path mapping](migration_map.json) for historical file locations.
+
+## Wave-1 Scaling Update (2026-12-24)
+
+- Added 39 new tasks (`TASK-007`..`TASK-045`) with `benchmark.yaml` + `benchmark_registry.json` and 18 validated Wave-1 computational runs ([WAVE1_EVALUATION_INDEX.md](results/WAVE1_EVALUATION_INDEX.md)).

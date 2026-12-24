@@ -6,4 +6,4 @@
   - `verifier_type`: `deterministic_python`
 
 ## Reference Data
-- Held-out paper baselines and metrics: [references.md](../../reference_data/task_007_catpred_metric_out_of_distribution_general/references.md)
+- Held-out paper baselines and metrics: [references.md](../../reference_data/TASK-007/references.md)

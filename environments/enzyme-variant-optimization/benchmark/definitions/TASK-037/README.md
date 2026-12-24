@@ -6,4 +6,4 @@
   - `verifier_type`: `deterministic_python`
 
 ## Reference Data
-- Held-out paper baselines and metrics: [references.md](../../reference_data/task_037_prosmith_multimodal_substrate_enzyme_inter/references.md)
+- Held-out paper baselines and metrics: [references.md](../../reference_data/TASK-037/references.md)

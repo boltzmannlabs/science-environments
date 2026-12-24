@@ -6,4 +6,4 @@
   - `verifier_type`: `deterministic_python`
 
 ## Reference Data
-- Held-out paper baselines and metrics: [references.md](../../reference_data/task_023_ephod_enzyme_metric_prediction_shift_ranki/references.md)
+- Held-out paper baselines and metrics: [references.md](../../reference_data/TASK-023/references.md)

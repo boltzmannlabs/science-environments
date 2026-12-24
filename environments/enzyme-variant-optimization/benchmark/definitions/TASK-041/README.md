@@ -6,4 +6,4 @@
   - `verifier_type`: `deterministic_python`
 
 ## Reference Data
-- Held-out paper baselines and metrics: [references.md](../../reference_data/task_041_csr_salad_nad_p_h_cofactor_specificity_rev/references.md)
+- Held-out paper baselines and metrics: [references.md](../../reference_data/TASK-041/references.md)

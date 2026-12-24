@@ -6,4 +6,4 @@
   - `verifier_type`: `deterministic_python`
 
 ## Reference Data
-- Held-out paper baselines and metrics: [references.md](../../reference_data/task_035_schema_structure_guided_recombination_metr/references.md)
+- Held-out paper baselines and metrics: [references.md](../../reference_data/TASK-035/references.md)

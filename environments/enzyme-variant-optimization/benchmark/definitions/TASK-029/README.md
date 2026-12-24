@@ -6,4 +6,4 @@
   - `verifier_type`: `hybrid_python_plus_judge`
 
 ## Reference Data
-- Held-out paper baselines and metrics: [references.md](../../reference_data/task_029_bsla_hydration_shell_md_in_binary_organic/references.md)
+- Held-out paper baselines and metrics: [references.md](../../reference_data/TASK-029/references.md)

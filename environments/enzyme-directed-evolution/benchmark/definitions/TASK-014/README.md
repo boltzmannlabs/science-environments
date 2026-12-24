@@ -1,9 +1,9 @@
-# Benchmark Definition: EDE-14
+# Benchmark Definition: TASK-014
 
-- **Task:** `EDE-14` (`M`)
+- **Task:** `TASK-014` (`M`)
 - **Verifier Type:** `deterministic_python`
 - **Deterministic Check Spec:**
   - `verifier_type`: `deterministic_python`
 
 ## Reference Data
-- Held-out paper baselines and metrics: [references.md](../../reference_data/EDE-14-autonomous-multi-round-thermostability-opt/references.md)
+- Held-out paper baselines and metrics: [references.md](../../reference_data/TASK-014/references.md)

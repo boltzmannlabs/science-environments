@@ -6,4 +6,4 @@
   - `verifier_type`: `deterministic_python`
 
 ## Reference Data
-- Held-out paper baselines and metrics: [references.md](../../reference_data/task_010_unikp_unified_metric_metric_mutation_scori/references.md)
+- Held-out paper baselines and metrics: [references.md](../../reference_data/TASK-010/references.md)

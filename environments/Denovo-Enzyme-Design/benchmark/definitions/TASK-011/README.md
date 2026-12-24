@@ -6,4 +6,4 @@
   `deterministic_python` — parse PLACER stochastic ensemble PDBs/metrics CSVs, recompute catalytic H-bond/attack distances and ligand/sidechain RMSDs across all samples, verify selection matches pre-declared quantile.
 
 ## Reference Data
-- Held-out paper baselines and metrics: [references.md](../../reference_data/TASK-011-denovo-placer-ensemble-preorganization/references.md)
+- Held-out paper baselines and metrics: [references.md](../../reference_data/TASK-011/references.md)

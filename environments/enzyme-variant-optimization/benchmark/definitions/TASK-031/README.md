@@ -6,4 +6,4 @@
   - `verifier_type`: `deterministic_python`
 
 ## Reference Data
-- Held-out paper baselines and metrics: [references.md](../../reference_data/task_031_camsol_intrinsic_structural_aggregation_pa/references.md)
+- Held-out paper baselines and metrics: [references.md](../../reference_data/TASK-031/references.md)

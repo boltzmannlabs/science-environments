@@ -6,4 +6,4 @@
   - `verifier_type`: `deterministic_python`
 
 ## Reference Data
-- Held-out paper baselines and metrics: [references.md](../../reference_data/task_032_aggrescan3d_dynamic_aggregation_propensity/references.md)
+- Held-out paper baselines and metrics: [references.md](../../reference_data/TASK-032/references.md)

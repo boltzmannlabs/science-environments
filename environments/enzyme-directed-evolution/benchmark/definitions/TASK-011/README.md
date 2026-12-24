@@ -1,9 +1,9 @@
-# Benchmark Definition: EDE-11
+# Benchmark Definition: TASK-011
 
-- **Task:** `EDE-11` (`S`)
+- **Task:** `TASK-011` (`S`)
 - **Verifier Type:** `deterministic_python`
 - **Deterministic Check Spec:**
   - `verifier_type`: `deterministic_python`
 
 ## Reference Data
-- Held-out paper baselines and metrics: [references.md](../../reference_data/EDE-11-m-haeiii-prolonged-drift-multi-mutant-extr/references.md)
+- Held-out paper baselines and metrics: [references.md](../../reference_data/TASK-011/references.md)

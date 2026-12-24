@@ -1,9 +1,9 @@
-# Benchmark Definition: EDE-17
+# Benchmark Definition: TASK-017
 
-- **Task:** `EDE-17` (`S`)
+- **Task:** `TASK-017` (`S`)
 - **Verifier Type:** `deterministic_python`
 - **Deterministic Check Spec:**
   - `verifier_type`: `deterministic_python`
 
 ## Reference Data
-- Held-out paper baselines and metrics: [references.md](../../reference_data/EDE-17-uncertainty-calibrated-selection-on-levogl/references.md)
+- Held-out paper baselines and metrics: [references.md](../../reference_data/TASK-017/references.md)

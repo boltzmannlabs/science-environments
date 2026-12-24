@@ -7,3 +7,7 @@ New generated scientific artifacts must follow the root repository artifact nami
 Currently retained:
 
 - [`TASK-001/RUN-HISTORICAL-001/`](TASK-001/RUN-HISTORICAL-001/) — retained RFdiffusion2 retroaldolase result package for campaign `GLP1_p03_variable_s02`.
+
+## Wave-1 Scaling Results (`TASK-008`..`TASK-017`)
+
+- 12 Wave-1 multi-config runs are indexed in [EVALUATION_INDEX.md](EVALUATION_INDEX.md) under `results/TASK-XXX/<run-id>/`.

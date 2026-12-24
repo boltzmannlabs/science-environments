@@ -6,4 +6,4 @@
   - `verifier_type`: `deterministic_python`
 
 ## Reference Data
-- Held-out paper baselines and metrics: [references.md](../../reference_data/task_030_netsolp_sequence_based_e_coli_solubility_u/references.md)
+- Held-out paper baselines and metrics: [references.md](../../reference_data/TASK-030/references.md)

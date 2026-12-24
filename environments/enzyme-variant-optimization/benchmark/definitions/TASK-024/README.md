@@ -6,4 +6,4 @@
   - `verifier_type`: `deterministic_python`
 
 ## Reference Data
-- Held-out paper baselines and metrics: [references.md](../../reference_data/task_024_seq2phopt_2_0_acid_resistance_point_mutati/references.md)
+- Held-out paper baselines and metrics: [references.md](../../reference_data/TASK-024/references.md)

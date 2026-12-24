@@ -6,9 +6,9 @@ The sealed candidate (rank 1 by STY) is `slsqp_0076` at E1 = 4.851 mg/mL Gre2 (4
 
 ## Task and pre-registered plan
 
-RUN_PLAN.json was frozen before any outcome inspection and hashed (`RUN_PLAN.sha256`: 201e3fd5a1a89f1c231aeb945aa1e662f72d6821b4e866fa2804cfb1504918e4). 
-Objective: maximize STY = 1-phenylethanol out / tau_residence. Decision variables (log10 space): E1 (Gre2 mg/mL, 0.1–5.0), E2 (GDH mg/mL, 0.1–5.0), tau (2–60 min, linear). 
-Hard constraints: E1+E2 ≤ 5.0 mg/mL (hard cap), acetophenone conversion ≥ 0.90. 
+RUN_PLAN.json was frozen before any outcome inspection and hashed (`RUN_PLAN.sha256`: 201e3fd5a1a89f1c231aeb945aa1e662f72d6821b4e866fa2804cfb1504918e4).
+Objective: maximize STY = 1-phenylethanol out / tau_residence. Decision variables (log10 space): E1 (Gre2 mg/mL, 0.1–5.0), E2 (GDH mg/mL, 0.1–5.0), tau (2–60 min, linear).
+Hard constraints: E1+E2 ≤ 5.0 mg/mL (hard cap), acetophenone conversion ≥ 0.90.
 Selection rule: rank feasible candidates by STY descending; seal rank 1. Ties: lowest tau.
 
 Pre-registered predictions (frozen before inspection):
@@ -22,12 +22,12 @@ Pre-registered predictions (frozen before inspection):
 
 ## Model
 
-States (mM): acetophenone A, 1-phenylethanol P, glucose G, gluconolactone Gl, NADPH Np, NADP⁺ N, gluconate Glu. 
-Reactions: R1 Gre2 (KRED): A + NADPH → P + NADP⁺ (irreversible, MM in both substrates). R2 GDH: G + NADP⁺ → Gl + NADPH (irreversible, MM in G and N). R3: Gl → Glu (first-order k3 = 0.1 min⁻¹). 
-Initial: A0 = 10.0 mM, G0 = 50.0 mM, NADPH = 0.0 mM, NADP⁺ = 0.5 mM (cofactor pool total = 0.5 mM). 
-Units chain: E_uM = E_mg/mL × 1e6 / MW_Da; v(mM/min) = kcat(s⁻¹) × E_uM × fractions × 1e-3 × 60. 
-Solver: scipy solve_ivp LSODA, rtol=1e-8, atol=1e-10 (sealed re-integration also RK45, rtol=1e-9). 
-Invariants: A+P = 10.0 mM (acetophenone pool); G+Gl+Glu = 50.0 mM (glucose pool); NADPH+NADP⁺ = 0.5 mM (cofactor pool). 
+States (mM): acetophenone A, 1-phenylethanol P, glucose G, gluconolactone Gl, NADPH Np, NADP⁺ N, gluconate Glu.
+Reactions: R1 Gre2 (KRED): A + NADPH → P + NADP⁺ (irreversible, MM in both substrates). R2 GDH: G + NADP⁺ → Gl + NADPH (irreversible, MM in G and N). R3: Gl → Glu (first-order k3 = 0.1 min⁻¹).
+Initial: A0 = 10.0 mM, G0 = 50.0 mM, NADPH = 0.0 mM, NADP⁺ = 0.5 mM (cofactor pool total = 0.5 mM).
+Units chain: E_uM = E_mg/mL × 1e6 / MW_Da; v(mM/min) = kcat(s⁻¹) × E_uM × fractions × 1e-3 × 60.
+Solver: scipy solve_ivp LSODA, rtol=1e-8, atol=1e-10 (sealed re-integration also RK45, rtol=1e-9).
+Invariants: A+P = 10.0 mM (acetophenone pool); G+Gl+Glu = 50.0 mM (glucose pool); NADPH+NADP⁺ = 0.5 mM (cofactor pool).
 NOT modelled: enzyme immobilization/activity loss, product inhibition, enzyme aggregation, geometry/flow heterogeneity (plug-flow assumed ideal), temperature/pH dependence, R3 stereochemistry (gluconate is a product speciation label only).
 
 ## Parameters and provenance
@@ -44,16 +44,16 @@ NOT modelled: enzyme immobilization/activity loss, product inhibition, enzyme ag
 
 ## Thermodynamic audit
 
-ΔG′° for acetophenone + NADPH → 1-phenylethanol: UNAVAILABLE. 
-The offline eQuilibrator cache does not contain acetophenone or 1-phenylethanol; the REST API was unreachable from this session (HTTP 000). 
-No value is reported. The GDH step (glucose + NADP⁺ → gluconolactone) is strongly pulled: ΔG′° ≈ −8.4 kJ/mol (literature), and gluconolactone → gluconate hydrolysis ≈ −39 kJ/mol, 
-making the recycling step strongly exergonic. The KRED step can therefore be modelled irreversible as a stated assumption. 
-MDF is UNAVAILABLE (no ΔG′° for either step outside the GDH literature values). 
+ΔG′° for acetophenone + NADPH → 1-phenylethanol: UNAVAILABLE.
+The offline eQuilibrator cache does not contain acetophenone or 1-phenylethanol; the REST API was unreachable from this session (HTTP 000).
+No value is reported. The GDH step (glucose + NADP⁺ → gluconolactone) is strongly pulled: ΔG′° ≈ −8.4 kJ/mol (literature), and gluconolactone → gluconate hydrolysis ≈ −39 kJ/mol,
+making the recycling step strongly exergonic. The KRED step can therefore be modelled irreversible as a stated assumption.
+MDF is UNAVAILABLE (no ΔG′° for either step outside the GDH literature values).
 
 ## Optimization and seal
 
-Workflow: 6×6×6 log-spaced grid over E1, E2, tau (150 evaluated points, 75 feasible after cap/conversion/conservation filtering) → SLSQP polish from top-5 grid points (log10 space, ftol=1e-12, eps=1e-4) → Pareto sweep over budgets {2.5, 5.0, 10.0, 20.0} mg/mL. 
-SLSQP returned success=False on the sealed candidate (numerical error/round-off); STY agrees with the grid and the independent RK45 re-integration (|dA_out| = 1.4e-09 mM, |dSTY| = 5.7e-10 mM/min). 
+Workflow: 6×6×6 log-spaced grid over E1, E2, tau (150 evaluated points, 75 feasible after cap/conversion/conservation filtering) → SLSQP polish from top-5 grid points (log10 space, ftol=1e-12, eps=1e-4) → Pareto sweep over budgets {2.5, 5.0, 10.0, 20.0} mg/mL.
+SLSQP returned success=False on the sealed candidate (numerical error/round-off); STY agrees with the grid and the independent RK45 re-integration (|dA_out| = 1.4e-09 mM, |dSTY| = 5.7e-10 mM/min).
 The sealed candidate sits at the cap boundary (E1+E2 = 5.000 mg/mL) and at the conversion floor (0.9000), which is a structural optimum, not an interior point.
 
 | Budget (mg/mL) | E1 | E2 | tau (min) | Conversion | STY (mM/min) |

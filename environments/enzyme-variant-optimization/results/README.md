@@ -8,3 +8,8 @@ Each task index lists agent-alone and specialist-assisted runs separately, inclu
 - [task_004_athol1_substrate](task_004_athol1_substrate/README.md)
 - [task_005_sun_leh_pythia](task_005_sun_leh_pythia/README.md)
 - [task_006_zhang_hydrolases](task_006_zhang_hydrolases/README.md)
+
+## Wave-1 Scaling Results (`TASK-007`..`TASK-045`)
+
+- Wave-1 multi-config evaluation index (18 runs across `TASK-007`..`TASK-045`): [WAVE1_EVALUATION_INDEX.md](WAVE1_EVALUATION_INDEX.md).
+- Wave-1 run registry: [wave1_registry.json](../runs/wave1_registry.json).

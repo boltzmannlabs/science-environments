@@ -20,4 +20,4 @@ Data-driven machine-learning-guided directed evolution (MLDE), zero-shot/few-sho
 
 ## 4. Evaluation & Post-Training Contract
 - Run-level evaluation follows the repository four-stage framework (`evaluation.json`: `hypothesis_generation`, `workflow_planning`, `workflow_execution`, `outcome`).
-- Task manifests (`config/tasks/<task_id>/manifest.json`) track `source_group_id`, `split`, `verifier_id`, and `dataset_license` for leakage-free post-training.
+- Task manifests (`config/manifests/TASK-XXX.json`) track `source_group_id`, `split`, `verifier_id`, and `dataset_license` for leakage-free post-training.

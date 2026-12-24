@@ -1,8 +1,8 @@
 # TASK-011 — Atomistic Conformational Ensemble & Active-Site Preorganization Screening
 
-**Environment:** Denovo-Enzyme-Design  
-**Task:** TASK-011-denovo-placer-ensemble-preorganization  
-**Run ID:** `run_20261214_131642_c6e59d`  
+**Environment:** Denovo-Enzyme-Design
+**Task:** TASK-011-denovo-placer-ensemble-preorganization
+**Run ID:** `run_20261214_131642_c6e59d`
 **Status:** PARTIAL — no designed candidates exist in the provided inputs; only the reference parent structure was screened.
 
 ## Summary

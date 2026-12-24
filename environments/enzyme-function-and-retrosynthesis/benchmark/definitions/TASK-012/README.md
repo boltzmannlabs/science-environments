@@ -6,4 +6,4 @@
   `deterministic_python` — parse mapped reaction SMILES (`reactants>>products`), run RDKit element-wise atom conservation check, verify bijective atom-map indices across both sides, and compare extracted bond-change graph against ground truth; **anti-cheat gate:** reject unbalanced or unmapped reactions.
 
 ## Reference Data
-- Held-out paper baselines and metrics: [references.md](../../reference_data/efr_enzymemap_balanced_atom_mapping/references.md)
+- Held-out paper baselines and metrics: [references.md](../../reference_data/TASK-012/references.md)

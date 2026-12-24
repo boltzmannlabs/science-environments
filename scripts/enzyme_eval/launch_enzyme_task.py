@@ -17,6 +17,7 @@ import argparse
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
 import shlex
 import shutil
@@ -27,7 +28,7 @@ from .prepare_task_inputs import prepare_inputs
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_SCI_BIN = Path("/home/boltzmann11/.local/bin/sci")
+DEFAULT_SCI_BIN = Path(os.environ.get("SCI_BIN") or shutil.which("sci") or "sci")
 
 
 def _sha256_bytes(data: bytes) -> str:

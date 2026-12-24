@@ -6,4 +6,4 @@
   `deterministic_python` — align refolded PDB onto triad template (`cRMSD`), compute global `scRMSD`, extract `pLDDT`/`pTM`, and run sequence identity check against natural PETase reference FASTA.
 
 ## Reference Data
-- Held-out paper baselines and metrics: [references.md](../../reference_data/TASK-010-denovo-esm3-petase-scaffolding/references.md)
+- Held-out paper baselines and metrics: [references.md](../../reference_data/TASK-010/references.md)

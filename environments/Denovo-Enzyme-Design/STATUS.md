@@ -46,3 +46,7 @@ These task definitions establish no scientific result and do not configure scien
 ## Remaining requirements
 
 Verify the actual harness, platform access, supported combined assembly/motif capabilities and target-specific reaction maps and calculation methods. The last platform audit did not confirm an appropriate aggregation executor or a complete catalytic-reaction executor; capabilities must be rechecked for each run. Missing evidence remains unresolved while independently eligible stages may proceed. Provider access restrictions require harness enforcement. Scientific/domain review remains pending; publication does not claim reviewer approval or successful end-to-end enzyme design.
+
+## Wave-1 Scaling Update (2026-12-24)
+
+- Added 10 new tasks (`TASK-008`..`TASK-017`, 17 tasks total) with `benchmark.yaml` + `benchmark_registry.json` and 12 validated Wave-1 computational runs ([EVALUATION_INDEX.md](results/EVALUATION_INDEX.md)).

@@ -6,4 +6,4 @@
   - `verifier_type`: `deterministic_python`
 
 ## Reference Data
-- Held-out paper baselines and metrics: [references.md](../../reference_data/task_021_foldx_5_0_evoef2_thermompnn_consensus_metr/references.md)
+- Held-out paper baselines and metrics: [references.md](../../reference_data/TASK-021/references.md)

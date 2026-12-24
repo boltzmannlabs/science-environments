@@ -88,7 +88,7 @@ Boundary status: protein mass at cap boundary; conversion pinned at spec boundar
 
 ## 7. Sealed candidate trajectory
 
-![sealed trajectory](figures/fig1_sealed_trajectory.png)
+![sealed trajectory (`figures/fig1_sealed_trajectory.png`, retained in local run workspace)
 
 Outlet: PE = 45.00 mM, AP = 5.00e+00 mM, Glc = 454.1 mM, lactone+gluconate = 45.9 mM.
 Cofactor pool flat at 1.000 mM (NADPH+NADP+ conserved to machine precision).
@@ -141,7 +141,7 @@ Flux control coefficients on STY (+/-1% central differences): FCC(E_KRED) = 0.73
 
 Robust-tau alternative (post-hoc, NOT swapped for the sealed point): the smallest residence time keeping every -20% variant feasible is tau = 46.2 min with STY = 1.0772 mM/min, i.e. 11.3% below the sealed STY. The sealed point is spec-pinned, so it is NOT robust to arbitrary -20% rate shifts; this quantified alternative is reported honestly rather than swapped in.
 
-![landscape and pareto](figures/fig2_landscape_pareto.png)
+![landscape and pareto (`figures/fig2_landscape_pareto.png`, retained in local run workspace)
 
 ## 9. Pre-registered prediction verdicts
 

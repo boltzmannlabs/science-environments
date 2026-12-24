@@ -1,9 +1,9 @@
-# Benchmark Definition: EDE-12
+# Benchmark Definition: TASK-012
 
-- **Task:** `EDE-12` (`M`)
+- **Task:** `TASK-012` (`M`)
 - **Verifier Type:** `deterministic_python`
 - **Deterministic Check Spec:**
   - `verifier_type`: `deterministic_python`
 
 ## Reference Data
-- Held-out paper baselines and metrics: [references.md](../../reference_data/EDE-12-active-learning-directed-evolution-on-comb/references.md)
+- Held-out paper baselines and metrics: [references.md](../../reference_data/TASK-012/references.md)

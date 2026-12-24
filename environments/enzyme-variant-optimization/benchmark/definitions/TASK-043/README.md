@@ -6,4 +6,4 @@
   - `verifier_type`: `deterministic_python`
 
 ## Reference Data
-- Held-out paper baselines and metrics: [references.md](../../reference_data/task_043_metric_solubility_netsolp_camsol_retained/references.md)
+- Held-out paper baselines and metrics: [references.md](../../reference_data/TASK-043/references.md)

@@ -1,9 +1,9 @@
-# Benchmark Definition: EDE-08
+# Benchmark Definition: TASK-008
 
-- **Task:** `EDE-08` (`M`)
+- **Task:** `TASK-008` (`M`)
 - **Verifier Type:** `deterministic_python`
 - **Deterministic Check Spec:**
   - `verifier_type`: `deterministic_python`
 
 ## Reference Data
-- Held-out paper baselines and metrics: [references.md](../../reference_data/EDE-08-alpha-amylase-stain-removal-extrapolation/references.md)
+- Held-out paper baselines and metrics: [references.md](../../reference_data/TASK-008/references.md)

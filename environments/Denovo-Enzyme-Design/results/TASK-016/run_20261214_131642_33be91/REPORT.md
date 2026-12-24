@@ -1,10 +1,10 @@
 # TASK-016 De Novo Zinc Metallohydrolase Design — Run Report
 
-**Run ID:** run_20261214_131642_33be91  
-**Environment:** Denovo-Enzyme-Design  
-**Task:** TASK-016 — End-to-End De Novo Zinc Metallohydrolase Design  
-**Status:** BLOCKED — essential input missing (reactant/product SMILES)  
-**Created (UTC):** 2026-12-14T13:30:00Z  
+**Run ID:** run_20261214_131642_33be91
+**Environment:** Denovo-Enzyme-Design
+**Task:** TASK-016 — End-to-End De Novo Zinc Metallohydrolase Design
+**Status:** BLOCKED — essential input missing (reactant/product SMILES)
+**Created (UTC):** 2026-12-14T13:30:00Z
 **Executed as:** agent-alone (no specialist subagents)
 
 ## Executive Summary

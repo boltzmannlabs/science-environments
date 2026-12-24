@@ -6,4 +6,4 @@
   - `verifier_type`: `deterministic_python`
 
 ## Reference Data
-- Held-out paper baselines and metrics: [references.md](../../reference_data/task_036_ezspecificity_cross_attention_enzyme_subst/references.md)
+- Held-out paper baselines and metrics: [references.md](../../reference_data/TASK-036/references.md)

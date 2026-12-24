@@ -6,4 +6,4 @@
   - `verifier_type`: `deterministic_python`
 
 ## Reference Data
-- Held-out paper baselines and metrics: [references.md](../../reference_data/task_019_prothermdb_fireprotdb_metric_metric_calibr/references.md)
+- Held-out paper baselines and metrics: [references.md](../../reference_data/TASK-019/references.md)

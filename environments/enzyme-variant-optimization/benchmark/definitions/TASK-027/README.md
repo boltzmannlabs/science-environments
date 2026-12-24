@@ -6,4 +6,4 @@
   - `verifier_type`: `deterministic_python`
 
 ## Reference Data
-- Held-out paper baselines and metrics: [references.md](../../reference_data/task_027_hpclas_halophilic_surface_charge_variant_c/references.md)
+- Held-out paper baselines and metrics: [references.md](../../reference_data/TASK-027/references.md)

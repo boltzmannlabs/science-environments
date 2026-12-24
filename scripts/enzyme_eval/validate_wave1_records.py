@@ -99,8 +99,34 @@ def validate_wave1_records(repo_root: Path) -> dict:
             if not bm_yaml.is_file():
                 raise ValueError(f"Missing benchmark.yaml: {bm_yaml}")
             yaml.safe_load(bm_yaml.read_text(encoding="utf-8"))
+            ref_doc = env_dir / "benchmark" / bm["reference_data"]
+            if not ref_doc.is_file():
+                raise ValueError(f"Missing benchmark reference_data file: {ref_doc}")
+            for md_doc in (
+                env_dir / "benchmark/definitions" / tid / "README.md",
+                env_dir / "config/tasks" / tid / "README.md",
+            ):
+                if md_doc.is_file():
+                    for lnk in re.findall(r"\[[^\]]+\]\(([^)#\s]+(?:/[^)#\s]+|\.(?:md|json|yaml|yml|csv|py)))(?:#[^)]+)?\)", md_doc.read_text(encoding="utf-8")):
+                        if lnk.startswith(("http://", "https://")):
+                            continue
+                        tgt = (md_doc.parent / lnk).resolve()
+                        if not tgt.is_relative_to(repo_root) or not tgt.exists():
+                            raise ValueError(f"Broken link in {md_doc}: {lnk}")
+                        total_links += 1
             total_tasks += 1
             total_benchmarks += 1
+
+        # Check index READMEs for broken links
+        for idx_doc in (env_dir / "tasks/README.md", env_dir / "config/tasks/README.md"):
+            if idx_doc.is_file():
+                for lnk in re.findall(r"\[[^\]]+\]\(([^)#\s]+(?:/[^)#\s]+|\.(?:md|json|yaml|yml|csv|py)))(?:#[^)]+)?\)", idx_doc.read_text(encoding="utf-8")):
+                    if lnk.startswith(("http://", "https://")):
+                        continue
+                    tgt = (idx_doc.parent / lnk).resolve()
+                    if not tgt.is_relative_to(repo_root) or not tgt.exists():
+                        raise ValueError(f"Broken link in {idx_doc}: {lnk}")
+                    total_links += 1
 
         # 2. Validate Wave-1 registry, evaluation index, runs, results, and 6-component artifacts
         reg_name = "wave1_registry.json" if env_id == "enzyme-variant-optimization" else "registry.json"
@@ -185,7 +211,10 @@ def validate_wave1_records(repo_root: Path) -> dict:
 
             total_runs += 1
 
-    # 3. Portable Windows path check across all 5 enzyme environments and scripts/enzyme_eval/
+    # 3. Portable Windows path check + zero hardcoded /home/ or /Users/ paths in scripts/enzyme_eval/*.py
+    for pyf in (repo_root / "scripts/enzyme_eval").glob("*.py"):
+        if pyf.name != "validate_wave1_records.py" and LOCAL_PATH_RE.search(pyf.read_text(encoding="utf-8")):
+            raise ValueError(f"Hardcoded local filesystem path in {pyf}")
     for root in [repo_root / "environments" / e for e in ENVS] + [repo_root / "scripts/enzyme_eval"]:
         for path in root.rglob("*"):
             rel_parts = path.relative_to(repo_root).parts

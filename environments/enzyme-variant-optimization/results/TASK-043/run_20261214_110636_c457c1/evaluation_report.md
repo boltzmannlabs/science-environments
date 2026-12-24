@@ -7,7 +7,7 @@
 - **Configuration:** `agent-alone` · model `inkling` (`boltzmann_models`) · `goal_mode=False`
 - **Evaluator:** Automated deterministic Tier-1 verifier (`scripts/enzyme_eval/auto_evaluate_run.py`), reviewed by Rajesh Chowdary (`Rajesh-Nimmalapudi`)
 - **Rubric version:** `four-stage-enzyme-auto-v1.0`
-- **Evaluation status:** `completed` · **Verifier reward:** `0.0` · **Verifier success:** `False`
+- **Evaluation status:** `blocked` · **Verifier reward:** `0.0` · **Verifier success:** `False`
 
 ## Four-stage scores
 
@@ -15,8 +15,8 @@
 |---|---:|---:|
 | `hypothesis_generation` | `1` | `7.0` |
 | `workflow_planning` | `0` | `4.0` |
-| `workflow_execution` | `0` | `0.0` |
-| `outcome` | `0` | `0.0` |
+| `workflow_execution` | `None` | `None` |
+| `outcome` | `None` | `None` |
 | **Overall mean** | — | **2.8** |
 
 ## Verifier notes / reason codes

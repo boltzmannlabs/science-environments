@@ -6,4 +6,4 @@
   - `verifier_type`: `deterministic_python`
 
 ## Reference Data
-- Held-out paper baselines and metrics: [references.md](../../reference_data/task_033_capipy_surface_charge_immobilization_patch/references.md)
+- Held-out paper baselines and metrics: [references.md](../../reference_data/TASK-033/references.md)

@@ -1,8 +1,8 @@
 # TASK-008 — Atom-Level Theozyme Scaffolding on the AME Benchmark
 
-**Environment:** Denovo-Enzyme-Design  
-**Task:** TASK-008-denovo-ame-motif-scaffolding (Complexity Tier S)  
-**Status:** PARTIAL — motif-preserving scaffold generation executed; no qualified enzyme is claimed.  
+**Environment:** Denovo-Enzyme-Design
+**Task:** TASK-008-denovo-ame-motif-scaffolding (Complexity Tier S)
+**Status:** PARTIAL — motif-preserving scaffold generation executed; no qualified enzyme is claimed.
 **Date:** 2026-12-22
 
 ## 1. Project scope (frozen before any outcome)

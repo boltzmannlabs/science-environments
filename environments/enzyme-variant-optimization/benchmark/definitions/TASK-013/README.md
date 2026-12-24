@@ -6,4 +6,4 @@
   - `verifier_type`: `hybrid_python_plus_judge`
 
 ## Reference Data
-- Held-out paper baselines and metrics: [references.md](../../reference_data/task_013_enzyarena_zero_shot_vs_supervised_consensu/references.md)
+- Held-out paper baselines and metrics: [references.md](../../reference_data/TASK-013/references.md)
