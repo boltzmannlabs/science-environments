@@ -47,7 +47,7 @@ class TestTaskManifests(unittest.TestCase):
                 self.assertIn("target_metrics", spec)
                 self.assertIn("ground_truth_schema", spec)
 
-                task_dir = REPO_ROOT / "environments" / env_id / "tasks" / mp.stem
+                task_dir = REPO_ROOT / "environments" / env_id / "tasks" / spec["task_dir"]
                 im_path = task_dir / "inputs/input_manifest.json"
                 self.assertTrue(im_path.is_file(), f"Missing input_manifest.json for {mp.stem}")
                 im_bytes = im_path.read_bytes()
@@ -185,7 +185,7 @@ class TestEndToEndAutoEvaluate(unittest.TestCase):
             rec = stage_single_run(
                 repo_root=REPO_ROOT,
                 env_id="enzyme-directed-evolution",
-                task_dir_name="EDE-01-tem-1-beta-lactamase-zero-shot-fitness-ran",
+                task_dir_name="TASK-001-tem1-zero-shot-fitness-ranking",
                 workspace_root=Path(tmp),
                 profile="enzyme-wave1-alone",
                 approach="agent-alone",

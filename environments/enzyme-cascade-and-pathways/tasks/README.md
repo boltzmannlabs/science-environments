@@ -1,18 +1,18 @@
-# Tasks: `enzyme-cascade-and-pathways`
+# Tasks — `enzyme-cascade-and-pathways`
 
-| Task ID | Task Spec | Size | Verifier | Title |
-|---|---|---:|---|---|
-| `cascade_molnupiravir_rk_kinase_ode` | [cascade_molnupiravir_rk_kinase_ode](cascade_molnupiravir_rk_kinase_ode/task.md) | `S` | `deterministic_python` | Molnupiravir Ribosyl-1-Kinase & Phosphate-Recycling ODE Cascade |
-| `cascade_atp_ppk_mvk_bo` | [cascade_atp_ppk_mvk_bo](cascade_atp_ppk_mvk_bo/task.md) | `S` | `deterministic_python` | Bayesian Optimization of a PPK-Driven ATP-Regenerating Enzyme Cascade |
-| `cascade_kred_gdh_microreactor_ode` | [cascade_kred_gdh_microreactor_ode](cascade_kred_gdh_microreactor_ode/task.md) | `S` | `deterministic_python` | Continuous-Flow Immobilized KRED–GDH NADPH-Regeneration Cascade |
-| `cascade_cellobiose_phosphorylase_moo` | [cascade_cellobiose_phosphorylase_moo](cascade_cellobiose_phosphorylase_moo/task.md) | `M` | `deterministic_python` | Multiobjective Optimization of Coupled ScP–CbP Phosphorylase Cascade |
-| `cascade_transaminase_ldh_fdh_amination` | [cascade_transaminase_ldh_fdh_amination](cascade_transaminase_ldh_fdh_amination/task.md) | `M` | `deterministic_python` | $\omega$-Transaminase + LDH/FDH Pyruvate-Removal & NADH-Recycling Cascade |
-| `cascade_islatravir_9enzyme_retrosynthesis_ode` | [cascade_islatravir_9enzyme_retrosynthesis_ode](cascade_islatravir_9enzyme_retrosynthesis_ode/task.md) | `L` | `hybrid_python_plus_judge` | Nine-Enzyme One-Pot Islatravir Cascade Optimization & Control |
-| `thermo_equilibrator3_mdf_central_carbon` | [thermo_equilibrator3_mdf_central_carbon](thermo_equilibrator3_mdf_central_carbon/task.md) | `S` | `deterministic_python` | an appropriate computational tool Central Carbon MDF & $\mathrm{Mg}^{2+}$ Uncertainty Analysis |
-| `thermo_ipdo_synthetic_pathway_mdf` | [thermo_ipdo_synthetic_pathway_mdf](thermo_ipdo_synthetic_pathway_mdf/task.md) | `S` | `deterministic_python` | Thermodynamic MDF Ranking of Synthetic Isopentyldiol (IPDO) Routes |
-| `thermo_eg_assimilation_mdf_ecm` | [thermo_eg_assimilation_mdf_ecm](thermo_eg_assimilation_mdf_ecm/task.md) | `M` | `deterministic_python` | Multicriteria MDF & Enzyme Cost Minimization (ECM) for Ethylene Glycol Upcycling |
-| `thermo_cetch_co2_fixation_optmdf` | [thermo_cetch_co2_fixation_optmdf](thermo_cetch_co2_fixation_optmdf/task.md) | `M` | `hybrid_python_plus_judge` | an appropriate computational tool & Regeneration Coupling for the Synthetic CETCH $\text{CO}_2$-Fixation Cycle |
-| `ecgem_enkie_catpred_kcat_imputation` | [ecgem_enkie_catpred_kcat_imputation](ecgem_enkie_catpred_kcat_imputation/task.md) | `S` | `deterministic_python` | Uncertainty-Aware $k_{cat}$/$K_m$/$K_i$ Parameterization for ecGEMs |
-| `ecgem_gecko3_yeast8_heme_flux` | [ecgem_gecko3_yeast8_heme_flux](ecgem_gecko3_yeast8_heme_flux/task.md) | `M` | `deterministic_python` | an appropriate computational tool `ecYeast8` Proteome-Constrained Heterologous Heme Flux Maximization |
-| `ecgem_geckopy3_ecoli_thermo_proteomics` | [ecgem_geckopy3_ecoli_thermo_proteomics](ecgem_geckopy3_ecoli_thermo_proteomics/task.md) | `M` | `deterministic_python` | Simultaneous Enzyme & Thermodynamic Constraints (`an appropriate computational tool` + `an appropriate computational tool`) on `eciML1515` |
-| `ecgem_pputida_co_utilization_pyruvate` | [ecgem_pputida_co_utilization_pyruvate](ecgem_pputida_co_utilization_pyruvate/task.md) | `M` | `hybrid_python_plus_judge` | *Pseudomonas putida* ecGEM Glucose/Cellobiose Co-Utilization & Pyruvate Overproduction |
+| Task ID | Task Directory | Title | Status |
+|---|---|---|---|
+| `TASK-001` | [`TASK-001-ppk-mvk-atp-regeneration-cascade`](TASK-001-ppk-mvk-atp-regeneration-cascade/task.md) | Bayesian Optimization of a PPK-Driven ATP-Regenerating Cascade | `active` |
+| `TASK-002` | [`TASK-002-cellobiose-phosphorylase-cascade-moo`](TASK-002-cellobiose-phosphorylase-cascade-moo/task.md) | Multi-Objective Optimization of a Disaccharide Phosphorylase Cascade | `planned` |
+| `TASK-003` | [`TASK-003-islatravir-nine-enzyme-cascade-ode`](TASK-003-islatravir-nine-enzyme-cascade-ode/task.md) | Nine-Enzyme Islatravir Biocatalytic Cascade ODE Modeling | `planned` |
+| `TASK-004` | [`TASK-004-kred-gdh-microreactor-ode`](TASK-004-kred-gdh-microreactor-ode/task.md) | Continuous-Flow Immobilized KRED-GDH NADPH-Regeneration Cascade | `active` |
+| `TASK-005` | [`TASK-005-molnupiravir-kinase-cascade-ode`](TASK-005-molnupiravir-kinase-cascade-ode/task.md) | Three-Enzyme Molnupiravir Ribosylation Cascade ODE Modeling | `planned` |
+| `TASK-006` | [`TASK-006-transaminase-cofactor-recycling-amination`](TASK-006-transaminase-cofactor-recycling-amination/task.md) | Transaminase-LDH-FDH Bioamination Cascade Optimization | `planned` |
+| `TASK-007` | [`TASK-007-ecgem-kcat-uncertainty-imputation`](TASK-007-ecgem-kcat-uncertainty-imputation/task.md) | Uncertainty-Aware Kinetic Parameter Imputation for ecGEMs | `planned` |
+| `TASK-008` | [`TASK-008-yeast-heme-proteome-flux-maximization`](TASK-008-yeast-heme-proteome-flux-maximization/task.md) | Proteome-Constrained Yeast Heterologous Heme Flux Maximization | `active` |
+| `TASK-009` | [`TASK-009-ecoli-proteomics-thermo-ecgem`](TASK-009-ecoli-proteomics-thermo-ecgem/task.md) | E. coli Quantitative Proteomics and Thermodynamic-Constrained ecGEM | `planned` |
+| `TASK-010` | [`TASK-010-pputida-co-utilization-pyruvate-ecgem`](TASK-010-pputida-co-utilization-pyruvate-ecgem/task.md) | P. putida Glucose-Cellobiose Co-Utilization Pyruvate Flux Optimization | `planned` |
+| `TASK-011` | [`TASK-011-cetch-co2-fixation-optmdf`](TASK-011-cetch-co2-fixation-optmdf/task.md) | Synthetic CETCH CO2-Fixation Cycle Thermodynamic OptMDF Analysis | `planned` |
+| `TASK-012` | [`TASK-012-ethylene-glycol-assimilation-mdf-ecm`](TASK-012-ethylene-glycol-assimilation-mdf-ecm/task.md) | Ethylene Glycol Assimilation Pathway MDF and Enzyme Cost Analysis | `planned` |
+| `TASK-013` | [`TASK-013-central-carbon-mdf-mg-uncertainty`](TASK-013-central-carbon-mdf-mg-uncertainty/task.md) | Central Carbon Pathway MDF and Mg2+ Uncertainty Analysis | `active` |
+| `TASK-014` | [`TASK-014-synthetic-isopentenol-pathway-mdf`](TASK-014-synthetic-isopentenol-pathway-mdf/task.md) | Synthetic Isopentenol Biosynthetic Pathways Thermodynamic MDF Comparison | `planned` |

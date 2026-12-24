@@ -1,22 +1,22 @@
-# Tasks: `enzyme-directed-evolution`
+# Tasks — `enzyme-directed-evolution`
 
-| Task ID | Task Spec | Size | Verifier | Title |
-|---|---|---:|---|---|
-| `EDE-01` | [EDE-01-tem-1-beta-lactamase-zero-shot-fitness-ran](EDE-01-tem-1-beta-lactamase-zero-shot-fitness-ran/task.md) | `S` | `deterministic_python` | TEM-1 $\beta$-Lactamase Zero-Shot Fitness Ranking |
-| `EDE-02` | [EDE-02-aliphatic-amidase-multi-substrate-zero-sho](EDE-02-aliphatic-amidase-multi-substrate-zero-sho/task.md) | `S` | `deterministic_python` | Aliphatic Amidase Multi-Substrate Zero-Shot Ranking |
-| `EDE-03` | [EDE-03-dhfr-zero-shot-top-k-hit-enrichment](EDE-03-dhfr-zero-shot-top-k-hit-enrichment/task.md) | `S` | `deterministic_python` | DHFR Zero-Shot Top-K Hit Enrichment |
-| `EDE-04` | [EDE-04-low-n-tem-1-beta-lactamase-fitness-regress](EDE-04-low-n-tem-1-beta-lactamase-fitness-regress/task.md) | `S` | `deterministic_python` | Low-$N$ TEM-1 $\beta$-Lactamase Fitness Regression |
-| `EDE-05` | [EDE-05-evolutionary-context-epistatic-regression](EDE-05-evolutionary-context-epistatic-regression/task.md) | `M` | `deterministic_python` | Evolutionary Context Epistatic Regression on TEM-1 Multi-Mutants |
-| `EDE-06` | [EDE-06-few-shot-auxiliary-aware-regression-on-yea](EDE-06-few-shot-auxiliary-aware-regression-on-yea/task.md) | `S` | `deterministic_python` | Few-Shot Auxiliary-Aware Regression on Yeast IGPS |
-| `EDE-07` | [EDE-07-few-shot-kinetic-k-text-cat-k-m-regression](EDE-07-few-shot-kinetic-k-text-cat-k-m-regression/task.md) | `S` | `deterministic_python` | Few-Shot Kinetic ($k_{\text{cat}}/K_m$) Regression on PafA Phosphatase |
-| `EDE-08` | [EDE-08-alpha-amylase-stain-removal-extrapolation](EDE-08-alpha-amylase-stain-removal-extrapolation/task.md) | `M` | `deterministic_python` | Alpha-Amylase Stain-Removal Extrapolation (FLIP2 Splits) |
-| `EDE-09` | [EDE-09-imine-reductase-srired-microfluidic-librar](EDE-09-imine-reductase-srired-microfluidic-librar/task.md) | `S` | `deterministic_python` | Imine Reductase (SrIRED) Microfluidic Library Extrapolation |
-| `EDE-10` | [EDE-10-kanamycin-kinase-substrate-dependent-cross](EDE-10-kanamycin-kinase-substrate-dependent-cross/task.md) | `S` | `deterministic_python` | Kanamycin Kinase Substrate-Dependent Cross-Condition Generalization |
-| `EDE-11` | [EDE-11-m-haeiii-prolonged-drift-multi-mutant-extr](EDE-11-m-haeiii-prolonged-drift-multi-mutant-extr/task.md) | `S` | `deterministic_python` | M.HaeIII Prolonged-Drift Multi-Mutant Extrapolation |
-| `EDE-12` | [EDE-12-active-learning-directed-evolution-on-comb](EDE-12-active-learning-directed-evolution-on-comb/task.md) | `M` | `deterministic_python` | Active-Learning Directed Evolution on Combinatorial TrpB |
-| `EDE-13` | [EDE-13-active-learning-exploration-of-epistatic-p](EDE-13-active-learning-exploration-of-epistatic-p/task.md) | `M` | `deterministic_python` | Active-Learning Exploration of Epistatic PhoQ Interface |
-| `EDE-14` | [EDE-14-autonomous-multi-round-thermostability-opt](EDE-14-autonomous-multi-round-thermostability-opt/task.md) | `M` | `deterministic_python` | Autonomous Multi-Round Thermostability Optimization on Bgl3 |
-| `EDE-15` | [EDE-15-multi-objective-pareto-evolution-of-pten-a](EDE-15-multi-objective-pareto-evolution-of-pten-a/task.md) | `M` | `deterministic_python` | Multi-Objective Pareto Evolution of PTEN Activity & Abundance |
-| `EDE-16` | [EDE-16-multi-objective-activity-thermostability-r](EDE-16-multi-objective-activity-thermostability-r/task.md) | `M` | `hybrid_python_plus_judge` | Multi-Objective Activity–Thermostability Ranking in PETase |
-| `EDE-17` | [EDE-17-uncertainty-calibrated-selection-on-levogl](EDE-17-uncertainty-calibrated-selection-on-levogl/task.md) | `S` | `deterministic_python` | Uncertainty-Calibrated Selection on Levoglucosan Kinase |
-| `EDE-18` | [EDE-18-cross-enzyme-uncertainty-calibration-enzym](EDE-18-cross-enzyme-uncertainty-calibration-enzym/task.md) | `M` | `hybrid_python_plus_judge` | Cross-Enzyme Uncertainty Calibration & EnzymeML Standardization |
+| Task ID | Task Directory | Title | Status |
+|---|---|---|---|
+| `TASK-001` | [`TASK-001-tem1-zero-shot-fitness-ranking`](TASK-001-tem1-zero-shot-fitness-ranking/task.md) | TEM-1 Beta-Lactamase Zero-Shot Fitness Ranking | `active` |
+| `TASK-002` | [`TASK-002-aliphatic-amidase-zero-shot-ranking`](TASK-002-aliphatic-amidase-zero-shot-ranking/task.md) | Aliphatic Amidase Multi-Substrate Zero-Shot Ranking | `planned` |
+| `TASK-003` | [`TASK-003-dhfr-zero-shot-hit-enrichment`](TASK-003-dhfr-zero-shot-hit-enrichment/task.md) | DHFR Zero-Shot Top-K Hit Enrichment | `planned` |
+| `TASK-004` | [`TASK-004-tem1-low-n-fitness-regression`](TASK-004-tem1-low-n-fitness-regression/task.md) | Low-N TEM-1 Beta-Lactamase Fitness Regression | `active` |
+| `TASK-005` | [`TASK-005-tem1-epistatic-multimutant-regression`](TASK-005-tem1-epistatic-multimutant-regression/task.md) | Evolutionary-Context Epistatic Multi-Mutant Regression | `planned` |
+| `TASK-006` | [`TASK-006-his7-few-shot-auxiliary-regression`](TASK-006-his7-few-shot-auxiliary-regression/task.md) | Few-Shot Auxiliary-Aware Regression on Yeast HIS7 | `planned` |
+| `TASK-007` | [`TASK-007-pafa-few-shot-kinetic-regression`](TASK-007-pafa-few-shot-kinetic-regression/task.md) | Few-Shot Kinetic kcat and Km Regression on PafA | `planned` |
+| `TASK-008` | [`TASK-008-alpha-amylase-stain-removal-extrapolation`](TASK-008-alpha-amylase-stain-removal-extrapolation/task.md) | Alpha-Amylase Stain-Removal Activity Extrapolation | `active` |
+| `TASK-009` | [`TASK-009-srired-microfluidic-library-extrapolation`](TASK-009-srired-microfluidic-library-extrapolation/task.md) | Imine Reductase Microfluidic Library Extrapolation | `active` |
+| `TASK-010` | [`TASK-010-kanamycin-kinase-cross-substrate-ranking`](TASK-010-kanamycin-kinase-cross-substrate-ranking/task.md) | Kanamycin Kinase Substrate-Dependent Cross-Assay Ranking | `planned` |
+| `TASK-011` | [`TASK-011-mhaeiii-prolonged-drift-extrapolation`](TASK-011-mhaeiii-prolonged-drift-extrapolation/task.md) | M.HaeIII Prolonged-Drift Multi-Mutant Extrapolation | `planned` |
+| `TASK-012` | [`TASK-012-trpb-combinatorial-active-learning`](TASK-012-trpb-combinatorial-active-learning/task.md) | Active-Learning Directed Evolution on Combinatorial TrpB | `planned` |
+| `TASK-013` | [`TASK-013-phoq-epistatic-active-learning`](TASK-013-phoq-epistatic-active-learning/task.md) | Active-Learning Exploration of Epistatic PhoQ Interface | `active` |
+| `TASK-014` | [`TASK-014-bgl3-multi-round-thermostability-evolution`](TASK-014-bgl3-multi-round-thermostability-evolution/task.md) | Multi-Round Thermostability Optimization on Bgl3 | `planned` |
+| `TASK-015` | [`TASK-015-pten-pareto-activity-abundance-evolution`](TASK-015-pten-pareto-activity-abundance-evolution/task.md) | Multi-Objective Pareto Evolution of PTEN Activity and Abundance | `planned` |
+| `TASK-016` | [`TASK-016-petase-activity-thermostability-ranking`](TASK-016-petase-activity-thermostability-ranking/task.md) | Multi-Objective Activity and Thermostability Ranking in PETase | `active` |
+| `TASK-017` | [`TASK-017-lgk-uncertainty-calibrated-selection`](TASK-017-lgk-uncertainty-calibrated-selection/task.md) | Uncertainty-Calibrated Variant Selection on Levoglucosan Kinase | `planned` |
+| `TASK-018` | [`TASK-018-cross-enzyme-uncertainty-calibration`](TASK-018-cross-enzyme-uncertainty-calibration/task.md) | Cross-Enzyme Uncertainty Calibration and EnzymeML Standardization | `active` |

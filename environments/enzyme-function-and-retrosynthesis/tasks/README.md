@@ -1,22 +1,22 @@
-# Tasks: `enzyme-function-and-retrosynthesis`
+# Tasks — `enzyme-function-and-retrosynthesis`
 
-| Task ID | Task Spec | Size | Verifier | Title |
-|---|---|---:|---|---|
-| `efr_clean_price149_ec_annotation` | [efr_clean_price149_ec_annotation](efr_clean_price149_ec_annotation/task.md) | `S` | `deterministic_python` | an appropriate computational tool EC Annotation on the `Price-149` Misannotated Benchmark |
-| `efr_clean_new392_temporal_ec` | [efr_clean_new392_temporal_ec](efr_clean_new392_temporal_ec/task.md) | `S` | `deterministic_python` | Temporal Holdout EC Prediction on `NEW-392` |
-| `efr_clean_promiscuous_halogenase_oxidoreductase` | [efr_clean_promiscuous_halogenase_oxidoreductase](efr_clean_promiscuous_halogenase_oxidoreductase/task.md) | `S` | `deterministic_python` | Promiscuous Enzyme & Halogenase/Oxidoreductase Discovery |
-| `efr_care_ood_identity_classification` | [efr_care_ood_identity_classification](efr_care_ood_identity_classification/task.md) | `S` | `deterministic_python` | CARE OOD Sequence-Identity Enzyme Classification |
-| `efr_care_creep_reaction_to_ec` | [efr_care_creep_reaction_to_ec](efr_care_creep_reaction_to_ec/task.md) | `M` | `hybrid_python_plus_judge` | CARE Task 2 Reaction-to-EC Retrieval (CREEP / CLIPZyme) |
-| `efr_deepec_proteinfer_ec_bench` | [efr_deepec_proteinfer_ec_bench](efr_deepec_proteinfer_ec_bench/task.md) | `S` | `deterministic_python` | Standardized EC-Bench Comparison (an appropriate computational tool & an appropriate computational tool) |
-| `efr_easifa_mcsa_active_site_localization` | [efr_easifa_mcsa_active_site_localization](efr_easifa_mcsa_active_site_localization/task.md) | `M` | `hybrid_python_plus_judge` | an appropriate computational tool M-CSA & SwissProt Catalytic Residue Localization |
-| `efr_graphec_active_site_and_ec` | [efr_graphec_active_site_and_ec](efr_graphec_active_site_and_ec/task.md) | `S` | `deterministic_python` | an appropriate computational tool Geometric Graph Learning for Active Sites & EC Numbers |
-| `efr_foldseek_remote_homolog_mining` | [efr_foldseek_remote_homolog_mining](efr_foldseek_remote_homolog_mining/task.md) | `M` | `hybrid_python_plus_judge` | an appropriate computational tool Twilight-Zone Remote-Homolog Enzyme Mining |
-| `efr_ecreact_forward_ec_prediction` | [efr_ecreact_forward_ec_prediction](efr_ecreact_forward_ec_prediction/task.md) | `S` | `deterministic_python` | ECREACT EC-Conditioned Forward Reaction Prediction |
-| `efr_ecreact_single_step_retro_roundtrip` | [efr_ecreact_single_step_retro_roundtrip](efr_ecreact_single_step_retro_roundtrip/task.md) | `S` | `deterministic_python` | ECREACT Single-Step Retrosynthesis & Round-Trip Consistency |
-| `efr_enzymemap_balanced_atom_mapping` | [efr_enzymemap_balanced_atom_mapping](efr_enzymemap_balanced_atom_mapping/task.md) | `S` | `deterministic_python` | EnzymeMap Balanced & Atom-Mapped Reaction Curation |
-| `efr_enzymemap_regioselectivity_prediction` | [efr_enzymemap_regioselectivity_prediction](efr_enzymemap_regioselectivity_prediction/task.md) | `S` | `deterministic_python` | EnzymeMap Regioselective Reaction Outcome Prediction |
-| `efr_reactzyme_time_and_enzyme_ood` | [efr_reactzyme_time_and_enzyme_ood](efr_reactzyme_time_and_enzyme_ood/task.md) | `S` | `deterministic_python` | ReactZyme Time-Split & Enzyme-Similarity OOD Retrieval |
-| `efr_reactzyme_unseen_reaction_ood` | [efr_reactzyme_unseen_reaction_ood](efr_reactzyme_unseen_reaction_ood/task.md) | `M` | `hybrid_python_plus_judge` | ReactZyme Unseen-Reaction OOD Enzyme–Reaction Pairing |
-| `efr_bionavinp_multistep_np_retrosynthesis` | [efr_bionavinp_multistep_np_retrosynthesis](efr_bionavinp_multistep_np_retrosynthesis/task.md) | `M` | `hybrid_python_plus_judge` | an appropriate computational tool Multi-Step Natural Product Biosynthetic Planning |
-| `efr_retrobiocat_cascade_planning` | [efr_retrobiocat_cascade_planning](efr_retrobiocat_cascade_planning/task.md) | `M` | `hybrid_python_plus_judge` | an appropriate computational tool Multi-Enzyme Cascade Planning (KRED / TA / IRED / ERED) |
-| `efr_enzrank_nonnative_substrate_ranking` | [efr_enzrank_nonnative_substrate_ranking](efr_enzrank_nonnative_substrate_ranking/task.md) | `S` | `deterministic_python` | an appropriate computational tool Ranking of Known Enzymes for Non-Native Substrates |
+| Task ID | Task Directory | Title | Status |
+|---|---|---|---|
+| `TASK-001` | [`TASK-001-multistep-natural-product-retrosynthesis`](TASK-001-multistep-natural-product-retrosynthesis/task.md) | Multi-Step Natural Product Biosynthetic Retrosynthesis | `planned` |
+| `TASK-002` | [`TASK-002-reaction-to-ec-classification-retrieval`](TASK-002-reaction-to-ec-classification-retrieval/task.md) | Reaction-to-EC Classification and Retrieval | `planned` |
+| `TASK-003` | [`TASK-003-ood-sequence-identity-ec-classification`](TASK-003-ood-sequence-identity-ec-classification/task.md) | Out-of-Distribution Sequence-Identity EC Classification | `planned` |
+| `TASK-004` | [`TASK-004-temporal-split-ec-annotation`](TASK-004-temporal-split-ec-annotation/task.md) | Temporal-Split Swiss-Prot EC Annotation | `planned` |
+| `TASK-005` | [`TASK-005-hard-bacterial-enzyme-ec-annotation`](TASK-005-hard-bacterial-enzyme-ec-annotation/task.md) | Experimentally Validated Bacterial Enzyme EC Annotation | `planned` |
+| `TASK-006` | [`TASK-006-promiscuous-halogenase-oxidoreductase-ec`](TASK-006-promiscuous-halogenase-oxidoreductase-ec/task.md) | Promiscuous Halogenase and Oxidoreductase Multi-EC Annotation | `planned` |
+| `TASK-007` | [`TASK-007-standardized-ec-benchmark-comparison`](TASK-007-standardized-ec-benchmark-comparison/task.md) | Standardized Protein-to-EC Benchmark Comparison | `active` |
+| `TASK-008` | [`TASK-008-mcsa-catalytic-residue-localization`](TASK-008-mcsa-catalytic-residue-localization/task.md) | M-CSA and Swiss-Prot Catalytic Residue Localization | `active` |
+| `TASK-009` | [`TASK-009-ec-conditioned-forward-reaction-prediction`](TASK-009-ec-conditioned-forward-reaction-prediction/task.md) | EC-Conditioned Forward Enzymatic Reaction Prediction | `planned` |
+| `TASK-010` | [`TASK-010-single-step-retrosynthesis-roundtrip`](TASK-010-single-step-retrosynthesis-roundtrip/task.md) | Single-Step Biocatalytic Retrosynthesis and Round-Trip Verification | `planned` |
+| `TASK-011` | [`TASK-011-nonnative-substrate-enzyme-ranking`](TASK-011-nonnative-substrate-enzyme-ranking/task.md) | Ranking Known Enzymes for Non-Native Substrates | `active` |
+| `TASK-012` | [`TASK-012-balanced-enzymatic-atom-mapping`](TASK-012-balanced-enzymatic-atom-mapping/task.md) | Balanced Enzymatic Reaction Atom-to-Atom Mapping | `planned` |
+| `TASK-013` | [`TASK-013-enzymatic-regioselectivity-prediction`](TASK-013-enzymatic-regioselectivity-prediction/task.md) | Enzymatic Site-of-Metabolism and Regioselectivity Prediction | `planned` |
+| `TASK-014` | [`TASK-014-twilight-zone-remote-homolog-mining`](TASK-014-twilight-zone-remote-homolog-mining/task.md) | Twilight-Zone Remote-Homolog Enzyme Mining | `active` |
+| `TASK-015` | [`TASK-015-structure-aware-active-site-ec-prediction`](TASK-015-structure-aware-active-site-ec-prediction/task.md) | Structure-Aware Joint Active-Site and EC Prediction | `planned` |
+| `TASK-016` | [`TASK-016-temporal-enzyme-ood-reaction-retrieval`](TASK-016-temporal-enzyme-ood-reaction-retrieval/task.md) | Temporal and Enzyme-OOD Enzyme-Reaction Retrieval | `planned` |
+| `TASK-017` | [`TASK-017-unseen-reaction-ood-enzyme-retrieval`](TASK-017-unseen-reaction-ood-enzyme-retrieval/task.md) | Unseen-Reaction OOD Enzyme Retrieval | `planned` |
+| `TASK-018` | [`TASK-018-multienzyme-biocatalytic-cascade-planning`](TASK-018-multienzyme-biocatalytic-cascade-planning/task.md) | Multi-Enzyme Biocatalytic Cascade Retrosynthesis Planning | `planned` |
