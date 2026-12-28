@@ -1,0 +1,80 @@
+{
+  "task_id": "TASK-008",
+  "run_id": "RUN-001",
+  "environment": "small-molecule-hit-identification",
+  "config_id": "CFG-TASK-008",
+  "config_version": 1,
+  "reconstructed_task_config_sha256": "234618562de06339d299df64b837683f8f8a026d2eeac719ae39afdb639ec6d5",
+  "task_path": "../../../tasks/TASK-008-pan-sik-multi-objective-lead-optimization/task.md",
+  "config_path": "../../../config/tasks/TASK-008.json",
+  "input_manifest": "input/manifest.json",
+  "result_path": "../../../results/TASK-008/RUN-001",
+  "result_provenance": "../../../results/TASK-008/RUN-001/provenance.json",
+  "evaluation_path": "../../../results/TASK-008/RUN-001/evaluation.json",
+  "started_at": "2026-12-21T09:43:00Z",
+  "completed_at": "2026-12-21T12:27:00Z",
+  "status": "completed",
+  "status_basis": "Agent Scientist completed all 4 stages via 10 Boltzmann platform jobs + local RDKit; outcome rejected on audit (0/20 beat MRT67307 selectivity margin, 3 MCTS free-radical [CH] SMILES in Top-10, propinf Bioavailability=1.0 constant bias).",
+  "source_tools": [
+    {
+      "tool": "Lead_Optimization_Mcts",
+      "provider": "Boltzmann",
+      "execution_route": "boltzmann_platform",
+      "job_ids": [
+        "6b28f95530fb54a41b50895a",
+        "6b28feddfaa59badf9a9b871"
+      ]
+    },
+    {
+      "tool": "global_ic50",
+      "provider": "Boltzmann",
+      "execution_route": "boltzmann_platform",
+      "job_ids": [
+        "6b28f4f05c4dde010aadbc1b",
+        "6b28f907cea5714961a21326",
+        "6b2901f5cea5714961a217f6"
+      ],
+      "notes": "6b28f4f05c4dde010aadbc1b discarded (truncated SIK3 sequence)"
+    },
+    {
+      "tool": "Vina_basic_docking",
+      "provider": "Boltzmann",
+      "execution_route": "boltzmann_platform",
+      "job_ids": [
+        "6b28fc10cea5714961a21512",
+        "6b290c36866179278596d473"
+      ]
+    },
+    {
+      "tool": "Property_Prediction",
+      "provider": "Boltzmann",
+      "execution_route": "boltzmann_platform",
+      "job_ids": [
+        "6b28fb745c4dde010aadbd05",
+        "6b28fae1316258ab12f53fa7",
+        "6b290e8430fb54a41b508fdf"
+      ]
+    },
+    {
+      "tool": "RDKit",
+      "provider": "local",
+      "execution_route": "local_heuristic_analysis",
+      "role": "Morgan Tanimoto novelty, QED/SA descriptors, composite ranking"
+    }
+  ],
+  "execution_routing": {
+    "primary_route": "boltzmann_platform_with_local_rdkit",
+    "boltzmann_tools_used": [
+      "Lead_Optimization_Mcts (6b28f95530fb54a41b50895a, 6b28feddfaa59badf9a9b871)",
+      "global_ic50 (6b28f907cea5714961a21326, 6b2901f5cea5714961a217f6; 6b28f4f05c4dde010aadbc1b discarded)",
+      "Vina_basic_docking (6b28fc10cea5714961a21512, 6b290c36866179278596d473)",
+      "Property_Prediction (6b28fb745c4dde010aadbd05, 6b28fae1316258ab12f53fa7, 6b290e8430fb54a41b508fdf)"
+    ],
+    "local_analysis_tools_used": [
+      "RDKit local Morgan Tanimoto, QED/SA, composite ranking"
+    ],
+    "offline_referee_tools_used": [
+      "RDKit radical/valence audit (flagged [CH] radicals in C08, C01, CAND04)"
+    ]
+  }
+}
