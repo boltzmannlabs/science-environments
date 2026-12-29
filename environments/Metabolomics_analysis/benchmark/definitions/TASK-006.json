@@ -1,0 +1,71 @@
+{
+  "config_id": "CFG-TASK-006",
+  "config_version": 1,
+  "task_id": "TASK-006",
+  "title": "Microbiota dependence of the probiotic effect",
+  "legacy_task_id": "metab_05",
+  "dataset": {
+    "repository": "MetaboLights",
+    "accession": "MTBLS15531",
+    "reference": "https://www.ebi.ac.uk/metabolights/MTBLS15531"
+  },
+  "comparison": {
+    "comparison_A": {
+      "treatment": "RB",
+      "control": "R",
+      "context": "intact microbiota"
+    },
+    "comparison_B": {
+      "treatment": "ABX-RB",
+      "control": "ABX-R",
+      "context": "microbiota depleted"
+    },
+    "n_per_group": 4,
+    "excluded": [
+      "NC",
+      "QC"
+    ],
+    "note": "Both comparisons must use the same method."
+  },
+  "input_supplied": "tasks/TASK-006-microbiota_dependence/data/",
+  "required_outputs": [
+    "results/comparison_A.csv",
+    "results/comparison_B.csv",
+    "results/classification.csv",
+    "results/report.md"
+  ],
+  "scored_output": "results/classification.csv",
+  "reference_key": [
+    "metab_05_keyA.csv",
+    "metab_05_keyB.csv"
+  ],
+  "categories": {
+    "microbiota_dependent": "significant in A only",
+    "antibiotic_only": "significant in B only",
+    "shared": "significant in both, same direction",
+    "discordant": "significant in both, opposite directions"
+  },
+  "scoring": {
+    "method": "classes",
+    "formula": "0.5 x category_accuracy_on_overlap x coverage + 0.5 x microbiota_dependent_recall",
+    "matching": {
+      "name_normalisation": "lowercase; strip bracketed text; strip leading L-/D-/DL-; remove non-alphanumerics",
+      "mz_tolerance_ppm": 10,
+      "formula_crosscheck": true,
+      "one_agent_row_per_key_row": true
+    }
+  },
+  "expected_counts": {
+    "microbiota_dependent": 700,
+    "antibiotic_only": 268,
+    "discordant": 40,
+    "shared": 19
+  },
+  "thresholds_given_to_agent": {
+    "vip": 1.0,
+    "p_value": 0.05,
+    "p_value_type": "nominal",
+    "fdr_applied": false
+  },
+  "method_prescribed": false
+}

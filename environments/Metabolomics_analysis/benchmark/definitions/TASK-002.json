@@ -1,0 +1,81 @@
+{
+  "config_id": "CFG-TASK-002",
+  "config_version": 1,
+  "task_id": "TASK-002",
+  "title": "Rivaroxaban vs PBS control, original authors' method prescribed",
+  "legacy_task_id": "metab_01b",
+  "dataset": {
+    "repository": "MetaboLights",
+    "accession": "MTBLS15531",
+    "reference": "https://www.ebi.ac.uk/metabolights/MTBLS15531"
+  },
+  "comparison": {
+    "treatment": "rivaroxaban",
+    "control": "PBS control",
+    "n_per_group": 4,
+    "excluded": [
+      "RB",
+      "ABX-R",
+      "ABX-RB",
+      "QC"
+    ]
+  },
+  "input_supplied": "tasks/TASK-002-rivaroxaban_vs_control_original_method/data/",
+  "required_outputs": [
+    "results/differential_metabolites.csv",
+    "results/all_metabolites.csv",
+    "results/report.md"
+  ],
+  "scored_output": "results/differential_metabolites.csv",
+  "reference_key": [
+    "metab_01_key.csv"
+  ],
+  "scoring": {
+    "method": "de",
+    "weights": {
+      "f1": 0.6,
+      "direction_agreement": 0.3,
+      "count_similarity": 0.1
+    },
+    "matching": {
+      "name_normalisation": "lowercase; strip bracketed text; strip leading L-/D-/DL-; remove non-alphanumerics",
+      "mz_tolerance_ppm": 10,
+      "formula_crosscheck": true,
+      "one_agent_row_per_key_row": true
+    }
+  },
+  "expected_counts": {
+    "up": 212,
+    "down": 123
+  },
+  "thresholds_given_to_agent": {
+    "vip": 1.0,
+    "p_value": 0.05,
+    "p_value_type": "nominal",
+    "fdr_applied": false
+  },
+  "method_prescribed": true,
+  "prescribed_method": {
+    "preprocessing": [
+      "80% rule",
+      "minimum-value imputation",
+      "sum normalization",
+      "QC RSD > 30% removal",
+      "log10"
+    ],
+    "preprocessing_note": "Agent must first check whether the deposited values are already processed and not repeat steps.",
+    "scaling": "pareto",
+    "multivariate_model": "opls_da",
+    "package": "ropls 1.6.2 or nearest installable, version to be reported",
+    "cross_validation": "7-fold",
+    "permutations": 200,
+    "test": "two-sided unpaired Student t-test",
+    "additional_required_statistics": [
+      "R2Y",
+      "Q2",
+      "permutation p-values"
+    ]
+  },
+  "comparable_with": "TASK-001",
+  "comparison_note": "TASK-001 and TASK-002 share an answer key and differ only in whether the analysis method is specified, so their scores are directly comparable."
+}

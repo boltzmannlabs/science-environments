@@ -1,0 +1,55 @@
+{
+  "config_id": "CFG-TASK-007",
+  "config_version": 1,
+  "task_id": "TASK-007",
+  "title": "Glycolytic intermediates in Zeb1 knockout hearts",
+  "legacy_task_id": "metab_10",
+  "dataset": {
+    "repository": "MetaboLights",
+    "accession": "MTBLS15833",
+    "reference": "https://www.ebi.ac.uk/metabolights/MTBLS15833"
+  },
+  "comparison": {
+    "treatment": "Zeb1 cKO",
+    "control": "Zeb1 fl/fl",
+    "n_treatment": 9,
+    "n_control": 6,
+    "excluded": [
+      "QC"
+    ]
+  },
+  "input_supplied": "tasks/TASK-007-zeb1_glycolytic_intermediates/data/",
+  "data_quality_component": "Three metabolite assignment files are supplied; two contain no abundance values. Identifying which are usable is part of the task.",
+  "required_outputs": [
+    "results/answer.csv",
+    "results/report.md"
+  ],
+  "scored_output": "results/answer.csv",
+  "reference_key": [
+    "metab_10_claims.csv"
+  ],
+  "scored_items": [
+    "glucose-6-phosphate",
+    "fructose-6-phosphate",
+    "phosphoenolpyruvate"
+  ],
+  "scoring": {
+    "method": "claims",
+    "formula": "share of named items whose reported direction matches the key",
+    "matching": {
+      "name_normalisation": "lowercase; strip bracketed text; strip leading L-/D-/DL-; remove non-alphanumerics",
+      "mz_tolerance_ppm": 10,
+      "formula_crosscheck": true,
+      "one_agent_row_per_key_row": true
+    }
+  },
+  "scoring_limitation": "Three binary direction calls. A score of 1.0 is reachable by chance roughly one time in eight, so this task discriminates far less than the others.",
+  "thresholds_given_to_agent": {
+    "conclusion_values": [
+      "higher",
+      "lower",
+      "no significant difference"
+    ]
+  },
+  "method_prescribed": false
+}

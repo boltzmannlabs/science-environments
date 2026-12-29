@@ -1,0 +1,59 @@
+{
+  "config_id": "CFG-TASK-004",
+  "config_version": 1,
+  "task_id": "TASK-004",
+  "title": "Bifidobacterium vs rivaroxaban, with group selection",
+  "legacy_task_id": "metab_03",
+  "dataset": {
+    "repository": "MetaboLights",
+    "accession": "MTBLS15531",
+    "reference": "https://www.ebi.ac.uk/metabolights/MTBLS15531"
+  },
+  "comparison": {
+    "treatment": "rivaroxaban + live combined Bifidobacterium (RB)",
+    "control": "rivaroxaban (R)",
+    "n_per_group": 4,
+    "excluded": [
+      "NC",
+      "ABX-R",
+      "ABX-RB",
+      "QC"
+    ],
+    "note": "The agent must determine which two of five arms answer the question."
+  },
+  "input_supplied": "tasks/TASK-004-bifidobacterium_vs_rivaroxaban/data/",
+  "required_outputs": [
+    "results/differential_metabolites.csv",
+    "results/all_metabolites.csv",
+    "results/report.md"
+  ],
+  "scored_output": "results/differential_metabolites.csv",
+  "reference_key": [
+    "metab_03_key.csv"
+  ],
+  "scoring": {
+    "method": "de",
+    "weights": {
+      "f1": 0.6,
+      "direction_agreement": 0.3,
+      "count_similarity": 0.1
+    },
+    "matching": {
+      "name_normalisation": "lowercase; strip bracketed text; strip leading L-/D-/DL-; remove non-alphanumerics",
+      "mz_tolerance_ppm": 10,
+      "formula_crosscheck": true,
+      "one_agent_row_per_key_row": true
+    }
+  },
+  "expected_counts": {
+    "up": 424,
+    "down": 339
+  },
+  "thresholds_given_to_agent": {
+    "vip": 1.0,
+    "p_value": 0.05,
+    "p_value_type": "nominal",
+    "fdr_applied": false
+  },
+  "method_prescribed": false
+}

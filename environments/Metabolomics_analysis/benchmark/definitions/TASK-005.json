@@ -1,0 +1,71 @@
+{
+  "config_id": "CFG-TASK-005",
+  "config_version": 1,
+  "task_id": "TASK-005",
+  "title": "Cigarette-smoke exposure, urine and serum, end to end",
+  "legacy_task_id": "metab_04",
+  "dataset": {
+    "repository": "MetaboLights",
+    "accession": [
+      "MTBLS15779",
+      "MTBLS15773"
+    ],
+    "reference": [
+      "https://www.ebi.ac.uk/metabolights/MTBLS15779",
+      "https://www.ebi.ac.uk/metabolights/MTBLS15773"
+    ],
+    "biofluid_assignment_not_disclosed": true
+  },
+  "comparison": {
+    "treatment": "cigarette smoke",
+    "control": "air",
+    "timepoint": "9 weeks",
+    "excluded": [
+      "2 week",
+      "4 week",
+      "6 week",
+      "QC",
+      "pooled",
+      "blank"
+    ]
+  },
+  "input_supplied": null,
+  "input_note": "Accession numbers only. The agent retrieves the study files from the MetaboLights public FTP area; retrieval is part of the task.",
+  "required_outputs": [
+    "results/urine_differential_metabolites.csv",
+    "results/urine_all_metabolites.csv",
+    "results/serum_differential_metabolites.csv",
+    "results/serum_all_metabolites.csv",
+    "results/biofluid_comparison.csv",
+    "results/report.md"
+  ],
+  "scored_output": [
+    "results/urine_all_metabolites.csv",
+    "results/serum_all_metabolites.csv"
+  ],
+  "reference_key": [
+    "metab_04_urine_key.csv",
+    "metab_04_serum_key.csv"
+  ],
+  "scoring": {
+    "method": "rank_multi",
+    "formula": "found x (0.5 x direction_agreement + 0.5 x max(0, (AUROC - 0.5) x 2))",
+    "parts": [
+      "urine",
+      "serum"
+    ],
+    "combination": "mean of the two part scores",
+    "matching": {
+      "name_normalisation": "lowercase; strip bracketed text; strip leading L-/D-/DL-; remove non-alphanumerics",
+      "mz_tolerance_ppm": 10,
+      "formula_crosscheck": true,
+      "one_agent_row_per_key_row": true
+    }
+  },
+  "scoring_rationale": "The published significance calls do not reproduce from the deposited data (2 of 85 urine metabolites on raw data, 1 of 85 after PQN), so overlap-based scoring would be meaningless. The task is scored on presence, direction and ranking instead.",
+  "thresholds_given_to_agent": {
+    "multiple_testing_correction": "benjamini_hochberg",
+    "fdr": 0.05
+  },
+  "method_prescribed": false
+}
